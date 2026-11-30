@@ -4762,5 +4762,136 @@ pinta();ico();
 window.ritmoLogros={revisar:revisar,pinta:pinta};
 })();
 </script>
+<!-- ===== RITMO v39: recuperar racha con lección sin puntos + lecciones guardadas ===== -->
+<style id="ritmo-v39-css">
+.ritmo-rec{display:block;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:3px 3px 0 var(--line);text-align:center}
+.ritmo-rec.hide{display:none}
+.card .ritmo-rec b,.ritmo-rec b{display:block;font-size:1.02rem;font-weight:900;margin-bottom:10px;line-height:1.3}
+.ritmo-rec button{width:100%;min-height:46px;border:2px solid #1F1A14;border-bottom-width:4px;border-radius:12px;background:#FF5A1F;color:#fff;font-weight:900;font-size:1rem;letter-spacing:.02em;cursor:pointer}
+.ritmo-rec button:disabled{background:#BDBDBD;color:#555;border-color:#8A8A8A;cursor:not-allowed}
+.ritmo-rec small{display:block;margin-top:6px;color:var(--muted);font-weight:700;font-size:.8rem}
+#ritmoRecBanner{display:none;position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#FF5A1F;color:#fff;font-weight:900;font-size:.85rem;text-align:center;line-height:1.25;border-bottom:2px solid #1F1A14;pointer-events:none}
+html[data-ritmo-rec="1"] #ritmoRecBanner{display:block}
+html[data-ritmo-rec="1"] #run{padding-top:46px}
+@media (max-width:512px){.card #cT,.card #cD{padding-right:104px}}
+.card .ritmo-bm{position:absolute;right:54px;bottom:200px;z-index:2;width:48px;height:48px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;margin:0;box-shadow:0 4px 0 var(--line);cursor:pointer}
+.card .ritmo-bm svg{width:22px;height:22px}
+.card .ritmo-bm.on{color:#E5484D}
+.card .ritmo-bm.on svg{fill:#E5484D;stroke:#E5484D}
+@media (min-width:513px){.card .ritmo-bm{bottom:auto;top:10px;right:10px}}
+.ritmo-gl-vacio{color:var(--muted);font-weight:600;margin:6px 0 4px}
+.ritmo-gl .ic.on{color:#E5484D}
+</style>
+<div id="ritmoRecBanner" role="status">MODO RECUPERACIÓN - Sin puntos, solo recuperas tu racha</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KREC="ritmo-recuperacion",KGL="ritmo-lecciones-guardadas";
+function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function raw(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function setRaw(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var x=$("xtoast");if(!x){alert(t);return}x.textContent=t;x.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("on")},3000)}
+function ico(){try{lucide.createIcons()}catch(e){}}
+function dia(n){var d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n))}
+function lunes(k){var p=String(k).split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+function irTab(n){try{(window.tab||tab)(n)}catch(e){}}
+
+/* =========================================================
+   1. RECUPERAR RACHA  (localStorage "ritmo-recuperacion")
+   ========================================================= */
+var REC={on:false,dia:null,x:0,win:0,apu:null};
+/* ¿Perdió la racha por fallar SOLO ayer? -> {dia: ayer, x: días que tenía} */
+function perdida(){var set={},cov=(st&&st.cov)||{},y1=dia(1),y2=dia(2),x=0,j,k;
+ mem.forEach(function(e){if(e&&e.d)set[e.d]=1});
+ if(set[y1]||cov[y1])return null;           /* ayer sí cuenta: no perdió nada */
+ if(!set[y2]&&!cov[y2])return null;         /* falló 2 días o más: ya se perdió */
+ for(j=2;j<400;j++){k=dia(j);if(set[k])x++;else if(cov[k])continue;else break}
+ return x>0?{dia:y1,x:x}:null}
+function usadaSemana(){var r=lg(KREC,null),f=r&&(r.f||r);return !!(f&&typeof f==="string"&&lunes(f)===lunes(dia(0)))}
+function pintaRec(){var box=$("ritmoRec");if(!box)return;var p=REC.on?null:perdida();box.classList.toggle("hide",!p);if(!p)return;
+ var us=usadaSemana(),b=$("ritmoRecBtn");
+ $("ritmoRecT").textContent="¡Perdiste tu racha de "+p.x+(p.x===1?" día":" días")+"! ¿La recuperamos?";
+ b.disabled=us;b.textContent=us?"Ya usaste tu recuperación esta semana":"RECUPERAR CON LECCIÓN";
+ $("ritmoRecN").textContent=us?"Se vuelve a poder el lunes, wey.":"Haces tu siguiente lección sin puntos y te regresamos la racha. 1 vez por semana."}
+function recEmpezar(){var p=perdida();if(!p||usadaSemana()){pintaRec();return}
+ REC.on=true;REC.dia=p.dia;REC.x=p.x;
+ /* sin apuesta en modo recuperación: la guardamos y la regresamos al final */
+ REC.apu=raw("ritmo-apuesta");var a=lg("ritmo-apuesta",null);if(a&&a.activa)ls("ritmo-apuesta",{activa:false});else REC.apu=null;
+ document.documentElement.setAttribute("data-ritmo-rec","1");
+ sel=-1;needScroll=true;irTab("p");try{render()}catch(e){}   /* sel=-1 -> la siguiente lección de su camino */
+ var go=$("go");if(go)go.click()}
+function recFin(){REC.on=false;document.documentElement.removeAttribute("data-ritmo-rec");
+ var ap=REC.apu;REC.apu=null;if(ap!=null)setTimeout(function(){setRaw("ritmo-apuesta",ap);try{render()}catch(e){}},400)}
+
+/* al terminar la lección en modo recuperación: racha sí, puntos no */
+var _fRec=finish;finish=function(){
+ if(!REC.on||(window.routine&&routine.id==="warm"))return _fRec.apply(this,arguments);
+ var b0=st.bonus||0,s0=st.spent||0,n0=mem.length,l0=(st.log||[]).length,ft0=raw("ritmo-ft"),co0=raw("ritmo-comida"),r;
+ if(co0!=null)setRaw("ritmo-comida",JSON.stringify({pend:[]}));   /* la comida del tigre se guarda para la próxima */
+ REC.win=Date.now()+3000;
+ try{r=_fRec.apply(this,arguments)}finally{if(co0!=null)setRaw("ritmo-comida",co0)}
+ var k=mem.length-n0;
+ if(k>0){
+  /* se quitan TODOS los puntos que dio la lección (+30, Fuerza Total, apuesta...), menos logros y liga */
+  var nuevos=(st.log||[]).slice(l0),deja=nuevos.filter(function(x){return x&&(x.t==="l"||/^Logro/.test(x.n||""))}),extra=0;
+  deja.forEach(function(x){extra+=(+x.p||0)});
+  st.log=(st.log||[]).slice(0,l0).concat(deja);st.bonus=b0+extra-30*k;st.spent=s0;
+  addLog("m","Modo recuperación: lección sin puntos",-30*k);
+  setRaw("ritmo-ft",ft0);
+  st.cov=st.cov||{};st.cov[REC.dia]=1;saveS();
+  ls(KREC,{f:dia(0),dia:REC.dia,x:REC.x});
+  var dm=$("doneMsg");if(dm)dm.textContent=(window.routine&&routine.n?routine.n+": ":"")+"MODO RECUPERACIÓN · 0 puntos. Recuperaste tu racha de "+REC.x+(REC.x===1?" día":" días")+".";
+  recFin();try{render()}catch(e){}
+  setTimeout(function(){try{confetti()}catch(e){}toast("¡Racha recuperada! Sigue así, wey, pero esta vez sin puntos.")},250);
+ }else recFin();   /* "Muy rápido": no cuenta, puede volver a intentarlo */
+ return r};
+/* durante la recuperación no salen avisos de puntos */
+var _swRec=showWin;showWin=function(r,t,msg){if(Date.now()<REC.win&&/punto|pts|Gym completo|FUERZA/i.test(String(msg||"")))return;return _swRec.apply(this,arguments)};
+/* si se sale con el botón de parar, se acaba el modo recuperación */
+var stopB=$("stop");if(stopB)stopB.addEventListener("click",function(){if(REC.on)recFin()},true);
+/* si cierra la ventana de intensidad sin empezar, también */
+var iNo=$("iNo");if(iNo)iNo.addEventListener("click",function(){if(REC.on){recFin();try{render()}catch(e){}}});
+
+/* =========================================================
+   2. LECCIONES GUARDADAS  (localStorage "ritmo-lecciones-guardadas")
+   ========================================================= */
+function guardadas(){var a=lg(KGL,[]);return Array.isArray(a)?a:[]}
+function llave(){return lvi+"-"+sel}
+function esGuardada(k){return guardadas().some(function(x){return x&&x.k===k})}
+function minDe(t){var m=String(t||"").match(/~\s*(\d+)\s*min/);return m?+m[1]:0}
+function toggleBm(){var a=guardadas(),k=llave(),i=-1;a.forEach(function(x,j){if(x&&x.k===k)i=j});
+ if(i>=0){a.splice(i,1);ls(KGL,a);toast("Lección quitada de guardadas")}
+ else{a.push({k:k,g:lvi,i:sel,n:($("cT")||{}).textContent||"Lección",m:minDe(($("cD")||{}).textContent),ts:Date.now()});ls(KGL,a);toast("Lección guardada")}
+ pintaBm();pintaGl()}
+function pintaBm(){var b=$("ritmoBm");if(!b)return;var on=esGuardada(llave());b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"Quitar de guardadas":"Guardar lección")}
+function empezarGl(x){if(!x)return;var g=+x.g,i=+x.i;if(!(g>=0&&g<GR.length))return;
+ if(i>gCnt(GR[g])){toast("Esa lección todavía está bloqueada, wey.");return}
+ lvi=g;sel=i;needScroll=true;try{localStorage.setItem("ritmo-nivel2",lvi)}catch(e){}
+ irTab("p");try{render()}catch(e){}var go=$("go");if(go)go.click()}
+function pintaGl(){var box=$("ritmoGl");if(!box)return;var a=guardadas();
+ if(!a.length){box.innerHTML='<p class="ritmo-gl-vacio">Aún no tienes lecciones guardadas. Pícale al bookmark en cualquier lección.</p>';return}
+ box.innerHTML=a.map(function(x,j){return '<div class="item ritmo-gl"><div class="ic on"><i data-lucide="bookmark"></i></div><div class="t"><b>'+esc(x.n||"Lección")+'</b><small>'+(x.m?"~"+x.m+" min":"")+'</small></div><button type="button" class="buy" data-gl="'+j+'">EMPEZAR</button></div>'}).join("");
+ [].forEach.call(box.querySelectorAll("[data-gl]"),function(b){b.onclick=function(){empezarGl(guardadas()[+b.getAttribute("data-gl")])}});ico()}
+
+/* ---------- armar la pantalla (solo se agrega) ---------- */
+var lc=$("ligCard"),vp=$("vPath");
+var crd=$("card");
+if((crd||vp)&&!$("ritmoRec")){var rc=document.createElement("section");rc.className="ritmo-rec hide";rc.id="ritmoRec";rc.setAttribute("role","status");
+ rc.innerHTML='<b id="ritmoRecT"></b><button type="button" id="ritmoRecBtn">RECUPERAR CON LECCIÓN</button><small id="ritmoRecN"></small>';
+ if(crd)crd.insertBefore(rc,crd.firstChild);else vp.insertBefore(rc,vp.firstChild);   /* arriba de la tarjeta de la lección, siempre a la vista */
+ $("ritmoRecBtn").onclick=recEmpezar}
+var cd=document.querySelector("#card > div");
+if(cd&&!$("ritmoBm")){var bm=document.createElement("button");bm.type="button";bm.className="ritmo-bm";bm.id="ritmoBm";bm.innerHTML='<i data-lucide="bookmark"></i>';cd.appendChild(bm);bm.onclick=toggleBm}
+var av=$("avance"),h2=av&&av.previousElementSibling;
+if(h2&&!$("ritmoGl")){var t=document.createElement("h2");t.textContent="Mis lecciones guardadas";var gl=document.createElement("div");gl.id="ritmoGl";h2.parentNode.insertBefore(t,h2);h2.parentNode.insertBefore(gl,h2)}
+var run=$("run"),bn=$("ritmoRecBanner");if(run&&bn)run.insertBefore(bn,run.firstChild);
+
+var _rV39=render;render=function(){var x=_rV39.apply(this,arguments);try{pintaRec();pintaBm();pintaGl()}catch(e){console.warn("v39",e)}return x};
+try{pintaRec();pintaBm();pintaGl();ico()}catch(e){}
+window.ritmoV39={perdida:perdida,recuperar:recEmpezar,guardadas:guardadas};
+})();
+</script>
 </body>
 </html>
