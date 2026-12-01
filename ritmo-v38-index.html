@@ -2632,11 +2632,26 @@ window.ritmoJefe=abrir;
 #rv16 .btns .plus{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #rv16 .bar.g i#rv16me{background:linear-gradient(90deg,#1E5BC6,#4FA3FF)!important}
 #rv16 .bar.rd i#rv16hp{background:linear-gradient(90deg,#FF6B6B,#C1121F)!important}
+/* Competencia: misma pantalla, arriba solo el tiempo y abajo los 4 competidores */
+#rv16.comp .hud .side{visibility:hidden}
+#rv16.comp .rv16-time b{font-size:2rem}
+#rv16 .fx.big{font-size:6rem}
+#rv16 .rv16-comp{display:none}
+#rv16.comp .rv16-comp{display:grid;gap:5px;margin:0 auto 8px;max-width:420px;text-align:left}
+#rv16.comp .ring{width:92px;height:92px;margin-bottom:8px}
+#rv16.comp .ring b{font-size:2.3rem}
+#rv16 .rv16-fila{display:grid;grid-template-columns:10.2em 1fr 2em;align-items:center;gap:8px;font-weight:900;font-size:.8rem}
+#rv16 .rv16-fila .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rv16 .rv16-fila .br{height:10px;border-radius:99px;background:#2A2D35;overflow:hidden;border:1px solid #fff3}
+#rv16 .rv16-fila .br i{display:block;height:100%;background:linear-gradient(90deg,#FF9600,#FFD23F);transition:width .3s}
+#rv16 .rv16-fila.yo .br i{background:linear-gradient(90deg,#1E5BC6,#4FA3FF)}
+#rv16 .rv16-fila b{text-align:right;font-size:1rem}
+#rv16.comp .reto{margin-bottom:8px;font-size:.85rem}
 </style>
 <div id="rv16" role="dialog" aria-label="Pelea contra el jefe">
  <div class="hud">
   <div class="side"><div class="nm">🐯 TÚ <b class="rv16-num" id="rv16yo">0</b></div><div class="bar g"><i id="rv16me" style="width:0%"></i></div></div>
-  <div class="rv16-time"><small>TIME</small><b id="rv16t">2:00</b></div>
+  <div class="rv16-time"><small id="rv16tl">TIME</small><b id="rv16t">2:00</b></div>
   <div class="side r"><div class="nm"><b class="rv16-num" id="rv16mn">0</b> MONSTRUO 👾</div><div class="bar rd"><i id="rv16hp" style="width:100%"></i></div></div>
  </div>
  <div class="stage">
@@ -2647,7 +2662,8 @@ window.ritmoJefe=abrir;
  </div>
  <div class="bottom">
   <div class="ring" id="rv16ring"><div><b id="rv16n">0</b><small>/ 30 LAGARTIJAS</small></div></div>
-  <p class="reto">Reto: haz 30 lagartijas en menos de 2 minutos</p>
+  <div class="rv16-comp" id="rv16comp"></div>
+  <p class="reto" id="rv16reto">Reto: haz 30 lagartijas en menos de 2 minutos</p>
   <div class="btns">
    <button type="button" class="cam" id="rv16cam">Prender cámara</button>
    <button type="button" class="go" id="rv16go">Empezar pelea</button>
@@ -2662,25 +2678,35 @@ window.ritmoJefe=abrir;
 (function(){
 if(window.__ritmoV16)return;window.__ritmoV16=1;
 var $=function(i){return document.getElementById(i)};
-var K="ritmo-jefe-dia",META=30,DUR=120;
+/* 2 modos con la MISMA pantalla de cámara: "jefe" (30 en 2 min, 1 vez al día) y "comp" (Competencia: 4 competidores, 30 en 60 s) */
+var MODOS={jefe:{dur:120,meta:30},comp:{dur:60,meta:30}};
+var MODO="jefe",K="ritmo-jefe-dia",KCOMP="ritmo-comp-dia",KLA="ritmo-lagartijas",META=30,DUR=120;
+var RIV=[{n:"La Profe Ana",e:"👩‍🏫"},{n:"El Tío Rogelio",e:"👴"},{n:"El Panzón Beto",e:"🍔"}];
 var video=$("rv16v"),cv=$("rv16c"),cx=cv.getContext("2d");
-var stream=null,model=null,loop=0,busy=false,fight=false,done=false,manual=false,timer=null,monT=null,endAt=0;
-/* UNA sola variable para tus lagartijas: count. El número grande, el círculo y el TÚ salen de aquí */
-var count=0,mons=0,left=DUR;
+var stream=null,model=null,loop=0,busy=false,fight=false,done=false,manual=false,timer=null,monT=null,endAt=0,cuentaT=[],contando=false;
+/* UNA sola variable para tus lagartijas: count. El número grande, el círculo y tu barra salen de aquí */
+var count=0,mons=0,left=DUR,rivales=[];
 var state="up",lastRep=0,lastBtn=0;
 /* suavizado, recorrido de los hombros y avisos */
 var SUAVE=5,frames=[],muestras=[],missSince=0,lastHint=0,hintT=null;
 function hoy(){return ymd(new Date())}
-function jugado(){try{return localStorage.getItem(K)===hoy()}catch(e){return false}}
-function marca(){try{localStorage.setItem(K,hoy())}catch(e){}}
+function jugado(){if(MODO!=="jefe")return false;try{return localStorage.getItem(K)===hoy()}catch(e){return false}}
+function marca(){if(MODO!=="jefe")return;try{localStorage.setItem(K,hoy())}catch(e){}}
+function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function msg(t){$("rv16msg").textContent=t||""}
 function hint(t){var h=$("rv16hint");clearTimeout(hintT);if(!t){h.style.display="none";return}h.textContent=t;h.style.display="block";hintT=setTimeout(function(){h.style.display="none"},2000)}
-function fx(t,ms){var f=$("rv16fx");f.textContent=t;f.style.opacity=1;clearTimeout(fx.t);fx.t=setTimeout(function(){f.style.opacity=0},ms||700)}
-function clk(){var m=Math.floor(left/60),s=left%60;$("rv16t").textContent=m+":"+("0"+s).slice(-2);$("rv16t").classList.toggle("low",fight&&left<=20)}
+function fx(t,ms,big){var f=$("rv16fx");f.textContent=t;f.classList.toggle("big",!!big);f.style.opacity=1;clearTimeout(fx.t);fx.t=setTimeout(function(){f.style.opacity=0},ms||700)}
+function clk(){var t=$("rv16t");if(MODO==="comp")t.textContent=left;else{var m=Math.floor(left/60),s=left%60;t.textContent=m+":"+("0"+s).slice(-2)}t.classList.toggle("low",fight&&left<=(MODO==="comp"?10:20))}
+function filas(){var box=$("rv16comp");if(!box)return;if(MODO!=="comp"){box.innerHTML="";return}
+ var todos=[{n:"Tú",e:"🐯",c:count,yo:1}].concat(rivales);
+ box.innerHTML=todos.map(function(p){return '<div class="rv16-fila'+(p.yo?" yo":"")+'"><span class="nm">'+p.e+" "+esc(p.n)+'</span><span class="br"><i style="width:'+Math.min(100,Math.round(p.c/META*100))+'%"></i></span><b>'+p.c+'</b></div>'}).join("")}
 function upd(){var p=Math.min(1,count/META);
  $("rv16n").textContent=count;$("rv16yo").textContent=count;$("rv16mn").textContent=mons;
  $("rv16me").style.width=Math.round(p*100)+"%";            /* barra azul: la tuya, sube */
- $("rv16hp").style.width=Math.round(100-p*100)+"%"}        /* barra roja: el monstruo, baja cuando tú subes */
+ $("rv16hp").style.width=Math.round(100-p*100)+"%";        /* barra roja: el monstruo, baja cuando tú subes */
+ filas()}
 /* un solo AudioContext: crear uno por beep traba el cel */
 var AC=null;function ac(){if(AC)return AC;try{var A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}catch(e){}return AC}
 function beep(f){if(window.__ritmoMute)return;var a=ac();if(!a)return;try{if(a.state==="suspended")a.resume();var o=a.createOscillator(),g=a.createGain();o.frequency.value=f||880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.09)}catch(e){}}
@@ -2690,6 +2716,7 @@ function say(t){if(window.__ritmoMute)return;try{var u=new SpeechSynthesisUttera
 /* ---------- Contar una lagartija (cámara o botón) ---------- */
 function rep(src,now){if(!fight||done)return false;now=now||Date.now();
  if(src==="cam"&&now-lastRep<400)return false;   /* 2 en menos de 0.4 s: la segunda no cuenta */
+ if(src==="btn"&&MODO==="comp"&&now-lastRep<900)return false;   /* en la Competencia no se gana picando rapidísimo */
  lastRep=now;count++;upd();beep(660+count*8);
  var r=$("rv16ring");r.classList.remove("pop");void r.offsetWidth;r.classList.add("pop");setTimeout(function(){r.classList.remove("pop")},150);
  fx("¡"+count+"!",450);if(count>=META)ganar();return true}
@@ -2710,7 +2737,6 @@ function feed(kp,W,H,now){now=now||Date.now();var ok=function(i){return kp[i]&&k
  if(nOk<6){avisoFalta("¡Ponte más atrás, wey!",now);return "far"}
  if(!L&&!R){avisoFalta("¡Que se vean tus brazos, wey!",now);return "arms"}
  if(missSince){missSince=0;hint("")}            /* ya se ven: pantalla limpia */
- /* altura de los hombros (y crece hacia abajo) y largo del brazo */
  var sh=[],ua=0;if(L){sh.push(kp[5].y);ua=Math.max(ua,dist(kp[5],kp[7]))}if(R){sh.push(kp[6].y);ua=Math.max(ua,dist(kp[6],kp[8]))}
  var y=sh.reduce(function(a,b){return a+b},0)/sh.length;
  muestras.push({t:now,y:y});while(muestras.length&&now-muestras[0].t>3000)muestras.shift();
@@ -2727,7 +2753,7 @@ function draw(kp){var W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);cx.lineWidth=
 function loadScript(src,test){return new Promise(function(res,rej){if(test&&test())return res();var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function cargarModelo(){if(model)return Promise.resolve(model);msg("Cargando el ojo del tigre…");
  return loadScript("pose/tf.min.js",function(){return !!window.tf}).then(function(){return loadScript("pose/movenet.js",function(){return !!window.RITMO_MOVENET})}).then(function(){return tf.ready()}).then(function(){return tf.setBackend("webgl").catch(function(){return tf.setBackend("cpu")})})
-  .then(function(){var M=window.RITMO_MOVENET,bin=atob(window.RITMO_MOVENET_W),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.RITMO_MOVENET_W=null;return tf.loadGraphModel(tf.io.fromMemory({modelTopology:M.modelTopology,weightSpecs:M.weightSpecs,weightData:u.buffer,format:M.format,generatedBy:M.generatedBy,convertedBy:M.convertedBy,signature:M.signature}))}).then(function(m){model=m;msg("¡Listo! Ponte de lado y dale a Empezar pelea.");return m})}
+  .then(function(){var M=window.RITMO_MOVENET,bin=atob(window.RITMO_MOVENET_W),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.RITMO_MOVENET_W=null;return tf.loadGraphModel(tf.io.fromMemory({modelTopology:M.modelTopology,weightSpecs:M.weightSpecs,weightData:u.buffer,format:M.format,generatedBy:M.generatedBy,convertedBy:M.convertedBy,signature:M.signature}))}).then(function(m){model=m;msg(MODO==="comp"?"¡Listo! Ponte de lado y dale a Empezar competencia.":"¡Listo! Ponte de lado y dale a Empezar pelea.");return m})}
 function tick(){if(!stream){loop=0;return}loop=requestAnimationFrame(tick);if(busy||!model||video.readyState<2)return;busy=true;
  var W=video.videoWidth,H=video.videoHeight;if(cv.width!==W){cv.width=W;cv.height=H}
  var out=tf.tidy(function(){var img=tf.browser.fromPixels(video);var r=tf.image.resizeBilinear(img,[192,192]).toInt();return model.execute(r.expandDims(0))});
@@ -2739,38 +2765,76 @@ function camara(){if(stream)return;if(!(navigator.mediaDevices&&navigator.mediaD
  .catch(function(e){$("rv16cam").disabled=false;$("rv16cam").textContent="Permitir cámara";if(!stream)$("rv16").classList.remove("on");if(stream&&!model)msg("No se pudo cargar el detector. Usa Contar con botón.");else msg("No me diste permiso de cámara. Usa Contar con botón.")})}
 function apagar(){hint("");$("rv16").classList.remove("on");if(loop)cancelAnimationFrame(loop);loop=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;cx.clearRect(0,0,cv.width,cv.height);frames=[];muestras=[]}
 
-/* ---------- El monstruo también hace lagartijas: 1 cada 4-5 s ---------- */
-function monstruo(){clearTimeout(monT);if(!fight||done)return;
+/* ---------- Rivales: el monstruo (jefe) o los 3 competidores (comp), 1 lagartija cada 4-5 s ---------- */
+function monstruo(){clearTimeout(monT);if(!fight||done||MODO!=="jefe")return;
  monT=setTimeout(function(){if(!fight||done)return;mons++;upd();var n=$("rv16mn");n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop");monstruo()},4000+Math.random()*1000)}
-function parar(){fight=false;clearInterval(timer);timer=null;clearTimeout(monT);monT=null;$("rv16plus").style.display="none"}
+function rivalSube(r){clearTimeout(r.t);if(!fight||done)return;
+ r.t=setTimeout(function(){if(!fight||done)return;r.c++;upd();if(r.c>=META)perder(r);else rivalSube(r)},4000+Math.random()*1000)}
+function parar(){fight=false;contando=false;clearInterval(timer);timer=null;clearTimeout(monT);monT=null;rivales.forEach(function(r){clearTimeout(r.t)});cuentaT.forEach(clearTimeout);cuentaT=[];$("rv16plus").style.display="none"}
 
-/* ---------- Pelea ---------- */
-function abrir(){parar();done=false;manual=false;count=0;mons=0;left=DUR;state="up";lastRep=0;missSince=0;muestras=[];upd();clk();hint("");msg("");
+/* ---------- Pelea / Competencia ---------- */
+function abrir(modo){parar();MODO=modo==="comp"?"comp":"jefe";DUR=MODOS[MODO].dur;META=MODOS[MODO].meta;
+ var R=$("rv16");R.classList.toggle("comp",MODO==="comp");R.setAttribute("aria-label",MODO==="comp"?"Competencia de lagartijas":"Pelea contra el jefe");
+ $("rv16tl").textContent=MODO==="comp"?"TIEMPO":"TIME";
+ $("rv16reto").textContent=MODO==="comp"?"Gana el primero que llegue a 30 lagartijas en 60 segundos":"Reto: haz 30 lagartijas en menos de 2 minutos";
+ $("rv16go").textContent=MODO==="comp"?"Empezar competencia":"Empezar pelea";
+ done=false;manual=false;count=0;mons=0;left=DUR;state="up";lastRep=0;missSince=0;muestras=[];
+ rivales=MODO==="comp"?RIV.map(function(x){return{n:x.n,e:x.e,c:0,t:null}}):[];
+ upd();clk();hint("");msg("");
  $("rv16go").disabled=false;$("rv16cam").disabled=false;$("rv16man").disabled=false;$("rv16ph").style.display="block";
  if(jugado()){done=true;$("rv16hp").style.width="0%";$("rv16go").disabled=true;$("rv16man").disabled=true;$("rv16cam").disabled=true;msg("Ya peleaste hoy, wey. El jefe regresa mañana con vida llena.")}
- $("rv16").style.display="flex"}
-function empezar(){if(jugado()||fight||done)return;if(!stream&&!manual){manual=true}if(stream&&model)manual=false;
- fight=true;count=0;mons=0;left=DUR;state="up";lastRep=0;muestras=[];upd();clk();$("rv16go").disabled=true;$("rv16man").disabled=true;
- if(manual){$("rv16plus").style.display="block";if(!stream)$("rv16ph").style.display="none"}fx("¡A PELEAR!",900);say("¡A pelear, wey!");
+ R.style.display="flex";
+ if(MODO==="comp"){msg("Ponte de lado, que se vea todo tu cuerpo, y dale a Empezar competencia.");camara()}}   /* por defecto: CÁMARA */
+function arrancar(){fight=true;contando=false;lastRep=0;muestras=[];state="up";
+ if(manual){$("rv16plus").style.display="block";if(!stream)$("rv16ph").style.display="none"}
  /* el reloj sale de la hora real: solo baja, 1 por segundo, nunca se regresa */
  endAt=Date.now()+DUR*1000;clearInterval(timer);
- timer=setInterval(function(){if(!fight)return;var l=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(l<left){left=l;clk()}if(left<=0)perder()},200);
- monstruo()}
-function ganar(){if(done)return;done=true;parar();marca();$("rv16hp").style.width="0%";
- st.bonus=(st.bonus||0)+30;addLog("f","Le ganaste al Jefe con 30 lagartijas",30);try{saveS()}catch(e){}
- fx("¡GANASTE, WEY!",2200);msg("¡GANASTE, WEY! +30 puntos");clap();say("¡Ganaste, wey!");try{confetti()}catch(e){}setTimeout(function(){try{confetti()}catch(e){}},700);try{render()}catch(e){}}
-function perder(){if(done)return;done=true;parar();left=0;clk();marca();fx("😂 JAJAJA",2200);msg("JAJAJA ¡Mañana lo intentas, wey!");say("¡Jajaja! ¡Mañana lo intentas, wey!")}
+ timer=setInterval(function(){if(!fight)return;var l=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(l<left){left=l;clk()}if(left<=0)seAcabo()},200);
+ if(MODO==="comp")rivales.forEach(rivalSube);else monstruo()}
+function empezar(){if(jugado()||fight||contando)return;
+ if(done){if(MODO!=="comp")return;abrirOtraVez();}
+ if(!stream&&!manual){manual=true}if(stream&&model)manual=false;
+ count=0;mons=0;left=DUR;rivales.forEach(function(r){r.c=0});upd();clk();msg("");
+ $("rv16go").disabled=true;$("rv16man").disabled=true;
+ if(MODO==="comp"){contando=true;fx("3",900,1);beep(520);
+  cuentaT=[setTimeout(function(){fx("2",900,1);beep(520)},1000),setTimeout(function(){fx("1",900,1);beep(520)},2000),
+   setTimeout(function(){fx("¡VAMOS!",900,1);beep(880);say("¡Vamos, wey!");arrancar()},3000)]}
+ else{fx("¡A PELEAR!",900);say("¡A pelear, wey!");arrancar()}}
+function abrirOtraVez(){done=false;$("rv16go").textContent="Empezar competencia"}
+function seAcabo(){if(MODO!=="comp")return perder();
+ /* nadie llegó a 30: gana el que lleve más (si empatas, ganas tú) */
+ var mejor=null;rivales.forEach(function(r){if(r.c>count&&(!mejor||r.c>mejor.c))mejor=r});if(mejor)perder(mejor);else ganar()}
+function guardaComp(pos,pts){var o=lg(KLA,{})||{};o.hist=Array.isArray(o.hist)?o.hist:[];o.rec=Math.max(o.rec||0,count);
+ o.hist.push({f:hoy(),r:RIV.map(function(x){return x.n}).join(", "),n:count,l:pos,p:pts});if(o.hist.length>40)o.hist=o.hist.slice(-40);ls(KLA,o)}
+function fin(){$("rv16go").disabled=MODO!=="comp";$("rv16go").textContent=MODO==="comp"?"Otra vez":$("rv16go").textContent;$("rv16man").disabled=MODO!=="comp"}
+function ganar(){if(done)return;done=true;parar();left=Math.max(0,left);
+ var paga=true,txt="¡GANASTE, WEY! +30 puntos";
+ if(MODO==="jefe"){marca();$("rv16hp").style.width="0%";st.bonus=(st.bonus||0)+30;addLog("f","Le ganaste al Jefe con 30 lagartijas",30)}
+ else{ /* +30 solo con cámara y 1 vez al día: picando el botón no se ganan puntos */
+  if(manual){paga=false;txt="¡GANASTE, WEY! Los +30 son solo con cámara."}
+  else if(lg(KCOMP,"")===hoy()){paga=false;txt="¡GANASTE, WEY! Los +30 ya los cobraste hoy."}
+  if(paga){ls(KCOMP,hoy());st.bonus=(st.bonus||0)+30;addLog("f","Ganaste la Competencia de Lagartijas",30)}
+  guardaComp(1,paga?30:0)}
+ try{saveS()}catch(e){}
+ fx("¡GANASTE, WEY!",2200);msg(txt);clap();say("¡Ganaste, wey!");try{confetti()}catch(e){}setTimeout(function(){try{confetti()}catch(e){}},700);try{render()}catch(e){}fin()}
+function perder(r){if(done)return;done=true;parar();
+ if(MODO==="comp"&&r){var pos=1+rivales.filter(function(x){return x.c>count}).length;guardaComp(pos,0);
+  fx("😂 "+r.n.replace(/^(El|La) /,"").toUpperCase(),2200);msg("Te ganó "+r.n+", inténtalo otra vez");say("Te ganó "+r.n+". Inténtalo otra vez, wey")}
+ else{left=0;clk();marca();fx("😂 JAJAJA",2200);msg("JAJAJA ¡Mañana lo intentas, wey!");say("¡Jajaja! ¡Mañana lo intentas, wey!")}
+ fin()}
 $("rv16cam").onclick=camara;$("rv16go").onclick=empezar;
-$("rv16man").onclick=function(){manual=true;$("rv16plus").style.display=fight?"block":"none";msg("Modo botón: dale a Empezar pelea y pícale +1 en cada lagartija.");if(fight)$("rv16plus").style.display="block"};
+$("rv16man").onclick=function(){manual=true;$("rv16plus").style.display=fight?"block":"none";msg(MODO==="comp"?"Modo botón (respaldo): pícale +1 en cada lagartija. Así no ganas puntos, solo con cámara.":"Modo botón: dale a Empezar pelea y pícale +1 en cada lagartija.");if(fight)$("rv16plus").style.display="block"};
 /* +1 al instante: cuenta al tocar (pointerdown), sin esperar el click */
 var plus=$("rv16plus");
 plus.addEventListener("pointerdown",function(e){e.preventDefault();lastBtn=Date.now();rep("btn")});
 plus.onclick=function(){if(Date.now()-lastBtn<700)return;rep("btn")};   /* teclado o lector de pantalla */
-$("rv16out").onclick=function(){if(fight)perder();parar();apagar();$("rv16").style.display="none"};
+$("rv16out").onclick=function(){if(fight&&MODO==="jefe")perder();parar();done=true;apagar();$("rv16").style.display="none"};
 
-/* El último botón de la barra abre esta pelea */
-var tb=$("tabH");if(tb){tb.setAttribute("aria-label","Jefe");tb.innerHTML='<i data-lucide="swords"></i>';tb.onclick=function(e){e.preventDefault();abrir()};try{lucide.createIcons()}catch(e){}}
-window.ritmoJefe=abrir;window.__rv16={feed:function(k,W,H,t){return feed(suaviza(k),W,H,t)},start:function(){fight=true;done=false},count:function(){return count},mons:function(){return mons},left:function(){return left},
+/* El último botón de la barra abre la pelea contra el jefe */
+var tb=$("tabH");if(tb){tb.setAttribute("aria-label","Jefe");tb.innerHTML='<i data-lucide="swords"></i>';tb.onclick=function(e){e.preventDefault();abrir("jefe")};try{lucide.createIcons()}catch(e){}}
+window.ritmoJefe=function(){abrir("jefe")};window.ritmoCompetencia=function(){abrir("comp")};
+window.__rv16={feed:function(k,W,H,t){return feed(suaviza(k),W,H,t)},start:function(){fight=true;done=false},count:function(){return count},mons:function(){return mons},left:function(){return left},
+ rivales:function(){return rivales.map(function(r){return r.n+" "+r.c})},modo:function(){return MODO},
  reset:function(){count=0;state="up";lastRep=0;frames=[];muestras=[];upd()}};
 })();
 </script>
@@ -3665,7 +3729,7 @@ function fSubir(file){if(!file)return;var rd=new FileReader();rd.onload=function
 
 /* ============ ARMAR (solo se agrega) ============ */
 var unit=document.querySelector("#vPath .unit");
-if(unit){var tp=document.createElement("div");tp.className="rn-top";tp.innerHTML='<button type="button" class="pel" id="rnPelBtn"><em>👾</em> Pelea de Lagartijas</button>';tp.querySelector("#rnPelBtn").onclick=function(){if(window.ritmoJefe)window.ritmoJefe()};unit.parentNode.insertBefore(tp,unit)}
+if(unit){var tp=document.createElement("div");tp.className="rn-top";tp.innerHTML='<button type="button" class="pel" id="rnCompBtn"><em>💪</em> Competencia de Lagartijas</button>';tp.querySelector("#rnCompBtn").onclick=function(){if(window.ritmoCompetencia)window.ritmoCompetencia()};unit.parentNode.insertBefore(tp,unit)}
 var h2p=[].filter.call(document.querySelectorAll("#vShop h2"),function(h){return /Pieles de la app/.test(h.textContent)})[0];
 if(h2p){var rs=document.createElement("section");rs.className="rn-ropa";rs.innerHTML='<h2>Ropita del Tigre</h2><p class="sub">Cómprale ropa con tus puntos. Se ve en tu perfil, en la Batalla y en la Liga.</p><div class="prev"><span id="rnRopaPrev"></span><div><b>Así se ve tu tigre</b><small id="rnRopaTrae"></small></div></div><div id="rnRopaL"></div>';h2p.parentNode.insertBefore(rs,h2p)}
 var prog=$("vProg");if(prog){var fs=document.createElement("section");fs.className="rn-sec";fs.innerHTML='<h2>🖼️ Mi Fondo</h2><div class="rn-fondo-prev" id="rnFondoPrev"></div><div class="rn-fbtns"><button type="button" class="rn-btn azul" id="rnFondoSub"><i data-lucide="image-plus"></i> Subir mi foto</button><button type="button" class="rn-btn" id="rnFondoUsar"><i data-lucide="check"></i> Usar mi foto</button><button type="button" class="rn-btn blanco" id="rnFondoNormal"><i data-lucide="rotate-ccw"></i> Volver al fondo normal</button></div><input type="file" id="rnFondoIn" accept="image/*" hidden><p class="nota"><i data-lucide="lock"></i> Se guarda solo en este celular, no se sube a ningún lado.</p>';prog.appendChild(fs)}
