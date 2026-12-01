@@ -2625,6 +2625,14 @@ window.ritmoJefe=abrir;
 #rv16 .btns .cam{background:#1E5BC6;box-shadow:0 4px 0 #123E8C}
 #rv16 .btns .plus{background:#FF5A1F;box-shadow:0 4px 0 #B8360A;flex-basis:100%;font-size:1.3rem;padding:18px}
 #rv16 .btns button:disabled{opacity:.45}
+#rv16.on video{display:block!important;z-index:1;background:transparent!important;opacity:1!important;visibility:visible!important}
+#rv16.on canvas{display:block!important;z-index:2;background:transparent!important;pointer-events:none}
+#rv16 .hint{z-index:4}#rv16 .fx{z-index:5}
+#rv16 .rv16-err{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;background:rgba(20,0,0,.86)}
+#rv16 .rv16-err b{color:#FF4D4D;font-size:1.35rem;line-height:1.25;font-weight:900;max-width:300px}
+#rv16 .rv16-err button{padding:13px 22px;border-radius:14px;border:2px solid #000;border-bottom-width:4px;background:#FF4D4D;color:#fff;font-weight:900;font-size:1rem}
+#rv16 .btns .go.espera{background:#3A4A3F!important;color:#D7E2D9!important;box-shadow:none!important}
+#rv16 .btns .go:not(.espera):not(:disabled){background:#22C55E!important;color:#fff!important;box-shadow:0 4px 0 #15803D!important}
 #rv16 .msg{font-weight:900;min-height:1.3em;margin-top:8px}
 #rv16 .rv16-num{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:8px;background:#fff;color:#111;font-size:1.05rem;line-height:1.2;text-align:center;transition:transform .15s}
 #rv16 .rv16-num.pop{animation:rv16pop .3s}
@@ -2655,7 +2663,8 @@ window.ritmoJefe=abrir;
   <div class="side r"><div class="nm"><b class="rv16-num" id="rv16mn">0</b> MONSTRUO 👾</div><div class="bar rd"><i id="rv16hp" style="width:100%"></i></div></div>
  </div>
  <div class="stage">
-  <video id="rv16v" playsinline muted></video><canvas id="rv16c"></canvas>
+  <video id="rv16v" autoplay playsinline muted></video><canvas id="rv16c"></canvas>
+  <div class="rv16-err" id="rv16err" role="alert"><b id="rv16errT">No se pudo prender la cámara, dale permiso</b><button type="button" id="rv16errBtn">Intentar otra vez</button></div>
   <div class="ph" id="rv16ph"><div class="big">🐯</div><p>Pícale a Prender Cámara</p><small>Ponte de lado, que se vea todo tu cuerpo</small></div>
   <div class="hint" id="rv16hint"></div>
   <div class="fx" id="rv16fx"></div>
@@ -2756,14 +2765,40 @@ function cargarModelo(){if(model)return Promise.resolve(model);msg("Cargando el 
   .then(function(){var M=window.RITMO_MOVENET,bin=atob(window.RITMO_MOVENET_W),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.RITMO_MOVENET_W=null;return tf.loadGraphModel(tf.io.fromMemory({modelTopology:M.modelTopology,weightSpecs:M.weightSpecs,weightData:u.buffer,format:M.format,generatedBy:M.generatedBy,convertedBy:M.convertedBy,signature:M.signature}))}).then(function(m){model=m;msg(MODO==="comp"?"¡Listo! Ponte de lado y dale a Empezar competencia.":"¡Listo! Ponte de lado y dale a Empezar pelea.");return m})}
 function tick(){if(!stream){loop=0;return}loop=requestAnimationFrame(tick);if(busy||!model||video.readyState<2)return;busy=true;
  var W=video.videoWidth,H=video.videoHeight;if(cv.width!==W){cv.width=W;cv.height=H}
- var out=tf.tidy(function(){var img=tf.browser.fromPixels(video);var r=tf.image.resizeBilinear(img,[192,192]).toInt();return model.execute(r.expandDims(0))});
- out.data().then(function(d){out.dispose();if(!stream){busy=false;return}var kp=[];for(var i=0;i<17;i++)kp.push({y:d[i*3]*H,x:d[i*3+1]*W,s:d[i*3+2]});var sk=suaviza(kp);draw(sk);feed(sk,W,H);busy=false}).catch(function(){busy=false})}
-function camara(){if(stream)return;if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){msg("Tu cel no deja usar cámara aquí. Usa Contar con botón.");return}
- $("rv16cam").disabled=true;msg("Prendiendo cámara…");
- navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false}).then(function(s){stream=s;video.srcObject=s;return video.play()})
- .then(function(){$("rv16").classList.add("on");return cargarModelo()}).then(function(){if(!loop)tick()})
- .catch(function(e){$("rv16cam").disabled=false;$("rv16cam").textContent="Permitir cámara";if(!stream)$("rv16").classList.remove("on");if(stream&&!model)msg("No se pudo cargar el detector. Usa Contar con botón.");else msg("No me diste permiso de cámara. Usa Contar con botón.")})}
-function apagar(){hint("");$("rv16").classList.remove("on");if(loop)cancelAnimationFrame(loop);loop=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;cx.clearRect(0,0,cv.width,cv.height);frames=[];muestras=[]}
+ if(!W||!H){busy=false;return}
+ var out;try{out=tf.tidy(function(){var img=tf.browser.fromPixels(video);var r=tf.image.resizeBilinear(img,[192,192]).toInt();return model.execute(r.expandDims(0))})}
+ catch(e){busy=false;fallos++;if(fallos===8){try{tf.setBackend("cpu")}catch(x){}}return}   /* si truena un frame, sigue con el siguiente */
+ out.data().then(function(d){out.dispose();fallos=0;if(!stream){busy=false;return}var kp=[];for(var i=0;i<17;i++)kp.push({y:d[i*3]*H,x:d[i*3+1]*W,s:d[i*3+2]});var sk=suaviza(kp);draw(sk);feed(sk,W,H);busy=false}).catch(function(){busy=false})}
+var pidiendo=false,vigiaT=null,fallos=0;
+function camErr(t,b){$("rv16errT").textContent=t||"No se pudo prender la cámara, dale permiso";$("rv16errBtn").textContent=b||"Intentar otra vez";$("rv16err").style.display="flex"}
+function camOk(){$("rv16err").style.display="none"}
+/* si otra parte de la app (lección grabando, Modo A) dejó la cámara agarrada, la soltamos */
+function soltarOtras(){[].forEach.call(document.querySelectorAll("video"),function(v){if(v===video)return;var s=v.srcObject;if(s&&s.getTracks){s.getTracks().forEach(function(t){if(t.kind==="video")try{t.stop()}catch(e){}});try{v.srcObject=null}catch(e){}}})}
+/* estado del botón Empezar: verde brillante solo cuando ya se puede */
+function listo(){var g=$("rv16go");if(!g||fight||contando)return;var nom=MODO==="comp"?"Empezar competencia":"Empezar pelea";
+ if(done){g.classList.remove("espera");return}
+ if(manual||(stream&&model)){g.classList.remove("espera");g.textContent=nom}
+ else{g.classList.add("espera");g.textContent=stream?"Cargando el ojo del tigre…":"Primero prende la cámara, wey"}}
+/* revisa que de verdad lleguen imágenes; si no, reintenta y luego avisa */
+function vigia(){clearTimeout(vigiaT);var t0=Date.now(),ct=video.currentTime;
+ (function chk(){if(!stream)return;if(video.videoWidth>0&&(video.currentTime>ct||video.readyState>=3)){camOk();return}
+  if(Date.now()-t0>1500){try{var pp=video.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}}
+  if(Date.now()-t0>6000){camErr("La cámara no manda imagen. Dale permiso o ciérrala en otras apps");return}
+  vigiaT=setTimeout(chk,300)})()}
+function detector(){return cargarModelo().then(function(){listo();if(!loop)tick()}).catch(function(){msg("No se pudo cargar el detector de lagartijas.");camErr("No se pudo cargar el detector de lagartijas. Revisa tu internet");listo()})}
+function camara(){if(stream||pidiendo)return;camOk();
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camErr("Tu cel no deja usar la cámara aquí. Abre Ritmo con https o instalada");msg("Si no se puede, usa Contar con botón.");return}
+ pidiendo=true;$("rv16cam").disabled=true;$("rv16cam").textContent="Prendiendo…";msg("Prendiendo cámara…");listo();soltarOtras();
+ video.muted=true;video.playsInline=true;video.setAttribute("muted","");video.setAttribute("playsinline","");video.setAttribute("autoplay","");
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})
+ .then(function(s){stream=s;manual=false;$("rv16").classList.add("on");$("rv16ph").style.display="none";video.srcObject=s;   /* visible ANTES de play: algunos cels no pintan un video escondido */
+  s.getVideoTracks().forEach(function(t){t.addEventListener("ended",function(){if(stream===s){apagar();camErr("Se apagó la cámara. Dale a Intentar otra vez");listo()}})});
+  var pp;try{pp=video.play()}catch(e){}return pp&&pp.catch?pp.catch(function(){}):null})
+ .then(function(){pidiendo=false;$("rv16cam").textContent="Cámara prendida";$("rv16plus").style.display="none";vigia();listo();msg("Cargando el ojo del tigre…");return detector()})
+ .catch(function(e){pidiendo=false;if(stream){try{stream.getTracks().forEach(function(t){t.stop()})}catch(x){}stream=null}
+  $("rv16").classList.remove("on");$("rv16ph").style.display="block";$("rv16cam").disabled=false;$("rv16cam").textContent="Prender cámara";
+  camErr("No se pudo prender la cámara, dale permiso");msg("Si no se puede, usa Contar con botón.");listo()})}
+function apagar(){hint("");clearTimeout(vigiaT);$("rv16").classList.remove("on");if(loop)cancelAnimationFrame(loop);loop=0;busy=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;cx.clearRect(0,0,cv.width,cv.height);frames=[];muestras=[];$("rv16cam").disabled=false;$("rv16cam").textContent="Prender cámara"}
 
 /* ---------- Rivales: el monstruo (jefe) o los 3 competidores (comp), 1 lagartija cada 4-5 s ---------- */
 function monstruo(){clearTimeout(monT);if(!fight||done||MODO!=="jefe")return;
@@ -2781,10 +2816,10 @@ function abrir(modo){parar();MODO=modo==="comp"?"comp":"jefe";DUR=MODOS[MODO].du
  done=false;manual=false;count=0;mons=0;left=DUR;state="up";lastRep=0;missSince=0;muestras=[];
  rivales=MODO==="comp"?RIV.map(function(x){return{n:x.n,e:x.e,c:0,t:null}}):[];
  upd();clk();hint("");msg("");
- $("rv16go").disabled=false;$("rv16cam").disabled=false;$("rv16man").disabled=false;$("rv16ph").style.display="block";
+ $("rv16go").disabled=false;$("rv16cam").disabled=!!stream;$("rv16man").disabled=false;$("rv16ph").style.display=stream?"none":"block";camOk();
  if(jugado()){done=true;$("rv16hp").style.width="0%";$("rv16go").disabled=true;$("rv16man").disabled=true;$("rv16cam").disabled=true;msg("Ya peleaste hoy, wey. El jefe regresa mañana con vida llena.")}
  R.style.display="flex";
- if(MODO==="comp"){msg("Ponte de lado, que se vea todo tu cuerpo, y dale a Empezar competencia.");camara()}}   /* por defecto: CÁMARA */
+ if(!jugado())msg(stream?"":"Pícale a Prender cámara y ponte de lado, que se vea todo tu cuerpo.");listo()}   /* por defecto: CÁMARA */
 function arrancar(){fight=true;contando=false;lastRep=0;muestras=[];state="up";
  if(manual){$("rv16plus").style.display="block";if(!stream)$("rv16ph").style.display="none"}
  /* el reloj sale de la hora real: solo baja, 1 por segundo, nunca se regresa */
@@ -2793,14 +2828,15 @@ function arrancar(){fight=true;contando=false;lastRep=0;muestras=[];state="up";
  if(MODO==="comp")rivales.forEach(rivalSube);else monstruo()}
 function empezar(){if(jugado()||fight||contando)return;
  if(done){if(MODO!=="comp")return;abrirOtraVez();}
- if(!stream&&!manual){manual=true}if(stream&&model)manual=false;
- count=0;mons=0;left=DUR;rivales.forEach(function(r){r.c=0});upd();clk();msg("");
+ if(stream&&model)manual=false;
+ if(!manual&&!(stream&&model)){msg(stream?"Espérame tantito, estoy cargando el ojo del tigre…":"Primero prende la cámara, wey");if(!stream)camErr("Primero prende la cámara, wey","Prender cámara");listo();return}
+ camOk();count=0;mons=0;left=DUR;rivales.forEach(function(r){r.c=0});upd();clk();msg("");
  $("rv16go").disabled=true;$("rv16man").disabled=true;
  if(MODO==="comp"){contando=true;fx("3",900,1);beep(520);
   cuentaT=[setTimeout(function(){fx("2",900,1);beep(520)},1000),setTimeout(function(){fx("1",900,1);beep(520)},2000),
    setTimeout(function(){fx("¡VAMOS!",900,1);beep(880);say("¡Vamos, wey!");arrancar()},3000)]}
  else{fx("¡A PELEAR!",900);say("¡A pelear, wey!");arrancar()}}
-function abrirOtraVez(){done=false;$("rv16go").textContent="Empezar competencia"}
+function abrirOtraVez(){done=false;listo()}
 function seAcabo(){if(MODO!=="comp")return perder();
  /* nadie llegó a 30: gana el que lleve más (si empatas, ganas tú) */
  var mejor=null;rivales.forEach(function(r){if(r.c>count&&(!mejor||r.c>mejor.c))mejor=r});if(mejor)perder(mejor);else ganar()}
@@ -2823,7 +2859,8 @@ function perder(r){if(done)return;done=true;parar();
  else{left=0;clk();marca();fx("😂 JAJAJA",2200);msg("JAJAJA ¡Mañana lo intentas, wey!");say("¡Jajaja! ¡Mañana lo intentas, wey!")}
  fin()}
 $("rv16cam").onclick=camara;$("rv16go").onclick=empezar;
-$("rv16man").onclick=function(){manual=true;$("rv16plus").style.display=fight?"block":"none";msg(MODO==="comp"?"Modo botón (respaldo): pícale +1 en cada lagartija. Así no ganas puntos, solo con cámara.":"Modo botón: dale a Empezar pelea y pícale +1 en cada lagartija.");if(fight)$("rv16plus").style.display="block"};
+$("rv16errBtn").onclick=function(){camOk();if(stream&&!model){msg("Cargando el ojo del tigre…");detector()}else{apagar();camara()}};
+$("rv16man").onclick=function(){if(stream&&model&&!fight){msg("La cámara ya está prendida y cuenta sola, wey. Dale a Empezar.");return}manual=true;camOk();setTimeout(listo,0);$("rv16plus").style.display=fight?"block":"none";msg(MODO==="comp"?"Modo botón (respaldo): pícale +1 en cada lagartija. Así no ganas puntos, solo con cámara.":"Modo botón: dale a Empezar pelea y pícale +1 en cada lagartija.");if(fight)$("rv16plus").style.display="block"};
 /* +1 al instante: cuenta al tocar (pointerdown), sin esperar el click */
 var plus=$("rv16plus");
 plus.addEventListener("pointerdown",function(e){e.preventDefault();lastBtn=Date.now();rep("btn")});
