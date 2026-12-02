@@ -518,6 +518,7 @@ window.hmCamino=function(pts,col){
     <h2>Protectores de racha</h2>
     <div id="items"></div>
     <p style="color:var(--muted);font-weight:600;font-size:.9rem">Si faltas un día, un protector se usa solo y tu racha sigue. Ganas 30 puntos por entrenamiento.</p>
+    <p class="shop-tienes" id="shTienes">Tienes 0 pts</p>
     <h2>Recompensas</h2>
     <div id="rews"></div>
     <h2>Tareas del hogar</h2>
@@ -919,8 +920,8 @@ function loadS(){try{var o=JSON.parse(localStorage.getItem(KEY2)||"{}");return{s
 function saveS(){try{localStorage.setItem(KEY2,JSON.stringify(st))}catch(e){}}
 var mem=load(),st=loadS(),sel=-1,cur=0,lvi=0;try{lvi=+localStorage.getItem("ritmo-nivel2")||0}catch(e){}
 function addLog(t,n,p){st.log=st.log||[];st.log.push({t:t,n:n,p:p,ts:Date.now()})}
-var ITEMS=[{q:1,c:97,n:"Protector de racha",d:"Salva tu racha si faltas un día"},{q:3,c:243,n:"Pack de 3 protectores",d:"Ahorras 48 XP"}];
-var REW=[{c:143,n:"Viernes de pizza",d:"Pizza para el viernes",i:"pizza"},{c:237,n:"Sushi",d:"Una noche de sushi",i:"fish"},{c:873,n:"Faltar a clase",d:"Un día sin clase",i:"door-open"}];
+var ITEMS=[{q:1,c:100,n:"Protector de racha x1",d:"Salva tu racha si faltas un día"},{q:3,c:250,n:"Protector de racha x3",d:"Ahorras 50 pts"}];
+var REW=[{c:150,n:"Viernes de pizza",d:"Pizza para el viernes",i:"pizza"},{c:250,n:"Sushi",d:"Una noche de sushi",i:"fish"},{c:900,n:"Faltar a la escuela",d:"Un día sin escuela",i:"door-open"}];
 var TASKS=[{n:"Tender la ropa",t:"tender la ropa",i:"shirt"},{n:"Lavar los trastes",t:"lavar los trastes",i:"utensils"},{n:"Barrer",t:"barrer",i:"brush"}];
 var MAIL="zulysol37@hotmail.com";
 function shield(set){
@@ -931,13 +932,16 @@ function shield(set){
   while(d<=yest){var k=ymd(d);if(!set[k]&&!st.cov[k])miss.push(k);d.setDate(d.getDate()+1)}
   if(miss.length&&miss.length<=st.stock){miss.forEach(function(k){st.cov[k]=1});st.stock-=miss.length;saveS()}
 }
+function falta(n){return n===1?"Te falta 1 pt":"Te faltan "+n+" pts"}
+function barra(bal,c){var b=Math.max(0,bal);return '<div class="pbar shop-bar"><div style="width:'+Math.min(100,Math.round(b/c*100))+'%"></div></div><small class="shop-num">'+b+' / '+c+' pts</small>'}
 function renderShop(bal){
   $("shBal").textContent=bal;$("shStock").textContent=st.stock;
   $("items").innerHTML=ITEMS.map(function(it,i){
     var full=st.stock+it.q>5,poor=bal<it.c;
-    var lbl=full?"Máximo":poor?"Faltan "+(it.c-bal):it.c+" pts";
-    return '<div class="item"><div class="ic">'+I("shield")+(it.q>1?'<small style="font-size:.9rem">×'+it.q+'</small>':'')+'</div><div class="t"><b>'+it.n+'</b><small>'+it.d+'</small></div><button class="buy" data-i="'+i+'"'+(full||poor?' disabled':'')+'>'+lbl+'</button></div>'}).join("");
-  $("rews").innerHTML=REW.map(function(r,i){var poor=bal<r.c;return '<div class="item"><div class="ic">'+I(r.i)+'</div><div class="t"><b>'+r.n+'</b><small>'+r.d+'</small></div><button class="buy" data-r="'+i+'"'+(poor?' disabled':'')+'>'+(poor?"Faltan "+(r.c-bal):r.c+" pts")+'</button></div>'}).join("");
+    var lbl=full?"Máximo":poor?falta(it.c-bal):"CANJEAR";
+    return '<div class="item shop-it"><div class="ic">'+I("shield")+(it.q>1?'<small style="font-size:.9rem">×'+it.q+'</small>':'')+'</div><div class="t"><b>'+it.n+'</b><small>'+it.c+' pts · '+it.d+'</small>'+(poor&&!full?barra(bal,it.c):'')+'</div><button class="buy" data-i="'+i+'"'+(full||poor?' disabled':'')+'>'+lbl+'</button></div>'}).join("");
+  $("rews").innerHTML=REW.map(function(r,i){var poor=bal<r.c;return '<div class="item shop-it"><div class="ic">'+I(r.i)+'</div><div class="t"><b>'+r.n+'</b><small>'+r.c+' pts · '+r.d+'</small>'+(poor?barra(bal,r.c):'')+'</div><button class="buy" data-r="'+i+'"'+(poor?' disabled':'')+'>'+(poor?falta(r.c-bal):"CANJEAR")+'</button></div>'}).join("");
+  var tn=$("shTienes");if(tn)tn.textContent="Tienes "+Math.max(0,bal)+" pts";
   $("tasks").innerHTML=TASKS.map(function(t,i){return '<div class="item"><div class="ic">'+I(t.i)+'</div><div class="t"><b>'+t.n+'</b><small>Gana 5 puntos</small></div><button class="buy" data-t="'+i+'">+5</button></div>'}).join("");
   [].forEach.call(document.querySelectorAll(".buy[data-i]"),function(b){b.onclick=function(){var it=ITEMS[+b.getAttribute("data-i")];if(mem.length*30+(st.bonus||0)-st.spent>=it.c&&st.stock+it.q<=5){st.spent+=it.c;st.stock+=it.q;addLog("p",it.n,-it.c);saveS();render()}}});
   [].forEach.call(document.querySelectorAll(".buy[data-r]"),function(b){b.onclick=function(){var r=REW[+b.getAttribute("data-r")];if(mem.length*30+(st.bonus||0)-st.spent>=r.c)ask("¿Canjear \""+r.n+"\" por "+r.c+" puntos?","Canjear",function(){if(mem.length*30+(st.bonus||0)-st.spent<r.c)return;st.spent+=r.c;addLog("r",r.n,-r.c);saveS();render();showWin(r,Date.now())})}});
@@ -1542,6 +1546,10 @@ ui();bUi();fv();ico();
 #fdT{top:calc(4px + env(safe-area-inset-top,0px))}#fdB{bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 #fdP{bottom:calc(106px + env(safe-area-inset-bottom,0px));justify-content:center}
 #fdP b{background:rgba(0,0,0,.42);color:#fff;padding:6px 16px;border-radius:999px;font-size:15px;box-shadow:0 3px 8px rgba(0,0,0,.3);animation:none}
+/* "Brillas como oro" y las otras frases: arriba, 2 segundos y se van (ya no tapan la tienda) */
+#fdP{top:calc(58px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:30!important}
+#fdP b{animation:fdPsale 2s ease forwards!important}
+@keyframes fdPsale{0%{opacity:0;transform:translateY(-8px)}10%,85%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
 .mz-fab{bottom:calc(106px + env(safe-area-inset-bottom,0px))!important}.mz-pill{top:calc(44px + env(safe-area-inset-top,0px))!important}
 @media (prefers-reduced-motion:reduce){.fd span{animation:none}}
 </style>
@@ -2617,23 +2625,54 @@ window.ritmoJefe=abrir;
 #rv16 .btns .cam{background:#1E5BC6;box-shadow:0 4px 0 #123E8C}
 #rv16 .btns .plus{background:#FF5A1F;box-shadow:0 4px 0 #B8360A;flex-basis:100%;font-size:1.3rem;padding:18px}
 #rv16 .btns button:disabled{opacity:.45}
+#rv16.on video{display:block!important;z-index:1;background:transparent!important;opacity:1!important;visibility:visible!important}
+#rv16.on canvas{display:block!important;z-index:2;background:transparent!important;pointer-events:none}
+#rv16 .hint{z-index:4}#rv16 .fx{z-index:5}
+#rv16 .rv16-err{position:absolute;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;text-align:center;background:rgba(20,0,0,.86)}
+#rv16 .rv16-err b{color:#FF4D4D;font-size:1.35rem;line-height:1.25;font-weight:900;max-width:300px}
+#rv16 .rv16-err button{padding:13px 22px;border-radius:14px;border:2px solid #000;border-bottom-width:4px;background:#FF4D4D;color:#fff;font-weight:900;font-size:1rem}
+#rv16 .btns .go.espera{background:#3A4A3F!important;color:#D7E2D9!important;box-shadow:none!important}
+#rv16 .btns .go:not(.espera):not(:disabled){background:#22C55E!important;color:#fff!important;box-shadow:0 4px 0 #15803D!important}
 #rv16 .msg{font-weight:900;min-height:1.3em;margin-top:8px}
+#rv16 .rv16-num{display:inline-block;min-width:1.6em;padding:1px 6px;border-radius:8px;background:#fff;color:#111;font-size:1.05rem;line-height:1.2;text-align:center;transition:transform .15s}
+#rv16 .rv16-num.pop{animation:rv16pop .3s}
+@keyframes rv16pop{50%{transform:scale(1.35)}}
+#rv16 .btns .plus{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#rv16 .bar.g i#rv16me{background:linear-gradient(90deg,#1E5BC6,#4FA3FF)!important}
+#rv16 .bar.rd i#rv16hp{background:linear-gradient(90deg,#FF6B6B,#C1121F)!important}
+/* Competencia: misma pantalla, arriba solo el tiempo y abajo los 4 competidores */
+#rv16.comp .hud .side{visibility:hidden}
+#rv16.comp .rv16-time b{font-size:2rem}
+#rv16 .fx.big{font-size:6rem}
+#rv16 .rv16-comp{display:none}
+#rv16.comp .rv16-comp{display:grid;gap:5px;margin:0 auto 8px;max-width:420px;text-align:left}
+#rv16.comp .ring{width:92px;height:92px;margin-bottom:8px}
+#rv16.comp .ring b{font-size:2.3rem}
+#rv16 .rv16-fila{display:grid;grid-template-columns:10.2em 1fr 2em;align-items:center;gap:8px;font-weight:900;font-size:.8rem}
+#rv16 .rv16-fila .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rv16 .rv16-fila .br{height:10px;border-radius:99px;background:#2A2D35;overflow:hidden;border:1px solid #fff3}
+#rv16 .rv16-fila .br i{display:block;height:100%;background:linear-gradient(90deg,#FF9600,#FFD23F);transition:width .3s}
+#rv16 .rv16-fila.yo .br i{background:linear-gradient(90deg,#1E5BC6,#4FA3FF)}
+#rv16 .rv16-fila b{text-align:right;font-size:1rem}
+#rv16.comp .reto{margin-bottom:8px;font-size:.85rem}
 </style>
 <div id="rv16" role="dialog" aria-label="Pelea contra el jefe">
  <div class="hud">
-  <div class="side"><div class="nm">🐯 TÚ</div><div class="bar g"><i id="rv16me" style="width:100%"></i></div></div>
-  <div class="rv16-time"><small>TIME</small><b id="rv16t">2:00</b></div>
-  <div class="side r"><div class="nm">MONSTRUO 👾</div><div class="bar rd"><i id="rv16hp" style="width:100%"></i></div></div>
+  <div class="side"><div class="nm">🐯 TÚ <b class="rv16-num" id="rv16yo">0</b></div><div class="bar g"><i id="rv16me" style="width:0%"></i></div></div>
+  <div class="rv16-time"><small id="rv16tl">TIME</small><b id="rv16t">2:00</b></div>
+  <div class="side r"><div class="nm"><b class="rv16-num" id="rv16mn">0</b> MONSTRUO 👾</div><div class="bar rd"><i id="rv16hp" style="width:100%"></i></div></div>
  </div>
  <div class="stage">
-  <video id="rv16v" playsinline muted></video><canvas id="rv16c"></canvas>
+  <video id="rv16v" autoplay playsinline muted></video><canvas id="rv16c"></canvas>
+  <div class="rv16-err" id="rv16err" role="alert"><b id="rv16errT">No se pudo prender la cámara, dale permiso</b><button type="button" id="rv16errBtn">Intentar otra vez</button></div>
   <div class="ph" id="rv16ph"><div class="big">🐯</div><p>Pícale a Prender Cámara</p><small>Ponte de lado, que se vea todo tu cuerpo</small></div>
   <div class="hint" id="rv16hint"></div>
   <div class="fx" id="rv16fx"></div>
  </div>
  <div class="bottom">
   <div class="ring" id="rv16ring"><div><b id="rv16n">0</b><small>/ 30 LAGARTIJAS</small></div></div>
-  <p class="reto">Reto: haz 30 lagartijas en menos de 2 minutos</p>
+  <div class="rv16-comp" id="rv16comp"></div>
+  <p class="reto" id="rv16reto">Reto: haz 30 lagartijas en menos de 2 minutos</p>
   <div class="btns">
    <button type="button" class="cam" id="rv16cam">Prender cámara</button>
    <button type="button" class="go" id="rv16go">Empezar pelea</button>
@@ -2648,84 +2687,192 @@ window.ritmoJefe=abrir;
 (function(){
 if(window.__ritmoV16)return;window.__ritmoV16=1;
 var $=function(i){return document.getElementById(i)};
-var K="ritmo-jefe-dia",META=30,DUR=120;
+/* 2 modos con la MISMA pantalla de cámara: "jefe" (30 en 2 min, 1 vez al día) y "comp" (Competencia: 4 competidores, 30 en 60 s) */
+var MODOS={jefe:{dur:120,meta:30},comp:{dur:60,meta:30}};
+var MODO="jefe",K="ritmo-jefe-dia",KCOMP="ritmo-comp-dia",KLA="ritmo-lagartijas",META=30,DUR=120;
+var RIV=[{n:"La Profe Ana",e:"👩‍🏫"},{n:"El Tío Rogelio",e:"👴"},{n:"El Panzón Beto",e:"🍔"}];
 var video=$("rv16v"),cv=$("rv16c"),cx=cv.getContext("2d");
-var stream=null,model=null,loop=0,busy=false,fight=false,done=false,manual=false,left=DUR,count=0,timer=null;
-var state="up",lastRep=0,lastHint=0,seen=0;
+var stream=null,model=null,loop=0,busy=false,fight=false,done=false,manual=false,timer=null,monT=null,endAt=0,cuentaT=[],contando=false;
+/* UNA sola variable para tus lagartijas: count. El número grande, el círculo y tu barra salen de aquí */
+var count=0,mons=0,left=DUR,rivales=[];
+var state="up",lastRep=0,lastBtn=0;
+/* suavizado, recorrido de los hombros y avisos */
+var SUAVE=5,frames=[],muestras=[],missSince=0,lastHint=0,hintT=null;
 function hoy(){return ymd(new Date())}
-function jugado(){try{return localStorage.getItem(K)===hoy()}catch(e){return false}}
-function marca(){try{localStorage.setItem(K,hoy())}catch(e){}}
+function jugado(){if(MODO!=="jefe")return false;try{return localStorage.getItem(K)===hoy()}catch(e){return false}}
+function marca(){if(MODO!=="jefe")return;try{localStorage.setItem(K,hoy())}catch(e){}}
+function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function msg(t){$("rv16msg").textContent=t||""}
-function hint(t){var h=$("rv16hint");if(!t){h.style.display="none";return}h.textContent=t;h.style.display="block";lastHint=Date.now()}
-function fx(t,ms){var f=$("rv16fx");f.textContent=t;f.style.opacity=1;clearTimeout(fx.t);fx.t=setTimeout(function(){f.style.opacity=0},ms||700)}
-function clk(){var m=Math.floor(left/60),s=left%60;$("rv16t").textContent=m+":"+("0"+s).slice(-2);$("rv16t").classList.toggle("low",fight&&left<=20);$("rv16me").style.width=Math.round(left/DUR*100)+"%"}
-function upd(){$("rv16n").textContent=count;$("rv16hp").style.width=Math.max(0,Math.round(100-count/META*100))+"%"}
-function clap(){if(window.__ritmoMute)return;try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;var ac=new A(),N=ac.sampleRate*.5,b=ac.createBuffer(1,N,ac.sampleRate),d=b.getChannelData(0),i;for(i=0;i<N;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/N,2);[0,.12,.24,.33,.45,.56].forEach(function(t){var s=ac.createBufferSource();s.buffer=b;var f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=2200;var g=ac.createGain();g.gain.value=.5;s.connect(f);f.connect(g);g.connect(ac.destination);s.start(ac.currentTime+t)});setTimeout(function(){try{ac.close()}catch(e){}},1800)}catch(e){}}
-function beep(f){if(window.__ritmoMute)return;try{var A=window.AudioContext||window.webkitAudioContext,ac=new A(),o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||880;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.09);setTimeout(function(){try{ac.close()}catch(e){}},300)}catch(e){}}
+function hint(t){var h=$("rv16hint");clearTimeout(hintT);if(!t){h.style.display="none";return}h.textContent=t;h.style.display="block";hintT=setTimeout(function(){h.style.display="none"},2000)}
+function fx(t,ms,big){var f=$("rv16fx");f.textContent=t;f.classList.toggle("big",!!big);f.style.opacity=1;clearTimeout(fx.t);fx.t=setTimeout(function(){f.style.opacity=0},ms||700)}
+function clk(){var t=$("rv16t");if(MODO==="comp")t.textContent=left;else{var m=Math.floor(left/60),s=left%60;t.textContent=m+":"+("0"+s).slice(-2)}t.classList.toggle("low",fight&&left<=(MODO==="comp"?10:20))}
+function filas(){var box=$("rv16comp");if(!box)return;if(MODO!=="comp"){box.innerHTML="";return}
+ var todos=[{n:"Tú",e:"🐯",c:count,yo:1}].concat(rivales);
+ box.innerHTML=todos.map(function(p){return '<div class="rv16-fila'+(p.yo?" yo":"")+'"><span class="nm">'+p.e+" "+esc(p.n)+'</span><span class="br"><i style="width:'+Math.min(100,Math.round(p.c/META*100))+'%"></i></span><b>'+p.c+'</b></div>'}).join("")}
+function upd(){var p=Math.min(1,count/META);
+ $("rv16n").textContent=count;$("rv16yo").textContent=count;$("rv16mn").textContent=mons;
+ $("rv16me").style.width=Math.round(p*100)+"%";            /* barra azul: la tuya, sube */
+ $("rv16hp").style.width=Math.round(100-p*100)+"%";        /* barra roja: el monstruo, baja cuando tú subes */
+ filas()}
+/* un solo AudioContext: crear uno por beep traba el cel */
+var AC=null;function ac(){if(AC)return AC;try{var A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}catch(e){}return AC}
+function beep(f){if(window.__ritmoMute)return;var a=ac();if(!a)return;try{if(a.state==="suspended")a.resume();var o=a.createOscillator(),g=a.createGain();o.frequency.value=f||880;g.gain.value=.12;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.09)}catch(e){}}
+function clap(){if(window.__ritmoMute)return;var a=ac();if(!a)return;try{var N=a.sampleRate*.5,b=a.createBuffer(1,N,a.sampleRate),d=b.getChannelData(0),i;for(i=0;i<N;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/N,2);[0,.12,.24,.33,.45,.56].forEach(function(t){var s=a.createBufferSource();s.buffer=b;var f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=2200;var g=a.createGain();g.gain.value=.5;s.connect(f);f.connect(g);g.connect(a.destination);s.start(a.currentTime+t)})}catch(e){}}
 function say(t){if(window.__ritmoMute)return;try{var u=new SpeechSynthesisUtterance(t);u.lang="es-MX";u.pitch=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 
-/* ---------- Contar una lagartija ---------- */
-function rep(){if(!fight||done)return;count++;upd();beep(660+count*8);var r=$("rv16ring");r.classList.add("pop");setTimeout(function(){r.classList.remove("pop")},150);fx("¡"+count+"!",450);if(count>=META)ganar()}
+/* ---------- Contar una lagartija (cámara o botón) ---------- */
+function rep(src,now){if(!fight||done)return false;now=now||Date.now();
+ if(src==="cam"&&now-lastRep<400)return false;   /* 2 en menos de 0.4 s: la segunda no cuenta */
+ if(src==="btn"&&MODO==="comp"&&now-lastRep<900)return false;   /* en la Competencia no se gana picando rapidísimo */
+ lastRep=now;count++;upd();beep(660+count*8);
+ var r=$("rv16ring");r.classList.remove("pop");void r.offsetWidth;r.classList.add("pop");setTimeout(function(){r.classList.remove("pop")},150);
+ fx("¡"+count+"!",450);if(count>=META)ganar();return true}
 
 /* ---------- Pose: MoveNet (17 puntos) ---------- */
 var EDGES=[[5,7],[7,9],[6,8],[8,10],[5,6],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
-function ang(a,b,c){var v1x=a.x-b.x,v1y=a.y-b.y,v2x=c.x-b.x,v2y=c.y-b.y,d=Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y);if(!d)return 180;return Math.acos(Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/d)))*180/Math.PI}
-/* kp: [{x,y,s}] en pixeles del video */
-function feed(kp,W,H){var ok=function(i){return kp[i]&&kp[i].s>.3};
+/* promedio de los últimos 5 frames: así el esqueleto ya no tiembla */
+function suaviza(kp){frames.push(kp);if(frames.length>SUAVE)frames.shift();
+ return kp.map(function(p,i){var sx=0,sy=0,ss=0,n=0;frames.forEach(function(f){var q=f[i];if(q&&q.s>.3){sx+=q.x;sy+=q.y;n++}ss+=q?q.s:0});
+  return n?{x:sx/n,y:sy/n,s:ss/frames.length}:{x:p.x,y:p.y,s:ss/frames.length}})}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function avisoFalta(t,now){if(!missSince)missSince=now;
+ if(now-missSince>=1000&&now-lastHint>=3000){lastHint=now;hint(t)}}   /* 1 s sin brazos y máx 1 aviso cada 3 s */
+/* kp: [{x,y,s}] ya suavizados, en pixeles del video */
+function feed(kp,W,H,now){now=now||Date.now();var ok=function(i){return kp[i]&&kp[i].s>.3};
  var nOk=kp.filter(function(p){return p&&p.s>.3}).length;
- var L=ok(5)&&ok(7)&&ok(9),R=ok(6)&&ok(8)&&ok(10);
- /* avisos */
- var xs=kp.filter(function(p){return p&&p.s>.3}).map(function(p){return p.x}),span=xs.length?Math.max.apply(0,xs)-Math.min.apply(0,xs):0;
- if(nOk<6){hint("¡Ponte más atrás, wey!");return "far"}
- if(!L&&!R){hint("¡Que se vean tus brazos, wey!");return "arms"}
- if(W&&span>W*.97&&nOk<12){hint("¡Ponte más atrás, wey!");return "far"}
- if(Date.now()-lastHint>1500)hint("");
- seen=Date.now();
- /* angulo del codo del lado que mejor se ve */
- var sL=L?kp[5].s+kp[7].s+kp[9].s:0,sR=R?kp[6].s+kp[8].s+kp[10].s:0;
- var a=sL>=sR?ang(kp[5],kp[7],kp[9]):ang(kp[6],kp[8],kp[10]);
- /* bajar bien = codo a menos de 90 grados; subir = brazo casi recto (>150) */
- if(state==="up"&&a<90){state="down";if(Date.now()-lastRep>550){lastRep=Date.now();rep()}}
- else if(state==="down"&&a>150){state="up"}
- return a}
+ var L=ok(5)&&ok(7),R=ok(6)&&ok(8);
+ if(nOk<6){avisoFalta("¡Ponte más atrás, wey!",now);return "far"}
+ if(!L&&!R){avisoFalta("¡Que se vean tus brazos, wey!",now);return "arms"}
+ if(missSince){missSince=0;hint("")}            /* ya se ven: pantalla limpia */
+ var sh=[],ua=0;if(L){sh.push(kp[5].y);ua=Math.max(ua,dist(kp[5],kp[7]))}if(R){sh.push(kp[6].y);ua=Math.max(ua,dist(kp[6],kp[8]))}
+ var y=sh.reduce(function(a,b){return a+b},0)/sh.length;
+ muestras.push({t:now,y:y});while(muestras.length&&now-muestras[0].t>3000)muestras.shift();
+ var lo=Infinity,hi=-Infinity;muestras.forEach(function(m){if(m.y<lo)lo=m.y;if(m.y>hi)hi=m.y});
+ var rango=hi-lo;if(rango<Math.max(ua*.45,(H||480)*.03))return 1;   /* casi no se mueve: no cuenta nada */
+ var h=(hi-y)/rango;                       /* 1 = hasta arriba, 0 = hasta abajo */
+ /* HISTÉRESIS: baja de verdad (<45%) y luego sube de verdad (>65%) = 1 lagartija */
+ if(state==="up"&&h<.45)state="down";
+ else if(state==="down"&&h>.65){state="up";rep("cam",now)}
+ return h}
 function draw(kp){var W=cv.width,H=cv.height;cx.clearRect(0,0,W,H);cx.lineWidth=Math.max(3,W/160);cx.strokeStyle="#fff";cx.lineCap="round";
  EDGES.forEach(function(e){var a=kp[e[0]],b=kp[e[1]];if(a&&b&&a.s>.3&&b.s>.3){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke()}});
  kp.forEach(function(p){if(p&&p.s>.3){cx.beginPath();cx.fillStyle="#FFD23F";cx.arc(p.x,p.y,Math.max(5,W/90),0,7);cx.fill();cx.lineWidth=2;cx.strokeStyle="#111";cx.stroke();cx.strokeStyle="#fff";cx.lineWidth=Math.max(3,W/160)}})}
 function loadScript(src,test){return new Promise(function(res,rej){if(test&&test())return res();var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function cargarModelo(){if(model)return Promise.resolve(model);msg("Cargando el ojo del tigre…");
  return loadScript("pose/tf.min.js",function(){return !!window.tf}).then(function(){return loadScript("pose/movenet.js",function(){return !!window.RITMO_MOVENET})}).then(function(){return tf.ready()}).then(function(){return tf.setBackend("webgl").catch(function(){return tf.setBackend("cpu")})})
-  .then(function(){var M=window.RITMO_MOVENET,bin=atob(window.RITMO_MOVENET_W),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.RITMO_MOVENET_W=null;return tf.loadGraphModel(tf.io.fromMemory({modelTopology:M.modelTopology,weightSpecs:M.weightSpecs,weightData:u.buffer,format:M.format,generatedBy:M.generatedBy,convertedBy:M.convertedBy,signature:M.signature}))}).then(function(m){model=m;msg("¡Listo! Ponte de lado y dale a Empezar pelea.");return m})}
+  .then(function(){var M=window.RITMO_MOVENET,bin=atob(window.RITMO_MOVENET_W),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);window.RITMO_MOVENET_W=null;return tf.loadGraphModel(tf.io.fromMemory({modelTopology:M.modelTopology,weightSpecs:M.weightSpecs,weightData:u.buffer,format:M.format,generatedBy:M.generatedBy,convertedBy:M.convertedBy,signature:M.signature}))}).then(function(m){model=m;msg(MODO==="comp"?"¡Listo! Ponte de lado y dale a Empezar competencia.":"¡Listo! Ponte de lado y dale a Empezar pelea.");return m})}
 function tick(){if(!stream){loop=0;return}loop=requestAnimationFrame(tick);if(busy||!model||video.readyState<2)return;busy=true;
  var W=video.videoWidth,H=video.videoHeight;if(cv.width!==W){cv.width=W;cv.height=H}
- var out=tf.tidy(function(){var img=tf.browser.fromPixels(video);var r=tf.image.resizeBilinear(img,[192,192]).toInt();return model.execute(r.expandDims(0))});
- out.data().then(function(d){out.dispose();if(!stream){busy=false;return}var kp=[];for(var i=0;i<17;i++)kp.push({y:d[i*3]*H,x:d[i*3+1]*W,s:d[i*3+2]});draw(kp);feed(kp,W,H);busy=false}).catch(function(){busy=false})}
-function camara(){if(stream)return;if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){msg("Tu cel no deja usar cámara aquí. Usa Contar con botón.");return}
- $("rv16cam").disabled=true;msg("Prendiendo cámara…");
- navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false}).then(function(s){stream=s;video.srcObject=s;return video.play()})
- .then(function(){$("rv16").classList.add("on");return cargarModelo()}).then(function(){if(!loop)tick()})
- .catch(function(e){$("rv16cam").disabled=false;$("rv16cam").textContent="Permitir cámara";if(!stream)$("rv16").classList.remove("on");if(stream&&!model)msg("No se pudo cargar el detector. Usa Contar con botón.");else msg("No me diste permiso de cámara. Usa Contar con botón.")})}
-function apagar(){hint("");$("rv16").classList.remove("on");if(loop)cancelAnimationFrame(loop);loop=0;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;cx.clearRect(0,0,cv.width,cv.height)}
+ if(!W||!H){busy=false;return}
+ var out;try{out=tf.tidy(function(){var img=tf.browser.fromPixels(video);var r=tf.image.resizeBilinear(img,[192,192]).toInt();return model.execute(r.expandDims(0))})}
+ catch(e){busy=false;fallos++;if(fallos===8){try{tf.setBackend("cpu")}catch(x){}}return}   /* si truena un frame, sigue con el siguiente */
+ out.data().then(function(d){out.dispose();fallos=0;if(!stream){busy=false;return}var kp=[];for(var i=0;i<17;i++)kp.push({y:d[i*3]*H,x:d[i*3+1]*W,s:d[i*3+2]});var sk=suaviza(kp);draw(sk);feed(sk,W,H);busy=false}).catch(function(){busy=false})}
+var pidiendo=false,vigiaT=null,fallos=0;
+function camErr(t,b){$("rv16errT").textContent=t||"No se pudo prender la cámara, dale permiso";$("rv16errBtn").textContent=b||"Intentar otra vez";$("rv16err").style.display="flex"}
+function camOk(){$("rv16err").style.display="none"}
+/* si otra parte de la app (lección grabando, Modo A) dejó la cámara agarrada, la soltamos */
+function soltarOtras(){[].forEach.call(document.querySelectorAll("video"),function(v){if(v===video)return;var s=v.srcObject;if(s&&s.getTracks){s.getTracks().forEach(function(t){if(t.kind==="video")try{t.stop()}catch(e){}});try{v.srcObject=null}catch(e){}}})}
+/* estado del botón Empezar: verde brillante solo cuando ya se puede */
+function listo(){var g=$("rv16go");if(!g||fight||contando)return;var nom=MODO==="comp"?"Empezar competencia":"Empezar pelea";
+ if(done){g.classList.remove("espera");return}
+ if(manual||(stream&&model)){g.classList.remove("espera");g.textContent=nom}
+ else{g.classList.add("espera");g.textContent=stream?"Cargando el ojo del tigre…":"Primero prende la cámara, wey"}}
+/* revisa que de verdad lleguen imágenes; si no, reintenta y luego avisa */
+function vigia(){clearTimeout(vigiaT);var t0=Date.now(),ct=video.currentTime;
+ (function chk(){if(!stream)return;if(video.videoWidth>0&&(video.currentTime>ct||video.readyState>=3)){camOk();return}
+  if(Date.now()-t0>1500){try{var pp=video.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}}
+  if(Date.now()-t0>6000){camErr("La cámara no manda imagen. Dale permiso o ciérrala en otras apps");return}
+  vigiaT=setTimeout(chk,300)})()}
+function detector(){return cargarModelo().then(function(){listo();if(!loop)tick()}).catch(function(){msg("No se pudo cargar el detector de lagartijas.");camErr("No se pudo cargar el detector de lagartijas. Revisa tu internet");listo()})}
+function camara(){if(stream||pidiendo)return;camOk();
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camErr("Tu cel no deja usar la cámara aquí. Abre Ritmo con https o instalada");msg("Si no se puede, usa Contar con botón.");return}
+ pidiendo=true;$("rv16cam").disabled=true;$("rv16cam").textContent="Prendiendo…";msg("Prendiendo cámara…");listo();soltarOtras();
+ video.muted=true;video.playsInline=true;video.setAttribute("muted","");video.setAttribute("playsinline","");video.setAttribute("autoplay","");
+ navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})
+ .then(function(s){stream=s;manual=false;$("rv16").classList.add("on");$("rv16ph").style.display="none";video.srcObject=s;   /* visible ANTES de play: algunos cels no pintan un video escondido */
+  s.getVideoTracks().forEach(function(t){t.addEventListener("ended",function(){if(stream===s){apagar();camErr("Se apagó la cámara. Dale a Intentar otra vez");listo()}})});
+  var pp;try{pp=video.play()}catch(e){}return pp&&pp.catch?pp.catch(function(){}):null})
+ .then(function(){pidiendo=false;$("rv16cam").textContent="Cámara prendida";$("rv16plus").style.display="none";vigia();listo();msg("Cargando el ojo del tigre…");return detector()})
+ .catch(function(e){pidiendo=false;if(stream){try{stream.getTracks().forEach(function(t){t.stop()})}catch(x){}stream=null}
+  $("rv16").classList.remove("on");$("rv16ph").style.display="block";$("rv16cam").disabled=false;$("rv16cam").textContent="Prender cámara";
+  camErr("No se pudo prender la cámara, dale permiso");msg("Si no se puede, usa Contar con botón.");listo()})}
+function apagar(){hint("");clearTimeout(vigiaT);$("rv16").classList.remove("on");if(loop)cancelAnimationFrame(loop);loop=0;busy=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}video.srcObject=null;cx.clearRect(0,0,cv.width,cv.height);frames=[];muestras=[];$("rv16cam").disabled=false;$("rv16cam").textContent="Prender cámara"}
 
-/* ---------- Pelea ---------- */
-function abrir(){done=false;fight=false;manual=false;count=0;left=DUR;state="up";clearInterval(timer);upd();clk();hint("");msg("");
- $("rv16plus").style.display="none";$("rv16go").disabled=false;$("rv16cam").disabled=false;$("rv16man").disabled=false;$("rv16ph").style.display="block";
+/* ---------- Rivales: el monstruo (jefe) o los 3 competidores (comp), 1 lagartija cada 4-5 s ---------- */
+function monstruo(){clearTimeout(monT);if(!fight||done||MODO!=="jefe")return;
+ monT=setTimeout(function(){if(!fight||done)return;mons++;upd();var n=$("rv16mn");n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop");monstruo()},4000+Math.random()*1000)}
+function rivalSube(r){clearTimeout(r.t);if(!fight||done)return;
+ r.t=setTimeout(function(){if(!fight||done)return;r.c++;upd();if(r.c>=META)perder(r);else rivalSube(r)},4000+Math.random()*1000)}
+function parar(){fight=false;contando=false;clearInterval(timer);timer=null;clearTimeout(monT);monT=null;rivales.forEach(function(r){clearTimeout(r.t)});cuentaT.forEach(clearTimeout);cuentaT=[];$("rv16plus").style.display="none"}
+
+/* ---------- Pelea / Competencia ---------- */
+function abrir(modo){parar();MODO=modo==="comp"?"comp":"jefe";DUR=MODOS[MODO].dur;META=MODOS[MODO].meta;
+ var R=$("rv16");R.classList.toggle("comp",MODO==="comp");R.setAttribute("aria-label",MODO==="comp"?"Competencia de lagartijas":"Pelea contra el jefe");
+ $("rv16tl").textContent=MODO==="comp"?"TIEMPO":"TIME";
+ $("rv16reto").textContent=MODO==="comp"?"Gana el primero que llegue a 30 lagartijas en 60 segundos":"Reto: haz 30 lagartijas en menos de 2 minutos";
+ $("rv16go").textContent=MODO==="comp"?"Empezar competencia":"Empezar pelea";
+ done=false;manual=false;count=0;mons=0;left=DUR;state="up";lastRep=0;missSince=0;muestras=[];
+ rivales=MODO==="comp"?RIV.map(function(x){return{n:x.n,e:x.e,c:0,t:null}}):[];
+ upd();clk();hint("");msg("");
+ $("rv16go").disabled=false;$("rv16cam").disabled=!!stream;$("rv16man").disabled=false;$("rv16ph").style.display=stream?"none":"block";camOk();
  if(jugado()){done=true;$("rv16hp").style.width="0%";$("rv16go").disabled=true;$("rv16man").disabled=true;$("rv16cam").disabled=true;msg("Ya peleaste hoy, wey. El jefe regresa mañana con vida llena.")}
- $("rv16").style.display="flex"}
-function empezar(){if(jugado()||fight)return;if(!stream&&!manual){manual=true}if(stream&&model)manual=false;fight=true;$("rv16go").disabled=true;$("rv16man").disabled=true;
- if(manual){$("rv16plus").style.display="block";if(!stream)$("rv16ph").style.display="none"}fx("¡A PELEAR!",900);say("¡A pelear, wey!");
- timer=setInterval(function(){left--;clk();if(left<=0)perder()},1000)}
-function ganar(){if(done)return;done=true;fight=false;clearInterval(timer);marca();$("rv16plus").style.display="none";$("rv16hp").style.width="0%";
- st.bonus=(st.bonus||0)+30;addLog("f","Le ganaste al Jefe con 30 lagartijas",30);try{saveS()}catch(e){}
- fx("💀 K.O.",2000);msg("Le ganaste, wey. +30 puntos");clap();say("¡Grrr! ¡Bravo, wey!");try{confetti()}catch(e){}setTimeout(function(){try{confetti()}catch(e){}},700);try{render()}catch(e){}}
-function perder(){if(done)return;done=true;fight=false;clearInterval(timer);marca();$("rv16plus").style.display="none";fx("😂 JAJAJA",2200);msg("JAJAJA ¡Mañana lo intentas, wey!");say("¡Jajaja! ¡Mañana lo intentas, wey!")}
+ R.style.display="flex";
+ if(!jugado())msg(stream?"":"Pícale a Prender cámara y ponte de lado, que se vea todo tu cuerpo.");listo()}   /* por defecto: CÁMARA */
+function arrancar(){fight=true;contando=false;lastRep=0;muestras=[];state="up";
+ if(manual){$("rv16plus").style.display="block";if(!stream)$("rv16ph").style.display="none"}
+ /* el reloj sale de la hora real: solo baja, 1 por segundo, nunca se regresa */
+ endAt=Date.now()+DUR*1000;clearInterval(timer);
+ timer=setInterval(function(){if(!fight)return;var l=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(l<left){left=l;clk()}if(left<=0)seAcabo()},200);
+ if(MODO==="comp")rivales.forEach(rivalSube);else monstruo()}
+function empezar(){if(jugado()||fight||contando)return;
+ if(done){if(MODO!=="comp")return;abrirOtraVez();}
+ if(stream&&model)manual=false;
+ if(!manual&&!(stream&&model)){msg(stream?"Espérame tantito, estoy cargando el ojo del tigre…":"Primero prende la cámara, wey");if(!stream)camErr("Primero prende la cámara, wey","Prender cámara");listo();return}
+ camOk();count=0;mons=0;left=DUR;rivales.forEach(function(r){r.c=0});upd();clk();msg("");
+ $("rv16go").disabled=true;$("rv16man").disabled=true;
+ if(MODO==="comp"){contando=true;fx("3",900,1);beep(520);
+  cuentaT=[setTimeout(function(){fx("2",900,1);beep(520)},1000),setTimeout(function(){fx("1",900,1);beep(520)},2000),
+   setTimeout(function(){fx("¡VAMOS!",900,1);beep(880);say("¡Vamos, wey!");arrancar()},3000)]}
+ else{fx("¡A PELEAR!",900);say("¡A pelear, wey!");arrancar()}}
+function abrirOtraVez(){done=false;listo()}
+function seAcabo(){if(MODO!=="comp")return perder();
+ /* nadie llegó a 30: gana el que lleve más (si empatas, ganas tú) */
+ var mejor=null;rivales.forEach(function(r){if(r.c>count&&(!mejor||r.c>mejor.c))mejor=r});if(mejor)perder(mejor);else ganar()}
+function guardaComp(pos,pts){var o=lg(KLA,{})||{};o.hist=Array.isArray(o.hist)?o.hist:[];o.rec=Math.max(o.rec||0,count);
+ o.hist.push({f:hoy(),r:RIV.map(function(x){return x.n}).join(", "),n:count,l:pos,p:pts});if(o.hist.length>40)o.hist=o.hist.slice(-40);ls(KLA,o)}
+function fin(){$("rv16go").disabled=MODO!=="comp";$("rv16go").textContent=MODO==="comp"?"Otra vez":$("rv16go").textContent;$("rv16man").disabled=MODO!=="comp"}
+function ganar(){if(done)return;done=true;parar();left=Math.max(0,left);
+ var paga=true,txt="¡GANASTE, WEY! +30 puntos";
+ if(MODO==="jefe"){marca();$("rv16hp").style.width="0%";st.bonus=(st.bonus||0)+30;addLog("f","Le ganaste al Jefe con 30 lagartijas",30)}
+ else{ /* +30 solo con cámara y 1 vez al día: picando el botón no se ganan puntos */
+  if(manual){paga=false;txt="¡GANASTE, WEY! Los +30 son solo con cámara."}
+  else if(lg(KCOMP,"")===hoy()){paga=false;txt="¡GANASTE, WEY! Los +30 ya los cobraste hoy."}
+  if(paga){ls(KCOMP,hoy());st.bonus=(st.bonus||0)+30;addLog("f","Ganaste la Competencia de Lagartijas",30)}
+  guardaComp(1,paga?30:0)}
+ try{saveS()}catch(e){}
+ fx("¡GANASTE, WEY!",2200);msg(txt);clap();say("¡Ganaste, wey!");try{confetti()}catch(e){}setTimeout(function(){try{confetti()}catch(e){}},700);try{render()}catch(e){}fin()}
+function perder(r){if(done)return;done=true;parar();
+ if(MODO==="comp"&&r){var pos=1+rivales.filter(function(x){return x.c>count}).length;guardaComp(pos,0);
+  fx("😂 "+r.n.replace(/^(El|La) /,"").toUpperCase(),2200);msg("Te ganó "+r.n+", inténtalo otra vez");say("Te ganó "+r.n+". Inténtalo otra vez, wey")}
+ else{left=0;clk();marca();fx("😂 JAJAJA",2200);msg("JAJAJA ¡Mañana lo intentas, wey!");say("¡Jajaja! ¡Mañana lo intentas, wey!")}
+ fin()}
 $("rv16cam").onclick=camara;$("rv16go").onclick=empezar;
-$("rv16man").onclick=function(){manual=true;$("rv16plus").style.display=fight?"block":"none";msg("Modo botón: dale a Empezar pelea y pícale +1 en cada lagartija.");if(fight)$("rv16plus").style.display="block"};
-$("rv16plus").onclick=rep;
-$("rv16out").onclick=function(){if(fight)perder();clearInterval(timer);apagar();$("rv16").style.display="none"};
+$("rv16errBtn").onclick=function(){camOk();if(stream&&!model){msg("Cargando el ojo del tigre…");detector()}else{apagar();camara()}};
+$("rv16man").onclick=function(){if(stream&&model&&!fight){msg("La cámara ya está prendida y cuenta sola, wey. Dale a Empezar.");return}manual=true;camOk();setTimeout(listo,0);$("rv16plus").style.display=fight?"block":"none";msg(MODO==="comp"?"Modo botón (respaldo): pícale +1 en cada lagartija. Así no ganas puntos, solo con cámara.":"Modo botón: dale a Empezar pelea y pícale +1 en cada lagartija.");if(fight)$("rv16plus").style.display="block"};
+/* +1 al instante: cuenta al tocar (pointerdown), sin esperar el click */
+var plus=$("rv16plus");
+plus.addEventListener("pointerdown",function(e){e.preventDefault();lastBtn=Date.now();rep("btn")});
+plus.onclick=function(){if(Date.now()-lastBtn<700)return;rep("btn")};   /* teclado o lector de pantalla */
+$("rv16out").onclick=function(){if(fight&&MODO==="jefe")perder();parar();done=true;apagar();$("rv16").style.display="none"};
 
-/* El último botón de la barra abre esta pelea */
-var tb=$("tabH");if(tb){tb.setAttribute("aria-label","Jefe");tb.innerHTML='<i data-lucide="swords"></i>';tb.onclick=function(e){e.preventDefault();abrir()};try{lucide.createIcons()}catch(e){}}
-window.ritmoJefe=abrir;window.__rv16={feed:function(k,W,H){return feed(k,W,H)},start:function(){fight=true;done=false},count:function(){return count},reset:function(){count=0;state="up";lastRep=0}};
+/* El último botón de la barra abre la pelea contra el jefe */
+var tb=$("tabH");if(tb){tb.setAttribute("aria-label","Jefe");tb.innerHTML='<i data-lucide="swords"></i>';tb.onclick=function(e){e.preventDefault();abrir("jefe")};try{lucide.createIcons()}catch(e){}}
+window.ritmoJefe=function(){abrir("jefe")};window.ritmoCompetencia=function(){abrir("comp")};
+window.__rv16={feed:function(k,W,H,t){return feed(suaviza(k),W,H,t)},start:function(){fight=true;done=false},count:function(){return count},mons:function(){return mons},left:function(){return left},
+ rivales:function(){return rivales.map(function(r){return r.n+" "+r.c})},modo:function(){return MODO},
+ reset:function(){count=0;state="up";lastRep=0;frames=[];muestras=[];upd()}};
 })();
 </script>
 <!-- ===== RITMO v17 barra: Cardio y Historial de la barra de abajo abren la pelea contra el Jefe ===== -->
@@ -3032,6 +3179,7 @@ h2:nth-of-type(2n){transform:rotate(.6deg)}
 .rn-reto.hecho .rn-ok{display:flex}
 .rn-ok{display:none;align-items:center;justify-content:center;gap:6px;font-weight:900;padding:10px;border:2px dashed #1F1A14;border-radius:10px 8px 11px 9px}
 .rn-fila{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rn-fila.rn-fila-sola{grid-template-columns:1fr}
 .rn-tigre,.rn-bat{background:#fff;color:#1F1A14;border:2px solid #1F1A14;box-shadow:3px 3px 0 #1F1A14;border-radius:13px 9px 12px 10px;padding:10px;text-align:center;font:inherit}
 .rn-tigre svg{width:92px;height:92px;display:block;margin:-4px auto 0;overflow:visible}
 .rn-tigre b,.rn-bat b{display:block;font:800 1.05rem/1.1 "Baloo 2","Nunito",sans-serif}
@@ -3213,19 +3361,45 @@ function subirNivel(){var c=nivelCalc(),g=+lg(KTN,0)||0;if(c>g){ls(KTN,c);if(g>0
 /* =========================================================
    2. RETO SORPRESA DEL DÍA  (localStorage "ritmo-reto-dia")
    ========================================================= */
-var KRD="ritmo-reto-dia",RETOS=[
- "10 sentadillas con una mano en la cabeza","Aguanta 20 seg colgado con una sonrisa","15 saltos como rana",
- "12 lagartijas con las rodillas en el piso","Camina como cangrejo 20 seg","8 burpees sin quejarte",
+var KRD="ritmo-reto-dia",KRETOS="ritmo-retos",RETOS=[ /* 100 retos para principiantes, sin gym, 1 diferente cada día */
+ "10 sentadillas con una mano en la cabeza","Corre en tu lugar 1 minuto","15 saltos como rana",
+ "12 lagartijas con rodillas","Camina como cangrejo 20 seg","8 burpees sin quejarte",
  "Aguanta 30 seg en sentadilla de pared","20 jumping jacks cantando tu canción favorita","10 zancadas por pierna sin perder el equilibrio",
  "Párate en un pie 30 seg con los ojos cerrados","15 abdominales contando en inglés","Toca tus pies 10 veces sin doblar las rodillas",
- "Aguanta 25 seg en plancha mirando al techo… no, al piso","10 sentadillas sumo bien abajo","Haz 20 seg de rodillas al pecho",
+ "Plancha 30 segundos","20 sentadillas","Haz 20 seg de rodillas al pecho",
  "12 elevaciones de talones cargando una mochila","Camina como oso 15 seg","10 saltos de estrella",
- "Aguanta 20 seg en superman","15 patadas de karate por pierna","Sube y baja una escalera 3 veces",
+ "Aguanta 20 seg en superman","15 patadas de karate por pierna","Sube y baja un escalón 15 veces por pierna",
  "10 fondos en una silla","Boxeo de sombra 30 seg sin parar","8 saltos de tijera bien altos",
  "Aguanta 15 seg en puente de glúteo","12 círculos grandes con cada brazo","10 sentadillas con brinco",
- "20 seg de escalador","Equilibrio: 5 sentadillas en un pie con apoyo","10 lagartijas inclinadas en la mesa"];
-function retoHoy(){var r=lg(KRD,{}),f=hoy();if(!r||r.f!==f){var h=0,i;for(i=0;i<f.length;i++)h=(h*31+f.charCodeAt(i))>>>0;var idx=h%RETOS.length;if(r&&r.i===idx)idx=(idx+7)%RETOS.length;r={f:f,i:idx,hecho:false,total:(r&&r.total)||0};ls(KRD,r)}return r}
-function retoHecho(){var r=retoHoy();if(r.hecho)return;r.hecho=true;r.total=(r.total||0)+1;ls(KRD,r);marcarDia();var _rx=window.rnRetoMult?rnRetoMult():1,_rp=60*_rx;puntos(_rp,"Reto de hoy (x"+(2*_rx)+")");toast("+"+_rp+" puntos (x"+(2*_rx)+"). Eso, wey.");try{confetti()}catch(e){}entreno();}
+ "20 seg de escalador","Equilibrio: 5 sentadillas en un pie con apoyo","10 lagartijas inclinadas en la mesa",
+ "15 sentadillas lentas contando hasta 3 al bajar","Aguanta 30 seg en plancha sin decir ni pío","20 jumping jacks sin parar",
+ "12 lagartijas con las rodillas en el piso, pecho al suelo","10 desplantes hacia atrás por pierna","Aguanta 40 seg en sentadilla de pared",
+ "25 abdominales cortos (crunch)","20 seg de rodillas al pecho súper rápido","Haz 10 sentadillas y 10 jumping jacks, dos vueltas",
+ "12 puentes de glúteo apretando arriba","Aguanta 20 seg en plancha lateral por lado","15 elevaciones de talones en un escalón",
+ "10 burpees suaves, sin brincar si quieres","Camina 2 min por tu casa a paso rápido","20 golpes jab-cross con puños arriba",
+ "15 patadas de burro por pierna","Aguanta 30 seg en posición de silla invisible","10 lagartijas inclinadas en la pared, bien lentas",
+ "20 seg de escalador sin levantar la cadera","12 sentadillas con los brazos estirados al frente","16 toques de hombro en plancha",
+ "10 superman: sube brazos y piernas y aguanta 2 seg","Haz 30 seg de baile como si nadie te viera","20 saltos chiquitos en la punta de los pies",
+ "10 sentadillas con pausa de 2 seg abajo","Aguanta 25 seg en V con las rodillas dobladas","12 zancadas laterales por lado",
+ "20 bicicletas de abdomen lentas","Haz 3 vueltas: 5 sentadillas y 5 lagartijas","Aguanta 30 seg en plancha con brazos estirados",
+ "15 círculos de cadera para cada lado","10 saltos de patinador por lado","20 elevaciones de rodilla caminando en tu lugar",
+ "Aguanta 20 seg en puente de glúteo con una pierna","12 fondos en silla con las rodillas dobladas","30 seg de boxeo de sombra con esquivas",
+ "10 sentadillas tocando el piso con las manos","15 tijeras de piernas acostado","Haz 20 seg de trote en tu lugar levantando talones",
+ "10 lagartijas con pausa abajo de 1 seg","Aguanta 45 seg parado en un pie (cambia a la mitad)","12 abdominales tocando tus rodillas",
+ "20 sentadillas sumo bien abiertas","8 caminatas de manos: de parado a plancha y regresas","15 elevaciones de piernas acostado",
+ "30 seg de jumping jacks lentos sin brincar","10 desplantes caminando por la casa","Aguanta 20 seg colgando las rodillas en plancha (oso)",
+ "12 rotaciones de torso con los brazos abiertos","20 seg de golpes uppercut rápidos","10 sentadillas con salto suavecito",
+ "15 patadas frontales por pierna","Aguanta 30 seg en sentadilla profunda relajada","12 lagartijas diamante con rodillas en el piso",
+ "20 toques de talón acostado (oblicuos)","Sube y baja un escalón 20 veces","10 buenos días: inclínate con la espalda recta",
+ "Aguanta 30 seg en plancha y respira profundo","15 aperturas de brazos con 2 botellas de agua","10 sentadillas con giro de torso arriba",
+ "20 seg de rodillas altas, lo más rápido que puedas","12 remos con mochila por brazo","Haz 2 vueltas: 10 abdominales y 20 seg de plancha",
+ "10 saltos de rana suaves","Aguanta 20 seg en superman sin bajar","15 sentadillas mirando al frente, espalda recta",
+ "20 golpes de gancho (hook) por lado","Estírate 1 min tocando la punta de tus pies","10 lagartijas lentas con rodillas, 3 seg al bajar",
+ "Aguanta 30 seg en escalador lento y controlado"];
+function retoHoy(){var r=lg(KRD,{}),f=hoy();if(!r||r.f!==f||!(r.i>=0&&r.i<RETOS.length)){var d=new Date(),n=Math.round(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5),idx=((n%RETOS.length)+RETOS.length)%RETOS.length;/* día siguiente = reto siguiente: 100 días sin repetir */
+ r={f:f,i:idx,hecho:r&&r.f===f?!!r.hecho:false,total:(r&&r.total)||0};ls(KRD,r)}return r}
+function retoHecho(){var r=retoHoy();if(r.hecho)return;r.hecho=true;r.total=(r.total||0)+1;ls(KRD,r);marcarDia();var rh=lg(KRETOS,{});if(!rh||typeof rh!=="object")rh={};rh.hechos=rh.hechos||{};rh.hechos[r.i+1]=hoy();ls(KRETOS,rh);/* cuáles retos ya hizo (número 1-100 -> fecha) */
+ puntos(30,"Reto de hoy");toast("+30 puntos. Eso, wey.");try{confetti()}catch(e){}entreno();}
 
 /* =========================================================
    3. BATALLA CONTRA EL TIGRE  (localStorage "ritmo-batallas")
@@ -3349,9 +3523,9 @@ var _stN=window.start;if(typeof _stN==="function")window.start=function(){if(noc
    ========================================================= */
 var home=$("vPath"),unit=home&&home.querySelector(".unit");
 var hc=document.createElement("div");hc.className="rn-home";hc.id="rnHome";
-hc.innerHTML='<div class="rn-reto" id="rnReto"><small>RETO DE HOY 🎲</small><b id="rnRetoT"></b><button type="button" class="rn-btn negro" id="rnRetoBtn">¡LO HICE! <span style="opacity:.8">+60 pts (x2)</span></button><div class="rn-ok">✅ Hecho hoy. Mañana sale otro.</div></div>'+
- '<div class="rn-fila"><div class="rn-tigre" id="rnTigre"><div id="rnTigreSvg"></div><b id="rnTigreN">Nivel 1</b><small id="rnTigreE">Cachorro</small><div class="rn-xp"><i id="rnTigreXp"></i></div><small id="rnTigreF"></small></div>'+
- '<button type="button" class="rn-bat" id="rnBatAbre"><small>NUEVO</small><span class="rn-esp">⚔️</span><b>BATALLA</b><small>Rétate con el tigre</small></button></div>';
+hc.innerHTML='<div class="rn-reto" id="rnReto"><small id="rnRetoNum">RETO DE HOY 🎲</small><b id="rnRetoT"></b><button type="button" class="rn-btn negro" id="rnRetoBtn">¡LO HICE! <span style="opacity:.8">+30 pts</span></button><div class="rn-ok">✅ Hecho hoy. Mañana sale otro.</div></div>'+
+ '<div class="rn-fila rn-fila-sola"><div class="rn-tigre" id="rnTigre"><div id="rnTigreSvg"></div><b id="rnTigreN">Nivel 1</b><small id="rnTigreE">Cachorro</small><div class="rn-xp"><i id="rnTigreXp"></i></div><small id="rnTigreF"></small></div>'+
+ '</div>';
 if(unit&&unit.parentNode)unit.parentNode.insertBefore(hc,unit.nextSibling);else if(home)home.insertBefore(hc,home.firstChild);
 var top=document.querySelector("#home > .top");if(top){var nb=document.createElement("div");nb.className="rn-noche-banner";nb.innerHTML="🌙 Ya es noche, hazlo suave";top.parentNode.insertBefore(nb,top.nextSibling)}
 var sk=$("skins");if(sk){var b=document.createElement("button");b.type="button";b.className="rn-noche-btn";b.id="rnNocheBtn";b.textContent="🌙 MODO NOCHE";sk.parentNode.insertBefore(b,sk);b.onclick=function(){setNoche(!noche())}}
@@ -3363,7 +3537,7 @@ var prog=$("vProg");if(prog){
  prog.appendChild(s2);prog.appendChild(s3);}
 
 $("rnRetoBtn").onclick=retoHecho;
-$("rnBatAbre").onclick=batAbrir;$("rnBatX").onclick=batCerrar;$("rnBatGo").onclick=batGo;
+$("rnBatX").onclick=batCerrar;$("rnBatGo").onclick=batGo;
 $("rnBatRin").onclick=function(){batFin(false)};$("rnBatGan").onclick=function(){batFin(true)};
 $("rnBatOtro").onclick=function(){bi=(bi+1+Math.floor(Math.random()*(BRET.length-1)))%BRET.length;batReset();batPinta()};
 $("rnLogroOk").onclick=siguiente;
@@ -3379,7 +3553,7 @@ function tick(){
  if($("rnTigreSvg")){$("rnTigreSvg").innerHTML=tigreSvg();$("rnTigreN").textContent="Nivel "+n;$("rnTigreE").textContent="Tu tigre: "+etapa(n);$("rnTigreXp").style.width=pct.toFixed(0)+"%";
    var sig=n<5?5:n<10?10:n<20?20:0;$("rnTigreF").textContent=sig?"Cambia en nivel "+sig:"Ya es el rey";}
  if($("rnPerfilN"))$("rnPerfilN").innerHTML='<span>Tigre nivel '+n+' · '+etapa(n)+'</span>';
- var r=retoHoy();$("rnRetoT").textContent=RETOS[r.i];$("rnReto").classList.toggle("hecho",!!r.hecho);$("rnRetoBtn").style.display=r.hecho?"none":"";
+ var r=retoHoy();$("rnRetoT").textContent=RETOS[r.i];$("rnRetoNum").textContent="RETO "+(r.i+1)+" de "+RETOS.length;$("rnReto").classList.toggle("hecho",!!r.hecho);$("rnRetoBtn").style.display=r.hecho?"none":"";
  pintaCal();pintaFotos();pintaLogros();try{logros()}catch(e){}
 }
 var _rnR=render;render=function(){var x=_rnR.apply(this,arguments);try{tick()}catch(e){console.warn("v24",e)}return x};
@@ -3433,39 +3607,18 @@ window.ritmoV24={nivel:nivel,setNoche:setNoche,batalla:batAbrir,logro:ganaLogro}
 .rn-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
 .rn-top button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:8px;border:2px solid #1F1A14;border-bottom-width:4px;border-radius:10px 12px 9px 13px;font-weight:900;font-size:.92rem;line-height:1.1;text-align:center}
 .rn-top button:active{transform:translateY(2px);border-bottom-width:2px}
-.rn-top .rul{background:#FFD43B;color:#1F1A14;transform:rotate(-.8deg)}
-.rn-top .jue{background:#1CB0F6;color:#fff;transform:rotate(.6deg)}
-.rn-top .rul.listo{background:#EFE7DA;color:#6B6256}
 .rn-top em{font-style:normal;font-size:1.25rem}
-/* ruleta */
-#rnRul,#rnJue{position:fixed;inset:0;z-index:47;display:none;flex-direction:column;align-items:center;overflow:auto;background:#1F1A14;color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(22px + env(safe-area-inset-bottom,0px));text-align:center}
-#rnRul.on,#rnJue.on{display:flex}
+.rn-top .pel{grid-column:1/-1;background:#1E5BC6;color:#fff;transform:rotate(.4deg)}
+.shop-it .buy{white-space:normal;min-width:104px;max-width:46%;line-height:1.15;text-align:center;flex:none}
+.shop-it .t{min-width:0}
+.shop-bar{margin:6px 0 2px!important;height:8px}
+.shop-num{font-weight:800}
+.shop-tienes{display:block;margin:18px 0 -6px;padding:8px 14px;border-radius:12px;background:var(--surface);border:2px solid var(--line);color:var(--ink);font-weight:900;font-size:1.05rem;text-align:center}
 .rn-cab{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:420px}
 .rn-cab b{font:800 1.4rem "Baloo 2","Nunito",sans-serif;transform:rotate(-1.5deg)}
 .rn-cab .x{background:#fff;color:#1F1A14;border:2px solid #000;border-bottom-width:4px;border-radius:9px 11px 8px 12px;padding:8px 12px;font-weight:900}
-.rn-rueda{position:relative;width:min(84vw,320px);aspect-ratio:1;margin:26px auto 18px}
-.rn-rueda svg.w{width:100%;height:100%;display:block;transition:transform 4.2s cubic-bezier(.15,.7,.1,1);filter:drop-shadow(5px 5px 0 #000)}
-.rn-rueda .pin{position:absolute;left:50%;top:-16px;width:0;height:0;margin-left:-15px;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid #E8453C;filter:drop-shadow(0 2px 0 #000);z-index:2}
-.rn-rueda .cen{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff;border:3px solid #000;display:grid;place-items:center;color:#1F1A14;z-index:2}
-.rn-rueda .cen svg{width:26px;height:26px}
 .rn-res{min-height:3.2em;font:800 1.35rem/1.2 "Baloo 2","Nunito",sans-serif;margin:0 0 14px;max-width:360px}
 .rn-res small{display:block;font:700 .9rem "Nunito",sans-serif;color:#D6CCBC;margin-top:4px}
-#rnRul .rn-btn,#rnJue .rn-btn{width:100%;max-width:340px;border-color:#000}
-/* mini-juego */
-#rnJue{padding-bottom:0;overflow:hidden}
-.rn-hud{display:flex;gap:10px;justify-content:center;margin:10px 0 0;width:100%;max-width:420px}
-.rn-hud span{flex:1;padding:8px;border:2px solid #fff;border-radius:9px 11px 8px 12px;font-weight:900}
-.rn-hud b{display:block;font:800 1.8rem/1 "Baloo 2","Nunito",sans-serif}
-.rn-campo{position:relative;flex:1;width:100%;max-width:520px;margin:12px 0 0;border:2px solid #3A332B;border-bottom:0;border-radius:14px 16px 0 0;background:#2B251E;overflow:hidden;touch-action:manipulation}
-.rn-campo .t{position:absolute;width:86px;height:86px;padding:0;border:0;background:none;transition:left .18s ease,top .18s ease;-webkit-tap-highlight-color:transparent}
-.rn-campo .t svg{width:100%;height:100%;overflow:visible;pointer-events:none}
-.rn-campo .t.pop{animation:rnPop .25s}
-.rn-campo .mas{position:absolute;font:800 1.4rem "Baloo 2",sans-serif;color:#FFD43B;pointer-events:none;animation:rnMas .7s forwards}
-@keyframes rnPop{50%{transform:scale(.8) rotate(-8deg)}}
-@keyframes rnMas{to{transform:translateY(-40px);opacity:0}}
-.rn-intro{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
-.rn-intro p{font:800 1.3rem/1.25 "Baloo 2","Nunito",sans-serif;margin:0 0 14px}
-.rn-intro small{display:block;font-weight:700;color:#D6CCBC;margin:-6px 0 14px}
 /* ropita */
 .rn-ropa{background:#fff;color:#1F1A14;border:2px solid #1F1A14;box-shadow:3px 3px 0 #1F1A14;border-radius:12px 10px 13px 9px;padding:14px;margin:6px 0 20px}
 .rn-ropa h2{margin:0 0 4px}
@@ -3501,22 +3654,8 @@ window.ritmoV24={nivel:nivel,setNoche:setNoche,batalla:batAbrir,logro:ganaLogro}
 :root[data-noche="1"] .rn-ropa h2{color:#FFE7A0!important}
 :root[data-noche="1"] .rn-ropa .prev{background:#2A3B63}
 :root[data-noche="1"] .rn-pz{border-top-color:#2A3B63}
-@media (prefers-reduced-motion:reduce){.rn-rueda svg.w{transition-duration:.01s}}
 </style>
 
-<div id="rnRul" role="dialog" aria-modal="true" aria-label="Ruleta del día">
-  <div class="rn-cab"><b>Ruleta del Día</b><button type="button" class="x" id="rnRulX">Salir</button></div>
-  <div class="rn-rueda"><span class="pin"></span><svg class="w" id="rnRulW" viewBox="-110 -110 220 220" aria-hidden="true"></svg><span class="cen"><i data-lucide="sparkles"></i></span></div>
-  <div class="rn-res" id="rnRulRes" role="status"></div>
-  <button type="button" class="rn-btn" id="rnRulGo">GIRAR</button>
-</div>
-<div id="rnJue" role="dialog" aria-modal="true" aria-label="Mini-juego Toca al Tigre">
-  <div class="rn-cab"><b>Toca al Tigre</b><button type="button" class="x" id="rnJueX">Salir</button></div>
-  <div class="rn-hud"><span>Tiempo<b id="rnJueT">30</b></span><span>Toques<b id="rnJueN">0</b></span></div>
-  <div class="rn-campo" id="rnCampo">
-    <div class="rn-intro" id="rnJueIntro"><div><p id="rnJueMsg">El tigre va a salir por todos lados. Tócalo todas las veces que puedas en 30 segundos.</p><small id="rnJueQ"></small><button type="button" class="rn-btn" id="rnJueGo">EMPEZAR</button></div></div>
-  </div>
-</div>
 <div id="rnRivSheet" role="dialog" aria-modal="true" aria-label="Elegir mi rival"><div class="in"><h2>Elige a tu rival</h2><div id="rnRivOps"></div><button type="button" class="rn-btn blanco" id="rnRivX" style="width:100%;margin-top:6px">Cancelar</button></div></div>
 
 <script>
@@ -3566,58 +3705,6 @@ function pintaRopa(){var box=$("rnRopaL");if(!box)return;var o=ropa(),bal=saldo(
  [].forEach.call(box.querySelectorAll("[data-rb]"),function(b){b.onclick=function(){ropaComprar(b.getAttribute("data-rb"))}});
  [].forEach.call(box.querySelectorAll("[data-rp]"),function(b){b.onclick=function(){var k=b.getAttribute("data-rp");ropaPoner(k,!rnRopaTiene(k))}})}
 function refrescar(){try{render()}catch(e){}try{$("pAv").innerHTML=avHTML();$("tAv").innerHTML=avHTML()}catch(e){}}
-
-/* ============ 4. RULETA DEL DÍA ("ritmo-ruleta") ============ */
-var KRU="ritmo-ruleta",PREM=[
- {k:"p10",l:"+10 pts",c:"#58CC02",t:"#fff",w:30},
- {k:"vida",l:"+1 vida",c:"#1CB0F6",t:"#fff",w:15},
- {k:"p20",l:"+20 pts",c:"#FFD43B",t:"#1F1A14",w:20},
- {k:"retox2",l:"Reto x2",c:"#E8453C",t:"#fff",w:15},
- {k:"troll",l:"Troleo",c:"#F4EBDD",t:"#1F1A14",w:20}];
-var rulGir=false;
-function rul(){var r=lg(KRU,null);return r&&r.f===hoy()?r:null}
-window.rnRetoMult=function(){var r=rul();return r&&r.p==="retox2"?2:1};
-function rueda(){var s="",n=PREM.length,a=360/n,i;function pt(d,r){var t=(d-90)*Math.PI/180;return (r*Math.cos(t)).toFixed(2)+" "+(r*Math.sin(t)).toFixed(2)}
- for(i=0;i<n;i++){var a0=i*a-a/2,a1=i*a+a/2,p=PREM[i];s+='<path d="M0 0L'+pt(a0,104)+'A104 104 0 0 1 '+pt(a1,104)+'Z" fill="'+p.c+'" stroke="#1F1A14" stroke-width="3"/>'+
-  '<text transform="rotate('+(i*a)+') translate(0 -66)" text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="17" fill="'+p.t+'">'+p.l+'</text>'}
- s+='<circle r="104" fill="none" stroke="#1F1A14" stroke-width="5"/>';$("rnRulW").innerHTML=s}
-function rulTexto(r){var p=r.p;return p==="p10"?"¡Ganaste +10 pts!":p==="p20"?"¡Ganaste +20 pts!":p==="vida"?(r.extra?"Ya tenías 5 vidas, te doy +10 pts.":"¡+1 vida! Tu racha queda protegida un día."):p==="retox2"?"¡Reto x2 hoy! El reto de hoy vale el doble.":"El tigre te trolea: 0 pts, inténtalo mañana."}
-function rulAbrir(){rueda();var r=rul();$("rnRulW").style.transition="none";$("rnRulW").style.transform="rotate("+(r?(360-PREM.map(function(x){return x.k}).indexOf(r.p)*72)%360:0)+"deg)";
- $("rnRulRes").innerHTML=r?rulTexto(r)+"<small>Ya giraste hoy. Vuelve mañana.</small>":"Un giro por día. A ver qué te toca.";$("rnRulGo").disabled=!!r;$("rnRulGo").textContent=r?"YA GIRASTE HOY":"GIRAR";
- $("rnRul").classList.add("on");document.body.style.overflow="hidden";ico()}
-function rulCerrar(){if(rulGir)return;$("rnRul").classList.remove("on");document.body.style.overflow=""}
-function rulGirar(){if(rul()||rulGir)return;var tot=PREM.reduce(function(t,p){return t+p.w},0),x=Math.random()*tot,i=0;for(;i<PREM.length;i++){x-=PREM[i].w;if(x<0)break}if(i>=PREM.length)i=PREM.length-1;
- var p=PREM[i],r={f:hoy(),p:p.k};
- if(p.k==="vida"){if((st.stock||0)>=5){r.extra=1}}
- ls(KRU,r);rulGir=true;$("rnRulGo").disabled=true;$("rnRulGo").textContent="Girando…";$("rnRulRes").textContent="";
- var w=$("rnRulW"),fin=360*6+(360-i*72)+(Math.random()*36-18);w.style.transition="none";w.style.transform="rotate(0deg)";void w.offsetWidth;w.style.transition="";w.style.transform="rotate("+fin+"deg)";
- var hecho=false;function listo(){if(hecho)return;hecho=true;rulGir=false;
-  if(p.k==="p10")puntos(10,"Ruleta del día");else if(p.k==="p20")puntos(20,"Ruleta del día");else if(p.k==="vida"){if(r.extra)puntos(10,"Ruleta del día (vidas llenas)");else{st.stock=(st.stock||0)+1;addLog("f","Ruleta del día: +1 vida",0);saveS();try{render()}catch(e){}}}
-  else if(p.k==="retox2")try{render()}catch(e){}
-  $("rnRulRes").innerHTML=rulTexto(r)+(p.k==="troll"?"<small>Jaja, wey.</small>":"");$("rnRulGo").textContent="YA GIRASTE HOY";
-  if(p.k==="p10"||p.k==="p20"||r.extra)try{confetti()}catch(e){}}
- w.addEventListener("transitionend",listo,{once:true});setTimeout(listo,4600)}
-
-/* ============ 6. MINI-JUEGO: TOCA AL TIGRE ("ritmo-minijuego") ============ */
-var KJ="ritmo-minijuego",MAXJ=3,jOn=false,jN=0,jT=0,jInt=null,jMov=null,jFin=0;
-function jHoy(){var o=lg(KJ,null);return o&&o.f===hoy()?o.n||0:0}
-function jQuedan(){return Math.max(0,MAXJ-jHoy())}
-function jAbrir(){jReset();$("rnJue").classList.add("on");document.body.style.overflow="hidden"}
-function jReset(){clearInterval(jInt);clearTimeout(jMov);jOn=false;var t=$("rnCampo").querySelector(".t");if(t)t.remove();$("rnJueT").textContent="30";$("rnJueN").textContent="0";$("rnJueIntro").style.display="";
- var q=jQuedan();$("rnJueQ").textContent=q?"Te quedan "+q+" de "+MAXJ+" juegos hoy":"Ya jugaste "+MAXJ+" veces hoy. Mañana más, wey.";$("rnJueGo").disabled=!q;$("rnJueGo").textContent=q?"EMPEZAR":"MAÑANA MÁS"}
-function jCerrar(){clearInterval(jInt);clearTimeout(jMov);if(jOn){jOn=false;toast("Saliste antes de tiempo. Ese juego ya contó.")}$("rnJue").classList.remove("on");document.body.style.overflow=""}
-function jMover(t){var c=$("rnCampo"),W=c.clientWidth,H=c.clientHeight,s=86;t.style.left=Math.round(6+Math.random()*Math.max(1,W-s-12))+"px";t.style.top=Math.round(6+Math.random()*Math.max(1,H-s-12))+"px";
- clearTimeout(jMov);var vel=Math.max(520,950-jN*14);jMov=setTimeout(function(){if(jOn)jMover(t)},vel)}
-function jGo(){if(!jQuedan())return;ls(KJ,{f:hoy(),n:jHoy()+1});jOn=true;jN=0;jFin=Date.now()+30000;$("rnJueIntro").style.display="none";
- var t=document.createElement("button");t.type="button";t.className="t";t.setAttribute("aria-label","Tigre");t.innerHTML=tigreSvg();$("rnCampo").appendChild(t);
- t.addEventListener("pointerdown",function(e){e.preventDefault();if(!jOn)return;jN++;$("rnJueN").textContent=jN;t.classList.remove("pop");void t.offsetWidth;t.classList.add("pop");
-  var m=document.createElement("span");m.className="mas";m.textContent="+1";m.style.left=(parseFloat(t.style.left)+30)+"px";m.style.top=t.style.top;$("rnCampo").appendChild(m);setTimeout(function(){m.remove()},700);
-  try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}jMover(t)});
- jMover(t);clearInterval(jInt);jInt=setInterval(function(){var s=Math.max(0,Math.ceil((jFin-Date.now())/1000));$("rnJueT").textContent=s;if(s<=0)jTermina()},200)}
-function jTermina(){clearInterval(jInt);clearTimeout(jMov);if(!jOn)return;jOn=false;var t=$("rnCampo").querySelector(".t");if(t)t.remove();
- if(jN>0)puntos(jN,"Mini-juego: Toca al Tigre");
- $("rnJueMsg").textContent="¡Tocaste al tigre "+jN+" veces! +"+jN+" pts";var q=jQuedan();$("rnJueQ").textContent=q?"Te quedan "+q+" de "+MAXJ+" juegos hoy":"Ya jugaste "+MAXJ+" veces hoy. Mañana más, wey.";
- $("rnJueGo").disabled=!q;$("rnJueGo").textContent=q?"OTRA VEZ":"MAÑANA MÁS";$("rnJueIntro").style.display="";if(jN>0)try{confetti()}catch(e){}}
 
 /* ============ 2/5/7/8. LIGA: caras, respuestas, temporada, rival ============ */
 var KRES="ritmo-liga-respuestas",KRIV="ritmo-rival",KMED="ritmo-liga-medallas",KVIS="ritmo-liga-visto";
@@ -3679,13 +3766,11 @@ function fSubir(file){if(!file)return;var rd=new FileReader();rd.onload=function
 
 /* ============ ARMAR (solo se agrega) ============ */
 var unit=document.querySelector("#vPath .unit");
-if(unit){var tp=document.createElement("div");tp.className="rn-top";tp.innerHTML='<button type="button" class="rul" id="rnRulBtn"><em>🎡</em> Ruleta del Día</button><button type="button" class="jue" id="rnJueBtn"><em>🎮</em> Mini-juego: Toca al Tigre</button>';unit.parentNode.insertBefore(tp,unit)}
+if(unit){var tp=document.createElement("div");tp.className="rn-top";tp.innerHTML='<button type="button" class="pel" id="rnCompBtn"><em>💪</em> Competencia de Lagartijas</button>';tp.querySelector("#rnCompBtn").onclick=function(){if(window.ritmoCompetencia)window.ritmoCompetencia()};unit.parentNode.insertBefore(tp,unit)}
 var h2p=[].filter.call(document.querySelectorAll("#vShop h2"),function(h){return /Pieles de la app/.test(h.textContent)})[0];
 if(h2p){var rs=document.createElement("section");rs.className="rn-ropa";rs.innerHTML='<h2>Ropita del Tigre</h2><p class="sub">Cómprale ropa con tus puntos. Se ve en tu perfil, en la Batalla y en la Liga.</p><div class="prev"><span id="rnRopaPrev"></span><div><b>Así se ve tu tigre</b><small id="rnRopaTrae"></small></div></div><div id="rnRopaL"></div>';h2p.parentNode.insertBefore(rs,h2p)}
 var prog=$("vProg");if(prog){var fs=document.createElement("section");fs.className="rn-sec";fs.innerHTML='<h2>🖼️ Mi Fondo</h2><div class="rn-fondo-prev" id="rnFondoPrev"></div><div class="rn-fbtns"><button type="button" class="rn-btn azul" id="rnFondoSub"><i data-lucide="image-plus"></i> Subir mi foto</button><button type="button" class="rn-btn" id="rnFondoUsar"><i data-lucide="check"></i> Usar mi foto</button><button type="button" class="rn-btn blanco" id="rnFondoNormal"><i data-lucide="rotate-ccw"></i> Volver al fondo normal</button></div><input type="file" id="rnFondoIn" accept="image/*" hidden><p class="nota"><i data-lucide="lock"></i> Se guarda solo en este celular, no se sube a ningún lado.</p>';prog.appendChild(fs)}
 
-$("rnRulBtn").onclick=rulAbrir;$("rnRulX").onclick=rulCerrar;$("rnRulGo").onclick=rulGirar;
-$("rnJueBtn").onclick=jAbrir;$("rnJueX").onclick=jCerrar;$("rnJueGo").onclick=jGo;
 $("rnRivX").onclick=function(){$("rnRivSheet").classList.remove("on")};$("rnRivSheet").onclick=function(e){if(e.target===this)this.classList.remove("on")};
 $("rnFondoSub").onclick=function(){$("rnFondoIn").click()};$("rnFondoIn").onchange=function(){fSubir(this.files[0]);this.value=""};
 $("rnFondoUsar").onclick=function(){try{localStorage.setItem(KFO,"1")}catch(e){}fAplicar()};
@@ -3694,9 +3779,7 @@ $("rnFondoNormal").onclick=function(){try{localStorage.setItem(KFO,"0")}catch(e)
 function tick(){
  pintaRopa();
  var pn=$("rnPerfilN");if(pn){var sp=pn.querySelector("span");if(sp&&!sp.querySelector("svg"))sp.insertAdjacentHTML("afterbegin",tigreSvg())}
- var r=rul(),rb=$("rnRulBtn");if(rb){rb.classList.toggle("listo",!!r);rb.innerHTML=r?'<em>🎡</em> Ruleta: ya giraste hoy':'<em>🎡</em> Ruleta del Día'}
- var jb=$("rnJueBtn");if(jb)jb.innerHTML='<em>🎮</em> Mini-juego: Toca al Tigre'+(jQuedan()<MAXJ?' · '+jQuedan()+'/'+MAXJ:'');
- var lb=document.querySelector("#rnRetoBtn span");if(lb){var m=rnRetoMult();lb.textContent="+"+(60*m)+" pts (x"+(2*m)+")"}
+ var lb=document.querySelector("#rnRetoBtn span");if(lb)lb.textContent="+30 pts";
 }
 var _r25=render;render=function(){var x=_r25.apply(this,arguments);try{tick()}catch(e){console.warn("v25",e)}return x};
 fAplicar();
@@ -3735,9 +3818,9 @@ ico();
 :root[data-fondo="1"] .rv13-cal span,:root[data-fondo="1"] .xnote,:root[data-fondo="1"] .xmed{color:#5E554A}
 :root[data-fondo="1"] .rn-noche-banner{background:rgba(255,231,160,.92)}
 :root[data-fondo="1"] .rn-estrellas{display:none!important}
-:root[data-fondo="1"] #rnBat,:root[data-fondo="1"] #rnRul,:root[data-fondo="1"] #rnJue,:root[data-fondo="1"] #rnLag,:root[data-fondo="1"] #rv15,:root[data-fondo="1"] #rv16{
+:root[data-fondo="1"] #rnBat,:root[data-fondo="1"] #rnLag,:root[data-fondo="1"] #rv15,:root[data-fondo="1"] #rv16{
   background:linear-gradient(rgba(18,14,10,.74),rgba(18,14,10,.74)),var(--rn-fondo) center/cover no-repeat!important}
-:root[data-fondo="1"] .rn-campo,:root[data-fondo="1"] #rv16 .stage{background-color:rgba(43,37,30,.55)!important}
+:root[data-fondo="1"] #rv16 .stage{background-color:rgba(43,37,30,.55)!important}
 /* ---------- 13. Competencia de lagartijas ---------- */
 .rn-top .lag{grid-column:1/-1;background:#E8453C;color:#fff;transform:rotate(-.4deg)}
 #rnBat .rn-lagbtn{margin:10px auto 0;max-width:340px;width:100%;background:#E8453C;border-color:#000}
@@ -3931,7 +4014,7 @@ function recuperar(file){if(!file)return;var r=new FileReader();r.onload=functio
  alert(fail?"Se recuperó casi todo ("+ok+" datos). "+fail+" no cupieron en el celular.":"¡Listo! Se recuperó tu progreso.");location.reload()};r.readAsText(file)}
 
 /* ===== ARMAR ===== */
-var tp=document.querySelector("#vPath .rn-top");if(tp&&!$("rnLagBtn")){var b1=document.createElement("button");b1.type="button";b1.className="lag";b1.id="rnLagBtn";b1.innerHTML="<em>💪</em> Competencia de Lagartijas";tp.appendChild(b1);b1.onclick=abrir}
+var tp=null;/* Competencia de Lagartijas ya no va en Home */if(tp&&!$("rnLagBtn")){var b1=document.createElement("button");b1.type="button";b1.className="lag";b1.id="rnLagBtn";b1.innerHTML="<em>💪</em> Competencia de Lagartijas";tp.appendChild(b1);b1.onclick=abrir}
 var bi=document.querySelector("#rnBat .in");if(bi&&!$("rnLagBtn2")){var b2=document.createElement("button");b2.type="button";b2.className="rn-btn rn-lagbtn";b2.id="rnLagBtn2";b2.textContent="💪 Competencia de Lagartijas";bi.appendChild(b2);b2.onclick=function(){try{$("rnBatX").click()}catch(e){}abrir()}}
 var pn=$("rnPerfilN")||document.querySelector("#vProg .pbanner");if(pn&&!$("rnBackup")){var s=document.createElement("section");s.className="rn-backup";s.id="rnBackup";
  s.innerHTML='<h2>Respaldo</h2><p>Guarda un archivo con todo tu progreso (puntos, nivel, racha, ropita, historial, fotos de Mi Cambio y tu fondo). Si cambias de celular o se borra la app, lo recuperas con ese archivo. No incluye los videos.</p><div class="fil"><button type="button" class="rn-btn" id="rnBkSave">💾 Guardar mi progreso</button><button type="button" class="rn-btn blanco" id="rnBkLoad">📂 Recuperar mi progreso</button></div><input type="file" id="rnBkIn" accept="application/json,.json,text/plain" hidden>';
@@ -4132,7 +4215,7 @@ function copiar(t){function ok(){toast("¡Copiado, wey! Pégalo donde quieras.")
 
 /* ===== ARMAR (solo se agrega) ===== */
 var go=$("go");if(go&&!$("rnApuBtn")){var ab=document.createElement("button");ab.type="button";ab.className="go2 rn-apu";ab.id="rnApuBtn";go.parentNode.insertBefore(ab,go.nextSibling);ab.onclick=apuAbrir}
-var hm=$("rnHome");if(hm&&!$("rnFan")){var fd=document.createElement("div");fd.className="rn-fan";fd.id="rnFan";fd.setAttribute("role","status");
+var hm=null;/* el Fantasma ya no va en Home */if(hm&&!$("rnFan")){var fd=document.createElement("div");fd.className="rn-fan";fd.id="rnFan";fd.setAttribute("role","status");
  fd.innerHTML='<span class="fx" aria-hidden="true">👻</span><div class="tx"><small>EL FANTASMA</small><b id="rnFanTx"></b><button type="button" class="rn-btn" id="rnFanBtn"></button><button type="button" class="no" id="rnFanNo">Ahorita no, Fantasma</button></div>';
  hm.insertBefore(fd,hm.firstChild);$("rnFanBtn").onclick=fanBtn;$("rnFanNo").onclick=function(){ls(KFA,{k:llaveNoche(),e:"no"});pintaFan()}}
 var ropa=document.querySelector("#vShop .rn-ropa"),pieles=[].filter.call(document.querySelectorAll("#vShop h2"),function(h){return /Pieles de la app/.test(h.textContent)})[0],ancla=ropa||pieles;
@@ -4760,6 +4843,215 @@ var _tLg=window.tab;if(typeof _tLg==="function"){window.tab=function(n){var r=_t
 setTimeout(function(){try{revisar();pinta()}catch(e){}},1500);
 pinta();ico();
 window.ritmoLogros={revisar:revisar,pinta:pinta};
+})();
+</script>
+<!-- ===== RITMO v39: recuperar racha con lección sin puntos + lecciones guardadas ===== -->
+<style id="ritmo-v39-css">
+.ritmo-rec{display:block;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:3px 3px 0 var(--line);text-align:center}
+.ritmo-rec.hide{display:none}
+.card .ritmo-rec b,.ritmo-rec b{display:block;font-size:1.02rem;font-weight:900;margin-bottom:10px;line-height:1.3}
+.ritmo-rec button{width:100%;min-height:46px;border:2px solid #1F1A14;border-bottom-width:4px;border-radius:12px;background:#FF5A1F;color:#fff;font-weight:900;font-size:1rem;letter-spacing:.02em;cursor:pointer}
+.ritmo-rec button:disabled{background:#BDBDBD;color:#555;border-color:#8A8A8A;cursor:not-allowed}
+.ritmo-rec small{display:block;margin-top:6px;color:var(--muted);font-weight:700;font-size:.8rem}
+#ritmoRecBanner{display:none;position:fixed;left:0;right:0;top:0;z-index:40;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#FF5A1F;color:#fff;font-weight:900;font-size:.85rem;text-align:center;line-height:1.25;border-bottom:2px solid #1F1A14;pointer-events:none}
+html[data-ritmo-rec="1"] #ritmoRecBanner{display:block}
+html[data-ritmo-rec="1"] #run{padding-top:46px}
+@media (max-width:512px){.card #cT,.card #cD{padding-right:104px}}
+.card .ritmo-bm{position:absolute;right:54px;bottom:200px;z-index:2;width:48px;height:48px;border-radius:16px;border:2px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;padding:0;margin:0;box-shadow:0 4px 0 var(--line);cursor:pointer}
+.card .ritmo-bm svg{width:22px;height:22px}
+.card .ritmo-bm.on{color:#E5484D}
+.card .ritmo-bm.on svg{fill:#E5484D;stroke:#E5484D}
+@media (min-width:513px){.card .ritmo-bm{bottom:auto;top:10px;right:10px}}
+.ritmo-gl-vacio{color:var(--muted);font-weight:600;margin:6px 0 4px}
+.ritmo-gl .ic.on{color:#E5484D}
+</style>
+<div id="ritmoRecBanner" role="status">MODO RECUPERACIÓN - Sin puntos, solo recuperas tu racha</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var KREC="ritmo-recuperacion",KGL="ritmo-lecciones-guardadas";
+function lg(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function raw(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function setRaw(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var x=$("xtoast");if(!x){alert(t);return}x.textContent=t;x.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove("on")},3000)}
+function ico(){try{lucide.createIcons()}catch(e){}}
+function dia(n){var d=new Date();return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n))}
+function lunes(k){var p=String(k).split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+function irTab(n){try{(window.tab||tab)(n)}catch(e){}}
+
+/* =========================================================
+   1. RECUPERAR RACHA  (localStorage "ritmo-recuperacion")
+   ========================================================= */
+var REC={on:false,dia:null,x:0,win:0,apu:null};
+/* ¿Perdió la racha por fallar SOLO ayer? -> {dia: ayer, x: días que tenía} */
+function perdida(){var set={},cov=(st&&st.cov)||{},y1=dia(1),y2=dia(2),x=0,j,k;
+ mem.forEach(function(e){if(e&&e.d)set[e.d]=1});
+ if(set[y1]||cov[y1])return null;           /* ayer sí cuenta: no perdió nada */
+ if(!set[y2]&&!cov[y2])return null;         /* falló 2 días o más: ya se perdió */
+ for(j=2;j<400;j++){k=dia(j);if(set[k])x++;else if(cov[k])continue;else break}
+ return x>0?{dia:y1,x:x}:null}
+function usadaSemana(){var r=lg(KREC,null),f=r&&(r.f||r);return !!(f&&typeof f==="string"&&lunes(f)===lunes(dia(0)))}
+function pintaRec(){var box=$("ritmoRec");if(!box)return;var p=REC.on?null:perdida();box.classList.toggle("hide",!p);if(!p)return;
+ var us=usadaSemana(),b=$("ritmoRecBtn");
+ $("ritmoRecT").textContent="¡Perdiste tu racha de "+p.x+(p.x===1?" día":" días")+"! ¿La recuperamos?";
+ b.disabled=us;b.textContent=us?"Ya usaste tu recuperación esta semana":"RECUPERAR CON LECCIÓN";
+ $("ritmoRecN").textContent=us?"Se vuelve a poder el lunes, wey.":"Haces tu siguiente lección sin puntos y te regresamos la racha. 1 vez por semana."}
+function recEmpezar(){var p=perdida();if(!p||usadaSemana()){pintaRec();return}
+ REC.on=true;REC.dia=p.dia;REC.x=p.x;
+ /* sin apuesta en modo recuperación: la guardamos y la regresamos al final */
+ REC.apu=raw("ritmo-apuesta");var a=lg("ritmo-apuesta",null);if(a&&a.activa)ls("ritmo-apuesta",{activa:false});else REC.apu=null;
+ document.documentElement.setAttribute("data-ritmo-rec","1");
+ sel=-1;needScroll=true;irTab("p");try{render()}catch(e){}   /* sel=-1 -> la siguiente lección de su camino */
+ var go=$("go");if(go)go.click()}
+function recFin(){REC.on=false;document.documentElement.removeAttribute("data-ritmo-rec");
+ var ap=REC.apu;REC.apu=null;if(ap!=null)setTimeout(function(){setRaw("ritmo-apuesta",ap);try{render()}catch(e){}},400)}
+
+/* al terminar la lección en modo recuperación: racha sí, puntos no */
+var _fRec=finish;finish=function(){
+ if(!REC.on||(window.routine&&routine.id==="warm"))return _fRec.apply(this,arguments);
+ var b0=st.bonus||0,s0=st.spent||0,n0=mem.length,l0=(st.log||[]).length,ft0=raw("ritmo-ft"),co0=raw("ritmo-comida"),r;
+ if(co0!=null)setRaw("ritmo-comida",JSON.stringify({pend:[]}));   /* la comida del tigre se guarda para la próxima */
+ REC.win=Date.now()+3000;
+ try{r=_fRec.apply(this,arguments)}finally{if(co0!=null)setRaw("ritmo-comida",co0)}
+ var k=mem.length-n0;
+ if(k>0){
+  /* se quitan TODOS los puntos que dio la lección (+30, Fuerza Total, apuesta...), menos logros y liga */
+  var nuevos=(st.log||[]).slice(l0),deja=nuevos.filter(function(x){return x&&(x.t==="l"||/^Logro/.test(x.n||""))}),extra=0;
+  deja.forEach(function(x){extra+=(+x.p||0)});
+  st.log=(st.log||[]).slice(0,l0).concat(deja);st.bonus=b0+extra-30*k;st.spent=s0;
+  addLog("m","Modo recuperación: lección sin puntos",-30*k);
+  setRaw("ritmo-ft",ft0);
+  st.cov=st.cov||{};st.cov[REC.dia]=1;saveS();
+  ls(KREC,{f:dia(0),dia:REC.dia,x:REC.x});
+  var dm=$("doneMsg");if(dm)dm.textContent=(window.routine&&routine.n?routine.n+": ":"")+"MODO RECUPERACIÓN · 0 puntos. Recuperaste tu racha de "+REC.x+(REC.x===1?" día":" días")+".";
+  recFin();try{render()}catch(e){}
+  setTimeout(function(){try{confetti()}catch(e){}toast("¡Racha recuperada! Sigue así, wey, pero esta vez sin puntos.")},250);
+ }else recFin();   /* "Muy rápido": no cuenta, puede volver a intentarlo */
+ return r};
+/* durante la recuperación no salen avisos de puntos */
+var _swRec=showWin;showWin=function(r,t,msg){if(Date.now()<REC.win&&/punto|pts|Gym completo|FUERZA/i.test(String(msg||"")))return;return _swRec.apply(this,arguments)};
+/* si se sale con el botón de parar, se acaba el modo recuperación */
+var stopB=$("stop");if(stopB)stopB.addEventListener("click",function(){if(REC.on)recFin()},true);
+/* si cierra la ventana de intensidad sin empezar, también */
+var iNo=$("iNo");if(iNo)iNo.addEventListener("click",function(){if(REC.on){recFin();try{render()}catch(e){}}});
+
+/* =========================================================
+   2. LECCIONES GUARDADAS  (localStorage "ritmo-lecciones-guardadas")
+   ========================================================= */
+function guardadas(){var a=lg(KGL,[]);return Array.isArray(a)?a:[]}
+function llave(){return lvi+"-"+sel}
+function esGuardada(k){return guardadas().some(function(x){return x&&x.k===k})}
+function minDe(t){var m=String(t||"").match(/~\s*(\d+)\s*min/);return m?+m[1]:0}
+function toggleBm(){var a=guardadas(),k=llave(),i=-1;a.forEach(function(x,j){if(x&&x.k===k)i=j});
+ if(i>=0){a.splice(i,1);ls(KGL,a);toast("Lección quitada de guardadas")}
+ else{a.push({k:k,g:lvi,i:sel,n:($("cT")||{}).textContent||"Lección",m:minDe(($("cD")||{}).textContent),ts:Date.now()});ls(KGL,a);toast("Lección guardada")}
+ pintaBm();pintaGl()}
+function pintaBm(){var b=$("ritmoBm");if(!b)return;var on=esGuardada(llave());b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"Quitar de guardadas":"Guardar lección")}
+function empezarGl(x){if(!x)return;var g=+x.g,i=+x.i;if(!(g>=0&&g<GR.length))return;
+ if(i>gCnt(GR[g])){toast("Esa lección todavía está bloqueada, wey.");return}
+ lvi=g;sel=i;needScroll=true;try{localStorage.setItem("ritmo-nivel2",lvi)}catch(e){}
+ irTab("p");try{render()}catch(e){}var go=$("go");if(go)go.click()}
+function pintaGl(){var box=$("ritmoGl");if(!box)return;var a=guardadas();
+ if(!a.length){box.innerHTML='<p class="ritmo-gl-vacio">Aún no tienes lecciones guardadas. Pícale al bookmark en cualquier lección.</p>';return}
+ box.innerHTML=a.map(function(x,j){return '<div class="item ritmo-gl"><div class="ic on"><i data-lucide="bookmark"></i></div><div class="t"><b>'+esc(x.n||"Lección")+'</b><small>'+(x.m?"~"+x.m+" min":"")+'</small></div><button type="button" class="buy" data-gl="'+j+'">EMPEZAR</button></div>'}).join("");
+ [].forEach.call(box.querySelectorAll("[data-gl]"),function(b){b.onclick=function(){empezarGl(guardadas()[+b.getAttribute("data-gl")])}});ico()}
+
+/* ---------- armar la pantalla (solo se agrega) ---------- */
+var lc=$("ligCard"),vp=$("vPath");
+var crd=$("card");
+if((crd||vp)&&!$("ritmoRec")){var rc=document.createElement("section");rc.className="ritmo-rec hide";rc.id="ritmoRec";rc.setAttribute("role","status");
+ rc.innerHTML='<b id="ritmoRecT"></b><button type="button" id="ritmoRecBtn">RECUPERAR CON LECCIÓN</button><small id="ritmoRecN"></small>';
+ if(crd)crd.insertBefore(rc,crd.firstChild);else vp.insertBefore(rc,vp.firstChild);   /* arriba de la tarjeta de la lección, siempre a la vista */
+ $("ritmoRecBtn").onclick=recEmpezar}
+var cd=document.querySelector("#card > div");
+if(cd&&!$("ritmoBm")){var bm=document.createElement("button");bm.type="button";bm.className="ritmo-bm";bm.id="ritmoBm";bm.innerHTML='<i data-lucide="bookmark"></i>';cd.appendChild(bm);bm.onclick=toggleBm}
+var av=$("avance"),h2=av&&av.previousElementSibling;
+if(h2&&!$("ritmoGl")){var t=document.createElement("h2");t.textContent="Mis lecciones guardadas";var gl=document.createElement("div");gl.id="ritmoGl";h2.parentNode.insertBefore(t,h2);h2.parentNode.insertBefore(gl,h2)}
+var run=$("run"),bn=$("ritmoRecBanner");if(run&&bn)run.insertBefore(bn,run.firstChild);
+
+var _rV39=render;render=function(){var x=_rV39.apply(this,arguments);try{pintaRec();pintaBm();pintaGl()}catch(e){console.warn("v39",e)}return x};
+try{pintaRec();pintaBm();pintaGl();ico()}catch(e){}
+window.ritmoV39={perdida:perdida,recuperar:recEmpezar,guardadas:guardadas};
+})();
+</script>
+<!-- ===== RITMO v40: ABDOMEN de calistenia en las lecciones de Ejercicio + muñequitos del calentamiento ===== -->
+<style id="ritmo-v40-css">
+.gx-item .ab-pts{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#FFD23F;color:#1F1A14;font-weight:900;font-size:.78rem}
+.gx-item.ab-warm small{color:var(--g)}
+</style>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ST2(o){var r={},k;for(k in ST)r[k]=o[k]||ST[k];return r}
+/* ---------- muñequitos nuevos (mismo dibujo que los demás: van de la pose a a la b en loop) ---------- */
+var BAN=[14,124,168,14];   /* banca para el dragon flag */
+PO.crunch={a:{h:[46,136],n:[58,139],p:[96,144],k:[118,116],f:[138,148],k2:[116,118],f2:[136,148],e:[64,128],a:[78,126]},
+           b:{h:[64,110],n:[71,119],p:[96,144],k:[118,116],f:[138,148],k2:[116,118],f2:[136,148],e:[82,114],a:[96,110]}};
+PO.elev={a:{h:[40,137],n:[52,139],p:[96,145],k:[126,146],f:[158,146],k2:[126,147],f2:[158,147],e:[66,146],a:[82,147]},
+         b:{h:[40,137],n:[52,139],p:[96,145],k:[104,116],f:[110,86],k2:[106,117],f2:[112,88],e:[66,146],a:[82,147]}};
+PO.dragonA={bench:BAN,a:{h:[38,116],n:[50,116],p:[62,74],k:[82,46],f:[104,62],k2:[84,48],f2:[106,64],e:[32,104],a:[24,118]},
+            b:{h:[38,116],n:[50,116],p:[90,96],k:[122,82],f:[144,98],k2:[124,84],f2:[146,100],e:[32,104],a:[24,118]}};
+PO.dragon={bench:BAN,a:{h:[38,116],n:[50,116],p:[60,72],k:[70,44],f:[80,16],k2:[72,45],f2:[82,17],e:[32,104],a:[24,118]},
+           b:{h:[38,116],n:[50,116],p:[96,100],k:[134,88],f:[172,78],k2:[135,89],f2:[173,79],e:[32,104],a:[24,118]}};
+/* calentamiento: un muñequito por paso */
+PO.wCuello={a:ST2({h:[95,47]}),b:ST2({h:[111,47]})};
+PO.wHombros={a:ST2({e:[108,74],a:[110,96]}),b:ST2({e:[110,38],a:[104,18]})};
+PO.wMunecas={a:ST2({e:[120,70],a:[138,62]}),b:ST2({e:[120,70],a:[138,80]})};
+PO.wCadera={a:ST2({p:[92,92],k:[96,120],k2:[94,120],n:[103,56]}),b:ST2({p:[110,92],k:[106,120],k2:[104,120],n:[99,56]})};
+PO.wRodillas={a:ST,b:ST2({h:[104,55],n:[102,66],p:[96,100],k:[112,124],k2:[110,124],e:[118,76],a:[134,78]})};
+PO.wJacks={a:ST2({e:[106,72],a:[108,96]}),b:ST2({h:[103,40],n:[101,51],p:[100,87],k:[112,116],f:[124,146],k2:[88,116],f2:[76,146],e:[120,34],a:[130,12]})};
+var WPOSE=["wCuello","wHombros","wMunecas","wCadera","wRodillas","wJacks"];
+
+/* ---------- los 100 ejercicios de abdomen (lección 1 a 100 del camino Ejercicio) ---------- */
+function abdomen(n){   /* n = número de lección, 1..100 */
+ var e;
+ if(n<=25)e={n:"Crunch normal",p:"crunch",nv:"Fácil",reps:9+n,d:"Boca arriba con las rodillas dobladas. Sube los hombros del piso apretando la panza y baja lento. No jales el cuello."};
+ else if(n<=50)e={n:"Elevación de piernas",p:"elev",nv:"Medio",reps:8+(n-26),d:"Boca arriba, piernas estiradas. Súbelas hasta arriba sin despegar la espalda baja y bájalas lento sin tocar el piso."};
+ else if(n<=75)e={n:"Dragon Flag asistido",p:"dragonA",nv:"Difícil",reps:5+Math.floor((n-51)*7/24),d:"En una banca o el piso, agárrate atrás de la cabeza. Sube el cuerpo con las rodillas dobladas y bájalo lento, recto de hombros a rodillas."};
+ else e={n:"Dragon Flag completo",p:"dragon",nv:"Experto",reps:3+Math.floor((Math.min(n,100)-76)*7/24),d:"Agárrate atrás de la cabeza, sube el cuerpo recto como tabla con las piernas estiradas y bájalo lento sin doblar la cadera."};
+ return {n:e.n,p:e.p,s:3,r:e.reps+" reps",d:e.d,ab:1,abPts:10,abNv:e.nv}}
+window.ritmoAbdomen=abdomen;
+function esEje(gi){return (GR[gi]||{}).id==="eje"}
+function esLagartija(e){return /lagartija|flexi/i.test(e.n)||e.p==="flexr"||e.p==="flex"}
+/* orden: (calentamiento) -> lagartija -> ABDOMEN -> los demás */
+var _lvAb=LVc;LVc=function(gi,i){var o=_lvAb.apply(this,arguments);if(!esEje(gi)||!o||!o.ex)return o;
+ var ex=o.ex.slice(),j=-1;ex.forEach(function(e,k){if(j<0&&esLagartija(e))j=k});
+ var lag=j>=0?ex.splice(j,1):[];
+ o.ex=lag.concat([abdomen(i+1)],ex);return o};
+
+/* ---------- Ver ejercicios: 1. Calentamiento con su muñequito, luego los demás en orden ---------- */
+var _ogAb=window.openGuide;
+window.openGuide=function(){var r=_ogAb.apply(this,arguments);try{
+ var L=FZ.apply(LVc(lvi,sel)),items=document.querySelectorAll("#guide .gx-item");
+ if(!esEje(lvi)||!items.length||document.querySelector("#guide .ab-warm"))return r;
+ var w=document.createElement("div");w.className="gx-item ab-warm";
+ w.innerHTML='<svg id="gWarmFig" viewBox="0 0 200 170" aria-hidden="true"></svg><div><b>1. Calentamiento</b><small>'+FZ.WARM.length+' pasos · 3 minutos</small><p>'+FZ.WARM.map(function(x){return x.n}).join(" · ")+'</p></div>';
+ items[0].parentNode.insertBefore(w,items[0]);
+ /* el muñequito del calentamiento va cambiando de paso */
+ var k=0,svg=$("gWarmFig");figure(svg,WPOSE[0]);
+ clearInterval(window.__abWarmT);window.__abWarmT=setInterval(function(){if(!svg.isConnected){clearInterval(window.__abWarmT);return}k=(k+1)%WPOSE.length;anims=anims.filter(function(o){return o.s!==svg});figure(svg,WPOSE[k])},4800);
+ [].forEach.call(items,function(it,i){var b=it.querySelector("b"),e=L.ex[i];if(!b||!e)return;b.textContent=(i+2)+". "+e.n;
+  if(e.ab){var sm=it.querySelector("small");if(sm)sm.innerHTML=e.s+" series · "+e.r+' <span class="ab-pts">+'+e.abPts+' pts</span>'}});
+}catch(x){console.warn("abdomen guia",x)}return r};
+
+/* ---------- durante la lección: el calentamiento también con muñequito ---------- */
+var _nsAb=window.nextStep;
+window.nextStep=function(){var r=_nsAb.apply(this,arguments);try{var s=steps[idx],fg=$("fig");
+ if(s&&s.k==="warm"&&fg){fg.style.display="";anims=anims.filter(function(o){return o.s!==fg});figure(fg,WPOSE[(s.wi||0)%WPOSE.length])}
+ if(s&&s.k==="work"&&s.e&&s.e.ab){var c=$("count");if(c)c.textContent=c.textContent+" · Abdomen "+s.e.abNv+" +"+s.e.abPts+" pts"}
+}catch(x){}return r};
+try{nextStep=window.nextStep}catch(x){}
+
+/* ---------- +10 pts del abdomen al terminar la lección (no en modo recuperación) ---------- */
+var _fAb=finish;finish=function(){
+ var rt=window.routine,ab=rt&&rt.ex&&rt.ex.filter(function(e){return e.ab})[0],n0=mem.length,
+     rec=document.documentElement.getAttribute("data-ritmo-rec")==="1";
+ var r=_fAb.apply(this,arguments);
+ try{if(ab&&!rec&&mem.length>n0){st.bonus=(st.bonus||0)+ab.abPts;addLog("f","Abdomen: "+ab.n,ab.abPts);saveS();
+   var dm=$("doneMsg");if(dm)dm.textContent+=" · Abdomen ("+ab.n+") +"+ab.abPts+" pts";try{render()}catch(x){}}}catch(x){}
+ return r};
 })();
 </script>
 </body>
