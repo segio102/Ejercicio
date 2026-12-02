@@ -4976,5 +4976,83 @@ try{pintaRec();pintaBm();pintaGl();ico()}catch(e){}
 window.ritmoV39={perdida:perdida,recuperar:recEmpezar,guardadas:guardadas};
 })();
 </script>
+<!-- ===== RITMO v40: ABDOMEN de calistenia en las lecciones de Ejercicio + muñequitos del calentamiento ===== -->
+<style id="ritmo-v40-css">
+.gx-item .ab-pts{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#FFD23F;color:#1F1A14;font-weight:900;font-size:.78rem}
+.gx-item.ab-warm small{color:var(--g)}
+</style>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ST2(o){var r={},k;for(k in ST)r[k]=o[k]||ST[k];return r}
+/* ---------- muñequitos nuevos (mismo dibujo que los demás: van de la pose a a la b en loop) ---------- */
+var BAN=[14,124,168,14];   /* banca para el dragon flag */
+PO.crunch={a:{h:[46,136],n:[58,139],p:[96,144],k:[118,116],f:[138,148],k2:[116,118],f2:[136,148],e:[64,128],a:[78,126]},
+           b:{h:[64,110],n:[71,119],p:[96,144],k:[118,116],f:[138,148],k2:[116,118],f2:[136,148],e:[82,114],a:[96,110]}};
+PO.elev={a:{h:[40,137],n:[52,139],p:[96,145],k:[126,146],f:[158,146],k2:[126,147],f2:[158,147],e:[66,146],a:[82,147]},
+         b:{h:[40,137],n:[52,139],p:[96,145],k:[104,116],f:[110,86],k2:[106,117],f2:[112,88],e:[66,146],a:[82,147]}};
+PO.dragonA={bench:BAN,a:{h:[38,116],n:[50,116],p:[62,74],k:[82,46],f:[104,62],k2:[84,48],f2:[106,64],e:[32,104],a:[24,118]},
+            b:{h:[38,116],n:[50,116],p:[90,96],k:[122,82],f:[144,98],k2:[124,84],f2:[146,100],e:[32,104],a:[24,118]}};
+PO.dragon={bench:BAN,a:{h:[38,116],n:[50,116],p:[60,72],k:[70,44],f:[80,16],k2:[72,45],f2:[82,17],e:[32,104],a:[24,118]},
+           b:{h:[38,116],n:[50,116],p:[96,100],k:[134,88],f:[172,78],k2:[135,89],f2:[173,79],e:[32,104],a:[24,118]}};
+/* calentamiento: un muñequito por paso */
+PO.wCuello={a:ST2({h:[95,47]}),b:ST2({h:[111,47]})};
+PO.wHombros={a:ST2({e:[108,74],a:[110,96]}),b:ST2({e:[110,38],a:[104,18]})};
+PO.wMunecas={a:ST2({e:[120,70],a:[138,62]}),b:ST2({e:[120,70],a:[138,80]})};
+PO.wCadera={a:ST2({p:[92,92],k:[96,120],k2:[94,120],n:[103,56]}),b:ST2({p:[110,92],k:[106,120],k2:[104,120],n:[99,56]})};
+PO.wRodillas={a:ST,b:ST2({h:[104,55],n:[102,66],p:[96,100],k:[112,124],k2:[110,124],e:[118,76],a:[134,78]})};
+PO.wJacks={a:ST2({e:[106,72],a:[108,96]}),b:ST2({h:[103,40],n:[101,51],p:[100,87],k:[112,116],f:[124,146],k2:[88,116],f2:[76,146],e:[120,34],a:[130,12]})};
+var WPOSE=["wCuello","wHombros","wMunecas","wCadera","wRodillas","wJacks"];
+
+/* ---------- los 100 ejercicios de abdomen (lección 1 a 100 del camino Ejercicio) ---------- */
+function abdomen(n){   /* n = número de lección, 1..100 */
+ var e;
+ if(n<=25)e={n:"Crunch normal",p:"crunch",nv:"Fácil",reps:9+n,d:"Boca arriba con las rodillas dobladas. Sube los hombros del piso apretando la panza y baja lento. No jales el cuello."};
+ else if(n<=50)e={n:"Elevación de piernas",p:"elev",nv:"Medio",reps:8+(n-26),d:"Boca arriba, piernas estiradas. Súbelas hasta arriba sin despegar la espalda baja y bájalas lento sin tocar el piso."};
+ else if(n<=75)e={n:"Dragon Flag asistido",p:"dragonA",nv:"Difícil",reps:5+Math.floor((n-51)*7/24),d:"En una banca o el piso, agárrate atrás de la cabeza. Sube el cuerpo con las rodillas dobladas y bájalo lento, recto de hombros a rodillas."};
+ else e={n:"Dragon Flag completo",p:"dragon",nv:"Experto",reps:3+Math.floor((Math.min(n,100)-76)*7/24),d:"Agárrate atrás de la cabeza, sube el cuerpo recto como tabla con las piernas estiradas y bájalo lento sin doblar la cadera."};
+ return {n:e.n,p:e.p,s:3,r:e.reps+" reps",d:e.d,ab:1,abPts:10,abNv:e.nv}}
+window.ritmoAbdomen=abdomen;
+function esEje(gi){return (GR[gi]||{}).id==="eje"}
+function esLagartija(e){return /lagartija|flexi/i.test(e.n)||e.p==="flexr"||e.p==="flex"}
+/* orden: (calentamiento) -> lagartija -> ABDOMEN -> los demás */
+var _lvAb=LVc;LVc=function(gi,i){var o=_lvAb.apply(this,arguments);if(!esEje(gi)||!o||!o.ex)return o;
+ var ex=o.ex.slice(),j=-1;ex.forEach(function(e,k){if(j<0&&esLagartija(e))j=k});
+ var lag=j>=0?ex.splice(j,1):[];
+ o.ex=lag.concat([abdomen(i+1)],ex);return o};
+
+/* ---------- Ver ejercicios: 1. Calentamiento con su muñequito, luego los demás en orden ---------- */
+var _ogAb=window.openGuide;
+window.openGuide=function(){var r=_ogAb.apply(this,arguments);try{
+ var L=FZ.apply(LVc(lvi,sel)),items=document.querySelectorAll("#guide .gx-item");
+ if(!esEje(lvi)||!items.length||document.querySelector("#guide .ab-warm"))return r;
+ var w=document.createElement("div");w.className="gx-item ab-warm";
+ w.innerHTML='<svg id="gWarmFig" viewBox="0 0 200 170" aria-hidden="true"></svg><div><b>1. Calentamiento</b><small>'+FZ.WARM.length+' pasos · 3 minutos</small><p>'+FZ.WARM.map(function(x){return x.n}).join(" · ")+'</p></div>';
+ items[0].parentNode.insertBefore(w,items[0]);
+ /* el muñequito del calentamiento va cambiando de paso */
+ var k=0,svg=$("gWarmFig");figure(svg,WPOSE[0]);
+ clearInterval(window.__abWarmT);window.__abWarmT=setInterval(function(){if(!svg.isConnected){clearInterval(window.__abWarmT);return}k=(k+1)%WPOSE.length;anims=anims.filter(function(o){return o.s!==svg});figure(svg,WPOSE[k])},4800);
+ [].forEach.call(items,function(it,i){var b=it.querySelector("b"),e=L.ex[i];if(!b||!e)return;b.textContent=(i+2)+". "+e.n;
+  if(e.ab){var sm=it.querySelector("small");if(sm)sm.innerHTML=e.s+" series · "+e.r+' <span class="ab-pts">+'+e.abPts+' pts</span>'}});
+}catch(x){console.warn("abdomen guia",x)}return r};
+
+/* ---------- durante la lección: el calentamiento también con muñequito ---------- */
+var _nsAb=window.nextStep;
+window.nextStep=function(){var r=_nsAb.apply(this,arguments);try{var s=steps[idx],fg=$("fig");
+ if(s&&s.k==="warm"&&fg){fg.style.display="";anims=anims.filter(function(o){return o.s!==fg});figure(fg,WPOSE[(s.wi||0)%WPOSE.length])}
+ if(s&&s.k==="work"&&s.e&&s.e.ab){var c=$("count");if(c)c.textContent=c.textContent+" · Abdomen "+s.e.abNv+" +"+s.e.abPts+" pts"}
+}catch(x){}return r};
+try{nextStep=window.nextStep}catch(x){}
+
+/* ---------- +10 pts del abdomen al terminar la lección (no en modo recuperación) ---------- */
+var _fAb=finish;finish=function(){
+ var rt=window.routine,ab=rt&&rt.ex&&rt.ex.filter(function(e){return e.ab})[0],n0=mem.length,
+     rec=document.documentElement.getAttribute("data-ritmo-rec")==="1";
+ var r=_fAb.apply(this,arguments);
+ try{if(ab&&!rec&&mem.length>n0){st.bonus=(st.bonus||0)+ab.abPts;addLog("f","Abdomen: "+ab.n,ab.abPts);saveS();
+   var dm=$("doneMsg");if(dm)dm.textContent+=" · Abdomen ("+ab.n+") +"+ab.abPts+" pts";try{render()}catch(x){}}}catch(x){}
+ return r};
+})();
+</script>
 </body>
 </html>
