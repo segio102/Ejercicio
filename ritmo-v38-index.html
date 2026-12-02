@@ -5054,5 +5054,21 @@ var _fAb=finish;finish=function(){
  return r};
 })();
 </script>
+<!-- ===== RITMO v41: contraste en la pantalla de la lección (tema Fondo normal: fondo beige) ===== -->
+<style id="ritmo-v41-contraste">
+/* Con el "Fondo normal" (sin piel) la lección queda sobre beige: el texto blanco no se veía (1.05:1). Aquí va en negro. */
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) body.work,
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) body.rest{background-color:#EDE4D3!important;color:#111111!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .phase,
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .name,
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .next{color:#111111!important;font-weight:900!important;opacity:1!important;text-shadow:none!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .desc,
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .count{color:#222222!important;opacity:1!important;text-shadow:none!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .time{color:#000000!important;font-weight:900!important;text-shadow:none!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .ring .track{stroke:rgba(0,0,0,.18)!important;stroke-width:3!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .ring .bar{stroke:#000000!important;stroke-width:3!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .ctrls .btn{color:#000000!important;background:#FFFFFF!important;border:2px solid #000000!important;opacity:1!important;text-shadow:none!important}
+:root:not([data-skin]):not([data-noche="1"]):not([data-fondo="1"]) #run .fig{color:#111111!important}
+</style>
 </body>
 </html>
