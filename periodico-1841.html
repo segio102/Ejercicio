@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El Siglo XIX, 1841</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,36 +14,19 @@
    PICTURE: cada hoja es el objeto: papel amarillento, arrugado, manchado, de bordes rotos.
    COLOUR and TYPE: sólo tinta negra sobre papel de trapo; gótica en la cabecera, Fell y Old Standard en el cuerpo.
    LAYOUT: hojas apiladas de 920px; tres columnas, salvo la opinión (dos) y los avisos (cajas). */
-:root{color-scheme:light dark;--mesa:light-dark(#5a4a36,#1b1611);--tinta:#1a1611;--papel:#e4cf9c}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root{color-scheme:light;--tinta:#000000;--papel:#f5e8c8}
+*{min-width:0}
 html{scroll-padding-top:64px}
-body{margin:0;background:var(--mesa);background-image:radial-gradient(circle at 30% 20%,rgba(255,255,255,.06),transparent 60%),repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px);color:var(--tinta);font:16px/1.5 "Old Standard TT",Georgia,"Times New Roman",serif;overflow-x:clip}
-nav.indice{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,10px);background:rgba(20,15,10,.92);border-bottom:1px solid #000}
-nav.indice a{flex:none;color:#e9dcbc;text-decoration:none;font:15px "IM Fell English SC",serif;padding:10px 12px;min-height:44px;display:flex;align-items:center;border:1px solid transparent}
-nav.indice a:hover,nav.indice a:focus-visible{border-color:#e9dcbc;outline:none}
-.pila{padding:clamp(18px,4vw,54px) max(3vw,8px);display:grid;gap:clamp(34px,5vw,70px);justify-items:center}
-.hoja{position:relative;width:100%;max-width:920px;padding:clamp(22px,4.5vw,58px) clamp(16px,4.5vw,60px) clamp(30px,5vw,64px);
- background-color:var(--papel);
- background-image:
-  radial-gradient(ellipse 22% 16% at 82% 12%,rgba(140,90,30,.30),rgba(140,90,30,.12) 60%,transparent 72%),
-  radial-gradient(ellipse 14% 10% at 14% 78%,rgba(120,75,25,.28),transparent 70%),
-  radial-gradient(circle at 64% 70%,transparent 7%,rgba(110,70,20,.22) 7.6%,transparent 8.6%),
-  radial-gradient(ellipse 60% 55% at 50% 45%,rgba(255,245,215,.45),transparent 75%),
-  radial-gradient(ellipse at center,transparent 55%,rgba(110,70,25,.55) 100%),
-  linear-gradient(97deg,transparent 47%,rgba(80,50,15,.20) 49.6%,rgba(255,250,230,.25) 50.4%,transparent 53%),
-  linear-gradient(3deg,transparent 31%,rgba(80,50,15,.16) 33%,rgba(255,250,230,.2) 33.6%,transparent 36%),
-  linear-gradient(-2deg,transparent 64%,rgba(80,50,15,.18) 66%,rgba(255,250,230,.22) 66.6%,transparent 69%),
-  linear-gradient(38deg,transparent 18%,rgba(80,50,15,.14) 20%,rgba(255,250,230,.16) 20.5%,transparent 23%),
-  linear-gradient(-52deg,transparent 72%,rgba(80,50,15,.14) 74%,rgba(255,250,230,.16) 74.5%,transparent 77%);
- filter:drop-shadow(0 10px 18px rgba(0,0,0,.55));transform:rotate(var(--g,0deg))}
-.hoja::before,.hoja::after{content:"";position:absolute;inset:0;pointer-events:none;clip-path:inherit}
-/* arrugas: relieve de turbulencia */
-.hoja::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .02' numOctaves='5' seed='7'/%3E%3CfeDiffuseLighting lighting-color='%23fff' surfaceScale='7'%3E%3CfeDistantLight azimuth='45' elevation='38'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E");background-size:600px 600px;mix-blend-mode:multiply;opacity:.72}
-/* grano y motas */
-.hoja::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .08 0 0 0 1.1 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.75}
-.hoja>*{position:relative;z-index:1}
-.tx{color:var(--tinta);text-shadow:0 0 .6px rgba(26,22,17,.7)}
+body{background:white !important;color:#000000;font:16px/1.5 "Old Standard TT",Georgia,"Times New Roman",serif;overflow-x:clip}
+nav.indice{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,10px);background:white}
+nav.indice a{flex:none;font:15px "IM Fell English SC",serif;padding:10px 12px;min-height:44px;display:flex;align-items:center}
+.pila{padding:clamp(14px,3vw,40px) max(3vw,8px);display:grid;gap:clamp(24px,4vw,48px);justify-items:center}
+.hoja{position:relative;width:100%;max-width:920px;padding:clamp(22px,4.5vw,58px) clamp(16px,4.5vw,60px) clamp(30px,5vw,64px);background:#f5e8c8}
+.page{background:#f5e8c8 !important;border:none !important;box-shadow:none !important;outline:none !important}
+.page::before,.page::after{display:none !important}
+a,a:visited,a:hover{color:black !important;text-decoration:none !important;border:none !important}
+.tx{color:#000000}
 /* cabecera idéntica */
 .cab{text-align:center;border-bottom:3px double var(--tinta);padding-bottom:6px;margin-bottom:6px}
 .cab .lema{display:flex;justify-content:space-between;gap:10px;font:italic 13px "IM Fell English",serif;border-bottom:1px solid var(--tinta);padding-bottom:4px}
@@ -53,8 +37,8 @@ nav.indice a:hover,nav.indice a:focus-visible{border-color:#e9dcbc;outline:none}
 h2{font:700 clamp(24px,4.4vw,40px)/1.05 "Old Standard TT",serif;text-align:center;margin:6px 0 6px;text-wrap:balance}
 h3{font:700 17px/1.15 "Old Standard TT",serif;text-align:center;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
 .sub{text-align:center;font:italic 17px/1.35 "IM Fell English",serif;margin:0 auto 12px;max-width:640px}
-.col3{column-count:3;column-gap:26px;column-rule:1px solid rgba(26,22,17,.7);text-align:justify;hyphens:auto}
-.col2{column-count:2;column-gap:34px;column-rule:1px solid rgba(26,22,17,.7);text-align:justify;hyphens:auto;font-size:17px}
+.col3{column-count:3;column-gap:26px;column-rule:1px solid #000000;text-align:justify;hyphens:auto}
+.col2{column-count:2;column-gap:34px;column-rule:1px solid #000000;text-align:justify;hyphens:auto;font-size:17px}
 .col3 p,.col2 p{margin:0 0 .7em;text-indent:1.3em}
 .col3 .art{break-inside:avoid-column;margin-bottom:12px}
 .cap::first-letter{float:left;font:400 3.4em/.82 "UnifrakturMaguntia",serif;padding:4px 6px 0 0}
@@ -82,7 +66,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .firma{text-align:right;font:italic 17px "IM Fell English",serif;margin-top:8px}
 .cita{font:italic 20px/1.35 "IM Fell English",serif;text-align:center;border-top:1px solid var(--tinta);border-bottom:1px solid var(--tinta);padding:10px 4px;margin:12px 0;break-inside:avoid-column;text-indent:0!important}
 /* fuentes */
-.fuentes{column-count:3;column-gap:26px;column-rule:1px solid rgba(26,22,17,.7)}
+.fuentes{column-count:3;column-gap:26px;column-rule:1px solid #000000}
 .fuentes ol{margin:0;padding:0;list-style:none}
 .fuentes li{padding-left:1.6em;text-indent:-1.6em;margin-bottom:9px;font-size:14.5px;line-height:1.38;break-inside:avoid}
 .fin{text-align:center;margin-top:20px;border:3px double var(--tinta);padding:18px 10px}
@@ -100,7 +84,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <main class="pila" id="pila">
 
 <!-- ========== HOJA 1 · PORTADA ========== -->
-<article class="hoja tx" id="h1" data-n="1">
+<article class="hoja page tx" id="h1" data-n="1">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 1</div></header>
  <div class="seccion">Portada</div>
  <h2 style="font-size:clamp(34px,7vw,64px)">MÉXICO EN 1841</h2>
@@ -139,7 +123,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 2 · POLÍTICA ========== -->
-<article class="hoja tx" id="h2" data-n="2">
+<article class="hoja page tx" id="h2" data-n="2">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 2</div></header>
  <div class="seccion">Política</div>
  <h2>El Gobierno del General Santa Anna</h2>
@@ -166,7 +150,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 3 · SOCIEDAD ========== -->
-<article class="hoja tx" id="h3" data-n="3">
+<article class="hoja page tx" id="h3" data-n="3">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 3</div></header>
  <div class="seccion">Sociedad y Vida Cotidiana</div>
  <h2>Cuadros de Costumbres de la Capital</h2>
@@ -197,7 +181,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 4 · CULTURA ========== -->
-<article class="hoja tx" id="h4" data-n="4">
+<article class="hoja page tx" id="h4" data-n="4">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 4</div></header>
  <div class="seccion">Cultura y Educación</div>
  <h2>De las Letras, las Bellas Artes y la Instrucción Pública</h2>
@@ -228,7 +212,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 5 · ECONOMÍA ========== -->
-<article class="hoja tx" id="h5" data-n="5">
+<article class="hoja page tx" id="h5" data-n="5">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 5</div></header>
  <div class="seccion">Economía</div>
  <h2>Boletín Mercantil: Minas, Haciendas y Precios Corrientes</h2>
@@ -302,7 +286,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 6 · RELIGIÓN ========== -->
-<article class="hoja tx" id="h6" data-n="6">
+<article class="hoja page tx" id="h6" data-n="6">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 6</div></header>
  <div class="seccion">Religión</div>
  <h2>La Fe del Pueblo Mexicano</h2>
@@ -331,7 +315,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 7 · INNOVACIONES ========== -->
-<article class="hoja tx" id="h7" data-n="7">
+<article class="hoja page tx" id="h7" data-n="7">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 7</div></header>
  <div class="seccion">Innovaciones Tecnológicas</div>
  <h2>Las Maravillas del Siglo de las Luces y del Vapor</h2>
@@ -340,13 +324,13 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
  <div class="col3">
   <div class="art"><h3>El daguerrotipo</h3>
    <svg class="grabado" viewBox="0 0 240 150" role="img" aria-label="Grabado de una cámara de daguerrotipo sobre trípode">
-    <defs><pattern id="hach" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1a1611" stroke-width="1.1"/></pattern></defs>
-    <g fill="none" stroke="#1a1611" stroke-width="1.6">
+    <defs><pattern id="hach" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#000" stroke-width="1.1"/></pattern></defs>
+    <g fill="none" stroke="#000" stroke-width="1.6">
      <rect x="60" y="30" width="80" height="56" fill="url(#hach)"/><rect x="140" y="38" width="44" height="40"/>
-     <rect x="184" y="46" width="22" height="24" fill="#1a1611"/><circle cx="214" cy="58" r="8"/>
+     <rect x="184" y="46" width="22" height="24" fill="#000"/><circle cx="214" cy="58" r="8"/>
      <rect x="72" y="20" width="56" height="10"/><path d="M80 86 L50 146 M100 86 L100 146 M120 86 L150 146"/>
      <path d="M40 146 H160" stroke-width="1"/><path d="M146 44 v28 M154 44 v28 M162 44 v28 M170 44 v28 M178 44 v28" stroke-width=".8"/></g>
-    <text x="120" y="12" text-anchor="middle" font-family="IM Fell English, serif" font-style="italic" font-size="11" fill="#1a1611">Aparato de Mr. Daguerre</text>
+    <text x="120" y="12" text-anchor="middle" font-family="IM Fell English, serif" font-style="italic" font-size="11" fill="#000">Aparato de Mr. Daguerre</text>
    </svg>
    <p class="cap">El invento de Mr. Daguerre, presentado a la Academia de Ciencias de París hace apenas dos años, ha llegado ya a nuestra República. Por medio de una cámara oscura y de una lámina de cobre plateada y expuesta a los vapores de yodo, la luz misma dibuja la imagen de los objetos con una fidelidad que ningún pincel alcanza.</p>
    <p>Ya se han tomado vistas de la Catedral y de la Plaza Mayor. Los retratos exigen todavía que la persona permanezca inmóvil varios minutos, con la cabeza sujeta por un apoyo de hierro; mas se asegura que pronto bastarán algunos segundos.</p></div>
@@ -368,7 +352,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 8 · AVISOS ========== -->
-<article class="hoja tx" id="h8" data-n="8">
+<article class="hoja page tx" id="h8" data-n="8">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 8</div></header>
  <div class="seccion">Avisos y Comercio</div>
  <div class="avisos">
@@ -395,7 +379,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 9 · OPINIÓN ========== -->
-<article class="hoja tx" id="h9" data-n="9">
+<article class="hoja page tx" id="h9" data-n="9">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 9</div></header>
  <div class="seccion">Artículo Final y Opinión</div>
  <h2 style="font-size:clamp(30px,6vw,54px)">El Periódico es la Voz del Pueblo</h2>
@@ -418,7 +402,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </article>
 
 <!-- ========== HOJA 10 · FUENTES ========== -->
-<article class="hoja tx" id="h10" data-n="10">
+<article class="hoja page tx" id="h10" data-n="10">
  <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 10</div></header>
  <div class="seccion">Fuentes y Contraportada</div>
  <h2>Fuentes Consultadas</h2>
@@ -444,26 +428,5 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
  <div class="pie"><span>Laus Deo</span><span>Hoja 10 de 10</span></div>
 </article>
 </main>
-<script>
-{
- // Bordes rotos: un contorno irregular distinto para cada hoja, medido en píxeles y con semilla fija.
- const azar = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
- const borde = (n, W, H) => {
-  const r = azar(n * 9973 + 17), p = [], paso = 18, dent = () => r() * 9 + (r() < .12 ? r() * 14 : 0), f = v => v.toFixed(1) + 'px';
-  for (let x = 0; x <= W; x += paso) p.push(`${f(x)} ${f(dent())}`);
-  for (let y = 0; y <= H; y += paso) p.push(`${f(W - dent())} ${f(y)}`);
-  for (let x = W; x >= 0; x -= paso) p.push(`${f(x)} ${f(H - dent())}`);
-  for (let y = H; y >= 0; y -= paso) p.push(`${f(dent())} ${f(y)}`);
-  return `polygon(${p.join(',')})`;
- };
- const hojas = [...document.querySelectorAll('.hoja')];
- const roBordes = new ResizeObserver(es => es.forEach(e => { const h = e.target; h.style.clipPath = borde(+h.dataset.n, h.offsetWidth, h.offsetHeight); }));
- hojas.forEach(h => {
-  const r = azar(+h.dataset.n * 31 + 5);
-  h.style.setProperty('--g', ((r() - .5) * 1.4).toFixed(2) + 'deg');
-  roBordes.observe(h);
- });
-}
-</script>
 </body>
 </html>
