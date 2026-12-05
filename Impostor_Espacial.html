@@ -190,9 +190,12 @@
     position: absolute;
     width: 80px;
     height: 80px;
-    border-radius: 17px;
-    background: repeating-linear-gradient(45deg, #1c2340, #1c2340 10px, #262e54 10px, #262e54 20px);
-    border: 5px solid #4a5486;
+    border-radius: 12px;
+    /* Rejilla gris con 3 rayas */
+    background: linear-gradient(#5d6577 0 0) 50% 25%/70% 9px no-repeat,
+                linear-gradient(#5d6577 0 0) 50% 50%/70% 9px no-repeat,
+                linear-gradient(#5d6577 0 0) 50% 75%/70% 9px no-repeat, #2b303c;
+    border: 5px solid #8a93a6;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -200,6 +203,9 @@
     color: #7c88c4;
     z-index: 5;
   }
+  .fixPanel.fixed { background:#2e7d4f; border-color:#4dd67e; }
+  #world.commsDown .task { visibility: hidden; }
+  #sabO2Btn { background:#2e9e8f; color:#fff; }
   @keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.12);} 100%{transform:scale(1);} }
   .player {
     position: absolute;
@@ -552,6 +558,7 @@
   <button class="hudBtn" id="meetingBtn" style="display:none" onclick="openVote(false)">🚨 Reunión (<span id="meetingsLeft">2</span>)</button>
   <button class="hudBtn" id="sabLightsBtn" style="display:none" onclick="triggerSabotage('lights')">💡 Luces</button>
   <button class="hudBtn" id="sabCommsBtn" style="display:none" onclick="triggerSabotage('comms')">📡 Comms</button>
+  <button class="hudBtn" id="sabO2Btn" style="display:none" onclick="triggerSabotage('o2')">🫁 O2</button>
   <button class="hudBtn" id="sabReactorBtn" style="display:none; background:#c0392b;" onclick="triggerSabotage('reactor')">☢️ Reactor</button>
   <button class="hudBtn" id="disguiseBtn" style="display:none; background:#20c997;" onclick="tryDisguise()">🎭 Camuflarse</button>
   <button class="hudBtn" id="dissolveBtn" style="display:none; background:#8e44ad;" onclick="tryDissolveBody()">🧪 Disolver</button>
@@ -779,14 +786,40 @@ HALLS.forEach(h=>{
   h.endB = {room: rb, p: h.pts[h.pts.length-1],   edge: roomEdgeOf(h.pts[h.pts.length-1], rb)};
 });
 
+// Cada codo del trazado se redondea con una curva Bézier cuadrática; dos codos
+// seguidos en sentido contrario forman la "S". h.d es el path SVG que se dibuja y
+// h.curve la misma curva muestreada, que es la que se usa para caminar.
+function smoothHall(h){
+  const P = h.pts, R = 34*MAPK, curve = [P[0]];
+  let d = 'M'+P[0].x+' '+P[0].y;
+  for(let i=1;i<P.length-1;i++){
+    const a = P[i-1], c = P[i], b = P[i+1];
+    const lin = Math.hypot(c.x-a.x, c.y-a.y), lout = Math.hypot(b.x-c.x, b.y-c.y);
+    const r = Math.min(R, lin/2, lout/2);
+    const s0 = {x:c.x+(a.x-c.x)/lin*r, y:c.y+(a.y-c.y)/lin*r};
+    const e0 = {x:c.x+(b.x-c.x)/lout*r, y:c.y+(b.y-c.y)/lout*r};
+    d += ' L'+s0.x+' '+s0.y+' Q'+c.x+' '+c.y+' '+e0.x+' '+e0.y;
+    curve.push(s0);
+    for(let k=1;k<=10;k++){
+      const t = k/10, u = 1-t;
+      curve.push({x:u*u*s0.x+2*u*t*c.x+t*t*e0.x, y:u*u*s0.y+2*u*t*c.y+t*t*e0.y});
+    }
+  }
+  const L = P[P.length-1];
+  d += ' L'+L.x+' '+L.y;
+  curve.push(L);
+  h.d = d; h.curve = curve;
+}
+HALLS.forEach(smoothHall);
+
 // Tramos transitables de cada pasillo (rectos o en diagonal). Un punto es suelo si
 // está a menos de medio ancho del eje del tramo: es exactamente la forma que se
 // dibuja (trazo de ancho fijo con uniones redondeadas), así no hay esquinas falsas.
 const hallSegs = [];
 HALLS.forEach(h=>{
   const half = HALL_W/2;
-  for(let i=0;i<h.pts.length-1;i++){
-    const p = h.pts[i], q = h.pts[i+1];
+  for(let i=0;i<h.curve.length-1;i++){
+    const p = h.curve[i], q = h.curve[i+1];
     const dx = q.x-p.x, dy = q.y-p.y;
     hallSegs.push({ax:p.x, ay:p.y, dx, dy, len2: dx*dx+dy*dy || 1,
       x0: Math.min(p.x,q.x)-half, x1: Math.max(p.x,q.x)+half,
@@ -819,14 +852,15 @@ const VENT_DEFS = { // posiciones [x, y] en unidades del mapa
   nav: [[905,258],[905,325]],
   weapons: [[815,110]],
   cafe: [[575,135]],
-  admin: [[595,265]]
+  admin: [[595,265]],
+  storage: [[510,350]]
 };
 // Redes de ventilación: desde una ventilación solo puedes ir a las de su misma red.
 const VENT_GROUPS = [
-  ['elec','medbay','security'],
-  ['reactor','lower','upper'],
-  ['cafe','admin','weapons'],
-  ['nav','shields']
+  ['cafe','admin','storage'],
+  ['medbay','security','elec'],
+  ['reactor','upper','lower'],
+  ['shields','nav','weapons']
 ];
 const vents = Object.entries(VENT_DEFS).flatMap(([id, list])=>
   list.map(([x,y])=>({x:x*MAPK, y:y*MAPK, room: roomById[id].name, roomId:id,
@@ -837,7 +871,7 @@ function buildVents(){
   ventEls = vents.map(v=>{
     const el = document.createElement('div');
     el.className = 'vent';
-    el.textContent = '▦';
+    el.textContent = '';
     el.style.left = (v.x-40)+'px';
     el.style.top = (v.y-40)+'px';
     el.title = v.room;
@@ -1021,7 +1055,7 @@ let you_originalColor = null;
 let disguiseRevertTimer = null;
 
 // ---- Cámaras de seguridad (consola en la sala de Seguridad) ----
-const CAM_ROOMS = ['cafe','nav','elec','shields'];
+const CAM_ROOMS = ['admin','nav','medbay','elec'];
 const CAM_CONSOLE = (()=>{ const p = at('security', 0.5, 0.3); return {x:p.x, y:p.y}; })();
 let inCams = false;
 let camLast = 0;
@@ -1128,7 +1162,7 @@ function endReactor(fixed){
   sabotageActive = null;
   reactorHold = 0;
   reactorCooldownUntil = now + REACTOR_COOLDOWN;
-  sabotageCooldownUntil = now + 10000;
+  sabotageCooldownUntil = now + 30000;
   reactorHelpers().forEach(n=>{ n.reactorPanel = null; });
   [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.reactorPanel = null; });
   reactorPanelEls.forEach(el=>el.classList.remove('active','manned'));
@@ -1198,7 +1232,7 @@ function buildMiniMap(){
   svg.innerHTML = '';
   HALLS.forEach(h=>{
     const pl = document.createElementNS(NS,'polyline');
-    pl.setAttribute('points', h.pts.map(q=>(q.x/MAPK)+','+(q.y/MAPK)).join(' '));
+    pl.setAttribute('points', h.curve.map(q=>(q.x/MAPK)+','+(q.y/MAPK)).join(' '));
     pl.setAttribute('fill','none'); pl.setAttribute('stroke','#2c3563'); pl.setAttribute('stroke-width','20');
     svg.appendChild(pl);
   });
@@ -1371,26 +1405,31 @@ function buildCorridors(){
   svg.setAttribute('width', AREA_W); svg.setAttribute('height', AREA_H);
   svg.setAttribute('viewBox', '0 0 '+AREA_W+' '+AREA_H);
   svg.style.cssText = 'position:absolute;left:0;top:0;z-index:2;pointer-events:none;';
+  // Azulejos sutiles sobre el azul clarito del pasillo.
+  const T = 66;
+  svg.innerHTML = '<defs><pattern id="hallTiles" patternUnits="userSpaceOnUse" width="'+T+'" height="'+T+'">'
+    + '<rect width="'+T+'" height="'+T+'" fill="#7ea3c0"/>'
+    + '<path d="M0 0H'+T+'M0 0V'+T+'" stroke="#6d92af" stroke-width="3" fill="none"/></pattern></defs>';
   // Los extremos que tocan una sala se alargan unos píxeles hacia dentro para abrir el muro.
-  function drawPts(h){
-    const pts = h.pts.map(q=>({x:q.x, y:q.y}));
-    const ext = 6;
-    const push = (a, b)=>{ const L = Math.hypot(a.x-b.x, a.y-b.y) || 1; a.x += (a.x-b.x)/L*ext; a.y += (a.y-b.y)/L*ext; };
-    if(h.endA.edge) push(pts[0], pts[1]);
-    if(h.endB.edge) push(pts[pts.length-1], pts[pts.length-2]);
-    return pts.map(q=>q.x+','+q.y).join(' ');
+  function pathOf(h){
+    const ext = 6, P = h.pts;
+    const out = (p, q)=>{ const L = Math.hypot(p.x-q.x, p.y-q.y) || 1; return {x:p.x+(p.x-q.x)/L*ext, y:p.y+(p.y-q.y)/L*ext}; };
+    let d = h.d;
+    if(h.endA.edge){ const s0 = out(P[0], P[1]); d = 'M'+s0.x+' '+s0.y+' L'+d.slice(1); }
+    if(h.endB.edge){ const e0 = out(P[P.length-1], P[P.length-2]); d += ' L'+e0.x+' '+e0.y; }
+    return d;
   }
-  [[HALL_W+8, '#454f8c'], [HALL_W, '#7ea3c0']].forEach(([width, color])=>{
+  [[HALL_W+8, '#454f8c'], [HALL_W, 'url(#hallTiles)']].forEach(([width, color])=>{
     HALLS.forEach(h=>{
-      const pl = document.createElementNS(NSS, 'polyline');
-      pl.setAttribute('points', drawPts(h));
-      pl.setAttribute('fill', 'none');
-      pl.setAttribute('stroke', color);
-      pl.setAttribute('stroke-width', width);
+      const pa = document.createElementNS(NSS, 'path');
+      pa.setAttribute('d', pathOf(h));
+      pa.setAttribute('fill', 'none');
+      pa.setAttribute('stroke', color);
+      pa.setAttribute('stroke-width', width);
       // Uniones redondeadas: mismo ancho en todo el recorrido y misma forma que pointWalkable().
-      pl.setAttribute('stroke-linejoin', 'round');
-      pl.setAttribute('stroke-linecap', 'butt');
-      svg.appendChild(pl);
+      pa.setAttribute('stroke-linejoin', 'round');
+      pa.setAttribute('stroke-linecap', 'butt');
+      svg.appendChild(pa);
     });
   });
   area.appendChild(svg);
@@ -1529,7 +1568,73 @@ const taskSpots = TASK_DEFS.map(([type, room, fx, fy, label])=>{
   const p = at(room, fx, fy);
   return {type, room, label, x:p.x-32.5, y:p.y-32.5};
 });
-const FIX_PANEL = (()=>{ const p = at('storage', 0.5, 0.62); return {x:p.x-17, y:p.y-17}; })(); // Almacén
+// Paneles de reparación: Luces en Electricidad, Comunicaciones en Comunicaciones,
+// y O2 necesita el código en dos paneles (O2 y Administración).
+const FIX_SPOTS = [
+  ['lights','elec',0.2,0.55,'💡'], ['comms','comms',0.5,0.55,'📡'],
+  ['o2','o2',0.5,0.3,'🫁'], ['o2','admin',0.5,0.3,'🫁']
+].map(([type, room, fx, fy, icon])=>{ const p = at(room, fx, fy); return {type, room, roomName:roomById[room].name, x:p.x, y:p.y, icon, el:null, done:false}; });
+const O2_TIME = 60;
+let o2Left = 0, o2Code = '';
+function buildFixPanels(){
+  FIX_SPOTS.forEach(f=>{
+    const el = document.createElement('div');
+    el.className = 'fixPanel';
+    el.textContent = f.icon;
+    el.title = 'Reparar sabotaje (E)';
+    el.style.left = (f.x-17)+'px';
+    el.style.top = (f.y-17)+'px';
+    area.appendChild(el);
+    f.el = el; f.done = false;
+  });
+}
+// Repara un panel (jugador o bot). O2 solo se arregla cuando los 2 paneles tienen el código.
+function fixSpot(f, who){
+  if(sabotageActive!==f.type || f.done) return;
+  f.done = true;
+  if(f.el){ f.el.classList.remove('active'); f.el.classList.add('fixed'); }
+  if(f.type==='o2' && FIX_SPOTS.some(g=>g.type==='o2' && !g.done)){
+    showToast('🫁 Código '+o2Code+' ingresado en '+f.roomName+(who!=='TÚ' ? ' por '+who : '')+'. ¡Falta el otro panel!');
+    return;
+  }
+  showToast('🛠️ ¡Sabotaje reparado'+(who!=='TÚ' ? ' por '+who : '')+'!');
+  clearSabotage();
+}
+function o2Fail(){
+  clearSabotage();
+  if(role==='crew') endGame(false, '🫁 ¡Se acabó el oxígeno! Nadie puso el código a tiempo en O2 y Administración. 💀');
+  else endGame(true, '🫁 ¡Se acabó el oxígeno! La tripulación no reparó el O2 a tiempo. La nave es tuya. 😈');
+}
+// Bots tripulantes que van a reparar: el más cercano a cada panel pendiente.
+function updateSabotageBots(){
+  const now = Date.now();
+  const helpers = reactorHelpers();
+  helpers.forEach(n=>{ n.sabGoal = null; });
+  if(!sabotageActive || sabotageActive==='reactor') return;
+  const used = new Set();
+  FIX_SPOTS.filter(f=>f.type===sabotageActive && !f.done).forEach(f=>{
+    let best = null, bd = Infinity;
+    helpers.forEach(n=>{
+      if(used.has(n) || (n.reactorDelayUntil && now < n.reactorDelayUntil)) return;
+      const d = dist(n.x+PCX,n.y+PCY,f.x,f.y);
+      if(d < bd){ bd = d; best = n; }
+    });
+    if(best){ used.add(best); best.sabGoal = f; }
+  });
+}
+function botFixStep(n){
+  const f = n.sabGoal, now = Date.now();
+  if(dist(n.x+PCX,n.y+PCY,f.x,f.y) > 24*SCALE){ n.fixFor = null; flowMove(n, f.x, f.y, NPC_SPEED()); return; }
+  if(n.fixFor!==f){ n.fixFor = f; n.fixStart = now; }
+  if(now - n.fixStart >= 2000){ n.fixFor = null; fixSpot(f, n.name); }
+}
+function updateO2Banner(){
+  const banner = document.getElementById('reactorBanner');
+  banner.style.display = 'block';
+  const left = FIX_SPOTS.filter(f=>f.type==='o2' && !f.done).map(f=>f.roomName);
+  banner.innerHTML = '🫁 ¡OXÍGENO AGOTÁNDOSE! 0:'+String(Math.max(0,o2Left)).padStart(2,'0')
+    + '<br><span style="font-size:12px;font-weight:normal;">Código: '+o2Code+' · Falta ponerlo en: '+(left.join(' y ')||'—')+'</span>';
+}
 
 function makeCharacter(id, colorHex, label){
   const el = document.createElement('div');
@@ -1591,17 +1696,28 @@ function triggerSabotage(type){
     return true;
   }
   sabotageActive = type;
-  const duration = type==='lights' ? 18000 : 20000;
-  sabotageEndsAt = now + duration;
-  sabotageCooldownUntil = sabotageEndsAt + 14000;
-  showToast(type==='lights' ? '💡 ¡Fallo en las luces! Visión reducida.' : '📡 ¡Comunicaciones saboteadas! No se puede reportar.');
+  sabotageEndsAt = Infinity;   // luces, comunicaciones y O2 no se arreglan solos: hay que repararlos
+  sabotageCooldownUntil = now;
+  FIX_SPOTS.forEach(f=>{ f.done = false; if(f.el) f.el.classList.remove('fixed'); });
+  [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.sabGoal = null; n.reactorDelayUntil = now + 1000 + Math.random()*2000; });
+  if(type==='o2'){
+    o2Left = O2_TIME;
+    o2Code = String(Math.floor(10000+Math.random()*90000));
+    showToast('🫁 ¡O2 saboteado! Pon el código en O2 y en Administración en 60s.');
+  } else {
+    showToast(type==='lights' ? '💡 ¡Fallo en las luces! Ve a Electricidad a repararlas.'
+      : '📡 ¡Comunicaciones saboteadas! No se puede reportar ni ver las tareas. Repáralas en Comunicaciones.');
+  }
   updateSabotageUI();
   return true;
 }
 
 function clearSabotage(){
   sabotageActive = null;
+  sabotageCooldownUntil = Math.max(sabotageCooldownUntil, Date.now() + 30000); // 30 s entre sabotajes
+  [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.sabGoal = null; });
   document.getElementById('darkOverlay').style.display = 'none';
+  document.getElementById('reactorBanner').style.display = 'none';
   updateSabotageUI();
 }
 
@@ -1618,27 +1734,20 @@ function updateSabotageUI(){
     rb.disabled = busy || cooling || now < reactorCooldownUntil;
     rb.textContent = sabotageActive==='reactor' ? '☢️ Activo ('+Math.max(0,reactorLeft)+'s)'
       : (now < reactorCooldownUntil ? '☢️ Enfriando ('+Math.ceil((reactorCooldownUntil-now)/1000)+'s)' : '☢️ Reactor');
-    if(sabotageActive==='lights'){
-      lb.textContent = '💡 Activo ('+Math.max(0,Math.ceil((sabotageEndsAt-now)/1000))+'s)';
-      cb.textContent = '📡 Comms';
-    } else if(sabotageActive==='comms'){
-      cb.textContent = '📡 Activo ('+Math.max(0,Math.ceil((sabotageEndsAt-now)/1000))+'s)';
-      lb.textContent = '💡 Luces';
-    } else if(cooling){
-      const s = Math.max(0,Math.ceil((sabotageCooldownUntil-now)/1000));
-      lb.textContent = '💡 Enfriando ('+s+'s)';
-      cb.textContent = '📡 Enfriando ('+s+'s)';
-    } else {
-      lb.textContent = '💡 Luces';
-      cb.textContent = '📡 Comms';
-    }
+    const ob = document.getElementById('sabO2Btn');
+    ob.disabled = busy || cooling;
+    const s = Math.max(0,Math.ceil((sabotageCooldownUntil-now)/1000));
+    [[lb,'lights','💡','Luces'],[cb,'comms','📡','Comms'],[ob,'o2','🫁','O2']].forEach(([b,k,ic,txt])=>{
+      if(sabotageActive===k) b.textContent = ic+' Activo'+(k==='o2' ? ' ('+Math.max(0,o2Left)+'s)' : '');
+      else if(cooling && !busy) b.textContent = ic+' Enfriando ('+s+'s)';
+      else b.textContent = ic+' '+txt;
+    });
   }
+  FIX_SPOTS.forEach(f=>{ if(f.el) f.el.classList.toggle('active', sabotageActive===f.type && !f.done); });
+  area.classList.toggle('commsDown', sabotageActive==='comms' && role==='crew');
   if(role==='crew'){
     const meetingBtn = document.getElementById('meetingBtn');
     meetingBtn.disabled = sabotageActive==='comms' || meetingsLeft<=0;
-    if(fixPanelEl){
-      fixPanelEl.classList.toggle('active', !!sabotageActive && sabotageActive!=='reactor');
-    }
   }
   if(role==='impostor'){
     const label = document.getElementById('killCooldownLabel');
@@ -1847,18 +1956,12 @@ function startGame(chosenRole){
     document.getElementById('hudKillWrap').style.display='none';
     document.getElementById('hudTaskWrap').style.display='block';
     document.getElementById('meetingBtn').style.display='inline-block';
-    instr.innerHTML = 'Flechas/WASD para moverte. <b>E</b>: hacer tarea, reportar cuerpo (💀) o reparar el panel (🛠️). <b>F</b>: abrir/cerrar una puerta cercana 🚪.'
+    instr.innerHTML = 'Flechas/WASD para moverte. <b>E</b>: hacer tarea, reportar cuerpo (💀) o reparar un sabotaje (💡 en Electricidad, 📡 en Comunicaciones, 🫁 en O2 y Administración). <b>F</b>: abrir/cerrar una puerta cercana 🚪.'
       + (subRole==='ingeniero' ? ' <b>V</b>: entrar/salir de una ventilación 🌀, oculto para todos.' : '')
       + ' "Reunión" para acusar. ¡El color no delata a nadie!';
     setupCrewMode(colors);
     buildMiniMap();
-    const fp = document.createElement('div');
-    fp.className='fixPanel';
-    fp.textContent='🛠️';
-    fp.style.left = FIX_PANEL.x+'px';
-    fp.style.top = FIX_PANEL.y+'px';
-    area.appendChild(fp);
-    fixPanelEl = fp;
+    buildFixPanels();
     if(subRole==='detective'){
       document.getElementById('detectivePanel').style.display='block';
     }
@@ -1874,10 +1977,12 @@ function startGame(chosenRole){
     document.getElementById('sabLightsBtn').style.display='inline-block';
     document.getElementById('sabCommsBtn').style.display='inline-block';
     killCooldownUntil = gameStartAt + 10000;
-    instr.innerHTML = 'Flechas/WASD para moverte. <b>E</b> junto a un cuerpo lo reporta 📢 (sin tripulantes cerca). <b>E</b> junto a un tripulante lo elimina si está solo (10s de espera al iniciar y entre eliminaciones). <b>F</b>: abrir/cerrar una puerta cercana 🚪, útil para atrapar o bloquear. <b>V</b>: entrar/salir de una ventilación 🌀, oculto para todos. 💡/📡 para sabotear, solo uno a la vez.';
+    instr.innerHTML = 'Flechas/WASD para moverte. <b>E</b> junto a un cuerpo lo reporta 📢 (sin tripulantes cerca). <b>E</b> junto a un tripulante lo elimina si está solo (10s de espera al iniciar y entre eliminaciones). <b>F</b>: abrir/cerrar una puerta cercana 🚪, útil para atrapar o bloquear. <b>V</b>: entrar/salir de una ventilación 🌀, oculto para todos. 💡/📡/🫁/☢️ para sabotear, solo uno a la vez.';
     setupImpostorMode(colors);
     buildMiniMap();
+    buildFixPanels();
     document.getElementById('sabReactorBtn').style.display='inline-block';
+    document.getElementById('sabO2Btn').style.display='inline-block';
     document.getElementById('killCount').textContent = '0/'+crewmates.length;
     if(subRole==='camaleon'){
       document.getElementById('disguiseBtn').style.display='inline-block';
@@ -1911,10 +2016,16 @@ function startGame(chosenRole){
         reactorLeft--;
         if(reactorLeft <= 0){ reactorExplode(); return; }
       }
+      if(sabotageActive==='o2'){
+        o2Left--;
+        if(o2Left <= 0){ o2Fail(); return; }
+      }
+      // El impostor bot sabotea (Reactor, Luces, O2 o Comunicaciones), con 30 s de espera entre sabotajes.
       if(role==='crew' && !sabotageActive && Date.now() > sabotageCooldownUntil){
         if(Math.random() < 0.06){
-          const t = (Date.now() >= reactorCooldownUntil && Math.random() < 0.34) ? 'reactor' : (Math.random()<0.5 ? 'lights' : 'comms');
-          triggerSabotage(t);
+          const opts = ['lights','comms','o2'];
+          if(Date.now() >= reactorCooldownUntil) opts.push('reactor');
+          triggerSabotage(opts[Math.floor(Math.random()*opts.length)]);
         }
       }
     }
@@ -2138,11 +2249,8 @@ function tryStartTask(){
 
 function tryFixPanel(){
   if(!sabotageActive || sabotageActive==='reactor') return;
-  if(dist(px+PCX,py+PCY, FIX_PANEL.x+17, FIX_PANEL.y+17) < 45*SCALE){
-    showToast('🛠️ ¡Sabotaje reparado!');
-    sabotageCooldownUntil = Date.now() + 10000;
-    clearSabotage();
-  }
+  const f = FIX_SPOTS.find(f=>f.type===sabotageActive && !f.done && dist(px+PCX,py+PCY,f.x,f.y) < 45*SCALE);
+  if(f) fixSpot(f, 'TÚ');
 }
 
 function tryReportBody(){
@@ -2273,6 +2381,15 @@ function recordSightings(){
     });
   });
 }
+// Los tripulantes que ven al impostor bot entrar o salir de una ventila lo recuerdan.
+function ventWitness(n, v){
+  const now = Date.now();
+  npcs.forEach(o=>{
+    if(o===n || !o.alive || o.isImpostor || o.hiddenInVent) return;
+    if(canSee(o.x+PCX, o.y+PCY, v.x, v.y, BOT_SIGHT))
+      (o.mem = o.mem||[]).push({t:now, who:n.name, x:v.x, y:v.y, room:getRoomName(v.x,v.y), vent:true});
+  });
+}
 // ¿Alguien (aparte del impostor y su víctima) puede ver al impostor o a la víctima?
 function impostorIsWatched(imp, victimRef){
   const ix = imp.x+PCX, iy = imp.y+PCY;
@@ -2302,6 +2419,7 @@ function impostorBrain(n){
       flowMove(n, ai.vent.x, ai.vent.y, sp);
       if(dist(n.x+PCX,n.y+PCY,ai.vent.x,ai.vent.y) < 30*SCALE){
         n.hiddenInVent = true; n.ventRef = ai.vent;
+        ventWitness(n, ai.vent);
         n.ventUntil = now + 2500 + Math.random()*2000;
         n.el.style.display = 'none';
         ai.mode = 'fake'; ai.fake = null;
@@ -2412,6 +2530,7 @@ function updateCrewMode(){
           n.x = v.x-PCX; n.y = v.y-PCY;
           n.hiddenInVent = false;
           n.el.style.display = '';
+          ventWitness(n, v);
         } else {
           return;
         }
@@ -2447,6 +2566,7 @@ function updateCrewMode(){
         if(nearVent && Math.random() < 0.0025){
           n.hiddenInVent = true;
           n.ventRef = nearVent;
+          ventWitness(n, nearVent);
           n.ventUntil = Date.now() + 3000 + Math.random()*3000;
           n.el.style.display = 'none';
         }
@@ -2478,6 +2598,8 @@ function updateCrewMode(){
       if(sabotageActive==='reactor' && n.reactorPanel!=null){
         const rp = REACTOR_PANELS[n.reactorPanel];
         if(dist(n.x+PCX,n.y+PCY,rp.x,rp.y) > 18*SCALE) flowMove(n, rp.x, rp.y, NPC_SPEED());
+      } else if(n.sabGoal){
+        botFixStep(n);
       } else {
         npcTaskStep(n);
       }
@@ -2833,6 +2955,8 @@ function updateImpostorMode(){
     if(sabotageActive==='reactor' && c.reactorPanel!=null){
       const rp = REACTOR_PANELS[c.reactorPanel];
       if(dist(c.x+PCX,c.y+PCY,rp.x,rp.y) > 18*SCALE) flowMove(c, rp.x, rp.y, NPC_SPEED());
+    } else if(c.sabGoal){
+      botFixStep(c);
     } else {
       npcTaskStep(c);
     }
@@ -2926,11 +3050,12 @@ function mtEvidence(p){
   const t0 = body.t - 20000, t1 = body.t + 8000;
   const byWho = {};
   p.mem.forEach(e=>{ if(e.t>=t0 && e.t<=t1) (byWho[e.who] = byWho[e.who]||[]).push(e); });
-  let exit = null, near = null;
+  let exit = null, near = null, vent = null;
   for(const who in byWho){
     const target = mtResolve(who);
     if(!target || target===p.name) continue;
     const es = byWho[who];
+    es.forEach(e=>{ if(e.vent && (!vent || e.t > vent.t)) vent = {kind:'vent', who, target, room:e.room, t:e.t}; });
     if(body.room!=='Pasillo'){
       for(let i=1;i<es.length;i++){
         if(es[i-1].room===body.room && es[i].room!==body.room && (!exit || es[i].t > exit.t))
@@ -2943,7 +3068,7 @@ function mtEvidence(p){
       if(close && (!near || Math.abs(e.t-body.t) < Math.abs(near.t-body.t))) near = {kind:'near', who, target, room:e.room, t:e.t};
     });
   }
-  return exit || near;
+  return vent || exit || near;
 }
 // El impostor bot miente: culpa a alguien que de verdad vio hace poco, diciendo que estaba en la sala del cuerpo.
 function mtImpostorClaim(p){
@@ -2956,7 +3081,7 @@ function mtImpostorClaim(p){
 }
 function mtStart(mode, o){
   mtStop();
-  Object.assign(MEET, {open:true, resolved:false, mode, bodyRoom:o.bodyRoom||null, target:o.target||null, reason:o.reason||null, onEnd:o.onEnd||null, cred:1, acc:{}, spoken:0, alert:!!o.alert, youReason:o.youReason||null, selfDef:0, used:new Set()});
+  Object.assign(MEET, {open:true, resolved:false, mode, bodyRoom:o.bodyRoom||null, target:o.target||null, reason:o.reason||null, onEnd:o.onEnd||null, cred:1, acc:{}, spoken:0, qDone:false, alert:!!o.alert, youReason:o.youReason||null, selfDef:0, used:new Set()});
   MEET.body = MEET.bodyRoom ? mtLastBody() : null;
   if(MEET.body) MEET.bodyRoom = MEET.body.room || MEET.bodyRoom;
   MEET.parts = (mode==='impostor' ? crewmates : npcs).filter(n=>n.alive);
@@ -2971,6 +3096,12 @@ function mtStart(mode, o){
   });
   P.forEach(p=>{
     p.m.fakeRoom = mtPick(roomNames.filter(n=>n!==p.m.room && n!==MEET.bodyRoom));
+    // El impostor bot dice que estaba en un cuarto LEJANO al cuerpo.
+    if(p.isImpostor && MEET.body){
+      const far = rooms.filter(r=>r.name!==MEET.bodyRoom && r.name!==p.m.room)
+        .sort((a,b)=>dist(b.x+b.w/2,b.y+b.h/2,MEET.body.x,MEET.body.y)-dist(a.x+a.w/2,a.y+a.h/2,MEET.body.x,MEET.body.y));
+      if(far.length) p.m.fakeRoom = mtPick(far.slice(0,4)).name;
+    }
     // Sospecha inicial SIN azar: solo pesa haber estado en la sala del cuerpo.
     P.forEach(q=>{ if(q!==p) p.m.sus[q.name] = (MEET.bodyRoom && q.m.room===MEET.bodyRoom ? 0.3 : 0); });
     if(mode==='crew') p.m.sus['TÚ'] = (MEET.bodyRoom && MEET.myRoom===MEET.bodyRoom ? 0.3 : 0);
@@ -3029,7 +3160,17 @@ function mtFinishDiscussion(){
 function mtStatement(p){
   const ev = p.m.ev, R = mtReal(p.m.room);
   let opts;
-  if(ev && ev.kind==='exit') opts = [
+  // El impostor bot siempre miente: dice que estaba lejos, haciendo tarea.
+  if(p.isImpostor) opts = [
+    'Yo estaba en '+p.m.fakeRoom+' haciendo tarea.',
+    'Yo estaba en '+p.m.fakeRoom+' haciendo tarea, no vi nada.',
+    'Estuve todo el rato en '+p.m.fakeRoom+' haciendo tareas.',
+    'Yo estaba en '+p.m.fakeRoom+' y no vi a nadie.'];
+  else if(ev && ev.kind==='vent') opts = [
+    '¡Yo vi a '+ev.who+' salir de una ventila en '+mtReal(ev.room)+'!',
+    ev.who+' usó una ventila en '+mtReal(ev.room)+'. Yo lo vi, es el impostor.',
+    'Yo vi a '+ev.who+' meterse en una ventila en '+mtReal(ev.room)+'.'];
+  else if(ev && ev.kind==='exit') opts = [
     'Yo vi a '+ev.who+' saliendo de '+ev.room+'.',
     'Yo vi a '+ev.who+' salir de '+ev.room+' justo antes.',
     ev.who+' venía saliendo de '+ev.room+'. Yo lo vi.',
@@ -3039,10 +3180,6 @@ function mtStatement(p){
     'Yo vi a '+ev.who+' cerca del cuerpo, en '+mtReal(ev.room)+'.',
     ev.who+' andaba en '+mtReal(ev.room)+'. Yo lo vi.',
     'Yo también vi a '+ev.who+' en '+mtReal(ev.room)+'.'];
-  else if(p.isImpostor) opts = [
-    'Yo estaba en '+p.m.fakeRoom+' haciendo tarea.',
-    'Yo estaba en '+p.m.fakeRoom+' haciendo tarea, no vi nada.',
-    'Estuve todo el rato en '+p.m.fakeRoom+' haciendo tareas.'];
   else if(p.m.room==='Pasillo') opts = [
     'Yo iba por un pasillo hacia mi siguiente tarea.',
     'Yo iba caminando por un pasillo, no vi nada. Skip.',
@@ -3054,6 +3191,7 @@ function mtStatement(p){
     'Yo estaba en '+R+' haciendo tarea.',
     p.m.task ? 'Yo estaba en '+R+' haciendo tarea: '+p.m.task.toLowerCase()+'.' : null,
     'Yo estaba en '+R+', no vi nada. Skip.',
+    'Yo estaba en '+R+' y no vi a nadie.',
     'Estaba en '+R+' y no vi a nadie raro. Skip.',
     'Yo no vi nada, skip.',
     'No vi nada raro, voto skip.',
@@ -3069,15 +3207,44 @@ function mtStatement(p){
 function mtTalk(){
   if(!MEET.open || MEET.resolved) return;
   const left = MEET.parts.filter(p=>p.alive && !p.m.spoke);
-  if(!left.length) return;
+  if(!left.length){ if(!MEET.qDone) mtQuestions(); return; }
   const withEv = left.filter(p=>p.m.ev);
   const p = mtPick(withEv.length ? withEv : left);   // primero hablan los que vieron algo
   p.m.spoke = true; MEET.spoken++;
   mtSay(p, mtStatement(p));
   // Un testimonio hace que los demás desconfíen un poco más de esa persona.
   const ev = p.m.ev;
-  if(ev && ev.target) MEET.parts.forEach(q=>{ if(q!==p && q.name!==ev.target) q.m.sus[ev.target] = (q.m.sus[ev.target]||0)+0.3*q.m.trust; });
+  if(ev && ev.target && !p.isImpostor) MEET.parts.forEach(q=>{ if(q!==p && q.name!==ev.target) q.m.sus[ev.target] = (q.m.sus[ev.target]||0)+0.3*q.m.trust; });
   mtLater(mtTalk, 1300+Math.random()*900);
+}
+// Ronda de preguntas: los bots interrogan a los señalados con lo que vieron de verdad.
+function mtQuestions(){
+  if(!MEET.open || MEET.resolved) return;
+  MEET.qDone = true;
+  const accused = [...new Set(MEET.parts.filter(p=>p.alive && !p.isImpostor && p.m.ev && p.m.ev.target).map(p=>p.m.ev.target))].slice(0,2);
+  let delay = 0;
+  accused.forEach(k=>{
+    const askers = MEET.parts.filter(p=>p.alive && p.name!==k && !(p.m.ev && p.m.ev.target===k));
+    if(!askers.length) return;
+    const asker = mtPick(askers);
+    delay += delay ? 4500 : 1600;
+    mtLater(()=>{
+      if(k==='TÚ'){ mtSay(asker, mtPick(['Y tú, ¿dónde estabas cuando pasó?','¿Tú qué estabas haciendo? Explícate.'])); return; }
+      const q = MEET.parts.find(x=>x.name===k && x.alive);
+      if(!q) return;
+      mtSay(asker, mtPick(['¿'+k+', dónde estabas tú?','¿Qué hacías tú, '+k+'?','A ver, '+k+', ¿dónde estabas?']));
+      mtLater(()=>{
+        const claim = q.isImpostor ? q.m.fakeRoom : mtReal(q.m.room);
+        mtSay(q, q.isImpostor ? 'Yo estaba en '+claim+' haciendo tarea, no fui yo.'
+          : 'Yo estaba en '+claim+(q.m.task ? ', haciendo mi tarea: '+q.m.task.toLowerCase() : '')+'.');
+        const wit = MEET.parts.find(w=>w.alive && w!==q && !w.isImpostor && w.m.ev && w.m.ev.target===k && mtReal(w.m.ev.room)!==claim);
+        if(wit) mtLater(()=>{
+          mtSay(wit, 'Eso no es cierto, yo te vi en '+mtReal(wit.m.ev.room)+'.');
+          MEET.parts.forEach(o=>{ if(o!==q) o.m.sus[k] = (o.m.sus[k]||0)+0.4*o.m.trust; });
+        }, 1200);
+      }, 1200);
+    }, delay);
+  });
 }
 // MEJORA 3: voto de cada bot. Nunca al azar: vota por quien vio (saliendo / cerca del cuerpo);
 // si no vio nada, SKIP, salvo que la discusión lo haya convencido de verdad (sospecha >= 0.9).
@@ -3090,7 +3257,12 @@ function mtBotChoice(p){
 function mtTally(counts){
   let none = 0; const lines = [];
   const add = (p, c)=>{ if(c) counts[c] = (counts[c]||0)+1; else none++; lines.push(p.name+'→'+(c||'SKIP')); };
-  MEET.parts.filter(p=>!p.isImpostor).forEach(p=>add(p, mtBotChoice(p)));
+  // Si 2 o más bots vieron a la misma persona, todos los tripulantes votan por ella.
+  const evc = {};
+  MEET.parts.filter(p=>!p.isImpostor && p.m.ev && p.m.ev.target && mtAliveCand(p.m.ev.target))
+    .forEach(p=>{ evc[p.m.ev.target] = (evc[p.m.ev.target]||0)+1; });
+  const cons = Object.entries(evc).filter(([,v])=>v>=2).sort((a,b)=>b[1]-a[1])[0];
+  MEET.parts.filter(p=>!p.isImpostor).forEach(p=>add(p, cons && cons[0]!==p.name ? cons[0] : mtBotChoice(p)));
   // El impostor bot vota por quien culpó o se suma a la mayoría (nunca a sí mismo).
   MEET.parts.filter(p=>p.isImpostor).forEach(p=>{
     let c = p.m.ev && p.m.ev.target && mtAliveCand(p.m.ev.target) ? p.m.ev.target : null;
@@ -3291,6 +3463,8 @@ function update(){
   if(inCams) updateCams();
   updateMiniMap();
   if(sabotageActive==='reactor') updateReactor();
+  if(sabotageActive && sabotageActive!=='reactor') updateSabotageBots();
+  if(sabotageActive==='o2') updateO2Banner();
 
   updateRoomIndicator();
 
