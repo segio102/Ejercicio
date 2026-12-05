@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Siglo XIX, 1841</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, solemne, castellano de 1841; un diario capitalino de Ignacio Cumplido.
+   IDEA: diez hojas sueltas de periódico, guardadas en un baúl durante 185 años.
+   PICTURE: cada hoja es el objeto: papel amarillento, arrugado, manchado, de bordes rotos.
+   COLOUR and TYPE: sólo tinta negra sobre papel de trapo; gótica en la cabecera, Fell y Old Standard en el cuerpo.
+   LAYOUT: hojas apiladas de 920px; tres columnas, salvo la opinión (dos) y los avisos (cajas). */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root{color-scheme:light;--tinta:#000000;--papel:#f5e8c8}
+*{min-width:0}
+html{scroll-padding-top:64px}
+body{background:white !important;color:#000000;font:16px/1.5 "Old Standard TT",Georgia,"Times New Roman",serif;overflow-x:clip}
+nav.indice{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;padding:6px max(4vw,10px);background:white}
+nav.indice a{flex:none;font:15px "IM Fell English SC",serif;padding:10px 12px;min-height:44px;display:flex;align-items:center}
+.pila{padding:clamp(14px,3vw,40px) max(3vw,8px);display:grid;gap:clamp(24px,4vw,48px);justify-items:center}
+.hoja{position:relative;width:100%;max-width:920px;padding:clamp(22px,4.5vw,58px) clamp(16px,4.5vw,60px) clamp(30px,5vw,64px);background:#f5e8c8}
+.page{background-color:#f5e8c8 !important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .40 0 0 0 0 .29 0 0 0 0 .10 0 0 0 1.3 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .58 0 0 0 0 .38 0 0 0 0 .12 0 0 0 -2.2 1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .02' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='%23fff6e0' surfaceScale='3'%3E%3CfeDistantLight azimuth='45' elevation='50'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23a)'/%3E%3C/svg%3E") !important;background-size:300px 300px,700px 700px,600px 600px !important;background-blend-mode:normal,normal,multiply !important;border:none !important;box-shadow:none !important;outline:none !important}
+.page::before,.page::after{display:none !important}
+a,a:visited,a:hover{color:black !important;text-decoration:none !important;border:none !important}
+.tx{color:#000000}
+/* cabecera idéntica */
+.cab{text-align:center;border-bottom:3px double var(--tinta);padding-bottom:6px;margin-bottom:6px}
+.cab .lema{display:flex;justify-content:space-between;gap:10px;font:italic 13px "IM Fell English",serif;border-bottom:1px solid var(--tinta);padding-bottom:4px}
+.cab h1{font:400 clamp(44px,10vw,96px)/1 "UnifrakturMaguntia",serif;margin:8px 0 2px;letter-spacing:.01em}
+.cab .fecha{font:clamp(13px,2vw,16px) "IM Fell English SC",serif;border-top:1px solid var(--tinta);padding-top:4px;letter-spacing:.06em}
+.seccion{text-align:center;font:clamp(18px,3vw,24px) "IM Fell English SC",serif;letter-spacing:.12em;margin:4px 0 12px;border-bottom:1px solid var(--tinta);padding-bottom:6px}
+.seccion::before,.seccion::after{content:" ❧ ";font-size:.8em}
+h2{font:700 clamp(24px,4.4vw,40px)/1.05 "Old Standard TT",serif;text-align:center;margin:6px 0 6px;text-wrap:balance}
+h3{font:700 17px/1.15 "Old Standard TT",serif;text-align:center;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.sub{text-align:center;font:italic 17px/1.35 "IM Fell English",serif;margin:0 auto 12px;max-width:640px}
+.col3{column-count:3;column-gap:26px;column-rule:1px solid #000000;text-align:justify;hyphens:auto}
+.col2{column-count:2;column-gap:34px;column-rule:1px solid #000000;text-align:justify;hyphens:auto;font-size:17px}
+.col3 p,.col2 p{margin:0 0 .7em;text-indent:1.3em}
+.col3 .art{break-inside:avoid-column;margin-bottom:12px}
+.cap::first-letter{float:left;font:400 3.4em/.82 "UnifrakturMaguntia",serif;padding:4px 6px 0 0}
+p.cap{text-indent:0}
+.filete{border:0;border-top:1px solid var(--tinta);margin:10px 0;height:3px;border-bottom:1px solid var(--tinta)}
+.orla{text-align:center;letter-spacing:.6em;margin:6px 0;font-size:14px}
+.recuadro{border:3px double var(--tinta);padding:10px 12px;margin:0 0 12px;break-inside:avoid-column;text-align:left}
+.recuadro ul{margin:0;padding-left:1.1em}.recuadro li{margin-bottom:3px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:4px 0 12px;break-inside:avoid-column}
+caption{font:700 14px "Old Standard TT",serif;text-transform:uppercase;letter-spacing:.05em;padding-bottom:4px}
+th,td{border-bottom:1px dotted var(--tinta);padding:3px 4px;text-align:left;vertical-align:top}
+th{border-bottom:1.5px solid var(--tinta);border-top:1.5px solid var(--tinta);font-weight:700;font-size:13.5px}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pie{margin-top:14px;border-top:1px solid var(--tinta);padding-top:5px;display:flex;justify-content:space-between;font:italic 13px "IM Fell English",serif;gap:10px;flex-wrap:wrap}
+/* avisos */
+.avisos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--tinta);border-left:1px solid var(--tinta)}
+.av{border-right:1px solid var(--tinta);border-bottom:1px solid var(--tinta);padding:10px 11px;text-align:center}
+.av b{display:block;font:700 18px/1.1 "Old Standard TT",serif;text-transform:uppercase;margin-bottom:4px}
+.av p{margin:0;font-size:14.5px;line-height:1.35}
+.av i{display:block;font-size:13px;margin-top:4px}
+.av.doble{grid-column:span 2}.av.alto{grid-row:span 2;display:flex;flex-direction:column;justify-content:center}
+.av.marco{outline:3px double var(--tinta);outline-offset:-7px;padding:16px}
+.av .mano{font-size:40px;line-height:1}
+/* opinión */
+.firma{text-align:right;font:italic 17px "IM Fell English",serif;margin-top:8px}
+.cita{font:italic 20px/1.35 "IM Fell English",serif;text-align:center;border-top:1px solid var(--tinta);border-bottom:1px solid var(--tinta);padding:10px 4px;margin:12px 0;break-inside:avoid-column;text-indent:0!important}
+/* fuentes */
+.fuentes{column-count:3;column-gap:26px;column-rule:1px solid #000000}
+.fuentes ol{margin:0;padding:0;list-style:none}
+.fuentes li{padding-left:1.6em;text-indent:-1.6em;margin-bottom:9px;font-size:14.5px;line-height:1.38;break-inside:avoid}
+.fin{text-align:center;margin-top:20px;border:3px double var(--tinta);padding:18px 10px}
+.fin strong{display:block;font:400 clamp(36px,8vw,68px)/1 "UnifrakturMaguntia",serif}
+.fin span{font:italic 15px "IM Fell English",serif}
+.grabado{display:block;width:100%;max-width:240px;margin:2px auto 8px}
+@media(max-width:760px){.col3,.fuentes{column-count:2}.avisos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.col3,.col2,.fuentes{column-count:1}.avisos{grid-template-columns:minmax(0,1fr)}.av.doble{grid-column:auto}.av.alto{grid-row:auto}.cab .lema span:last-child{display:none}.hoja{transform:none}}
+</style>
+</head>
+<body>
+<nav class="indice" aria-label="Hojas del periódico">
+ <a href="#h1">I Portada</a><a href="#h2">II Política</a><a href="#h3">III Sociedad</a><a href="#h4">IV Cultura</a><a href="#h5">V Economía</a><a href="#h6">VI Religión</a><a href="#h7">VII Inventos</a><a href="#h8">VIII Avisos</a><a href="#h9">IX Opinión</a><a href="#h10">X Fuentes</a>
+</nav>
+<main class="pila" id="pila">
+
+<!-- ========== HOJA 1 · PORTADA ========== -->
+<article class="hoja page tx" id="h1" data-n="1">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 1</div></header>
+ <div class="seccion">Portada</div>
+ <h2 style="font-size:clamp(34px,7vw,64px)">MÉXICO EN 1841</h2>
+ <p class="sub">Relación verídica del estado de la República, de sus gobernantes, de su comercio y de las costumbres de sus habitantes, escrita para instrucción del público ilustrado</p>
+ <hr class="filete">
+ <div class="col3">
+  <div class="art"><h3>Triunfa el Plan de Tacubaya</h3>
+   <p class="cap">Después de varias semanas de agitación, en que los cañones resonaron en las calles de esta capital, el Excmo. Sr. general D. Antonio López de Santa Anna ha entrado a la ciudad al frente de las tropas pronunciadas, y la junta de representantes de los departamentos lo ha nombrado Presidente provisional de la República.</p>
+   <p>El Excmo. Sr. D. Anastasio Bustamante ha dejado el mando, y los hombres de todos los partidos aguardan con ansiedad las providencias del nuevo gobierno, que promete un Congreso constituyente para reformar las leyes fundamentales.</p></div>
+  <div class="art"><h3>Yucatán se separa</h3>
+   <p>Las noticias recibidas por la vía de Campeche confirman que el departamento de Yucatán ha declarado no reconocer al gobierno central mientras no se restablezca el sistema federal. Los buenos patriotas lamentan que, perdida ya la Tejas, otra porción del territorio nacional se aparte del cuerpo de la nación.</p></div>
+  <div class="art"><h3>Aparece este periódico</h3>
+   <p>Hoy sale a luz el primer número de EL SIGLO XIX, que se publicará todos los días, salvo los festivos de guardar. Su redacción se propone defender la libertad, el orden y la ilustración, sin sujetarse a partido alguno más que al de la patria.</p>
+   <p>Las suscripciones se reciben en la imprenta, a razón de un peso al mes en la capital, y doce reales fuera de ella, franco de porte.</p></div>
+  <div class="recuadro"><h3>Sumario de este número</h3><ul>
+   <li>Hoja II. Política: centralismo y federación.</li>
+   <li>Hoja III. Mercados, pulquerías y tertulias.</li>
+   <li>Hoja IV. Letras, Academia de San Carlos.</li>
+   <li>Hoja V. Minas, haciendas y precios.</li>
+   <li>Hoja VI. Iglesia y fiestas patronales.</li>
+   <li>Hoja VII. El daguerrotipo y el vapor.</li>
+   <li>Hoja VIII. Avisos al público.</li>
+   <li>Hoja IX. La voz del pueblo.</li>
+   <li>Hoja X. Fuentes consultadas.</li></ul></div>
+  <div class="art"><h3>El tiempo y la salud</h3>
+   <p>Las aguas han cesado ya en el valle y los caminos a Puebla y Toluca son transitables. Los facultativos recomiendan precaución con las fiebres que suelen afligir a los vecinos de los barrios inmediatos a las acequias.</p></div>
+  <div class="art"><h3>Diligencias</h3>
+   <p>La empresa de diligencias generales anuncia que el coche para Veracruz sale los lunes y jueves de la casa de la calle de Coliseo Viejo, a las cuatro de la mañana. El viaje se hace en cuatro días, si los salteadores lo permiten.</p></div>
+  <div class="art"><h3>Noticias del extranjero</h3>
+   <p>Por el paquete inglés llegado a Veracruz se sabe que en Londres ha subido al trono el partido conservador de Sir Robert Peel, y que en los Estados Unidos ha fallecido el presidente Harrison al mes de su elección, sucediéndole el señor Tyler.</p>
+   <p>De Tejas se dice que su gobierno prepara una expedición a Santa Fe de Nuevo México, lo que ha causado justa alarma en el Ministerio de la Guerra.</p></div>
+  <div class="art"><h3>Robo en la calzada</h3>
+   <p>Anteanoche fue asaltado en la calzada de Tlalpan el coche de un comerciante de la calle de Plateros. Los ladrones, en número de cinco y bien montados, le quitaron reloj, capa y ochenta pesos. Se pide a la policía mayor vigilancia en los caminos.</p></div>
+ </div>
+ <div class="pie"><span>Precio de este número: medio real</span><span>Hoja 1 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 2 · POLÍTICA ========== -->
+<article class="hoja page tx" id="h2" data-n="2">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 2</div></header>
+ <div class="seccion">Política</div>
+ <h2>El Gobierno del General Santa Anna</h2>
+ <p class="sub">De las Bases de Tacubaya y de la eterna contienda entre centralistas y federalistas</p>
+ <hr class="filete">
+ <div class="col3">
+  <p class="cap">Por las Bases acordadas en Tacubaya cesaron en sus funciones los supremos poderes establecidos por la Constitución de 1836, aquella que el vulgo nombra de las Siete Leyes, y quedó depositado el poder ejecutivo en la persona que eligiere una junta de dos diputados por cada departamento.</p>
+  <p>Recayó la elección, como todos preveían, en el ilustre vencedor de Tampico y defensor de Veracruz contra la escuadra francesa, el general Santa Anna, quien desde su hacienda de Manga de Clavo ha sabido aguardar el momento oportuno para volver a la escena pública.</p>
+  <p>Dícese que el nuevo gobierno gozará de facultades amplísimas, sin más límite que la responsabilidad ante el futuro Congreso. Los amigos del orden aplauden la energía; los amantes de la libertad temen que tanta autoridad en una sola mano degenere en dictadura.</p>
+  <h3>Los centralistas</h3>
+  <p>Sostienen los partidarios del centralismo que una nación tan extensa, tan escasa de luces y tan agitada por las revoluciones necesita un gobierno fuerte, residente en la capital, que nombre a los gobernadores de los departamentos y que recaude por sí las contribuciones. Cuentan entre sus filas al alto clero, a los generales del ejército y a muchos propietarios que temen la anarquía.</p>
+  <h3>Los federalistas</h3>
+  <p>Responden los federalistas que la Constitución de 1824 fue el pacto voluntario de los Estados libres, y que el centralismo ha producido la pérdida de Tejas, el descontento de Zacatecas y ahora la separación de Yucatán. Piden que cada Estado elija a sus autoridades, forme sus leyes y administre sus rentas. Entre ellos se cuentan el señor Gómez Farías y muchos jóvenes de las provincias.</p>
+  <div class="recuadro"><h3>Cronología del año</h3><ul>
+   <li><b>Agosto.</b> Se pronuncia en Guadalajara el general Paredes y Arrillaga.</li>
+   <li><b>Septiembre.</b> El general Valencia se levanta en la Ciudadela de México.</li>
+   <li><b>Septiembre.</b> Santa Anna publica en Perote su adhesión; se firman las Bases de Tacubaya.</li>
+   <li><b>Octubre.</b> Convenio de la Estanzuela; Bustamante deja el poder.</li>
+   <li><b>Octubre.</b> Santa Anna jura como Presidente provisional.</li></ul></div>
+  <p>Nosotros, que no servimos a facción alguna, sólo pedimos al nuevo gobierno tres cosas: que respete la propiedad, que mantenga la paz y que convoque cuanto antes al Congreso que ha de darnos una Constitución estable.</p>
+  <p>Que no se repita la triste historia de estos veinte años, en que hemos visto sucederse tantos gobiernos como estaciones, y en que el soldado ha decidido lo que debía decidir el ciudadano.</p>
+ </div>
+ <div class="pie"><span>Continuará en los números siguientes</span><span>Hoja 2 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 3 · SOCIEDAD ========== -->
+<article class="hoja page tx" id="h3" data-n="3">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 3</div></header>
+ <div class="seccion">Sociedad y Vida Cotidiana</div>
+ <h2>Cuadros de Costumbres de la Capital</h2>
+ <p class="sub">Del mercado del Volador, de las pulquerías, de las tertulias y de la moda</p>
+ <hr class="filete">
+ <div class="col3">
+  <div class="art"><h3>El mercado del Volador</h3>
+   <p class="cap">Al amanecer, las canoas de Xochimilco y Chalco llegan por la acequia cargadas de legumbres, flores y aves, y la plaza se cubre de puestos con toldos de petate. Allí se ven montones de chiles de todas castas, jitomates, aguacates, quesos de tuna y panes de mil formas.</p>
+   <p>Las indias venden tortillas calientes en chiquihuites, los aguadores pasan con su chochocol a la espalda, y los léperos, envueltos en sus frazadas, acechan el descuido del comprador. El regateo es arte que aquí se practica con elocuencia.</p></div>
+  <div class="art"><h3>De las pulquerías</h3>
+   <p>Cuéntanse en la ciudad más de doscientas pulquerías, con nombres tan pintorescos como «Los Pelos», «La Gloria» o «El Tenorio». El pulque llega cada mañana de los llanos de Apam en cueros y barriles, y se despacha curado de piña, de apio o de tuna.</p>
+   <p>La autoridad ha dispuesto que cierren a la oración de la noche, pues los domingos y lunes son teatro de riñas y puñaladas. Los moralistas claman contra el vicio; los hacendados pulqueros, contra las alcabalas.</p></div>
+  <div class="art"><h3>Las tertulias</h3>
+   <p>En las casas principales se reúnen por las noches las familias de buen tono. Se toma chocolate con bizcochos, se juega al tresillo y a la malilla, las señoritas tocan el piano y cantan arias de Rossini y Bellini, y los jóvenes recitan versos o discuten de política con más ardor que prudencia.</p>
+   <p>No falta en ellas el abate o el canónigo que modera las conversaciones, ni la señora mayor que vigila con cuidado a las doncellas.</p></div>
+  <div class="art"><h3>De la vestimenta</h3>
+   <p>Las señoras visten a la moda de París, con vestidos de seda de mangas abultadas, y para ir a misa se cubren con mantilla negra. Las mujeres del pueblo llevan el rebozo de bolita, tejido en Sultepec o Tenancingo, y enaguas de colores.</p>
+   <p>El caballero usa levita, sombrero alto y bastón; el ranchero, chaqueta de gamuza bordada, calzonera con botonadura de plata y sombrero jarano de anchas alas. El lépero se contenta con su frazada y su sombrero de palma.</p></div>
+  <div class="recuadro"><h3>Gritos de la calle</h3><ul>
+   <li>«¡Carbón, señor!», al alba.</li>
+   <li>«¡Mantequiiilla de a real y medio!»</li>
+   <li>«¡Tortillas de cuajada!», a mediodía.</li>
+   <li>«¡Gorditas de horno, calientes!»</li>
+   <li>«¡Pato asado!», por la tarde.</li>
+   <li>«¡Castañas asadas!», a la noche.</li></ul></div>
+ </div>
+ <div class="pie"><span>Por un observador de las costumbres</span><span>Hoja 3 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 4 · CULTURA ========== -->
+<article class="hoja page tx" id="h4" data-n="4">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 4</div></header>
+ <div class="seccion">Cultura y Educación</div>
+ <h2>De las Letras, las Bellas Artes y la Instrucción Pública</h2>
+ <p class="sub">La juventud mexicana busca una literatura propia</p>
+ <hr class="filete">
+ <div class="col3">
+  <div class="art"><h3>La Academia de Letrán</h3>
+   <p class="cap">En una pobre celda del Colegio de San Juan de Letrán se reúnen desde hace algunos años los jóvenes poetas de la capital, bajo la venerable presidencia de don Andrés Quintana Roo. Allí leen sus composiciones don Guillermo Prieto, don José Joaquín Pesado, don Fernando Calderón y don Ignacio Rodríguez Galván.</p>
+   <p>Su propósito es noble: que México tenga una literatura nacional, que cante a nuestros volcanes, a nuestras antigüedades y a nuestros héroes, y no se limite a imitar a los españoles y franceses.</p></div>
+  <div class="art"><h3>El teatro</h3>
+   <p>En el Teatro Principal se representan dramas del señor Calderón y del señor Rodríguez Galván, alternados con comedias españolas y óperas italianas. El público aplaude con entusiasmo, aunque los palcos no siempre se llenan, por la escasez de numerario.</p></div>
+  <div class="art"><h3>La Academia de San Carlos</h3>
+   <p>La noble Academia de las tres nobles artes, fundada por el rey Carlos III, se halla en lamentable decadencia. Faltan fondos para pagar a los maestros, las salas de yeso se cubren de polvo, y los alumnos de pintura, escultura y arquitectura apenas encuentran modelos que copiar.</p>
+   <p>Se habla de que el gobierno piensa concederle el producto de la Lotería para traer profesores de Europa y restituirle su antiguo esplendor. Ojalá sea cierto, pues sin artes no hay civilización.</p></div>
+  <div class="art"><h3>Las escuelas de primeras letras</h3>
+   <p>La Compañía Lancasteriana sostiene en la capital varias escuelas gratuitas, en las cuales, por el método de enseñanza mutua, un solo preceptor instruye a doscientos niños con ayuda de los monitores más aventajados.</p>
+   <p>Se enseña a leer, a escribir, las cuatro reglas de la aritmética y la doctrina cristiana. Las niñas aprenden, además, costura y bordado en las Amigas. Pero en los pueblos y rancherías la ignorancia es casi general, y los más de los ciudadanos no saben firmar su nombre.</p></div>
+  <div class="recuadro"><h3>Colegios de la capital</h3><ul>
+   <li>Colegio de San Ildefonso: jurisprudencia y filosofía.</li>
+   <li>Colegio de Minería: matemáticas y metalurgia.</li>
+   <li>Colegio de San Juan de Letrán: humanidades.</li>
+   <li>Seminario Conciliar: teología y cánones.</li>
+   <li>Establecimiento de Ciencias Médicas.</li></ul></div>
+  <div class="art"><h3>Novedades de librería</h3>
+   <p>En la librería de la calle de San Francisco se hallan las obras de Walter Scott, las poesías de Espronceda y Zorrilla, y el «Calendario de las señoritas mexicanas». Los precios son altos: un tomo en octavo no baja de doce reales.</p></div>
+ </div>
+ <div class="pie"><span>La ilustración es el pan del alma</span><span>Hoja 4 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 5 · ECONOMÍA ========== -->
+<article class="hoja page tx" id="h5" data-n="5">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 5</div></header>
+ <div class="seccion">Economía</div>
+ <h2>Boletín Mercantil: Minas, Haciendas y Precios Corrientes</h2>
+ <p class="sub">Ocho reales hacen un peso; doce granos, un real; cuatro cuartillas, un real</p>
+ <hr class="filete">
+ <div class="col3">
+  <table><caption>Precios en la plaza de México</caption>
+   <thead><tr><th>Artículo</th><th>Medida</th><th class="n">Reales</th></tr></thead>
+   <tbody>
+   <tr><td>Maíz</td><td>fanega</td><td class="n">14</td></tr>
+   <tr><td>Frijol</td><td>fanega</td><td class="n">24</td></tr>
+   <tr><td>Harina flor</td><td>carga</td><td class="n">88</td></tr>
+   <tr><td>Azúcar blanca</td><td>arroba</td><td class="n">22</td></tr>
+   <tr><td>Cacao Soconusco</td><td>libra</td><td class="n">6</td></tr>
+   <tr><td>Chocolate</td><td>libra</td><td class="n">4</td></tr>
+   <tr><td>Carne de res</td><td>arroba</td><td class="n">16</td></tr>
+   <tr><td>Manteca</td><td>arroba</td><td class="n">40</td></tr>
+   <tr><td>Pulque fino</td><td>cuartillo</td><td class="n">½</td></tr>
+   <tr><td>Velas de sebo</td><td>libra</td><td class="n">3</td></tr>
+   <tr><td>Carbón</td><td>carga</td><td class="n">10</td></tr>
+   </tbody></table>
+  <table><caption>Platas quintadas en el año</caption>
+   <thead><tr><th>Distrito minero</th><th class="n">Marcos</th></tr></thead>
+   <tbody>
+   <tr><td>Guanajuato</td><td class="n">310 000</td></tr>
+   <tr><td>Zacatecas</td><td class="n">285 000</td></tr>
+   <tr><td>Real del Monte</td><td class="n">95 000</td></tr>
+   <tr><td>San Luis Potosí</td><td class="n">78 000</td></tr>
+   <tr><td>Bolaños y otros</td><td class="n">60 000</td></tr>
+   <tr><th>Suma</th><th class="n">828 000</th></tr>
+   </tbody></table>
+  <p class="cap">La minería sigue siendo el nervio de la riqueza nacional. Las compañías inglesas de Real del Monte han introducido máquinas de vapor de Cornualles para desaguar los tiros, mas sus accionistas de Londres se quejan de pérdidas cuantiosas.</p>
+  <table><caption>Cambios y monedas</caption>
+   <thead><tr><th>Moneda</th><th class="n">Valor</th></tr></thead>
+   <tbody>
+   <tr><td>Onza de oro</td><td class="n">16 pesos</td></tr>
+   <tr><td>Peso fuerte de plata</td><td class="n">8 reales</td></tr>
+   <tr><td>Real de plata</td><td class="n">12 granos</td></tr>
+   <tr><td>Cuartilla de cobre</td><td class="n">¼ real</td></tr>
+   <tr><td>Libra esterlina</td><td class="n">4 ⅞ pesos</td></tr>
+   </tbody></table>
+  <table><caption>Alcabalas y derechos</caption>
+   <thead><tr><th>Concepto</th><th class="n">Tasa</th></tr></thead>
+   <tbody>
+   <tr><td>Alcabala interior</td><td class="n">8 %</td></tr>
+   <tr><td>Derecho de consumo</td><td class="n">15 %</td></tr>
+   <tr><td>Avería de Veracruz</td><td class="n">2 %</td></tr>
+   <tr><td>Quinto de la plata</td><td class="n">3 %</td></tr>
+   </tbody></table>
+  <p>Las haciendas de tierra caliente rinden azúcar y aguardiente; las del Bajío, trigo y maíz; las de Apam, pulque. El cobre se ha depreciado por la abundancia de moneda falsa, y el comercio exige su pronta amortización.</p>
+  <table><caption>Movimiento del puerto de Veracruz</caption>
+   <thead><tr><th>Concepto</th><th class="n">Cantidad</th></tr></thead>
+   <tbody>
+   <tr><td>Buques entrados</td><td class="n">212</td></tr>
+   <tr><td>Bajo bandera inglesa</td><td class="n">68</td></tr>
+   <tr><td>Norteamericana</td><td class="n">54</td></tr>
+   <tr><td>Francesa</td><td class="n">31</td></tr>
+   <tr><td>Plata exportada</td><td class="n">9,2 mill. ps.</td></tr>
+   </tbody></table>
+  <table><caption>Fletes por arriería</caption>
+   <thead><tr><th>Ruta</th><th class="n">Por carga</th></tr></thead>
+   <tbody>
+   <tr><td>Veracruz a México</td><td class="n">12 pesos</td></tr>
+   <tr><td>México a Guanajuato</td><td class="n">9 pesos</td></tr>
+   <tr><td>México a Zacatecas</td><td class="n">14 pesos</td></tr>
+   <tr><td>México a Acapulco</td><td class="n">10 pesos</td></tr>
+   </tbody></table>
+  <p>Una carga es de doce arrobas, o sea trescientas libras, a lomo de mula. El arriero cobra la mitad al salir y la mitad al entregar.</p>
+ </div>
+ <div class="pie"><span>Datos de la Aduana y de la Casa de Moneda</span><span>Hoja 5 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 6 · RELIGIÓN ========== -->
+<article class="hoja page tx" id="h6" data-n="6">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 6</div></header>
+ <div class="seccion">Religión</div>
+ <h2>La Fe del Pueblo Mexicano</h2>
+ <p class="sub">Relación de las campanas, las procesiones, los conventos y las fiestas de los barrios</p>
+ <hr class="filete">
+ <div class="col3">
+  <p class="cap">No hay hora del día en México que no esté señalada por el tañido de alguna campana. Al alba repican las de la Santa Iglesia Catedral; a mediodía, el Ángelus detiene a los transeúntes, que se descubren y rezan en medio de la calle; y a la oración de la noche toda la ciudad guarda un religioso silencio.</p>
+  <p>Cuando pasa por la calle el Santísimo Viático, llevado a algún enfermo, los coches se detienen, los caballeros se apean y se arrodillan sobre el empedrado, y aun el más descuidado lépero se quita el sombrero y se persigna con devoción.</p>
+  <p>La religión católica es la única de la República, y la ley no tolera el ejercicio público de otra alguna. El clero conserva sus fueros, sus diezmos y la propiedad de numerosas fincas, que muchos economistas juzgan excesiva, aunque no se atreven a decirlo en voz alta.</p>
+  <h3>Los conventos</h3>
+  <p>Cuéntanse en la capital veintidós conventos de monjas y dieciséis de religiosos. Las madres concepcionistas, jerónimas y capuchinas viven en clausura; de sus cocinas salen los dulces más finos de la ciudad: huevos reales, alfajores, cocadas y el célebre rompope de Santa Clara.</p>
+  <p>Los frailes franciscanos, dominicos y agustinos ocupan edificios tan vastos que parecen ciudades. Su número ha disminuido notablemente desde la Independencia.</p>
+  <div class="recuadro"><h3>Calendario de fiestas</h3><ul>
+   <li><b>6 de enero.</b> Santos Reyes.</li>
+   <li><b>2 de febrero.</b> La Candelaria: se visten los Niños Dios.</li>
+   <li><b>Semana Mayor.</b> Procesión del Santo Entierro; quema de Judas el Sábado de Gloria.</li>
+   <li><b>Corpus Christi.</b> Gran procesión por la Plaza Mayor.</li>
+   <li><b>2 de noviembre.</b> Fieles Difuntos: ofrendas y calaveras de azúcar.</li>
+   <li><b>12 de diciembre.</b> Nuestra Señora de Guadalupe, en su santuario del Tepeyac.</li>
+   <li><b>16 al 24 de diciembre.</b> Posadas.</li></ul></div>
+  <h3>Las fiestas patronales</h3>
+  <p>Cada barrio y cada pueblo celebra a su santo patrón con nueve días de novenario, misas cantadas, cohetes, toritos de pólvora y castillos que arden a la noche entre el griterío de la muchedumbre. Las danzas de concheros y de moros y cristianos recorren el atrio, y los mayordomos gastan en un día lo que ahorraron en un año.</p>
+  <p>Nada iguala, sin embargo, la peregrinación al santuario de Guadalupe. Desde la víspera, el camino de la calzada se cubre de romeros venidos de remotas comarcas, que avanzan de rodillas los últimos trechos y duermen bajo los portales, envueltos en sus mantas, aguardando las mañanitas a la Virgen morena.</p>
+ </div>
+ <div class="pie"><span>Con licencia de la autoridad eclesiástica</span><span>Hoja 6 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 7 · INNOVACIONES ========== -->
+<article class="hoja page tx" id="h7" data-n="7">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 7</div></header>
+ <div class="seccion">Innovaciones Tecnológicas</div>
+ <h2>Las Maravillas del Siglo de las Luces y del Vapor</h2>
+ <p class="sub">Del daguerrotipo, de las prensas mecánicas y del telégrafo eléctrico</p>
+ <hr class="filete">
+ <div class="col3">
+  <div class="art"><h3>El daguerrotipo</h3>
+   <svg class="grabado" viewBox="0 0 240 150" role="img" aria-label="Grabado de una cámara de daguerrotipo sobre trípode">
+    <defs><pattern id="hach" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#000" stroke-width="1.1"/></pattern></defs>
+    <g fill="none" stroke="#000" stroke-width="1.6">
+     <rect x="60" y="30" width="80" height="56" fill="url(#hach)"/><rect x="140" y="38" width="44" height="40"/>
+     <rect x="184" y="46" width="22" height="24" fill="#000"/><circle cx="214" cy="58" r="8"/>
+     <rect x="72" y="20" width="56" height="10"/><path d="M80 86 L50 146 M100 86 L100 146 M120 86 L150 146"/>
+     <path d="M40 146 H160" stroke-width="1"/><path d="M146 44 v28 M154 44 v28 M162 44 v28 M170 44 v28 M178 44 v28" stroke-width=".8"/></g>
+    <text x="120" y="12" text-anchor="middle" font-family="IM Fell English, serif" font-style="italic" font-size="11" fill="#000">Aparato de Mr. Daguerre</text>
+   </svg>
+   <p class="cap">El invento de Mr. Daguerre, presentado a la Academia de Ciencias de París hace apenas dos años, ha llegado ya a nuestra República. Por medio de una cámara oscura y de una lámina de cobre plateada y expuesta a los vapores de yodo, la luz misma dibuja la imagen de los objetos con una fidelidad que ningún pincel alcanza.</p>
+   <p>Ya se han tomado vistas de la Catedral y de la Plaza Mayor. Los retratos exigen todavía que la persona permanezca inmóvil varios minutos, con la cabeza sujeta por un apoyo de hierro; mas se asegura que pronto bastarán algunos segundos.</p></div>
+  <div class="art"><h3>La prensa de vapor</h3>
+   <p>En Londres, el periódico «The Times» se imprime desde hace años en una máquina de cilindros movida por vapor, inventada por el alemán Koenig, que tira más de mil pliegos por hora, en tanto que nuestras prensas de mano apenas dan doscientos cincuenta.</p>
+   <p>El editor de este diario se propone traer de Europa maquinaria semejante, para que la palabra impresa llegue más barata a todas las clases de la sociedad.</p></div>
+  <div class="art"><h3>El telégrafo eléctrico</h3>
+   <p>Los sabios ingleses Cooke y Wheatstone han establecido a lo largo de un camino de hierro un telégrafo que, por medio de agujas imantadas y de alambres por donde corre el fluido eléctrico, transmite avisos a varias leguas en un abrir y cerrar de ojos.</p>
+   <p>En los Estados Unidos, el profesor Morse trabaja en un aparato que escribe signos de puntos y rayas sobre una tira de papel. Hoy un correo tarda cuatro días de México a Veracruz; ¿será posible que un día las noticias lleguen en un instante?</p></div>
+  <div class="art"><h3>Los caminos de hierro</h3>
+   <p>Inglaterra, Francia y la Unión Americana se cruzan ya de ferrocarriles. Entre nosotros, el privilegio concedido para un camino de Veracruz a México aguarda todavía los capitales necesarios. Mientras tanto, las mercancías siguen subiendo a lomo de mula por la sierra.</p></div>
+  <div class="recuadro"><h3>Otros prodigios</h3><ul>
+   <li>Barcos de vapor cruzan el Atlántico en quince días.</li>
+   <li>Alumbrado de gas en las calles de Londres y París.</li>
+   <li>Fósforos de fricción, que encienden sin pedernal.</li>
+   <li>Sellos de correo engomados, en Inglaterra.</li></ul></div>
+ </div>
+ <div class="pie"><span>De las gacetas de Europa y los Estados Unidos</span><span>Hoja 7 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 8 · AVISOS ========== -->
+<article class="hoja page tx" id="h8" data-n="8">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 8</div></header>
+ <div class="seccion">Avisos y Comercio</div>
+ <div class="avisos">
+  <div class="av marco doble"><b>Se vende una casa</b><p>De dos pisos, con zaguán, patio de losa, cochera, caballeriza y azotehuela, en la calle de Don Juan Manuel. Libre de gravámenes.</p><i>Razón en el escritorio de la calle de Capuchinas núm. 4.</i></div>
+  <div class="av alto"><span class="mano">☞</span><b>Chocolate oaxaqueño</b><p>Legítimo, de cacao de Soconusco con canela de Ceilán. Molido a mano en metate.</p><i>4 reales la libra. Portal de Mercaderes.</i></div>
+  <div class="av"><b>Se busca sirvienta</b><p>Que sepa guisar, lavar y planchar. Se pide recomendación de casa honrada.</p><i>Calle del Reloj núm. 12.</i></div>
+  <div class="av"><b>Academia de inglés</b><p>Mr. Thompson, natural de Londres, enseña la lengua inglesa por el método de Ollendorff.</p><i>Lecciones de 7 a 9 de la noche.</i></div>
+  <div class="av"><b>Diligencia a Puebla</b><p>Salidas diarias a las 4 de la mañana. Asientos de primera y de pescante.</p><i>Casa de diligencias, Coliseo Viejo.</i></div>
+  <div class="av"><b>Sombrerería francesa</b><p>Acaban de llegar sombreros de castor y de seda de París.</p><i>Calle de Plateros núm. 7.</i></div>
+  <div class="av marco"><b>Retratos al daguerrotipo</b><p>Se sacan con toda perfección en diez minutos, en días de sol.</p><i>Precio: 3 pesos. Calle de San Francisco.</i></div>
+  <div class="av"><b>Se perdió un perro</b><p>Perdiguero, blanco con manchas pardas, responde al nombre de «Sultán».</p><i>Se gratificará con 2 pesos.</i></div>
+  <div class="av"><b>Botica de la Profesa</b><p>Píldoras para las calenturas, ungüentos y aguas de azahar.</p><i>Abierta día y noche.</i></div>
+  <div class="av"><b>Se solicita cajero</b><p>Joven de buena letra y cuentas, para casa de comercio.</p><i>Dirigirse a esta imprenta.</i></div>
+  <div class="av doble marco"><b>Gran función en el Teatro Principal</b><p>El domingo próximo, el drama «Muñoz, visitador de México», del señor Rodríguez Galván, y para concluir, un bolero bailado por la señorita Estrella.</p><i>Lunetas, 4 reales. Palcos, 3 pesos.</i></div>
+  <div class="av"><b>Se alquilan cuartos</b><p>Amueblados, para caballeros solos, con asistencia.</p><i>Puente del Espíritu Santo.</i></div>
+  <div class="av"><b>Maestro de piano</b><p>Profesor italiano da lecciones a domicilio a las señoritas.</p><i>Precios equitativos.</i></div>
+  <div class="av"><b>Cigarros de Veracruz</b><p>Puros de San Andrés Tuxtla, de la mejor calidad.</p><i>Cajilla de 25, 2 reales.</i></div>
+  <div class="av"><b>Se vende un caballo</b><p>Retinto, de buena rienda, propio para paseo.</p><i>Mesón de San Dionisio.</i></div>
+  <div class="av"><b>Se compran libros</b><p>Viejos y nuevos, en latín y castellano. Se pagan bien.</p><i>Alacena del Portal.</i></div>
+  <div class="av"><b>Velas de cera</b><p>Para iglesias y salas de recibir. Se hacen por encargo.</p><i>Cerería de la calle de Tacuba.</i></div>
+  <div class="av"><b>Pulque fino de Apam</b><p>Recién llegado, curado y blanco.</p><i>Pulquería «La Gloria».</i></div>
+ </div>
+ <div class="pie"><span>Los avisos se insertan a real por renglón</span><span>Hoja 8 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 9 · OPINIÓN ========== -->
+<article class="hoja page tx" id="h9" data-n="9">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 9</div></header>
+ <div class="seccion">Artículo Final y Opinión</div>
+ <h2 style="font-size:clamp(30px,6vw,54px)">El Periódico es la Voz del Pueblo</h2>
+ <p class="sub">Artículo de fondo sobre la libertad de imprenta</p>
+ <hr class="filete">
+ <div class="col2">
+  <p class="cap">Entre todas las conquistas que el género humano ha hecho sobre la tiranía, ninguna es tan preciosa como la libertad de manifestar por medio de la imprenta los pensamientos. Sin ella, las demás libertades son letra muerta; con ella, aun los pueblos más oprimidos conservan la esperanza de su redención.</p>
+  <p>El periódico es la tribuna del ciudadano que no tiene asiento en el Congreso, la queja del labrador que no puede llegar hasta el palacio, el grito del artesano agobiado por las contribuciones. Por él sabe el gobernante lo que piensa la nación, y por él sabe la nación lo que hace el gobernante. Quitad la prensa, y entre el pueblo y el poder no quedará más que el silencio o la revolución.</p>
+  <p>Hemos visto en estos años cómo se ha perseguido a los impresores, cómo se han recogido ediciones enteras por orden de la autoridad, cómo se ha encarcelado a escritores por el solo delito de decir la verdad. Los tiranos de todos los tiempos han temido más a una hoja de papel que a un ejército, porque saben que el ejército obedece, pero la opinión juzga.</p>
+  <p class="cita">«Una prensa libre puede ser buena o mala; pero una prensa esclava será siempre mala.»</p>
+  <p>No pretendemos que la libertad de imprenta carezca de límites. El escritor debe respetar la vida privada, la honra de las familias y la moral pública. Pero los jueces de esos abusos han de ser los jurados de ciudadanos, como lo dispusieron nuestras primeras leyes, y no los ministros ni los comandantes militares, que son a la vez juez y parte.</p>
+  <p>Se dice que el pueblo mexicano no está preparado para la libertad, que la mayoría no sabe leer, que los periódicos sólo sirven para encender las pasiones. ¡Error funesto! Precisamente porque el pueblo es ignorante necesita periódicos que lo instruyan; precisamente porque las pasiones están encendidas, necesita una tribuna donde se discutan con razones lo que de otro modo se discutiría con las armas.</p>
+  <p>En cada pulquería donde un hombre que sabe leer lee en voz alta el periódico a sus compañeros, nace un ciudadano. En cada tertulia donde se comenta un artículo, se ejercita la razón pública. En cada pueblo donde llega la gaceta, se rompe un poco el aislamiento que nos ha hecho débiles.</p>
+  <p>Por eso nace EL SIGLO XIX. No para servir a un caudillo ni para derribarlo, sino para que en sus columnas se oigan todas las voces honradas de la República. Defenderemos al gobierno cuando acierte y lo censuraremos cuando yerre, con la moderación que impone la decencia y con la firmeza que exige el deber.</p>
+  <p>Llamamos a todos los hombres de luces, cualquiera que sea su partido, a que nos honren con sus escritos. Llamamos a los lectores a que no se contenten con leer, sino que piensen, juzguen y hablen. Y llamamos a los que mandan a que recuerden que el poder pasa, pero la palabra escrita permanece.</p>
+  <p>Mientras exista una prensa libre, México no estará perdido. Que el siglo diecinueve, que ha visto nacer nuestra independencia, vea también afirmarse nuestra libertad.</p>
+  <p class="firma">Los Redactores.</p>
+ </div>
+ <div class="pie"><span>Artículo de fondo</span><span>Hoja 9 de 10</span></div>
+</article>
+
+<!-- ========== HOJA 10 · FUENTES ========== -->
+<article class="hoja page tx" id="h10" data-n="10">
+ <header class="cab"><div class="lema"><span>Periódico político, literario y mercantil</span><span>Imprenta de Ignacio Cumplido, calle de los Rebeldes</span></div><h1>El Siglo XIX</h1><div class="fecha">México, 1841 — Año I — Núm. 10</div></header>
+ <div class="seccion">Fuentes y Contraportada</div>
+ <h2>Fuentes Consultadas</h2>
+ <p class="sub">Obras y archivos de que se sirvió la redacción para componer este periódico, ordenadas según las reglas de la APA</p>
+ <hr class="filete">
+ <div class="fuentes"><ol>
+  <li>Báez Macías, E. (2009). <i>Historia de la Academia de San Carlos (1781–1910)</i>. Universidad Nacional Autónoma de México.</li>
+  <li>Calderón de la Barca, F. (1843). <i>Life in Mexico, during a residence of two years in that country</i>. Chapman and Hall.</li>
+  <li>Costeloe, M. P. (1993). <i>The central republic in Mexico, 1835–1846: Hombres de bien in the age of Santa Anna</i>. Cambridge University Press.</li>
+  <li>Debroise, O. (1994). <i>Fuga mexicana: Un recorrido por la fotografía en México</i>. Consejo Nacional para la Cultura y las Artes.</li>
+  <li>Fowler, W. (2007). <i>Santa Anna of Mexico</i>. University of Nebraska Press.</li>
+  <li>Hemeroteca Nacional Digital de México. (s.f.). <i>El Siglo Diez y Nueve</i> [Colección digital]. Universidad Nacional Autónoma de México. https://hndm.iib.unam.mx</li>
+  <li>Prieto, G. (1906). <i>Memorias de mis tiempos</i>. Librería de la Vda. de C. Bouret.</li>
+  <li>Reed Torres, L., &amp; Ruiz Castañeda, M. del C. (1974). <i>El periodismo en México: 450 años de historia</i>. Editorial Tradición.</li>
+  <li>Staples, A. (1985). <i>Educar: Panacea del México independiente</i>. Secretaría de Educación Pública.</li>
+  <li>Vázquez, J. Z. (2000). Los primeros tropiezos. En D. Cosío Villegas (Coord.), <i>Historia general de México</i> (pp. 525–582). El Colegio de México.</li>
+ </ol></div>
+ <p class="orla">✠ ✠ ✠</p>
+ <div class="fin">
+  <strong>Fin del Periódico</strong>
+  <span>México, 1841. Imprenta de Ignacio Cumplido, calle de los Rebeldes. Se suplica a los señores suscriptores conserven estas hojas para formar tomo.</span>
+ </div>
+ <div class="pie"><span>Laus Deo</span><span>Hoja 10 de 10</span></div>
+</article>
+</main>
+</body>
+</html>

@@ -1,0 +1,3832 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impostor Espacial</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #0b0e1a;
+    color: #eaeaf5;
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    height: 100vh;
+  }
+  #hud {
+    width: 1260px;
+    max-width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: #131832;
+    border-bottom: 3px solid #2c3563;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #hud div { font-size: 13px; }
+  #hud b { color: #ffd166; }
+  .hudBtn {
+    margin-top: 0;
+    padding: 7px 12px;
+    font-size: 12px;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  #meetingBtn { background: #ff4d4d; }
+  #sabLightsBtn { background: #f4b400; color:#1b1b1b; }
+  #sabCommsBtn { background: #6b2fbc; }
+  .hudBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+  #gameArea {
+    position: relative;
+    width: 860px;
+    max-width: 100%;
+    height: 520px;
+    background: #10142a;
+    overflow: hidden;
+    border: 2px solid #2c3563;
+  }
+  #world {
+    position: absolute;
+    background: #000000;
+    top: 0; left: 0;
+    width: 1260px;
+    height: 784px;
+  }
+  #hull {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #000000;
+    z-index: 0;
+    clip-path: polygon(
+      6% 8%, 30% 2%, 60% 4%, 78% 10%, 88% 22%, 100% 40%, 100% 60%,
+      88% 78%, 78% 90%, 55% 97%, 30% 98%, 8% 92%, 0% 70%, 2% 30%
+    );
+  }
+  .room {
+    position: absolute;
+    background: #171d3d;
+    border: 4px solid #454f8c;
+    border-radius: 6px;
+    z-index: 1;
+  }
+  .corridor {
+    position: absolute;
+    background: #13172f;
+    border: 2px solid #232a4a;
+    z-index: 1;
+  }
+  .room.hexRoom {
+    border-radius: 0;
+    clip-path: polygon(18% 0%, 82% 0%, 100% 50%, 82% 100%, 18% 100%, 0% 50%);
+  }
+  .room.pointRoom {
+    border-radius: 0;
+    clip-path: polygon(0% 0%, 65% 0%, 100% 50%, 65% 100%, 0% 100%);
+  }
+  .roomLabel {
+    position: absolute;
+    top: 4px; left: 0; right: 0;
+    text-align: center;
+    font-size: 10px;
+    color: #6f7bb3;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    text-transform: uppercase;
+  }
+  .wallSeg {
+    position: absolute;
+    background: #454f8c;
+    z-index: 3;
+    border-radius: 2px;
+    box-shadow: inset 0 0 3px #10142a;
+  }
+  #roomBanner {
+    position: absolute;
+    top: 8px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10,13,30,0.75);
+    border: 1px solid #4dd67e;
+    color: #eaf7ee;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 4px 14px;
+    border-radius: 20px;
+    z-index: 40;
+    pointer-events: none;
+    letter-spacing: 0.5px;
+  }
+  .door {
+    position: absolute;
+    z-index: 6;
+    background: rgba(77,214,126,0.55);
+    border: 2px solid #4dd67e;
+    border-radius: 4px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .door.closed {
+    background: rgba(255,77,77,0.85);
+    border-color: #ff4d4d;
+    box-shadow: 0 0 10px #ff4d4d;
+  }
+  .task {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    background: #ffd166;
+    border-radius: 15px;
+    box-shadow: 0 0 30px #ffd166;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+    color: #10142a;
+    font-weight: bold;
+    z-index: 5;
+  }
+  .task.done {
+    background: #4dd67e;
+    box-shadow: 0 0 30px #4dd67e;
+    cursor: default;
+  }
+  .fixPanel {
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #333c66;
+    border: 2px solid #555f99;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    z-index: 5;
+  }
+  .fixPanel.active {
+    background: #ff4d4d;
+    border-color: #fff;
+    box-shadow: 0 0 14px #ff4d4d;
+    animation: pulse 1s infinite;
+  }
+  .vent.ventLink {
+    cursor: pointer;
+    border-color: #ffd166;
+    color: #ffd166;
+    box-shadow: 0 0 26px #ffd166;
+    animation: pulse 1s infinite;
+    pointer-events: auto;
+  }
+  .vent.ventCurrent { border-color: #4dd67e; box-shadow: 0 0 20px #4dd67e; }
+  .vent {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border-radius: 12px;
+    /* Rejilla gris con 3 rayas */
+    background: linear-gradient(#5d6577 0 0) 50% 25%/70% 9px no-repeat,
+                linear-gradient(#5d6577 0 0) 50% 50%/70% 9px no-repeat,
+                linear-gradient(#5d6577 0 0) 50% 75%/70% 9px no-repeat, #2b303c;
+    border: 5px solid #8a93a6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    color: #7c88c4;
+    z-index: 5;
+  }
+  .fixPanel.fixed { background:#2e7d4f; border-color:#4dd67e; }
+  #world.commsDown .task { visibility: hidden; }
+  #sabO2Btn { background:#2e9e8f; color:#fff; }
+  @keyframes pulse { 0%{transform:scale(1);} 50%{transform:scale(1.12);} 100%{transform:scale(1);} }
+  .player {
+    position: absolute;
+    width: 136px;
+    height: 160px;
+    z-index: 10;
+    transition: none;
+  }
+  .player .body {
+    width: 136px;
+    height: 160px;
+    border-radius: 40% 40% 45% 45% / 50% 50% 40% 40%;
+    position: relative;
+    border: 8px solid #1b1b2a;
+  }
+  .player .visor {
+    position: absolute;
+    top: 32px;
+    left: 24px;
+    width: 80px;
+    height: 48px;
+    background: #bfe9ff;
+    border-radius: 24px;
+    border: 8px solid #163050;
+  }
+  .nameLabel {
+    position: absolute;
+    top: -48px;
+    left: -32px;
+    width: 200px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 4px #000, 0 0 4px #000;
+    white-space: nowrap;
+  }
+  .dead { display: none; }
+  .ghostSelf { opacity: 0.45; filter: drop-shadow(0 0 14px #b388ff); }
+  .ghostSelf .body { border-style: dashed; }
+  .inVentGhost {
+    opacity: 0.4;
+    filter: grayscale(40%);
+  }
+  .inVentGhost .body {
+    box-shadow: 0 0 10px 3px rgba(124,136,196,0.7);
+    border-style: dashed;
+  }
+  .bodyMarker {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    z-index: 4;
+    font-size: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #miniMap { display:none; position:absolute; right:8px; bottom:8px; width:260px; z-index:30; background:rgba(10,14,34,0.9);
+    border:2px solid #7c4dff; border-radius:10px; padding:5px; }
+  #miniMapHead { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; }
+  #miniMapHint { font-size:11px; color:#d6c8ff; font-weight:bold; flex:1; text-align:center; }
+  #miniMapToggle { background:#2c3563; color:#fff; border:none; border-radius:6px; padding:2px 9px; cursor:pointer; font-weight:bold; font-size:13px; }
+  #miniMap.mini { width:auto; padding:3px; }
+  #miniMap.mini #miniMapSvg, #miniMap.mini #miniMapHint { display:none; }
+  #miniMap.mini #miniMapHead { margin:0; }
+  #miniMap.crew { border-color:#4dd6c4; }
+  .mmRoom.static { cursor:default; }
+  .mmRoom.static:hover { fill:#1c2340; }
+  .mmRoom.here { stroke:#ffd166; stroke-width:5; }
+  #miniMapSvg { width:100%; display:block; background:#0b1020; border-radius:6px; }
+  .mmRoom { fill:#1c2340; stroke:#4a5486; stroke-width:3; cursor:pointer; }
+  .mmRoom:hover { fill:#2b3566; }
+  .mmRoom.locked { fill:#7a1f2b; stroke:#ff4d4d; }
+  .mmLabel { fill:#c8d0f0; font-size:17px; text-anchor:middle; pointer-events:none; font-family:sans-serif; }
+  #reactorBanner { display:none; position:absolute; top:52px; left:50%; transform:translateX(-50%); z-index:28; background:rgba(120,10,20,0.92);
+    border:2px solid #ff4d4d; border-radius:10px; padding:6px 14px; font-weight:bold; font-size:14px; text-align:center; animation:pulse 1s infinite; }
+  .reactorPanel { position:absolute; width:70px; height:70px; border-radius:12px; background:#1c2340; border:4px solid #4a5486;
+    display:flex; align-items:center; justify-content:center; font-size:36px; z-index:5; }
+  .reactorPanel.active { border-color:#ff4d4d; box-shadow:0 0 26px #ff4d4d; background:#4a1620; }
+  .reactorPanel.manned { border-color:#4dd67e; box-shadow:0 0 26px #4dd67e; }
+  #camScreen { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(5,7,20,0.94); display:none;
+    align-items:center; justify-content:center; z-index:85; }
+  #camBox { width:min(940px,96vw); max-height:96vh; overflow:auto; background:#0e1330; border:2px solid #4a5486; border-radius:12px; padding:10px; }
+  .camHead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:#ffd166; }
+  #camGrid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .camCell { background:#0b1020; border:2px solid #2c3563; border-radius:8px; padding:4px; }
+  .camTitle { font-size:12px; color:#9aa3c9; display:flex; justify-content:space-between; margin-bottom:3px; }
+  .camTitle .rec { color:#ff4d4d; font-weight:bold; }
+  .camView { position:relative; width:100%; background:#10172f; border-radius:4px; overflow:hidden;
+    background-image:repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 4px); }
+  .camDot { position:absolute; width:7%; aspect-ratio:1; min-width:14px; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #fff; }
+  .camDot span { position:absolute; top:105%; left:50%; transform:translateX(-50%); font-size:10px; color:#fff; white-space:nowrap; text-shadow:0 0 3px #000; }
+  .camBody { position:absolute; transform:translate(-50%,-50%); font-size:20px; }
+  .camNoSignal { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#0b0f20; color:#ff8a8a; font-weight:bold; }
+  .camConsole { position:absolute; width:70px; height:70px; border-radius:12px; background:#1c2340; border:4px solid #4dd6c4;
+    box-shadow:0 0 22px #4dd6c4; display:flex; align-items:center; justify-content:center; font-size:38px; z-index:5; }
+  #detectivePanel { display:none; width:1260px; max-width:100%; background:#131832; border-bottom:3px solid #2c3563; padding:8px 16px; font-size:12px; }
+  #ventNav { position:absolute; top:0; left:0; width:100%; height:100%; z-index:25; pointer-events:none; }
+  .ventNavBtn {
+    position:absolute; transform:translate(-50%,-50%); pointer-events:auto; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    background:rgba(16,20,42,0.92); border:2px solid #ffd166; color:#ffd166;
+    border-radius:12px; padding:6px 12px; font-size:12px; font-weight:bold; min-width:86px;
+    box-shadow:0 0 14px rgba(255,209,102,0.6); touch-action:manipulation;
+  }
+  .ventNavBtn:hover { background:#ffd166; color:#10142a; }
+  .ventNavBtn .arr { font-size:26px; line-height:1; display:inline-block; }
+  #darkOverlay {
+    position: absolute;
+    top:0; left:0; width:100%; height:100%;
+    z-index: 15;
+    pointer-events: none;
+    display: none;
+  }
+  #toast {
+    position: absolute;
+    top: 10px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20,10,10,0.9);
+    border: 2px solid #ff4d4d;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    z-index: 50;
+    display: none;
+    white-space: nowrap;
+  }
+  #popup {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(5,7,20,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 100;
+    text-align: center;
+    padding: 20px;
+  }
+  #popup h1 { font-size: 40px; margin-bottom: 10px; }
+  #popup p { font-size: 18px; max-width: 500px; }
+  button.mainBtn {
+    margin-top: 18px;
+    background: #ffd166;
+    border: none;
+    padding: 12px 26px;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  #deathScreen {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(90,0,0,0.22);
+    display: none;
+    align-items: center;
+    justify-content: flex-start;
+    flex-direction: column;
+    z-index: 150;
+    text-align: center;
+    pointer-events: none;
+    padding-top: 10px;
+  }
+  #deathScreen h1 { font-size: 28px; margin: 2px 0; }
+  #deathScreen p { background: rgba(0,0,0,0.6); padding: 6px 12px; border-radius: 8px; margin: 4px; }
+  #deathScreen .skullSpin { font-size: 36px; animation: spin 2s linear infinite; }
+  @keyframes spin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  #minigame, #voteScreen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(5,7,20,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+  }
+  #minigameBox, #voteBox {
+    background: #171d3d;
+    border: 2px solid #ffd166;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    max-width: 500px;
+  }
+  .wireRow { display: flex; gap: 10px; margin: 14px 0; justify-content: center; }
+  .wireBtn {
+    width: 46px; height: 46px; border-radius: 8px; border: none;
+    font-size: 20px; cursor: pointer; font-weight: bold;
+  }
+  .calibrateBar {
+    position: relative;
+    width: 280px;
+    height: 30px;
+    background: #0d1128;
+    border: 2px solid #2c3563;
+    border-radius: 6px;
+    margin: 16px auto;
+  }
+  .calibrateZone {
+    position: absolute;
+    top: 2px; bottom: 2px;
+    background: rgba(77,214,126,0.35);
+    border-left: 2px solid #4dd67e;
+    border-right: 2px solid #4dd67e;
+  }
+  .calibrateMarker {
+    position: absolute;
+    top: -4px;
+    width: 6px;
+    height: 38px;
+    background: #ffd166;
+    border-radius: 3px;
+  }
+  .scanBarOuter {
+    width: 280px;
+    height: 22px;
+    background: #0d1128;
+    border: 2px solid #2c3563;
+    border-radius: 11px;
+    margin: 16px auto;
+    overflow: hidden;
+  }
+  .scanBarFill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg,#4dd67e,#8effb0);
+  }
+  #instructions {
+    width: 1260px; max-width: 100%;
+    font-size: 13px;
+    color: #9aa3c9;
+    padding: 8px 16px;
+    text-align: center;
+  }
+  #roleSelect {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: #0b0e1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    text-align: center;
+    padding: 20px;
+  }
+  #roleSelect h1 { font-size: 36px; margin-bottom: 6px; }
+  #roleSelect p { color:#9aa3c9; max-width: 500px; margin-bottom: 20px;}
+  #playBtn { padding: 18px 40px; font-size: 20px; }
+  #reveal {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: #0b0e1a;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 210;
+    text-align: center;
+  }
+  #reveal .emoji { font-size: 70px; }
+  #reveal h1 { font-size: 44px; margin: 10px 0; }
+  #reveal p { color:#9aa3c9; max-width: 460px; }
+
+  .voteGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .voteOption {
+    width: 110px;
+    padding: 10px 6px;
+    background: #222944;
+    border: 2px solid #2c3563;
+    border-radius: 10px;
+    cursor: pointer;
+    color: #eaeaf5;
+    text-align: center;
+  }
+  .voteOption:hover { border-color: #ffd166; }
+  .swatch {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    margin: 0 auto 6px auto;
+    border: 2px solid #10142a;
+  }
+  .voteOption .vname { font-size: 12px; font-weight: bold; }
+  #voteBox { max-width:560px; width:min(560px,94vw); max-height:94vh; overflow-y:auto; padding:16px; }
+  #voteBox .voteGrid { gap:8px; margin:8px 0; }
+  #voteBox .voteOption { width:80px; padding:6px 4px; }
+  #voteBox .swatch { width:26px; height:26px; margin-bottom:3px; }
+  #chatLog { height:170px; overflow-y:auto; background:#0f1330; border:1px solid #2c3563; border-radius:8px; padding:6px 8px; text-align:left; font-size:13px; }
+  .chatMsg { margin:3px 0; line-height:1.3; word-break:break-word; }
+  .chatMsg.sys { color:#9aa3c9; font-style:italic; }
+  .chatMsg.me { background:rgba(124,77,255,.18); border-radius:6px; padding:2px 5px; }
+  .chatDot { display:inline-block; width:10px; height:10px; border-radius:50%; border:1px solid #10142a; margin-right:5px; vertical-align:middle; }
+  #chatRow { display:flex; gap:6px; margin-top:6px; }
+  #chatInput { flex:1; min-width:0; padding:8px; border-radius:8px; border:2px solid #2c3563; background:#0f1330; color:#eaeaf5; font-size:14px; }
+  #chatTimer { font-size:12px; color:#ffd166; margin-top:4px; min-height:14px; }
+  #hull { display: none; }
+  .roomLabel { font-size: 12px; z-index: 3; }
+
+  #deviceRow { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  .deviceBtn { padding: 18px 28px; font-size: 18px; min-width: 190px; }
+  #touchControls { display:none; position:fixed; left:0; right:0; bottom:0; height:190px; z-index:60; pointer-events:none; }
+  body.mobile #touchControls.on { display:block; }
+  body.mobile { touch-action: none; -webkit-user-select:none; user-select:none; }
+  body.mobile #instructions, body.mobile #trackerPanel { display:none !important; }
+  #stick { position:absolute; left:18px; bottom:22px; width:140px; height:140px; border-radius:50%;
+    background:rgba(255,255,255,0.08); border:2px solid rgba(255,255,255,0.25); pointer-events:auto; touch-action:none; }
+  #stickKnob { position:absolute; left:50%; top:50%; width:60px; height:60px; margin:-30px 0 0 -30px; border-radius:50%;
+    background:rgba(255,209,102,0.75); border:2px solid #fff; }
+  #actBtns { position:absolute; right:14px; bottom:22px; display:flex; gap:12px; align-items:flex-end; pointer-events:auto; }
+  .actBtn { width:68px; height:68px; border-radius:50%; border:2px solid rgba(255,255,255,0.5); color:#fff; font-size:22px;
+    font-weight:bold; background:rgba(44,53,99,0.85); touch-action:none; }
+  .actBtn small { display:block; font-size:10px; font-weight:normal; }
+  #btnE { background:rgba(255,77,77,0.85); width:82px; height:82px; }
+  #btnV { display:none; }
+</style>
+</head>
+<body>
+
+<div id="roleSelect">
+  <h1>🛸 Impostor Espacial</h1>
+  <p>Tu rol será asignado al azar: tripulante o impostor. ¡No sabrás cuál te toca hasta empezar!</p>
+  <h3 style="margin:0 0 12px 0;">¿Dónde vas a jugar?</h3>
+  <div id="deviceRow">
+    <button class="mainBtn deviceBtn" onclick="chooseDevice('pc')">💻 Computadora<br><small style="font-weight:normal">Teclado (WASD / flechas)</small></button>
+    <button class="mainBtn deviceBtn" onclick="chooseDevice('mobile')">📱 Celular<br><small style="font-weight:normal">Joystick y botones táctiles</small></button>
+  </div>
+</div>
+
+<div id="reveal">
+  <div class="emoji" id="revealEmoji"></div>
+  <h1 id="revealTitle"></h1>
+  <p id="revealText"></p>
+</div>
+
+<div id="hud" style="display:none">
+  <div id="hudRoomWrap">📍 Sala: <b id="hudRoomName">Pasillo</b></div>
+  <div id="hudTaskWrap">🛠️ Tareas: <b id="taskCount">0/30</b></div>
+  <div id="hudKillWrap" style="display:none">🔪 <b id="killCount">0/5</b> <span id="killCooldownLabel" style="color:#ff8a8a;"></span></div>
+  <div>⏱️ <b id="timer">10:00</b></div>
+  <div>Estado: <b id="status">Vivo</b></div>
+  <button class="hudBtn" id="meetingBtn" style="display:none" onclick="openVote(false)">🚨 Reunión (<span id="meetingsLeft">2</span>)</button>
+  <button class="hudBtn" id="sabLightsBtn" style="display:none" onclick="triggerSabotage('lights')">💡 Luces</button>
+  <button class="hudBtn" id="sabCommsBtn" style="display:none" onclick="triggerSabotage('comms')">📡 Comms</button>
+  <button class="hudBtn" id="sabO2Btn" style="display:none" onclick="triggerSabotage('o2')">🫁 O2</button>
+  <button class="hudBtn" id="sabReactorBtn" style="display:none; background:#c0392b;" onclick="triggerSabotage('reactor')">☢️ Reactor</button>
+  <button class="hudBtn" id="disguiseBtn" style="display:none; background:#20c997;" onclick="tryDisguise()">🎭 Camuflarse</button>
+  <button class="hudBtn" id="dissolveBtn" style="display:none; background:#8e44ad;" onclick="tryDissolveBody()">🧪 Disolver</button>
+  <button class="hudBtn" id="ghostBtn" style="display:none; background:#7c4dff;" onclick="tryGhost()">👻 Invisible</button>
+</div>
+
+<div id="trackerPanel" style="display:none; width:1260px; max-width:100%; background:#131832; border-bottom:3px solid #2c3563; padding:8px 16px; font-size:12px;">
+  <b style="color:#ffd166;">🔎 Rastreo (últimas posiciones):</b>
+  <div id="trackerList" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;"></div>
+</div>
+
+<div id="detectivePanel">
+  <b style="color:#4dd6c4;">🔍 Registro del detective (dónde estaba cada uno al morir):</b>
+  <div id="detectiveList" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;"><span style="color:#9aa3c9;">Sin muertes por ahora.</span></div>
+</div>
+
+<div id="gameArea" style="display:none">
+  <div id="world">
+    <div id="hull"></div>
+  </div>
+  <div id="roomBanner">📍 Pasillo</div>
+  <div id="darkOverlay"></div>
+  <div id="miniMap"><div id="miniMapHead"><span id="miniMapHint"></span><button id="miniMapToggle" title="Minimizar / mostrar">—</button></div><svg id="miniMapSvg"></svg></div>
+  <div id="reactorBanner"></div>
+  <div id="ventNav"></div>
+  <div id="toast"></div>
+</div>
+
+<div id="instructions" style="display:none"></div>
+
+<div id="deathScreen">
+  <div class="skullSpin">💀</div>
+  <h1>ELIMINADO</h1>
+  <p id="deathCountdownText">Reapareciendo información en 10s...</p>
+</div>
+
+<div id="popup">
+  <h1 id="popupTitle"></h1>
+  <p id="popupText"></p>
+  <button class="mainBtn" onclick="location.reload()">Jugar de nuevo</button>
+</div>
+
+<div id="minigame">
+  <div id="minigameBox"></div>
+</div>
+
+<div id="camScreen">
+  <div id="camBox">
+    <div class="camHead"><b>📹 Cámaras de seguridad</b><button class="mainBtn" id="camCloseBtn" style="margin:0;padding:6px 16px;background:#3f474e;color:#fff;">Cerrar (E)</button></div>
+    <div id="camGrid"></div>
+  </div>
+</div>
+
+<div id="voteScreen">
+  <div id="voteBox">
+    <h3 id="voteTitle">🚨 Reunión de emergencia</h3>
+    <p id="voteSubtitle" style="font-size:13px;color:#9aa3c9;">¿Quién crees que es el impostor?</p>
+    <div class="voteGrid" id="voteGrid"></div>
+    <div id="chatBox">
+      <div id="chatLog"></div>
+      <div id="chatRow"><input id="chatInput" type="text" maxlength="140" autocomplete="off" placeholder="Escribe: «Rojo es sospechoso», «Azul es inocente»..."><button class="mainBtn" id="chatSend">Enviar</button></div>
+      <div id="chatTimer"></div>
+    </div>
+    <button class="mainBtn" id="skipVoteBtn" style="background:#3f474e;color:#fff;margin-top:8px;">Saltar votación</button>
+  </div>
+</div>
+
+<div id="touchControls">
+  <div id="stick"><div id="stickKnob"></div></div>
+  <div id="actBtns">
+    <button class="actBtn" id="btnV" data-key="v">🌀<small>V</small></button>
+    <button class="actBtn" id="btnF" data-key="f">🚪<small>F</small></button>
+    <button class="actBtn" id="btnE" data-key="e">⚡<small>E</small></button>
+  </div>
+</div>
+
+<script>
+const gameAreaEl = document.getElementById('gameArea');
+const world = document.getElementById('world');
+const area = world;
+const PW = 136, PH = 160, PCX = PW/2, PCY = PH/2; // tamaño del jugador y los NPC (doble)
+const SCALE = 4.8; // Mapa más grande: todas las posiciones y distancias se multiplican por esto.
+const MAPK = 11; // píxeles del juego por cada unidad del mapa original de The Skeld
+const AREA_W = Math.round(1000*MAPK), AREA_H = Math.round(560*MAPK);
+const VIEW_W = 860, VIEW_H = 520;
+const LIGHTS_VISION_PENALTY = 80; // Campo de visión -2 (2 unidades de 40) para los no impostores cuando sabotean las luces.
+world.style.width = AREA_W+'px';
+world.style.height = AREA_H+'px';
+let cameraX = 0, cameraY = 0;
+const CAM_DIST = 1.5;           // la cámara está 1.5 veces más lejos
+const ZOOM = 1/CAM_DIST;        // escala del mundo en pantalla
+world.style.transformOrigin = '0 0';
+function updateCamera(snap){
+  // La cámara sigue al jugador (centrado) con un suavizado; snap=true la coloca al instante.
+  const vw = VIEW_W/ZOOM, vh = VIEW_H/ZOOM; // área del mundo visible
+  const tx = clamp((px+PCX) - vw/2, 0, AREA_W - vw);
+  const ty = clamp((py+PCY) - vh/2, 0, AREA_H - vh);
+  if(snap === true || Math.abs(tx-cameraX) > 600 || Math.abs(ty-cameraY) > 600){ cameraX = tx; cameraY = ty; }
+  else {
+    cameraX += (tx-cameraX)*0.25; cameraY += (ty-cameraY)*0.25;
+    if(Math.abs(tx-cameraX) < 0.5) cameraX = tx;
+    if(Math.abs(ty-cameraY) < 0.5) cameraY = ty;
+  }
+  world.style.transform = 'scale('+ZOOM+') translate3d('+(-cameraX)+'px,'+(-cameraY)+'px,0)';
+}
+let role = null;
+
+const PALETTE = [
+  {name:'Rojo', hex:'#c1121f'},
+  {name:'Azul', hex:'#1b73e8'},
+  {name:'Verde', hex:'#1e9e50'},
+  {name:'Morado', hex:'#8e44ad'},
+  {name:'Naranja', hex:'#e67e22'},
+  {name:'Cian', hex:'#17becf'},
+  {name:'Rosa', hex:'#e84393'},
+  {name:'Amarillo', hex:'#c9a90a'},
+  {name:'Gris', hex:'#8a8f98'},
+  {name:'Negro', hex:'#2b2b30'},
+  {name:'Café', hex:'#8b5a2b'},
+  {name:'Coral', hex:'#ff6f61'},
+  {name:'Banana', hex:'#ffe135'}
+];
+// Un lugar de salida en la Cafetería para cada color (menos el tuyo): 12 NPC.
+function spawnPositions(){
+  const out = [];
+  for(let i=0;i<PALETTE.length-1;i++){
+    const fx = 0.14 + (i%4)*0.24, fy = 0.22 + Math.floor(i/4)*0.28;
+    const p = at('cafe', fx, fy);
+    out.push({x:p.x-PCX, y:p.y-PCY});
+  }
+  return out;
+}
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+// ---- Mapa original de Impostor Espacial ----
+// Nave alargada: comedor grande arriba al centro, motores a la izquierda (arriba y abajo),
+// O2 y escudos a la derecha, almacén grande abajo a la derecha, administración en el
+// centro con seguridad y enfermería a su izquierda, y eléctrica (el cuarto oscuro) abajo
+// a la izquierda. El suelo transitable es la unión de las salas y la forma de los pasillos.
+const HALL_W = 42*MAPK; // ancho de los pasillos
+// [id, nombre, x, y, ancho, alto, esquinas cortadas {tl,tr,bl,br} en unidades del mapa]
+const ROOM_DEFS = [
+  ['upper',   'Motor superior',40, 40, 150, 130, {tl:30}],
+  ['reactor', 'Reactor',       30, 225, 110, 110, {tl:25, bl:25}],
+  ['lower',   'Motor inferior',40, 390, 150, 130, {bl:30}],
+  ['medbay',  'Enfermería',    250, 140, 120, 90, {tr:20}],
+  ['security','Seguridad',     255, 270, 90, 80, {}],
+  ['elec',    'Electricidad',  250, 400, 130, 110, {br:25}],
+  ['cafe',    'Cafetería',     420, 30, 230, 140, {bl:35, br:35}],
+  ['admin',   'Administración',440, 230, 140, 100, {tl:20, tr:20}],
+  ['comms',   'Comunicaciones',430, 420, 120, 90, {bl:20}],
+  ['storage', 'Almacén',       600, 380, 200, 140, {bl:30}],
+  ['weapons', 'Armas',         720, 40, 100, 100, {tr:20}],
+  ['o2',      'O2',            700, 230, 120, 90, {}],
+  ['nav',     'Navegación',    870, 180, 100, 150, {tr:30, br:30}],
+  ['shields', 'Escudos',       850, 380, 110, 100, {br:25}]
+];
+const rooms = ROOM_DEFS.map(([id,name,x,y,w,h,cut])=>{
+  const c = cut||{}, k = v=>(v||0)*MAPK;
+  return {id, name, x:x*MAPK, y:y*MAPK, w:w*MAPK, h:h*MAPK, cut:{tl:k(c.tl), tr:k(c.tr), bl:k(c.bl), br:k(c.br)}};
+});
+// Contorno de la sala (con esquinas cortadas) y prueba de punto dentro.
+function roomPoly(r){
+  const {x, y, w, h, cut:c} = r, P = [];
+  if(c.tl){ P.push([x, y+c.tl], [x+c.tl, y]); } else P.push([x, y]);
+  if(c.tr){ P.push([x+w-c.tr, y], [x+w, y+c.tr]); } else P.push([x+w, y]);
+  if(c.br){ P.push([x+w, y+h-c.br], [x+w-c.br, y+h]); } else P.push([x+w, y+h]);
+  if(c.bl){ P.push([x+c.bl, y+h], [x, y+h-c.bl]); } else P.push([x, y+h]);
+  return P;
+}
+function inRoom(r, px, py, m){
+  m = m||0;
+  const {x, y, w, h, cut:c} = r;
+  if(px < x+m || px > x+w-m || py < y+m || py > y+h-m) return false;
+  const lx = px-x, ly = py-y, rx = x+w-px, ry = y+h-py, d = m*1.42;
+  if(c.tl && lx+ly < c.tl+d) return false;
+  if(c.tr && rx+ly < c.tr+d) return false;
+  if(c.bl && lx+ry < c.bl+d) return false;
+  if(c.br && rx+ry < c.br+d) return false;
+  return true;
+}
+const roomById = Object.fromEntries(rooms.map(r=>[r.id, r]));
+// Punto dentro de una sala (fx, fy en 0..1)
+// Si el punto cae en una esquina cortada, se acerca al centro hasta quedar dentro con margen.
+function at(id, fx, fy){
+  const r = roomById[id], cx = r.x+r.w/2, cy = r.y+r.h/2;
+  let p = {x: r.x + r.w*fx, y: r.y + r.h*fy};
+  for(let i=0;i<20 && !inRoom(r, p.x, p.y, 10*MAPK);i++){ p = {x:p.x+(cx-p.x)*0.12, y:p.y+(cy-p.y)*0.12}; }
+  return p;
+}
+
+function getRoomName(x,y){
+  for(const r of rooms){
+    if(inRoom(r, x, y)) return r.name;
+  }
+  return 'Pasillo';
+}
+
+// Pasillos: [sala A, sala B, puntos del trazado]. Cada extremo sale perpendicular
+// al muro de su sala (ahí va la puerta); los codos se convierten en curvas en S.
+const HALLS = [
+  // Motores y reactor (izquierda)
+  ['upper', 'reactor', [[110,170],[110,190],[85,205],[85,225]]],
+  ['reactor', 'lower', [[85,335],[85,355],[110,370],[110,390]]],
+  ['reactor', 'security', [[140,280],[180,280],[215,310],[255,310]]],
+  ['lower', 'elec', [[190,470],[210,470],[230,450],[250,450]]],
+  // Hacia el comedor (arriba)
+  ['upper', 'cafe', [[190,85],[250,85],[285,60],[420,60]]],
+  ['upper', 'medbay', [[190,140],[210,140],[230,180],[250,180]]],
+  ['medbay', 'cafe', [[320,140],[320,120],[350,105],[420,105]]],
+  ['cafe', 'weapons', [[650,75],[675,75],[695,95],[720,95]]],
+  ['cafe', 'admin', [[530,170],[530,185],[515,205],[515,230]]],
+  // Centro
+  ['medbay', 'security', [[305,230],[305,240],[295,260],[295,270]]],
+  ['security', 'elec', [[300,350],[300,362],[320,385],[320,400]]],
+  ['security', 'admin', [[345,305],[380,305],[405,285],[440,285]]],
+  ['admin', 'o2', [[580,290],[620,290],[650,270],[700,270]]],
+  ['admin', 'storage', [[545,330],[545,342],[570,355],[630,355],[630,380]]],
+  // Derecha
+  ['weapons', 'nav', [[820,100],[860,100],[900,140],[900,180]]],
+  ['nav', 'o2', [[870,275],[855,275],[835,260],[820,260]]],
+  ['o2', 'shields', [[780,320],[780,342],[805,355],[880,355],[880,380]]],
+  ['storage', 'shields', [[800,440],[815,440],[835,425],[850,425]]],
+  // Abajo
+  ['elec', 'comms', [[380,455],[395,455],[412,465],[430,465]]],
+  ['comms', 'storage', [[550,475],[565,475],[585,460],[600,460]]],
+  ['elec', 'storage', [[300,510],[300,522],[318,538],[640,538],[660,522],[660,520]]]
+].map(([a,b,pts])=>({a, b, pts: pts.map(q=>({x:q[0]*MAPK, y:q[1]*MAPK}))}));
+
+// Si un extremo del pasillo toca el borde de su sala, ahí va una puerta.
+function roomEdgeOf(p, r){
+  const e = 1.5;
+  const inY = p.y >= r.y-e && p.y <= r.y+r.h+e;
+  const inX = p.x >= r.x-e && p.x <= r.x+r.w+e;
+  if(Math.abs(p.x-r.x) < e && inY) return 'left';
+  if(Math.abs(p.x-(r.x+r.w)) < e && inY) return 'right';
+  if(Math.abs(p.y-r.y) < e && inX) return 'top';
+  if(Math.abs(p.y-(r.y+r.h)) < e && inX) return 'bottom';
+  return null;
+}
+HALLS.forEach(h=>{
+  const ra = roomById[h.a], rb = roomById[h.b];
+  h.endA = {room: ra, p: h.pts[0],                edge: roomEdgeOf(h.pts[0], ra)};
+  h.endB = {room: rb, p: h.pts[h.pts.length-1],   edge: roomEdgeOf(h.pts[h.pts.length-1], rb)};
+});
+
+// Cada codo del trazado se redondea con una curva Bézier cuadrática; dos codos
+// seguidos en sentido contrario forman la "S". h.d es el path SVG que se dibuja y
+// h.curve la misma curva muestreada, que es la que se usa para caminar.
+function smoothHall(h){
+  const P = h.pts, R = 34*MAPK, curve = [P[0]];
+  let d = 'M'+P[0].x+' '+P[0].y;
+  for(let i=1;i<P.length-1;i++){
+    const a = P[i-1], c = P[i], b = P[i+1];
+    const lin = Math.hypot(c.x-a.x, c.y-a.y), lout = Math.hypot(b.x-c.x, b.y-c.y);
+    const r = Math.min(R, lin/2, lout/2);
+    const s0 = {x:c.x+(a.x-c.x)/lin*r, y:c.y+(a.y-c.y)/lin*r};
+    const e0 = {x:c.x+(b.x-c.x)/lout*r, y:c.y+(b.y-c.y)/lout*r};
+    d += ' L'+s0.x+' '+s0.y+' Q'+c.x+' '+c.y+' '+e0.x+' '+e0.y;
+    curve.push(s0);
+    for(let k=1;k<=10;k++){
+      const t = k/10, u = 1-t;
+      curve.push({x:u*u*s0.x+2*u*t*c.x+t*t*e0.x, y:u*u*s0.y+2*u*t*c.y+t*t*e0.y});
+    }
+  }
+  const L = P[P.length-1];
+  d += ' L'+L.x+' '+L.y;
+  curve.push(L);
+  h.d = d; h.curve = curve;
+}
+HALLS.forEach(smoothHall);
+
+// Tramos transitables de cada pasillo (rectos o en diagonal). Un punto es suelo si
+// está a menos de medio ancho del eje del tramo: es exactamente la forma que se
+// dibuja (trazo de ancho fijo con uniones redondeadas), así no hay esquinas falsas.
+const hallSegs = [];
+HALLS.forEach(h=>{
+  const half = HALL_W/2;
+  for(let i=0;i<h.curve.length-1;i++){
+    const p = h.curve[i], q = h.curve[i+1];
+    const dx = q.x-p.x, dy = q.y-p.y;
+    hallSegs.push({ax:p.x, ay:p.y, dx, dy, len2: dx*dx+dy*dy || 1,
+      x0: Math.min(p.x,q.x)-half, x1: Math.max(p.x,q.x)+half,
+      y0: Math.min(p.y,q.y)-half, y1: Math.max(p.y,q.y)+half});
+  }
+});
+function inHall(x, y){
+  const r2 = (HALL_W/2)*(HALL_W/2);
+  for(const s of hallSegs){
+    if(x < s.x0 || x > s.x1 || y < s.y0 || y > s.y1) continue;
+    let t = ((x-s.ax)*s.dx + (y-s.ay)*s.dy)/s.len2;
+    t = t<0 ? 0 : (t>1 ? 1 : t);
+    const ex = x-(s.ax+s.dx*t), ey = y-(s.ay+s.dy*t);
+    if(ex*ex+ey*ey <= r2) return true;
+  }
+  return false;
+}
+
+// ---- Ventilaciones: solo el Impostor y el rol Ingeniero pueden usarlas.
+// Se ven en el mapa (todos saben dónde están), pero nadie puede ver quién
+// está escondido dentro: mientras alguien las usa, desaparece por completo. ----
+const VENT_DEFS = { // posiciones [fx, fy] dentro de cada sala
+  medbay: [[0.85,0.75]],
+  security: [[0.2,0.8]],
+  reactor: [[0.75,0.25],[0.75,0.75]],
+  lower: [[0.8,0.85]],
+  upper: [[0.8,0.15]],
+  elec: [[0.15,0.85]],
+  shields: [[0.75,0.2]],
+  nav: [[0.25,0.2],[0.25,0.85]],
+  weapons: [[0.2,0.8]],
+  cafe: [[0.9,0.15]],
+  admin: [[0.85,0.8]],
+  storage: [[0.9,0.12]]
+};
+// Redes de ventilación: desde una ventilación solo puedes ir a las de su misma red.
+const VENT_GROUPS = [
+  ['cafe','admin','storage'],
+  ['medbay','security','elec'],
+  ['reactor','upper','lower'],
+  ['shields','nav','weapons']
+];
+const vents = Object.entries(VENT_DEFS).flatMap(([id, list])=>
+  list.map(([fx,fy])=>{ const p = at(id, fx, fy); return {x:p.x, y:p.y, room: roomById[id].name, roomId:id,
+    group: VENT_GROUPS.findIndex(g=>g.includes(id))}; }));
+let currentVent = null;
+let ventEls = [];
+function buildVents(){
+  ventEls = vents.map(v=>{
+    const el = document.createElement('div');
+    el.className = 'vent';
+    el.textContent = '';
+    el.style.left = (v.x-40)+'px';
+    el.style.top = (v.y-40)+'px';
+    el.title = v.room;
+    el.addEventListener('click', ()=>ventJumpTo(v));
+    area.appendChild(el);
+    return el;
+  });
+}
+
+// ---- Suelo transitable: salas + pasillos. Todo lo demás es pared. ----
+function pointWalkable(x, y){
+  for(const r of rooms){
+    if(inRoom(r, x, y)) return true;
+  }
+  return inHall(x, y);
+}
+// Colisión exacta con paredes: rejilla de 8 px precalculada (suma acumulada 2D).
+// Antes solo se revisaban 9 puntos de la caja y las paredes delgadas se "colaban";
+// así jugador, NPC y navegación usan exactamente la misma regla.
+const WG = 8;
+let WALL_SAT = null;
+function buildWallGrid(){
+  const cols = Math.ceil(AREA_W/WG), rows = Math.ceil(AREA_H/WG), W = cols+1;
+  const sat = new Int32Array(W*(rows+1));
+  for(let j=0;j<rows;j++){
+    let rowSum = 0;
+    for(let i=0;i<cols;i++){
+      rowSum += pointWalkable(i*WG+WG/2, j*WG+WG/2) ? 0 : 1;
+      sat[(j+1)*W+(i+1)] = sat[j*W+(i+1)] + rowSum;
+    }
+  }
+  WALL_SAT = {cols, rows, sat};
+}
+function collidesWithWalls(x, y, w, h){
+  if(!WALL_SAT) buildWallGrid();
+  if(x < 0 || y < 0 || x+w > AREA_W || y+h > AREA_H) return true;
+  const {cols, rows, sat} = WALL_SAT, W = cols+1;
+  // Celdas cuyo centro queda dentro de la caja (1 px de tolerancia en los bordes).
+  const i0 = Math.max(0, Math.ceil((x+1-WG/2)/WG)), i1 = Math.min(cols-1, Math.floor((x+w-1-WG/2)/WG));
+  const j0 = Math.max(0, Math.ceil((y+1-WG/2)/WG)), j1 = Math.min(rows-1, Math.floor((y+h-1-WG/2)/WG));
+  if(i1 < i0 || j1 < j0) return false;
+  return sat[(j1+1)*W+(i1+1)] - sat[j0*W+(i1+1)] - sat[(j1+1)*W+i0] + sat[j0*W+i0] > 0;
+}
+
+// ---- Navegación de los NPC: cuadrícula + búsqueda de rutas por los pasillos ----
+const NAV_CELL = 32;
+const NAV_MARGIN = 10;
+const NAV_DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+let NAV = null;
+function buildNav(){
+  const cols = Math.ceil(AREA_W/NAV_CELL), rows = Math.ceil(AREA_H/NAV_CELL);
+  const walk = new Uint8Array(cols*rows);
+  for(let j=0;j<rows;j++){
+    for(let i=0;i<cols;i++){
+      const cx = i*NAV_CELL+NAV_CELL/2, cy = j*NAV_CELL+NAV_CELL/2;
+      // Margen de NAV_MARGIN px: las rutas de los bots no rozan las paredes y no se quedan pegados.
+      walk[j*cols+i] = collidesWithWalls(cx-PCX-NAV_MARGIN, cy-PCY-NAV_MARGIN, PW+2*NAV_MARGIN, PH+2*NAV_MARGIN) ? 0 : 1;
+    }
+  }
+  NAV = {cols, rows, walk, cache:new Map()};
+}
+function navCellOf(x, y){
+  const i = clamp(Math.floor(x/NAV_CELL), 0, NAV.cols-1);
+  const j = clamp(Math.floor(y/NAV_CELL), 0, NAV.rows-1);
+  return j*NAV.cols+i;
+}
+function navNearestWalkable(idx){
+  if(NAV.walk[idx]) return idx;
+  const {cols, rows, walk} = NAV;
+  const ci = idx%cols, cj = Math.floor(idx/cols);
+  for(let r=1;r<=4;r++){
+    for(let dj=-r;dj<=r;dj++){
+      for(let di=-r;di<=r;di++){
+        if(Math.max(Math.abs(di),Math.abs(dj)) !== r) continue;
+        const i = ci+di, j = cj+dj;
+        if(i<0||j<0||i>=cols||j>=rows) continue;
+        if(walk[j*cols+i]) return j*cols+i;
+      }
+    }
+  }
+  return -1;
+}
+function navField(tx, ty){
+  const target = navNearestWalkable(navCellOf(tx, ty));
+  if(target < 0) return null;
+  const sig = doors.map(d=>d.closed?'1':'0').join('');
+  const key = target+'|'+sig;
+  let f = NAV.cache.get(key);
+  if(f) return f;
+  if(NAV.cache.size > 240) NAV.cache.clear();
+  const {cols, rows, walk} = NAV;
+  const dist = new Uint16Array(cols*rows).fill(65535);
+  const anyClosed = sig.indexOf('1') >= 0;
+  const blocked = idx => anyClosed && collidesWithClosedDoor((idx%cols)*NAV_CELL+NAV_CELL/2-PCX, Math.floor(idx/cols)*NAV_CELL+NAV_CELL/2-PCY, PW, PH);
+  const queue = new Int32Array(cols*rows);
+  let head = 0, tail = 0;
+  dist[target] = 0; queue[tail++] = target;
+  while(head < tail){
+    const cur = queue[head++];
+    const ci = cur%cols, cj = (cur-ci)/cols;
+    const d = dist[cur]+1;
+    for(const [di,dj] of NAV_DIRS){
+      const i = ci+di, j = cj+dj;
+      if(i<0||j<0||i>=cols||j>=rows) continue;
+      const nb = j*cols+i;
+      if(dist[nb] !== 65535 || !walk[nb]) continue;
+      if(di !== 0 && dj !== 0 && (!walk[cj*cols+i] || !walk[j*cols+ci])) continue; // no cortar esquinas
+      if(blocked(nb)) continue;
+      dist[nb] = d; queue[tail++] = nb;
+    }
+  }
+  f = {dist, target};
+  NAV.cache.set(key, f);
+  return f;
+}
+// Avanza hacia (tx,ty) siguiendo la ruta por pasillos y puertas abiertas.
+const SPEED_MULT = 2; // multiplicador de velocidad de jugador y NPC
+function flowMove(n, tx, ty, speed){
+  speed *= SPEED_MULT;
+  const cx = n.x+PCX, cy = n.y+PCY;
+  const f = NAV ? navField(tx, ty) : null;
+  let cur = f ? navNearestWalkable(navCellOf(cx, cy)) : -1;
+  if(!f || cur < 0 || f.dist[cur] === 65535){
+    const a = Math.atan2(ty-cy, tx-cx);
+    moveWithDoors(n, Math.cos(a)*speed, Math.sin(a)*speed);
+    return;
+  }
+  const {cols, rows, walk} = NAV;
+  for(let step=0; step<3; step++){
+    if(f.dist[cur] === 0) break;
+    const ci = cur%cols, cj = (cur-ci)/cols;
+    let best = cur, bd = f.dist[cur];
+    for(const [di,dj] of NAV_DIRS){
+      const i = ci+di, j = cj+dj;
+      if(i<0||j<0||i>=cols||j>=rows) continue;
+      const nb = j*cols+i;
+      if(!walk[nb]) continue;
+      if(di !== 0 && dj !== 0 && (!walk[cj*cols+i] || !walk[j*cols+ci])) continue;
+      if(f.dist[nb] < bd){ bd = f.dist[nb]; best = nb; }
+    }
+    if(best === cur) break;
+    cur = best;
+  }
+  let gx, gy;
+  if(f.dist[cur] === 0){ gx = tx; gy = ty; }
+  else { gx = (cur%cols)*NAV_CELL+NAV_CELL/2; gy = Math.floor(cur/cols)*NAV_CELL+NAV_CELL/2; }
+  const a = Math.atan2(gy-cy, gx-cx);
+  moveWithDoors(n, Math.cos(a)*speed, Math.sin(a)*speed);
+}
+
+// ---- Centros de sala: los NPC caminan de sala en sala por los pasillos ----
+const roomCenters = rooms.map(r=>({x:r.x+r.w/2, y:r.y+r.h/2}));
+// Velocidad de los NPC = velocidad del jugador (4 px/frame; 0.6x en celular).
+function NPC_SPEED(){ return 4 * (deviceMode==='mobile' ? 0.6 : 1); }
+function patrolMove(n, speed){
+  const cx = n.x+PCX, cy = n.y+PCY;
+  if(n._lx !== undefined && Math.hypot(n.x-n._lx, n.y-n._ly) < 0.15) n._stuck = (n._stuck||0)+1; else n._stuck = 0;
+  n._lx = n.x; n._ly = n.y;
+  if(!n.patrolTarget || dist(cx,cy,n.patrolTarget.x,n.patrolTarget.y) < 30*SCALE || n._stuck > 45){
+    const options = roomCenters.filter(c=>dist(c.x,c.y,cx,cy) > 120*SCALE);
+    n.patrolTarget = options[Math.floor(Math.random()*options.length)] || roomCenters[0];
+    n._stuck = 0;
+  }
+  flowMove(n, n.patrolTarget.x, n.patrolTarget.y, speed);
+}
+
+// ---- Sub-roles especiales (opcionales, se asignan al azar) ----
+let subRole = null; // 'camaleon'/'disolvente'/'espectro' (impostor) | 'rastreador'/'ingeniero' (tripulante) | null
+let disguiseUntil = 0;
+let disguiseCooldownUntil = 0;
+let dissolveCooldownUntil = 0;
+let ghostUntil = 0;           // Espectro: invisible hasta este instante
+let ghostCooldownUntil = 0;
+const GHOST_DURATION = 20000; // 20 segundos invisible
+const GHOST_COOLDOWN = 10000; // espera tras volver a ser visible
+const isGhostActive = ()=> role==='impostor' && subRole==='espectro' && Date.now() < ghostUntil;
+let trackerInterval = null;
+let trackerSnapshot = [];
+let you_currentColor = null;
+let you_originalColor = null;
+let disguiseRevertTimer = null;
+
+// ---- Cámaras de seguridad (consola en la sala de Seguridad) ----
+const CAM_ROOMS = ['admin','nav','medbay','elec'];
+const CAM_CONSOLE = (()=>{ const p = at('security', 0.5, 0.3); return {x:p.x, y:p.y}; })();
+let inCams = false;
+let camLast = 0;
+function buildCamConsole(){
+  const el = document.createElement('div');
+  el.className = 'camConsole';
+  el.textContent = '📹';
+  el.title = 'Cámaras de seguridad (E)';
+  el.style.left = (CAM_CONSOLE.x-35)+'px';
+  el.style.top = (CAM_CONSOLE.y-35)+'px';
+  area.appendChild(el);
+  const grid = document.getElementById('camGrid');
+  grid.innerHTML = CAM_ROOMS.map((id,i)=>{
+    const r = roomById[id];
+    return '<div class="camCell"><div class="camTitle"><span>CAM '+(i+1)+' · '+r.name+'</span><span class="rec">● REC</span></div>'
+      + '<div class="camView" id="camView'+i+'" style="aspect-ratio:'+r.w+' / '+r.h+';"></div></div>';
+  }).join('');
+  document.getElementById('camCloseBtn').onclick = closeCams;
+}
+function nearCamConsole(){ return dist(px+PCX,py+PCY,CAM_CONSOLE.x,CAM_CONSOLE.y) < 45*SCALE; }
+function openCams(){
+  if(inCams || inVentMode || gameOver) return false;
+  if(!nearCamConsole()) return false;
+  inCams = true;
+  document.getElementById('camScreen').style.display = 'flex';
+  camLast = 0;
+  updateCams(true);
+  return true;
+}
+function closeCams(){
+  inCams = false;
+  document.getElementById('camScreen').style.display = 'none';
+}
+// Personajes visibles en cámara: nadie escondido en un ducto ni invisible.
+function camCharacters(){
+  const list = [];
+  const now = Date.now();
+  if(!inVentMode && !(role==='impostor' && now < ghostUntil)) list.push({x:px, y:py, color:you_currentColor||'#fff', name:'TÚ'});
+  const src = role==='crew' ? npcs : crewmates;
+  src.forEach(n=>{
+    if(!n.alive || n.hiddenInVent) return;
+    if(n.invisUntil && now < n.invisUntil) return;
+    list.push({x:n.x, y:n.y, color:n.color, name:n.name});
+  });
+  return list;
+}
+function updateCams(force){
+  if(!inCams) return;
+  if(gameOver || inVote || inDeathPause){ closeCams(); return; }
+  const now = performance.now();
+  if(!force && now - camLast < 100) return;
+  camLast = now;
+  const down = sabotageActive==='comms';
+  const chars = camCharacters();
+  CAM_ROOMS.forEach((id,i)=>{
+    const r = roomById[id];
+    const v = document.getElementById('camView'+i);
+    if(!v) return;
+    if(down){ v.innerHTML = '<div class="camNoSignal">📡 SIN SEÑAL</div>'; return; }
+    let h = '';
+    bodies.forEach(b=>{
+      if(b.x>=r.x && b.x<=r.x+r.w && b.y>=r.y && b.y<=r.y+r.h)
+        h += '<div class="camBody" style="left:'+((b.x-r.x)/r.w*100)+'%;top:'+((b.y-r.y)/r.h*100)+'%;">💀</div>';
+    });
+    chars.forEach(c=>{
+      const cx = c.x+PCX, cy = c.y+PCY;
+      if(cx>=r.x && cx<=r.x+r.w && cy>=r.y && cy<=r.y+r.h)
+        h += '<div class="camDot" style="left:'+((cx-r.x)/r.w*100)+'%;top:'+((cy-r.y)/r.h*100)+'%;background:'+c.color+'"><span>'+c.name+'</span></div>';
+    });
+    v.innerHTML = h;
+  });
+}
+
+// ---- Sabotaje del reactor: 60 s para que 2 personas ocupen a la vez los 2 paneles ----
+const REACTOR_TIME = 60;          // segundos para repararlo
+const REACTOR_HOLD = 3000;        // ms que deben mantener ambos paneles ocupados
+const REACTOR_COOLDOWN = 60000;   // 1 minuto de espera para volver a sabotear el reactor
+const REACTOR_REACH = 30*SCALE;
+const REACTOR_PANELS = [at('reactor',0.5,0.28), at('reactor',0.5,0.72)];
+let reactorLeft = 0, reactorHold = 0, reactorCooldownUntil = 0, reactorLastTick = 0;
+let reactorPanelEls = [];
+function buildReactorPanels(){
+  reactorPanelEls = REACTOR_PANELS.map(pt=>{
+    const el = document.createElement('div');
+    el.className = 'reactorPanel';
+    el.textContent = '☢️';
+    el.style.left = (pt.x-35)+'px';
+    el.style.top = (pt.y-35)+'px';
+    area.appendChild(el);
+    return el;
+  });
+}
+function reactorHelpers(){
+  const list = role==='crew' ? npcs.filter(n=>!n.isImpostor) : crewmates;
+  return list.filter(n=>n.alive && !n.hiddenInVent);
+}
+function reactorExplode(){
+  endReactor(false);
+  if(role==='crew') endGame(false, '☢️ ¡El reactor explotó! No lograron repararlo a tiempo y la nave se perdió. 💥');
+  else endGame(true, '☢️ ¡El reactor explotó! La tripulación no lo reparó a tiempo. La nave es tuya. 😈');
+}
+function endReactor(fixed){
+  const now = Date.now();
+  sabotageActive = null;
+  reactorHold = 0;
+  reactorCooldownUntil = now + REACTOR_COOLDOWN;
+  sabotageCooldownUntil = now + 30000;
+  reactorHelpers().forEach(n=>{ n.reactorPanel = null; });
+  [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.reactorPanel = null; });
+  reactorPanelEls.forEach(el=>el.classList.remove('active','manned'));
+  document.getElementById('reactorBanner').style.display = 'none';
+  if(fixed) showToast('☢️ ¡Reactor estabilizado! Espera de 1 minuto antes de otro sabotaje al reactor.');
+  updateSabotageUI();
+}
+function updateReactor(){
+  const now = Date.now();
+  const dt = reactorLastTick ? Math.min(100, now-reactorLastTick) : 16;
+  reactorLastTick = now;
+  const helpers = reactorHelpers();
+  // ¿Qué panel ocupa el jugador? (solo cuenta como tripulante)
+  let playerPanel = -1;
+  if(role==='crew' && !inVentMode){
+    REACTOR_PANELS.forEach((pt,i)=>{
+      if(dist(px+PCX,py+PCY,pt.x,pt.y) < REACTOR_REACH) playerPanel = i;
+    });
+  }
+  // Asignar NPC a los paneles que el jugador no ocupa (respetan un pequeño retraso).
+  helpers.forEach(n=>{ n.reactorPanel = null; });
+  const free = [0,1].filter(i=>i!==playerPanel);
+  const ready = helpers.filter(n=>!n.reactorDelayUntil || now >= n.reactorDelayUntil);
+  const used = new Set();
+  free.forEach(i=>{
+    const pt = REACTOR_PANELS[i];
+    let best = null, bd = Infinity;
+    ready.forEach(n=>{
+      if(used.has(n)) return;
+      const d = dist(n.x+PCX,n.y+PCY,pt.x,pt.y);
+      if(d < bd){ bd = d; best = n; }
+    });
+    if(best){ used.add(best); best.reactorPanel = i; }
+  });
+  // Ocupación real de cada panel.
+  const occ = [false,false];
+  REACTOR_PANELS.forEach((pt,i)=>{
+    if(playerPanel===i) occ[i] = true;
+    helpers.forEach(n=>{
+      if(dist(n.x+PCX,n.y+PCY,pt.x,pt.y) < REACTOR_REACH) occ[i] = true;
+    });
+  });
+  reactorPanelEls.forEach((el,i)=>{ el.classList.toggle('manned', occ[i]); el.classList.add('active'); });
+  if(occ[0] && occ[1]){
+    reactorHold += dt;
+    if(reactorHold >= REACTOR_HOLD){ endReactor(true); return; }
+  } else {
+    reactorHold = 0;
+  }
+  const banner = document.getElementById('reactorBanner');
+  banner.style.display = 'block';
+  const secs = Math.max(0, reactorLeft);
+  banner.innerHTML = '☢️ ¡REACTOR EN FALLA! '+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')
+    + '<br><span style="font-size:12px;font-weight:normal;">Paneles ocupados: '+(occ[0]+occ[1])+'/2'
+    + (occ[0]&&occ[1] ? ' — estabilizando '+(reactorHold/1000).toFixed(1)+'/'+(REACTOR_HOLD/1000)+'s' : ' — se necesitan 2 personas a la vez')+'</span>';
+}
+
+// ---- Minimapa del impostor: solo te ves a ti; tocar una sala cierra sus puertas 15 s ----
+const ROOM_LOCK_TIME = 15000;
+const ROOM_LOCK_COOLDOWN = 10000; // espera tras el bloqueo antes de poder bloquear otra sala
+let roomLockCooldownUntil = 0;
+let miniYou = null;
+function buildMiniMap(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('miniMapSvg');
+  svg.setAttribute('viewBox','0 0 1000 560');
+  svg.innerHTML = '';
+  HALLS.forEach(h=>{
+    const pl = document.createElementNS(NS,'polyline');
+    pl.setAttribute('points', h.curve.map(q=>(q.x/MAPK)+','+(q.y/MAPK)).join(' '));
+    pl.setAttribute('fill','none'); pl.setAttribute('stroke','#2c3563'); pl.setAttribute('stroke-width','20');
+    svg.appendChild(pl);
+  });
+  ROOM_DEFS.forEach(([id,name,x,y,w,h])=>{
+    const r = document.createElementNS(NS,'polygon');
+    r.setAttribute('points', roomPoly(roomById[id]).map(q=>(q[0]/MAPK)+','+(q[1]/MAPK)).join(' '));
+    r.setAttribute('class','mmRoom'+(role==='impostor' ? '' : ' static')); r.setAttribute('id','mm_'+id);
+    if(role==='impostor') r.addEventListener('click', ()=>lockRoom(id));
+    svg.appendChild(r);
+    const t = document.createElementNS(NS,'text');
+    t.setAttribute('x',x+w/2); t.setAttribute('y',y+h/2+6); t.setAttribute('class','mmLabel'); t.textContent = name;
+    svg.appendChild(t);
+  });
+  miniYou = document.createElementNS(NS,'circle');
+  miniYou.setAttribute('r','14'); miniYou.setAttribute('fill','#ffffff'); miniYou.setAttribute('stroke','#7c4dff'); miniYou.setAttribute('stroke-width','5');
+  miniYou.style.pointerEvents = 'none';
+  svg.appendChild(miniYou);
+  const mm = document.getElementById('miniMap');
+  mm.classList.toggle('crew', role!=='impostor');
+  mm.style.display = 'block';
+  const tg = document.getElementById('miniMapToggle');
+  tg.onclick = ()=>{
+    const mini = mm.classList.toggle('mini');
+    tg.textContent = mini ? '🗺️' : '—';
+  };
+}
+function lockRoom(id){
+  if(role!=='impostor' || gameOver) return;
+  const now = Date.now();
+  if(now < roomLockCooldownUntil){
+    showToast('🔒 Espera '+Math.ceil((roomLockCooldownUntil-now)/1000)+'s para bloquear otra sala.');
+    return;
+  }
+  const r = roomById[id];
+  const rd = doors.filter(d=>d.room===r.name);
+  if(!rd.length) return;
+  rd.forEach(d=>{
+    d.closed = true; d.lockedUntil = now + ROOM_LOCK_TIME;
+    d.el.classList.add('closed');
+  });
+  roomLockCooldownUntil = now + ROOM_LOCK_TIME + ROOM_LOCK_COOLDOWN;
+  showToast('🔒 Cerraste todas las puertas de '+r.name+' durante 15s.');
+}
+function updateMiniMap(){
+  const now = Date.now();
+  // Las puertas bloqueadas se reabren solas al cumplirse los 15 s.
+  doors.forEach(d=>{
+    if(d.lockedUntil && now >= d.lockedUntil){
+      d.lockedUntil = 0; d.closed = false; d.el.classList.remove('closed');
+    }
+  });
+  if(!miniYou) return;
+  miniYou.setAttribute('cx', (px+PCX)/MAPK);
+  miniYou.setAttribute('cy', (py+PCY)/MAPK);
+  const hereName = getRoomName(px+PCX, py+PCY);
+  const lockedNames = new Set(doors.filter(d=>d.lockedUntil && now<d.lockedUntil).map(d=>d.room));
+  ROOM_DEFS.forEach(([id,name])=>{
+    const el = document.getElementById('mm_'+id);
+    if(!el) return;
+    el.classList.toggle('here', name===hereName);
+    el.classList.toggle('locked', lockedNames.has(name));
+  });
+  const hint = document.getElementById('miniMapHint');
+  if(role!=='impostor'){
+    const t2 = '📍 Estás en: '+hereName;
+    if(hint.textContent !== t2) hint.textContent = t2;
+    return;
+  }
+  const txt = now < roomLockCooldownUntil && lockedNames.size===0
+    ? '🗺️ Bloqueo listo en '+Math.ceil((roomLockCooldownUntil-now)/1000)+'s'
+    : (lockedNames.size ? '🔒 Sala bloqueada: '+[...lockedNames].join(', ') : '🗺️ Toca una sala para cerrar sus puertas (15s)');
+  if(hint.textContent !== txt) hint.textContent = txt;
+}
+
+// ---- Ventilaciones: solo el Impostor y el Ingeniero pueden entrar en ellas ----
+let canUseVents = false;
+let inVentMode = false;
+const VENT_REACH = 45*SCALE;
+
+function tryToggleVent(){
+  if(!canUseVents || gameOver) return;
+  const cx = px+PCX, cy = py+PCY;
+  let nearest = null, bestD = Infinity;
+  vents.forEach(v=>{
+    const d = dist(cx,cy,v.x,v.y);
+    if(d < VENT_REACH && d < bestD){ bestD = d; nearest = v; }
+  });
+  const you = document.getElementById('you');
+  if(!inVentMode){
+    if(!nearest){ showToast('🌀 Necesitas estar junto a una ventilación para entrar.'); return; }
+    inVentMode = true;
+    currentVent = nearest;
+    px = nearest.x - PCX; py = nearest.y - PCY;
+    you.classList.add('inVentGhost');
+    refreshVentHighlights();
+    showToast('🌀 Entraste al conducto. Haz clic en una ventilación resaltada para viajar a ella.');
+  } else {
+    if(!nearest){ showToast('🌀 Acércate a una salida de ventilación para salir.'); return; }
+    px = nearest.x - PCX; py = nearest.y - PCY;
+    inVentMode = false;
+    currentVent = null;
+    you.classList.remove('inVentGhost');
+    refreshVentHighlights();
+    showToast('🌀 Saliste de la ventilación en '+nearest.room+'.');
+  }
+}
+
+// Resalta la ventilación actual y las conectadas a ella (solo mientras estás dentro).
+function refreshVentHighlights(){
+  ventEls.forEach((el,i)=>{
+    const v = vents[i];
+    el.classList.toggle('ventCurrent', inVentMode && v===currentVent);
+    el.classList.toggle('ventLink', inVentMode && !!currentVent && v!==currentVent && v.group===currentVent.group);
+  });
+  buildVentNav();
+}
+
+// Flechas en pantalla (HUD): una por cada ventilación conectada, apuntando hacia ella.
+let ventNavBtns = [];
+function buildVentNav(){
+  const nav = document.getElementById('ventNav');
+  nav.innerHTML = '';
+  ventNavBtns = [];
+  if(!inVentMode || !currentVent) return;
+  vents.forEach(v=>{
+    if(v===currentVent || v.group!==currentVent.group) return;
+    const b = document.createElement('div');
+    b.className = 'ventNavBtn';
+    b.innerHTML = '<span class="arr">➤</span><span>'+v.room+'</span>';
+    b.addEventListener('click', e=>{ e.stopPropagation(); ventJumpTo(v); });
+    nav.appendChild(b);
+    ventNavBtns.push({el:b, arr:b.querySelector('.arr'), v});
+  });
+}
+function updateVentNav(){
+  if(!inVentMode || !ventNavBtns.length) return;
+  const ga = document.getElementById('gameArea');
+  const W = ga.clientWidth, H = ga.clientHeight;
+  const ox = ((px+PCX)-cameraX)*ZOOM, oy = ((py+PCY)-cameraY)*ZOOM; // jugador en pantalla
+  const cx = W/2, cy = H/2, mx = 70, my = 40;
+  ventNavBtns.forEach(({el,arr,v})=>{
+    const dx = v.x-(px+PCX), dy = v.y-(py+PCY);
+    const len = Math.hypot(dx,dy) || 1;
+    const ux = dx/len, uy = dy/len;
+    // Lleva la flecha al borde de la pantalla en la dirección de la ventilación.
+    const tx = ux!==0 ? ((W/2-mx)/Math.abs(ux)) : Infinity;
+    const ty = uy!==0 ? ((H/2-my)/Math.abs(uy)) : Infinity;
+    const t = Math.min(tx,ty);
+    el.style.left = (cx + ux*t)+'px';
+    el.style.top = (cy + uy*t)+'px';
+    arr.style.transform = 'rotate('+(Math.atan2(dy,dx)*180/Math.PI)+'deg)';
+  });
+}
+
+// Un clic en una ventilación conectada te lleva directo a ella.
+function ventJumpTo(v){
+  if(!inVentMode || gameOver || inMinigame || inVote || inDeathPause) return;
+  if(!currentVent || v===currentVent || v.group!==currentVent.group) return;
+  currentVent = v;
+  px = v.x - PCX; py = v.y - PCY;
+  document.getElementById('you').style.left = px+'px';
+  document.getElementById('you').style.top = py+'px';
+  refreshVentHighlights();
+  showToast('🌀 Viajaste por el conducto a '+v.room+'.');
+}
+
+function buildCorridors(){
+  const NSS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NSS, 'svg');
+  svg.setAttribute('width', AREA_W); svg.setAttribute('height', AREA_H);
+  svg.setAttribute('viewBox', '0 0 '+AREA_W+' '+AREA_H);
+  svg.style.cssText = 'position:absolute;left:0;top:0;z-index:2;pointer-events:none;';
+  // Azulejos sutiles sobre el azul clarito del pasillo.
+  const T = 66;
+  svg.innerHTML = '<defs><pattern id="hallTiles" patternUnits="userSpaceOnUse" width="'+T+'" height="'+T+'">'
+    + '<rect width="'+T+'" height="'+T+'" fill="#7ea3c0"/>'
+    + '<path d="M0 0H'+T+'M0 0V'+T+'" stroke="#6d92af" stroke-width="3" fill="none"/></pattern></defs>';
+  // Los extremos que tocan una sala se alargan unos píxeles hacia dentro para abrir el muro.
+  function pathOf(h, ext){
+    const P = h.pts;
+    const out = (p, q)=>{ const L = Math.hypot(p.x-q.x, p.y-q.y) || 1; return {x:p.x+(p.x-q.x)/L*ext, y:p.y+(p.y-q.y)/L*ext}; };
+    let d = h.d;
+    if(h.endA.edge){ const s0 = out(P[0], P[1]); d = 'M'+s0.x+' '+s0.y+' L'+d.slice(1); }
+    if(h.endB.edge){ const e0 = out(P[P.length-1], P[P.length-2]); d += ' L'+e0.x+' '+e0.y; }
+    return d;
+  }
+  [[HALL_W+44, '#1a2233', 0], [HALL_W, 'url(#hallTiles)', 30]].forEach(([width, color, ext])=>{
+    HALLS.forEach(h=>{
+      const pa = document.createElementNS(NSS, 'path');
+      pa.setAttribute('d', pathOf(h, ext));
+      pa.setAttribute('fill', 'none');
+      pa.setAttribute('stroke', color);
+      pa.setAttribute('stroke-width', width);
+      // Uniones redondeadas: mismo ancho en todo el recorrido y misma forma que pointWalkable().
+      pa.setAttribute('stroke-linejoin', 'round');
+      pa.setAttribute('stroke-linecap', 'butt');
+      svg.appendChild(pa);
+    });
+  });
+  area.appendChild(svg);
+}
+
+function buildRooms(){
+  const NSS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NSS, 'svg');
+  svg.setAttribute('width', AREA_W); svg.setAttribute('height', AREA_H);
+  svg.setAttribute('viewBox', '0 0 '+AREA_W+' '+AREA_H);
+  svg.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;';
+  rooms.forEach(r=>{
+    const pg = document.createElementNS(NSS, 'polygon');
+    pg.setAttribute('points', roomPoly(r).map(q=>q[0]+','+q[1]).join(' '));
+    pg.setAttribute('fill', '#2c3a75');
+    pg.setAttribute('stroke', '#1a2233');
+    pg.setAttribute('stroke-width', '44');   // muro grueso (4 px a la escala de la vista)
+    pg.setAttribute('stroke-linejoin', 'miter');
+    svg.appendChild(pg);
+  });
+  area.appendChild(svg);
+  rooms.forEach(r=>{
+    const lbl = document.createElement('div');
+    lbl.className = 'roomLabel';
+    lbl.textContent = r.name;
+    lbl.style.left = r.x+'px'; lbl.style.width = r.w+'px'; lbl.style.right = 'auto';
+    lbl.style.top = (r.y+8)+'px'; lbl.style.zIndex = 3;
+    area.appendChild(lbl);
+  });
+}
+
+// ---- Puertas: se generan a partir del hueco definido en cada sala ----
+// Todas se pueden abrir/cerrar con F; mientras estén cerradas, bloquean el paso
+// tanto como una pared, así que solo se puede entrar a una sala por su(s) puerta(s).
+let DOOR_DEFS = [];
+function buildDoorDefs(){
+  DOOR_DEFS = [];
+  let n = 0;
+  const seenDoors = new Set();
+  const half = HALL_W/2;
+  HALLS.forEach(h=>{
+    [h.endA, h.endB].forEach(e=>{
+      if(!e.edge) return;
+      const key = e.room.id+'|'+e.p.x+'|'+e.p.y;
+      if(seenDoors.has(key)) return;
+      seenDoors.add(key);
+      n++;
+      let x,y,w,hh;
+      if(e.edge==='left' || e.edge==='right'){ x=e.p.x-7;    y=e.p.y-half; w=14;     hh=HALL_W; }
+      else                                    { x=e.p.x-half; y=e.p.y-7;    w=HALL_W; hh=14; }
+      DOOR_DEFS.push({id:'door'+n, room:e.room.name, x, y, w, h:hh});
+    });
+  });
+}
+
+let doors = [];
+const DOOR_TOGGLE_COOLDOWN = 3000;
+const DOOR_REACH = 60*SCALE;
+
+function buildDoors(){
+  buildDoorDefs();
+  doors = DOOR_DEFS.map(d=>{
+    const el = document.createElement('div');
+    el.className = 'door';
+    el.style.left = d.x+'px';
+    el.style.top = d.y+'px';
+    el.style.width = d.w+'px';
+    el.style.height = d.h+'px';
+    area.appendChild(el);
+    return {...d, closed:false, el, lastToggle:0};
+  });
+}
+
+function tryToggleDoor(){
+  const now = Date.now();
+  let nearest = null, bestD = Infinity;
+  doors.forEach(d=>{
+    const cx = d.x + d.w/2, cy = d.y + d.h/2;
+    const dd = dist(px+PCX, py+PCY, cx, cy);
+    if(dd < DOOR_REACH && dd < bestD){ bestD = dd; nearest = d; }
+  });
+  if(!nearest) return;
+  if(nearest.lockedUntil && now < nearest.lockedUntil){
+    showToast('🔒 Esta puerta está bloqueada por el impostor.');
+    return;
+  }
+  if(now - nearest.lastToggle < DOOR_TOGGLE_COOLDOWN){
+    showToast('🚪 Espera un momento antes de mover esta puerta de nuevo.');
+    return;
+  }
+  nearest.closed = !nearest.closed;
+  nearest.lastToggle = now;
+  nearest.el.classList.toggle('closed', nearest.closed);
+  showToast(nearest.closed
+    ? '🚪 Cerraste la puerta de '+nearest.room+'.'
+    : '🚪 Abriste la puerta de '+nearest.room+'.');
+}
+
+function collidesWithClosedDoor(x, y, w, h){
+  return doors.some(d => d.closed && x < d.x+d.w && x+w > d.x && y < d.y+d.h && y+h > d.y);
+}
+
+// Un jugador o NPC solo puede pasar por un hueco de sala si su puerta está abierta;
+// el resto del perímetro de la sala es pared sólida.
+function collidesBlocked(x, y, w, h){
+  return collidesWithWalls(x, y, w, h) || collidesWithClosedDoor(x, y, w, h);
+}
+
+function moveWithDoors(entity, dx, dy){
+  const nx = entity.x + dx;
+  const ny = entity.y + dy;
+  if(!collidesBlocked(nx, entity.y, PW, PH)) entity.x = nx;
+  if(!collidesBlocked(entity.x, ny, PW, PH)) entity.y = ny;
+}
+
+const TASK_ICONS = {wires:'🔌', calibrate:'🎚️', scan:'💳', download:'📥', upload:'📤', medscan:'🧬', garbage:'🗑️',
+  fuel:'⛽', align:'🎯', power:'⚡', divert:'🔀', o2filter:'🍃', chart:'🧭', manifolds:'🔢', steer:'🛰️',
+  shieldprime:'🛡️', asteroids:'☄️', reactor:'☢️', sample:'🧪'};
+const NPC_TASKS = 5; // cada NPC solo hace 5 tareas
+let TASKS_TO_WIN = 50; // se recalcula al empezar: 5 por cada tripulante NPC inocente
+// Todas las tareas del mapa: [minijuego, sala, fx, fy, nombre]
+const TASK_DEFS = [
+  ['wires','cafe',.20,.55,'Arreglar cableado'], ['download','cafe',.50,.62,'Descargar datos'], ['garbage','cafe',.78,.38,'Vaciar basura'],
+  ['asteroids','weapons',.30,.50,'Disparar asteroides'], ['download','weapons',.70,.45,'Descargar datos'], ['power','weapons',.50,.80,'Aceptar energía desviada'],
+  ['o2filter','o2',.20,.50,'Limpiar filtro de O2'], ['garbage','o2',.50,.35,'Vaciar basura'], ['power','o2',.80,.45,'Aceptar energía desviada'],
+  ['chart','nav',.25,.40,'Trazar rumbo'], ['steer','nav',.75,.35,'Estabilizar dirección'], ['download','nav',.25,.70,'Descargar datos'], ['power','nav',.75,.65,'Aceptar energía desviada'],
+  ['shieldprime','shields',.55,.45,'Cebar escudos'], ['power','shields',.80,.65,'Aceptar energía desviada'],
+  ['download','comms',.35,.50,'Descargar datos'], ['power','comms',.70,.50,'Aceptar energía desviada'],
+  ['wires','storage',.25,.30,'Arreglar cableado'], ['fuel','storage',.75,.30,'Combustible a motores'], ['garbage','storage',.30,.82,'Vaciar basura'],
+  ['wires','admin',.75,.30,'Arreglar cableado'], ['scan','admin',.30,.60,'Pasar tarjeta'], ['upload','admin',.62,.55,'Subir datos'],
+  ['wires','elec',.80,.28,'Arreglar cableado'], ['calibrate','elec',.22,.60,'Calibrar distribuidor'], ['divert','elec',.78,.70,'Desviar energía'], ['download','elec',.50,.42,'Descargar datos'],
+  ['align','lower',.35,.50,'Alinear salida del motor'], ['fuel','lower',.65,.30,'Combustible a motores'], ['power','lower',.50,.75,'Aceptar energía desviada'],
+  ['align','upper',.30,.35,'Alinear salida del motor'], ['fuel','upper',.70,.50,'Combustible a motores'], ['power','upper',.45,.72,'Aceptar energía desviada'],
+  ['wires','security',.30,.45,'Arreglar cableado'], ['power','security',.70,.35,'Aceptar energía desviada'],
+  ['reactor','reactor',.25,.50,'Iniciar reactor'], ['manifolds','reactor',.75,.50,'Desbloquear colectores'], ['power','reactor',.50,.68,'Aceptar energía desviada'],
+  ['medscan','medbay',.30,.60,'Enviar escaneo'], ['sample','medbay',.65,.45,'Inspeccionar muestra'],
+  ['upload','cafe',.88,.75,'Subir datos'], ['power','cafe',.35,.22,'Aceptar energía desviada'],
+  ['garbage','storage',.75,.70,'Vaciar basura'], ['download','storage',.50,.15,'Descargar datos'],
+  ['wires','nav',.50,.88,'Arreglar cableado'], ['download','admin',.25,.22,'Descargar datos'],
+  ['power','elec',.20,.22,'Aceptar energía desviada'], ['wires','lower',.20,.20,'Arreglar cableado'],
+  ['wires','upper',.80,.20,'Arreglar cableado'], ['download','upper',.20,.78,'Descargar datos'],
+  ['upload','weapons',.15,.20,'Subir datos'], ['wires','o2',.30,.82,'Arreglar cableado'],
+  ['download','shields',.25,.30,'Descargar datos'], ['wires','shields',.25,.75,'Arreglar cableado'],
+  ['upload','comms',.20,.25,'Subir datos'], ['download','medbay',.80,.80,'Descargar datos']
+];
+const taskSpots = TASK_DEFS.map(([type, room, fx, fy, label])=>{
+  const p = at(room, fx, fy);
+  return {type, room, label, x:p.x-32.5, y:p.y-32.5};
+});
+// Paneles de reparación: Luces en Electricidad, Comunicaciones en Comunicaciones,
+// y O2 necesita el código en dos paneles (O2 y Administración).
+const FIX_SPOTS = [
+  ['lights','elec',0.2,0.55,'💡'], ['comms','comms',0.5,0.55,'📡'],
+  ['o2','o2',0.5,0.3,'🫁'], ['o2','admin',0.5,0.3,'🫁']
+].map(([type, room, fx, fy, icon])=>{ const p = at(room, fx, fy); return {type, room, roomName:roomById[room].name, x:p.x, y:p.y, icon, el:null, done:false}; });
+const O2_TIME = 60;
+let o2Left = 0, o2Code = '';
+function buildFixPanels(){
+  FIX_SPOTS.forEach(f=>{
+    const el = document.createElement('div');
+    el.className = 'fixPanel';
+    el.textContent = f.icon;
+    el.title = 'Reparar sabotaje (E)';
+    el.style.left = (f.x-17)+'px';
+    el.style.top = (f.y-17)+'px';
+    area.appendChild(el);
+    f.el = el; f.done = false;
+  });
+}
+// Repara un panel (jugador o bot). O2 solo se arregla cuando los 2 paneles tienen el código.
+function fixSpot(f, who){
+  if(sabotageActive!==f.type || f.done) return;
+  f.done = true;
+  if(f.el){ f.el.classList.remove('active'); f.el.classList.add('fixed'); }
+  if(f.type==='o2' && FIX_SPOTS.some(g=>g.type==='o2' && !g.done)){
+    showToast('🫁 Código '+o2Code+' ingresado en '+f.roomName+(who!=='TÚ' ? ' por '+who : '')+'. ¡Falta el otro panel!');
+    return;
+  }
+  showToast('🛠️ ¡Sabotaje reparado'+(who!=='TÚ' ? ' por '+who : '')+'!');
+  clearSabotage();
+}
+function o2Fail(){
+  clearSabotage();
+  if(role==='crew') endGame(false, '🫁 ¡Se acabó el oxígeno! Nadie puso el código a tiempo en O2 y Administración. 💀');
+  else endGame(true, '🫁 ¡Se acabó el oxígeno! La tripulación no reparó el O2 a tiempo. La nave es tuya. 😈');
+}
+// Bots tripulantes que van a reparar: el más cercano a cada panel pendiente.
+function updateSabotageBots(){
+  const now = Date.now();
+  const helpers = reactorHelpers();
+  helpers.forEach(n=>{ n.sabGoal = null; });
+  if(!sabotageActive || sabotageActive==='reactor') return;
+  const used = new Set();
+  FIX_SPOTS.filter(f=>f.type===sabotageActive && !f.done).forEach(f=>{
+    let best = null, bd = Infinity;
+    helpers.forEach(n=>{
+      if(used.has(n) || (n.reactorDelayUntil && now < n.reactorDelayUntil)) return;
+      const d = dist(n.x+PCX,n.y+PCY,f.x,f.y);
+      if(d < bd){ bd = d; best = n; }
+    });
+    if(best){ used.add(best); best.sabGoal = f; }
+  });
+}
+function botFixStep(n){
+  const f = n.sabGoal, now = Date.now();
+  if(dist(n.x+PCX,n.y+PCY,f.x,f.y) > 24*SCALE){ n.fixFor = null; flowMove(n, f.x, f.y, NPC_SPEED()); return; }
+  if(n.fixFor!==f){ n.fixFor = f; n.fixStart = now; }
+  if(now - n.fixStart >= 2000){ n.fixFor = null; fixSpot(f, n.name); }
+}
+function updateO2Banner(){
+  const banner = document.getElementById('reactorBanner');
+  banner.style.display = 'block';
+  const left = FIX_SPOTS.filter(f=>f.type==='o2' && !f.done).map(f=>f.roomName);
+  banner.innerHTML = '🫁 ¡OXÍGENO AGOTÁNDOSE! 0:'+String(Math.max(0,o2Left)).padStart(2,'0')
+    + '<br><span style="font-size:12px;font-weight:normal;">Código: '+o2Code+' · Falta ponerlo en: '+(left.join(' y ')||'—')+'</span>';
+}
+
+function makeCharacter(id, colorHex, label){
+  const el = document.createElement('div');
+  el.id = id;
+  el.className='player';
+  el.innerHTML = '<div class="nameLabel">'+(label||'')+'</div><div class="body"><div class="visor"></div></div>';
+  el.querySelector('.body').style.background = colorHex;
+  area.appendChild(el);
+  return el;
+}
+
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+function dist(x1,y1,x2,y2){ return Math.hypot(x1-x2, y1-y2); }
+
+let px, py, keys = {}, gameOver = false, inMinigame = false, inVote = false, inDeathPause = false, timeLeft = 0, timerInterval; // timeLeft = segundos transcurridos; la partida dura GAME_SECONDS
+const GAME_SECONDS = 600; // 10 minutos de partida (el reloj se detiene en minijuegos y reuniones)
+function updateClock(){
+  const t = document.getElementById('timer');
+  t.textContent = fmtClock(Math.max(0, GAME_SECONDS-timeLeft));
+  t.style.color = (GAME_SECONDS-timeLeft) <= 60 ? '#ff5252' : '';
+}
+let bodies = [];
+let meetingsLeft = 2;
+let killCooldownUntil = 0;
+let gameStartAt = 0;
+let impostorKillCooldownUntil = 0; // cooldown del NPC impostor (modo tripulante)
+
+// ---- Sabotage state (shared) ----
+let sabotageActive = null;
+let sabotageEndsAt = 0;
+let sabotageCooldownUntil = 0;
+let fixPanelEl = null;
+
+function showToast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text;
+  t.style.display = 'block';
+  clearTimeout(showToast._h);
+  showToast._h = setTimeout(()=>{ t.style.display='none'; }, 3000);
+}
+
+function triggerSabotage(type){
+  const now = Date.now();
+  if(sabotageActive || now < sabotageCooldownUntil || gameOver || inVote) return false;
+  if(type==='reactor'){
+    if(now < reactorCooldownUntil){
+      showToast('☢️ Espera '+Math.ceil((reactorCooldownUntil-now)/1000)+'s para sabotear el reactor de nuevo.');
+      return false;
+    }
+    sabotageActive = 'reactor';
+    sabotageEndsAt = Infinity;      // el reactor no caduca solo: explota o se repara
+    sabotageCooldownUntil = now;
+    reactorLeft = REACTOR_TIME;
+    reactorHold = 0;
+    reactorLastTick = 0;
+    [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.reactorDelayUntil = now + 1000 + Math.random()*2000; });
+    showToast('☢️ ¡REACTOR EN FALLA! Dos personas deben ocupar los paneles del Reactor en 60s.');
+    updateSabotageUI();
+    return true;
+  }
+  sabotageActive = type;
+  sabotageEndsAt = Infinity;   // luces, comunicaciones y O2 no se arreglan solos: hay que repararlos
+  sabotageCooldownUntil = now;
+  FIX_SPOTS.forEach(f=>{ f.done = false; if(f.el) f.el.classList.remove('fixed'); });
+  [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.sabGoal = null; n.reactorDelayUntil = now + 1000 + Math.random()*2000; });
+  if(type==='o2'){
+    o2Left = O2_TIME;
+    o2Code = String(Math.floor(10000+Math.random()*90000));
+    showToast('🫁 ¡O2 saboteado! Pon el código en O2 y en Administración en 60s.');
+  } else {
+    showToast(type==='lights' ? '💡 ¡Fallo en las luces! Ve a Electricidad a repararlas.'
+      : '📡 ¡Comunicaciones saboteadas! No se puede reportar ni ver las tareas. Repáralas en Comunicaciones.');
+  }
+  updateSabotageUI();
+  return true;
+}
+
+function clearSabotage(){
+  sabotageActive = null;
+  sabotageCooldownUntil = Math.max(sabotageCooldownUntil, Date.now() + 30000); // 30 s entre sabotajes
+  [...(npcs||[]), ...(crewmates||[])].forEach(n=>{ n.sabGoal = null; });
+  document.getElementById('darkOverlay').style.display = 'none';
+  document.getElementById('reactorBanner').style.display = 'none';
+  updateSabotageUI();
+}
+
+function updateSabotageUI(){
+  const now = Date.now();
+  const lb = document.getElementById('sabLightsBtn');
+  const cb = document.getElementById('sabCommsBtn');
+  const rb = document.getElementById('sabReactorBtn');
+  if(role==='impostor'){
+    const cooling = now < sabotageCooldownUntil;
+    const busy = !!sabotageActive;
+    lb.disabled = busy || cooling;
+    cb.disabled = busy || cooling;
+    rb.disabled = busy || cooling || now < reactorCooldownUntil;
+    rb.textContent = sabotageActive==='reactor' ? '☢️ Activo ('+Math.max(0,reactorLeft)+'s)'
+      : (now < reactorCooldownUntil ? '☢️ Enfriando ('+Math.ceil((reactorCooldownUntil-now)/1000)+'s)' : '☢️ Reactor');
+    const ob = document.getElementById('sabO2Btn');
+    ob.disabled = busy || cooling;
+    const s = Math.max(0,Math.ceil((sabotageCooldownUntil-now)/1000));
+    [[lb,'lights','💡','Luces'],[cb,'comms','📡','Comms'],[ob,'o2','🫁','O2']].forEach(([b,k,ic,txt])=>{
+      if(sabotageActive===k) b.textContent = ic+' Activo'+(k==='o2' ? ' ('+Math.max(0,o2Left)+'s)' : '');
+      else if(cooling && !busy) b.textContent = ic+' Enfriando ('+s+'s)';
+      else b.textContent = ic+' '+txt;
+    });
+  }
+  FIX_SPOTS.forEach(f=>{ if(f.el) f.el.classList.toggle('active', sabotageActive===f.type && !f.done); });
+  area.classList.toggle('commsDown', sabotageActive==='comms' && role==='crew');
+  if(role==='crew'){
+    const meetingBtn = document.getElementById('meetingBtn');
+    meetingBtn.disabled = sabotageActive==='comms' || meetingsLeft<=0;
+  }
+  if(role==='impostor'){
+    const label = document.getElementById('killCooldownLabel');
+    if(now < killCooldownUntil){
+      label.textContent = '(espera '+Math.ceil((killCooldownUntil-now)/1000)+'s)';
+    } else {
+      label.textContent = '';
+    }
+  }
+  if(role==='impostor' && subRole==='camaleon'){
+    const db = document.getElementById('disguiseBtn');
+    if(now < disguiseUntil){
+      db.textContent = '🎭 Camuflado ('+Math.ceil((disguiseUntil-now)/1000)+'s)';
+      db.disabled = true;
+    } else if(now < disguiseCooldownUntil){
+      db.textContent = '🎭 Enfriando ('+Math.ceil((disguiseCooldownUntil-now)/1000)+'s)';
+      db.disabled = true;
+    } else {
+      db.textContent = '🎭 Camuflarse';
+      db.disabled = false;
+    }
+  }
+  if(role==='impostor' && subRole==='espectro'){
+    const gb = document.getElementById('ghostBtn');
+    if(now < ghostUntil){
+      gb.textContent = '👻 Invisible ('+Math.ceil((ghostUntil-now)/1000)+'s)';
+      gb.disabled = true;
+    } else if(now < ghostCooldownUntil){
+      gb.textContent = '👻 Enfriando ('+Math.ceil((ghostCooldownUntil-now)/1000)+'s)';
+      gb.disabled = true;
+    } else {
+      gb.textContent = '👻 Invisible';
+      gb.disabled = false;
+    }
+    const youEl = document.getElementById('you');
+    if(youEl && !gameOver) youEl.classList.toggle('ghostSelf', now < ghostUntil);
+  }
+  if(role==='impostor' && subRole==='disolvente'){
+    const dbtn = document.getElementById('dissolveBtn');
+    if(now < dissolveCooldownUntil){
+      dbtn.textContent = '🧪 Enfriando ('+Math.ceil((dissolveCooldownUntil-now)/1000)+'s)';
+      dbtn.disabled = true;
+    } else {
+      dbtn.textContent = '🧪 Disolver';
+      dbtn.disabled = false;
+    }
+  }
+}
+
+document.addEventListener('keydown', e => {
+  keys[e.key.toLowerCase()] = true;
+  if(inCams){
+    if(e.key.toLowerCase()==='e' || e.key==='Escape') closeCams();
+    return;
+  }
+  if(e.key.toLowerCase()==='e' && !inMinigame && !inVote && !gameOver && !inDeathPause && !inVentMode){
+    if(openCams()) return;
+    if(role==='crew'){
+      tryStartTask();
+      tryReportBody();
+      tryFixPanel();
+    } else {
+      if(!tryReportAsImpostor()) tryKill();
+    }
+  }
+  if(e.key.toLowerCase()==='f' && !inMinigame && !inVote && !gameOver && !inDeathPause && !inVentMode){
+    tryToggleDoor();
+  }
+  if(e.key.toLowerCase()==='v' && !inMinigame && !inVote && !gameOver && !inDeathPause){
+    tryToggleVent();
+  }
+});
+document.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+
+// ================= DISPOSITIVO (PC / CELULAR) =================
+let deviceMode = 'pc';
+function chooseDevice(mode){
+  deviceMode = mode;
+  if(mode==='mobile'){
+    document.body.classList.add('mobile');
+    document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+    const tryFs = document.documentElement.requestFullscreen;
+    if(tryFs){ try{ document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }
+    fitMobile();
+    window.addEventListener('resize', fitMobile);
+    window.addEventListener('orientationchange', fitMobile);
+    document.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  assignRoleAndReveal();
+}
+function fitMobile(){
+  if(deviceMode!=='mobile') return;
+  const ga = document.getElementById('gameArea');
+  const hud = document.getElementById('hud');
+  const hudH = hud.offsetHeight || 60;
+  const availW = window.innerWidth;
+  const availH = window.innerHeight - hudH - 150; // deja espacio a los controles
+  const s = Math.max(0.3, Math.min(1, availW/860, availH/520));
+  ga.style.maxWidth = 'none'; ga.style.flexShrink = '0';
+  ga.style.transformOrigin = 'top center';
+  ga.style.transform = 'scale('+s+')';
+  ga.style.marginBottom = (-(520*(1-s)))+'px';
+}
+function fireKey(k, down){
+  document.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup', {key:k, bubbles:true}));
+}
+(function setupTouch(){
+  const stick = document.getElementById('stick');
+  const knob = document.getElementById('stickKnob');
+  const dirs = ['arrowup','arrowdown','arrowleft','arrowright'];
+  function release(){ dirs.forEach(d => keys[d]=false); knob.style.transform='translate(0,0)'; }
+  function move(e){
+    const r = stick.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width/2);
+    let dy = e.clientY - (r.top + r.height/2);
+    const max = r.width/2 - 10;
+    const d = Math.hypot(dx,dy);
+    if(d > max){ dx *= max/d; dy *= max/d; }
+    knob.style.transform = 'translate('+dx+'px,'+dy+'px)';
+    const dead = 14;
+    keys['arrowleft']  = dx < -dead;
+    keys['arrowright'] = dx >  dead;
+    keys['arrowup']    = dy < -dead;
+    keys['arrowdown']  = dy >  dead;
+  }
+  let active = null;
+  stick.addEventListener('pointerdown', e => { active = e.pointerId; stick.setPointerCapture(e.pointerId); move(e); e.preventDefault(); });
+  stick.addEventListener('pointermove', e => { if(e.pointerId===active) move(e); });
+  ['pointerup','pointercancel'].forEach(t => stick.addEventListener(t, e => { if(e.pointerId===active){ active=null; release(); } }));
+  document.querySelectorAll('.actBtn').forEach(b => {
+    b.addEventListener('pointerdown', e => { e.preventDefault(); fireKey(b.dataset.key, true); });
+    ['pointerup','pointercancel','pointerleave'].forEach(t => b.addEventListener(t, () => fireKey(b.dataset.key, false)));
+  });
+})();
+
+function assignRoleAndReveal(){
+  role = Math.random() < 0.5 ? 'crew' : 'impostor';
+  if(role==='impostor'){
+    const r = Math.random();
+    subRole = r < 0.25 ? 'camaleon' : (r < 0.5 ? 'disolvente' : (r < 0.75 ? 'espectro' : null));
+  } else {
+    const r = Math.random();
+    subRole = r < 0.25 ? 'rastreador' : (r < 0.5 ? 'ingeniero' : (r < 0.75 ? 'detective' : null));
+  }
+  canUseVents = (role==='impostor') || (subRole==='ingeniero');
+  document.getElementById('roleSelect').style.display='none';
+  const reveal = document.getElementById('reveal');
+  reveal.style.display='flex';
+  const ventNote = ' Tecla V: entra o sal de una ventilación 🌀 cuando estés junto a ella. Dentro, haz clic en una ventilación resaltada para viajar a ella (Electricidad–Enfermería–Seguridad; Reactor–Motor inferior–Motor superior; Cafetería–Administración–Armas; Navegación–Escudos). Tú te sigues viendo (fantasma translúcido), pero nadie más sabe dónde estás.';
+  if(role==='crew'){
+    const emoji = subRole==='rastreador' ? '🔎' : (subRole==='ingeniero' ? '🔧' : (subRole==='detective' ? '🔍' : '🕵️'));
+    const title = subRole==='rastreador' ? 'Eres TRIPULANTE (Rastreador)' : (subRole==='ingeniero' ? 'Eres TRIPULANTE (Ingeniero)' : (subRole==='detective' ? 'Eres TRIPULANTE (Detective)' : 'Eres TRIPULANTE'));
+    document.getElementById('revealEmoji').textContent = emoji;
+    document.getElementById('revealTitle').textContent = title;
+    document.getElementById('revealText').textContent = subRole==='rastreador'
+      ? 'Haz tareas, reporta cuerpos y llama a reuniones para descubrir al impostor. Además, tu panel de rastreo te muestra en qué sala estaba cada tripulante hace unos segundos: úsalo para cruzar coartadas.'
+      : subRole==='ingeniero'
+      ? ('Haz tareas, reporta cuerpos y llama a reuniones para descubrir al impostor.'+ventNote)
+      : subRole==='detective'
+      ? 'Haz tareas, reporta cuerpos y llama a reuniones para descubrir al impostor. Como detective, en cuanto alguien muere se te avisa en qué sala estaba en ese momento, aunque nadie encuentre el cuerpo. Recuerda: si expulsas a un inocente la partida sigue hasta que solo quede 1 tripulante y el impostor.'
+      : 'Haz tareas, reporta cuerpos y llama a reuniones para descubrir al impostor. Si sabotea las luces o las comunicaciones, corre al panel a repararlo.';
+  } else {
+    const emoji = subRole==='camaleon' ? '🎭' : (subRole==='disolvente' ? '🧪' : (subRole==='espectro' ? '👻' : '🔪'));
+    const title = subRole==='camaleon' ? 'Eres el IMPOSTOR (Camaleón)' : (subRole==='disolvente' ? 'Eres el IMPOSTOR (Disolvente)' : (subRole==='espectro' ? 'Eres el IMPOSTOR (Espectro)' : 'Eres el IMPOSTOR'));
+    document.getElementById('revealEmoji').textContent = emoji;
+    document.getElementById('revealTitle').textContent = title;
+    document.getElementById('revealText').textContent = (subRole==='camaleon'
+      ? 'Elimina a la tripulación sin ser visto. Tras cada eliminación necesitas 10s para volver a matar (además, no podrás matar durante los primeros 10s de la partida). Puedes camuflarte (botón 🎭) para cambiar de color: si te ven matando estando camuflado, ¡se convocará una reunión y votarán expulsar al tripulante que tenga ese color en vez de a ti!'
+      : subRole==='disolvente'
+      ? 'Elimina a la tripulación sin ser visto. Tras cada eliminación necesitas 10s para volver a matar (y no podrás matar durante los primeros 10s de la partida). Usa el botón 🧪 junto a un cuerpo para disolverlo por completo: sin cuerpo, ¡nadie podrá reportarlo ni encontrarlo!'
+      : subRole==='espectro'
+      ? 'Elimina a la tripulación sin ser visto. Tras cada eliminación necesitas 10s para volver a matar. Usa el botón 👻 para hacerte invisible durante 20s: solo tú puedes verte y nadie te verá matar. Si reportan un cuerpo mientras sigues invisible, ¡expulsarán por error al tripulante más cercano a ti!'
+      : 'Elimina a la tripulación sin ser visto. Tras cada eliminación necesitas 10s para volver a matar (y no podrás matar durante los primeros 10s de la partida). Puedes sabotear luces o comunicaciones, solo una a la vez.') + ventNote;
+  }
+  setTimeout(()=>{
+    reveal.style.display='none';
+    startGame(role);
+  }, 2600);
+}
+
+function startGame(chosenRole){
+  role = chosenRole;
+  if(deviceMode==='mobile'){
+    document.getElementById('touchControls').classList.add('on');
+    document.getElementById('btnV').style.display = (role==='impostor' || subRole==='ingeniero') ? 'block' : 'none';
+    setTimeout(fitMobile, 50);
+  }
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('gameArea').style.display='block';
+  const instr = document.getElementById('instructions');
+  instr.style.display='block';
+  buildCorridors();
+  buildRooms();
+  buildDoors();
+  buildVents();
+  buildCamConsole();
+  buildReactorPanels();
+  buildNav();
+
+  { const c0 = at('cafe', 0.5, 0.5); px = c0.x-PCX; py = c0.y-PCY; } // todos empiezan en la Cafetería
+  const colors = shuffle(PALETTE);
+  gameStartAt = Date.now();
+  impostorKillCooldownUntil = gameStartAt + 10000;
+
+  if(role==='crew'){
+    document.getElementById('hudKillWrap').style.display='none';
+    document.getElementById('hudTaskWrap').style.display='block';
+    document.getElementById('meetingBtn').style.display='inline-block';
+    instr.innerHTML = 'Flechas/WASD para moverte. <b>E</b>: hacer tarea, reportar cuerpo (💀) o reparar un sabotaje (💡 en Electricidad, 📡 en Comunicaciones, 🫁 en O2 y Administración). <b>F</b>: abrir/cerrar una puerta cercana 🚪.'
+      + (subRole==='ingeniero' ? ' <b>V</b>: entrar/salir de una ventilación 🌀, oculto para todos.' : '')
+      + ' "Reunión" para acusar. ¡El color no delata a nadie!';
+    setupCrewMode(colors);
+    buildMiniMap();
+    buildFixPanels();
+    if(subRole==='detective'){
+      document.getElementById('detectivePanel').style.display='block';
+    }
+    if(subRole==='rastreador'){
+      document.getElementById('trackerPanel').style.display='block';
+      updateTrackerSnapshot();
+      trackerInterval = setInterval(updateTrackerSnapshot, 4000);
+    }
+  } else {
+    document.getElementById('hudTaskWrap').style.display='block';
+    document.getElementById('hudKillWrap').style.display='block';
+    document.getElementById('meetingBtn').style.display='none';
+    document.getElementById('sabLightsBtn').style.display='inline-block';
+    document.getElementById('sabCommsBtn').style.display='inline-block';
+    killCooldownUntil = gameStartAt + 10000;
+    instr.innerHTML = 'Flechas/WASD para moverte. <b>E</b> junto a un cuerpo lo reporta 📢 (sin tripulantes cerca). <b>E</b> junto a un tripulante lo elimina si está solo (10s de espera al iniciar y entre eliminaciones). <b>F</b>: abrir/cerrar una puerta cercana 🚪, útil para atrapar o bloquear. <b>V</b>: entrar/salir de una ventilación 🌀, oculto para todos. 💡/📡/🫁/☢️ para sabotear, solo uno a la vez.';
+    setupImpostorMode(colors);
+    buildMiniMap();
+    buildFixPanels();
+    document.getElementById('sabReactorBtn').style.display='inline-block';
+    document.getElementById('sabO2Btn').style.display='inline-block';
+    document.getElementById('killCount').textContent = '0/'+crewmates.length;
+    if(subRole==='camaleon'){
+      document.getElementById('disguiseBtn').style.display='inline-block';
+    }
+    if(subRole==='disolvente'){
+      document.getElementById('dissolveBtn').style.display='inline-block';
+    }
+    if(subRole==='espectro'){
+      document.getElementById('ghostBtn').style.display='inline-block';
+    }
+  }
+
+  const you = makeCharacter('you', colors[0].hex, 'TÚ');
+  you.style.left = px+'px'; you.style.top = py+'px';
+  updateCamera(true);
+  you_currentColor = colors[0].hex;
+  you_originalColor = colors[0].hex;
+
+  updateClock();
+  timerInterval = setInterval(()=>{
+    if(gameOver) return;
+    if(!inMinigame && !inVote && !inDeathPause){
+      timeLeft++;
+      updateClock();
+      if(timeLeft >= GAME_SECONDS){
+        if(role==='crew') endGame(false, 'Se acabó el tiempo (10 minutos): el impostor sigue suelto y la tripulación no logró ganar. ⏱️');
+        else endGame(true, 'Se acabó el tiempo (10 minutos): la tripulación no terminó sus tareas ni te descubrió. ¡Ganaste! 😈');
+        return;
+      }
+      if(sabotageActive==='reactor'){
+        reactorLeft--;
+        if(reactorLeft <= 0){ reactorExplode(); return; }
+      }
+      if(sabotageActive==='o2'){
+        o2Left--;
+        if(o2Left <= 0){ o2Fail(); return; }
+      }
+      // El impostor bot sabotea (Reactor, Luces, O2 o Comunicaciones), con 30 s de espera entre sabotajes.
+      if(role==='crew' && !sabotageActive && Date.now() > sabotageCooldownUntil){
+        if(Math.random() < 0.06){
+          const opts = ['lights','comms','o2'];
+          if(Date.now() >= reactorCooldownUntil) opts.push('reactor');
+          triggerSabotage(opts[Math.floor(Math.random()*opts.length)]);
+        }
+      }
+    }
+    if(sabotageActive && Date.now() > sabotageEndsAt){
+      clearSabotage();
+    }
+    updateSabotageUI();
+  }, 1000);
+
+  requestAnimationFrame(loop);
+}
+
+function fmtClock(sec){ return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
+
+function addBody(x,y){
+  const el = document.createElement('div');
+  el.className='bodyMarker';
+  el.textContent = '💀';
+  el.style.left = (x+8)+'px';
+  el.style.top = (y+20)+'px';
+  area.appendChild(el);
+  bodies.push({x:x+PCX, y:y+PCY, el, reported:false, t:Date.now(), room:getRoomName(x+PCX, y+PCY)});
+}
+
+// ================= CREW MODE =================
+let tasksDone = 0;
+let taskEls = [];
+let npcs = [];
+
+function buildTaskEls(){
+  taskEls = taskSpots.map((t,i)=>{
+    const type = t.type;
+    const el = document.createElement('div');
+    el.className='task';
+    el.style.left=t.x+'px'; el.style.top=t.y+'px';
+    el.textContent = TASK_ICONS[type];
+    el.title = t.label;
+    area.appendChild(el);
+    return {el, x:t.x+32.5, y:t.y+32.5, done:false, type, claimedBy:null};
+  });
+  document.getElementById('taskCount').textContent = '0/'+TASKS_TO_WIN;
+}
+
+function setTaskGoal(innocents){
+  TASKS_TO_WIN = Math.max(1, Math.min(innocents*NPC_TASKS, taskEls.length)); // nunca más tareas de las que existen
+  document.getElementById('taskCount').textContent = tasksDone+'/'+TASKS_TO_WIN;
+}
+
+// Progreso de tareas compartido: lo que completan tú y los NPC suma al mismo total.
+function addTaskProgress(){
+  tasksDone++;
+  document.getElementById('taskCount').textContent = tasksDone+'/'+TASKS_TO_WIN;
+  if(!gameOver && tasksDone >= TASKS_TO_WIN){
+    if(role==='crew') endGame(true, '¡La tripulación completó todas las tareas y la nave está a salvo! 🚀');
+    else endGame(false, 'La tripulación completó todas sus tareas antes de que pudieras eliminarlos... ¡perdiste! 🚀');
+  }
+}
+
+// ---- MEJORA 1: los NPC tripulantes hacen tareas de verdad ----
+// Cada bot recibe una lista de NPC_TASKS tareas, todas en cuartos diferentes.
+// Camina hasta la tarea con la navegación, se queda 3 s y la marca como hecha;
+// luego elige la siguiente tarea de su lista, siempre en OTRO cuarto.
+const NPC_WORK_MS = 3000;     // tiempo que el bot se queda en cada tarea
+const NPC_BREAK_CHANCE = 0.7; // probabilidad de una pausa/paseo corto entre tareas
+function assignNpcTaskLists(list){
+  const total = taskEls.length;
+  const all = [...Array(total).keys()];
+  let pool = shuffle(all);
+  list.forEach(n=>{ n.taskList = []; n.tasksDone = 0; n.lastTaskRoom = null; n.task = null; });
+  for(let r=0; r<NPC_TASKS; r++){
+    list.forEach(n=>{
+      const usedRooms = new Set(n.taskList.map(i=>taskSpots[i].room));
+      const ok = i => !usedRooms.has(taskSpots[i].room) && !n.taskList.includes(i);
+      let k = pool.findIndex(ok);
+      if(k < 0){ pool = pool.concat(shuffle(all)); k = pool.findIndex(ok); } // más bots que tareas: se reparten de nuevo
+      if(k >= 0) n.taskList.push(pool.splice(k,1)[0]);
+    });
+  }
+}
+function npcPickTask(n){
+  const now = Date.now();
+  const cx = n.x+PCX, cy = n.y+PCY;
+  const free = i => { const t = taskEls[i]; return !t.done && (!t.claimedBy || !t.claimedBy.alive || t.claimedBy===n)
+    && !(n.skipTask && n.skipTask.idx===i && now < n.skipTask.until); };
+  n.taskList = (n.taskList||[]).filter(i=>!taskEls[i].done);
+  let opts = n.taskList.filter(i=>free(i) && taskSpots[i].room!==n.lastTaskRoom);
+  if(!opts.length) opts = n.taskList.filter(free);
+  // Su lista se quedó sin tareas (otro las hizo): toma otra tarea libre en otro cuarto.
+  if(!opts.length) opts = taskEls.map((t,i)=>i).filter(i=>free(i) && taskSpots[i].room!==n.lastTaskRoom);
+  if(!opts.length) return null;
+  // Elige cualquiera de su lista (no siempre la más cercana): recorre la nave como un tripulante real.
+  return opts[Math.floor(Math.random()*opts.length)];
+}
+function npcTaskStep(n){
+  const now = Date.now();
+  if(n.task && taskEls[n.task.idx].done) n.task = null;
+  if(!n.task){
+    if((n.tasksDone||0) >= NPC_TASKS){   // ya hizo sus tareas: solo pasea o descansa
+      n.curTaskLabel = null; n.curTaskRoom = null;
+      if(n.idleUntil && now < n.idleUntil) return;
+      if(Math.random() < 0.004){ n.idleUntil = now + 2500 + Math.random()*4500; return; }
+      patrolMove(n, NPC_SPEED());
+      return;
+    }
+    // A veces, entre tarea y tarea, se queda revisando algo o pasea un poco (como antes).
+    if(n.idleUntil && now < n.idleUntil) return;
+    if(n.wanderUntil && now < n.wanderUntil){ patrolMove(n, NPC_SPEED()); return; }
+    if(n.breakPending){
+      n.breakPending = false;
+      const r = Math.random();
+      if(r < NPC_BREAK_CHANCE/2){ n.idleUntil = now + 4000 + Math.random()*6000; return; }
+      if(r < NPC_BREAK_CHANCE){ n.wanderUntil = now + 8000 + Math.random()*10000; n.patrolTarget = null; return; }
+    }
+    const idx = npcPickTask(n);
+    if(idx == null){ patrolMove(n, NPC_SPEED()); return; }
+    taskEls[idx].claimedBy = n;
+    n.task = {idx, phase:'walk', until:0};
+    n.curTaskLabel = taskSpots[idx].label; n.curTaskRoom = roomById[taskSpots[idx].room].name;
+    n._tstuck = 0; n._tx = n.x; n._ty = n.y;
+  }
+  const tk = n.task, t = taskEls[tk.idx];
+  const near = dist(n.x+PCX,n.y+PCY,t.x,t.y) < 24*SCALE;
+  if(tk.phase==='work' && !near) tk.phase = 'walk'; // lo movieron (p. ej. fue al reactor): regresa
+  if(tk.phase==='walk'){
+    if(near){ tk.phase = 'work'; tk.until = now + NPC_WORK_MS; return; }
+    flowMove(n, t.x, t.y, NPC_SPEED());
+    // Si se atasca (puerta bloqueada, etc.) deja esa tarea para después.
+    if(Math.hypot(n.x-n._tx, n.y-n._ty) < 0.15) n._tstuck++; else n._tstuck = 0;
+    n._tx = n.x; n._ty = n.y;
+    if(n._tstuck > 120){
+      t.claimedBy = null;
+      n.skipTask = {idx:tk.idx, until: now+20000};
+      n.task = null;
+    }
+  } else if(now >= tk.until){
+    if(!t.done){
+      t.done = true;
+      t.el.classList.add('done');
+      t.el.textContent = '✔';
+      n.tasksDone = (n.tasksDone||0)+1;
+      addTaskProgress();
+    }
+    n.lastTaskRoom = taskSpots[tk.idx].room;
+    n.lastTaskLabel = taskSpots[tk.idx].label;
+    n.breakPending = true;
+    t.claimedBy = null;
+    n.task = null;
+  }
+}
+
+function setupCrewMode(colors){
+  buildTaskEls();
+
+  const startPositions = spawnPositions(); // Cafetería
+  const impostorIndex = Math.floor(Math.random()*startPositions.length);
+  npcs = startPositions.map((pos, idx)=>{
+    const c = colors[idx+1];
+    const el = makeCharacter('npc'+idx, c.hex, c.name);
+    const isImp = idx===impostorIndex;
+    const r = Math.random();
+    const npcRole = isImp
+      ? (r < 0.25 ? 'camaleon' : (r < 0.5 ? 'disolvente' : (r < 0.75 ? 'espectro' : null)))
+      : (r < 0.34 ? 'rastreador' : (r < 0.67 ? 'ingeniero' : null));
+    return {
+      el, x:pos.x, y:pos.y, alive:true, wanderAngle: Math.random()*Math.PI*2,
+      isImpostor: isImp, color: c.hex, name: c.name, subRole: npcRole
+    };
+  });
+  setTaskGoal(npcs.filter(n=>!n.isImpostor).length);
+  assignNpcTaskLists(npcs.filter(n=>!n.isImpostor));
+}
+
+// Detective: registra dónde estaba cada tripulante en el momento de su muerte.
+let deathLog = [];
+function logDeath(n, kind){
+  if(role!=='crew' || subRole!=='detective') return;
+  const room = getRoomName(n.x+PCX, n.y+PCY);
+  const secs = Math.max(0, Math.round((Date.now()-gameStartAt)/1000));
+  const t = Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+  deathLog.push({name:n.name, color:n.color, room, t, kind});
+  document.getElementById('detectiveList').innerHTML = deathLog.map(d=>
+    '<div style="display:flex;align-items:center;gap:5px;background:#222944;padding:4px 8px;border-radius:6px;">'
+    + '<div style="width:12px;height:12px;border-radius:50%;background:'+d.color+';border:1px solid #10142a;"></div>'
+    + '<span>'+d.name+': '+(d.kind==='expulsado'?'expulsado desde ':'murió en ')+d.room+' ('+d.t+')</span></div>').join('');
+  showToast('🔍 Detective: '+n.name+(kind==='expulsado'?' fue expulsado desde ':' murió en ')+room+'.');
+}
+
+// Si solo queda 1 tripulante vivo (contándote a ti) y el impostor, gana el impostor.
+function checkCrewWipe(){
+  if(gameOver || role!=='crew') return false;
+  const imp = npcs.some(n=>n.isImpostor && n.alive);
+  const crewAlive = 1 + npcs.filter(n=>!n.isImpostor && n.alive).length;
+  if(imp && crewAlive <= 1){
+    endGame(false, 'Solo quedaba 1 tripulante contra el impostor... ¡el impostor tomó el control de la nave! 💀');
+    return true;
+  }
+  return false;
+}
+
+function updateTrackerSnapshot(){
+  if(subRole!=='rastreador' || role!=='crew' || gameOver || !npcs.length) return;
+  const list = document.getElementById('trackerList');
+  list.innerHTML = npcs.map(n=>{
+    const room = getRoomName(n.x, n.y);
+    const status = n.alive ? room : 'eliminado cerca de '+room;
+    return '<div style="display:flex;align-items:center;gap:5px;background:#222944;padding:4px 8px;border-radius:6px;">'
+      + '<div style="width:12px;height:12px;border-radius:50%;background:'+n.color+';border:1px solid #10142a;"></div>'
+      + '<span>'+n.name+': '+status+'</span></div>';
+  }).join('');
+}
+
+let currentTaskIndex = -1;
+function tryStartTask(){
+  let best = -1, bestD = 45*SCALE;
+  taskEls.forEach((t,i)=>{
+    const d = dist(px+PCX,py+PCY,t.x,t.y);
+    if(!t.done && d < bestD){ bestD = d; best = i; }
+  });
+  if(best >= 0){ currentTaskIndex = best; openMinigame(taskEls[best].type); }
+}
+
+function tryFixPanel(){
+  if(!sabotageActive || sabotageActive==='reactor') return;
+  const f = FIX_SPOTS.find(f=>f.type===sabotageActive && !f.done && dist(px+PCX,py+PCY,f.x,f.y) < 45*SCALE);
+  if(f) fixSpot(f, 'TÚ');
+}
+
+function tryReportBody(){
+  if(sabotageActive==='comms'){
+    showToast('📡 Comunicaciones caídas: no puedes reportar ahora.');
+    return;
+  }
+  for(const b of bodies){
+    if(!b.reported && dist(px+PCX,py+PCY,b.x,b.y) < 45*SCALE){
+      b.reported = true;
+      openVote(true);
+      return;
+    }
+  }
+}
+
+function completeTask(){
+  document.getElementById('minigame').style.display='none';
+  inMinigame = false;
+  if(currentTaskIndex >= 0){
+    taskEls[currentTaskIndex].done = true;
+    taskEls[currentTaskIndex].el.classList.add('done');
+    taskEls[currentTaskIndex].el.textContent = '✔';
+    taskEls[currentTaskIndex].claimedBy = null;
+    addTaskProgress();
+  }
+}
+
+// Si el impostor te mata, durante 10 s la partida sigue: si un tripulante encuentra tu cuerpo, ¡ganas!
+let playerBody = null;
+function killPlayer(reasonMsg){
+  if(gameOver || inDeathPause) return;
+  inDeathPause = true;
+  inVentMode = false;
+  const you = document.getElementById('you');
+  you.classList.add('dead');
+  const el = document.createElement('div');
+  el.className = 'bodyMarker';
+  el.textContent = '💀';
+  el.style.left = (px+8)+'px';
+  el.style.top = (py+20)+'px';
+  area.appendChild(el);
+  playerBody = {x: px+PCX, y: py+PCY, el, timer: null};
+  document.getElementById('deathScreen').style.display='flex';
+  let secs = 10;
+  const txtEl = document.getElementById('deathCountdownText');
+  const label = ()=>'💀 Si un tripulante encuentra tu cuerpo en '+secs+'s, ¡ganas!';
+  txtEl.textContent = label();
+  playerBody.timer = setInterval(()=>{
+    secs--;
+    if(secs <= 0){
+      clearInterval(playerBody.timer);
+      document.getElementById('deathScreen').style.display='none';
+      endGame(false, reasonMsg+' Nadie encontró tu cuerpo a tiempo.');
+    } else {
+      txtEl.textContent = label();
+    }
+  }, 1000);
+}
+function checkPlayerBodyFound(){
+  if(!playerBody || gameOver) return;
+  for(const n of npcs){
+    if(!n.alive || n.isImpostor || n.hiddenInVent) continue;
+    if(dist(n.x+PCX, n.y+PCY, playerBody.x, playerBody.y) < 70*SCALE){
+      clearInterval(playerBody.timer);
+      document.getElementById('deathScreen').style.display='none';
+      endGame(true, '¡'+n.name+' encontró tu cuerpo a tiempo! La tripulación sabe que hay un impostor y la nave está a salvo. 🎉');
+      return;
+    }
+  }
+}
+
+// ================= VISIÓN Y MEMORIA DE LOS BOTS =================
+const IMP_KILL_CD = 25000;            // cooldown entre kills del impostor bot
+const IMP_WITNESS_RANGE = 250*SCALE;  // no mata si alguien a esta distancia puede verlo
+const IMP_VENT_FLEE = 300*SCALE;      // tras matar, huye por una ventila a menos de esta distancia
+const BOT_SIGHT = 300*SCALE;          // hasta dónde ven los bots (lo que recuerdan para votar)
+const MEMORY_MS = 45000;
+// ¿Hay línea de vista (sin paredes) entre dos puntos, a menos de 'range'?
+function canSee(ax, ay, bx, by, range){
+  if(sabotageActive==='lights') range *= 0.5;
+  const d = dist(ax,ay,bx,by);
+  if(d > range) return false;
+  const steps = Math.ceil(d/60);
+  for(let i=1;i<steps;i++){
+    if(!pointWalkable(ax+(bx-ax)*i/steps, ay+(by-ay)*i/steps)) return false;
+  }
+  return true;
+}
+// Personajes visibles ahora mismo (centro, nombre que se ve y referencia).
+function visibleCharacters(){
+  const now = Date.now(), out = [];
+  if(role==='crew'){
+    if(!inDeathPause && !inVentMode) out.push({x:px+PCX, y:py+PCY, who:'TÚ', ref:'you'});
+    npcs.forEach(n=>{
+      if(!n.alive || n.hiddenInVent || (n.invisUntil && now < n.invisUntil)) return;
+      const shown = (n.dispHex && n.disguiseUntil && now < n.disguiseUntil) ? colorNameOf(n.dispHex) : n.name;
+      out.push({x:n.x+PCX, y:n.y+PCY, who:shown, ref:n});
+    });
+  } else {
+    if(!inVentMode && !isGhostActive()){
+      const shown = now < disguiseUntil ? colorNameOf(you_currentColor) : 'TÚ';
+      out.push({x:px+PCX, y:py+PCY, who:shown, ref:'you'});
+    }
+    crewmates.forEach(c=>{ if(c.alive && !c.hiddenInVent) out.push({x:c.x+PCX, y:c.y+PCY, who:c.name, ref:c}); });
+  }
+  return out;
+}
+// MEJORA 3 (memoria): cada bot anota dónde estaba y a quién veía, cada medio segundo.
+let lastSightAt = 0;
+function recordSightings(){
+  const now = Date.now();
+  if(now - lastSightAt < 500) return;
+  lastSightAt = now;
+  const chars = visibleCharacters();
+  const observers = role==='crew' ? npcs : crewmates;
+  observers.forEach(o=>{
+    if(!o.alive) return;
+    o.mem = (o.mem||[]).filter(e=>now-e.t < MEMORY_MS);
+    o.selfLog = (o.selfLog||[]).filter(e=>now-e.t < MEMORY_MS);
+    if(o.hiddenInVent) return;
+    const ox = o.x+PCX, oy = o.y+PCY;
+    const here = getRoomName(ox,oy);
+    o.selfLog.push({t:now, room:here, task:(o.curTaskRoom===here ? o.curTaskLabel : null)});
+    chars.forEach(c=>{
+      if(c.ref===o) return;
+      if(canSee(ox,oy,c.x,c.y,BOT_SIGHT)) o.mem.push({t:now, who:c.who, x:c.x, y:c.y, room:getRoomName(c.x,c.y)});
+    });
+  });
+}
+// Los tripulantes que ven al impostor bot entrar o salir de una ventila lo recuerdan.
+function ventWitness(n, v){
+  const now = Date.now();
+  npcs.forEach(o=>{
+    if(o===n || !o.alive || o.isImpostor || o.hiddenInVent) return;
+    if(canSee(o.x+PCX, o.y+PCY, v.x, v.y, BOT_SIGHT))
+      (o.mem = o.mem||[]).push({t:now, who:n.name, x:v.x, y:v.y, room:getRoomName(v.x,v.y), vent:true});
+  });
+}
+// ¿Alguien (aparte del impostor y su víctima) puede ver al impostor o a la víctima?
+function impostorIsWatched(imp, victimRef){
+  const ix = imp.x+PCX, iy = imp.y+PCY;
+  const vx = victimRef==='you' ? px+PCX : victimRef.x+PCX;
+  const vy = victimRef==='you' ? py+PCY : victimRef.y+PCY;
+  const eyes = [];
+  if(victimRef!=='you' && !inDeathPause && !inVentMode) eyes.push({x:px+PCX, y:py+PCY});
+  npcs.forEach(o=>{ if(o!==imp && o!==victimRef && o.alive && !o.hiddenInVent) eyes.push({x:o.x+PCX, y:o.y+PCY}); });
+  return eyes.some(e=>canSee(e.x,e.y,ix,iy,IMP_WITNESS_RANGE) || canSee(e.x,e.y,vx,vy,IMP_WITNESS_RANGE));
+}
+function impostorVictims(imp){
+  const list = [];
+  if(!inDeathPause && !inVentMode) list.push({ref:'you', x:px+PCX, y:py+PCY});
+  npcs.forEach(o=>{ if(o!==imp && o.alive && !o.isImpostor && !o.hiddenInVent) list.push({ref:o, x:o.x+PCX, y:o.y+PCY}); });
+  return list;
+}
+// Cerebro del impostor bot (modo tripulante). Devuelve true si hay que cortar el turno.
+function impostorBrain(n){
+  const now = Date.now();
+  const cx = n.x+PCX, cy = n.y+PCY;
+  const ai = n.ai || (n.ai = {mode:'fake'});
+  const sp = NPC_SPEED();
+  // --- Huida después de matar ---
+  if(ai.mode==='flee'){
+    if(now > ai.until){ ai.mode = 'fake'; ai.fake = null; }
+    else if(ai.vent){
+      flowMove(n, ai.vent.x, ai.vent.y, sp);
+      if(dist(n.x+PCX,n.y+PCY,ai.vent.x,ai.vent.y) < 30*SCALE){
+        n.hiddenInVent = true; n.ventRef = ai.vent;
+        ventWitness(n, ai.vent);
+        n.ventUntil = now + 2500 + Math.random()*2000;
+        n.el.style.display = 'none';
+        ai.mode = 'fake'; ai.fake = null;
+      }
+    } else {
+      flowMove(n, ai.dest.x, ai.dest.y, sp);
+      if(dist(n.x+PCX,n.y+PCY,ai.dest.x,ai.dest.y) < 40*SCALE){ ai.mode = 'fake'; ai.fake = null; }
+    }
+    return false;
+  }
+  // --- Buscar víctima cuando el cooldown terminó ---
+  if(now >= impostorKillCooldownUntil && now >= (ai.restUntil||0)){
+    const validTarget = ai.target && (ai.target.ref==='you' ? (!inDeathPause && !inVentMode) : (ai.target.ref.alive && !ai.target.ref.hiddenInVent));
+    if(!validTarget || now > ai.huntUntil) ai.target = null;
+    if(!ai.target && now >= (ai.nextThink||0)){
+      ai.nextThink = now + 800;
+      // Prefiere a la víctima más cercana que esté SOLA (nadie más la ve).
+      let best = null, bd = Infinity;
+      impostorVictims(n).forEach(v=>{
+        const d = dist(cx,cy,v.x,v.y);
+        if(d < bd && d < 900*SCALE && !impostorIsWatched(n, v.ref)){ bd = d; best = v; }
+      });
+      if(best){ ai.target = {ref:best.ref}; ai.huntUntil = now + 15000; ai.watchedMs = 0; ai.mode = 'hunt'; }
+    }
+    if(ai.target){
+      const t = ai.target.ref;
+      const tx = t==='you' ? px+PCX : t.x+PCX, ty = t==='you' ? py+PCY : t.y+PCY;
+      flowMove(n, tx, ty, sp);
+      const watched = impostorIsWatched(n, t);
+      ai.watchedMs = watched ? (ai.watchedMs||0)+16 : 0;
+      // Si lo siguen viendo varios segundos, se rinde y vuelve a fingir.
+      if(ai.watchedMs > 3000){ ai.target = null; ai.mode = 'fake'; ai.fake = null; ai.restUntil = now + 4000; return false; }
+      const reach = (t==='you' ? 28 : 26)*SCALE;
+      if(!watched && dist(n.x+PCX,n.y+PCY,tx,ty) < reach) return impostorKill(n, t);
+      return false;
+    }
+  }
+  // --- Fingir tareas / pasear ---
+  ai.mode = 'fake';
+  if(!ai.fake){
+    if(Math.random() < 0.65){
+      const i = Math.floor(Math.random()*taskEls.length);
+      ai.fake = {kind:'task', x:taskEls[i].x, y:taskEls[i].y, until:0};
+      n.curTaskLabel = taskSpots[i].label; n.curTaskRoom = roomById[taskSpots[i].room].name;
+    } else {
+      const c = roomCenters[Math.floor(Math.random()*roomCenters.length)];
+      ai.fake = {kind:'walk', x:c.x, y:c.y, until:0};
+    }
+    ai.stuck = 0; ai.lx = n.x; ai.ly = n.y;
+  }
+  const f = ai.fake;
+  if(f.until){ if(now >= f.until) ai.fake = null; return false; }   // de pie junto a la tarea, sin hacerla
+  if(dist(n.x+PCX,n.y+PCY,f.x,f.y) < (f.kind==='task' ? 24 : 40)*SCALE){
+    if(f.kind==='task') f.until = now + 2000; else ai.fake = null;
+    return false;
+  }
+  flowMove(n, f.x, f.y, sp);
+  if(Math.hypot(n.x-ai.lx, n.y-ai.ly) < 0.15) ai.stuck++; else ai.stuck = 0;
+  ai.lx = n.x; ai.ly = n.y;
+  if(ai.stuck > 120) ai.fake = null;
+  return false;
+}
+function impostorKill(n, t){
+  const now = Date.now();
+  const ai = n.ai;
+  impostorKillCooldownUntil = now + IMP_KILL_CD;
+  ai.target = null;
+  // Huir: ventila cercana (< 300) o, si no hay, correr a un cuarto lejano.
+  const cx = n.x+PCX, cy = n.y+PCY;
+  let vent = null, vd = Infinity;
+  vents.forEach(v=>{ const d = dist(cx,cy,v.x,v.y); if(d < IMP_VENT_FLEE && d < vd){ vd = d; vent = v; } });
+  ai.mode = 'flee'; ai.until = now + 15000; ai.vent = vent;
+  if(!vent){
+    const far = roomCenters.filter(c=>dist(c.x,c.y,cx,cy) > 500*SCALE);
+    ai.dest = far.length ? far[Math.floor(Math.random()*far.length)] : roomCenters[0];
+  }
+  if(t==='you'){
+    killPlayer('El impostor te alcanzó estando solos... te eliminó. Era el tripulante '+n.name+'. 🔪');
+    return true;
+  }
+  t.alive = false;
+  t.el.classList.add('dead');
+  addBody(t.x, t.y);
+  logDeath(t, 'muerte');
+  // Disolvente: disuelve el cuerpo poco después de matar.
+  if(n.subRole==='disolvente' && now >= (n.dissolveCdUntil||0)){
+    const body = bodies[bodies.length-1];
+    n.dissolveCdUntil = now + 8000;
+    setTimeout(()=>{
+      const i = bodies.indexOf(body);
+      if(i >= 0){ body.el.remove(); bodies.splice(i,1); }
+    }, 1500);
+  }
+  return checkCrewWipe();
+}
+
+function updateCrewMode(){
+  const lightsOn = sabotageActive !== 'lights';
+  npcs.forEach(n=>{
+    if(!n.alive) return;
+    if(n.isImpostor){
+      // Si está escondido en una ventilación, nadie (ni tú ni los demás NPC)
+      // puede saber dónde está: se queda invisible y quieto hasta que expire.
+      if(n.hiddenInVent){
+        if(Date.now() >= n.ventUntil){
+          const opts = vents.filter(v=>n.ventRef && v.group===n.ventRef.group && v!==n.ventRef);
+          const v = opts.length ? opts[Math.floor(Math.random()*opts.length)] : vents[Math.floor(Math.random()*vents.length)];
+          n.x = v.x-PCX; n.y = v.y-PCY;
+          n.hiddenInVent = false;
+          n.el.style.display = '';
+          ventWitness(n, v);
+        } else {
+          return;
+        }
+      }
+      const nowT = Date.now();
+      const onCooldown = nowT < impostorKillCooldownUntil;
+      // Espectro: se hace invisible 20s (no lo ves); Camaleón: cambia de color 5s.
+      const invisNow = n.invisUntil && nowT < n.invisUntil;
+      n.el.style.display = (invisNow || n.hiddenInVent) ? 'none' : '';
+      if(n.subRole==='espectro' && !invisNow && nowT >= (n.ghostCdUntil||0) && !onCooldown && Math.random() < 0.01){
+        n.invisUntil = nowT + 20000;
+        n.ghostCdUntil = n.invisUntil + GHOST_COOLDOWN;
+        n.el.style.display = 'none';
+      }
+      if(n.subRole==='camaleon'){
+        if(n.disguiseUntil && nowT >= n.disguiseUntil){
+          n.disguiseUntil = 0; n.dispHex = null;
+          const bd = n.el.querySelector('.body'); if(bd) bd.style.background = n.color;
+        }
+        if(!n.disguiseUntil && nowT >= (n.disguiseCdUntil||0) && !onCooldown && Math.random() < 0.01){
+          const opt = PALETTE.filter(c=>c.hex !== n.color);
+          const pick = opt[Math.floor(Math.random()*opt.length)];
+          const bd = n.el.querySelector('.body'); if(bd) bd.style.background = pick.hex;
+          n.disguiseUntil = nowT + 5000; n.dispHex = pick.hex;
+          n.disguiseCdUntil = nowT + 16000;
+        }
+      }
+      // MEJORA 2: el impostor bot solo mata a solas, huye y finge tareas.
+      if(impostorBrain(n)) return;
+      // Mientras finge, a veces se mete en un ducto para reposicionarse sin que nadie lo sepa.
+      if(!n.hiddenInVent && n.ai && n.ai.mode==='fake'){
+        const nearVent = vents.find(v=>dist(n.x+PCX,n.y+PCY,v.x,v.y) < 50*SCALE);
+        if(nearVent && Math.random() < 0.0025){
+          n.hiddenInVent = true;
+          n.ventRef = nearVent;
+          ventWitness(n, nearVent);
+          n.ventUntil = Date.now() + 3000 + Math.random()*3000;
+          n.el.style.display = 'none';
+        }
+      }
+    } else {
+      // Ingeniero: usa los conductos y reaparece en otra ventilación de su red.
+      if(n.hiddenInVent){
+        if(Date.now() >= n.ventUntil){
+          const opts = vents.filter(v=>n.ventRef && v.group===n.ventRef.group && v!==n.ventRef);
+          const v = opts.length ? opts[Math.floor(Math.random()*opts.length)] : n.ventRef;
+          if(v){ n.x = v.x-PCX; n.y = v.y-PCY; }
+          n.hiddenInVent = false;
+          n.el.style.display = '';
+        } else {
+          return;
+        }
+      }
+      if(n.subRole==='ingeniero' && n.reactorPanel==null){
+        const nv = vents.find(v=>dist(n.x,n.y,v.x,v.y) < 50*SCALE);
+        if(nv && Math.random() < 0.003){
+          n.hiddenInVent = true; n.ventRef = nv;
+          n.ventUntil = Date.now() + 3000 + Math.random()*3000;
+          n.el.style.display = 'none';
+          return;
+        }
+      }
+      // Los tripulantes normales siguen moviéndose siempre, aunque estén
+      // fuera del alcance visual del jugador (por oscuridad u otra sala).
+      if(sabotageActive==='reactor' && n.reactorPanel!=null){
+        const rp = REACTOR_PANELS[n.reactorPanel];
+        if(dist(n.x+PCX,n.y+PCY,rp.x,rp.y) > 18*SCALE) flowMove(n, rp.x, rp.y, NPC_SPEED());
+      } else if(n.sabGoal){
+        botFixStep(n);
+      } else {
+        npcTaskStep(n);
+      }
+      // Rastreador: si pasa cerca de un cuerpo lo reporta y convoca una reunión.
+      if(n.subRole==='rastreador' && sabotageActive!=='comms' && !inVote && !inMinigame && !inDeathPause){
+        for(const b of bodies){
+          if(!b.reported && dist(n.x+PCX,n.y+PCY,b.x,b.y) < 60*SCALE){
+            b.reported = true;
+            showToast('🔎 '+n.name+' encontró un cuerpo y lo reportó.');
+            openVote(true, n.name);
+            break;
+          }
+        }
+      }
+    }
+    n.x = clamp(n.x, 0, AREA_W-PW);
+    n.y = clamp(n.y, 0, AREA_H-PH);
+    n.el.style.left = n.x+'px';
+    n.el.style.top = n.y+'px';
+  });
+
+  const overlay = document.getElementById('darkOverlay');
+  if(sabotageActive==='lights' && role!=='impostor'){
+    overlay.style.display = 'block';
+    // El overlay vive fuera de #world (no se desplaza con la cámara), así
+    // que el centro del círculo debe expresarse en coordenadas de pantalla
+    // (posición del jugador menos el desplazamiento actual de la cámara).
+    const cx = ((px+PCX) - cameraX)*ZOOM, cy = ((py+PCY) - cameraY)*ZOOM;
+    // Radio de visión ampliado en media habitación extra respecto al original
+    // (85px -> 185px, y escalado junto con el mapa más grande).
+    overlay.style.background = 'radial-gradient(circle '+((185-LIGHTS_VISION_PENALTY)*SCALE*ZOOM)+'px at '+cx+'px '+cy+'px, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 35%, rgba(3,4,12,0.95) 100%)';
+  } else {
+    overlay.style.display = 'none';
+  }
+}
+
+// ================= IMPOSTOR MODE =================
+let crewmates = [];
+let killCount = 0;
+
+function setupImpostorMode(colors){
+  buildTaskEls();
+  const startPositions = spawnPositions(); // Cafetería
+  crewmates = startPositions.map((pos, idx)=>{
+    const c = colors[idx+1];
+    const el = makeCharacter('crew'+idx, c.hex, c.name);
+    const r = Math.random();
+    const npcRole = r < 0.34 ? 'rastreador' : (r < 0.67 ? 'ingeniero' : null);
+    return { el, x: pos.x, y: pos.y, alive: true, wanderAngle: Math.random()*Math.PI*2, name: c.name, color: c.hex, subRole: npcRole };
+  });
+  setTaskGoal(crewmates.length);
+  assignNpcTaskLists(crewmates);
+}
+
+function tryDisguise(){
+  const now = Date.now();
+  if(subRole!=='camaleon' || gameOver) return;
+  if(now < disguiseCooldownUntil){
+    showToast('🎭 Espera '+Math.ceil((disguiseCooldownUntil-now)/1000)+'s para camuflarte de nuevo.');
+    return;
+  }
+  const options = PALETTE.filter(c=>c.hex !== you_originalColor);
+  const pick = options[Math.floor(Math.random()*options.length)];
+  you_currentColor = pick.hex;
+  const youBody = document.querySelector('#you .body');
+  if(youBody) youBody.style.background = pick.hex;
+  disguiseUntil = now + 5000;
+  disguiseCooldownUntil = now + 16000;
+  // A los 5 segundos vuelves a tu color original.
+  if(disguiseRevertTimer) clearTimeout(disguiseRevertTimer);
+  disguiseRevertTimer = setTimeout(()=>{
+    disguiseRevertTimer = null;
+    if(gameOver) return;
+    you_currentColor = you_originalColor;
+    const yb = document.querySelector('#you .body');
+    if(yb) yb.style.background = you_originalColor;
+    showToast('🎭 Volviste a tu color original.');
+  }, 5000);
+  showToast('🎭 Te camuflaste de '+pick.name+' durante 5 segundos. Si te ven, culparán a ese color.');
+  updateSabotageUI();
+}
+
+function tryGhost(){
+  const now = Date.now();
+  if(subRole!=='espectro' || gameOver) return;
+  if(now < ghostUntil) return;
+  if(now < ghostCooldownUntil){
+    showToast('👻 Espera '+Math.ceil((ghostCooldownUntil-now)/1000)+'s para volver a ser invisible.');
+    return;
+  }
+  ghostUntil = now + GHOST_DURATION;
+  ghostCooldownUntil = ghostUntil + GHOST_COOLDOWN;
+  const youEl = document.getElementById('you');
+  if(youEl) youEl.classList.add('ghostSelf');
+  showToast('👻 Eres invisible durante 20s: solo tú puedes verte.');
+  updateSabotageUI();
+}
+
+function tryDissolveBody(){
+  const now = Date.now();
+  if(subRole!=='disolvente' || gameOver) return;
+  if(now < dissolveCooldownUntil){
+    showToast('🧪 Espera '+Math.ceil((dissolveCooldownUntil-now)/1000)+'s para volver a disolver un cuerpo.');
+    return;
+  }
+  let idx = -1, bestD = Infinity;
+  bodies.forEach((b,i)=>{
+    const d = dist(px+PCX,py+PCY,b.x,b.y);
+    if(d < 45*SCALE && d < bestD){ bestD = d; idx = i; }
+  });
+  if(idx === -1){
+    showToast('🧪 Necesitas estar junto a un cuerpo para disolverlo.');
+    return;
+  }
+  bodies[idx].el.remove();
+  bodies.splice(idx,1);
+  dissolveCooldownUntil = now + 8000;
+  showToast('🧪 Disolviste el cuerpo. ¡Nadie podrá encontrarlo ni reportarlo!');
+  updateSabotageUI();
+}
+
+function colorNameOf(hex){
+  const p = PALETTE.find(p=>p.hex===hex);
+  return p ? p.name : hex;
+}
+
+// El impostor también puede reportar un cuerpo (E junto a él, sin tripulantes cerca).
+function tryReportAsImpostor(){
+  if(gameOver) return false;
+  const cx = px+PCX, cy = py+PCY;
+  if(crewmates.some(c=>c.alive && !c.hiddenInVent && dist(cx,cy,c.x+PCX,c.y+PCY) < 40*SCALE)) return false;
+  for(const b of bodies){
+    if(!b.reported && dist(cx,cy,b.x,b.y) < 45*SCALE){
+      if(sabotageActive==='comms'){ showToast('📡 Comunicaciones caídas: no puedes reportar ahora.'); return true; }
+      b.reported = true;
+      showToast('📢 Reportaste un cuerpo. Convocan una reunión...');
+      triggerAlertVote({reporter:true});
+      return true;
+    }
+  }
+  return false;
+}
+
+function tryKill(){
+  const now = Date.now();
+  if(now < killCooldownUntil){
+    showToast('🔪 Espera '+Math.ceil((killCooldownUntil-now)/1000)+'s para volver a matar.');
+    return;
+  }
+  let target = null;
+  for(const c of crewmates){
+    if(c.alive && !c.hiddenInVent && dist(px+PCX,py+PCY,c.x+PCX,c.y+PCY) < 40*SCALE){
+      target = c; break;
+    }
+  }
+  if(!target) return;
+  let witnessRange = (sabotageActive==='lights' ? 60 : 130)*SCALE;
+  const disguised = now < disguiseUntil;
+  if(disguised) witnessRange *= 0.3;
+  const ghosted = isGhostActive();
+  const witnessC = !ghosted ? crewmates.find(c => c!==target && c.alive && !c.hiddenInVent && dist(c.x,c.y,target.x,target.y) < witnessRange) : null;
+  const witness = !!witnessC;
+
+  target.alive = false;
+  target.el.classList.add('dead');
+  addBody(target.x, target.y);
+  bodies[bodies.length-1].disguiseColor = disguised ? you_currentColor : null;
+  killCount++;
+  killCooldownUntil = now + 10000;
+  document.getElementById('killCount').textContent = killCount+'/'+crewmates.length;
+
+  if(witness && !disguised){
+    bodies[bodies.length-1].reported = true;
+    showToast('🚨 ¡ALERTA! '+witnessC.name+' te vio eliminar a '+target.name+'. Convocan una reunión...');
+    setTimeout(()=>triggerAlertVote({witness:witnessC.name, victim:target.name}), 900);
+  } else if(witness && disguised){
+    showToast('👁️ ¡Alguien te vio! Convocan una reunión de emergencia...');
+    setTimeout(()=>triggerColorVote(you_currentColor), 900);
+  } else if(crewmates.every(c=>!c.alive)){
+    endGame(true, 'Eliminaste (o hiciste expulsar por error) a toda la tripulación sin ser descubierto. La nave es tuya. 😈');
+  }
+}
+
+// Distancia de color (RGB) para encontrar el tono más parecido al que vieron.
+function hexDistance(hexA, hexB){
+  const a = parseInt(hexA.slice(1),16), b = parseInt(hexB.slice(1),16);
+  const ar=(a>>16)&255, ag=(a>>8)&255, ab=a&255;
+  const br=(b>>16)&255, bg=(b>>8)&255, bb=b&255;
+  return Math.sqrt((ar-br)**2+(ag-bg)**2+(ab-bb)**2);
+}
+
+// Cuando ven al impostor camuflado, la tripulación NO vota por quien mató de verdad:
+// convocan una reunión y votan por el color que alcanzaron a ver. Si nadie tiene
+// exactamente ese color, expulsan igualmente al tripulante con el color más parecido.
+function triggerColorVote(seenColorHex){
+  if(gameOver) return;
+  inVote = true;
+  document.getElementById('voteScreen').style.display='flex';
+  document.getElementById('voteTitle').textContent = '🚨 Reunión de emergencia';
+  document.getElementById('voteSubtitle').textContent = 'Vieron a alguien de color '+colorNameOf(seenColorHex)+' cerca de un cuerpo. ¡Escribe para defender, culpar o incriminar antes de que voten!';
+  const grid = document.getElementById('voteGrid');
+  grid.innerHTML = '';
+  const aliveCrew = crewmates.filter(c=>c.alive);
+  let nearest = null;
+  aliveCrew.forEach(n=>{
+    if(!nearest || hexDistance(n.color,seenColorHex) < hexDistance(nearest.color,seenColorHex)) nearest = n;
+  });
+  aliveCrew.forEach(n=>{
+    const opt = document.createElement('div');
+    opt.className = 'voteOption';
+    opt.style.cursor = 'default';
+    if(n === nearest) opt.style.borderColor = '#ffd166';
+    opt.innerHTML = '<div class="swatch" style="background:'+n.color+'"></div><div class="vname">'+n.name+'</div>';
+    grid.appendChild(opt);
+  });
+  const finish = (victim, swayed)=>{
+    document.getElementById('voteScreen').style.display='none';
+    inVote = false;
+    if(victim){
+      victim.alive = false;
+      victim.el.classList.add('dead');
+      if(swayed) showToast('🗣️ Tus palabras convencieron a la tripulación: expulsaron a '+victim.name+' por error. 🎭');
+      else showToast(nearest.color === seenColorHex
+        ? '🚨 Votaron por el color que vieron y expulsaron a '+victim.name+' por error. 🎭'
+        : '🚨 Nadie tenía ese color exacto, pero votaron por el más parecido: expulsaron a '+victim.name+'. 🎭');
+    } else {
+      showToast(nearest ? '🤷 No se pusieron de acuerdo: nadie fue expulsado.' : '🚨 No quedaba nadie a bordo para votar.');
+    }
+    if(crewmates.every(c=>!c.alive)){
+      endGame(true, 'Eliminaste (o hiciste expulsar por error) a toda la tripulación sin ser descubierto. La nave es tuya. 😈');
+    }
+  };
+  if(!nearest){ setTimeout(()=>finish(null,false), 1500); return; }
+  mtStart('impostor', {target:nearest, reason:'vieron a alguien de color '+colorNameOf(seenColorHex)+' cerca del cuerpo', bodyRoom:mtLastBodyRoom(), onEnd:finish});
+}
+
+// Alerta: te vieron matar o encontraron un cuerpo. Hay reunión: la tripulación sospecha de ti,
+// pero puedes defenderte o incriminar a otro. Si la mayoría vota por ti, pierdes.
+function triggerAlertVote(o){
+  if(gameOver || inVote) return;
+  const aliveCrew = crewmates.filter(c=>c.alive);
+  if(!aliveCrew.length){
+    endGame(true, 'Eliminaste (o hiciste expulsar por error) a toda la tripulación sin ser descubierto. La nave es tuya. 😈');
+    return;
+  }
+  inVote = true;
+  document.getElementById('voteScreen').style.display='flex';
+  document.getElementById('voteTitle').textContent = o.reporter ? '📢 ¡Cuerpo reportado!' : '🚨 ¡ALERTA!';
+  document.getElementById('voteSubtitle').textContent = o.reporter
+    ? 'Reportaste un cuerpo. Aprovecha para incriminar a otro en el chat... ¡o te descubrirán!'
+    : (o.witness
+      ? o.witness+' te vio eliminar a '+o.victim+'. '
+      : o.finder+' encontró un cuerpo. ')+'¡Defiéndete o incrimina a otro en el chat antes de que voten!';
+  const grid = document.getElementById('voteGrid');
+  grid.innerHTML = '';
+  const addOpt = (name, color, border)=>{
+    const opt = document.createElement('div');
+    opt.className = 'voteOption';
+    opt.style.cursor = 'default';
+    if(border) opt.style.borderColor = border;
+    opt.innerHTML = '<div class="swatch" style="background:'+color+'"></div><div class="vname">'+name+'</div>';
+    grid.appendChild(opt);
+  };
+  addOpt('TÚ', you_currentColor, '#ff5252');
+  aliveCrew.forEach(n=>addOpt(n.name, n.color, null));
+  const finish = (victim)=>{
+    document.getElementById('voteScreen').style.display='none';
+    inVote = false;
+    if(victim==='TÚ'){
+      endGame(false, 'La mayoría de la tripulación votó contra ti y te expulsaron de la nave. 🚨');
+      return;
+    }
+    if(victim){
+      victim.alive = false;
+      victim.el.classList.add('dead');
+      showToast('🗣️ Convenciste a la tripulación: expulsaron a '+victim.name+' por error. 😈');
+    } else showToast('🤷 No se pusieron de acuerdo: nadie fue expulsado. ¡Te salvaste por ahora!');
+    if(crewmates.every(c=>!c.alive)){
+      endGame(true, 'Eliminaste (o hiciste expulsar por error) a toda la tripulación sin ser descubierto. La nave es tuya. 😈');
+    }
+  };
+  mtStart('impostor', {alert:true, you:(o.witness ? 1.1 : (o.reporter ? 0.35 : 0.55)), youReason:(o.witness ? 'te vi eliminar a '+o.victim : (o.reporter ? 'estabas junto al cuerpo cuando lo reportaste' : 'estabas cerca del cuerpo')), bodyRoom:mtLastBodyRoom(), onEnd:finish});
+}
+
+// Si reportan un cuerpo mientras eres un Espectro invisible, expulsan por error
+// al tripulante más cercano a ti.
+function triggerGhostVote(finderName){
+  if(gameOver) return;
+  const aliveCrew = crewmates.filter(c=>c.alive);
+  let nearest = null, best = Infinity;
+  aliveCrew.forEach(c=>{
+    const d = dist(c.x,c.y,px,py);
+    if(d < best){ best = d; nearest = c; }
+  });
+  inVote = true;
+  document.getElementById('voteScreen').style.display='flex';
+  document.getElementById('voteTitle').textContent = '💀 ¡Cuerpo encontrado!';
+  document.getElementById('voteSubtitle').textContent = finderName+' reportó un cuerpo, pero no vieron a nadie... Sospechan del más cercano. ¡Escribe para defender, culpar o incriminar!';
+  const grid = document.getElementById('voteGrid');
+  grid.innerHTML = '';
+  aliveCrew.forEach(n=>{
+    const opt = document.createElement('div');
+    opt.className = 'voteOption';
+    opt.style.cursor = 'default';
+    if(n === nearest) opt.style.borderColor = '#b388ff';
+    opt.innerHTML = '<div class="swatch" style="background:'+n.color+'"></div><div class="vname">'+n.name+'</div>';
+    grid.appendChild(opt);
+  });
+  const finish = (victim, swayed)=>{
+    document.getElementById('voteScreen').style.display='none';
+    inVote = false;
+    if(victim){
+      victim.alive = false;
+      victim.el.classList.add('dead');
+      showToast(swayed ? '🗣️ Tus palabras convencieron a la tripulación: expulsaron a '+victim.name+' por error. 👻'
+        : '👻 Estabas invisible: expulsaron por error a '+victim.name+', el más cercano a ti.');
+    } else if(nearest) showToast('🤷 No se pusieron de acuerdo: nadie fue expulsado.');
+    if(crewmates.every(c=>!c.alive)){
+      endGame(true, 'Eliminaste (o hiciste expulsar por error) a toda la tripulación sin ser descubierto. La nave es tuya. 😈');
+    }
+  };
+  if(!nearest){ setTimeout(()=>finish(null,false), 1500); return; }
+  mtStart('impostor', {target:nearest, reason:'era el más cercano al cuerpo', bodyRoom:mtLastBodyRoom(), onEnd:finish});
+}
+
+function updateImpostorMode(){
+  const commsDown = sabotageActive === 'comms';
+  const baseFindRadius = (sabotageActive==='lights' ? 20 : 40)*SCALE;
+  crewmates.forEach(c=>{
+    if(!c.alive) return;
+    // Ingeniero: se mete en conductos y reaparece en otra ventilación de su red.
+    if(c.hiddenInVent){
+      if(Date.now() >= c.ventUntil){
+        const opts = vents.filter(v=>c.ventRef && v.group===c.ventRef.group && v!==c.ventRef);
+        const v = opts.length ? opts[Math.floor(Math.random()*opts.length)] : c.ventRef;
+        if(v){ c.x = v.x-PCX; c.y = v.y-PCY; }
+        c.hiddenInVent = false;
+        c.el.style.display = '';
+      }
+      return;
+    }
+    if(c.subRole==='ingeniero' && c.reactorPanel==null){
+      const nv = vents.find(v=>dist(c.x,c.y,v.x,v.y) < 50*SCALE);
+      if(nv && Math.random() < 0.004){
+        c.hiddenInVent = true; c.ventRef = nv;
+        c.ventUntil = Date.now() + 3000 + Math.random()*3000;
+        c.el.style.display = 'none';
+        return;
+      }
+    }
+    // Rastreador: detecta cuerpos desde más lejos.
+    const findRadius = baseFindRadius * (c.subRole==='rastreador' ? 2 : 1);
+    if(sabotageActive==='reactor' && c.reactorPanel!=null){
+      const rp = REACTOR_PANELS[c.reactorPanel];
+      if(dist(c.x+PCX,c.y+PCY,rp.x,rp.y) > 18*SCALE) flowMove(c, rp.x, rp.y, NPC_SPEED());
+    } else if(c.sabGoal){
+      botFixStep(c);
+    } else {
+      npcTaskStep(c);
+    }
+    c.x = clamp(c.x, 0, AREA_W-PW);
+    c.y = clamp(c.y, 0, AREA_H-PH);
+    c.el.style.left = c.x+'px';
+    c.el.style.top = c.y+'px';
+
+    if(!commsDown){
+      bodies.forEach(b=>{
+        if(!b.reported && dist(c.x+PCX,c.y+PCY,b.x,b.y) < findRadius){
+          b.reported = true;
+          if(b.disguiseColor){
+            // Lo mataste disfrazado: culpan al color que vieron, no a ti.
+            showToast('🚨 '+c.name+' encontró un cuerpo. Convocan una reunión...');
+            setTimeout(()=>triggerColorVote(b.disguiseColor), 900);
+          } else if(isGhostActive()){
+            // Estás invisible: nadie te vio, así que sospechan del más cercano.
+            showToast('🚨 '+c.name+' encontró un cuerpo. Convocan una reunión...');
+            setTimeout(()=>triggerGhostVote(c.name), 900);
+          } else {
+            showToast('🚨 ¡ALERTA! '+c.name+' encontró un cuerpo. Convocan una reunión...');
+            setTimeout(()=>triggerAlertVote({finder:c.name}), 900);
+          }
+        }
+      });
+    }
+  });
+}
+
+// ================= CHAT DE LAS REUNIONES =================
+// El jugador escribe para defender, culpar o incriminar; los NPC leen (por colores y salas)
+// y contestan, se acusan entre ellos y cuentan dónde estaban. El impostor NPC miente.
+const MEET = {open:false, resolved:false, mode:null, parts:[], timers:[], tick:null, endAt:0, bodyRoom:null, myRoom:null, target:null, reason:null, cred:1, acc:{}, spoken:0, onEnd:null};
+const MT_DISCUSS_MS = 35000, MT_MAX_TALK = 24;
+const MT_ROOMS = [['Motor superior',/motor(es)? (superior|de arriba)/],['Reactor',/\breactor\b/],['Motor inferior',/motor(es)? (inferior|de abajo)/],
+  ['Seguridad',/seguridad/],['Enfermería',/enfermeria|medica|medbay/],['Electricidad',/electricidad|electrica/],['Cafetería',/cafeteria/],
+  ['Almacén',/almacen/],['Administración',/administracion|\badmin\b/],['Comunicaciones',/comunicaciones/],['Armas',/\barmas\b/],
+  ['O2',/\bo2\b|oxigeno/],['Navegación',/navegacion/],['Escudos',/escudos/]];
+const MT_DEFEND = /\bno fue\b|inocente|\bno es\b|defiendo|confio|de fiar|limpi[oa]|\bno sospech|\bno hizo|\bno mato|conmigo|dice la verdad|\bno miente/;
+const MT_ACCUSE = /impostor|sospech|culp|acus|mato|asesin|votemos|votar|expuls|echemos|sacar|miente|mentir|raro|\bsus\b|\blo vi\b|\bla vi\b|\bvi a\b|\bvi que\b|\bfue\b|cerca del cuerpo/;
+const MT_EVID = /\blo vi\b|\bla vi\b|\bvi a\b|\bvi que\b|estaba en|cerca del cuerpo|salio de|ventilacion|ducto|mato a/;
+const MT_VAGUE = ['no ha hecho ninguna tarea','actúa muy raro','se ve demasiado nervioso','no deja de seguirme'];
+const MT_NEUTRAL = ['Hay que pensar bien antes de votar.','No vi nada raro, la verdad.','¿Alguien vio algo?','Si votamos mal, el impostor gana.'];
+const mtNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const mtPick = a => a[Math.floor(Math.random()*a.length)];
+const mtList = a => a.length<2 ? (a[0]||'') : a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const mtReal = r => r==='Pasillo' ? 'un pasillo' : r;
+const mtWith = p => p.m.saw.length ? ' con '+mtList(p.m.saw) : ' solo';
+function mtLastBodyRoom(){ const lb = bodies.filter(b=>b.reported).slice(-1)[0]; return lb ? getRoomName(lb.x, lb.y) : null; }
+const MT_SLOW = 1.5; // los NPC escriben un 50% más lento
+function mtLater(fn, ms){ const id = setTimeout(()=>{ if(MEET.open) fn(); }, ms*MT_SLOW); MEET.timers.push(id); }
+function mtMsg(name, color, text, cls){
+  const log = document.getElementById('chatLog');
+  const d = document.createElement('div'); d.className = 'chatMsg'+(cls ? ' '+cls : '');
+  if(name){
+    const dot = document.createElement('span'); dot.className = 'chatDot'; dot.style.background = color; d.appendChild(dot);
+    const b = document.createElement('b'); b.textContent = name+': '; d.appendChild(b);
+  }
+  d.appendChild(document.createTextNode(text));
+  log.appendChild(d);
+  while(log.children.length > 80) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+const mtSys = t => mtMsg(null, null, t, 'sys');
+function mtSay(p, text){ if(MEET.open && p.alive) mtMsg(p.name, p.color, text); }
+
+function mtLastBody(){ return bodies.filter(b=>b.reported).slice(-1)[0] || null; }
+// Sala donde estaba un bot cuando murió la víctima (o ahora, si no hay cuerpo).
+function mtRoomAt(p, t){
+  if(t && p.selfLog && p.selfLog.length){
+    let best = p.selfLog[0];
+    p.selfLog.forEach(e=>{ if(Math.abs(e.t-t) < Math.abs(best.t-t)) best = e; });
+    return {room:best.room, task:best.task};
+  }
+  return {room:getRoomName(p.x+PCX, p.y+PCY), task:p.curTaskLabel||null};
+}
+// Traduce el nombre que vio el bot a un candidato real de la votación.
+function mtResolve(who){
+  if(who==='TÚ') return 'TÚ';
+  if(you_originalColor && who===colorNameOf(you_originalColor)) return 'TÚ';
+  const q = MEET.parts.find(q=>q.name===who && q.alive);
+  return q ? q.name : null;
+}
+function mtAliveCand(k){ return k==='TÚ' || MEET.parts.some(q=>q.name===k && q.alive); }
+// MEJORA 3: evidencia real de un bot. Ventana: 20 s antes de la muerte (y unos segundos
+// después, para ver quién salió del cuarto). Prioridad: alguien saliendo > alguien cerca.
+function mtEvidence(p){
+  const body = MEET.body;
+  if(!body || !p.mem) return null;
+  const t0 = body.t - 20000, t1 = body.t + 8000;
+  const byWho = {};
+  p.mem.forEach(e=>{ if(e.t>=t0 && e.t<=t1) (byWho[e.who] = byWho[e.who]||[]).push(e); });
+  let exit = null, near = null, vent = null;
+  for(const who in byWho){
+    const target = mtResolve(who);
+    if(!target || target===p.name) continue;
+    const es = byWho[who];
+    es.forEach(e=>{ if(e.vent && (!vent || e.t > vent.t)) vent = {kind:'vent', who, target, room:e.room, t:e.t}; });
+    if(body.room!=='Pasillo'){
+      for(let i=1;i<es.length;i++){
+        if(es[i-1].room===body.room && es[i].room!==body.room && (!exit || es[i].t > exit.t))
+          exit = {kind:'exit', who, target, room:body.room, t:es[i].t};
+      }
+    }
+    es.forEach(e=>{
+      if(e.t > body.t + 2000) return;
+      const close = dist(e.x,e.y,body.x,body.y) < 110*SCALE || (body.room!=='Pasillo' && e.room===body.room);
+      if(close && (!near || Math.abs(e.t-body.t) < Math.abs(near.t-body.t))) near = {kind:'near', who, target, room:e.room, t:e.t};
+    });
+  }
+  return vent || exit || near;
+}
+// El impostor bot miente: culpa a alguien que de verdad vio hace poco, diciendo que estaba en la sala del cuerpo.
+function mtImpostorClaim(p){
+  const body = MEET.body;
+  if(!body || !p.mem) return null;
+  const recent = p.mem.filter(e=>e.t>=body.t-20000 && e.t<=body.t+2000 && mtResolve(e.who) && mtResolve(e.who)!==p.name);
+  if(!recent.length) return null;
+  const e = recent[recent.length-1];
+  return {kind:'near', who:e.who, target:mtResolve(e.who), room:body.room, lie:true};
+}
+function mtStart(mode, o){
+  mtStop();
+  Object.assign(MEET, {open:true, resolved:false, mode, bodyRoom:o.bodyRoom||null, target:o.target||null, reason:o.reason||null, onEnd:o.onEnd||null, cred:1, acc:{}, spoken:0, qDone:false, alert:!!o.alert, youReason:o.youReason||null, selfDef:0, used:new Set()});
+  MEET.body = MEET.bodyRoom ? mtLastBody() : null;
+  if(MEET.body) MEET.bodyRoom = MEET.body.room || MEET.bodyRoom;
+  MEET.parts = (mode==='impostor' ? crewmates : npcs).filter(n=>n.alive);
+  MEET.myRoom = inVentMode ? null : getRoomName(px+PCX, py+PCY);
+  const roomNames = ROOM_DEFS.map(r=>r[1]);
+  const P = MEET.parts;
+  const since = MEET.body ? MEET.body.t-20000 : Date.now()-20000;
+  P.forEach(p=>{
+    const r = mtRoomAt(p, MEET.body && MEET.body.t);
+    p.m = {room:r.room, task:r.task, saw:[], sus:{}, trust:0.9, spoke:false, ev:null};
+    p.m.saw = [...new Set((p.mem||[]).filter(e=>e.t>=since).map(e=>mtResolve(e.who)).filter(Boolean))];
+  });
+  P.forEach(p=>{
+    p.m.fakeRoom = mtPick(roomNames.filter(n=>n!==p.m.room && n!==MEET.bodyRoom));
+    // El impostor bot dice que estaba en un cuarto LEJANO al cuerpo.
+    if(p.isImpostor && MEET.body){
+      const far = rooms.filter(r=>r.name!==MEET.bodyRoom && r.name!==p.m.room)
+        .sort((a,b)=>dist(b.x+b.w/2,b.y+b.h/2,MEET.body.x,MEET.body.y)-dist(a.x+a.w/2,a.y+a.h/2,MEET.body.x,MEET.body.y));
+      if(far.length) p.m.fakeRoom = mtPick(far.slice(0,4)).name;
+    }
+    // Sospecha inicial SIN azar: solo pesa haber estado en la sala del cuerpo.
+    P.forEach(q=>{ if(q!==p) p.m.sus[q.name] = (MEET.bodyRoom && q.m.room===MEET.bodyRoom ? 0.3 : 0); });
+    if(mode==='crew') p.m.sus['TÚ'] = (MEET.bodyRoom && MEET.myRoom===MEET.bodyRoom ? 0.3 : 0);
+    else if(o.you!==undefined) p.m.sus['TÚ'] = o.you;
+    if(MEET.target && p!==MEET.target) p.m.sus[MEET.target.name] += 1.0;
+  });
+  P.forEach(p=>{ p.m.ev = p.isImpostor ? mtImpostorClaim(p) : mtEvidence(p); });
+  document.getElementById('chatLog').innerHTML = '';
+  mtSys('💬 Escribe para defender, culpar o incriminar. Menciona un color, por ejemplo: «Rojo es sospechoso» o «Azul es inocente».');
+  if(MEET.bodyRoom) mtSys('💀 El cuerpo apareció en '+MEET.bodyRoom+'.');
+  if(mode==='impostor'){
+    const sb = document.getElementById('skipVoteBtn');
+    sb.style.display = ''; sb.textContent = '⏩ Pasar a la votación'; sb.onclick = mtFinishDiscussion;
+    MEET.endAt = Date.now()+MT_DISCUSS_MS;
+    MEET.tick = setInterval(mtTick, 500); mtTick();
+  }
+  mtLater(mtTalk, 1000+Math.random()*800);
+  setTimeout(()=>{ const i = document.getElementById('chatInput'); if(MEET.open) i.focus(); }, 80);
+}
+function mtStop(){
+  MEET.open = false;
+  MEET.timers.forEach(clearTimeout); MEET.timers = [];
+  if(MEET.tick){ clearInterval(MEET.tick); MEET.tick = null; }
+  const sb = document.getElementById('skipVoteBtn');
+  sb.textContent = 'Saltar votación'; sb.style.display = ''; sb.disabled = false;
+  document.getElementById('chatInput').disabled = false;
+  document.getElementById('chatSend').disabled = false;
+  document.getElementById('chatTimer').textContent = '';
+  Object.keys(keys).forEach(k=>keys[k]=false);
+}
+function mtTick(){
+  const left = Math.max(0, Math.ceil((MEET.endAt-Date.now())/1000));
+  document.getElementById('chatTimer').textContent = '⏳ La tripulación vota en '+left+'s';
+  if(left <= 0) mtFinishDiscussion();
+}
+// Modo impostor: cada tripulante vota al que más sospecha; gana la mayoría clara.
+function mtFinishDiscussion(){
+  if(!MEET.open || MEET.resolved || MEET.mode!=='impostor') return;
+  MEET.resolved = true;
+  if(MEET.tick){ clearInterval(MEET.tick); MEET.tick = null; }
+  document.getElementById('chatInput').disabled = true;
+  document.getElementById('chatSend').disabled = true;
+  document.getElementById('skipVoteBtn').disabled = true;
+  document.getElementById('chatTimer').textContent = '🗳️ Votando...';
+  const counts = {};
+  const none = mtTally(counts);
+  const arr = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  mtSys('🗳️ Votos: '+(arr.map(([k,v])=>k+' ('+v+')').join(', ')||'ninguno')+(none ? ' · Sin voto: '+none : ''));
+  let victim = null;
+  if(arr.length && arr[0][1] > none && (arr.length<2 || arr[0][1] > arr[1][1])) victim = arr[0][0]==='TÚ' ? 'TÚ' : (MEET.parts.find(p=>p.name===arr[0][0]) || null);
+  const swayed = !!(victim && MEET.target && victim!==MEET.target);
+  setTimeout(()=>{ const cb = MEET.onEnd; mtStop(); if(cb) cb(victim, swayed); }, 2600);
+}
+
+// ---- MEJORA 4: cada bot dice UNA sola frase, basada en lo que vio ----
+function mtStatement(p){
+  const ev = p.m.ev, R = mtReal(p.m.room);
+  let opts;
+  // El impostor bot siempre miente: dice que estaba lejos, haciendo tarea.
+  if(p.isImpostor) opts = [
+    'Yo estaba en '+p.m.fakeRoom+' haciendo tarea.',
+    'Yo estaba en '+p.m.fakeRoom+' haciendo tarea, no vi nada.',
+    'Estuve todo el rato en '+p.m.fakeRoom+' haciendo tareas.',
+    'Yo estaba en '+p.m.fakeRoom+' y no vi a nadie.'];
+  else if(ev && ev.kind==='vent') opts = [
+    '¡Yo vi a '+ev.who+' salir de una ventila en '+mtReal(ev.room)+'!',
+    ev.who+' usó una ventila en '+mtReal(ev.room)+'. Yo lo vi, es el impostor.',
+    'Yo vi a '+ev.who+' meterse en una ventila en '+mtReal(ev.room)+'.'];
+  else if(ev && ev.kind==='exit') opts = [
+    'Yo vi a '+ev.who+' saliendo de '+ev.room+'.',
+    'Yo vi a '+ev.who+' salir de '+ev.room+' justo antes.',
+    ev.who+' venía saliendo de '+ev.room+'. Yo lo vi.',
+    'Lo confirmo: vi a '+ev.who+' saliendo de '+ev.room+'.'];
+  else if(ev) opts = [
+    'Yo vi a '+ev.who+' en '+mtReal(ev.room)+'.',
+    'Yo vi a '+ev.who+' cerca del cuerpo, en '+mtReal(ev.room)+'.',
+    ev.who+' andaba en '+mtReal(ev.room)+'. Yo lo vi.',
+    'Yo también vi a '+ev.who+' en '+mtReal(ev.room)+'.'];
+  else if(p.m.room==='Pasillo') opts = [
+    'Yo iba por un pasillo hacia mi siguiente tarea.',
+    'Yo iba caminando por un pasillo, no vi nada. Skip.',
+    'Iba de una sala a otra y no vi a nadie raro. Skip.',
+    'Yo no vi nada, skip.',
+    'No vi nada raro, voto skip.',
+    'Yo tampoco vi nada, skip.'];
+  else opts = [
+    'Yo estaba en '+R+' haciendo tarea.',
+    p.m.task ? 'Yo estaba en '+R+' haciendo tarea: '+p.m.task.toLowerCase()+'.' : null,
+    'Yo estaba en '+R+', no vi nada. Skip.',
+    'Yo estaba en '+R+' y no vi a nadie.',
+    'Estaba en '+R+' y no vi a nadie raro. Skip.',
+    'Yo no vi nada, skip.',
+    'No vi nada raro, voto skip.',
+    'Yo tampoco vi nada, skip.'].filter(Boolean);
+  // Gramática cuando hablan del jugador: «Yo te vi a ti...», «Tú venías...».
+  opts = opts.map(o=>o.replace('Yo también vi a TÚ','Yo también te vi a ti').replace('vi a TÚ','te vi a ti')
+    .replace(/^TÚ (venía|andaba)(.*)\. Yo lo vi\.$/,(m,v,r)=>'Tú '+v+'s'+r+'. Yo te vi.'));
+  let line = opts.find(o=>!MEET.used.has(o));
+  if(!line) line = opts[0].replace(/\.$/,'')+' (lo digo yo, '+p.name+').';
+  MEET.used.add(line);
+  return line;
+}
+function mtTalk(){
+  if(!MEET.open || MEET.resolved) return;
+  const left = MEET.parts.filter(p=>p.alive && !p.m.spoke);
+  if(!left.length){ if(!MEET.qDone) mtQuestions(); return; }
+  const withEv = left.filter(p=>p.m.ev);
+  const p = mtPick(withEv.length ? withEv : left);   // primero hablan los que vieron algo
+  p.m.spoke = true; MEET.spoken++;
+  mtSay(p, mtStatement(p));
+  // Un testimonio hace que los demás desconfíen un poco más de esa persona.
+  const ev = p.m.ev;
+  if(ev && ev.target && !p.isImpostor) MEET.parts.forEach(q=>{ if(q!==p && q.name!==ev.target) q.m.sus[ev.target] = (q.m.sus[ev.target]||0)+0.3*q.m.trust; });
+  mtLater(mtTalk, 1300+Math.random()*900);
+}
+// Ronda de preguntas: los bots interrogan a los señalados con lo que vieron de verdad.
+function mtQuestions(){
+  if(!MEET.open || MEET.resolved) return;
+  MEET.qDone = true;
+  const accused = [...new Set(MEET.parts.filter(p=>p.alive && !p.isImpostor && p.m.ev && p.m.ev.target).map(p=>p.m.ev.target))].slice(0,2);
+  let delay = 0;
+  accused.forEach(k=>{
+    const askers = MEET.parts.filter(p=>p.alive && p.name!==k && !(p.m.ev && p.m.ev.target===k));
+    if(!askers.length) return;
+    const asker = mtPick(askers);
+    delay += delay ? 4500 : 1600;
+    mtLater(()=>{
+      if(k==='TÚ'){ mtSay(asker, mtPick(['Y tú, ¿dónde estabas cuando pasó?','¿Tú qué estabas haciendo? Explícate.'])); return; }
+      const q = MEET.parts.find(x=>x.name===k && x.alive);
+      if(!q) return;
+      mtSay(asker, mtPick(['¿'+k+', dónde estabas tú?','¿Qué hacías tú, '+k+'?','A ver, '+k+', ¿dónde estabas?']));
+      mtLater(()=>{
+        const claim = q.isImpostor ? q.m.fakeRoom : mtReal(q.m.room);
+        mtSay(q, q.isImpostor ? 'Yo estaba en '+claim+' haciendo tarea, no fui yo.'
+          : 'Yo estaba en '+claim+(q.m.task ? ', haciendo mi tarea: '+q.m.task.toLowerCase() : '')+'.');
+        const wit = MEET.parts.find(w=>w.alive && w!==q && !w.isImpostor && w.m.ev && w.m.ev.target===k && mtReal(w.m.ev.room)!==claim);
+        if(wit) mtLater(()=>{
+          mtSay(wit, 'Eso no es cierto, yo te vi en '+mtReal(wit.m.ev.room)+'.');
+          MEET.parts.forEach(o=>{ if(o!==q) o.m.sus[k] = (o.m.sus[k]||0)+0.4*o.m.trust; });
+        }, 1200);
+      }, 1200);
+    }, delay);
+  });
+}
+// MEJORA 3: voto de cada bot. Nunca al azar: vota por quien vio (saliendo / cerca del cuerpo);
+// si no vio nada, SKIP, salvo que la discusión lo haya convencido de verdad (sospecha >= 0.9).
+function mtBotChoice(p){
+  if(p.m.ev && p.m.ev.target && mtAliveCand(p.m.ev.target) && p.m.ev.target!==p.name) return p.m.ev.target;
+  let best = null, bs = 0.9;
+  for(const k in p.m.sus){ if(k!==p.name && p.m.sus[k] >= bs && mtAliveCand(k)){ bs = p.m.sus[k]; best = k; } }
+  return best;
+}
+function mtTally(counts){
+  let none = 0; const lines = [];
+  const add = (p, c)=>{ if(c) counts[c] = (counts[c]||0)+1; else none++; lines.push(p.name+'→'+(c||'SKIP')); };
+  // Si 2 o más bots vieron a la misma persona, todos los tripulantes votan por ella.
+  const evc = {};
+  MEET.parts.filter(p=>!p.isImpostor && p.m.ev && p.m.ev.target && mtAliveCand(p.m.ev.target))
+    .forEach(p=>{ evc[p.m.ev.target] = (evc[p.m.ev.target]||0)+1; });
+  const cons = Object.entries(evc).filter(([,v])=>v>=2).sort((a,b)=>b[1]-a[1])[0];
+  MEET.parts.filter(p=>!p.isImpostor).forEach(p=>add(p, cons && cons[0]!==p.name ? cons[0] : mtBotChoice(p)));
+  // El impostor bot vota por quien culpó o se suma a la mayoría (nunca a sí mismo).
+  MEET.parts.filter(p=>p.isImpostor).forEach(p=>{
+    let c = p.m.ev && p.m.ev.target && mtAliveCand(p.m.ev.target) ? p.m.ev.target : null;
+    if(!c){ const lead = Object.entries(counts).filter(([k])=>k!==p.name).sort((a,b)=>b[1]-a[1])[0]; c = lead ? lead[0] : null; }
+    if(c===p.name) c = null;
+    add(p, c);
+  });
+  mtSys('🗳️ '+lines.join(' · '));
+  return none;
+}
+// ---- Lo que escribe el jugador ----
+function mtSend(){
+  if(!MEET.open || MEET.resolved) return;
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim().slice(0,140);
+  if(!text) return;
+  inp.value = '';
+  mtMsg('TÚ', (typeof you_currentColor!=='undefined' && you_currentColor) || '#ffffff', text, 'me');
+  mtHandlePlayerText(text);
+}
+function mtHandlePlayerText(text){
+  const t = mtNorm(text), P = MEET.parts;
+  const names = P.filter(p=>new RegExp('\\b'+mtNorm(p.name)+'\\b').test(t)).slice(0,2);
+  const room = (MT_ROOMS.find(r=>r[1].test(t))||[])[0] || null;
+  const defend = MT_DEFEND.test(t), accuse = MT_ACCUSE.test(t), evid = MT_EVID.test(t);
+  // Los bots ya gastaron su frase: sus reacciones se muestran como notas del sistema.
+  if(names.length){
+    names.forEach(x=>{
+      if(defend) mtPlayerDefends(x);
+      else if(accuse) mtPlayerAccuses(x, evid, room);
+      else mtLater(()=>mtSys('🤔 No quedó claro si acusas o defiendes a '+x.name+'.'), 600);
+    });
+  } else if(/\byo no\b|\bno fui\b|soy inocente|\bno soy\b/.test(t)){
+    if(MEET.alert){
+      const f = Math.pow(0.6, MEET.selfDef++);
+      P.forEach(p=>{ p.m.sus['TÚ'] = Math.max(0, (p.m.sus['TÚ']||0)-0.2*f*p.m.trust*MEET.cred); });
+      mtLater(()=>mtSys('🤨 La tripulación escucha tu defensa, pero no está convencida del todo.'), 700);
+    }
+    else if(MEET.mode==='impostor') mtLater(()=>mtSys('🤨 Nadie te había acusado...'), 700);
+    else {
+      P.forEach(p=>{ p.m.sus['TÚ'] = Math.max(0, (p.m.sus['TÚ']||0)-0.15*p.m.trust); });
+      mtLater(()=>mtSys('📝 La tripulación toma nota de tu defensa.'), 700);
+    }
+  } else if(room && /estaba en|estuve en|yo estaba/.test(t)){
+    const wit = P.filter(p=>p.m.saw.includes('TÚ'));
+    if(room!==MEET.myRoom && wit.length){
+      const w = mtPick(wit); MEET.cred = Math.max(0.3, MEET.cred*0.7);
+      P.forEach(p=>{ if(p.m.sus['TÚ']!==undefined) p.m.sus['TÚ'] += 0.15; });
+      mtLater(()=>mtSys('⚠️ '+w.name+' te vio en '+mtReal(MEET.myRoom||'Pasillo')+', no en '+room+'. Tu coartada no cuadra.'), 700);
+    } else {
+      P.forEach(p=>{ if(p.m.sus['TÚ']!==undefined) p.m.sus['TÚ'] = Math.max(0, p.m.sus['TÚ']-0.2*p.m.trust); });
+      mtLater(()=>mtSys('📝 Anotado: dices que estabas en '+room+'.'), 700);
+    }
+  } else if(P.length){
+    mtLater(()=>mtSys('💬 Menciona un color, por ejemplo: «'+mtPick(P).name+' es sospechoso».'), 600);
+  }
+}
+function mtPlayerAccuses(x, evid, room){
+  const k = MEET.acc[x.name] = (MEET.acc[x.name]||0)+1;
+  const base = (evid ? 0.5 : 0.32) * Math.pow(0.75, k-1) * MEET.cred;
+  const liar = !!(evid && room && x.m.room!==room);
+  const wit = liar ? MEET.parts.filter(p=>p!==x && p.m.saw.includes(x.name)) : [];
+  MEET.parts.forEach(p=>{
+    if(p===x) return;
+    if(wit.includes(p)) p.m.trust *= 0.5;
+    else p.m.sus[x.name] = (p.m.sus[x.name]||0)+base*p.m.trust;
+  });
+  if(wit.length){
+    const w = mtPick(wit); MEET.cred = Math.max(0.3, MEET.cred*0.7);
+    mtLater(()=>mtSys('⚠️ '+w.name+' vio a '+x.name+' en '+mtReal(x.m.room)+', no en '+room+'. Tu acusación no cuadra.'), 700);
+  }
+  const convinced = MEET.parts.filter(p=>p!==x && (p.m.sus[x.name]||0) >= 0.9).length;
+  mtLater(()=>mtSys(convinced ? '🗳️ '+convinced+' ya desconfían seriamente de '+x.name+'.' : '📝 Anotado, pero nadie está convencido todavía de que sea '+x.name+'.'), wit.length ? 1500 : 800);
+}
+function mtPlayerDefends(x){
+  MEET.parts.forEach(p=>{ if(p!==x) p.m.sus[x.name] = Math.max(0, (p.m.sus[x.name]||0)-0.35*p.m.trust*MEET.cred); });
+  mtLater(()=>mtSys('📝 Defendiste a '+x.name+'. La tripulación lo toma en cuenta.'), 700);
+}
+document.getElementById('chatSend').onclick = mtSend;
+document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); mtSend(); } });
+
+// ================= VOTING =================
+function openVote(fromBody, reporterName){
+  if(inVote || gameOver) return;
+  if(!fromBody){
+    if(meetingsLeft <= 0 || sabotageActive==='comms') return;
+    meetingsLeft--;
+    document.getElementById('meetingsLeft').textContent = meetingsLeft;
+  }
+  // Si el impostor es un Espectro invisible cuando reportan, expulsan por error
+  // al tripulante más cercano a él.
+  let framedMsg = '';
+  if(fromBody){
+    const ghostImp = npcs.find(n=>n.isImpostor && n.alive && n.invisUntil && Date.now() < n.invisUntil);
+    if(ghostImp){
+      let victim = null, bd = Infinity;
+      npcs.forEach(o=>{
+        if(!o.isImpostor && o.alive){
+          const d = dist(o.x,o.y,ghostImp.x,ghostImp.y);
+          if(d < bd){ bd = d; victim = o; }
+        }
+      });
+      if(victim){
+        victim.alive = false;
+        victim.el.classList.add('dead');
+        logDeath(victim, 'expulsado');
+        framedMsg = ' 👻 Un espectro invisible estaba cerca: '+victim.name+' fue expulsado por error.';
+        showToast('👻 '+victim.name+' fue expulsado por error (el más cercano al impostor invisible).');
+        if(checkCrewWipe()) return;
+      }
+    }
+  }
+  inVote = true;
+  document.getElementById('voteScreen').style.display='flex';
+  document.getElementById('voteTitle').textContent = fromBody ? '💀 ¡Cuerpo encontrado!' : '🚨 Reunión de emergencia';
+  document.getElementById('voteSubtitle').textContent = (reporterName ? reporterName+' reportó un cuerpo. ' : '')+'¿Quién crees que es el impostor?'+framedMsg;
+  const grid = document.getElementById('voteGrid');
+  grid.innerHTML = '';
+  npcs.filter(n=>n.alive).forEach(n=>{
+    const opt = document.createElement('div');
+    opt.className = 'voteOption';
+    opt.innerHTML = '<div class="swatch" style="background:'+n.color+'"></div><div class="vname">'+n.name+'</div>';
+    opt.onclick = () => castVote(n);
+    grid.appendChild(opt);
+  });
+  document.getElementById('skipVoteBtn').onclick = () => mtCrewVote(null);
+  mtStart('crew', {bodyRoom: fromBody ? mtLastBodyRoom() : null});
+}
+
+function castVote(n){ mtCrewVote(n); }
+
+// Modo tripulante: tu voto y el de cada NPC se cuentan; expulsan a quien tenga la mayoría.
+function mtCrewVote(choice){
+  if(!MEET.open || MEET.resolved || MEET.mode!=='crew') return;
+  MEET.resolved = true;
+  document.getElementById('chatInput').disabled = true;
+  document.getElementById('chatSend').disabled = true;
+  document.getElementById('skipVoteBtn').disabled = true;
+  document.getElementById('chatTimer').textContent = '🗳️ Contando votos...';
+  const counts = {}; let none = 0;
+  if(choice) counts[choice.name] = 1; else none++;
+  none += mtTally(counts);
+  const arr = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  mtSys('🗳️ Votos: '+(arr.map(([k,v])=>k+' ('+v+')').join(', ')||'ninguno')+(none ? ' · Sin voto: '+none : ''));
+  let victim = null;
+  if(arr.length && arr[0][1] > none && (arr.length<2 || arr[0][1] > arr[1][1])) victim = arr[0][0];
+  setTimeout(()=>{
+    mtStop();
+    document.getElementById('voteScreen').style.display='none';
+    inVote = false;
+    if(!victim){ showToast('🤷 Empate o mayoría sin voto: nadie fue expulsado.'); return; }
+    if(victim==='TÚ'){
+      endGame(false, 'La mayoría de la tripulación votó contra ti y te expulsaron de la nave. 💀');
+      return;
+    }
+    const n = npcs.find(o=>o.name===victim);
+    if(!n) return;
+    if(n.isImpostor){
+      endGame(true, '¡Correcto! La mayoría votó por '+n.name+' y era el impostor. Lo expulsaron de la nave. 🎉');
+    } else {
+      logDeath(n, 'expulsado');
+      n.alive = false;
+      n.el.classList.add('dead');
+      const left = 1 + npcs.filter(o=>!o.isImpostor && o.alive).length;
+      showToast('❌ La mayoría votó por '+n.name+', pero era inocente. El impostor sigue suelto. Tripulantes vivos: '+left+'.');
+      checkCrewWipe();
+    }
+  }, 2600);
+}
+
+// ================= SHARED =================
+function update(){
+  if(gameOver) return;
+  if(inDeathPause){
+    if(role==='crew'){ updateCrewMode(); checkPlayerBodyFound(); }
+    return;
+  }
+  if(inMinigame || inVote) return;
+  const speed = (inVentMode ? 6 : 4) * SPEED_MULT * (deviceMode==='mobile' ? 0.6 : 1);
+  let dx = 0, dy = 0;
+  if(keys['arrowup']||keys['w']) dy -= speed;
+  if(keys['arrowdown']||keys['s']) dy += speed;
+  if(keys['arrowleft']||keys['a']) dx -= speed;
+  if(keys['arrowright']||keys['d']) dx += speed;
+  let nx = clamp(px+dx, 0, AREA_W-PW);
+  let ny = clamp(py+dy, 0, AREA_H-PH);
+  if(inVentMode || inCams){
+    // Dentro del conducto (o viendo cámaras) no caminas.
+  } else {
+    if(!collidesBlocked(nx, py, PW, PH)) px = nx;
+    if(!collidesBlocked(px, ny, PW, PH)) py = ny;
+  }
+  const you = document.getElementById('you');
+  you.style.left = px+'px';
+  you.style.top = py+'px';
+  updateCamera();
+  if(inVentMode) updateVentNav();
+  if(inCams) updateCams();
+  updateMiniMap();
+  if(sabotageActive==='reactor') updateReactor();
+  if(sabotageActive && sabotageActive!=='reactor') updateSabotageBots();
+  if(sabotageActive==='o2') updateO2Banner();
+
+  updateRoomIndicator();
+
+  if(role==='crew') updateCrewMode();
+  else updateImpostorMode();
+  recordSightings();
+}
+
+let lastShownRoom = null;
+function updateRoomIndicator(){
+  const roomName = getRoomName(px+PCX, py+PCY);
+  if(roomName !== lastShownRoom){
+    lastShownRoom = roomName;
+    document.getElementById('roomBanner').textContent = '📍 '+roomName;
+    document.getElementById('hudRoomName').textContent = roomName;
+  }
+}
+
+// ---------------- VISUAL TASK MINIGAMES ----------------
+let calibrateRAF = null;
+
+function openMinigame(type){
+  mgClearTimers(); mgDone = false;
+  inMinigame = true;
+  document.getElementById('minigame').style.display='flex';
+  const box = document.getElementById('minigameBox');
+  if(type==='wires') renderWiresTask(box);
+  else if(type==='calibrate') renderCalibrateTask(box);
+  else if(type==='scan') renderScanTask(box);
+  else if(MINIGAMES[type]) MINIGAMES[type](box);
+}
+
+function closeMinigameUI(){
+  document.getElementById('minigame').style.display='none';
+  inMinigame = false;
+  mgClearTimers();
+  if(calibrateRAF){ cancelAnimationFrame(calibrateRAF); calibrateRAF = null; }
+}
+
+function renderWiresTask(box){
+  box.innerHTML =
+    '<h3>🔌 Reconecta los cables</h3>'+
+    '<p style="font-size:13px;color:#9aa3c9;">Pulsa los botones en el orden mostrado</p>'+
+    '<div id="sequenceDisplay" style="font-size:22px;letter-spacing:6px;margin:8px 0;"></div>'+
+    '<div class="wireRow" id="wireButtons"></div>';
+  const colorsEmoji = ['🔴','🟡','🟢','🔵'];
+  const seqLen = 4;
+  const sequence = [];
+  for(let i=0;i<seqLen;i++) sequence.push(colorsEmoji[Math.floor(Math.random()*colorsEmoji.length)]);
+  document.getElementById('sequenceDisplay').textContent = sequence.join(' ');
+  const wireDiv = document.getElementById('wireButtons');
+  let progress = 0;
+  colorsEmoji.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className='wireBtn';
+    btn.textContent = c;
+    btn.style.background = '#222944';
+    btn.onclick = () => {
+      if(c === sequence[progress]){
+        progress++;
+        btn.style.background = '#4dd67e';
+        if(progress === sequence.length){
+          setTimeout(()=>{ closeMinigameUI(); completeTask(); }, 300);
+        }
+      } else {
+        progress = 0;
+        [...wireDiv.children].forEach(b=>b.style.background='#222944');
+        btn.style.background = '#ff4d4d';
+        setTimeout(()=>btn.style.background='#222944', 200);
+      }
+    };
+    wireDiv.appendChild(btn);
+  });
+}
+
+function renderCalibrateTask(box){
+  box.innerHTML =
+    '<h3>🎚️ Calibra el motor</h3>'+
+    '<p style="font-size:13px;color:#9aa3c9;">Pulsa "Fijar" cuando la barra esté en la zona verde. Necesitas 3 aciertos.</p>'+
+    '<div class="calibrateBar" id="calBar"><div class="calibrateZone" id="calZone"></div><div class="calibrateMarker" id="calMarker"></div></div>'+
+    '<div style="margin-bottom:8px;">Aciertos: <b id="calHits" style="color:#ffd166;">0/3</b></div>'+
+    '<button class="mainBtn" id="calFixBtn" style="margin-top:0;">Fijar</button>';
+  const barWidth = 280;
+  const zoneWidth = 46;
+  const zoneLeft = Math.random()*(barWidth-zoneWidth);
+  document.getElementById('calZone').style.left = zoneLeft+'px';
+  document.getElementById('calZone').style.width = zoneWidth+'px';
+  let hits = 0;
+  let t0 = performance.now();
+  function frame(now){
+    const elapsed = (now - t0)/1000;
+    const pos = (Math.sin(elapsed*2.4) + 1)/2 * (barWidth-6);
+    document.getElementById('calMarker').style.left = pos+'px';
+    calibrateRAF = requestAnimationFrame(frame);
+  }
+  calibrateRAF = requestAnimationFrame(frame);
+  document.getElementById('calFixBtn').onclick = () => {
+    const markerLeft = parseFloat(document.getElementById('calMarker').style.left)||0;
+    if(markerLeft >= zoneLeft-4 && markerLeft <= zoneLeft+zoneWidth-2){
+      hits++;
+      document.getElementById('calHits').textContent = hits+'/3';
+      document.getElementById('calBar').style.borderColor = '#4dd67e';
+      setTimeout(()=>{ document.getElementById('calBar').style.borderColor = '#2c3563'; }, 200);
+      if(hits>=3){
+        setTimeout(()=>{ closeMinigameUI(); completeTask(); }, 250);
+      }
+    } else {
+      document.getElementById('calBar').style.borderColor = '#ff4d4d';
+      setTimeout(()=>{ document.getElementById('calBar').style.borderColor = '#2c3563'; }, 200);
+    }
+  };
+}
+
+function renderScanTask(box){
+  box.innerHTML =
+    '<h3>💳 Escanea tu tarjeta</h3>'+
+    '<p style="font-size:13px;color:#9aa3c9;">Haz clic repetidamente para completar el escaneo antes de que baje.</p>'+
+    '<div class="scanBarOuter"><div class="scanBarFill" id="scanFill"></div></div>'+
+    '<button class="mainBtn" id="scanBtn" style="margin-top:12px;">Pasar tarjeta</button>';
+  let progress = 0;
+  const fill = document.getElementById('scanFill');
+  const decayInterval = setInterval(()=>{
+    if(!inMinigame){ clearInterval(decayInterval); return; }
+    progress = Math.max(0, progress-3);
+    fill.style.width = progress+'%';
+  }, 200);
+  document.getElementById('scanBtn').onclick = () => {
+    progress = Math.min(100, progress+14);
+    fill.style.width = progress+'%';
+    if(progress>=100){
+      clearInterval(decayInterval);
+      setTimeout(()=>{ closeMinigameUI(); completeTask(); }, 200);
+    }
+  };
+}
+
+// ---- Minijuegos del resto de tareas del mapa ----
+let mgTimers = [], mgDone = false;
+const mgTimer = (fn, ms)=>{ const id = setInterval(fn, ms); mgTimers.push(id); return id; };
+const mgLater = (fn, ms)=>{ const id = setTimeout(fn, ms); mgTimers.push(id); return id; };
+function mgClearTimers(){ mgTimers.forEach(id=>{ clearInterval(id); clearTimeout(id); }); mgTimers = []; }
+function mgWin(){ if(mgDone) return; mgDone = true; mgLater(()=>{ closeMinigameUI(); completeTask(); }, 250); }
+const MG_BAR = '<div class="scanBarOuter"><div class="scanBarFill" id="mgFill"></div></div>';
+const MG_AREA = '<div id="mgArea" style="position:relative;width:280px;height:150px;margin:10px auto;background:#161b36;border-radius:8px;overflow:hidden;"></div>';
+const mgFill = p => { document.getElementById('mgFill').style.width = Math.min(100,p)+'%'; };
+function mgBase(box, title, desc, html){
+  box.innerHTML = '<h3>'+title+'</h3><p style="font-size:13px;color:#9aa3c9;">'+desc+'</p>'+(html||'')+
+    '<div><button class="mainBtn" id="mgExit" style="margin-top:12px;background:#3f474e;color:#fff;">Salir</button></div>';
+  document.getElementById('mgExit').onclick = closeMinigameUI;
+}
+function mgBtn(parent, text, fn, style){
+  const b = document.createElement('button');
+  b.className = 'mainBtn'; b.textContent = text; b.onclick = ()=>fn(b);
+  b.style.cssText = 'margin:4px;padding:8px 12px;font-size:14px;'+(style||'');
+  parent.appendChild(b); return b;
+}
+function mgSpot(area, text, fn){
+  const b = document.createElement('button');
+  b.textContent = text; b.onclick = ()=>fn(b);
+  b.style.cssText = 'position:absolute;left:'+Math.random()*82+'%;top:'+Math.random()*74+'%;font-size:24px;background:none;border:0;cursor:pointer;';
+  area.appendChild(b); return b;
+}
+const mgFlash = (b, color)=>{ b.style.background = color; mgLater(()=>{ b.style.background = ''; }, 250); };
+
+// Descargar / subir datos / enviar escaneo: barra que se llena sola
+function mgTransfer(box, title, desc, label, secs){
+  mgBase(box, title, desc, MG_BAR+'<button class="mainBtn" id="mgGo" style="margin-top:12px;">'+label+'</button>');
+  document.getElementById('mgGo').onclick = function(){
+    this.disabled = true; let p = 0;
+    mgTimer(()=>{ p += 10/secs; mgFill(p); if(p >= 100) mgWin(); }, 100);
+  };
+}
+// Vaciar basura: mantener la palanca
+function mgHold(box){
+  mgBase(box, '🗑️ Vaciar basura', 'Mantén pulsada la palanca hasta vaciar el contenedor.', MG_BAR+'<button class="mainBtn" id="mgGo" style="margin-top:12px;">Palanca</button>');
+  const b = document.getElementById('mgGo'); let p = 0, held = false;
+  b.onpointerdown = ()=>{ held = true; };
+  b.onpointerup = b.onpointerleave = ()=>{ held = false; };
+  mgTimer(()=>{ p = held ? p+4 : Math.max(0, p-3); mgFill(p); if(p >= 100) mgWin(); }, 100);
+}
+// Combustible: soltar dentro de la zona verde
+function mgFuel(box){
+  mgBase(box, '⛽ Combustible a motores', 'Mantén pulsado para llenar y suelta cuando el nivel esté en la zona verde.',
+    '<div class="scanBarOuter" style="position:relative;"><div class="scanBarFill" id="mgFill"></div><div style="position:absolute;left:80%;width:15%;top:0;bottom:0;background:rgba(77,214,126,.45);pointer-events:none;"></div></div>'+
+    '<button class="mainBtn" id="mgGo" style="margin-top:12px;">Llenar</button>');
+  const b = document.getElementById('mgGo'); let p = 0, held = false;
+  b.onpointerdown = ()=>{ held = true; };
+  b.onpointerup = b.onpointerleave = ()=>{
+    if(!held) return; held = false;
+    if(p >= 80 && p <= 95) mgWin(); else { p = 0; mgFill(0); }
+  };
+  mgTimer(()=>{ if(held){ p = Math.min(100, p+3); mgFill(p); } }, 60);
+}
+// Alinear salida del motor: deslizador
+function mgAlign(box){
+  const t = 15+Math.floor(Math.random()*70);
+  mgBase(box, '🎯 Alinear salida del motor', 'Mueve el control hasta la marca verde y suéltalo.',
+    '<div style="position:relative;width:280px;margin:16px auto 0;"><div style="position:absolute;left:calc('+t+'% - 6px);top:-18px;color:#4dd67e;">▼</div>'+
+    '<input type="range" id="mgRange" min="0" max="100" value="'+(t>50?5:95)+'" style="width:100%;"></div>');
+  const r = document.getElementById('mgRange');
+  r.onchange = ()=>{ if(Math.abs(r.value-t) <= 5) mgWin(); };
+}
+// Aceptar energía desviada
+function mgPower(box){
+  mgBase(box, '⚡ Aceptar energía desviada', 'Activa el interruptor para aceptar la energía.', '<button class="mainBtn" id="mgGo" style="font-size:20px;">⏻ Aceptar</button>');
+  document.getElementById('mgGo').onclick = mgWin;
+}
+// Desviar energía: elegir el destino correcto
+function mgDivert(box){
+  const names = ['Armas','Navegación','Escudos','Comunicaciones','Seguridad','O2'];
+  const target = names[Math.floor(Math.random()*names.length)];
+  mgBase(box, '🔀 Desviar energía', 'Dirige la energía a: <b style="color:#ffd166;">'+target+'</b>', '<div id="mgArea"></div>');
+  names.forEach(n=>mgBtn(document.getElementById('mgArea'), n, b=>{ if(n === target) mgWin(); else mgFlash(b, '#ff4d4d'); }));
+}
+// Limpiar filtro de O2: quitar hojas
+function mgLeaves(box){
+  mgBase(box, '🍃 Limpiar filtro de O2', 'Retira todas las hojas del filtro.', MG_AREA);
+  let left = 6;
+  for(let i=0;i<6;i++) mgSpot(document.getElementById('mgArea'), '🍃', b=>{ b.remove(); if(--left <= 0) mgWin(); });
+}
+// Trazar rumbo (puntos dispersos) y desbloquear colectores (cuadrícula): pulsar en orden
+function mgNumbers(box, title, desc, n, scatter){
+  mgBase(box, title, desc, scatter ? MG_AREA : '<div id="mgArea" style="display:flex;flex-wrap:wrap;justify-content:center;width:280px;margin:10px auto;"></div>');
+  const area = document.getElementById('mgArea'); let next = 1;
+  const click = (v, b)=>{
+    if(v === next){ b.style.background = '#4dd67e'; b.disabled = true; if(++next > n) mgWin(); }
+    else { next = 1; area.querySelectorAll('button').forEach(x=>{ x.style.background = ''; x.disabled = false; }); }
+  };
+  shuffle([...Array(n).keys()].map(i=>i+1)).forEach(v=>{
+    const b = scatter ? mgSpot(area, v, b=>click(v, b)) : mgBtn(area, v, b=>click(v, b), 'width:48px;');
+    if(scatter) b.style.cssText += 'color:#fff;font-size:18px;font-weight:bold;width:36px;height:36px;border-radius:50%;border:2px solid #5870c4;background:#1d2850;';
+  });
+}
+// Estabilizar dirección: objetivo que se mueve
+function mgChase(box){
+  mgBase(box, '🛰️ Estabilizar dirección', 'Haz clic en el objetivo para estabilizar. Aciertos: <b id="mgHits">0/5</b>', MG_AREA);
+  let hits = 0;
+  const move = ()=>{ t.style.left = Math.random()*82+'%'; t.style.top = Math.random()*74+'%'; };
+  const t = mgSpot(document.getElementById('mgArea'), '🎯', ()=>{
+    document.getElementById('mgHits').textContent = (++hits)+'/5'; if(hits >= 5) mgWin(); else move();
+  });
+  t.style.transition = 'left .35s, top .35s';
+  mgTimer(move, 900);
+}
+// Cebar escudos: apagar paneles rojos
+function mgPanels(box){
+  mgBase(box, '🛡️ Cebar escudos', 'Apaga todos los paneles rojos.', '<div id="mgArea" style="display:grid;grid-template-columns:repeat(4,56px);gap:8px;justify-content:center;margin:10px 0;"></div>');
+  const on = new Set(shuffle([0,1,2,3,4,5,6,7]).slice(0,4));
+  for(let i=0;i<8;i++){
+    const b = document.createElement('button');
+    b.style.cssText = 'height:48px;border:2px solid #5870c4;border-radius:8px;cursor:pointer;background:'+(on.has(i)?'#ff4d4d':'#2c3563')+';';
+    b.onclick = ()=>{ if(on.delete(i)){ b.style.background = '#2c3563'; if(!on.size) mgWin(); } };
+    document.getElementById('mgArea').appendChild(b);
+  }
+}
+// Disparar asteroides
+function mgAsteroids(box){
+  mgBase(box, '☄️ Disparar asteroides', 'Destruye 8 asteroides. Destruidos: <b id="mgHits">0/8</b>', MG_AREA);
+  let hits = 0;
+  mgTimer(()=>{
+    const b = mgSpot(document.getElementById('mgArea'), '☄️', ()=>{
+      b.remove(); document.getElementById('mgHits').textContent = (++hits)+'/8'; if(hits >= 8) mgWin();
+    });
+    mgLater(()=>b.remove(), 1500);
+  }, 650);
+}
+// Iniciar reactor: repetir la secuencia
+function mgSimon(box){
+  const em = ['🔴','🟡','🟢','🔵'], seq = Array.from({length:5}, ()=>Math.floor(Math.random()*4));
+  mgBase(box, '☢️ Iniciar reactor', 'Memoriza la secuencia de luces y repítela.', '<div id="mgMsg" style="height:30px;margin:8px 0;"></div><div id="mgArea"></div>');
+  let accept = false, step = 0;
+  const msg = document.getElementById('mgMsg');
+  const btns = em.map((e,i)=>mgBtn(document.getElementById('mgArea'), e, ()=>{
+    if(!accept) return;
+    if(i === seq[step]){ if(++step >= seq.length) mgWin(); } else { step = 0; play(); }
+  }, 'font-size:26px;background:#222944;'));
+  function play(){
+    accept = false; msg.textContent = '👀 Mira...';
+    seq.forEach((s,k)=>mgLater(()=>{ btns[s].style.background = '#ffd166'; mgLater(()=>{ btns[s].style.background = '#222944'; }, 350); }, 700+k*600));
+    mgLater(()=>{ accept = true; msg.textContent = 'Tu turno'; }, 700+seq.length*600);
+  }
+  play();
+}
+// Inspeccionar muestra: esperar el análisis y elegir la anómala
+function mgSample(box){
+  mgBase(box, '🧪 Inspeccionar muestra', 'Espera el análisis y elige la muestra anómala.', MG_BAR+'<div id="mgArea" style="margin-top:10px;height:50px;"></div>');
+  const run = ()=>{
+    const area = document.getElementById('mgArea'); area.innerHTML = ''; let p = 0; mgFill(0);
+    const id = mgTimer(()=>{ p += 4; mgFill(p); if(p >= 100){ clearInterval(id); choose(); } }, 100);
+  };
+  const choose = ()=>{
+    const area = document.getElementById('mgArea'), odd = Math.floor(Math.random()*5);
+    for(let i=0;i<5;i++){
+      const b = mgBtn(area, '🧪', ()=>{ if(i === odd) mgWin(); else run(); }, 'font-size:24px;background:#222944;');
+      if(i === odd) b.style.filter = 'hue-rotate(150deg)';
+    }
+  };
+  run();
+}
+const MINIGAMES = {
+  download: b=>mgTransfer(b, '📥 Descargar datos', 'Inicia la descarga y espera a que termine.', 'Descargar', 6),
+  upload:   b=>mgTransfer(b, '📤 Subir datos', 'Inicia la subida y espera a que termine.', 'Subir', 6),
+  medscan:  b=>mgTransfer(b, '🧬 Enviar escaneo', 'Mantente en la plataforma mientras se completa el escaneo.', 'Iniciar escaneo', 7),
+  garbage: mgHold, fuel: mgFuel, align: mgAlign, power: mgPower, divert: mgDivert, o2filter: mgLeaves,
+  chart:     b=>mgNumbers(b, '🧭 Trazar rumbo', 'Toca los puntos de ruta en orden, del 1 al 5.', 5, true),
+  manifolds: b=>mgNumbers(b, '🔢 Desbloquear colectores', 'Pulsa los números del 1 al 10 en orden.', 10, false),
+  steer: mgChase, shieldprime: mgPanels, asteroids: mgAsteroids, reactor: mgSimon, sample: mgSample
+};
+
+function endGame(won, message){
+  if(gameOver) return;
+  gameOver = true;
+  clearInterval(timerInterval);
+  if(trackerInterval){ clearInterval(trackerInterval); trackerInterval = null; }
+  document.getElementById('status').textContent = won ? 'Ganaste' : 'Eliminado';
+  document.getElementById('popup').style.display = 'flex';
+  document.getElementById('popupTitle').textContent = won ? '🎉 ¡VICTORIA!' : '💀 DERROTA';
+  document.getElementById('popupText').textContent = message;
+}
+
+function loop(){
+  update();
+  if(!gameOver) requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
