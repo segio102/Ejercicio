@@ -56,6 +56,7 @@
   }
   #world {
     position: absolute;
+    background: #000000;
     top: 0; left: 0;
     width: 1260px;
     height: 784px;
@@ -63,7 +64,7 @@
   #hull {
     position: absolute;
     top: 0; left: 0; width: 100%; height: 100%;
-    background: #0d1128;
+    background: #000000;
     z-index: 0;
     clip-path: polygon(
       6% 8%, 30% 2%, 60% 4%, 78% 10%, 88% 22%, 100% 40%, 100% 60%,
@@ -700,73 +701,99 @@ function shuffle(arr){
   return a;
 }
 
-// ---- Mapa: The Skeld (tomado del mapa interactivo) ----
-// 14 salas unidas por pasillos con curvas. El suelo transitable es la unión de
-// las salas y la forma de los pasillos; todo lo demás es vacío (pared).
-const HALL_W = 42*MAPK; // ancho de los pasillos (1.5 veces más grandes)
+// ---- Mapa original de Impostor Espacial ----
+// Nave alargada: comedor grande arriba al centro, motores a la izquierda (arriba y abajo),
+// O2 y escudos a la derecha, almacén grande abajo a la derecha, administración en el
+// centro con seguridad y enfermería a su izquierda, y eléctrica (el cuarto oscuro) abajo
+// a la izquierda. El suelo transitable es la unión de las salas y la forma de los pasillos.
+const HALL_W = 42*MAPK; // ancho de los pasillos
+// [id, nombre, x, y, ancho, alto, esquinas cortadas {tl,tr,bl,br} en unidades del mapa]
 const ROOM_DEFS = [
-  ['upper',   'Motor superior',55, 70, 120, 110],
-  ['reactor', 'Reactor',       20, 220, 100, 120],
-  ['lower',   'Motor inferior',55, 400, 120, 110],
-  ['security','Seguridad',     215, 240, 80, 80],
-  ['medbay',  'Enfermería',    250, 120, 100, 90],
-  ['elec',    'Electricidad',  250, 370, 100, 90],
-  ['cafe',    'Cafetería',     400, 40, 200, 120],
-  ['storage', 'Almacén',       400, 330, 130, 180],
-  ['admin',   'Administración',510, 195, 110, 90],
-  ['comms',   'Comunicaciones',570, 440, 110, 70],
-  ['weapons', 'Armas',         740, 90, 100, 90],
-  ['o2',      'O2',            640, 200, 100, 90],
-  ['nav',     'Navegación',    850, 240, 110, 100],
-  ['shields', 'Escudos',       740, 370, 110, 90]
+  ['upper',   'Motor superior',40, 40, 150, 130, {tl:30}],
+  ['reactor', 'Reactor',       30, 225, 110, 110, {tl:25, bl:25}],
+  ['lower',   'Motor inferior',40, 390, 150, 130, {bl:30}],
+  ['medbay',  'Enfermería',    250, 140, 120, 90, {tr:20}],
+  ['security','Seguridad',     255, 270, 90, 80, {}],
+  ['elec',    'Electricidad',  250, 400, 130, 110, {br:25}],
+  ['cafe',    'Cafetería',     420, 30, 230, 140, {bl:35, br:35}],
+  ['admin',   'Administración',440, 230, 140, 100, {tl:20, tr:20}],
+  ['comms',   'Comunicaciones',430, 420, 120, 90, {bl:20}],
+  ['storage', 'Almacén',       600, 380, 200, 140, {bl:30}],
+  ['weapons', 'Armas',         720, 40, 100, 100, {tr:20}],
+  ['o2',      'O2',            700, 230, 120, 90, {}],
+  ['nav',     'Navegación',    870, 180, 100, 150, {tr:30, br:30}],
+  ['shields', 'Escudos',       850, 380, 110, 100, {br:25}]
 ];
-const rooms = ROOM_DEFS.map(([id,name,x,y,w,h])=>({id, name, x:x*MAPK, y:y*MAPK, w:w*MAPK, h:h*MAPK}));
+const rooms = ROOM_DEFS.map(([id,name,x,y,w,h,cut])=>{
+  const c = cut||{}, k = v=>(v||0)*MAPK;
+  return {id, name, x:x*MAPK, y:y*MAPK, w:w*MAPK, h:h*MAPK, cut:{tl:k(c.tl), tr:k(c.tr), bl:k(c.bl), br:k(c.br)}};
+});
+// Contorno de la sala (con esquinas cortadas) y prueba de punto dentro.
+function roomPoly(r){
+  const {x, y, w, h, cut:c} = r, P = [];
+  if(c.tl){ P.push([x, y+c.tl], [x+c.tl, y]); } else P.push([x, y]);
+  if(c.tr){ P.push([x+w-c.tr, y], [x+w, y+c.tr]); } else P.push([x+w, y]);
+  if(c.br){ P.push([x+w, y+h-c.br], [x+w-c.br, y+h]); } else P.push([x+w, y+h]);
+  if(c.bl){ P.push([x+c.bl, y+h], [x, y+h-c.bl]); } else P.push([x, y+h]);
+  return P;
+}
+function inRoom(r, px, py, m){
+  m = m||0;
+  const {x, y, w, h, cut:c} = r;
+  if(px < x+m || px > x+w-m || py < y+m || py > y+h-m) return false;
+  const lx = px-x, ly = py-y, rx = x+w-px, ry = y+h-py, d = m*1.42;
+  if(c.tl && lx+ly < c.tl+d) return false;
+  if(c.tr && rx+ly < c.tr+d) return false;
+  if(c.bl && lx+ry < c.bl+d) return false;
+  if(c.br && rx+ry < c.br+d) return false;
+  return true;
+}
 const roomById = Object.fromEntries(rooms.map(r=>[r.id, r]));
 // Punto dentro de una sala (fx, fy en 0..1)
-function at(id, fx, fy){ const r = roomById[id]; return {x: r.x + r.w*fx, y: r.y + r.h*fy}; }
+// Si el punto cae en una esquina cortada, se acerca al centro hasta quedar dentro con margen.
+function at(id, fx, fy){
+  const r = roomById[id], cx = r.x+r.w/2, cy = r.y+r.h/2;
+  let p = {x: r.x + r.w*fx, y: r.y + r.h*fy};
+  for(let i=0;i<20 && !inRoom(r, p.x, p.y, 10*MAPK);i++){ p = {x:p.x+(cx-p.x)*0.12, y:p.y+(cy-p.y)*0.12}; }
+  return p;
+}
 
 function getRoomName(x,y){
   for(const r of rooms){
-    if(x >= r.x && x <= r.x+r.w && y >= r.y && y <= r.y+r.h) return r.name;
+    if(inRoom(r, x, y)) return r.name;
   }
   return 'Pasillo';
 }
 
-// Pasillos: [sala A, sala B, puntos del trazado]
-// Conexiones exactas de The Skeld (cada pasillo arranca y termina en el borde de su sala).
+// Pasillos: [sala A, sala B, puntos del trazado]. Cada extremo sale perpendicular
+// al muro de su sala (ahí va la puerta); los codos se convierten en curvas en S.
 const HALLS = [
-  // Cada pasillo tiene codos y tramos en diagonal. El primer y el último tramo
-  // salen perpendiculares al muro de su sala (ahí va la puerta).
-  // 1. Pasillo superior: Motor superior / Enfermería -> Cafetería
-  ['upper', 'cafe', [[175,100],[215,100],[240,75],[400,75]]],
-  ['medbay', 'cafe', [[300,120],[300,100],[325,75],[400,75]]],
-  // 2. Cafetería -> Armas -> Navegación / O2
-  ['cafe', 'weapons', [[600,138],[640,138],[670,112],[740,112]]],
-  ['weapons', 'nav', [[790,180],[790,227],[825,262],[850,262]]],
-  ['weapons', 'o2', [[790,180],[790,227],[765,252],[740,252]]],
-  ['o2', 'nav', [[740,252],[765,252],[790,227],[825,262],[850,262]]],
-  // 3. Pasillo derecho: O2 -> Escudos / Almacén, Comunicaciones -> Escudos
-  ['o2', 'shields', [[700,290],[700,320],[730,350],[770,350],[770,370]]],
-  ['o2', 'storage', [[700,290],[700,365],[673,392],[530,392]]],
-  ['storage', 'shields', [[530,392],[600,392],[620,412],[740,412]]],
-  ['comms', 'shields', [[655,440],[655,432],[675,412],[740,412]]],
-  ['storage', 'comms', [[530,488],[543,488],[551,480],[570,480]]],
-  // 4. Pasillo inferior: Motor inferior -> Almacén (con ramal a Electricidad)
-  ['lower', 'storage', [[175,468],[215,468],[237,490],[360,490],[380,470],[400,470]]],
-  ['elec', 'lower', [[300,460],[300,470],[280,490],[237,490],[215,468],[175,468]]],
-  ['elec', 'storage', [[300,460],[300,470],[320,490],[360,490],[380,470],[400,470]]],
-  // 5. Pasillo izquierdo: Reactor -> Motor superior / Motor inferior
-  ['upper', 'reactor', [[100,180],[100,188],[88,200],[88,220]]],
-  ['reactor', 'lower', [[88,340],[88,352],[110,374],[110,400]]],
-  // 6. Pasillo central: Cafetería -> Administración -> Almacén
-  ['cafe', 'admin', [[555,160],[555,168],[570,183],[570,195]]],
-  ['admin', 'storage', [[565,285],[565,295],[535,310],[490,310],[490,330]]],
-  // 7. Seguridad -> Administración / Enfermería / Electricidad / Motor inferior
-  ['security', 'admin', [[295,282],[360,282],[380,262],[510,262]]],
-  ['medbay', 'security', [[272,210],[272,217],[260,229],[260,240]]],
-  ['security', 'elec', [[260,320],[260,332],[280,352],[280,370]]],
-  ['medbay', 'elec', [[325,210],[325,232],[345,252],[345,340],[330,355],[330,370]]],
-  ['security', 'lower', [[215,295],[207,295],[195,307],[195,412],[185,425],[175,425]]]
+  // Motores y reactor (izquierda)
+  ['upper', 'reactor', [[110,170],[110,190],[85,205],[85,225]]],
+  ['reactor', 'lower', [[85,335],[85,355],[110,370],[110,390]]],
+  ['reactor', 'security', [[140,280],[180,280],[215,310],[255,310]]],
+  ['lower', 'elec', [[190,470],[210,470],[230,450],[250,450]]],
+  // Hacia el comedor (arriba)
+  ['upper', 'cafe', [[190,85],[250,85],[285,60],[420,60]]],
+  ['upper', 'medbay', [[190,140],[210,140],[230,180],[250,180]]],
+  ['medbay', 'cafe', [[320,140],[320,120],[350,105],[420,105]]],
+  ['cafe', 'weapons', [[650,75],[675,75],[695,95],[720,95]]],
+  ['cafe', 'admin', [[530,170],[530,185],[515,205],[515,230]]],
+  // Centro
+  ['medbay', 'security', [[305,230],[305,240],[295,260],[295,270]]],
+  ['security', 'elec', [[300,350],[300,362],[320,385],[320,400]]],
+  ['security', 'admin', [[345,305],[380,305],[405,285],[440,285]]],
+  ['admin', 'o2', [[580,290],[620,290],[650,270],[700,270]]],
+  ['admin', 'storage', [[545,330],[545,342],[570,355],[630,355],[630,380]]],
+  // Derecha
+  ['weapons', 'nav', [[820,100],[860,100],[900,140],[900,180]]],
+  ['nav', 'o2', [[870,275],[855,275],[835,260],[820,260]]],
+  ['o2', 'shields', [[780,320],[780,342],[805,355],[880,355],[880,380]]],
+  ['storage', 'shields', [[800,440],[815,440],[835,425],[850,425]]],
+  // Abajo
+  ['elec', 'comms', [[380,455],[395,455],[412,465],[430,465]]],
+  ['comms', 'storage', [[550,475],[565,475],[585,460],[600,460]]],
+  ['elec', 'storage', [[300,510],[300,522],[318,538],[640,538],[660,522],[660,520]]]
 ].map(([a,b,pts])=>({a, b, pts: pts.map(q=>({x:q[0]*MAPK, y:q[1]*MAPK}))}));
 
 // Si un extremo del pasillo toca el borde de su sala, ahí va una puerta.
@@ -841,19 +868,19 @@ function inHall(x, y){
 // ---- Ventilaciones: solo el Impostor y el rol Ingeniero pueden usarlas.
 // Se ven en el mapa (todos saben dónde están), pero nadie puede ver quién
 // está escondido dentro: mientras alguien las usa, desaparece por completo. ----
-const VENT_DEFS = { // posiciones [x, y] en unidades del mapa
-  medbay: [[328,193]],
-  security: [[277,305]],
-  reactor: [[70,240],[70,322]],
-  lower: [[85,420]],
-  upper: [[85,160]],
-  elec: [[275,392]],
-  shields: [[770,445]],
-  nav: [[905,258],[905,325]],
-  weapons: [[815,110]],
-  cafe: [[575,135]],
-  admin: [[595,265]],
-  storage: [[510,350]]
+const VENT_DEFS = { // posiciones [fx, fy] dentro de cada sala
+  medbay: [[0.85,0.75]],
+  security: [[0.2,0.8]],
+  reactor: [[0.75,0.25],[0.75,0.75]],
+  lower: [[0.8,0.85]],
+  upper: [[0.8,0.15]],
+  elec: [[0.15,0.85]],
+  shields: [[0.75,0.2]],
+  nav: [[0.25,0.2],[0.25,0.85]],
+  weapons: [[0.2,0.8]],
+  cafe: [[0.9,0.15]],
+  admin: [[0.85,0.8]],
+  storage: [[0.9,0.12]]
 };
 // Redes de ventilación: desde una ventilación solo puedes ir a las de su misma red.
 const VENT_GROUPS = [
@@ -863,8 +890,8 @@ const VENT_GROUPS = [
   ['shields','nav','weapons']
 ];
 const vents = Object.entries(VENT_DEFS).flatMap(([id, list])=>
-  list.map(([x,y])=>({x:x*MAPK, y:y*MAPK, room: roomById[id].name, roomId:id,
-    group: VENT_GROUPS.findIndex(g=>g.includes(id))})));
+  list.map(([fx,fy])=>{ const p = at(id, fx, fy); return {x:p.x, y:p.y, room: roomById[id].name, roomId:id,
+    group: VENT_GROUPS.findIndex(g=>g.includes(id))}; }));
 let currentVent = null;
 let ventEls = [];
 function buildVents(){
@@ -884,7 +911,7 @@ function buildVents(){
 // ---- Suelo transitable: salas + pasillos. Todo lo demás es pared. ----
 function pointWalkable(x, y){
   for(const r of rooms){
-    if(x >= r.x && x <= r.x+r.w && y >= r.y && y <= r.y+r.h) return true;
+    if(inRoom(r, x, y)) return true;
   }
   return inHall(x, y);
 }
@@ -1237,8 +1264,8 @@ function buildMiniMap(){
     svg.appendChild(pl);
   });
   ROOM_DEFS.forEach(([id,name,x,y,w,h])=>{
-    const r = document.createElementNS(NS,'rect');
-    r.setAttribute('x',x); r.setAttribute('y',y); r.setAttribute('width',w); r.setAttribute('height',h); r.setAttribute('rx','6');
+    const r = document.createElementNS(NS,'polygon');
+    r.setAttribute('points', roomPoly(roomById[id]).map(q=>(q[0]/MAPK)+','+(q[1]/MAPK)).join(' '));
     r.setAttribute('class','mmRoom'+(role==='impostor' ? '' : ' static')); r.setAttribute('id','mm_'+id);
     if(role==='impostor') r.addEventListener('click', ()=>lockRoom(id));
     svg.appendChild(r);
@@ -1411,18 +1438,18 @@ function buildCorridors(){
     + '<rect width="'+T+'" height="'+T+'" fill="#7ea3c0"/>'
     + '<path d="M0 0H'+T+'M0 0V'+T+'" stroke="#6d92af" stroke-width="3" fill="none"/></pattern></defs>';
   // Los extremos que tocan una sala se alargan unos píxeles hacia dentro para abrir el muro.
-  function pathOf(h){
-    const ext = 6, P = h.pts;
+  function pathOf(h, ext){
+    const P = h.pts;
     const out = (p, q)=>{ const L = Math.hypot(p.x-q.x, p.y-q.y) || 1; return {x:p.x+(p.x-q.x)/L*ext, y:p.y+(p.y-q.y)/L*ext}; };
     let d = h.d;
     if(h.endA.edge){ const s0 = out(P[0], P[1]); d = 'M'+s0.x+' '+s0.y+' L'+d.slice(1); }
     if(h.endB.edge){ const e0 = out(P[P.length-1], P[P.length-2]); d += ' L'+e0.x+' '+e0.y; }
     return d;
   }
-  [[HALL_W+8, '#454f8c'], [HALL_W, 'url(#hallTiles)']].forEach(([width, color])=>{
+  [[HALL_W+44, '#1a2233', 0], [HALL_W, 'url(#hallTiles)', 30]].forEach(([width, color, ext])=>{
     HALLS.forEach(h=>{
       const pa = document.createElementNS(NSS, 'path');
-      pa.setAttribute('d', pathOf(h));
+      pa.setAttribute('d', pathOf(h, ext));
       pa.setAttribute('fill', 'none');
       pa.setAttribute('stroke', color);
       pa.setAttribute('stroke-width', width);
@@ -1436,11 +1463,22 @@ function buildCorridors(){
 }
 
 function buildRooms(){
+  const NSS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NSS, 'svg');
+  svg.setAttribute('width', AREA_W); svg.setAttribute('height', AREA_H);
+  svg.setAttribute('viewBox', '0 0 '+AREA_W+' '+AREA_H);
+  svg.style.cssText = 'position:absolute;left:0;top:0;z-index:1;pointer-events:none;';
   rooms.forEach(r=>{
-    const d = document.createElement('div');
-    d.className = 'room';
-    d.style.left=r.x+'px'; d.style.top=r.y+'px'; d.style.width=r.w+'px'; d.style.height=r.h+'px';
-    area.appendChild(d);
+    const pg = document.createElementNS(NSS, 'polygon');
+    pg.setAttribute('points', roomPoly(r).map(q=>q[0]+','+q[1]).join(' '));
+    pg.setAttribute('fill', '#2c3a75');
+    pg.setAttribute('stroke', '#1a2233');
+    pg.setAttribute('stroke-width', '44');   // muro grueso (4 px a la escala de la vista)
+    pg.setAttribute('stroke-linejoin', 'miter');
+    svg.appendChild(pg);
+  });
+  area.appendChild(svg);
+  rooms.forEach(r=>{
     const lbl = document.createElement('div');
     lbl.className = 'roomLabel';
     lbl.textContent = r.name;
