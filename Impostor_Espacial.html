@@ -701,28 +701,25 @@ function shuffle(arr){
   return a;
 }
 
-// ---- Mapa original de Impostor Espacial ----
-// Nave alargada: comedor grande arriba al centro, motores a la izquierda (arriba y abajo),
-// O2 y escudos a la derecha, almacén grande abajo a la derecha, administración en el
-// centro con seguridad y enfermería a su izquierda, y eléctrica (el cuarto oscuro) abajo
-// a la izquierda. El suelo transitable es la unión de las salas y la forma de los pasillos.
-const HALL_W = 42*MAPK; // ancho de los pasillos
+// ---- Mapa de la Nave (diseño del jugador, hecho en su editor "Mapa de la Nave") ----
+// El suelo transitable es la unión de las salas y la forma de los pasillos.
+const HALL_W = 32*MAPK; // ancho de los pasillos
 // [id, nombre, x, y, ancho, alto, esquinas cortadas {tl,tr,bl,br} en unidades del mapa]
 const ROOM_DEFS = [
-  ['upper',   'Motor superior',40, 40, 150, 130, {tl:30}],
-  ['reactor', 'Reactor',       30, 225, 110, 110, {tl:25, bl:25}],
-  ['lower',   'Motor inferior',40, 390, 150, 130, {bl:30}],
-  ['medbay',  'Enfermería',    250, 140, 120, 90, {tr:20}],
-  ['security','Seguridad',     255, 270, 90, 80, {}],
-  ['elec',    'Electricidad',  250, 400, 130, 110, {br:25}],
-  ['cafe',    'Cafetería',     420, 30, 230, 140, {bl:35, br:35}],
-  ['admin',   'Administración',440, 230, 140, 100, {tl:20, tr:20}],
-  ['comms',   'Comunicaciones',430, 420, 120, 90, {bl:20}],
-  ['storage', 'Almacén',       600, 380, 200, 140, {bl:30}],
-  ['weapons', 'Armas',         720, 40, 100, 100, {tr:20}],
-  ['o2',      'O2',            700, 230, 120, 90, {}],
-  ['nav',     'Navegación',    870, 180, 100, 150, {tr:30, br:30}],
-  ['shields', 'Escudos',       850, 380, 110, 100, {br:25}]
+  ['upper',   'Motor superior',121, 41, 118, 78, {}],
+  ['reactor', 'Reactor',       24, 192, 104, 105, {}],
+  ['lower',   'Motor inferior',138, 344, 118, 78, {}],
+  ['medbay',  'Enfermería',    288, 141, 112, 60, {}],
+  ['security','Seguridad',     227, 214, 102, 58, {}],
+  ['elec',    'Electricidad',  317, 330, 114, 69, {}],
+  ['cafe',    'Cafetería',     412, 4, 176, 160, {tl:45, tr:45, bl:45, br:45}],
+  ['admin',   'Administración',558, 171, 114, 69, {}],
+  ['comms',   'Comunicaciones',642, 448, 125, 69, {}],
+  ['storage', 'Almacén',       445, 389, 145, 92, {}],
+  ['weapons', 'Armas',         791, 36, 114, 74, {}],
+  ['o2',      'O2',            708, 115, 98, 64, {}],
+  ['nav',     'Navegación',    879, 220, 104, 82, {}],
+  ['shields', 'Escudos',       773, 384, 108, 73, {}]
 ];
 const rooms = ROOM_DEFS.map(([id,name,x,y,w,h,cut])=>{
   const c = cut||{}, k = v=>(v||0)*MAPK;
@@ -768,32 +765,26 @@ function getRoomName(x,y){
 // Pasillos: [sala A, sala B, puntos del trazado]. Cada extremo sale perpendicular
 // al muro de su sala (ahí va la puerta); los codos se convierten en curvas en S.
 const HALLS = [
-  // Motores y reactor (izquierda)
-  ['upper', 'reactor', [[110,170],[110,190],[85,205],[85,225]]],
-  ['reactor', 'lower', [[85,335],[85,355],[110,370],[110,390]]],
-  ['reactor', 'security', [[140,280],[180,280],[215,310],[255,310]]],
-  ['lower', 'elec', [[190,470],[210,470],[230,450],[250,450]]],
-  // Hacia el comedor (arriba)
-  ['upper', 'cafe', [[190,85],[250,85],[285,60],[420,60]]],
-  ['upper', 'medbay', [[190,140],[210,140],[230,180],[250,180]]],
-  ['medbay', 'cafe', [[320,140],[320,120],[350,105],[420,105]]],
-  ['cafe', 'weapons', [[650,75],[675,75],[695,95],[720,95]]],
-  ['cafe', 'admin', [[530,170],[530,185],[515,205],[515,230]]],
-  // Centro
-  ['medbay', 'security', [[305,230],[305,240],[295,260],[295,270]]],
-  ['security', 'elec', [[300,350],[300,362],[320,385],[320,400]]],
-  ['security', 'admin', [[345,305],[380,305],[405,285],[440,285]]],
-  ['admin', 'o2', [[580,290],[620,290],[650,270],[700,270]]],
-  ['admin', 'storage', [[545,330],[545,342],[570,355],[630,355],[630,380]]],
-  // Derecha
-  ['weapons', 'nav', [[820,100],[860,100],[900,140],[900,180]]],
-  ['nav', 'o2', [[870,275],[855,275],[835,260],[820,260]]],
-  ['o2', 'shields', [[780,320],[780,342],[805,355],[880,355],[880,380]]],
-  ['storage', 'shields', [[800,440],[815,440],[835,425],[850,425]]],
-  // Abajo
-  ['elec', 'comms', [[380,455],[395,455],[412,465],[430,465]]],
-  ['comms', 'storage', [[550,475],[565,475],[585,460],[600,460]]],
-  ['elec', 'storage', [[300,510],[300,522],[318,538],[640,538],[660,522],[660,520]]]
+  // Lado izquierdo: motores, reactor y seguridad unidos por el pasillo vertical
+  ['upper', 'cafe', [[239,79],[412,79]]],
+  ['medbay', 'cafe', [[344,141],[344,79],[412,79]]],
+  ['upper', 'reactor', [[178,119],[178,237],[128,237]]],
+  ['reactor', 'security', [[128,237],[227,237]]],
+  ['security', 'lower', [[227,237],[178,237],[178,344]]],
+  // Abajo: motor inferior y electricidad hacia el almacén
+  ['lower', 'storage', [[256,384],[280,384],[280,446],[445,446]]],
+  ['elec', 'storage', [[374,399],[374,446],[445,446]]],
+  // Centro: cafetería hacia el almacén, con ramal a administración
+  ['cafe', 'storage', [[507,164],[507,389]]],
+  ['cafe', 'admin', [[507,164],[507,222],[558,222]]],
+  // Derecha: armas, O2, navegación y escudos
+  ['cafe', 'weapons', [[588,79],[791,79]]],
+  ['weapons', 'o2', [[841,110],[841,160],[806,160]]],
+  ['weapons', 'nav', [[841,110],[841,250],[879,250]]],
+  ['nav', 'shields', [[879,250],[841,250],[841,384]]],
+  // Abajo derecha: almacén hacia escudos y comunicaciones
+  ['storage', 'shields', [[590,419],[773,419]]],
+  ['storage', 'comms', [[590,419],[689,419],[689,448]]]
 ].map(([a,b,pts])=>({a, b, pts: pts.map(q=>({x:q[0]*MAPK, y:q[1]*MAPK}))}));
 
 // Si un extremo del pasillo toca el borde de su sala, ahí va una puerta.
@@ -816,13 +807,24 @@ HALLS.forEach(h=>{
 // Cada codo del trazado se redondea con una curva Bézier cuadrática; dos codos
 // seguidos en sentido contrario forman la "S". h.d es el path SVG que se dibuja y
 // h.curve la misma curva muestreada, que es la que se usa para caminar.
+function onOtherHall(h, c){
+  const half = HALL_W/2;
+  return HALLS.some(o=>o!==h && o.pts.some((p,i)=>{
+    const q = o.pts[i+1]; if(!q) return false;
+    const dx = q.x-p.x, dy = q.y-p.y, L2 = dx*dx+dy*dy || 1;
+    const t = Math.max(0, Math.min(1, ((c.x-p.x)*dx+(c.y-p.y)*dy)/L2));
+    return Math.hypot(c.x-(p.x+dx*t), c.y-(p.y+dy*t)) < half;
+  }));
+}
 function smoothHall(h){
   const P = h.pts, R = 34*MAPK, curve = [P[0]];
   let d = 'M'+P[0].x+' '+P[0].y;
   for(let i=1;i<P.length-1;i++){
     const a = P[i-1], c = P[i], b = P[i+1];
     const lin = Math.hypot(c.x-a.x, c.y-a.y), lout = Math.hypot(b.x-c.x, b.y-c.y);
-    const r = Math.min(R, lin/2, lout/2);
+    // En un cruce (el codo cae sobre otro pasillo) el codo no se redondea: así el
+    // otro pasillo tapa la esquina y no queda una muesca.
+    const r = onOtherHall(h, c) ? 0 : Math.min(R, lin/2, lout/2);
     const s0 = {x:c.x+(a.x-c.x)/lin*r, y:c.y+(a.y-c.y)/lin*r};
     const e0 = {x:c.x+(b.x-c.x)/lout*r, y:c.y+(b.y-c.y)/lout*r};
     d += ' L'+s0.x+' '+s0.y+' Q'+c.x+' '+c.y+' '+e0.x+' '+e0.y;
