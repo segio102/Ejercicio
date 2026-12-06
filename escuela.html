@@ -81,6 +81,8 @@ input:focus,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px
 .done-screen{text-align:center;padding-top:40px}
 .done-screen .big{font-size:72px;line-height:1}
 .mute{color:var(--mute);font-size:14px}
+.learn{font-size:18px;line-height:1.55;font-weight:700;background:light-dark(#e8eefe,#1b2b5c);border-color:var(--blue)}
+.why{background:var(--soft);border-color:var(--yelD);margin:0 0 14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -163,16 +165,36 @@ const PAGES_PER_LESSON=5, PER_UNIT=5;
 // mc = elige la correcta · fill = completa la fórmula · tf = verdadero/falso
 const BANK={
 "Matemáticas":[
- {t:"fill",q:"Teorema de Pitágoras",f:"a² + b² = ___",o:["c²","2c","c"],a:0,e:"La suma de los cuadrados de los catetos es la hipotenusa al cuadrado."},
- {t:"mc",q:"¿Cuál es la derivada de x²?",o:["2x","x","x³/3","2"],a:0,e:"Bajas el exponente y le restas 1: 2·x¹."},
- {t:"tf",q:"El área de un círculo es π·r².",a:true,e:"Correcto: π por el radio al cuadrado."},
- {t:"fill",q:"Área de un triángulo",f:"A = (b · h) ÷ ___",o:["2","3","4"],a:0,e:"Base por altura, entre 2."},
- {t:"mc",q:"Si 2x + 4 = 10, ¿cuánto vale x?",o:["3","7","6","2"],a:0,e:"2x = 6, entonces x = 3."},
- {t:"tf",q:"Todo número multiplicado por 0 da 1.",a:false,e:"Cualquier número por 0 da 0."},
- {t:"fill",q:"Fórmula general (ecuación de 2º grado)",f:"x = (−b ± √(b² − ___)) ÷ 2a",o:["4ac","2ac","4ab"],a:0,e:"El discriminante es b² − 4ac."},
- {t:"mc",q:"¿Cuánto es 3⁰?",o:["1","0","3","No existe"],a:0,e:"Todo número distinto de 0 elevado a 0 vale 1."},
- {t:"tf",q:"La integral es la operación inversa de la derivada.",a:true,e:"Sí, integrar 'deshace' derivar."},
- {t:"fill",q:"Pendiente de una recta",f:"m = (y₂ − y₁) ÷ (___ − x₁)",o:["x₂","y₂","m"],a:0,e:"Cambio en y entre cambio en x."}],
+ {t:"fill",q:"Teorema de Pitágoras",f:"a² + b² = ___",o:["c²","2c","c"],a:0,e:"La suma de los cuadrados de los catetos es la hipotenusa al cuadrado.",
+  x:"En un triángulo rectángulo, los dos lados cortos (catetos a y b) elevados al cuadrado suman lo mismo que el lado largo (hipotenusa c) al cuadrado. Ejemplo: 3² + 4² = 9 + 16 = 25 = 5².",
+  w:{1:"2c es el doble de c, no su cuadrado. La fórmula compara cuadrados, así que va c².",2:"Te faltó elevar al cuadrado: con 3 y 4 da 9 + 16 = 25, que es 5², no 5."}},
+ {t:"mc",q:"¿Cuál es la derivada de x²?",o:["2x","x","x³/3","2"],a:0,e:"Bajas el exponente y le restas 1: 2·x¹.",
+  x:"Regla de la potencia: la derivada de xⁿ es n·xⁿ⁻¹. Bajas el exponente adelante y le restas 1. Ejemplo: x³ → 3x².",
+  w:{1:"Te faltó bajar el 2 adelante: n·xⁿ⁻¹ = 2·x¹ = 2x.",2:"x³/3 es la integral de x², no la derivada: subiste el exponente en vez de bajarlo.",3:"2 es la segunda derivada. La primera derivada es 2x."}},
+ {t:"tf",q:"El área de un círculo es π·r².",a:true,e:"Correcto: π por el radio al cuadrado.",
+  x:"El área de un círculo se calcula con A = π·r², donde r es el radio (la mitad del diámetro). Ejemplo: si r = 2, A = 4π.",
+  w:{1:"Sí es verdadero: A = π·r². Quizá lo confundiste con el perímetro, que es 2·π·r."}},
+ {t:"fill",q:"Área de un triángulo",f:"A = (b · h) ÷ ___",o:["2","3","4"],a:0,e:"Base por altura, entre 2.",
+  x:"Un triángulo es la mitad de un rectángulo con la misma base y la misma altura. El rectángulo mide b·h, así que el triángulo mide (b·h) ÷ 2.",
+  w:{1:"Dividir entre 3 es para el volumen de pirámides y conos, no para el área de un triángulo.",2:"Entre 4 te daría la mitad de lo correcto. El triángulo es la mitad del rectángulo: ÷ 2."}},
+ {t:"mc",q:"Si 2x + 4 = 10, ¿cuánto vale x?",o:["3","7","6","2"],a:0,e:"2x = 6, entonces x = 3.",
+  x:"Para despejar x haz lo contrario de cada operación: primero quita lo que se suma (resta en los dos lados) y luego lo que multiplica (divide). Ejemplo: 3x + 1 = 7 → 3x = 6 → x = 2.",
+  w:{1:"7 sale si sumas el 4 en vez de restarlo. Comprueba: 2·7 + 4 = 18, no 10.",2:"6 es el valor de 2x, no de x. Te faltó dividir entre 2.",3:"Comprueba: 2·2 + 4 = 8, no 10."}},
+ {t:"tf",q:"Todo número multiplicado por 0 da 1.",a:false,e:"Cualquier número por 0 da 0.",
+  x:"Multiplicar por 0 es sumar un número cero veces, así que el resultado siempre es 0. Ejemplo: 5 × 0 = 0.",
+  w:{0:"Es falso: cualquier número por 0 da 0. El que da 1 es elevar a la 0 (5⁰ = 1)."}},
+ {t:"fill",q:"Fórmula general (ecuación de 2º grado)",f:"x = (−b ± √(b² − ___)) ÷ 2a",o:["4ac","2ac","4ab"],a:0,e:"El discriminante es b² − 4ac.",
+  x:"Para resolver ax² + bx + c = 0 se usa x = (−b ± √(b² − 4ac)) ÷ 2a. Lo que va dentro de la raíz, b² − 4ac, se llama discriminante.",
+  w:{1:"El número es 4, no 2: b² − 4ac. El 2 va abajo, en 2a.",2:"Se usan a y c, no b: el término es 4ac."}},
+ {t:"mc",q:"¿Cuánto es 3⁰?",o:["1","0","3","No existe"],a:0,e:"Todo número distinto de 0 elevado a 0 vale 1.",
+  x:"Cualquier número distinto de 0 elevado a 0 vale 1. Sale de dividir potencias iguales: 3² ÷ 3² = 3⁰ = 1.",
+  w:{1:"Elevar a 0 no es multiplicar por 0. 3² ÷ 3² = 1, y eso es 3⁰.",2:"3 es 3¹. Con exponente 0 vale 1.",3:"Sí existe: para cualquier número distinto de 0, a⁰ = 1."}},
+ {t:"tf",q:"La integral es la operación inversa de la derivada.",a:true,e:"Sí, integrar 'deshace' derivar.",
+  x:"Integrar es la operación inversa de derivar: la derivada de x² es 2x, y la integral de 2x es x² + C.",
+  w:{1:"Es verdadero: integrar deshace la derivada (salvo una constante C)."}},
+ {t:"fill",q:"Pendiente de una recta",f:"m = (y₂ − y₁) ÷ (___ − x₁)",o:["x₂","y₂","m"],a:0,e:"Cambio en y entre cambio en x.",
+  x:"La pendiente m dice cuánto sube y por cada paso en x: m = (y₂ − y₁) ÷ (x₂ − x₁). Ejemplo: de (1,2) a (3,6), m = 4 ÷ 2 = 2.",
+  w:{1:"Abajo van las x, no las y: (x₂ − x₁).",2:"m es el resultado; no puede ir dentro de su propia fórmula."}}],
 "Biología":[
  {t:"mc",q:"¿Qué orgánulo produce la energía de la célula?",o:["Mitocondria","Núcleo","Ribosoma","Vacuola"],a:0,e:"La mitocondria produce ATP."},
  {t:"fill",q:"Fotosíntesis",f:"CO₂ + H₂O + luz → glucosa + ___",o:["O₂","N₂","CO"],a:0,e:"Las plantas liberan oxígeno."},
@@ -207,7 +229,7 @@ const GENERIC=s=>[
  {t:"mc",q:"¿Cada cuánto conviene repasar?",o:["En días separados","Solo una vez","Nunca","Solo el día del examen"],a:0,e:"El repaso espaciado ayuda a recordar."},
  {t:"tf",q:`Dividir las páginas de ${s} por día hace el estudio más llevadero.`,a:true,e:"Pocas páginas cada día cansan menos."}];
 
-let S={subject:"Matemáticas",pages:15,days:2,topics:"",done:0};
+let S={subject:"Matemáticas",pages:15,days:3,topics:"",done:0};
 try{Object.assign(S,JSON.parse(localStorage.getItem("retoSP")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("retoSP",JSON.stringify(S))}catch(e){}};
 
@@ -226,7 +248,7 @@ function renderSetup(){
   $("pageChips").innerHTML=PRESETS.map(p=>`<button class="chip ${p===S.pages?"on":""}" data-p="${p}">${p} págs</button>`).join("");
   $("dayChips").innerHTML=DAYS.map(d=>`<button class="chip ${d[1]===S.days?"on":""}" data-days="${d[1]}">${d[0]}</button>`).join("");
   const per=Math.ceil(S.pages/S.days),n=nLessons(),perDayL=Math.ceil(n/S.days);
-  $("calc").innerHTML=`<b>${S.pages} páginas en ${S.days} ${S.days===1?"día":"días"} = ${per} págs/día</b><br>${n} ${n===1?"lección":"lecciones"} cortitas (2 preguntas cada una) • unas ${perDayL} por día • ≈ ${Math.max(5,per*2)} min/día`;
+  $("calc").innerHTML=`<b>${S.pages} páginas en ${S.days} ${S.days===1?"día":"días"} = ${per} págs/día</b><br>${n} ${n===1?"lección":"lecciones"} cortitas (2 preguntas cada una) • ${perDayL} por día • ≈ ${Math.max(5,per*2)} min/día`;
 }
 function setPages(v){S.pages=Math.max(1,Math.min(2000,parseInt(v)||1));renderSetup()}
 $("setup").addEventListener("click",e=>{
@@ -272,9 +294,9 @@ function renderMap(){
 $("units").addEventListener("click",e=>{const b=e.target.closest(".node");if(b&&!b.classList.contains("lock"))startLesson(+b.dataset.l)});
 
 // ---------- LECCIÓN ----------
-let L={i:0,qs:[],k:0,sel:null,bad:[],solved:false};
+let L={i:0,qs:[],k:0,sel:null,bad:[],solved:false,phase:"learn",why:""};
 function startLesson(i){
-  const B=bank();L={i,qs:[B[(i*2)%B.length],B[(i*2+1)%B.length]],k:0,sel:null,bad:[],solved:false};
+  const B=bank();L={i,qs:[B[(i*2)%B.length],B[(i*2+1)%B.length]],k:0,sel:null,bad:[],solved:false,phase:"learn",why:""};
   show("lesson");renderQ();
 }
 const KIND={mc:"Elige la correcta",fill:"Completa la fórmula",tf:"Verdadero o falso"};
@@ -282,10 +304,15 @@ function renderQ(){
   const q=L.qs[L.k];$("lBar").style.width=(L.k/L.qs.length*100)+"%";
   const opts=q.t==="tf"?["Verdadero","Falso"]:q.o;
   const order=q.t==="tf"?[0,1]:shuffle(opts.map((_,j)=>j),L.i*7+L.k);
+  if(L.phase==="learn"){
+    $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende la idea • ${esc(lessonName(L.i))}</div><div class="q">${esc(q.q)}</div><div class="card learn">${esc(q.x||q.e)}</div><p class="mute">Lee con calma. Luego te pongo un problema sobre esto.</p>`;
+    $("foot").className="foot";$("fb").innerHTML="";
+    const b=$("footBtn");b.className="btn y";b.textContent="¡Entendido! Dame el problema →";b.disabled=false;return;
+  }
   L.order=order;
   let fill="";
   if(q.t==="fill"){const shown=L.sel!=null?`<span class="blank">${esc(opts[L.sel])}</span>`:'<span class="blank">&nbsp;?&nbsp;</span>';fill=`<div class="formula">${esc(q.f).replace("___",shown)}</div>`}
-  $("qBox").innerHTML=`<div class="kind">${KIND[q.t]} • ${esc(lessonName(L.i))}</div><div class="q">${esc(q.q)}</div>${fill}
+  $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]} • ${esc(lessonName(L.i))}</div><div class="q">${esc(q.q)}</div>${fill}${L.why?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc(L.why)}<br><b>🔁 Intenta de nuevo</b>: aquí no pierdes nada.</div>`:""}
   <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${L.sel===j?"sel":""} ${L.bad.includes(j)?"bad":""} ${L.solved&&correctIdx(q)===j?"good":""}" data-o="${j}" ${L.bad.includes(j)||L.solved?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
   const f=$("foot");f.className="foot";$("fb").innerHTML="";
   const btn=$("footBtn");btn.className="btn";btn.textContent="Comprobar";btn.disabled=L.sel==null;
@@ -296,15 +323,18 @@ $("qBox").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b
 $("footBtn").onclick=()=>{
   if(!$("fin").classList.contains("hidden")){renderMap();show("map");return}
   const q=L.qs[L.k];
-  if(L.solved){L.k++;L.sel=null;L.bad=[];L.solved=false;if(L.k>=L.qs.length)finish();else renderQ();return}
+  if(L.phase==="learn"){L.phase="prob";renderQ();return}
+  if(L.solved){L.k++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";if(L.k>=L.qs.length)finish();else renderQ();return}
   if(L.sel==null)return;
   if(L.sel===correctIdx(q)){
-    L.solved=true;renderQ();
+    L.solved=true;L.why="";renderQ();
     $("foot").className="foot ok";$("fb").innerHTML=`¡Bien hecho! <small>${esc(q.e)}</small>`;
     const b=$("footBtn");b.className="btn g";b.textContent="Continuar";b.disabled=false;
   }else{
+    const opts=q.t==="tf"?["Verdadero","Falso"]:q.o;
+    L.why=(q.w&&q.w[L.sel])||`«${opts[L.sel]}» no es la respuesta. Repasa la idea: ${q.x||q.e}`;
     L.bad.push(L.sel);L.sel=null;renderQ();
-    $("foot").className="foot soft";$("fb").innerHTML=`No pasa nada, inténtalo de nuevo 💛<small>Elige otra opción. Aquí no pierdes nada.</small>`;
+    $("foot").className="foot soft";$("fb").innerHTML=`No pasa nada, inténtalo de nuevo 💛<small>Lee arriba por qué está mal y elige otra opción.</small>`;
     $("footBtn").textContent="Elige otra opción";
   }
 };
