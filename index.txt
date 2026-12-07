@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reto de Estudio sin presión</title>
-<meta name="claude:search" content="App de estudio tipo Duolingo sin vidas ni XP: 25 lecciones de 8 problemas para Matemáticas o Biología, examen final de 20 preguntas con 5 imágenes y guía de refuerzo. Incluye una IA tutora en chat que usa una llave propia de Google Gemini o una IA simulada. Fondo blanco, camino de bolitas de colores, pensado para celular.">
+<title>Reto con IA</title>
+<meta name="claude:search" content="App de estudio tipo Duolingo sin vidas ni XP donde la IA de Google Gemini, con la llave del propio usuario, crea 25 lecciones, explicaciones, 200 retos, un examen final de 20 preguntas con 5 imágenes y una guía de refuerzo para cualquier materia y tema. Sin llave funciona en modo demo con Matemáticas y Biología. Incluye una IA tutora en chat. Fondo blanco, camino de bolitas, pensado para celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -102,6 +102,11 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
 .modal .box{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%}
 .modal .box p{color:var(--ink);font-weight:700}
 .err{outline:3px solid #e5484d}
+.genc{background:#E8F0FE;border-color:#1A73E8;text-align:center;padding:28px 16px}.genc .big{font-size:60px}.genc p{color:var(--ink)}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:10px}.dots i{width:12px;height:12px;border-radius:50%;background:#1A73E8;animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dot{50%{opacity:.25;transform:translateY(-4px)}}@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+.imgdesc{color:var(--ink);font-weight:700;margin:8px 0 0;text-align:left}
+.filebtn{position:relative;text-align:center;margin-top:6px}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 #app{padding-bottom:200px}
 .frow{display:flex;gap:8px;align-items:stretch}.frow>.btn{flex:1}#fabSlot:empty{display:none}#fabSlot{display:flex;margin-top:12px}
 .ia-fab.dock{position:static;border-radius:16px;padding:10px 12px;max-width:150px;box-shadow:none;border-bottom-width:5px}
@@ -129,12 +134,27 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
 <div id="app">
 
 <section id="setup">
-  <h1>Reto de Estudio sin presión 🌱</h1>
-  <p>Sin vidas, sin XP. Falla las veces que quieras, aquí no te castigamos.</p>
+  <h1>🤖 Reto con IA</h1>
+  <p>Tú pones tu llave, tu materia y tu tema. La IA te crea las lecciones, las explicaciones, los retos, el examen y el refuerzo. Sin vidas, sin XP.</p>
+  <div class="card keycard">
+    <h2>🔑 Tu llave de Google Gemini</h2>
+    <ol><li>Entra a: <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></li><li>Pícale a "Get API Key" / "Obtener clave"</li><li>Crea una clave nueva y cópiala</li><li>Pégala aquí abajo 👇</li></ol>
+    <input id="inputGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="🔑 PEGAR LLAVE AQUÍ" aria-label="Llave de Google Gemini">
+    <div class="keyrow"><button class="btn p" id="saveKey">💾 GUARDAR</button><button class="btn ghost" id="delKey">🗑️ Borrar llave</button></div>
+    <p class="warn hidden" id="keyMsg"></p>
+    <p class="mute" id="keyNow" style="margin-top:8px"></p>
+    <p class="mute">Si no tienes llave, entras en <b>MODO DEMO</b>: Matemáticas y Biología ya vienen hechas (25 lecciones y 200 retos cada una).</p>
+    <p class="small">⚠️ Tu llave solo vive en TU celular (localStorage), no se sube a ningún lado. No la compartas con nadie. Si la compartes, bórrala en AI Studio y crea otra. Esta es una app de escuela, no para producción.</p>
+  </div>
   <div class="card">
-    <h2>¿De qué asignatura es el examen?</h2>
-    <input id="subj" value="Matemáticas" placeholder="Matemáticas o Biología">
+    <h2>📚 Materia</h2>
+    <input id="subj" value="Matemáticas" placeholder="Ej: Biología, Historia, Química…" aria-label="Materia">
     <div class="chips" id="subjChips"></div>
+    <h2 style="margin-top:16px">📖 Tema</h2>
+    <input id="temaIn" placeholder="Ej: Célula y mitocondria" aria-label="Tema">
+    <h2 style="margin-top:16px">📄 Foto de tus páginas (opcional)</h2>
+    <label class="btn ghost filebtn">📎 Subir fotos<input type="file" id="fotos" accept="image/*" multiple></label>
+    <p class="mute" id="fotosMsg">Hasta 5 fotos. La IA las lee para crear tus lecciones.</p>
     <p class="warn hidden" id="subjWarn"></p>
   </div>
   <div class="card">
@@ -153,24 +173,12 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
     <p class="mute" style="margin-top:10px">O elige la fecha exacta:</p>
     <input type="date" id="examDate">
   </div>
-  <div class="card keycard">
-    <h2>🤖 ¿Quieres IA real?</h2>
-    <ol><li>Entra a: <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></li><li>Pícale a "Get API Key" / "Obtener clave"</li><li>Crea una clave nueva y cópiala</li><li>Pégala aquí abajo 👇</li></ol>
-    <input id="inputGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="🔑 PEGAR LLAVE AQUÍ" aria-label="Llave de Google Gemini">
-    <div class="keyrow"><button class="btn p" id="saveKey">💾 GUARDAR</button><button class="btn ghost" id="delKey">🗑️ Borrar llave</button></div>
-    <p class="warn hidden" id="keyMsg"></p>
-    <p class="mute" id="keyNow" style="margin-top:8px"></p>
-    <p class="mute">Si no pones llave, la app usa IA simulada, también funciona.</p>
-    <p class="small">⚠️ Tu llave solo vive en TU celular (localStorage), no se sube a ningún lado. No la compartas con nadie. Si la compartes, bórrala en AI Studio y crea otra. Esta es una app de escuela, no para producción.</p>
-  </div>
-  <div class="card hidden">
-    <h2>✏️ Tus temas (opcional)</h2>
-    <p class="mute">Si pegas tus temas separados por comas o líneas, se reparten como nombres de las 25 lecciones.</p>
-    <textarea id="topics" placeholder="Ej: Ecuaciones, Derivadas, Integrales"></textarea>
-  </div>
+  <div class="card hidden"><textarea id="topics"></textarea></div>
   <div class="card calc" id="calc"></div>
-  <button class="btn g" id="startBtn">Crear mi camino de 25 lecciones →</button>
+  <button class="btn g" id="startBtn">🚀 QUE LA IA ME CREE MI RETO →</button>
 </section>
+
+<section id="gen" class="hidden"><div id="genBox"></div></section>
 
 <section id="map" class="hidden">
   <div class="head"><div><h2 id="mapTitle" style="margin:0">Matemáticas</h2><small id="mapMeta"></small></div><button class="chip" id="editBtn">Ajustes</button></div>
@@ -785,7 +793,8 @@ function detailHTML(i,k,q,src){
   <p><b>1. 🧒 En palabras simples:</b> ${esc(q.x||K.queEs)}</p>
   <p><b>2. 🔗 Analogía:</b> ${esc(K.analogia)}</p>
   <p><b>3. ✏️ ${pd&&!isMath()?"Explicado con datos reales":"Ejemplo con datos reales"}:</b> ${esc(pd?pd[0]:K.ejemplo)}</p>
-  <p><b>4. 🎯 En el examen:</b> ${esc(K.examen)}<br><b>⚠️ Error común en este problema:</b> ${esc(pd?pd[1]:(q.w&&Object.values(q.w)[0])||K.errorComun)}</p>
+  <p><b>4. 🎯 En el examen:</b> ${esc(K.examen)}<br><b>⚠️ Error común en este problema:</b> ${esc(pd?pd[1]:q.oj||(q.w&&Object.values(q.w)[0])||K.errorComun)}</p>
+  ${K.detail?`<p><b>📖 Explicado a fondo:</b> ${esc(K.detail)}</p>`:""}
   </div>`;
 }
 // ===== BIOLOGÍA: 25 temas × 8 preguntas DIFERENTES = 200 =====
@@ -1467,13 +1476,16 @@ const canon=s=>Object.keys(BANKS).find(b=>keyOf(b)===keyOf(s||""))||null;
 // ----- Guardado POR MATERIA: "materia_actual" + "progreso_<materia>" -----
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const keyOf=m=>"progreso_"+m.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
-const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null,exam:null,chat:[]});
+const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null,exam:null,chat:[],mode:"demo",tema:"",gen:null});
 LS.del("retoSP7"); // clave global vieja: prohibida
 let S=fresh("Matemáticas");
 const curMateria=LS.get("materia_actual");
-if(curMateria&&!BANKS[curMateria]){LS.del("materia_actual")}else if(curMateria){try{Object.assign(S,JSON.parse(LS.get(keyOf(curMateria))||"{}"),{subject:curMateria})}catch(e){}if(!Array.isArray(S.chat))S.chat=[]}
+const listo=x=>x&&(x.mode==="ia"?!!(x.gen&&x.gen.L&&x.gen.L.length===NL):!!BANKS[x.subject]);
+if(curMateria){let d=null;try{d=JSON.parse(LS.get(keyOf(curMateria))||"null")}catch(e){}
+  if(d){d.subject=curMateria;if(d.mode!=="ia")d.mode="demo"}
+  if(listo(d)){Object.assign(S,d);if(!Array.isArray(S.chat))S.chat=[]}else LS.del("materia_actual")}
 function save(){
-  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,exam:S.exam,chat:S.chat,
+  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,exam:S.exam,chat:S.chat,mode:S.mode,tema:S.tema,gen:S.gen,
     leccion:S.res?S.res.l+1:1,pregunta:S.res?S.res.k+1:1,problemasHechos:probsDone(),
     leccionesCompletas:Array.from({length:NL},(_,i)=>i+1).filter(i=>solved(i-1)>=NP)};
   LS.set("materia_actual",S.subject);LS.set(keyOf(S.subject),JSON.stringify(d));LS.set("progreso_actual",JSON.stringify(d));
@@ -1486,9 +1498,10 @@ $("dlgOk").onclick=()=>{closeDlg();dlgOk&&dlgOk()};
 $("dlgNo").onclick=()=>{closeDlg();dlgNo&&dlgNo()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").classList.contains("hidden"))$("dlgNo").click()});
 
-const isMath=()=>S.subject==="Matemáticas";
+const isMath=()=>S.subject==="Matemáticas"&&S.mode!=="ia"; // contenido ya hecho de Matemáticas
 const topicList=()=>S.topics.split(/[,\n;]/).map(t=>t.trim()).filter(Boolean);
-const B_=()=>bank(S.subject);
+const B_=()=>S.mode==="ia"?aiBank():bank(S.subject);
+function aiBank(){const G=S.gen;return {L:G.L.map((l,i)=>({n:l.n,X:(G.k[i]&&G.k[i].queEs)||l.X,p:G.p[i]||[]})),ex:G.exam||[],rf:G.rf||[],tw:[]}}
 function lessonName(i){return B_().L[i].n}
 function lessonX(i){return B_().L[i].X}
 function problems(i){return B_().L[i].p}
@@ -1499,11 +1512,11 @@ const lessonsDone=()=>{let n=0;for(let i=0;i<NL;i++)if(solved(i)>=NP)n++;return 
 const probsDone=()=>{let n=0;for(let i=0;i<NL;i++)n+=solved(i);return n};
 const unlocked=i=>i===0||solved(i-1)>=NP;
 
-function show(id){VIEW=id;["setup","map","lesson","fin","exam","result","guide"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",!["lesson","fin","exam"].includes(id));fabState();scrollTo(0,0)}
+function show(id){VIEW=id;["setup","gen","map","lesson","fin","exam","result","guide"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",!["lesson","fin","exam"].includes(id));fabState();scrollTo(0,0)}
 
 // ---------- SETUP ----------
 function renderSetup(){
-  keyState();$("subj").value=S.subject;$("pages").value=S.pages;$("topics").value=S.topics;
+  keyState();$("temaIn").value=S.tema||"";$("subj").value=S.subject;$("pages").value=S.pages;$("topics").value=S.topics;
   warn();
   $("subjChips").innerHTML=SUBJECTS.map(s=>`<button class="chip ${s===S.subject?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
   $("pageChips").innerHTML=PRESETS.map(p=>`<button class="chip ${p===S.pages?"on":""}" data-p="${p}">${p} págs</button>`).join("");
@@ -1520,8 +1533,13 @@ $("setup").addEventListener("click",e=>{
   if(b.dataset.days){S.days=+b.dataset.days;$("examDate").value="";renderSetup()}
 });
 $("subj").addEventListener("input",e=>{S.subject=canon(e.target.value)||e.target.value.trim();$("subj").classList.remove("err");$("subjChips").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.s===S.subject));warn()});
-function warn(){const cur=LS.get("materia_actual"),w=$("subjWarn"),no=S.subject&&!BANKS[S.subject],ch=!no&&cur&&S.subject&&cur!==S.subject;w.classList.toggle("hidden",!ch&&!no);
-  if(no)w.textContent=`⚠️ Todavía no tengo 200 preguntas sin repetir de ${S.subject}. Por ahora elige ${SUBJECTS.join(" o ")}.`;else if(ch)w.textContent=`⚠️ Al cambiar a ${S.subject} se borra tu progreso de ${cur} y empiezas en Lección 1, Pregunta 1.`}
+function warn(){
+  const cur=LS.get("materia_actual"),w=$("subjWarn"),ia=hasKey(),no=S.subject&&!ia&&!BANKS[S.subject],ch=!no&&cur&&S.subject&&cur!==S.subject;
+  w.classList.toggle("hidden",!ch&&!no);
+  if(no)w.textContent=`⚠️ Para ${S.subject} necesitas tu llave de Google: la IA crea todo. Sin llave, el modo demo trae ${SUBJECTS.join(" y ")}.`;
+  else if(ch)w.textContent=`⚠️ Al cambiar a ${S.subject} se borra tu progreso de ${cur} y empiezas en Lección 1, Pregunta 1. Tu llave no se borra.`;
+  $("startBtn").textContent=ia?"🚀 QUE LA IA ME CREE MI RETO →":BANKS[S.subject]?`📚 Empezar en MODO DEMO (${S.subject}) →`:"🔑 Pon tu llave para que la IA cree tu reto";
+}
 $("pages").addEventListener("change",e=>setPages(e.target.value));
 $("pages").addEventListener("input",e=>{if(e.target.value!=="")setPages(e.target.value)});
 $("topics").addEventListener("input",e=>S.topics=e.target.value);
@@ -1532,23 +1550,31 @@ $("examDate").addEventListener("change",e=>{
 });
 // startExamen: misma materia → sigue; materia distinta → borra todo y Lección 1, Pregunta 1
 function startExamen(){
-  if(!S.subject||!BANKS[S.subject]){$("subj").classList.add("err");$("subj").focus();warn();return}
-  const cur=LS.get("materia_actual"),go=()=>{save();renderMap();show("map")};
-  if(cur&&cur!==S.subject){
-    ask(`¿Cambiar a ${S.subject}?`,`Se va a borrar tu progreso de ${cur} y vas a empezar desde Lección 1, Pregunta 1.`,
-      ()=>{LS.del(keyOf(cur));LS.del("progreso_actual");const k=S;S=fresh(k.subject);S.pages=k.pages;S.days=k.days;S.topics=k.topics;go()},
-      ()=>{S.subject=cur;renderSetup()});
+  if(!S.subject){$("subj").classList.add("err");$("subj").focus();return}
+  const ia=hasKey(),demo=!!BANKS[S.subject];
+  if(!ia&&!demo){$("subj").classList.add("err");warn();return}
+  const cur=LS.get("materia_actual");
+  const crear=()=>{
+    if(!ia){S.mode="demo";S.gen=null;save();renderMap();show("map");return}
+    conIA(`La IA está creando tus 25 lecciones de ${S.subject}`,[async()=>{const r=await iaCrearLecciones();if(r.gen){S.gen=r.gen;S.mode="ia";S.prog={};S.res=null;save()}return r}],
+      ()=>{renderMap();show("map")},()=>{renderSetup();show("setup")});
+  };
+  const mismo=cur===S.subject&&listo(S)&&(S.mode==="ia")===ia&&(!ia||S.tema===($("temaIn").value.trim()));
+  if(mismo){save();renderMap();show("map");return}
+  const nuevo=()=>{const k=S;S=fresh(k.subject);S.pages=k.pages;S.days=k.days;S.tema=$("temaIn").value.trim();crear()};
+  if(cur){
+    ask(`¿Empezar un reto nuevo de ${S.subject}?`,`Se va a borrar tu progreso de ${cur} (lecciones, retos, examen, refuerzo y chat) y empiezas desde Lección 1, Pregunta 1. Tu llave de Google NO se borra.`,
+      ()=>{LS.del(keyOf(cur));LS.del("progreso_actual");nuevo()},()=>{S.subject=cur;renderSetup()});
     return;
   }
-  if(!cur){S.prog={};S.res=null}
-  go();
+  nuevo();
 }
 $("startBtn").onclick=startExamen;
 function nuevoExamen(){
   ask("¿Empezar otro examen?","Se va a borrar todo tu progreso y vas a empezar desde Lección 1.",()=>{
     if(S.subject)LS.del(keyOf(S.subject));
     LS.del("progreso_actual");LS.del("materia_actual");
-    S=fresh("");$("examDate").value="";renderSetup();show("setup");$("subj").focus();
+    S=fresh("");FOTOS=[];$("fotos").value="";$("temaIn").value="";$("examDate").value="";renderSetup();show("setup");$("subj").focus();
   });
 }
 document.querySelectorAll(".newExam").forEach(b=>b.onclick=nuevoExamen);
@@ -1557,7 +1583,7 @@ $("editBtn").onclick=()=>{renderSetup();show("setup")};
 // ---------- CAMINO ----------
 function renderMap(){
   $("mapTitle").textContent=S.subject;
-  $("mapMeta").textContent=`${S.pages} págs • ${S.days} ${S.days===1?"día":"días"} • ${Math.ceil(S.pages/S.days)} págs/día`;
+  $("mapMeta").textContent=`${S.mode==="ia"?"🤖 Creado por IA"+(S.tema?": "+S.tema:""):"📚 Modo demo"} • ${S.pages} págs • ${S.days} ${S.days===1?"día":"días"} • ${Math.ceil(S.pages/S.days)} págs/día`;
   const pd=probsDone(),pct=Math.round(pd/TOTAL*100);
   $("stats").textContent=`📚 ${lessonsDone()} de ${NL} • 📝 ${pd} de ${TOTAL} • 🎯 Examen: ${S.exam?S.exam.score:"--"}/${EXN} • 🤖 ${hasKey()?"IA Gemini":"IA simulada"}`;
   $("mapBar").style.width=pct+"%";
@@ -1589,9 +1615,11 @@ $("resumeBtn").onclick=()=>{const r=S.res;if(r)startLesson(r.l,r.k)};
 // ---------- LECCIÓN / PRÁCTICA DE REFUERZO ----------
 // L.mode: "lesson" (8 problemas de una lección) o "review" (solo lo que fallaste en el examen)
 let L={},VIEW="setup";
-const itemQ=it=>it.src==="ex"?B_().ex[it.k][1]:it.src==="rf"?B_().rf[it.i][it.k]:it.src==="tw"?B_().tw[it.k]:problems(it.i)[it.k];
+const itemQ=it=>it.q?it.q:it.src==="ex"?B_().ex[it.k][1]:it.src==="rf"?B_().rf[it.i][it.k]:it.src==="tw"?B_().tw[it.k]:problems(it.i)[it.k];
 const imgHTML=q=>q.img?`<div class="img-q" role="img" aria-label="${esc(q.alt)}">${q.img}</div>`:"";
 function startLesson(i,k){
+  if(S.mode==="ia"&&!(S.gen.p[i]&&S.gen.p[i].length===NP)){
+    conIA(`La IA está creando la Lección ${i+1}: ${S.gen.L[i].n}`,[()=>iaCrearLeccion(i)],()=>startLesson(i,k),()=>{renderMap();show("map")});return}
   if(k==null)k=solved(i)<NP?solved(i):0;
   L={mode:"lesson",items:Array.from({length:NP},(_,j)=>({i,k:j})),pos:k,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
   S.res={l:i,k};save();show("lesson");renderQ();
@@ -1599,8 +1627,15 @@ function startLesson(i,k){
 function startReview(){
   const f=(S.exam&&S.exam.fails)||[];if(!f.length)return;
   const ls=[...new Set(f.map(x=>x.i))].sort((a,b)=>a-b);
+  if(S.mode==="ia"){
+    const cyc=S.exam.tries;
+    if(S.gen.rfCycle!==cyc){
+      const tareas=ls.map(i=>()=>iaCrearRefuerzo(i,f.filter(x=>x.i===i).map(x=>Object.assign({},itemQ(x),{_ch:x.chosen}))));
+      conIA(`La IA está creando tu guía de refuerzo (${ls.length} ${ls.length===1?"tema":"temas"})`,tareas,()=>{S.gen.rfCycle=cyc;save();startReview()},()=>{renderGuide();show("guide")});return;
+    }
+  }
   L={mode:"review",items:ls.flatMap(i=>{const a=Array.from({length:NP},(_,k)=>({i,k,src:"rf"}));
-    const fi=f.find(x=>x.i===i&&x.src==="ex"&&B_().ex[x.k][1].img);if(fi)a[NP-1]={i,k:B_().ex[fi.k][1].tw,src:"tw"};return a}),pos:0,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
+    const fi=S.mode!=="ia"&&f.find(x=>x.i===i&&x.src==="ex"&&B_().ex[x.k][1].img);if(fi)a[NP-1]={i,k:B_().ex[fi.k][1].tw,src:"tw"};return a}),pos:0,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
   show("lesson");renderQ();
 }
 const correctIdx=q=>q.t==="tf"?(q.a?0:1):q.a;
@@ -1618,6 +1653,7 @@ function renderQ(){
     // Paso 1: explica SOLO el tema, sin mostrar la pregunta
     $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende el tema</div><div class="q">${esc(lessonName(it.i))}</div>
     ${it.k===0||!q.x||L.mode==="review"?`<div class="card learn">${esc(lessonX(it.i))}</div>`:""}
+    ${extraLearn(it)}
     ${q.x?`<div class="card ${it.k===0||L.mode==="review"?"tip":"learn"}">👉 ${esc(q.x)}</div>`:""}
     <button class="plus-btn" id="plusBtn" aria-expanded="${L.plus}">${L.plus?"− Ya entendí, ocultar detalle":"+ No entiendo nada, explícamelo más detallado"}</button>
     ${L.plus?detailHTML(it.i,it.k,q,it.src):""}
@@ -1684,6 +1720,8 @@ function finishReview(){
 const EXN=20,PASS=14;
 let E={};
 function startExam(){
+  if(S.mode==="ia"&&(!S.gen.exam||S.gen.examUsed)){
+    conIA("La IA está creando tu examen final: 20 preguntas nuevas, 5 con imagen",[iaCrearExamen],()=>startExam(),()=>{renderMap();show("map")});return}
   const qs=shuffle(B_().ex.map(([i],k)=>({i,k,src:"ex"})),Date.now()%9973);
   E={qs,pos:0,sel:null,done:false,ans:[]};
   show("exam");renderExam();
@@ -1710,7 +1748,8 @@ function examFoot(){
   }
   E.pos++;E.sel=null;E.done=false;
   if(E.pos<EXN){renderExam();return}
-  const fails=E.qs.map((it,j)=>({i:it.i,k:it.k,src:"ex",chosen:E.ans[j].chosen,ok:E.ans[j].ok})).filter(x=>!x.ok).map(({i,k,src,chosen})=>({i,k,src,chosen}));
+  const fails=E.qs.map((it,j)=>({i:it.i,k:it.k,src:"ex",chosen:E.ans[j].chosen,ok:E.ans[j].ok})).filter(x=>!x.ok).map(({i,k,src,chosen})=>S.mode==="ia"?{i,k,src,chosen,q:itemQ({i,k,src})}:{i,k,src,chosen});
+  if(S.mode==="ia")S.gen.examUsed=true;
   S.exam={score:EXN-fails.length,fails,tries:((S.exam&&S.exam.tries)||0)+1};save();
   renderResult();show("result");
 }
@@ -1763,6 +1802,7 @@ const GEMINI_MODELS=["gemini-2.0-flash","gemini-flash-latest","gemini-2.5-flash"
 const hasKey=()=>GEMINI_API_KEY.length>=10;
 const FIN_IA=" ¿Ya quedó o te pongo un ejemplo?";
 function know(i){
+  if(S.mode==="ia"){const K=S.gen.k[i]||{},l=S.gen.L[i];return {queEs:K.queEs||l.X,analogia:K.analogia||l.X,examen:K.enExamen||`En el examen te preguntan qué es ${l.n} y para qué sirve.`,ejemplo:K.ejemplo||l.X,errorComun:K.errorComun||`Confundir ${l.n} con otro tema parecido.`,detail:K.detail||""}}
   const L=B_().L[i],k=KN[S.subject][i],m=isMath();
   return {queEs:L.X,analogia:k[0],examen:k[1],
     ejemplo:m?DETAIL[i].ej:L.p[2].d[0],
@@ -1859,7 +1899,7 @@ $("ia").addEventListener("click",e=>{
 });
 $("iaForm").addEventListener("submit",e=>{e.preventDefault();const v=$("iaIn").value;$("iaIn").value="";iaAsk(v)});
 function fabState(){
-  const f=$("iaFab"),dock=!$("foot").classList.contains("hidden");f.classList.toggle("hidden",VIEW==="setup");
+  const f=$("iaFab"),dock=!$("foot").classList.contains("hidden");f.classList.toggle("hidden",VIEW==="setup"||VIEW==="gen");
   // con barra abajo, el botón va DENTRO de la barra para no tapar nunca las opciones
   if(dock&&f.parentNode!==$("fabSlot"))$("fabSlot").appendChild(f);else if(!dock&&f.parentNode!==document.body)document.body.insertBefore(f,$("ia"));
   f.classList.toggle("dock",dock);
@@ -1872,10 +1912,190 @@ function keyState(){$("keyNow").textContent=hasKey()?"✅ Llave guardada: IA rea
 function guardarLlave(){
   const key=$("inputGeminiKey").value.trim();
   if(key.length<10){keyMsg("Esa llave se ve muy corta, cópiala completa de AI Studio.");return}
-  LS.set("gemini_key",key);GEMINI_API_KEY=key;$("inputGeminiKey").value="";keyMsg("¡Listo! Ya tienes IA real de Google activada 🤖");keyState();
+  LS.set("gemini_key",key);GEMINI_API_KEY=key;$("inputGeminiKey").value="";keyMsg("¡Listo! Ya tienes IA real de Google activada 🤖");keyState();warn();
 }
-function borrarLlave(){LS.del("gemini_key");GEMINI_API_KEY="";keyMsg("Llave borrada. Ahora uso la IA simulada.");keyState()}
+function borrarLlave(){LS.del("gemini_key");GEMINI_API_KEY="";keyMsg("Llave borrada. Ahora uso la IA simulada.");keyState();warn()}
 $("saveKey").onclick=guardarLlave;$("delKey").onclick=borrarLlave;
+// ===================== V13: LA IA (GOOGLE GEMINI) GENERA TODO =====================
+// S.mode = "ia" (Gemini crea lecciones, explicaciones, retos, examen y refuerzo) o "demo" (contenido ya hecho).
+// S.gen = { L:[{n,X}], k:[explicación por lección], p:[8 retos por lección], exam:[[lección,pregunta]], examUsed,
+//           rf:[8 de refuerzo por lección], rfWhy:[], hechas:[todas las preguntas ya usadas], resumen }
+let FOTOS=[]; // fotos de páginas: solo en memoria, se mandan a Gemini al crear las lecciones
+const ERRTXT={nokey:"No hay llave de Google guardada.",llave:"Tu llave de Google parece que está mal o ya caducó. Revísala en Ajustes.",
+  limite:"Google dice que ya usaste el límite gratis por ahora. Espera un minuto y vuelve a intentar.",
+  red:"No me pude conectar con Google (sin internet, o estás en un visor que bloquea internet, como el de claude.ai).",
+  tarde:"Google tardó demasiado en contestar.",google:"Google tuvo un error.",json:"La IA contestó algo que no pude leer.",
+  modelo:"No encontré un modelo de Gemini disponible.",poco:"La IA no me dio suficientes preguntas nuevas y bien hechas."};
+function parseJSON(t){
+  t=String(t||"").replace(/```json/gi,"").replace(/```/g,"").trim();
+  try{return JSON.parse(t)}catch(e){}
+  const a=t.indexOf("{"),b=t.lastIndexOf("}");
+  if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
+  return null;
+}
+async function llamarGemini(prompt,extraParts){
+  if(!hasKey())return {err:"nokey"};
+  for(const model of GEMINI_MODELS){
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),120000);let data;
+    try{
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+        method:"POST",signal:ac.signal,headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_API_KEY},
+        body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt},...(extraParts||[])]}],
+          generationConfig:{temperature:0.8,maxOutputTokens:8192,responseMimeType:"application/json"}})});
+      data=await res.json().catch(()=>({error:{code:res.status}}));
+    }catch(e){clearTimeout(tm);return {err:e.name==="AbortError"?"tarde":"red"}}
+    clearTimeout(tm);
+    if(data.error){const c=data.error.code;if(c===404)continue;return {err:c===429?"limite":[400,401,403].includes(c)?"llave":"google"}}
+    const j=parseJSON((data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join(""));
+    return j?{data:j}:{err:"json"};
+  }
+  return {err:"modelo"};
+}
+const normQ=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9ñ]+/g," ").trim();
+const PROHIBIDO=/lee despacio|subraya|idea principal|haz (un )?(mini )?esquema|en voz alta|tema \d+\b/i;
+const REGLAS=`REGLAS: estudiante de 13 años, español de México, palabras simples. Todo debe mencionar el tema real, con 1 dato concreto y 1 ejemplo con ese dato. PROHIBIDO lo genérico: "lee despacio", "subraya", "busca la idea principal", "haz un esquema", "explícalo en voz alta", "Tema 1". Contesta SOLO con JSON válido, sin texto extra.`;
+const FORMATO=`Cada problema: {"angulo":1,"tipo":"opcion"|"vf"|"completa","q":"pregunta","f":"solo si tipo=completa: frase con ___ donde va la respuesta","o":["opción A","opción B","opción C","opción D"],"a":índice de la correcta (0-3),"e":"por qué es correcta, con un dato del tema","w":{"índice de cada opción incorrecta":"por qué ESA opción está mal, con un dato del tema"},"idea":"la idea clave para resolverlo SIN decir la respuesta","ojo":"la trampa o error común de ESTE problema"}. En "vf" usa "o":["Verdadero","Falso"]. Las opciones incorrectas deben ser errores creíbles.`;
+const ANGULOS=`LOS 8 ÁNGULOS, en este orden: 1 Fácil: ¿qué es?, elige la correcta. 2 Fácil: completa el dato clave (tipo completa). 3 Medio: ¿para qué sirve / dónde pasa? 4 Medio: verdadero o falso (tipo vf). 5 Medio: ¿qué pasa si falta o si cambia? 6 Difícil: con trampa, compáralo con un tema parecido. 7 Difícil: completa la fórmula o el proceso (tipo completa). 8 Reto: aplícalo a la vida real o un truco de examen.`;
+const hechas=()=>S.gen.hechas||(S.gen.hechas=[]);
+const yaHechasTxt=()=>hechas().slice(-220).join(" | ")||"(ninguna todavía)";
+const ctxPaginas=()=>S.gen.resumen?`Resumen de las páginas del estudiante (úsalo como base): ${S.gen.resumen}`:"";
+function toQ(p,tema){
+  if(!p||typeof p.q!=="string"||!p.q.trim())return null;
+  const tipo=String(p.tipo||p.t||"opcion").toLowerCase();
+  let o=Array.isArray(p.o)?p.o.map(x=>String(x).trim()).filter(Boolean):[],a=parseInt(p.a,10);
+  const vf=tipo.startsWith("v")||tipo==="tf";
+  if(vf){o=["Verdadero","Falso"];if(!(a===0||a===1))a=String(p.a).toLowerCase().startsWith("f")?1:0}
+  if(o.length<2||o.length>5||new Set(o.map(normQ)).size!==o.length||!(a>=0&&a<o.length))return null;
+  const idea=String(p.idea||"").trim(),wr=p.w&&typeof p.w==="object"?p.w:{},w={};
+  o.forEach((x,j)=>{if(j!==a)w[j]=String(wr[j]??wr[String(j)]??"").trim()||`«${x}» no es lo que pide esta pregunta de ${tema}.${idea?" Piensa en esto: "+idea:""}`});
+  const base={q:p.q.trim(),e:String(p.e||"").trim(),x:idea,oj:String(p.ojo||"").trim()};
+  if(PROHIBIDO.test(base.e+" "+idea))return null;
+  let r;
+  if(vf){const ok=a===0;r={...base,t:"tf",a:ok,w:{[ok?1:0]:w[ok?1:0]}}}
+  else{r={...base,t:"mc",o,a,w};const f=String(p.f||"");if(tipo.startsWith("c")&&f.includes("___")){r.t="fill";r.f=f}}
+  if(p.imgEmoji||p.imgDesc){const em=String(p.imgEmoji||"🖼️").slice(0,24),de=String(p.imgDesc||"").trim();
+    r.img=`<div class="emo big">${esc(em)}</div>${de?`<p class="imgdesc">${esc(de)}</p>`:""}`;r.alt=de||em}
+  return r;
+}
+// Quita repetidas (contra TODO lo ya usado) y deja solo las bien hechas
+function nuevas(arr,tema,usadas){
+  const out=[];
+  for(const p of arr||[]){const q=toQ(p,tema);if(!q)continue;const n=normQ(q.q);if(usadas.has(n))continue;usadas.add(n);q._p=p;out.push(q)}
+  return out;
+}
+// Pide N problemas; si la IA repite o falla alguno, pide los que faltan UNA vez más
+async function pedirProblemas(promptBase,tema,n,clave){
+  const usadas=new Set(hechas().map(normQ));let got=[],extra=null;
+  for(let intento=0;intento<2&&got.length<n;intento++){
+    const pr=intento===0?promptBase:`${promptBase}\nYA TENGO ESTAS, NO LAS REPITAS: ${got.map(q=>q.q).join(" | ")}\nDame SOLO ${n-got.length} problemas más.`;
+    const r=await llamarGemini(pr);
+    if(r.err)return {err:r.err};
+    if(intento===0)extra=r.data;
+    got=got.concat(nuevas(r.data[clave]||r.data.problemas,tema,usadas));
+  }
+  if(got.length<n)return {err:"poco"};
+  got=got.slice(0,n);hechas().push(...got.map(q=>q.q));
+  return {list:got,data:extra};
+}
+// ---- 1) La IA crea las 25 lecciones
+async function iaCrearLecciones(){
+  const parts=FOTOS.map(f=>({inline_data:{mime_type:"image/jpeg",data:f}}));
+  const r=await llamarGemini(`Eres maestro de un estudiante de 13 años. Materia: ${S.subject}. Tema: ${S.tema||S.subject}. ${FOTOS.length?"Te mando fotos de sus páginas: básate en ellas.":""}
+Crea 25 lecciones DIFERENTES, de fácil a difícil, que cubran el tema completo. ${REGLAS}
+JSON: {"resumen":"${FOTOS.length?"resumen de lo que dicen sus páginas, máximo 1200 caracteres":""}","lecciones":[{"num":1,"tema":"nombre real del tema, nunca 'Tema 1'","explicacionCorta":"2 renglones simples con 1 dato concreto"}]}`,parts);
+  if(r.err)return r;
+  const ls=(r.data.lecciones||[]).map(l=>({n:String(l.tema||"").trim(),X:String(l.explicacionCorta||"").trim()})).filter(l=>l.n&&l.X&&!/^tema\s*\d+$/i.test(l.n));
+  const uniq=[];const seen=new Set();for(const l of ls){const k=normQ(l.n);if(!seen.has(k)){seen.add(k);uniq.push(l)}}
+  if(uniq.length<NL)return {err:"poco"};
+  return {gen:{L:uniq.slice(0,NL),k:[],p:[],exam:null,examUsed:false,rf:[],rfWhy:[],hechas:[],resumen:String(r.data.resumen||"").slice(0,1500)}};
+}
+// ---- 2 y 3) La IA crea la explicación y los 8 retos de UNA lección
+async function iaCrearLeccion(i){
+  const t=S.gen.L[i].n;
+  const r=await pedirProblemas(`Materia: ${S.subject}. Tema general: ${S.tema||S.subject}. Lección ${i+1} de 25: "${t}" (${S.gen.L[i].X}). ${ctxPaginas()}
+${REGLAS}
+Ya usé estas preguntas, NO las repitas ni con otras palabras: ${yaHechasTxt()}
+JSON: {"explicacion":{"queEs":"qué es, simple, con 1 dato concreto, máx 2 renglones","analogia":"analogía con tacos, celular, casa o escuela, máx 2 renglones","ejemplo":"ejemplo con datos reales de este tema, máx 2 renglones","enExamen":"cómo te lo preguntan en el examen + 1 truco, máx 2 renglones","errorComun":"error común específico de este tema, 1 renglón","detail":"explicación larga para el botón +: 1. En simple 2. Analogía 3. Ejemplo con datos 4. En el examen + error común. Todo de este tema."},
+"problemas":[8 problemas DIFERENTES]}
+${FORMATO}
+${ANGULOS}
+PROHIBIDO repetir la misma pregunta con otras palabras.`,t,NP,"problemas");
+  if(r.err)return r;
+  const ex=(r.data&&r.data.explicacion)||{};
+  const k={queEs:String(ex.queEs||S.gen.L[i].X),analogia:String(ex.analogia||""),ejemplo:String(ex.ejemplo||""),enExamen:String(ex.enExamen||""),errorComun:String(ex.errorComun||""),detail:String(ex.detail||"")};
+  if(PROHIBIDO.test(Object.values(k).join(" ")))return {err:"json"};
+  S.gen.k[i]=k;S.gen.p[i]=r.list;save();return {ok:true};
+}
+// ---- 4) La IA crea el examen final: 20 NUEVAS, 5 con imagen
+async function iaCrearExamen(){
+  const temas=S.gen.L.map((l,i)=>`${i+1}. ${l.n}`).join("; ");
+  const r=await pedirProblemas(`Crea un EXAMEN FINAL de ${S.subject} (${S.tema||S.subject}) con 20 preguntas NUEVAS. Lecciones: ${temas}. ${ctxPaginas()}
+${REGLAS}
+Ya usé estas preguntas, NO las repitas ni con otras palabras: ${yaHechasTxt()}
+JSON: {"examen":[20 problemas]}. Cada uno con el formato de abajo MÁS "leccion": número de la lección (1-25) de la que es.
+${FORMATO}
+P1-P15: texto normal, de lecciones distintas. P16-P20: CON IMAGEN (agrega "imgEmoji": 1 a 4 emojis grandes y "imgDesc": descripción detallada de lo que se ve, para entenderla sin links): 1 identifica, 1 parte señalada, 1 elige la imagen correcta (opciones con emojis), 1 compara, 1 truco con imagen.`,"el examen",EXN,"examen");
+  if(r.err)return r;
+  S.gen.exam=r.list.map(q=>{const n=parseInt(q._p.leccion,10);return [n>=1&&n<=NL?n-1:0,q]});
+  S.gen.examUsed=false;save();return {ok:true};
+}
+// ---- 5) La IA crea el refuerzo: 8 NUEVOS por lección fallada
+async function iaCrearRefuerzo(i,falladas){
+  const t=S.gen.L[i].n,img=falladas.some(q=>q.img);
+  const r=await pedirProblemas(`Refuerzo de ${S.subject}, lección "${t}". El estudiante falló en el examen: ${falladas.map(q=>`«${q.q}» (eligió «${optsOf(q)[q._ch]}»)`).join(" | ")}. ${ctxPaginas()}
+${REGLAS}
+Ya usé estas preguntas, NO las repitas ni con otras palabras: ${yaHechasTxt()}
+JSON: {"porQue":"2 renglones: por qué falló este tema, con su error específico","problemas":[8 problemas NUEVOS]}
+${FORMATO}
+${ANGULOS}
+${img?'Falló una pregunta con imagen: el problema 8 debe llevar "imgEmoji" e "imgDesc" con una imagen NUEVA y diferente.':""}`,t,NP,"problemas");
+  if(r.err)return r;
+  S.gen.rf[i]=r.list;S.gen.rfWhy[i]=String((r.data&&r.data.porQue)||"");save();return {ok:true};
+}
+// ---- Pantalla "la IA está creando…" (nunca se queda en blanco)
+let GEN_RUN=0;
+async function conIA(titulo,tareas,listo,salir){
+  const run=++GEN_RUN;show("gen");
+  for(let n=0;n<tareas.length;n++){
+    $("genBox").innerHTML=`<div class="card genc"><div class="big">🤖</div><h2>${esc(titulo)}</h2><p>${tareas.length>1?`Paso ${n+1} de ${tareas.length}. `:""}Esto tarda unos segundos…</p><div class="dots"><i></i><i></i><i></i></div></div>`;
+    const r=await tareas[n]();
+    if(run!==GEN_RUN)return;
+    if(r&&r.err){
+      const demo=!!BANKS[S.subject];
+      $("genBox").innerHTML=`<div class="card why"><h2>😅 No se pudo crear</h2><p style="color:var(--ink)">${esc(ERRTXT[r.err]||ERRTXT.google)}</p></div>
+        <button class="btn" id="genRetry">🔄 Reintentar</button>
+        ${r.err==="llave"||r.err==="nokey"?`<button class="btn p" id="genKey">🔑 Revisar mi llave</button>`:""}
+        ${demo&&S.mode!=="ia"?`<button class="btn y" id="genDemo">📚 Usar el modo demo (contenido ya hecho de ${esc(S.subject)})</button>`:""}
+        <button class="btn ghost" id="genBack">← Volver</button>`;
+      $("genRetry").onclick=()=>conIA(titulo,tareas.slice(n),listo,salir);
+      if($("genKey"))$("genKey").onclick=()=>{renderSetup();show("setup");$("inputGeminiKey").focus()};
+      if($("genDemo"))$("genDemo").onclick=()=>{S.mode="demo";S.gen=null;S.prog={};S.res=null;save();renderMap();show("map")};
+      $("genBack").onclick=salir;
+      return;
+    }
+  }
+  listo();
+}
+// Explicación de la lección hecha por la IA, en Paso 1
+function extraLearn(it){
+  if(S.mode!=="ia")return "";
+  const K=S.gen.k[it.i];if(!K)return "";
+  let h="";
+  if(L.mode==="review"&&it.k===0&&S.gen.rfWhy[it.i])h+=`<div class="card why">💛 <b>Por qué fallaste este tema:</b> ${esc(S.gen.rfWhy[it.i])}</div>`;
+  if(it.k===0||L.mode==="review")h+=`${K.analogia?`<div class="card learn">🏠 <b>Analogía:</b> ${esc(K.analogia)}</div>`:""}${K.ejemplo?`<div class="card learn">🔍 <b>Ejemplo:</b> ${esc(K.ejemplo)}</div>`:""}`;
+  return h;
+}
+// Foto de páginas: se achica a 1024px para mandarla a Gemini
+$("fotos").addEventListener("change",async e=>{
+  FOTOS=[];const fs=[...e.target.files].slice(0,5);
+  for(const f of fs){try{
+    const img=await createImageBitmap(f),s=Math.min(1,1024/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    FOTOS.push(c.toDataURL("image/jpeg",.8).split(",")[1]);
+  }catch(err){}}
+  $("fotosMsg").textContent=FOTOS.length?`📎 ${FOTOS.length} ${FOTOS.length===1?"foto lista":"fotos listas"}: la IA las va a leer al crear tus lecciones.`:"No pude leer esas fotos.";
+});
+
 $("footBtn").onclick=()=>{
   if(VIEW==="fin"){if(finToExam)startExam();else{renderMap();show("map")}return}
   if(VIEW==="exam"){examFoot();return}
@@ -1884,7 +2104,7 @@ $("footBtn").onclick=()=>{
 
 $("finMap").onclick=()=>{renderMap();show("map")};
 renderSetup();
-if(curMateria&&BANKS[curMateria]){renderMap();show("map")}
+if(listo(S)&&LS.get("materia_actual")){renderMap();show("map")}
 }
 </script>
 </body>
