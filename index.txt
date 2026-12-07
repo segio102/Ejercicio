@@ -84,6 +84,12 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 .done-screen{text-align:center;padding-top:40px}
 .done-screen .big{font-size:72px;line-height:1}
 .mute{color:var(--mute);font-size:14px}
+.score{font-size:52px;font-weight:900;line-height:1.1;margin:6px 0}
+.exam-card{text-align:center;border-color:var(--yelD);background:var(--soft);margin-top:28px}
+.exam-card.locked{background:var(--card);border-color:var(--line)}
+.gq p{color:var(--ink);margin:8px 0 0}.ga{background:#fff;border-radius:12px;padding:8px 10px}
+details summary{cursor:pointer;min-height:32px}details ol{padding-left:22px}details li{margin-bottom:6px}
+#result .btn,#guide .btn{text-align:center}
 .plus-btn{width:100%;padding:12px 16px;margin:12px 0 0 0;border-radius:12px;background:#fff;border:2px dashed #2f5bea;color:#2f5bea;font:700 15px Nunito,sans-serif;text-align:center;cursor:pointer;min-height:48px;white-space:normal}
 .plus-detail{width:100%;padding:16px;margin:12px 0;border-radius:16px;background:#FFF8E1;border:2px solid #E8A800;line-height:1.6;word-wrap:break-word;overflow-wrap:anywhere;font-weight:600}
 .plus-detail h3{margin:0 0 8px;font-size:17px}.plus-detail ol{margin:0 0 10px;padding-left:22px}.plus-detail li{margin-bottom:6px}
@@ -153,11 +159,22 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
 
 <section id="fin" class="hidden done-screen">
   <div class="big">🎉</div>
-  <h1>¡Lección completada!</h1>
+  <h1 id="finTitle">¡Lección completada!</h1>
   <p id="finMsg"></p>
   <div class="card" id="finPages"></div>
   <button class="btn ghost newExam hidden" id="finNew">🔄 Nuevo examen</button>
+  <button class="btn ghost" id="finMap">Volver al camino</button>
 </section>
+
+<section id="exam" class="hidden">
+  <div class="lhead"><button class="exit" id="exitE">← Salir</button><div class="bar"><i id="eBar"></i></div></div>
+  <div class="where" id="eWhere"></div>
+  <div id="eBox"></div>
+</section>
+
+<section id="result" class="hidden done-screen"><div id="rBox"></div></section>
+
+<section id="guide" class="hidden"><div id="gBox"></div></section>
 
 </div>
 <div class="modal hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><p id="dlgP"></p><button class="btn" id="dlgOk">Sí, empezar de cero</button><button class="btn ghost" id="dlgNo">Cancelar</button></div></div>
@@ -515,9 +532,220 @@ const DETAIL=[
  err:"Ir con prisa y mezclar reglas de un tema con otro."}
 ];
 
-function detailHTML(i){
-  const d=isMath()?DETAIL[i]:{s:[`Lee despacio tus páginas de esta lección (${pgTxt(i)}) y subraya las palabras nuevas.`,"Busca la idea principal de cada párrafo y escríbela con tus palabras en una línea.","Haz un mini esquema: tema → ideas → ejemplos.","Explícalo en voz alta como si se lo contaras a un amigo; lo que no puedas explicar, vuelve a leerlo.","Luego intenta el problema: si fallas, te explico por qué y lo intentas otra vez."],ej:`Tema: ${lessonName(i)}. Escribe 3 ideas clave y un ejemplo de cada una.`,err:"Leer sin escribir nada: se olvida rápido."};
-  return `<div class="plus-detail"><h3>📖 Explicación paso a paso</h3><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p><b>✏️ Ejemplo resuelto:</b> ${esc(d.ej)}</p><p><b>⚠️ Error común:</b> ${esc(d.err)}</p></div>`;
+// Botón +: explicación detallada PROPIA de cada problema (25 × 8). [ejemplo parecido resuelto, trampa de este problema]
+// Nunca muestra la pregunta ni su respuesta: usa números distintos.
+const PD=[
+[["35 + 48 → unidades: 5 + 8 = 13, escribo 3 y llevo 1 → decenas: 3 + 4 + 1 = 8 → 83.","Cuando las unidades pasan de 9, no olvides sumar el 1 que llevas a las decenas."],
+ ["60 − 27 → 0 − 7 no se puede: pido prestado y queda 10 − 7 = 3 → decenas: 5 − 2 = 3 → 33. Compruebo: 33 + 27 = 60.","Si arriba hay un 0, pide prestado; no restes al revés (7 − 0)."],
+ ["−5 + 9 → signos distintos → 9 − 5 = 4 → gana el 9 (positivo) → 4.","El signo del resultado lo pone el número más grande, no el primero."],
+ ["−3 − 5 → los dos te mueven a la izquierda en la recta → −8.","Dos negativos se juntan: el resultado es más negativo, nunca positivo."],
+ ["−8 + 3 → signos distintos → 8 − 3 = 5 → gana el 8 (negativo) → −5.","Que el positivo vaya segundo no cambia nada: manda el más grande."],
+ ["6 − (−2) → los dos menos se vuelven más → 6 + 2 = 8.","Restar un negativo NO es restar: es sumar."],
+ ["10 − (−4) → − (−4) se convierte en + 4 → 10 + 4 = 14.","Fíjate en los dos signos juntos: menos y menos dan más."],
+ ["−5 − (−5) → −5 + 5 → 0.","Un número menos él mismo siempre da 0, aunque sea negativo."]],
+[["6 × 7 → 6 × 5 + 6 × 2 = 30 + 12 = 42.","No confundas multiplicar con sumar: 6 × 7 no es 13."],
+ ["56 ÷ 8 → ¿qué número por 8 da 56? → 7, porque 8 × 7 = 56.","Comprueba multiplicando tu respuesta por el divisor."],
+ ["(−3) × 5 → 3 × 5 = 15 → signos distintos → −15.","Primero multiplica sin signos y al final decide el signo."],
+ ["(−4) × (−3) → 4 × 3 = 12 → signos iguales → +12.","Dos negativos multiplicados dan positivo."],
+ ["−42 ÷ 6 → 42 ÷ 6 = 7 → signos distintos → −7.","La división usa la misma ley de signos que la multiplicación."],
+ ["5 + 2 × 6 → primero 2 × 6 = 12 → luego 5 + 12 = 17.","No sumes primero por ir de izquierda a derecha: × va antes que +."],
+ ["30 − 18 ÷ 6 → primero 18 ÷ 6 = 3 → luego 30 − 3 = 27.","La división se resuelve antes que la resta, aunque esté escrita después."],
+ ["0 ÷ 7 = 0 (repartir nada da nada). 7 ÷ 0 no existe (ningún número por 0 da 7).","No es lo mismo dividir el 0 que dividir ENTRE 0."]],
+[["2/7 + 3/7 → mismo denominador → 2 + 3 = 5 → 5/7.","El denominador se queda igual; no se suma."],
+ ["3/4 × 2/5 → arriba 3 × 2 = 6 → abajo 4 × 5 = 20 → 6/20 = 3/10.","Al multiplicar no necesitas denominador común."],
+ ["1/3 + 1/4 → común 12 → 4/12 + 3/12 = 7/12.","Convierte las dos fracciones antes de sumar."],
+ ["6/9 → divido arriba y abajo entre 3 → 2/3.","Simplificar no cambia el valor de la fracción."],
+ ["5/6 − 1/4 → común 12 → 10/12 − 3/12 = 7/12.","Usa el mínimo común: así los números quedan más pequeños."],
+ ["3/4 ÷ 2/3 → 3/4 × 3/2 = 9/8.","Se voltea solo la segunda fracción, nunca la primera."],
+ ["4/9 ÷ 5/2 → 4/9 × 2/5 = 8/45.","Cambiar ÷ por × y voltear la segunda van siempre juntos."],
+ ["2/5 + 2/5 → 4/5 (no 4/10).","Si los denominadores ya son iguales, no se tocan."]],
+[["10% de 250 → 250 ÷ 10 = 25.","El 10% es más chico que el número; no es el total."],
+ ["40% → 40 ÷ 100 = 0.40 = 0.4.","Para pasar de % a decimal, mueve el punto dos lugares a la izquierda."],
+ ["25% de 80 → la cuarta parte → 80 ÷ 4 = 20.","25% no es restar 25; es multiplicar por 0.25."],
+ ["0.75 → × 100 → 75%.","De decimal a %, se multiplica por 100."],
+ ["0.4 × 0.3 → 4 × 3 = 12 → dos decimales en total → 0.12.","Cuenta los decimales de los dos números, no solo de uno."],
+ ["$100 sube 10% → $110; luego baja 10% de 110, que es 11 → $99.","El segundo porcentaje se calcula sobre el precio nuevo."],
+ ["20% de descuento → pagas 100% − 20% = 80% → precio × 0.80.","Multiplicar por el % del descuento te da el ahorro, no lo que pagas."],
+ ["$80 sube 25% → $100; luego baja 25% → $75.","Subir y bajar el mismo porcentaje nunca te regresa al inicio."]],
+[["3x + 5 = 17 → resto 5: 3x = 12 → divido entre 3: x = 4 → compruebo: 3·4 + 5 = 17 ✓.","No te quedes en '3x = 12': falta dividir."],
+ ["5x + 2 = 12 → 5x = 10 → x = 2.","Primero el número que suma, después el que multiplica."],
+ ["6x + 6 = 30 → 6x = 24 → x = 4.","Si sumas el número en vez de restarlo, el resultado sale demasiado grande."],
+ ["¿x = 2 resuelve 4x − 1 = 7? → 4·2 − 1 = 8 − 1 = 7 ✓ → sí.","Para comprobar, sustituye en la ecuación ORIGINAL."],
+ ["4x − 3 = 13 → sumo 3: 4x = 16 → x = 4.","Lo que resta pasa sumando, no restando."],
+ ["10 − 3x = 4 → resto 10: −3x = −6 → divido entre −3: x = 2.","Negativo entre negativo da positivo: cuida el signo de la x."],
+ ["2x − 8 = 0 → el −8 pasa sumando: 2x = 8 → x = 4.","Al cambiar de lado, el número cambia de signo."],
+ ["3x + 3 = 12 → 3x = 9 → x = 3, y no hay otra.","Una ecuación sin x² tiene una sola solución."]],
+[["3(x + 2) = 15 → 3x + 6 = 15 → 3x = 9 → x = 3.","El número de afuera también multiplica al número de adentro."],
+ ["4(x − 5) = 4x − 20.","Multiplica el de afuera por el segundo término también."],
+ ["5(x − 2) = 10 → divido entre 5: x − 2 = 2 → x = 4.","Dividir primero entre el número de afuera ahorra pasos."],
+ ["−3(x − 4) = −3x + 12.","Negativo por negativo da positivo."],
+ ["6(x + 1) = 42 → x + 1 = 7 → x = 6.","No restes antes de quitar el paréntesis."],
+ ["2(x + 3) − x = 9 → 2x + 6 − x = 9 → x + 6 = 9 → x = 3.","Después de distribuir, junta las x que quedaron sueltas."],
+ ["−(x − 7) = −x + 7.","El menos de afuera cambia TODOS los signos de adentro."],
+ ["3(x + 4) = 3x + 12, no 3x + 4.","Multiplica también el último término."]],
+[["y = x y x + y = 8 → x + x = 8 → 2x = 8 → x = 4, y = 4.","Después de sustituir, junta las x."],
+ ["y = 3x y x + y = 12 → x + 3x = 12 → 4x = 12 → x = 3, y = 9.","Cambia la letra por su valor completo."],
+ ["y = x + 2 y x + y = 10 → x + x + 2 = 10 → 2x = 8 → x = 4, y = 6.","No olvides el número que acompaña a la x al sustituir."],
+ ["¿x = 1, y = 4 cumple x + y = 5 y y = 3x + 1? → 1 + 4 = 5 ✓ y 3·1 + 1 = 4 ✓ → sí.","Debe cumplir las dos ecuaciones, no solo una."],
+ ["x = 3y y x + y = 16 → 3y + y = 16 → 4y = 16 → y = 4, x = 12.","Fíjate qué letra te piden al final."],
+ ["y = 5 − x y 3x + y = 11 → 3x + 5 − x = 11 → 2x = 6 → x = 3, y = 2.","Cuidado con el −x: se resta de las otras x."],
+ ["x = 6 y y = 2 − x → y = 2 − 6 = −4.","El resultado puede ser negativo."],
+ ["Si encuentras x = 3, todavía falta y: la calculas sustituyendo x = 3 en una ecuación.","Un sistema tiene DOS respuestas."]],
+[["x + y = 12 y x − y = 4 → sumo: 2x = 16 → x = 8, y = 4.","Sumar elimina la letra que tiene + en una ecuación y − en la otra."],
+ ["(x + y = 9) + (x − y = 3) → 2x = 12 → x = 6.","Suma también los números de la derecha."],
+ ["3x + y = 14 y x − y = 2 → sumo: 4x = 16 → x = 4, y = 2.","Al sumar, las x también se suman: 3x + x = 4x."],
+ ["x + 3y = 10 y x − 3y = 4 → +3y y −3y se cancelan al sumar → 2x = 14 → x = 7.","Opuestos se suman; iguales se restan."],
+ ["x + y = 7 y x + 2y = 10 → resto la primera de la segunda: y = 3 → x = 4.","Restar elimina la letra que tiene el mismo número en las dos."],
+ ["3x + 2y = 13 y x + y = 5 → multiplico la segunda por 2: 2x + 2y = 10 → resto: x = 3 → y = 2.","Multiplica la ecuación COMPLETA antes de restar."],
+ ["x − y = 3 multiplicada por 3 → 3x − 3y = 9.","El lado derecho también se multiplica."],
+ ["2x + y = 4 multiplicada por 2 → 4x + 2y = 8 (los dos lados).","Si solo multiplicas un lado, la ecuación cambia."]],
+[["2x² + 3x − 7 = 0 → a = 2, b = 3, c = −7.","Cada coeficiente se lleva el signo que tiene delante."],
+ ["Con a = 1, b = 4 y c = 3: b² − 4ac = 16 − 12 = 4.","El 4 multiplica a a y a c juntos."],
+ ["x² − 7x + 10 = 0 → Δ = 49 − 40 = 9 → x = (7 ± 3) ÷ 2 → 5 y 2.","−b cambia el signo de b: si b es −7, −b es 7."],
+ ["x² + 2x + 5 = 0 → Δ = 4 − 20 = −16 → negativo → no hay soluciones reales.","No existe raíz cuadrada real de un número negativo."],
+ ["x² + 6x + 9 = 0 → Δ = 36 − 36 = 0 → una sola solución: x = −3.","Es b² MENOS 4ac, no más."],
+ ["x² − 25 = 0 → x² = 25 → x = 5 o x = −5.","Una raíz cuadrada da dos soluciones: la + y la −."],
+ ["x² − 4x + 3 = 0 → −b = 4 → x = (4 ± √4) ÷ 2 → 3 y 1.","−b es el contrario de b; no lo confundas con c."],
+ ["En 3x² + 2x − 1 = 0 se divide entre 2a = 2·3 = 6.","Cuando a no es 1, el denominador cambia."]],
+[["x² + 7x + 12 → 3 · 4 = 12 y 3 + 4 = 7 → (x + 3)(x + 4).","Los dos números deben cumplir el producto Y la suma."],
+ ["x² − 49 = (x + 7)(x − 7).","Va la raíz del número (√49 = 7), no el número."],
+ ["x² − 8x + 15 → (−3)(−5) = 15 y −3 − 5 = −8 → (x − 3)(x − 5).","Si c es + y b es −, los dos números son negativos."],
+ ["x² + 4 no es (x + 2)(x − 2), porque eso da x² − 4.","Solo la RESTA de cuadrados se factoriza así."],
+ ["x² + 2x − 15 → 5 · (−3) = −15 y 5 − 3 = 2 → (x + 5)(x − 3).","Si c es negativo, un número es + y el otro −."],
+ ["3x² + 9x → factor común 3x → 3x(x + 3).","Saca el número Y la letra que se repiten."],
+ ["x² − 36 = (x + 6)(x − 6).","Un paréntesis lleva + y el otro −."],
+ ["(x + 5)² = x² + 10x + 25.","El término del medio es el doble del producto: 2·5·x."]],
+[["3³ → 3 · 3 · 3 = 27.","El exponente no multiplica a la base: 3³ no es 9."],
+ ["x⁴ · x³ → 4 + 3 = 7 → x⁷.","Al multiplicar, los exponentes se suman."],
+ ["(x²)⁴ → 2 · 4 = 8 → x⁸.","Potencia de potencia: los exponentes se multiplican."],
+ ["7⁰ = 1, porque 7² ÷ 7² = 1.","Exponente 0 da 1, no 0."],
+ ["x⁹ ÷ x² → 9 − 2 = 7 → x⁷.","Al dividir, los exponentes se restan."],
+ ["3⁻² → 1 ÷ 3² = 1/9.","El exponente negativo da fracción, no número negativo."],
+ ["(3x)² → 3² · x² = 9x².","El número de adentro también se eleva."],
+ ["(−3)² = 9, pero −3² = −9.","Sin paréntesis, el signo menos no se eleva."]],
+[["√64 → ¿qué número al cuadrado da 64? → 8.","La raíz no es dividir entre 2."],
+ ["√18 = √(9 · 2) = 3√2.","El cuadrado perfecto sale de la raíz como su raíz."],
+ ["√72 = √(36 · 2) = 6√2.","Busca el cuadrado perfecto más grande."],
+ ["√36 + √64 = 6 + 8 = 14, pero √100 = 10.","Las raíces no se suman por dentro."],
+ ["√3 · √12 = √36 = 6.","Al multiplicar raíces, multiplica lo de adentro."],
+ ["2√5 + 4√5 = 6√5.","Solo se suman los números de afuera; la raíz se queda igual."],
+ ["1/√3 → multiplico arriba y abajo por √3 → √3/3.","√a · √a = a."],
+ ["√((−4)²) = √16 = 4, no −4.","La raíz cuadrada nunca da negativo."]],
+[["x + 5 > 9 → resto 5: x > 4.","Sumar o restar no voltea el signo."],
+ ["3x < 12 → x < 4.","Dividir entre un positivo deja el signo igual."],
+ ["2x − 3 ≥ 5 → 2x ≥ 8 → x ≥ 4.","Despeja igual que una ecuación."],
+ ["−x > 5 → multiplico por −1 → x < −5.","Multiplicar por un negativo voltea el signo."],
+ ["4x + 2 < 18 → 4x < 16 → x < 4.","No olvides dividir al final."],
+ ["−3x > 9 → divido entre −3 → x < −3.","Al dividir entre un negativo, > se vuelve <."],
+ ["−4x ≤ 8 → divido entre −4 → x ≥ −2.","≤ se vuelve ≥ al dividir entre un negativo."],
+ ["6 − x > 2 → −x > −4 → x < 4.","El −x esconde un negativo: hay que voltear."]],
+[["f(x) = 3x + 2 → f(4) = 3·4 + 2 = 14.","Haz todas las operaciones de la regla, no solo la primera."],
+ ["f(x) = x² → f(5) = 5 · 5 = 25.","Elevar al cuadrado es multiplicar por sí mismo."],
+ ["f(x) = x² − 2x → f(3) = 9 − 6 = 3.","Sustituye en CADA x."],
+ ["f(x) = 8 → f(1) = 8 y f(100) = 8.","Si no hay x, el resultado nunca cambia."],
+ ["f(x) = 2x − 1 → f(−3) = 2·(−3) − 1 = −6 − 1 = −7.","Pon el negativo entre paréntesis."],
+ ["f(x) = x² → f(−5) = (−5)² = 25.","Negativo al cuadrado da positivo."],
+ ["f(x) = x² + 3 → f(b + 2) = (b + 2)² + 3.","Solo cambias la x; lo demás se queda."],
+ ["f(x) = 3x → f(a + b) = 3(a + b) = 3a + 3b.","Mete la expresión completa entre paréntesis."]],
+[["y = 5x − 1 → pendiente 5; corta el eje y en −1.","La pendiente es el número pegado a la x."],
+ ["Puntos (2, 3) y (4, 7) → m = (7 − 3) ÷ (4 − 2) = 4 ÷ 2 = 2.","Arriba las y, abajo las x, en el mismo orden."],
+ ["(0, 1) y (2, 9) → m = (9 − 1) ÷ (2 − 0) = 8 ÷ 2 = 4.","Si lo pones al revés, te sale la inversa."],
+ ["y = 4 es horizontal: (1, 4) y (5, 4) → m = 0 ÷ 4 = 0.","Si y no cambia, la pendiente es 0."],
+ ["(1, 6) y (3, 2) → m = (2 − 6) ÷ (3 − 1) = −4 ÷ 2 = −2.","Si la recta baja, la pendiente es negativa."],
+ ["y = 4x − 3 → corta el eje y en −3.","b es el número suelto, no el que acompaña a x."],
+ ["m = 3 y punto (2, 7) → 7 = 3·2 + b → b = 1.","Despeja b restando."],
+ ["y = 3x + 2 y y = 3x − 1 tienen la misma pendiente → son paralelas.","Misma pendiente → nunca se cruzan."]],
+[["x³ → bajo el 3 y le resto 1 → 3x².","Derivar baja el exponente; integrar lo sube."],
+ ["x⁷ → 7x⁶.","Baja el exponente original, no el nuevo."],
+ ["5x³ → 5 · 3x² = 15x².","El número de adelante se multiplica por el exponente."],
+ ["La derivada de 12 es 0.","Un número solo no cambia: su derivada es 0."],
+ ["x⁴ + 3x → 4x³ + 3.","La derivada de 3x es 3, sin x."],
+ ["1/x² = x⁻² → −2x⁻³ = −2/x³.","Con exponente negativo, el resultado lleva signo menos."],
+ ["∛x = x^(1/3) → su derivada es (1/3)x^(−2/3).","Primero escribe la raíz como potencia."],
+ ["La derivada de 9x es 9.","x¹ al derivar se vuelve 1."]],
+[["(x + 4)² → 2(x + 4) · 1 = 2(x + 4).","Lo de adentro se queda igual en el primer paso."],
+ ["(2x + 5)³ → 3(2x + 5)² · 2 = 6(2x + 5)².","Multiplica por la derivada de adentro."],
+ ["(3x − 1)² → 2(3x − 1) · 3 = 6(3x − 1).","No olvides el número que acompaña a la x de adentro."],
+ ["(x² + 4)² → 2(x² + 4) · 2x = 4x(x² + 4).","Afuera por adentro."],
+ ["(3x)² → 2(3x) · 3 = 18x. Compruebo: (3x)² = 9x² y su derivada es 18x ✓.","Sin el ·3 de adentro, la respuesta queda incompleta."],
+ ["√(x² + 4) → (1/2)(x² + 4)^(−1/2) · 2x = x/√(x² + 4).","El 2 de 2x se cancela con el 1/2."],
+ ["(x² + 3)⁴ → 4(x² + 3)³ · 2x = 8x(x² + 3)³.","Deriva lo de adentro; no lo copies."],
+ ["(2x)³ → 3(2x)² · 2 = 6(2x)² = 24x².","Casi todos olvidan multiplicar por la derivada de adentro."]],
+[["x · x³ → 1·x³ + x·3x² = x³ + 3x³ = 4x³.","No es multiplicar las dos derivadas."],
+ ["x²(x + 2) → f'g + fg' = 2x(x + 2) + x²·1.","En el segundo término se deriva la segunda función."],
+ ["x²(x + 3) → 2x(x + 3) + x² = 3x² + 6x.","No olvides el segundo término: f·g'."],
+ ["(x/x²)' → (1·x² − x·2x) ÷ x⁴ = −x² ÷ x⁴ = −1/x².","El orden importa porque hay una resta."],
+ ["x/(x + 2) → (1·(x + 2) − x·1) ÷ (x + 2)² = 2/(x + 2)².","Abajo va el denominador al cuadrado."],
+ ["x³/x → simplifico: x² → su derivada es 2x.","Si se puede simplificar, hazlo antes de derivar."],
+ ["(f/g)' con g = x + 1 → abajo va (x + 1)².","El denominador siempre va al cuadrado."],
+ ["(x · x)' = 2x, pero f'·g' daría 1·1 = 1.","Por eso existe la regla del producto."]],
+[["∫4x dx → 4 · x²/2 = 2x² + C.","Subes el exponente y divides entre el nuevo."],
+ ["∫x⁵ dx = x⁶/6 + C.","Divides entre el exponente NUEVO."],
+ ["∫6x² dx → 6 · x³/3 = 2x³ + C.","El número de adelante también se divide."],
+ ["∫7 dx = 7x + C.","La integral de un número lleva x."],
+ ["∫(6x² + 1) dx = 2x³ + x + C.","Integra cada término por separado."],
+ ["∫3/x dx = 3 ln|x| + C.","1/x es el único caso donde no sirve la regla de la potencia."],
+ ["∫8x dx = 4x² + C.","Toda integral indefinida lleva + C."],
+ ["∫x dx = x²/2 + C (no x²).","Te faltaría dividir y sumar C."]],
+[["∫2x(x² + 3) dx → u = x² + 3, du = 2x dx → ∫u du = u²/2 → (x² + 3)²/2 + C.","El 2x desaparece porque ya es du."],
+ ["u = x³ + 1 → du = 3x² dx.","du es la derivada de u por dx."],
+ ["∫2x(x² + 1)⁵ dx → u = x² + 1 → ∫u⁵ du = u⁶/6 → (x² + 1)⁶/6 + C.","Al integrar, el exponente sube."],
+ ["∫cos(5x) dx → u = 5x, du = 5dx → sen(5x)/5 + C.","Compensa el número de adentro."],
+ ["∫3x²·e^(x³) dx → u = x³, du = 3x² dx → e^(x³) + C.","∫eᵘ du = eᵘ."],
+ ["∫x(x² + 4)² dx → du = 2x dx → x dx = du/2 → (1/2)·u³/3 = (x² + 4)³/6 + C.","Si falta un número para du, divide."],
+ ["∫u² du = u³/3 → con u = x + 5: (x + 5)³/3 + C.","Al final cambia u por lo que valía."],
+ ["∫sen(3x) dx = −cos(3x)/3 + C.","Falta dividir entre el número de adentro."]],
+[["∫x·sen x dx → u = x (al derivar se vuelve 1).","u es lo que se simplifica al derivar."],
+ ["Con u = x² y dv = cos x dx: derivas u → du = 2x dx; integras dv → v = sen x. Ya tienes las 4 piezas para armar la fórmula.","En la integral nueva no van las mismas piezas que en la original: se intercambian."],
+ ["∫2x·eˣ dx → u = 2x, v = eˣ → 2xeˣ − ∫2eˣ dx = 2xeˣ − 2eˣ + C.","No olvides restar la segunda integral."],
+ ["En ∫x·ln x dx, LIATE dice u = ln x (la L va antes que la A).","Lo que aparece antes en LIATE suele ser u."],
+ ["∫x·sen x dx → u = x, v = −cos x → −x cos x + ∫cos x dx = −x cos x + sen x + C.","Cuida los signos de sen y cos."],
+ ["∫2 ln x dx → u = ln x, dv = 2dx → 2x ln x − ∫2x·(1/x) dx = 2x ln x − 2x + C.","Truco: usa dv = dx cuando solo hay un logaritmo."],
+ ["−(−cos x) = +cos x → ∫cos x dx = +sen x.","Dos signos menos dan más."],
+ ["Con u = eˣ y dv = x dx, la nueva integral tiene x²: más difícil.","Si la integral se complica, cambia u."]],
+[["Opuesto 5, hipotenusa 13 → sen θ = 5/13.","Seno: opuesto entre hipotenusa (SOH)."],
+ ["sen²30° + cos²30° = 1/4 + 3/4 = 1.","Para cualquier ángulo, la suma da lo mismo."],
+ ["Opuesto 8, hipotenusa 10 → sen θ = 8/10 = 4/5.","No confundas con coseno (adyacente)."],
+ ["sen 45° ÷ cos 45° = (√2/2) ÷ (√2/2) = 1 = tan 45°.","Tangente = seno ÷ coseno."],
+ ["cos 60° = 1/2, igual que sen 30°.","Memoriza la tabla de 30°, 45° y 60°."],
+ ["cos 0° = 1 y cos 180° = −1.","No confundas los valores del coseno con los del seno."],
+ ["sen x = 5/13 → cos²x = 1 − 25/169 = 144/169 → cos x = 12/13.","Eleva al cuadrado antes de restar."],
+ ["sen(2·30°) = sen 60° = √3/2, pero 2·sen 30° = 1.","Por eso sen(2x) no es 2 sen x."]],
+[["log₂ 16 → 2⁴ = 16 → 4.","El logaritmo te da el exponente."],
+ ["log(2·5) = log 2 + log 5 = log 10 = 1.","Multiplicar adentro → sumar afuera."],
+ ["log 100 = 2, porque 10² = 100.","Cuenta los ceros."],
+ ["log₇ 1 = 0, porque 7⁰ = 1.","El logaritmo de 1 siempre es 0."],
+ ["log₂ 32 → 2·2·2·2·2 = 32 → 5.","Cuenta cuántas veces multiplicas la base."],
+ ["log(x⁵) = 5 log x.","El exponente baja multiplicando."],
+ ["log₃ x = 2 → x = 3² = 9.","La base se eleva al resultado del log."],
+ ["log(2 + 3) = log 5 ≈ 0.70, pero log 2 + log 3 = log 6 ≈ 0.78.","No hay regla para el log de una suma."]],
+[["¿x = 4 resuelve 3x − 2 = 10? → 3·4 − 2 = 10 ✓.","Sustituir es más rápido que volver a resolver."],
+ ["38 × 52 ≈ 40 × 50 = 2000 (exacto: 1976).","Redondea a decenas para estimar."],
+ ["302 × 4 ≈ 300 × 4 = 1200.","Cuenta bien los ceros."],
+ ["64 × 5 → 640 ÷ 2 = 320.","×10 y luego ÷2 es lo mismo que ×5."],
+ ["15% de 60 → 10% = 6 y 5% = 3 → 9.","El 5% es la mitad del 10%."],
+ ["Si encuentras x = 7 y y = 3 y te piden y, contestas 3.","Subraya qué te piden."],
+ ["x² = 49 → x = 7 o x = −7.","Las dos soluciones cuentan."],
+ ["Si un lado de un triángulo te da −5 cm, revisa los signos.","Una longitud nunca es negativa."]],
+[["2x − 6 = 8 → 2x = 14 → x = 7.","Tema ecuaciones: lo que resta pasa sumando."],
+ ["d/dx 2x⁵ = 10x⁴.","Tema derivadas: multiplica por el exponente y réstale 1."],
+ ["x² − 81 = (x + 9)(x − 9).","Tema factorización: va la raíz de cada término."],
+ ["3⁻² = 1/9.","Tema potencias: exponente negativo = fracción."],
+ ["(1, 3) y (3, 11) → m = 8 ÷ 2 = 4.","Tema recta: y arriba, x abajo."],
+ ["∫(4x + 1) dx = 2x² + x + C.","Tema integrales: término por término y + C."],
+ ["−(3x − 5) = −3x + 5.","Tema paréntesis: el menos cambia todos los signos."],
+ ["1/3 + 1/6 → 2/6 + 1/6 = 3/6 = 1/2.","Tema fracciones: denominador común."]]
+];
+
+// Botón +: SIEMPRE específico del problema (nunca la misma explicación para todos)
+const HOWTO={mc:"Resuélvelo primero en tu cuaderno y al final compara con las opciones.",fill:"Piensa qué pieza le falta a la fórmula: un número, un signo o una letra.",tf:"Pruébalo con un ejemplo con números: si falla una sola vez, es falso."};
+function detailHTML(i,k,q){
+  const pd=isMath()?PD[i][k]:null;
+  return `<div class="plus-detail"><h3>📖 Explicación detallada de este problema (${k+1} de ${NP})</h3>
+  <p><b>🎯 Lo que vas a hacer:</b> ${KIND[q.t]} • nivel ${LEVEL[k]}. ${esc(q.x||"")}</p>
+  ${pd?`<p><b>✏️ Ejemplo parecido, resuelto paso a paso:</b> ${esc(pd[0])}</p><p><b>⚠️ Ojo en este problema:</b> ${esc(pd[1])}</p>`
+     :`<p><b>🧭 Cómo atacarlo:</b> ${HOWTO[q.t]}</p><p><b>📖 Dónde repasarlo:</b> ${pgTxt(i)} de tu material de ${esc(S.subject)}.</p>`}
+  </div>`;
 }
 // Otras asignaturas: banco corto que se reparte en las 25 lecciones
 const OTHER={
@@ -539,13 +767,13 @@ const GENERIC=s=>[M(`¿Qué es lo más útil para aprender ${s}?`,"Practicar con
 // ----- Guardado POR MATERIA: "materia_actual" + "progreso_<materia>" -----
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const keyOf=m=>"progreso_"+m.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
-const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null});
+const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null,exam:null});
 LS.del("retoSP7"); // clave global vieja: prohibida
 let S=fresh("Matemáticas");
 const curMateria=LS.get("materia_actual");
 if(curMateria){try{Object.assign(S,JSON.parse(LS.get(keyOf(curMateria))||"{}"),{subject:curMateria})}catch(e){}}
 function save(){
-  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,
+  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,exam:S.exam,
     leccion:S.res?S.res.l+1:1,pregunta:S.res?S.res.k+1:1,problemasHechos:probsDone(),
     leccionesCompletas:Array.from({length:NL},(_,i)=>i+1).filter(i=>solved(i-1)>=NP)};
   LS.set("materia_actual",S.subject);LS.set(keyOf(S.subject),JSON.stringify(d));LS.set("progreso_actual",JSON.stringify(d));
@@ -574,7 +802,7 @@ const lessonsDone=()=>{let n=0;for(let i=0;i<NL;i++)if(solved(i)>=NP)n++;return 
 const probsDone=()=>{let n=0;for(let i=0;i<NL;i++)n+=solved(i);return n};
 const unlocked=i=>i===0||solved(i-1)>=NP;
 
-function show(id){["setup","map","lesson","fin"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",id!=="lesson"&&id!=="fin");scrollTo(0,0)}
+function show(id){VIEW=id;["setup","map","lesson","fin","exam","result","guide"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",!["lesson","fin","exam"].includes(id));scrollTo(0,0)}
 
 // ---------- SETUP ----------
 function renderSetup(){
@@ -649,79 +877,191 @@ function renderMap(){
     }
     h+="</div>";
   }
-  if(lessonsDone()>=NL)h+=`<div class="card" style="text-align:center"><h2>¡Terminaste los 200 problemas! 🏁</h2><p>Repasa cualquier lección cuando quieras.</p></div>`;
+  const ld=lessonsDone();
+  if(ld>=NL)h+=`<div class="card exam-card"><h2>📝 Examen final</h2><p>20 preguntas mezcladas de las 25 lecciones. Apruebas con ${PASS} de ${EXN}. Si no apruebas, te armo una guía de refuerzo solo con lo que fallaste.</p>
+    ${S.exam?`<p><b>Tu último resultado: ${S.exam.score} de ${EXN}</b> ${S.exam.score>=PASS?"✅ aprobado":"• todavía no"}</p>`:""}
+    <button class="btn y" id="goExam">${S.exam?"📝 Repetir examen final":"📝 Empezar examen final"}</button>
+    ${S.exam&&S.exam.fails.length?`<button class="btn ghost" id="goGuide">📘 Ver mi guía de refuerzo (${S.exam.fails.length})</button>`:""}</div>`;
+  else h+=`<div class="card exam-card locked"><h2>🔒 Examen final</h2><p>Se desbloquea al terminar las 25 lecciones. Llevas ${ld} de ${NL}.</p></div>`;
   $("units").innerHTML=h;
 }
-$("units").addEventListener("click",e=>{const b=e.target.closest(".node");if(b&&!b.classList.contains("lock"))startLesson(+b.dataset.l)});
+$("units").addEventListener("click",e=>{if(e.target.closest("#goExam")){startExam();return}if(e.target.closest("#goGuide")){renderGuide();show("guide");return}const b=e.target.closest(".node");if(b&&!b.classList.contains("lock"))startLesson(+b.dataset.l)});
 $("resumeBtn").onclick=()=>{const r=S.res;if(r)startLesson(r.l,r.k)};
 
-// ---------- LECCIÓN ----------
-let L={};
+// ---------- LECCIÓN / PRÁCTICA DE REFUERZO ----------
+// L.mode: "lesson" (8 problemas de una lección) o "review" (solo lo que fallaste en el examen)
+let L={},VIEW="setup";
+const itemQ=it=>problems(it.i)[it.k];
 function startLesson(i,k){
   if(k==null)k=solved(i)<NP?solved(i):0;
-  L={i,qs:problems(i),k,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
+  L={mode:"lesson",items:Array.from({length:NP},(_,j)=>({i,k:j})),pos:k,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
   S.res={l:i,k};save();show("lesson");renderQ();
+}
+function startReview(){
+  const f=(S.exam&&S.exam.fails)||[];if(!f.length)return;
+  L={mode:"review",items:f.map(x=>({i:x.i,k:x.k})).sort((a,b)=>a.i-b.i||a.k-b.k),pos:0,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
+  show("lesson");renderQ();
 }
 const correctIdx=q=>q.t==="tf"?(q.a?0:1):q.a;
 const optsOf=q=>q.t==="tf"?["Verdadero","Falso"]:q.o;
 function shuffle(a,seed){let s=seed+1;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const orderOf=(q,it)=>q.t==="tf"?[0,1]:shuffle(q.o.map((_,j)=>j),it.i*11+it.k);
+function fillHTML(q,selText){return q.t==="fill"?`<div class="formula">${esc(q.f).replace("___",selText!=null?`<span class="blank">${esc(selText)}</span>`:'<span class="blank">&nbsp;?&nbsp;</span>')}</div>`:""}
 function renderQ(){
-  const q=L.qs[L.k];
-  $("lBar").style.width=(L.k/NP*100)+"%";
-  $("where").textContent=`Lección ${L.i+1} de ${NL} • Pregunta ${L.k+1} de ${NP}`;
-  const foot=$("foot"),btn=$("footBtn");foot.className="foot";$("fb").innerHTML="";
+  const it=L.items[L.pos],q=itemQ(it),n=L.items.length;
+  $("lBar").style.width=(L.pos/n*100)+"%";
+  $("where").textContent=L.mode==="lesson"?`Lección ${it.i+1} de ${NL} • Pregunta ${it.k+1} de ${NP}`:`🔁 Refuerzo • Problema ${L.pos+1} de ${n} • Lección ${it.i+1}`;
+  $("exitL").textContent=L.mode==="lesson"?"⏸ Salir y seguir después":"← Volver a mi guía";
+  const btn=$("footBtn");$("foot").className="foot";$("fb").innerHTML="";
   if(L.phase==="learn"){
     // Paso 1: explica SOLO el tema, sin mostrar la pregunta
-    $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende el tema</div><div class="q">${esc(lessonName(L.i))}</div>
-    ${L.k===0||!q.x?`<div class="card learn">${esc(lessonX(L.i))}</div>`:""}
-    ${q.x?`<div class="card ${L.k===0?"tip":"learn"}">👉 ${esc(q.x)}</div>`:""}
+    $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende el tema</div><div class="q">${esc(lessonName(it.i))}</div>
+    ${it.k===0||!q.x||L.mode==="review"?`<div class="card learn">${esc(lessonX(it.i))}</div>`:""}
+    ${q.x?`<div class="card ${it.k===0||L.mode==="review"?"tip":"learn"}">👉 ${esc(q.x)}</div>`:""}
     <button class="plus-btn" id="plusBtn" aria-expanded="${L.plus}">${L.plus?"− Ocultar la explicación detallada":"+ No entiendo nada, explícamelo más detallado"}</button>
-    ${L.plus?detailHTML(L.i):""}
-    <p class="mute">Lee con calma. Luego te pongo el problema ${L.k+1} de ${NP}.</p>`;
+    ${L.plus?detailHTML(it.i,it.k,q):""}
+    <p class="mute">Lee con calma. Luego te pongo el problema.</p>`;
     btn.className="btn y";btn.textContent="¡Entendido! Dame el problema →";btn.disabled=false;return;
   }
-  const opts=optsOf(q),order=q.t==="tf"?[0,1]:shuffle(opts.map((_,j)=>j),L.i*11+L.k);L.order=order;
-  let fill="";
-  if(q.t==="fill"){const shown=L.sel!=null?`<span class="blank">${esc(opts[L.sel])}</span>`:'<span class="blank">&nbsp;?&nbsp;</span>';fill=`<div class="formula">${esc(q.f).replace("___",shown)}</div>`}
-  $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]}<span class="lvl">${LEVEL[L.k]}</span></div><div class="q">${esc(q.q)}</div>${fill}
+  const opts=optsOf(q),order=orderOf(q,it);
+  $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]}<span class="lvl">${LEVEL[it.k]}</span></div><div class="q">${esc(q.q)}</div>${fillHTML(q,L.sel!=null?opts[L.sel]:null)}
   ${L.why?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc(L.why)}<br><b>🔁 Intenta de nuevo</b>: aquí no pierdes nada.</div>`:""}
   <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${L.sel===j?"sel":""} ${L.bad.includes(j)?"bad":""} ${L.solved&&correctIdx(q)===j?"good":""}" data-o="${j}" ${L.bad.includes(j)||L.solved?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
   btn.className="btn";btn.textContent="Comprobar";btn.disabled=L.sel==null;
 }
 $("qBox").addEventListener("click",e=>{if(e.target.closest("#plusBtn")){L.plus=!L.plus;renderQ();if(L.plus)document.querySelector(".plus-detail").scrollIntoView({behavior:"smooth",block:"start"});return}const b=e.target.closest(".opt");if(!b||b.disabled)return;L.sel=+b.dataset.o;renderQ()});
-$("footBtn").onclick=()=>{
-  if(!$("fin").classList.contains("hidden")){renderMap();show("map");return}
-  const q=L.qs[L.k];
+function lessonFoot(){
+  const it=L.items[L.pos],q=itemQ(it);
   if(L.phase==="learn"){L.phase="prob";renderQ();return}
   if(L.solved){
-    L.k++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";L.plus=false;
-    if(L.k>=NP)finish();else renderQ();return;
+    L.pos++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";L.plus=false;
+    if(L.pos>=L.items.length)(L.mode==="lesson"?finish():finishReview());else renderQ();return;
   }
   if(L.sel==null)return;
   if(L.sel===correctIdx(q)){
     L.solved=true;L.why="";
-    S.prog[L.i]=Math.max(solved(L.i),L.k+1);
-    S.res=L.k+1<NP?{l:L.i,k:L.k+1}:(L.i+1<NL?{l:L.i+1,k:solved(L.i+1)<NP?solved(L.i+1):0}:null);
-    save();renderQ();
+    if(L.mode==="lesson"){
+      S.prog[it.i]=Math.max(solved(it.i),it.k+1);
+      S.res=it.k+1<NP?{l:it.i,k:it.k+1}:(it.i+1<NL?{l:it.i+1,k:solved(it.i+1)<NP?solved(it.i+1):0}:null);
+      save();
+    }
+    renderQ();
     $("foot").className="foot ok";$("fb").innerHTML=`¡Bien hecho! <small>${esc(q.e||"")}</small>`;
     const b=$("footBtn");b.className="btn g";b.textContent="Continuar";b.disabled=false;
   }else{
-    L.why=(q.w&&q.w[L.sel])||`«${optsOf(q)[L.sel]}» no es la respuesta. Repasa la idea: ${q.x||lessonX(L.i)}`;
+    L.why=(q.w&&q.w[L.sel])||`«${optsOf(q)[L.sel]}» no es la respuesta. Repasa la idea: ${q.x||lessonX(it.i)}`;
     L.bad.push(L.sel);L.sel=null;renderQ();
     $("foot").className="foot soft";$("fb").innerHTML=`No pasa nada, inténtalo de nuevo 💛<small>Lee arriba por qué está mal y elige otra opción.</small>`;
     $("footBtn").textContent="Elige otra opción";
   }
+}
+$("exitL").onclick=()=>{
+  if(L.mode==="review"){renderGuide();show("guide");return}
+  const it=L.items[L.pos];
+  S.res={l:it.i,k:L.solved?Math.min(it.k+1,NP-1):it.k};if(L.solved&&it.k+1>=NP)S.res=it.i+1<NL?{l:it.i+1,k:0}:null;
+  save();renderMap();show("map");
 };
-$("exitL").onclick=()=>{S.res={l:L.i,k:L.solved?Math.min(L.k+1,NP-1):L.k};if(L.solved&&L.k+1>=NP)S.res=L.i+1<NL?{l:L.i+1,k:0}:null;save();renderMap();show("map")};
+let finToExam=false;
 function finish(){
-  $("lBar").style.width="100%";
-  const [a,b]=pageRange(L.i),ld=lessonsDone();
-  $("finMsg").textContent=ld>=NL?"¡Completaste las 25 lecciones y los 200 problemas!":`Llevas ${ld} de ${NL} lecciones y ${probsDone()} de ${TOTAL} problemas. Sigue a tu ritmo.`;
-  $("finPages").innerHTML=`📖 Lección ${L.i+1}: <b>${esc(lessonName(L.i))}</b><br>Repasa en tu material: <b>${pgTxt(L.i).replace("Págs","páginas").replace("Pág","página")}</b> de ${S.pages}.`;
+  const i=L.items[0].i,ld=lessonsDone();
+  $("finTitle").textContent="¡Lección completada!";
+  $("finMsg").textContent=ld>=NL?"¡Completaste las 25 lecciones y los 200 problemas! Ya puedes hacer el examen final.":`Llevas ${ld} de ${NL} lecciones y ${probsDone()} de ${TOTAL} problemas. Sigue a tu ritmo.`;
+  $("finPages").innerHTML=`📖 Lección ${i+1}: <b>${esc(lessonName(i))}</b><br>Repasa en tu material: <b>${pgTxt(i).replace("Págs","páginas").replace("Pág","página")}</b> de ${S.pages}.`;
+  finToExam=ld>=NL;
   $("finNew").classList.toggle("hidden",ld<NL);show("fin");$("foot").className="foot ok";$("fb").innerHTML="";
-  const bt=$("footBtn");bt.className="btn g";bt.textContent="Volver al camino";bt.disabled=false;
+  const bt=$("footBtn");bt.className="btn g";bt.textContent=finToExam?"📝 Ir al examen final →":"Volver al camino";bt.disabled=false;
+}
+function finishReview(){
+  $("finTitle").textContent="¡Refuerzo terminado!";
+  $("finMsg").textContent=`Practicaste las ${L.items.length} que fallaste. Cuando te sientas listo, repite el examen final.`;
+  $("finPages").innerHTML=`📝 El examen nuevo trae otras 20 preguntas mezcladas de las 25 lecciones.`;
+  finToExam=true;$("finNew").classList.add("hidden");show("fin");$("foot").className="foot ok";$("fb").innerHTML="";
+  const bt=$("footBtn");bt.className="btn g";bt.textContent="📝 Repetir examen final →";bt.disabled=false;
 }
 
+// ---------- EXAMEN FINAL (20) ----------
+const EXN=20,PASS=14;
+let E={};
+function startExam(){
+  const ls=shuffle(Array.from({length:NL},(_,i)=>i),Date.now()%9973).slice(0,EXN);
+  const qs=ls.map(i=>({i,k:Math.floor(Math.random()*NP)}));
+  E={qs,pos:0,sel:null,done:false,ans:[]};
+  show("exam");renderExam();
+}
+function renderExam(){
+  const it=E.qs[E.pos],q=itemQ(it),opts=optsOf(q),order=orderOf(q,it);
+  $("eBar").style.width=(E.pos/EXN*100)+"%";
+  $("eWhere").textContent=`Examen final • Pregunta ${E.pos+1} de ${EXN}`;
+  const a=E.ans[E.pos],c=correctIdx(q);
+  $("eBox").innerHTML=`<div class="kind">📝 ${KIND[q.t]} • Tema: ${esc(lessonName(it.i))}</div><div class="q">${esc(q.q)}</div>${fillHTML(q,E.sel!=null?opts[E.sel]:null)}
+  ${E.done&&!a.ok?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc((q.w&&q.w[a.chosen])||"Esa opción no cumple con la regla del tema.")}<br><b>✔️ La correcta era:</b> ${esc(opts[c])}<br><span class="mute">La vas a ver otra vez en tu guía de refuerzo.</span></div>`:""}
+  <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${E.sel===j&&!E.done?"sel":""} ${E.done&&j===c?"good":""} ${E.done&&!a.ok&&j===a.chosen?"bad":""}" data-o="${j}" ${E.done?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
+  const btn=$("footBtn");
+  if(!E.done){$("foot").className="foot";$("fb").innerHTML="";btn.className="btn";btn.textContent="Comprobar";btn.disabled=E.sel==null}
+}
+$("eBox").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled||E.done)return;E.sel=+b.dataset.o;renderExam()});
+function examFoot(){
+  const it=E.qs[E.pos],q=itemQ(it);
+  if(!E.done){
+    if(E.sel==null)return;
+    const ok=E.sel===correctIdx(q);E.ans[E.pos]={ok,chosen:E.sel};E.done=true;renderExam();
+    $("foot").className="foot "+(ok?"ok":"soft");$("fb").innerHTML=ok?"¡Correcta! ✅":`Esta no, y no pasa nada 💛<small>Lee arriba por qué y cuál era la correcta.</small>`;
+    const b=$("footBtn");b.className="btn "+(ok?"g":"");b.textContent=E.pos+1<EXN?"Siguiente pregunta →":"Ver mi resultado →";b.disabled=false;return;
+  }
+  E.pos++;E.sel=null;E.done=false;
+  if(E.pos<EXN){renderExam();return}
+  const fails=E.qs.map((it,j)=>({i:it.i,k:it.k,chosen:E.ans[j].chosen,ok:E.ans[j].ok})).filter(x=>!x.ok).map(({i,k,chosen})=>({i,k,chosen}));
+  S.exam={score:EXN-fails.length,fails,tries:((S.exam&&S.exam.tries)||0)+1};save();
+  renderResult();show("result");
+}
+$("exitE").onclick=()=>{renderMap();show("map")};
+function renderResult(){
+  const x=S.exam,ok=x.score>=PASS,pct=Math.round(x.score/EXN*100);
+  $("rBox").innerHTML=`<div class="big">${ok?"🎉":"💛"}</div><h1>${ok?"¡Aprobaste el examen final!":"Todavía no, y no pasa nada"}</h1>
+  <div class="score">${x.score} de ${EXN}</div><p class="mute">${pct}% • Para aprobar: ${PASS} de ${EXN} (70%)</p>
+  ${x.fails.length?`<p>${ok?"Aun así, te armé una guía con":"Te armé una guía de refuerzo con"} <b>solo las ${x.fails.length} que fallaste</b>, explicadas una por una.</p>`:"<p>¡No fallaste ninguna! 🏆</p>"}
+  ${x.fails.length?`<button class="btn y" id="toGuide">📘 Ver mi guía de refuerzo</button>`:""}
+  <button class="btn" id="reExam">📝 Repetir examen final</button>
+  <button class="btn ghost" id="rMap">Volver al camino</button>`;
+}
+$("rBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="toGuide"){renderGuide();show("guide")}if(b.id==="reExam")startExam();if(b.id==="rMap"){renderMap();show("map")}});
+
+// ---------- GUÍA DE REFUERZO: solo lo que fallaste ----------
+function renderGuide(){
+  const x=S.exam;if(!x){renderMap();show("map");return}
+  const by={};x.fails.forEach(f=>(by[f.i]=by[f.i]||[]).push(f));
+  const ls=Object.keys(by).map(Number).sort((a,b)=>a-b);
+  let h=`<h1>📘 Guía de refuerzo</h1><p>Solo lo que fallaste en el examen final: <b>${x.fails.length} ${x.fails.length===1?"problema":"problemas"}</b> de ${ls.length} ${ls.length===1?"tema":"temas"}. Resultado: ${x.score} de ${EXN}.</p>`;
+  if(!x.fails.length)h+=`<div class="card">¡No fallaste ninguna! No necesitas refuerzo. 🏆</div>`;
+  ls.forEach(i=>{
+    const d=isMath()?DETAIL[i]:null;
+    h+=`<div class="gl"><div class="unit"><b>Lección ${i+1}: ${esc(lessonName(i))}</b><span>Repasa: ${pgTxt(i)} de tu material • ${by[i].length} ${by[i].length===1?"fallo":"fallos"}</span></div>
+    <div class="card learn">${esc(lessonX(i))}</div>
+    ${d?`<details class="card"><summary><b>📖 Repaso completo del tema (paso a paso)</b></summary><ol>${d.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><p><b>⚠️ Error común:</b> ${esc(d.err)}</p></details>`:""}`;
+    by[i].forEach(f=>{
+      const q=problems(f.i)[f.k],opts=optsOf(q),c=correctIdx(q),pd=isMath()?PD[f.i][f.k]:null;
+      h+=`<div class="card gq"><div class="kind">${KIND[q.t]} • ${LEVEL[f.k]}</div><div class="q" style="font-size:18px">${esc(q.q)}</div>${q.t==="fill"?`<div class="formula" style="font-size:20px">${esc(q.f)}</div>`:""}
+      <p class="ga">❌ Tu respuesta: <b>${esc(opts[f.chosen])}</b><br>✔️ La correcta: <b>${esc(opts[c])}</b></p>
+      <p><b>Por qué la tuya está mal:</b> ${esc((q.w&&q.w[f.chosen])||"No cumple la regla del tema.")}</p>
+      <p><b>Cómo se resuelve:</b> ${esc(q.e||"")}</p>
+      ${q.x?`<p><b>La idea clave:</b> ${esc(q.x)}</p>`:""}
+      ${pd?`<p><b>✏️ Practica con uno parecido:</b> ${esc(pd[0])}</p><p><b>⚠️ Ojo:</b> ${esc(pd[1])}</p>`:""}</div>`;
+    });
+    h+="</div>";
+  });
+  if(x.fails.length)h+=`<button class="btn y" id="gPractice">🔁 Practicar solo lo que fallé (${x.fails.length})</button>`;
+  h+=`<button class="btn" id="gExam">📝 Repetir examen final</button><button class="btn ghost" id="gMap">Volver al camino</button>`;
+  $("gBox").innerHTML=h;
+}
+$("gBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="gPractice")startReview();if(b.id==="gExam")startExam();if(b.id==="gMap"){renderMap();show("map")}});
+
+$("footBtn").onclick=()=>{
+  if(VIEW==="fin"){if(finToExam)startExam();else{renderMap();show("map")}return}
+  if(VIEW==="exam"){examFoot();return}
+  if(VIEW==="lesson")lessonFoot();
+};
+
+$("finMap").onclick=()=>{renderMap();show("map")};
 renderSetup();
 if(curMateria){renderMap();show("map")}
 }
