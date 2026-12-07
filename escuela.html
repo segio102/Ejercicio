@@ -54,7 +54,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 .node.cur{background:var(--yel);color:#2a2100;box-shadow:0 7px 0 var(--yelD);animation:pulse 1.6s infinite}
 .node.lock{background:var(--lock);color:var(--mute);box-shadow:0 7px 0 var(--lockD);cursor:not-allowed}
 .node .ring{position:absolute;top:-6px;right:-6px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:99px;font-size:11px;padding:1px 6px}
-.node .lbl{position:absolute;top:80px;left:50%;transform:translateX(-50%);width:190px;font-size:12px;line-height:1.3;color:var(--mute);text-align:center;font-weight:800}
+.node .lbl{position:absolute;top:80px;left:50%;transform:translateX(-50%);width:160px;font-size:12px;line-height:1.3;color:var(--mute);text-align:center;font-weight:800}
 .node .lbl b{display:block;color:var(--ink);font-size:13px}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.node.cur{animation:none}.bar i{transition:none}}
@@ -84,12 +84,11 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 .done-screen{text-align:center;padding-top:40px}
 .done-screen .big{font-size:72px;line-height:1}
 .mute{color:var(--mute);font-size:14px}
-.hint-btn{position:fixed;bottom:110px;right:16px;width:60px;height:60px;border-radius:50%;background:#FFF3B0;border:2px solid #E8A800;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:100;cursor:pointer;padding:0;line-height:1}
-.hint-btn:active{transform:scale(.95)}
-.hint-btn span{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:99px;background:var(--blue);color:#fff;font:900 12px/22px Nunito,sans-serif;padding:0 5px}
-.hints{background:#FFF3B0;border-color:#E8A800;font-weight:700;margin:0 0 14px}
-.hints div+div{margin-top:8px;padding-top:8px;border-top:1px dashed #E8A800}
-.hints b{color:#8a6100}
+.plus-btn{width:100%;padding:12px 16px;margin:12px 0 0 0;border-radius:12px;background:#fff;border:2px dashed #2f5bea;color:#2f5bea;font:700 15px Nunito,sans-serif;text-align:center;cursor:pointer;min-height:48px;white-space:normal}
+.plus-detail{width:100%;padding:16px;margin:12px 0;border-radius:16px;background:#FFF8E1;border:2px solid #E8A800;line-height:1.6;word-wrap:break-word;overflow-wrap:anywhere;font-weight:600}
+.plus-detail h3{margin:0 0 8px;font-size:17px}.plus-detail ol{margin:0 0 10px;padding-left:22px}.plus-detail li{margin-bottom:6px}
+.plus-detail p{color:var(--ink);margin:8px 0 0}
+body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
 #lesson{padding-bottom:70px}
 .warn{background:var(--soft);border:2px solid var(--yelD);border-radius:12px;padding:8px 10px;margin:10px 0 0;font-weight:800;color:var(--ink);font-size:14px}
 .modal{position:fixed;inset:0;background:rgba(24,32,58,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
@@ -161,7 +160,6 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 </section>
 
 </div>
-<button class="hint-btn hidden" id="hintBtn" aria-label="Pista">💡<span id="hintN">3</span></button>
 <div class="modal hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><p id="dlgP"></p><button class="btn" id="dlgOk">Sí, empezar de cero</button><button class="btn ghost" id="dlgNo">Cancelar</button></div></div>
 <div class="foot hidden" id="foot"><div><div class="fb" id="fb"></div><button class="btn" id="footBtn">Comprobar</button></div></div>
 
@@ -437,6 +435,90 @@ M("¿Cuánto es 1/2 + 1/4?","3/4",[["2/6","No se suman arriba y abajo por separa
 ];
 
 
+// Explicación súper detallada (botón +) para cada una de las 25 lecciones de Matemáticas
+// s = pasos, ej = ejemplo resuelto paso a paso, err = error típico
+const DETAIL=[
+{s:["Sumar es juntar: si tienes 27 manzanas y te dan 15, cuentas cuántas hay en total.","Escribe los números uno debajo del otro: unidades debajo de unidades y decenas debajo de decenas.","Empieza por la derecha (unidades). Si la suma pasa de 9, escribes solo el último dígito y 'llevas' 1 a la columna de la izquierda.","Restar es quitar. Si arriba hay un número más chico que abajo, 'pides prestado' 1 a la columna de la izquierda (vale 10).","Con signos: piensa en una recta numérica. Sumar es ir a la derecha y restar es ir a la izquierda.","Signos iguales (+ y +, o − y −): sumas los números y dejas ese signo. Signos distintos: restas el grande menos el chico y pones el signo del grande.","Dos menos seguidos, − (−3), se convierten en un más: + 3."],
+ ej:"27 + 15 → unidades 7 + 5 = 12: escribo 2 y llevo 1 → decenas 2 + 1 + 1 = 4 → 42. Otro: −7 + 12 → signos distintos → 12 − 7 = 5 → gana el 12, que es positivo → 5.",
+ err:"Olvidar el 1 que se lleva, y creer que 8 − (−3) es 5. En realidad es 8 + 3 = 11."},
+{s:["Multiplicar es una suma repetida: 7 × 8 es sumar el 8 siete veces.","Dividir es repartir en partes iguales: 72 ÷ 9 pregunta '¿qué número por 9 da 72?'.","Ley de signos: + por + da +, − por − da +, y + por − da −. La división sigue la misma ley.","Jerarquía de operaciones: primero lo de los paréntesis, luego potencias, luego × y ÷ (de izquierda a derecha) y al final + y −.","El 0 se puede dividir (0 ÷ 5 = 0), pero nunca se divide ENTRE 0: no existe."],
+ ej:"2 + 3 × 4 → primero 3 × 4 = 12 → luego 2 + 12 = 14. Otro: (−6) × 4 → 6 × 4 = 24 → signos distintos → −24.",
+ err:"Sumar antes de multiplicar: 2 + 3 = 5 y 5 × 4 = 20 está MAL."},
+{s:["Una fracción a/b significa: divido algo en b partes iguales y tomo a de ellas. El de arriba es el numerador y el de abajo el denominador.","Sumar o restar con el MISMO denominador: sumas o restas solo los de arriba y el de abajo se queda igual.","Con distinto denominador: busca un número que sea múltiplo de los dos (el mínimo común múltiplo). Convierte cada fracción multiplicando arriba y abajo por lo mismo.","Multiplicar: arriba por arriba y abajo por abajo. No hace falta un denominador común.","Dividir: deja la primera igual, cambia ÷ por × y voltea la SEGUNDA fracción.","Al final simplifica: divide arriba y abajo entre el mismo número."],
+ ej:"1/2 + 1/3 → mínimo común 6 → 1/2 = 3/6 y 1/3 = 2/6 → 3/6 + 2/6 = 5/6. Otro: 2/3 ÷ 4/5 → 2/3 × 5/4 = 10/12 = 5/6.",
+ err:"Sumar los de abajo: 1/3 + 1/3 NO es 2/6, es 2/3."},
+{s:["Un número decimal tiene una parte entera y otra después del punto: 0.25 son 25 centésimos.","Porcentaje quiere decir 'de cada 100': 25% = 25/100 = 0.25.","Para pasar de % a decimal divide entre 100 (mueve el punto dos lugares a la izquierda). De decimal a %, multiplica por 100.","Para sacar el x% de un número: número × (x ÷ 100). Por ejemplo, 25% de 60 = 60 × 0.25.","Trucos: 10% es dividir entre 10, 50% es la mitad y 25% es la cuarta parte.","Descuento del x%: pagas número × (1 − x/100). Aumento del x%: número × (1 + x/100).","Al multiplicar decimales, multiplica sin punto y luego cuenta cuántos decimales tenían los dos números juntos."],
+ ej:"15% de descuento en $200 → 200 × 0.85 = $170. Otro: 0.3 × 0.2 → 3 × 2 = 6 → hay 2 decimales en total → 0.06.",
+ err:"Creer que subir 20% y luego bajar 20% te deja igual. El segundo % se calcula sobre el nuevo precio."},
+{s:["Una ecuación es una balanza: lo de la izquierda pesa lo mismo que lo de la derecha.","Despejar x es dejarla sola de un lado. Lo que le hagas a un lado, házselo también al otro, para que la balanza no se mueva.","Primero quita lo que está sumando o restando (haciendo la operación contraria en los dos lados).","Luego quita lo que multiplica a la x dividiendo los dos lados entre ese número.","Si la x tiene un número negativo delante, al dividir entre él cambia el signo del resultado.","Siempre comprueba: cambia x por tu respuesta en la ecuación original y mira si se cumple."],
+ ej:"2x + 4 = 10 → resto 4 en los dos lados: 2x = 6 → divido entre 2: x = 3 → compruebo: 2·3 + 4 = 10 ✓.",
+ err:"Sumar en vez de restar al pasar el número (2x = 14), o quedarse en 2x = 6 sin dividir."},
+{s:["Un número pegado a un paréntesis significa multiplicar: 2(x + 3) es 2 por todo lo de adentro.","Propiedad distributiva: multiplica el número de afuera por CADA término de adentro. 2(x + 3) = 2·x + 2·3 = 2x + 6.","Si delante del paréntesis hay un signo menos, cambia el signo de todo lo de adentro: −(x − 4) = −x + 4.","Después de quitar los paréntesis, junta las x con las x y los números con los números.","Luego despeja como en una ecuación normal.","Atajo: si todo un lado es un número por un paréntesis, puedes dividir primero los dos lados entre ese número."],
+ ej:"3(x + 2) − x = 10 → 3x + 6 − x = 10 → 2x + 6 = 10 → 2x = 4 → x = 2.",
+ err:"Multiplicar solo el primer término: 2(x + 1) NO es 2x + 1, es 2x + 2."},
+{s:["Un sistema son dos ecuaciones que se cumplen al mismo tiempo, con dos letras (x e y).","Método de sustitución, paso 1: en una de las ecuaciones despeja una letra (la que sea más fácil).","Paso 2: en la OTRA ecuación cambia esa letra por lo que vale. Ahora tienes una ecuación con una sola letra.","Paso 3: resuelve esa ecuación.","Paso 4: regresa a la ecuación del paso 1 para encontrar la otra letra.","Paso 5: comprueba que los dos valores cumplan las DOS ecuaciones."],
+ ej:"y = x + 1 y x + y = 7 → cambio y: x + (x + 1) = 7 → 2x + 1 = 7 → x = 3 → y = 3 + 1 = 4 → compruebo: 3 + 4 = 7 ✓.",
+ err:"Encontrar x y olvidar calcular y, o meter el valor en la misma ecuación de donde lo despejaste."},
+{s:["Método de suma y resta (reducción): la idea es sumar o restar las ecuaciones completas para que una letra desaparezca.","Si una letra tiene números opuestos (+y y −y), SUMA las ecuaciones.","Si tiene números iguales (x y x), RESTA las ecuaciones.","Si no coinciden, multiplica una ecuación ENTERA (los dos lados) para que coincidan.","Resuelve la ecuación que queda y luego sustituye para hallar la otra letra."],
+ ej:"2x + 3y = 12 y x + y = 5 → multiplico la segunda por 2: 2x + 2y = 10 → resto: y = 2 → x + 2 = 5 → x = 3.",
+ err:"Multiplicar solo el lado izquierdo: x + y = 5 por 2 es 2x + 2y = 10, no 2x + 2y = 5."},
+{s:["Una ecuación de segundo grado tiene x²: ax² + bx + c = 0. Primero pásalo todo a un lado para que el otro quede en 0.","Identifica a (el número junto a x²), b (junto a x) y c (el número solo), CON sus signos.","Calcula el discriminante: Δ = b² − 4·a·c.","Si Δ es positivo hay 2 soluciones; si es 0 hay 1; si es negativo no hay soluciones reales.","Usa la fórmula x = (−b ± √Δ) ÷ (2a): una vez con + y otra con −.","−b significa cambiar el signo de b: si b = −5, entonces −b = 5."],
+ ej:"x² − 5x + 6 = 0 → a = 1, b = −5, c = 6 → Δ = 25 − 24 = 1 → x = (5 ± 1) ÷ 2 → x = 3 o x = 2.",
+ err:"Olvidar el signo de b, o dividir solo entre 2 cuando a no es 1 (se divide entre 2a)."},
+{s:["Factorizar es convertir una suma en una multiplicación, como deshacer la distributiva.","Paso 1: busca un factor común (un número o letra que esté en todos los términos) y sácalo: 2x² + 6x = 2x(x + 3).","Paso 2, trinomio x² + bx + c: busca dos números que MULTIPLICADOS den c y SUMADOS den b. Esos números van en (x + _)(x + _).","Paso 3, diferencia de cuadrados a² − b²: se escribe (a + b)(a − b).","Revisa siempre multiplicando de vuelta: debe darte lo de antes."],
+ ej:"x² + x − 12 → busco dos números: producto −12 y suma 1 → 4 y −3 → (x + 4)(x − 3) → compruebo: x² − 3x + 4x − 12 = x² + x − 12 ✓.",
+ err:"Equivocarse de signos, y olvidar el término del medio: (x + 3)² = x² + 6x + 9, no x² + 9."},
+{s:["Una potencia aⁿ es multiplicar a por sí mismo n veces: 2³ = 2·2·2 = 8.","Misma base multiplicando: suma los exponentes. x²·x³ = x⁵.","Misma base dividiendo: resta los exponentes. x⁷ ÷ x⁴ = x³.","Potencia de una potencia: multiplica los exponentes. (x³)² = x⁶.","Exponente 0: siempre da 1 (si la base no es 0).","Exponente negativo: voltea a fracción. 2⁻³ = 1/2³ = 1/8.","Un paréntesis elevado eleva TODO lo de adentro: (2x)³ = 8x³."],
+ ej:"(2x²)³ ÷ x² → (2³·x⁶) ÷ x² → 8x⁶ ÷ x² → 8x⁴.",
+ err:"Creer que 2³ es 2·3 = 6, o que (−2)² es igual a −2² (el primero da 4 y el segundo −4)."},
+{s:["√a es el número positivo que al cuadrado da a: √49 = 7 porque 7² = 49.","Aprende los cuadrados perfectos: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100.","Para simplificar, separa en un cuadrado perfecto por otro número: √50 = √(25·2) = 5√2.","Multiplicar raíces: √a·√b = √(a·b).","Sumar raíces: solo se pueden sumar si la raíz es igual: 3√2 + 5√2 = 8√2. √9 + √16 NO es √25.","Racionalizar: si hay una raíz abajo, multiplica arriba y abajo por esa raíz."],
+ ej:"√12 + √27 → 2√3 + 3√3 → 5√3.",
+ err:"Sumar lo de adentro: √9 + √16 = 3 + 4 = 7, no √25 = 5."},
+{s:["Una desigualdad compara: < menor que, > mayor que, ≤ menor o igual, ≥ mayor o igual.","Se resuelve igual que una ecuación: sumas, restas, multiplicas o divides en los dos lados.","REGLA DE ORO: si multiplicas o divides entre un número NEGATIVO, el signo se voltea (< pasa a >).","Sumar o restar, aunque sea un negativo, NUNCA voltea el signo.","La respuesta no es un solo número, es un rango: x > 4 son todos los números mayores que 4."],
+ ej:"4 − x > 1 → resto 4: −x > −3 → multiplico por −1 y volteo: x < 3.",
+ err:"Olvidar voltear el signo al dividir entre un negativo."},
+{s:["Una función es como una máquina: metes un número (x) y te devuelve otro (f(x)).","f(x) = 2x + 1 es la regla de la máquina: multiplica por 2 y suma 1.","Para calcular f(3), cambia CADA x de la regla por 3 y haz las operaciones.","Si metes un negativo o una expresión, ponla entre paréntesis: f(−3) con f(x) = x² es (−3)² = 9.","Si la regla no tiene x (por ejemplo f(x) = 5), siempre da lo mismo."],
+ ej:"f(x) = x² − 3x → f(2) = (2)² − 3·(2) = 4 − 6 = −2.",
+ err:"No usar paréntesis: −3² da −9, pero (−3)² da 9."},
+{s:["Una recta se escribe y = mx + b.","m es la pendiente: cuánto sube (o baja) y cuando x avanza 1. Si m es positiva la recta sube; si es negativa, baja; si es 0, es horizontal.","b es la ordenada al origen: el punto donde la recta cruza el eje y (cuando x = 0).","Pendiente entre dos puntos (x₁, y₁) y (x₂, y₂): m = (y₂ − y₁) ÷ (x₂ − x₁). Las y van arriba y las x abajo.","Para encontrar b: sustituye un punto y la pendiente en y = mx + b y despeja b.","Dos rectas con la misma m son paralelas: nunca se cruzan."],
+ ej:"Puntos (1, 2) y (3, 8) → m = (8 − 2) ÷ (3 − 1) = 6 ÷ 2 = 3 → uso (1, 2): 2 = 3·1 + b → b = −1 → y = 3x − 1.",
+ err:"Poner las x arriba y las y abajo, o confundir m con b."},
+{s:["La derivada mide qué tan rápido cambia una función (la pendiente en cada punto).","Regla de la potencia: la derivada de xⁿ es n·xⁿ⁻¹. Bajas el exponente al frente y le restas 1.","Un número que multiplica se queda: la derivada de 3x⁴ es 3·4x³ = 12x³.","La derivada de un número solo (constante) es 0.","La derivada de x es 1, así que la de 5x es 5.","Si hay raíces o fracciones, conviértelas a potencia primero: √x = x^(1/2) y 1/x = x⁻¹.","En una suma, deriva cada término por separado."],
+ ej:"f(x) = 4x³ − 2x + 7 → 4·3x² − 2·1 + 0 → f'(x) = 12x² − 2.",
+ err:"Subir el exponente (eso es integrar) o no bajar el número al frente."},
+{s:["La regla de la cadena se usa cuando hay una función DENTRO de otra, como (3x + 1)⁴.","Identifica la de afuera (elevar a la 4) y la de adentro (3x + 1).","Paso 1: deriva la de afuera dejando lo de adentro IGUAL: 4(3x + 1)³.","Paso 2: multiplica por la derivada de lo de adentro: la derivada de 3x + 1 es 3.","Resultado: 4(3x + 1)³ · 3 = 12(3x + 1)³."],
+ ej:"(x² + 1)³ → afuera: 3(x² + 1)² → adentro: 2x → resultado: 6x(x² + 1)².",
+ err:"Olvidar multiplicar por la derivada de adentro. Es el error más común del tema."},
+{s:["Regla del producto, para f·g: deriva la primera y deja la segunda, MÁS deja la primera y deriva la segunda: f'g + fg'.","Regla del cociente, para f/g: (f'g − fg') ÷ g². Arriba hay una RESTA, por eso el orden importa.","Escribe primero quién es f, quién es g, f' y g' antes de armar la fórmula.","Si puedes simplificar antes de derivar (por ejemplo x²/x = x), hazlo: ahorra trabajo."],
+ ej:"x²(x + 1) → f = x², f' = 2x, g = x + 1, g' = 1 → 2x(x + 1) + x²·1 = 3x² + 2x.",
+ err:"Creer que la derivada de f·g es f'·g'. No lo es."},
+{s:["Integrar es lo contrario de derivar: buscas la función que, al derivarla, da lo que tienes.","Regla de la potencia: ∫xⁿ dx = xⁿ⁺¹ ÷ (n + 1). Le sumas 1 al exponente y divides entre el exponente nuevo.","Un número que multiplica se queda afuera: ∫3x² dx = 3·x³/3 = x³.","La integral de un número solo es ese número por x: ∫5 dx = 5x.","SIEMPRE suma + C al final: representa cualquier constante, porque la derivada de una constante es 0.","Caso especial: ∫(1/x) dx = ln|x| + C."],
+ ej:"∫(4x³ + 2) dx → 4·x⁴/4 + 2x → x⁴ + 2x + C.",
+ err:"Olvidar la + C, o derivar en vez de integrar."},
+{s:["La sustitución sirve cuando dentro de la integral aparece una función y TAMBIÉN su derivada.","Paso 1: elige u = la parte de adentro (lo que está en el paréntesis, en la raíz o en el exponente).","Paso 2: calcula du = (derivada de u)·dx.","Paso 3: reescribe toda la integral solo con u y du. Si sobra o falta un número, compénsalo multiplicando o dividiendo.","Paso 4: integra en u (ahora es más fácil).","Paso 5: regresa a x cambiando u por lo que valía."],
+ ej:"∫ x(x² + 1)³ dx → u = x² + 1 → du = 2x dx → x dx = du/2 → ∫u³ du/2 = u⁴/8 → (x² + 1)⁴/8 + C.",
+ err:"Olvidar compensar el número (el 1/2) o no regresar a x al final."},
+{s:["Integración por partes: ∫u dv = u·v − ∫v du.","Elige u como lo que se simplifica al derivar (x, x², ln x). Elige dv como lo que se integra fácil (eˣ, sen x, cos x, dx).","Truco LIATE para elegir u, en orden: Logaritmos, Inversas, Algebraicas (x), Trigonométricas, Exponenciales.","Paso a paso: escribe u, du, dv y v. Luego arma u·v − ∫v du.","La integral nueva debe ser más fácil que la original. Si es más difícil, cambia tu elección."],
+ ej:"∫x·eˣ dx → u = x, du = dx, dv = eˣ dx, v = eˣ → x·eˣ − ∫eˣ dx = x·eˣ − eˣ + C.",
+ err:"Elegir u = eˣ: así la integral se vuelve más difícil."},
+{s:["En un triángulo rectángulo, la hipotenusa es el lado más largo, frente al ángulo de 90°.","Respecto a un ángulo θ: el cateto opuesto está enfrente y el adyacente está pegado a él.","SOH-CAH-TOA: Seno = Opuesto/Hipotenusa, Coseno = Adyacente/Hipotenusa, Tangente = Opuesto/Adyacente.","Identidad principal: sen²x + cos²x = 1. Sirve para sacar el coseno si conoces el seno.","Valores para memorizar: sen 30° = 1/2, sen 45° = √2/2, sen 60° = √3/2, sen 90° = 1, cos 0° = 1, cos 90° = 0.","tan θ = sen θ ÷ cos θ."],
+ ej:"Opuesto 3, hipotenusa 5 → sen θ = 3/5 → cos²θ = 1 − 9/25 = 16/25 → cos θ = 4/5 → tan θ = 3/4.",
+ err:"Confundir seno con coseno, o creer que sen(2x) = 2 sen x (en realidad es 2 sen x cos x)."},
+{s:["Un logaritmo es una pregunta: log_b(a) = ¿a qué exponente elevo b para obtener a?","log₂ 8 = 3 porque 2³ = 8.","Si no se escribe la base, es 10: log 1000 = 3.","Reglas: log(x·y) = log x + log y; log(x/y) = log x − log y; log(xⁿ) = n·log x.","log_b(1) = 0 siempre, porque cualquier base a la 0 da 1.","Para quitar un logaritmo, conviértelo en potencia: log₂ x = 5 → x = 2⁵ = 32."],
+ ej:"log₃ 81 → ¿3 a qué da 81? → 3·3 = 9, 9·3 = 27, 27·3 = 81 → 4 veces → log₃ 81 = 4.",
+ err:"Creer que log(x + y) = log x + log y. Esa regla es para la multiplicación."},
+{s:["Lee la pregunta completa y subraya QUÉ te piden (x, y, el área, el perímetro…).","Estima primero: redondea a números fáciles para saber más o menos cuánto debe dar.","Descarta las respuestas absurdas: una longitud negativa o un porcentaje mayor de 100% cuando no puede.","Comprueba sustituyendo tu respuesta en el problema original.","Trucos mentales: ×5 = ×10 ÷ 2; 15% = 10% + la mitad del 10%.","Si x² = algo, recuerda que hay DOS soluciones: ±."],
+ ej:"15% de 40 → 10% es 4 → la mitad es 2 → 4 + 2 = 6.",
+ err:"Contestar la x cuando preguntaban la y."},
+{s:["El simulacro mezcla temas de todas las lecciones, como en el examen real.","Paso 1: identifica de qué tema es cada problema (ecuación, fracción, derivada, factorización, recta…).","Paso 2: recuerda la regla de ese tema (puedes volver a las lecciones anteriores para repasar).","Paso 3: resuelve con calma, en tu cuaderno, paso por paso.","Paso 4: comprueba tu respuesta antes de elegir.","Si fallas, lee por qué está mal: es la mejor forma de aprender antes del examen."],
+ ej:"'Si 3x − 4 = 11' → tema: ecuaciones → regla: lo que resta pasa sumando → 3x = 15 → x = 5.",
+ err:"Ir con prisa y mezclar reglas de un tema con otro."}
+];
+
+function detailHTML(i){
+  const d=isMath()?DETAIL[i]:{s:[`Lee despacio tus páginas de esta lección (${pgTxt(i)}) y subraya las palabras nuevas.`,"Busca la idea principal de cada párrafo y escríbela con tus palabras en una línea.","Haz un mini esquema: tema → ideas → ejemplos.","Explícalo en voz alta como si se lo contaras a un amigo; lo que no puedas explicar, vuelve a leerlo.","Luego intenta el problema: si fallas, te explico por qué y lo intentas otra vez."],ej:`Tema: ${lessonName(i)}. Escribe 3 ideas clave y un ejemplo de cada una.`,err:"Leer sin escribir nada: se olvida rápido."};
+  return `<div class="plus-detail"><h3>📖 Explicación paso a paso</h3><ol>${d.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol><p><b>✏️ Ejemplo resuelto:</b> ${esc(d.ej)}</p><p><b>⚠️ Error común:</b> ${esc(d.err)}</p></div>`;
+}
 // Otras asignaturas: banco corto que se reparte en las 25 lecciones
 const OTHER={
 "Biología":[M("¿Qué orgánulo produce la energía de la célula?","Mitocondria",[["Núcleo","El núcleo guarda el ADN; la energía (ATP) la produce la mitocondria."],["Ribosoma","Los ribosomas fabrican proteínas."],["Vacuola","La vacuola almacena agua y sustancias."]],"La mitocondria produce ATP.","Cada orgánulo de la célula tiene un trabajo; la energía se fabrica en forma de ATP."),
@@ -492,7 +574,7 @@ const lessonsDone=()=>{let n=0;for(let i=0;i<NL;i++)if(solved(i)>=NP)n++;return 
 const probsDone=()=>{let n=0;for(let i=0;i<NL;i++)n+=solved(i);return n};
 const unlocked=i=>i===0||solved(i-1)>=NP;
 
-function show(id){$("hintBtn").classList.add("hidden");["setup","map","lesson","fin"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",id!=="lesson"&&id!=="fin");scrollTo(0,0)}
+function show(id){["setup","map","lesson","fin"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",id!=="lesson"&&id!=="fin");scrollTo(0,0)}
 
 // ---------- SETUP ----------
 function renderSetup(){
@@ -555,7 +637,7 @@ function renderMap(){
   $("mapBar").style.width=pct+"%";
   const r=S.res,rb=$("resumeBtn");
   if(r&&r.l<NL&&unlocked(r.l)){rb.classList.remove("hidden");rb.textContent=`Continuar donde me quedé → Lección ${r.l+1}, Pregunta ${r.k+1} de ${NP}`}else rb.classList.add("hidden");
-  const off=[0,60,90,60,0,-60,-90,-60];
+  const off=[0,40,60,40,0,-40,-60,-40];
   let h="",cur=-1;for(let i=0;i<NL;i++)if(unlocked(i)&&solved(i)<NP){cur=i;break}
   for(let u=0;u<5;u++){
     const a=u*5,b=a+5;
@@ -577,7 +659,7 @@ $("resumeBtn").onclick=()=>{const r=S.res;if(r)startLesson(r.l,r.k)};
 let L={};
 function startLesson(i,k){
   if(k==null)k=solved(i)<NP?solved(i):0;
-  L={i,qs:problems(i),k,sel:null,bad:[],solved:false,phase:"learn",why:"",hints:0};
+  L={i,qs:problems(i),k,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
   S.res={l:i,k};save();show("lesson");renderQ();
 }
 const correctIdx=q=>q.t==="tf"?(q.a?0:1):q.a;
@@ -588,12 +670,13 @@ function renderQ(){
   $("lBar").style.width=(L.k/NP*100)+"%";
   $("where").textContent=`Lección ${L.i+1} de ${NL} • Pregunta ${L.k+1} de ${NP}`;
   const foot=$("foot"),btn=$("footBtn");foot.className="foot";$("fb").innerHTML="";
-  $("hintBtn").classList.toggle("hidden",L.phase==="learn");
   if(L.phase==="learn"){
     // Paso 1: explica SOLO el tema, sin mostrar la pregunta
     $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende el tema</div><div class="q">${esc(lessonName(L.i))}</div>
     ${L.k===0||!q.x?`<div class="card learn">${esc(lessonX(L.i))}</div>`:""}
-    ${q.x?`<div class="card ${L.k===0?"tip":"learn"}">💡 ${esc(q.x)}</div>`:""}
+    ${q.x?`<div class="card ${L.k===0?"tip":"learn"}">👉 ${esc(q.x)}</div>`:""}
+    <button class="plus-btn" id="plusBtn" aria-expanded="${L.plus}">${L.plus?"− Ocultar la explicación detallada":"+ No entiendo nada, explícamelo más detallado"}</button>
+    ${L.plus?detailHTML(L.i):""}
     <p class="mute">Lee con calma. Luego te pongo el problema ${L.k+1} de ${NP}.</p>`;
     btn.className="btn y";btn.textContent="¡Entendido! Dame el problema →";btn.disabled=false;return;
   }
@@ -601,34 +684,17 @@ function renderQ(){
   let fill="";
   if(q.t==="fill"){const shown=L.sel!=null?`<span class="blank">${esc(opts[L.sel])}</span>`:'<span class="blank">&nbsp;?&nbsp;</span>';fill=`<div class="formula">${esc(q.f).replace("___",shown)}</div>`}
   $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]}<span class="lvl">${LEVEL[L.k]}</span></div><div class="q">${esc(q.q)}</div>${fill}
-  ${L.hints?`<div class="card hints">${hintsFor(q).slice(0,L.hints).map((h,j)=>`<div><b>💡 Pista ${j+1} de 3 ·</b> ${esc(h)}</div>`).join("")}</div>`:""}
   ${L.why?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc(L.why)}<br><b>🔁 Intenta de nuevo</b>: aquí no pierdes nada.</div>`:""}
   <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${L.sel===j?"sel":""} ${L.bad.includes(j)?"bad":""} ${L.solved&&correctIdx(q)===j?"good":""}" data-o="${j}" ${L.bad.includes(j)||L.solved?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
   btn.className="btn";btn.textContent="Comprobar";btn.disabled=L.sel==null;
-  $("hintN").textContent=3-L.hints||"✓";
 }
-// ----- Foquito: 3 pistas que nunca dicen la respuesta -----
-const HOW={mc:"Resuélvelo tú primero en tu cuaderno sin mirar las opciones, y luego compara. También puedes probar cada opción para ver cuál cumple.",
-  fill:"Fíjate qué falta: ¿un número, un signo o una letra? Pon cada opción en el hueco y revisa si la fórmula tiene sentido.",
-  tf:"Pruébalo con números concretos: sustituye y comprueba. Si encuentras un solo caso donde no se cumple, es falso."};
-function hintsFor(q){
-  const h1=q.x||lessonX(L.i);
-  let h3="Busca la palabra clave del enunciado (siempre, único, igual…): una sola excepción basta para que sea falso.";
-  if(q.t!=="tf"){const c=correctIdx(q),opts=optsOf(q),cand=(L.order||[]).filter(j=>j!==c&&!L.bad.includes(j));
-    h3=cand.length?`Descarta «${opts[cand[0]]}»: esa no es. Te quedan menos opciones para pensar.`:"Ya descartaste las incorrectas que quedaban: revisa las opciones que siguen activas.";}
-  return ["Recuerda la idea: "+h1,HOW[q.t],h3];
-}
-$("hintBtn").onclick=()=>{
-  if(L.hints<3&&!L.solved){L.hints++;renderQ()}
-  const c=document.querySelector(".hints");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});
-}
-$("qBox").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;L.sel=+b.dataset.o;renderQ()});
+$("qBox").addEventListener("click",e=>{if(e.target.closest("#plusBtn")){L.plus=!L.plus;renderQ();if(L.plus)document.querySelector(".plus-detail").scrollIntoView({behavior:"smooth",block:"start"});return}const b=e.target.closest(".opt");if(!b||b.disabled)return;L.sel=+b.dataset.o;renderQ()});
 $("footBtn").onclick=()=>{
   if(!$("fin").classList.contains("hidden")){renderMap();show("map");return}
   const q=L.qs[L.k];
   if(L.phase==="learn"){L.phase="prob";renderQ();return}
   if(L.solved){
-    L.k++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";L.hints=0;
+    L.k++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";L.plus=false;
     if(L.k>=NP)finish();else renderQ();return;
   }
   if(L.sel==null)return;
