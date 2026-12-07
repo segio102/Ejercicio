@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reto de Estudio sin presión</title>
+<meta name="claude:search" content="App de estudio tipo Duolingo sin vidas ni XP: 25 lecciones de 8 problemas para Matemáticas o Biología, examen final de 20 preguntas con 5 imágenes y guía de refuerzo. Incluye una IA tutora en chat que usa una llave propia de Google Gemini o una IA simulada. Fondo blanco, camino de bolitas de colores, pensado para celular.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -101,6 +102,27 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
 .modal .box{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%}
 .modal .box p{color:var(--ink);font-weight:700}
 .err{outline:3px solid #e5484d}
+#app{padding-bottom:200px}
+.frow{display:flex;gap:8px;align-items:stretch}.frow>.btn{flex:1}#fabSlot:empty{display:none}#fabSlot{display:flex;margin-top:12px}
+.ia-fab.dock{position:static;border-radius:16px;padding:10px 12px;max-width:150px;box-shadow:none;border-bottom-width:5px}
+.keycard{background:#F3E8FF;border-color:#7C3AED}.keycard ol{margin:6px 0 10px;padding-left:22px;font-weight:700}.keycard a{color:#5b21b6;font-weight:900}
+.keycard input{background:#E8F0FE;font-weight:700}.keyrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.keyrow .btn{margin-top:10px;padding:12px}
+.btn.p{background:#7C3AED;border-color:#5b21b6}.small{font-size:13px;color:var(--mute);margin-top:10px;font-weight:700}
+.ia-fab{position:fixed;right:12px;bottom:16px;z-index:8;background:#7C3AED;color:#fff;border:0;border-bottom:4px solid #5b21b6;border-radius:99px;padding:12px 16px;font:900 15px Nunito,sans-serif;min-height:48px;box-shadow:0 4px 14px rgba(124,58,237,.35);max-width:calc(100% - 24px);cursor:pointer}
+.ia-fab:disabled{background:#c5cad8;border-color:#a4abbd;color:#3b4462;box-shadow:none;cursor:not-allowed}
+.ia-box{background:#F3E8FF;border:2px solid #7C3AED;border-radius:22px;max-width:520px;width:100%;padding:14px;max-height:88vh;display:flex;flex-direction:column;gap:8px}
+.ia-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.ia-head h2{margin:0;font-size:18px}
+#iaState{font-weight:800;font-size:14px;color:var(--ink);background:#fff;border-radius:12px;padding:8px 10px}#iaState .chip{min-height:36px;padding:4px 10px;font-size:13px;margin-left:4px}
+#iaTopic{font-size:13px;font-weight:900;color:#5b21b6}
+#iaMsgs{flex:1;overflow-y:auto;min-height:140px}
+.msg{padding:10px 12px;border-radius:14px;margin:6px 0;font-weight:700;line-height:1.45;overflow-wrap:anywhere;background:#fff}
+.msg.u{border:2px solid var(--line);margin-left:36px}.msg.ia{border:2px solid #7C3AED;margin-right:24px}
+.qa{display:flex;flex-wrap:wrap;gap:6px}.qa .chip{font-size:13px;min-height:40px;padding:6px 10px}
+#iaForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#iaForm .btn{margin:0;padding:10px 16px;width:auto}
+.img-q{background:#f3f5fb;border:2px solid #2f5bea;border-radius:16px;padding:12px;margin:0 0 16px;text-align:center}
+.emo{font-size:22px;font-weight:800;color:var(--ink)}.emo.big{font-size:56px;line-height:1.2}
+#eBox{background:#F3E8FF;border:2px solid #7C3AED;border-radius:18px;padding:14px}
+#qBox.rf{background:#FFF4E5;border:2px solid #FF8A00;border-radius:18px;padding:14px}
 </style>
 </head>
 <body>
@@ -131,6 +153,16 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
     <p class="mute" style="margin-top:10px">O elige la fecha exacta:</p>
     <input type="date" id="examDate">
   </div>
+  <div class="card keycard">
+    <h2>🤖 ¿Quieres IA real?</h2>
+    <ol><li>Entra a: <a href="https://aistudio.google.com" target="_blank" rel="noopener">aistudio.google.com</a></li><li>Pícale a "Get API Key" / "Obtener clave"</li><li>Crea una clave nueva y cópiala</li><li>Pégala aquí abajo 👇</li></ol>
+    <input id="inputGeminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="🔑 PEGAR LLAVE AQUÍ" aria-label="Llave de Google Gemini">
+    <div class="keyrow"><button class="btn p" id="saveKey">💾 GUARDAR</button><button class="btn ghost" id="delKey">🗑️ Borrar llave</button></div>
+    <p class="warn hidden" id="keyMsg"></p>
+    <p class="mute" id="keyNow" style="margin-top:8px"></p>
+    <p class="mute">Si no pones llave, la app usa IA simulada, también funciona.</p>
+    <p class="small">⚠️ Tu llave solo vive en TU celular (localStorage), no se sube a ningún lado. No la compartas con nadie. Si la compartes, bórrala en AI Studio y crea otra. Esta es una app de escuela, no para producción.</p>
+  </div>
   <div class="card hidden">
     <h2>✏️ Tus temas (opcional)</h2>
     <p class="mute">Si pegas tus temas separados por comas o líneas, se reparten como nombres de las 25 lecciones.</p>
@@ -147,7 +179,7 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
   <button class="btn y hidden" id="resumeBtn"></button>
   <div id="units"></div>
   <p class="mute" style="text-align:center;margin-top:24px">Puedes repetir cualquier lección verde cuando quieras.</p>
-  <button class="btn ghost newExam">🔄 Nuevo examen</button>
+  <button class="btn ghost newExam">🔄 Cambiar materia / Nuevo examen</button>
   <p class="mute" style="text-align:center">Empieza otro examen desde cero (borra este progreso).</p>
 </section>
 
@@ -178,7 +210,15 @@ body,.q,.opt,.card,.formula,.stats,.unit,.fb{overflow-wrap:anywhere}
 
 </div>
 <div class="modal hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><p id="dlgP"></p><button class="btn" id="dlgOk">Sí, empezar de cero</button><button class="btn ghost" id="dlgNo">Cancelar</button></div></div>
-<div class="foot hidden" id="foot"><div><div class="fb" id="fb"></div><button class="btn" id="footBtn">Comprobar</button></div></div>
+<button class="ia-fab hidden" id="iaFab">🤖 Pregúntale a la IA</button>
+<div class="modal hidden" id="ia" role="dialog" aria-modal="true" aria-labelledby="iaT"><div class="ia-box">
+  <div class="ia-head"><h2 id="iaT">🤖 IA Tutora</h2><button class="chip" id="iaClose" aria-label="Cerrar chat">✕ Cerrar</button></div>
+  <div id="iaState"></div><div id="iaTopic"></div>
+  <div id="iaMsgs" aria-live="polite"></div>
+  <div class="qa"><button class="chip" data-qa="🤔 Explícamelo más fácil, no entiendo">🤔 Explícamelo más fácil</button><button class="chip" data-qa="📝 Dame un ejemplo">📝 Dame un ejemplo</button><button class="chip" data-qa="🎯 ¿Cómo me lo preguntan en el examen?">🎯 ¿Cómo me lo preguntan?</button></div>
+  <form id="iaForm"><input id="iaIn" autocomplete="off" placeholder="Escribe tu duda…" aria-label="Tu pregunta"><button class="btn p" id="iaSend">Enviar</button></form>
+</div></div>
+<div class="foot hidden" id="foot"><div><div class="fb" id="fb"></div><div class="frow"><span id="fabSlot"></span><button class="btn" id="footBtn">Comprobar</button></div></div></div>
 
 <script>
 {
@@ -740,11 +780,12 @@ const PD=[
 // Botón +: SIEMPRE específico del problema (nunca la misma explicación para todos)
 const HOWTO={mc:"Resuélvelo primero en tu cuaderno y al final compara con las opciones.",fill:"Piensa qué pieza le falta a la fórmula: un número, un signo o una letra.",tf:"Pruébalo con un ejemplo con números: si falla una sola vez, es falso."};
 function detailHTML(i,k,q,src){
-  const pd=q.d||(isMath()&&!src?PD[i][k]:null);
-  return `<div class="plus-detail"><h3>📖 Explicación detallada de este problema${src==="rf"?" de refuerzo":""} (${k+1} de ${NP})</h3>
-  <p><b>🎯 Lo que vas a hacer:</b> ${KIND[q.t]} • nivel ${LEVEL[k]}. ${esc(q.x||"")}</p>
-  ${pd?`<p><b>${isMath()?"✏️ Ejemplo parecido, resuelto paso a paso":"🔬 Explicado a fondo"}:</b> ${esc(pd[0])}</p><p><b>⚠️ Ojo en este problema:</b> ${esc(pd[1])}</p>`
-     :`<p><b>📚 Lo que tienes que saber:</b> ${esc(lessonX(i))}</p><p><b>🧭 Cómo atacarlo:</b> ${HOWTO[q.t]}</p>${q.w&&Object.values(q.w)[0]?`<p><b>⚠️ Error típico en esta pregunta:</b> ${esc(Object.values(q.w)[0])}</p>`:""}`}
+  const pd=q.d||(isMath()&&!src?PD[i][k]:null),K=know(i);
+  return `<div class="plus-detail"><h3>📖 Explicación detallada de este problema${src==="rf"?" de refuerzo":src==="tw"?" con imagen":` (${k+1} de ${NP})`}</h3>
+  <p><b>1. 🧒 En palabras simples:</b> ${esc(q.x||K.queEs)}</p>
+  <p><b>2. 🔗 Analogía:</b> ${esc(K.analogia)}</p>
+  <p><b>3. ✏️ ${pd&&!isMath()?"Explicado con datos reales":"Ejemplo con datos reales"}:</b> ${esc(pd?pd[0]:K.ejemplo)}</p>
+  <p><b>4. 🎯 En el examen:</b> ${esc(K.examen)}<br><b>⚠️ Error común en este problema:</b> ${esc(pd?pd[1]:(q.w&&Object.values(q.w)[0])||K.errorComun)}</p>
   </div>`;
 }
 // ===== BIOLOGÍA: 25 temas × 8 preguntas DIFERENTES = 200 =====
@@ -1306,15 +1347,108 @@ function genQ(i,j){
 }
 
 // ===== Bancos por materia: 200 de lecciones + 20 de examen + 8 de refuerzo por lección, TODAS distintas =====
-const MATH_EX=[0,1,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,21,22];
+// ===== IA_KNOWLEDGE: 1 entrada por lección (analogía + cómo te lo preguntan en el examen) =====
+// queEs, ejemplo y errorComun salen de cada lección; aquí va lo que falta.
+const KN={
+"Matemáticas":[
+["Es como tu dinero: si te dan 💵 sumas, si gastas restas; deber es estar en negativo.","Te ponen cuentas con signos mezclados, como −8 + 15, para ver si cuidas el signo."],
+["Multiplicar es sumar en paquetes: 4 cajas de 6 donas = 24 donas 🍩. Dividir es repartirlas.","Te piden repartir algo en partes iguales o una cuenta larga donde el orden importa."],
+["Una fracción es una pizza 🍕: abajo en cuántas partes la cortas, arriba cuántas te comes.","Te ponen sumas con denominadores distintos para ver si buscas el común."],
+["El % es 'de cada 100': 30% de descuento = te quitan 30 de cada 100 pesos 🏷️.","Te dan un precio con descuento o un porcentaje de una cantidad."],
+["Una ecuación es una balanza ⚖️: lo que haces de un lado lo haces del otro.","Te dan algo como 3x + 5 = 20 y quieren solo el valor de x."],
+["El número de fuera del paréntesis es un repartidor 📦: le toca a TODOS los de dentro.","Te ponen 2(x + 3) = 14 para ver si repartes bien."],
+["Sustituir es cambiar un jugador por otro ⚽: donde dice y, pones lo que vale y.","Te dan y = 2x y otra ecuación para que sustituyas."],
+["Es como juntar dos recibos 🧾: al sumarlos, algo se cancela y queda fácil.","Te dan x + y y x − y para que sumes y se vaya la y."],
+["La fórmula general es una llave maestra 🔑: abre cualquier ecuación con x².","Te dan una ecuación de segundo grado y piden sus dos soluciones."],
+["Factorizar es deshacer una multiplicación, como desarmar un Lego 🧱 en sus piezas.","Te piden factorizar algo como x² − 25 o x² + 5x + 6."],
+["Una potencia es multiplicar el mismo número varias veces, como fotocopias de fotocopias 📄.","Te ponen multiplicaciones y divisiones de potencias con la misma base."],
+["La raíz es la pregunta al revés: ¿qué número por sí mismo da esto? 🔍","Te piden simplificar raíces como √50 sacando el cuadrado perfecto."],
+["Una desigualdad es un letrero de 'mínimo' o 'máximo', como 'altura mínima 1.20 m' 🎢.","Te ponen un número negativo para ver si volteas el signo."],
+["Una función es una máquina 🏭: entra un número, sale otro según su regla.","Te dan f(x) y te piden f de un número, a veces negativo."],
+["La pendiente es lo empinado de una rampa 🛹: cuánto sube por cada paso.","Te dan dos puntos o una gráfica y piden la pendiente."],
+["Derivar es medir la velocidad 🚗: qué tan rápido cambia algo.","Te dan un monomio como 4x⁵ y piden su derivada."],
+["La regla de la cadena es pelar una cebolla 🧅: derivas por capas, de fuera hacia dentro.","Te ponen algo elevado con un paréntesis dentro, como (3x + 1)⁴."],
+["Producto: dos personas empujando un carro 🛒; cada una aporta su parte al cambio.","Te dan un producto de dos factores con x para ver si usas f'g + fg'."],
+["Integrar es lo contrario de derivar: reconstruir el camino a partir de la velocidad 🗺️.","Te dan un monomio para integrar y revisan que pongas + C."],
+["Sustituir en integrales es cambiarle el nombre a algo complicado para que se vea simple 🏷️.","Te dan una integral donde afuera está la derivada de lo de dentro."],
+["Por partes es repartir el trabajo 🤝: una parte la derivas y la otra la integras.","Te dan x por una exponencial o por un seno."],
+["Los triángulos rectángulos son como una escalera recargada en la pared 🪜.","Te dan un ángulo y un lado y piden otro lado con seno, coseno o tangente."],
+["El logaritmo cuenta cuántas veces multiplicas la base, como contar pisos de un edificio 🏢.","Te piden log de un número que es potencia exacta de la base."],
+["Comprobar es como revisar tu cambio en la tienda 🧾: sustituyes y ves si cuadra.","Te ponen opciones y la más rápida es probar cada una."],
+["El simulacro es el partido de práctica antes de la final ⚽.","Te ponen de todo mezclado, como en el examen real."]],
+"Biología":[
+["La célula es como un cuarto 🏠: la membrana es la puerta, el núcleo es la computadora y el citoplasma el aire de dentro.","Te piden diferenciar célula animal, vegetal y bacteria."],
+["La mitocondria es la cocina de la célula 🍳: con glucosa y oxígeno prepara energía (ATP).","Te preguntan qué orgánulo hace ATP y qué gas necesita."],
+["El núcleo es la dirección de la escuela 🏫: ahí están las reglas (ADN) y de ahí salen las órdenes.","Te piden la función del núcleo o cuántos cromosomas hay."],
+["La fotosíntesis es la cocina solar de la planta ☀️: con luz, agua y CO₂ hace azúcar.","Te ponen la ecuación y piden qué entra y qué sale."],
+["Respirar en la célula es quemar gasolina en un motor 🚗: glucosa + oxígeno = energía.","Te comparan respiración aeróbica con fermentación."],
+["La membrana es un portero de antro 🚪: decide quién entra y quién no.","Te ponen un glóbulo rojo en agua salada o pura y preguntan qué le pasa."],
+["El ribosoma es una impresora 3D 🖨️: lee la receta y arma la proteína pieza por pieza.","Te preguntan qué fabrica el ribosoma y de qué están hechas las proteínas."],
+["El ADN es un libro de recetas 📖 y cada gen es una receta.","Te dan una cadena como ATG y piden la complementaria."],
+["El ARN es la fotocopia de una receta 📄: el libro (ADN) no sale del núcleo, sale la copia.","Te dan ADN y piden el ARN mensajero (ojo con la U)."],
+["La mitosis es una fotocopiadora 🖨️: de 1 célula salen 2 idénticas.","Te piden el orden de las fases o cuántas células salen."],
+["La meiosis es barajar cartas 🃏: salen 4 células con la mitad y todas diferentes.","Te piden cuántos cromosomas tiene un gameto."],
+["Un ecosistema es un barrio 🏘️: vecinos (seres vivos) y calles, clima y agua (lo abiótico).","Te dan ejemplos y preguntan si son bióticos o abióticos, o el tipo de relación."],
+["Una cadena alimenticia es una fila de quién se come a quién 🍽️, empezando por las plantas.","Te dan una cadena y preguntan qué pasa si quitas a un animal."],
+["La evolución es como un idioma que cambia con los siglos 🗣️: cambia poquito en cada generación.","Te preguntan por pruebas: fósiles, órganos homólogos, ADN."],
+["La selección natural es un filtro ☕: pasan (sobreviven) los que mejor se adaptan.","Te dan un caso como bacterias con antibióticos y piden explicarlo."],
+["Un virus es un USB con virus 💾: no hace nada solo, necesita una computadora (célula).","Te preguntan si los antibióticos sirven contra virus."],
+["El aparato digestivo es una licuadora y un colador 🥤: tritura y luego absorbe.","Te preguntan dónde se absorben los nutrientes o qué hace cada órgano."],
+["El sistema circulatorio es una red de repartidores 🛵 que llevan oxígeno a todo el cuerpo.","Te preguntan qué vasos salen del corazón o qué célula lleva oxígeno."],
+["El sistema nervioso es el internet del cuerpo 📶: manda mensajes eléctricos rapidísimo.","Te preguntan qué parte controla qué, o qué es la sinapsis."],
+["Las hormonas son mensajes de WhatsApp 📱 que viajan por la sangre a órganos lejanos.","Te preguntan qué glándula produce cada hormona."],
+["La raíz es un popote 🥤 que chupa agua y minerales del suelo.","Te preguntan qué transporta el xilema y qué el floema."],
+["Reproducción asexual es copiar y pegar 📋; sexual es mezclar dos archivos.","Te dan un ejemplo y preguntan si es sexual o asexual."],
+["Los alelos son dos versiones de una canción 🎵: la dominante se oye aunque solo haya una.","Te dan un cruce Aa × Aa y piden proporciones con el cuadro de Punnett."],
+["Una mutación es un error de dedo al copiar un texto ⌨️: a veces no pasa nada, a veces cambia todo.","Te preguntan si una mutación siempre es mala o si se hereda."],
+["La biodiversidad es una caja de colores 🖍️: entre más colores, más opciones para adaptarse.","Te preguntan qué es endémico, invasor o extinto, y cómo conservar."]]
+};
+
+// ===== EXAMEN CON IMAGEN: 5 por materia + 5 "gemelas" NUEVAS para el refuerzo =====
+const SV=(inner,h=200)=>`<svg viewBox="0 0 320 ${h}" width="100%" style="max-height:${h+20}px" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,sans-serif" font-weight="800">${inner}</svg>`;
+const ARW=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e5484d" stroke-width="4"/><circle cx="${x2}" cy="${y2}" r="6" fill="#e5484d"/>`;
+const AX=`<line x1="20" y1="100" x2="300" y2="100" stroke="#8a93ad" stroke-width="2"/><line x1="160" y1="10" x2="160" y2="190" stroke="#8a93ad" stroke-width="2"/><text x="290" y="92" fill="#5b6584" font-size="14">x</text><text x="168" y="22" fill="#5b6584" font-size="14">y</text>`;
+const PAR=(k,c,col)=>{let d="";for(let x=-3;x<=3.001;x+=.25){const y=k*x*x+c;d+=(d?"L":"M")+(160+x*40).toFixed(1)+" "+(100-y*15).toFixed(1)}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="4"/>`};
+const NUM=(at,closed,right)=>{let t="";for(let n=-4;n<=4;n++){const x=160+n*32;t+=`<line x1="${x}" y1="52" x2="${x}" y2="68" stroke="#5b6584" stroke-width="2"/><text x="${x}" y="90" text-anchor="middle" fill="#18203a" font-size="15">${n<0?"−"+(-n):n}</text>`}const cx=160+at*32;return `<line x1="20" y1="60" x2="300" y2="60" stroke="#5b6584" stroke-width="3"/>${t}<line x1="${cx}" y1="60" x2="${right?308:12}" y2="60" stroke="#2f5bea" stroke-width="8" stroke-linecap="round"/><circle cx="${cx}" cy="60" r="10" fill="${closed?"#2f5bea":"#fff"}" stroke="#2f5bea" stroke-width="4"/>`};
+const TRI=side=>`<polygon points="40,170 280,170 280,40" fill="#e8eefe" stroke="#2f5bea" stroke-width="3"/><rect x="264" y="154" width="16" height="16" fill="none" stroke="#2f5bea" stroke-width="2"/><path d="M80 170 A40 40 0 0 0 76 152" fill="none" stroke="#18203a" stroke-width="3"/><text x="88" y="160" fill="#18203a" font-size="20">θ</text>${side==="op"?`<line x1="280" y1="170" x2="280" y2="40" stroke="#e5484d" stroke-width="7"/>`:`<line x1="40" y1="170" x2="280" y2="40" stroke="#e5484d" stroke-width="7"/>`}`;
+const IMQ=(q,alt,img,ok,ws,e,x)=>Object.assign(M(q,ok,ws,e,x),{img,alt});
+const IMG={
+"Matemáticas":[
+[14,IMQ("Mira la gráfica. ¿Cómo es la pendiente de la recta azul?","Plano cartesiano con una recta azul inclinada.",SV(AX+`<line x1="60" y1="30" x2="270" y2="175" stroke="#2f5bea" stroke-width="5"/>`),"Negativa",[["Positiva","Una pendiente positiva sube de izquierda a derecha; esta baja."],["Cero","Pendiente cero es una recta horizontal."],["No existe","Eso pasa con una recta vertical."]],"Baja de izquierda a derecha: pendiente negativa.","Lee la gráfica de izquierda a derecha."),
+    IMQ("¿Cuánto vale la pendiente de la recta verde del dibujo?","Plano cartesiano con una recta verde.",SV(AX+`<line x1="30" y1="60" x2="290" y2="60" stroke="#2fb36b" stroke-width="5"/>`),"0",[["1","Con pendiente 1 subiría un cuadro por cada paso."],["−1","Con pendiente −1 bajaría."],["No existe","Eso es en una recta vertical."]],"Horizontal: no sube ni baja, pendiente 0.","¿Cuánto sube la recta por cada paso?")],
+[21,IMQ("En el triángulo, ¿cómo se llama el lado rojo respecto al ángulo θ?","Triángulo rectángulo con el ángulo θ y un lado marcado en rojo.",SV(TRI("op")),"Cateto opuesto",[["Cateto adyacente","El adyacente toca al ángulo θ; el rojo está enfrente."],["Hipotenusa","La hipotenusa es el lado más largo, frente al ángulo recto."],["Altura de la base","No es el nombre que usa la trigonometría."]],"Está enfrente de θ: cateto opuesto.","Fíjate si el lado toca al ángulo o está enfrente."),
+    IMQ("¿Cómo se llama el lado marcado en rojo en este triángulo rectángulo?","Triángulo rectángulo con un lado marcado en rojo.",SV(TRI("hip")),"Hipotenusa",[["Cateto opuesto","El opuesto está enfrente de θ, no frente al ángulo recto."],["Cateto adyacente","El adyacente es el otro lado que forma el ángulo recto."],["Pendiente","La pendiente no es un lado."]],"Frente al ángulo recto y el más largo: hipotenusa.","Busca el cuadrito del ángulo recto.")],
+[2,IMQ("¿Qué dibujo representa la fracción 3/4?","Cuadritos: azul = parte pintada, blanco = parte sin pintar.",`<div class="emo">🟦 = pintado · ⬜ = sin pintar</div>`,"🟦🟦🟦⬜",[["🟦⬜⬜⬜","Ese es 1/4: solo una parte pintada."],["🟦🟦🟦⬜⬜⬜⬜","Ese es 3/7: el de abajo es el TOTAL de partes, no las sin pintar."],["🟦🟦⬜⬜","Ese es 2/4, o sea 1/2."]],"4 partes en total y 3 pintadas.","Abajo = partes en total; arriba = partes pintadas."),
+    IMQ("¿Qué dibujo representa la fracción 2/5?","Cuadritos: verde = parte pintada, blanco = parte sin pintar.",`<div class="emo">🟩 = pintado · ⬜ = sin pintar</div>`,"🟩🟩⬜⬜⬜",[["🟩🟩🟩⬜⬜","Ese es 3/5."],["🟩🟩⬜⬜","Ese es 2/4: cuenta el total de cuadritos."],["🟩🟩⬜⬜⬜⬜⬜","Ese es 2/7: pusiste 5 SIN pintar en lugar de 5 en total."]],"5 en total, 2 pintados.","Cuenta primero cuántos cuadritos hay en total.")],
+[13,IMQ("Compara las gráficas A (azul) y B (naranja). ¿Cuál es y = −x²?","Dos parábolas: A azul y B naranja.",SV(AX+PAR(1,-2,"#2f5bea")+PAR(-1,2,"#ff8a00")+`<text x="40" y="40" fill="#2f5bea" font-size="18">A</text><text x="40" y="175" fill="#ff8a00" font-size="18">B</text>`),"B, porque abre hacia abajo",[["A, porque abre hacia arriba","Con el menos delante de x², la parábola abre hacia abajo."],["Las dos","Solo una tiene el signo menos."],["Ninguna","Una de ellas sí abre hacia abajo."]],"El − en x² voltea la parábola.","Fíjate hacia dónde abre cada una."),
+    IMQ("Las dos parábolas abren hacia arriba. ¿Cuál es y = x² − 2?","Dos parábolas iguales a distinta altura: A azul y B naranja.",SV(AX+PAR(1,2,"#2f5bea")+PAR(1,-2,"#ff8a00")+`<text x="40" y="40" fill="#2f5bea" font-size="18">A</text><text x="200" y="150" fill="#ff8a00" font-size="18">B</text>`),"B: su vértice está 2 abajo del eje x",[["A: su vértice está 2 arriba del eje x","A es y = x² + 2."],["Las dos","Están a distinta altura."],["Ninguna","Una sí baja 2."]],"El −2 baja la parábola 2 lugares.","El número suelto sube o baja la parábola.")],
+[12,IMQ("¿Qué desigualdad muestra la recta numérica?","Recta numérica con un círculo en el 2 y una parte pintada.",SV(NUM(2,false,false),110),"x < 2",[["x ≤ 2","Trampa: el círculo está vacío, así que el 2 NO entra."],["x > 2","La parte pintada va a la izquierda, a los menores."],["x ≥ 2","Va a la izquierda y el círculo está vacío."]],"Círculo vacío y hacia la izquierda: x < 2.","Mira el círculo: vacío o relleno."),
+    IMQ("¿Qué desigualdad muestra esta recta numérica?","Recta numérica con un círculo en el −1 y una parte pintada.",SV(NUM(-1,true,true),110),"x ≥ −1",[["x > −1","El círculo está relleno: el −1 sí entra."],["x ≤ −1","Lo pintado va hacia la derecha, a los mayores."],["x < −1","Va a la derecha y el círculo está relleno."]],"Relleno y a la derecha: x ≥ −1.","Relleno = incluye el número.")]],
+"Biología":[
+[0,IMQ("Mira el dibujo. ¿Qué tipo de célula es?","Dibujo de una célula con forma rectangular, óvalos verdes, un núcleo y un saco grande en el centro.",SV(`<rect x="40" y="20" width="240" height="160" rx="10" fill="#c8f0c8" stroke="#208a50" stroke-width="8"/><rect x="52" y="32" width="216" height="136" rx="6" fill="#eafbe8" stroke="#2fb36b" stroke-width="2"/><rect x="120" y="60" width="90" height="80" rx="30" fill="#d6ecff" stroke="#7aa7d8" stroke-width="2"/><circle cx="235" cy="70" r="20" fill="#b9a2e8" stroke="#6b4fc9" stroke-width="3"/><ellipse cx="80" cy="60" rx="16" ry="9" fill="#2fb36b"/><ellipse cx="85" cy="140" rx="16" ry="9" fill="#2fb36b"/><ellipse cx="235" cy="140" rx="16" ry="9" fill="#2fb36b"/>`),"Célula vegetal",[["Célula animal","Las animales son redondeadas, sin pared ni cloroplastos verdes."],["Bacteria","Las bacterias no tienen núcleo."],["Virus","Un virus no es una célula: no tiene núcleo ni orgánulos."]],"Pared rígida, cloroplastos verdes y vacuola grande.","Busca la pared y los óvalos verdes."),
+   IMQ("¿Qué muestra este dibujo?","Dibujo de una célula alargada con una cola y un hilo enredado suelto, sin núcleo.",SV(`<rect x="60" y="60" width="200" height="80" rx="40" fill="#ffe7c2" stroke="#d9a800" stroke-width="5"/><path d="M110 100 q15 -25 30 0 t30 0 t30 0" fill="none" stroke="#e5484d" stroke-width="4"/><path d="M260 100 q20 -20 35 0 t20 10" fill="none" stroke="#d9a800" stroke-width="4"/>`),"Una célula procariota (bacteria)",[["Una célula vegetal","No tiene pared verde ni cloroplastos."],["Una célula animal","Una animal tendría núcleo."],["Un virus","El virus no tiene citoplasma ni flagelo propio; esto es una célula."]],"Sin núcleo, ADN suelto y flagelo.","¿Ves un núcleo?")],
+[1,IMQ("¿Qué parte de la mitocondria señala la flecha roja?","Mitocondria ovalada con pliegues dentro y una flecha roja.",SV(`<ellipse cx="160" cy="100" rx="140" ry="70" fill="#ffe1d6" stroke="#d9603b" stroke-width="5"/><path d="M40 100 L70 60 L95 140 L120 60 L145 140 L170 60 L195 140 L220 60 L245 140 L275 100" fill="none" stroke="#d9603b" stroke-width="4"/>`+ARW(290,190,195,135)),"Las crestas (membrana interna)",[["La membrana externa","La externa es el borde liso; la flecha señala los pliegues."],["El núcleo","La mitocondria no tiene núcleo."],["Un cloroplasto","Los cloroplastos son otro orgánulo."]],"Los pliegues son las crestas.","¿La flecha va al borde o a los pliegues?"),
+   IMQ("En esta mitocondria, ¿qué señala la flecha roja?","Mitocondria ovalada con pliegues dentro y una flecha roja hacia el borde.",SV(`<ellipse cx="160" cy="100" rx="140" ry="70" fill="#ffe1d6" stroke="#d9603b" stroke-width="5"/><path d="M40 100 L70 60 L95 140 L120 60 L145 140 L170 60 L195 140 L220 60 L245 140 L275 100" fill="none" stroke="#d9603b" stroke-width="4"/>`+ARW(300,10,250,48)),"La membrana externa",[["Las crestas","Las crestas son los pliegues de dentro."],["La pared celular","La mitocondria no tiene pared."],["Un ribosoma","Un ribosoma es un punto diminuto."]],"El borde liso es la membrana externa.","¿Borde o pliegues?")],
+[12,IMQ("¿Qué opción muestra una cadena alimenticia bien ordenada?","Tres dibujos: pasto, conejo y zorro.",`<div class="emo">🌿 pasto · 🐇 conejo · 🦊 zorro</div>`,"🌿 → 🐇 → 🦊",[["🦊 → 🐇 → 🌿","Está al revés: la cadena empieza por el productor."],["🐇 → 🌿 → 🦊","El conejo no es productor; el pasto va primero."],["🌿 → 🦊 → 🐇","El zorro no come pasto; come al conejo."]],"Productor → herbívoro → carnívoro.","¿Quién fabrica su comida?"),
+   IMQ("En el mar, ¿qué opción muestra la cadena bien ordenada?","Tres dibujos: fitoplancton, sardina y tiburón.",`<div class="emo">🦠 fitoplancton · 🐟 sardina · 🦈 tiburón</div>`,"🦠 → 🐟 → 🦈",[["🦈 → 🐟 → 🦠","Está al revés."],["🐟 → 🦠 → 🦈","La sardina no es productora."],["🦠 → 🦈 → 🐟","El tiburón no come fitoplancton."]],"Fitoplancton → sardina → tiburón.","¿Quién hace fotosíntesis en el mar?")],
+[10,IMQ("Compara A y B. ¿Cuál muestra una meiosis?","Dos dibujos: en A una célula da 2 células; en B una célula da 4 células más pequeñas.",SV(`<text x="20" y="30" fill="#2f5bea" font-size="20">A</text><circle cx="60" cy="100" r="28" fill="#e8eefe" stroke="#2f5bea" stroke-width="3"/><text x="98" y="106" font-size="20" fill="#18203a">→</text><circle cx="140" cy="70" r="24" fill="#e8eefe" stroke="#2f5bea" stroke-width="3"/><circle cx="140" cy="135" r="24" fill="#e8eefe" stroke="#2f5bea" stroke-width="3"/><text x="180" y="30" fill="#ff8a00" font-size="20">B</text><circle cx="210" cy="100" r="28" fill="#fff4e5" stroke="#ff8a00" stroke-width="3"/><text x="244" y="106" font-size="20" fill="#18203a">→</text><circle cx="280" cy="45" r="14" fill="#fff4e5" stroke="#ff8a00" stroke-width="3"/><circle cx="280" cy="85" r="14" fill="#fff4e5" stroke="#ff8a00" stroke-width="3"/><circle cx="280" cy="125" r="14" fill="#fff4e5" stroke="#ff8a00" stroke-width="3"/><circle cx="280" cy="165" r="14" fill="#fff4e5" stroke="#ff8a00" stroke-width="3"/>`),"B: de una célula salen 4",[["A: de una célula salen 2","Dos células iguales es la mitosis."],["Las dos","Solo una da cuatro células."],["Ninguna","Una sí es meiosis."]],"La meiosis da 4 células.","Cuenta cuántas células salen."),
+   IMQ("Compara A y B. ¿En cuál las células hijas tienen la mitad de cromosomas?","Dos dibujos con palitos de colores dentro de las células.",SV(`<text x="20" y="30" fill="#2f5bea" font-size="20">A</text><text x="20" y="60" font-size="15" fill="#18203a">||||  →  ||||  ||||</text><text x="180" y="30" fill="#ff8a00" font-size="20">B</text><text x="180" y="60" font-size="15" fill="#18203a">||||  →  ||  ||</text><text x="20" y="120" font-size="14" fill="#5b6584">Cada | es un cromosoma</text>`,140),"En B",[["En A","En A las hijas tienen los mismos 4: eso es mitosis."],["En las dos","Solo en una se reduce."],["En ninguna","En B se reduce de 4 a 2."]],"De 4 a 2 cromosomas: la mitad.","Cuenta los palitos antes y después.")],
+[13,IMQ("Las dos alas sirven para volar. ¿Qué son entre sí?","Un murciélago y una mariposa con las alas abiertas.",`<div class="emo big">🦇 &nbsp; 🦋</div>`,"Órganos análogos",[["Órganos homólogos","Trampa: hacen lo mismo, pero no vienen del mismo ancestro ni tienen los mismos huesos."],["Órganos vestigiales","Los vestigiales casi no sirven; estas alas sí funcionan."],["Fósiles","Son animales vivos."]],"Misma función, distinto origen: análogos.","¿Comparten huesos y ancestro, o solo la función?"),
+   IMQ("Hacen cosas muy distintas. ¿Qué son entre sí el brazo humano y la aleta de la ballena?","Un brazo humano y una ballena.",`<div class="emo big">💪 &nbsp; 🐋</div>`,"Órganos homólogos",[["Órganos análogos","Los análogos solo comparten la función; estos comparten huesos."],["Órganos vestigiales","Los dos funcionan bien."],["No tienen relación","Tienen los mismos huesos de un ancestro común."]],"Mismos huesos, distinta función: homólogos.","¿Comparten estructura o solo función?")]]
+};
+
+const MATH_EX=[0,1,3,4,5,6,7,8,9,10,11,15,16,18,22]; // 15 de texto + 5 con imagen (imágenes en las lecciones 3, 13, 14, 15 y 22)
 const BANKS={
 "Matemáticas":{L:MATH,ex:()=>MATH_EX.map(i=>[i,genQ(i,12)]),rf:i=>Array.from({length:NP},(_,j)=>genQ(i,j))},
-"Biología":{L:BIO,ex:()=>BIO_EX,rf:i=>BIO_RF[i]}
+"Biología":{L:BIO,ex:()=>BIO_EX.filter(([i])=>![0,1,10,12,13].includes(i)),rf:i=>BIO_RF[i]}
 };
 const CACHE={};
 function bank(s){
   if(CACHE[s])return CACHE[s];const B=BANKS[s];if(!B)return null;
-  const C={L:B.L,ex:B.ex(),rf:Array.from({length:NL},(_,i)=>B.rf(i))};
+  const IM=IMG[s];IM.forEach(([i,q],n)=>q.tw=n);
+  const C={L:B.L,ex:B.ex().concat(IM.map(([i,q])=>[i,q])),rf:Array.from({length:NL},(_,i)=>B.rf(i)),tw:IM.map(x=>x[2])};
+  if(C.ex.filter(([,q])=>q.img).length!==5)throw new Error("El examen debe tener 5 preguntas con imagen");
+  if(KN[s].length!==NL)throw new Error("IA_KNOWLEDGE incompleto en "+s);
   // REGLA V12.2: comprobar que NINGUNA pregunta se repite (lecciones + examen + refuerzo)
   const usadas=new Set();
   const add=(q,where)=>{const t=(q.q+"|"+(q.f||"")).trim().toLowerCase();if(usadas.has(t))throw new Error("PREGUNTA REPETIDA ("+s+", "+where+"): "+q.q);usadas.add(t)};
@@ -1324,6 +1458,7 @@ function bank(s){
   if(usadas.size!==TOTAL)throw new Error("No hay 200 preguntas distintas en "+s);
   if(C.ex.length!==20)throw new Error("El examen debe tener 20");
   C.ex.forEach(([i,q],n)=>add(q,"examen "+(n+1)));
+  C.tw.forEach((q,n)=>add(q,"imagen nueva "+(n+1)));
   C.rf.forEach((r,i)=>{if(r.length!==NP)throw new Error("Refuerzo L"+(i+1)+" sin 8");r.forEach((q,k)=>add(q,"refuerzo L"+(i+1)+"P"+(k+1)))});
   return CACHE[s]=C;
 }
@@ -1332,13 +1467,13 @@ const canon=s=>Object.keys(BANKS).find(b=>keyOf(b)===keyOf(s||""))||null;
 // ----- Guardado POR MATERIA: "materia_actual" + "progreso_<materia>" -----
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const keyOf=m=>"progreso_"+m.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
-const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null,exam:null});
+const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null,exam:null,chat:[]});
 LS.del("retoSP7"); // clave global vieja: prohibida
 let S=fresh("Matemáticas");
 const curMateria=LS.get("materia_actual");
-if(curMateria&&!BANKS[curMateria]){LS.del("materia_actual")}else if(curMateria){try{Object.assign(S,JSON.parse(LS.get(keyOf(curMateria))||"{}"),{subject:curMateria})}catch(e){}}
+if(curMateria&&!BANKS[curMateria]){LS.del("materia_actual")}else if(curMateria){try{Object.assign(S,JSON.parse(LS.get(keyOf(curMateria))||"{}"),{subject:curMateria})}catch(e){}if(!Array.isArray(S.chat))S.chat=[]}
 function save(){
-  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,exam:S.exam,
+  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,exam:S.exam,chat:S.chat,
     leccion:S.res?S.res.l+1:1,pregunta:S.res?S.res.k+1:1,problemasHechos:probsDone(),
     leccionesCompletas:Array.from({length:NL},(_,i)=>i+1).filter(i=>solved(i-1)>=NP)};
   LS.set("materia_actual",S.subject);LS.set(keyOf(S.subject),JSON.stringify(d));LS.set("progreso_actual",JSON.stringify(d));
@@ -1364,11 +1499,11 @@ const lessonsDone=()=>{let n=0;for(let i=0;i<NL;i++)if(solved(i)>=NP)n++;return 
 const probsDone=()=>{let n=0;for(let i=0;i<NL;i++)n+=solved(i);return n};
 const unlocked=i=>i===0||solved(i-1)>=NP;
 
-function show(id){VIEW=id;["setup","map","lesson","fin","exam","result","guide"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",!["lesson","fin","exam"].includes(id));scrollTo(0,0)}
+function show(id){VIEW=id;["setup","map","lesson","fin","exam","result","guide"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",!["lesson","fin","exam"].includes(id));fabState();scrollTo(0,0)}
 
 // ---------- SETUP ----------
 function renderSetup(){
-  $("subj").value=S.subject;$("pages").value=S.pages;$("topics").value=S.topics;
+  keyState();$("subj").value=S.subject;$("pages").value=S.pages;$("topics").value=S.topics;
   warn();
   $("subjChips").innerHTML=SUBJECTS.map(s=>`<button class="chip ${s===S.subject?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
   $("pageChips").innerHTML=PRESETS.map(p=>`<button class="chip ${p===S.pages?"on":""}" data-p="${p}">${p} págs</button>`).join("");
@@ -1424,7 +1559,7 @@ function renderMap(){
   $("mapTitle").textContent=S.subject;
   $("mapMeta").textContent=`${S.pages} págs • ${S.days} ${S.days===1?"día":"días"} • ${Math.ceil(S.pages/S.days)} págs/día`;
   const pd=probsDone(),pct=Math.round(pd/TOTAL*100);
-  $("stats").textContent=`📚 ${lessonsDone()} de ${NL} lecciones • 📝 ${pd} de ${TOTAL} problemas • 💙 ${pct}%`;
+  $("stats").textContent=`📚 ${lessonsDone()} de ${NL} • 📝 ${pd} de ${TOTAL} • 🎯 Examen: ${S.exam?S.exam.score:"--"}/${EXN} • 🤖 ${hasKey()?"IA Gemini":"IA simulada"}`;
   $("mapBar").style.width=pct+"%";
   const r=S.res,rb=$("resumeBtn");
   if(r&&r.l<NL&&unlocked(r.l)){rb.classList.remove("hidden");rb.textContent=`Continuar donde me quedé → Lección ${r.l+1}, Pregunta ${r.k+1} de ${NP}`}else rb.classList.add("hidden");
@@ -1441,7 +1576,7 @@ function renderMap(){
     h+="</div>";
   }
   const ld=lessonsDone();
-  if(ld>=NL)h+=`<div class="card exam-card"><h2>📝 Examen final</h2><p>20 preguntas mezcladas de las 25 lecciones. Apruebas con ${PASS} de ${EXN}. Si no apruebas, te armo una guía de refuerzo solo con lo que fallaste.</p>
+  if(ld>=NL)h+=`<div class="card exam-card"><h2>📝 Examen final</h2><p>20 preguntas nuevas (5 con imagen 🖼️), sin + y sin IA. Apruebas con ${PASS} de ${EXN}. Si no apruebas, te armo una guía de refuerzo solo con lo que fallaste.</p>
     ${S.exam?`<p><b>Tu último resultado: ${S.exam.score} de ${EXN}</b> ${S.exam.score>=PASS?"✅ aprobado":"• todavía no"}</p>`:""}
     <button class="btn y" id="goExam">${S.exam?"📝 Repetir examen final":"📝 Empezar examen final"}</button>
     ${S.exam&&S.exam.fails.length?`<button class="btn ghost" id="goGuide">📘 Ver mi guía de refuerzo (${S.exam.fails.length})</button>`:""}</div>`;
@@ -1454,7 +1589,8 @@ $("resumeBtn").onclick=()=>{const r=S.res;if(r)startLesson(r.l,r.k)};
 // ---------- LECCIÓN / PRÁCTICA DE REFUERZO ----------
 // L.mode: "lesson" (8 problemas de una lección) o "review" (solo lo que fallaste en el examen)
 let L={},VIEW="setup";
-const itemQ=it=>it.src==="ex"?B_().ex[it.k][1]:it.src==="rf"?B_().rf[it.i][it.k]:problems(it.i)[it.k];
+const itemQ=it=>it.src==="ex"?B_().ex[it.k][1]:it.src==="rf"?B_().rf[it.i][it.k]:it.src==="tw"?B_().tw[it.k]:problems(it.i)[it.k];
+const imgHTML=q=>q.img?`<div class="img-q" role="img" aria-label="${esc(q.alt)}">${q.img}</div>`:"";
 function startLesson(i,k){
   if(k==null)k=solved(i)<NP?solved(i):0;
   L={mode:"lesson",items:Array.from({length:NP},(_,j)=>({i,k:j})),pos:k,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
@@ -1463,7 +1599,8 @@ function startLesson(i,k){
 function startReview(){
   const f=(S.exam&&S.exam.fails)||[];if(!f.length)return;
   const ls=[...new Set(f.map(x=>x.i))].sort((a,b)=>a-b);
-  L={mode:"review",items:ls.flatMap(i=>Array.from({length:NP},(_,k)=>({i,k,src:"rf"}))),pos:0,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
+  L={mode:"review",items:ls.flatMap(i=>{const a=Array.from({length:NP},(_,k)=>({i,k,src:"rf"}));
+    const fi=f.find(x=>x.i===i&&x.src==="ex"&&B_().ex[x.k][1].img);if(fi)a[NP-1]={i,k:B_().ex[fi.k][1].tw,src:"tw"};return a}),pos:0,sel:null,bad:[],solved:false,phase:"learn",why:"",plus:false};
   show("lesson");renderQ();
 }
 const correctIdx=q=>q.t==="tf"?(q.a?0:1):q.a;
@@ -1473,7 +1610,7 @@ const orderOf=(q,it)=>q.t==="tf"?[0,1]:shuffle(q.o.map((_,j)=>j),it.i*11+it.k+(i
 function fillHTML(q,selText){return q.t==="fill"?`<div class="formula">${esc(q.f).replace("___",selText!=null?`<span class="blank">${esc(selText)}</span>`:'<span class="blank">&nbsp;?&nbsp;</span>')}</div>`:""}
 function renderQ(){
   const it=L.items[L.pos],q=itemQ(it),n=L.items.length;
-  $("lBar").style.width=(L.pos/n*100)+"%";
+  $("lBar").style.width=(L.pos/n*100)+"%";$("qBox").classList.toggle("rf",L.mode==="review");
   $("where").textContent=L.mode==="lesson"?`Lección ${it.i+1} de ${NL} • Pregunta ${it.k+1} de ${NP}`:`🔁 Refuerzo • Problema ${L.pos+1} de ${n} • Lección ${it.i+1}`;
   $("exitL").textContent=L.mode==="lesson"?"⏸ Salir y seguir después":"← Volver a mi guía";
   const btn=$("footBtn");$("foot").className="foot";$("fb").innerHTML="";
@@ -1482,13 +1619,13 @@ function renderQ(){
     $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende el tema</div><div class="q">${esc(lessonName(it.i))}</div>
     ${it.k===0||!q.x||L.mode==="review"?`<div class="card learn">${esc(lessonX(it.i))}</div>`:""}
     ${q.x?`<div class="card ${it.k===0||L.mode==="review"?"tip":"learn"}">👉 ${esc(q.x)}</div>`:""}
-    <button class="plus-btn" id="plusBtn" aria-expanded="${L.plus}">${L.plus?"− Ocultar la explicación detallada":"+ No entiendo nada, explícamelo más detallado"}</button>
+    <button class="plus-btn" id="plusBtn" aria-expanded="${L.plus}">${L.plus?"− Ya entendí, ocultar detalle":"+ No entiendo nada, explícamelo más detallado"}</button>
     ${L.plus?detailHTML(it.i,it.k,q,it.src):""}
     <p class="mute">Lee con calma. Luego te pongo el problema.</p>`;
     btn.className="btn y";btn.textContent="¡Entendido! Dame el problema →";btn.disabled=false;return;
   }
   const opts=optsOf(q),order=orderOf(q,it);
-  $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]}<span class="lvl">${LEVEL[it.k]}</span></div><div class="q">${esc(q.q)}</div>${fillHTML(q,L.sel!=null?opts[L.sel]:null)}
+  $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]}<span class="lvl">${q.img?"🖼️ Con imagen":LEVEL[it.k]}</span></div><div class="q">${esc(q.q)}</div>${imgHTML(q)}${fillHTML(q,L.sel!=null?opts[L.sel]:null)}
   ${L.why?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc(L.why)}<br><b>🔁 Intenta de nuevo</b>: aquí no pierdes nada.</div>`:""}
   <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${L.sel===j?"sel":""} ${L.bad.includes(j)?"bad":""} ${L.solved&&correctIdx(q)===j?"good":""}" data-o="${j}" ${L.bad.includes(j)||L.solved?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
   btn.className="btn";btn.textContent="Comprobar";btn.disabled=L.sel==null;
@@ -1556,7 +1693,7 @@ function renderExam(){
   $("eBar").style.width=(E.pos/EXN*100)+"%";
   $("eWhere").textContent=`Examen final • Pregunta ${E.pos+1} de ${EXN}`;
   const a=E.ans[E.pos],c=correctIdx(q);
-  $("eBox").innerHTML=`<div class="kind">📝 ${KIND[q.t]} • Tema: ${esc(lessonName(it.i))}</div><div class="q">${esc(q.q)}</div>${fillHTML(q,E.sel!=null?opts[E.sel]:null)}
+  $("eBox").innerHTML=`<div class="kind">📝 ${KIND[q.t]} • Tema: ${esc(lessonName(it.i))}${q.img?'<span class="lvl">🖼️ Con imagen</span>':""}</div><div class="q">${esc(q.q)}</div>${imgHTML(q)}${fillHTML(q,E.sel!=null?opts[E.sel]:null)}
   ${E.done&&!a.ok?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc((q.w&&q.w[a.chosen])||"Esa opción no cumple con la regla del tema.")}<br><b>✔️ La correcta era:</b> ${esc(opts[c])}<br><span class="mute">La vas a ver otra vez en tu guía de refuerzo.</span></div>`:""}
   <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${E.sel===j&&!E.done?"sel":""} ${E.done&&j===c?"good":""} ${E.done&&!a.ok&&j===a.chosen?"bad":""}" data-o="${j}" ${E.done?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
   const btn=$("footBtn");
@@ -1583,7 +1720,8 @@ function renderResult(){
   $("rBox").innerHTML=`<div class="big">${ok?"🎉":"💛"}</div><h1>${ok?"¡Aprobaste el examen final!":"Todavía no, y no pasa nada"}</h1>
   <div class="score">${x.score} de ${EXN}</div><p class="mute">${pct}% • Para aprobar: ${PASS} de ${EXN} (70%)</p>
   ${x.fails.length?`<p>${ok?"Aun así, te armé una guía con":"Te armé una guía de refuerzo con"} <b>solo las ${x.fails.length} que fallaste</b>, explicadas una por una.</p>`:"<p>¡No fallaste ninguna! 🏆</p>"}
-  ${x.fails.length?`<button class="btn y" id="toGuide">📘 Ver mi guía de refuerzo</button>`:""}
+  ${x.fails.length&&!ok?`<div class="card" style="text-align:left"><b>😅 Fallaste en:</b><br>${[...new Set(x.fails.map(f=>f.i))].sort((a,b)=>a-b).map(i=>`• Lección ${i+1}: ${esc(lessonName(i))}`).join("<br>")}</div>`:""}
+  ${x.fails.length?`<button class="btn y" id="toGuide">📚 Empezar mi guía de refuerzo →</button>`:""}
   <button class="btn" id="reExam">📝 Repetir examen final</button>
   <button class="btn ghost" id="rMap">Volver al camino</button>`;
 }
@@ -1603,7 +1741,7 @@ function renderGuide(){
     ${d?`<details class="card"><summary><b>📖 Repaso completo del tema (paso a paso)</b></summary><ol>${d.s.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><p><b>⚠️ Error común:</b> ${esc(d.err)}</p></details>`:""}`;
     by[i].forEach(f=>{
       const q=itemQ(f),opts=optsOf(q),c=correctIdx(q),pd=q.d||(isMath()&&!f.src?PD[f.i][f.k]:null);
-      h+=`<div class="card gq"><div class="kind">${KIND[q.t]} • Pregunta del examen</div><div class="q" style="font-size:18px">${esc(q.q)}</div>${q.t==="fill"?`<div class="formula" style="font-size:20px">${esc(q.f)}</div>`:""}
+      h+=`<div class="card gq"><div class="kind">${KIND[q.t]} • Pregunta del examen</div><div class="q" style="font-size:18px">${esc(q.q)}</div>${imgHTML(q)}${q.t==="fill"?`<div class="formula" style="font-size:20px">${esc(q.f)}</div>`:""}
       <p class="ga">❌ Tu respuesta: <b>${esc(opts[f.chosen])}</b><br>✔️ La correcta: <b>${esc(opts[c])}</b></p>
       <p><b>Por qué la tuya está mal:</b> ${esc((q.w&&q.w[f.chosen])||"No cumple la regla del tema.")}</p>
       <p><b>Cómo se resuelve:</b> ${esc(q.e||"")}</p>
@@ -1618,6 +1756,126 @@ function renderGuide(){
 }
 $("gBox").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="gPractice")startReview();if(b.id==="gExam")startExam();if(b.id==="gMap"){renderMap();show("map")}});
 
+// ===== IA TUTORA: Google Gemini con la llave del usuario + IA simulada de respaldo =====
+// La llave NO va en el código: el usuario la pega y vive solo en su navegador (localStorage "gemini_key").
+let GEMINI_API_KEY=LS.get("gemini_key")||"";
+const GEMINI_MODELS=["gemini-2.0-flash","gemini-flash-latest","gemini-2.5-flash"]; // si Google retira uno, prueba el siguiente
+const hasKey=()=>GEMINI_API_KEY.length>=10;
+const FIN_IA=" ¿Ya quedó o te pongo un ejemplo?";
+function know(i){
+  const L=B_().L[i],k=KN[S.subject][i],m=isMath();
+  return {queEs:L.X,analogia:k[0],examen:k[1],
+    ejemplo:m?DETAIL[i].ej:L.p[2].d[0],
+    errorComun:m?DETAIL[i].err:L.p[5].d[1]};
+}
+function iaLesson(){
+  if(VIEW==="lesson"&&L.items)return L.items[L.pos].i;
+  if(S.res)return S.res.l;
+  return 0;
+}
+function iaSimulada(msg,i){
+  const K=know(i),t=lessonName(i),m=msg.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  if(m.includes("ejemplo"))return `📝 Ejemplo de ${t}: ${K.ejemplo}`+FIN_IA;
+  if(m.includes("examen")||m.includes("pregunt"))return `🎯 ${K.examen} ⚠️ Lo que más se falla: ${K.errorComun}`+FIN_IA;
+  if(m.includes("error")||m.includes("equivo")||m.includes("falle"))return `⚠️ En ${t} el error típico es: ${K.errorComun}`+FIN_IA;
+  if(m.includes("facil")||m.includes("no entiendo")||m.includes("que es")||m.includes("explica"))return `🤔 ${K.analogia} ${K.queEs}`+FIN_IA;
+  return `Estamos en ${t}. ${K.analogia}`+FIN_IA;
+}
+// Nunca deja pasar la respuesta directa del problema que está en pantalla
+function tapar(txt,q){
+  if(!q||L.phase!=="prob"||L.solved)return txt;
+  const ok=String(optsOf(q)[correctIdx(q)]);
+  if(ok.length<3||q.t==="tf")return txt;
+  return txt.split(ok).join("▢▢▢ (esa parte la descubres tú 😉)");
+}
+async function preguntarGemini(mensajeUsuario){
+  if(VIEW==="exam")return "En examen no te puedo ayudar, tú puedes 💪. Termina el examen y luego te explico todo.";
+  const i=iaLesson();
+  if(!hasKey())return iaSimulada(mensajeUsuario,i);
+  const q=VIEW==="lesson"&&L.phase==="prob"?itemQ(L.items[L.pos]):null;
+  const sys=`Eres la "IA Tutora con Google Gemini" de una app de estudio para un estudiante de 13 años. No digas que eres ChatGPT.
+Materia: ${S.subject}
+Tema actual: ${lessonName(i)} (${know(i).queEs})
+Pregunta actual en pantalla: ${q?q.q+(q.f?" "+q.f:"")+" Opciones: "+optsOf(q).join(" / "):"(todavía está leyendo la explicación; no hay pregunta en pantalla)"}
+REGLAS OBLIGATORIAS:
+- Habla simple, como amigo, con emojis, máximo 4 renglones, en español de México.
+- NUNCA digas la respuesta directa del problema actual: ni la opción, ni el número final, ni "es la B".
+- Sí puedes dar un ejemplo parecido con OTROS datos, una analogía, y luego hacerle una pregunta para que piense.
+- Si pregunta algo de otro tema, contéstale corto y regrésalo al tema actual.
+- Termina siempre con: "¿Ya quedó o te pongo un ejemplo?"
+- PROHIBIDO decir "lee despacio", "subraya", "haz un esquema" o consejos genéricos de estudio.`;
+  const hist=S.chat.slice(-8).map(c=>({role:c.r==="u"?"user":"model",parts:[{text:c.t}]}));
+  if(!hist.length||hist[hist.length-1].role!=="user")hist.push({role:"user",parts:[{text:mensajeUsuario}]});
+  try{
+    let data=null;
+    for(const model of GEMINI_MODELS){
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,{
+        method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":GEMINI_API_KEY},
+        body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:hist,generationConfig:{temperature:0.7,maxOutputTokens:800}})});
+      data=await res.json().catch(()=>({error:{code:res.status}}));
+      if(data.error&&data.error.code===404)continue; // ese modelo ya no existe: prueba el siguiente
+      break;
+    }
+    if(data.error){
+      const c=data.error.code;
+      if(c===400||c===401||c===403)return "Oye, tu llave de Google parece que está mal o ya caducó. Revísala en Ajustes. Mientras, te ayudo yo: "+iaSimulada(mensajeUsuario,i);
+      if(c===429)return "Google dice que ya le preguntaste mucho por ahora (límite gratis). Espera un minuto. Mientras, te ayudo yo: "+iaSimulada(mensajeUsuario,i);
+      return "Hubo un error con Google, pero te ayudo yo: "+iaSimulada(mensajeUsuario,i);
+    }
+    const r=(data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("").trim();
+    if(!r)return iaSimulada(mensajeUsuario,i);
+    return tapar(r,q);
+  }catch(e){
+    return "No me pude conectar con Google (sin internet, o estás en un visor que bloquea internet). Te ayudo con lo que ya sé: "+iaSimulada(mensajeUsuario,i);
+  }
+}
+// ----- Chat -----
+const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+function iaStatus(){
+  $("iaState").innerHTML=hasKey()?"🤖 IA Real - Google Gemini ✅ Conectada":`🤖 IA Simulada - Pon tu llave de Google para IA real <button class="chip" id="iaSetKey">⚙️ Poner llave</button>`;
+}
+function renderChat(){
+  const i=iaLesson();
+  $("iaTopic").textContent=`Tema: ${lessonName(i)}`;
+  $("iaMsgs").innerHTML=(S.chat.length?"":`<div class="msg ia">¡Hola! 👋 Estamos en <b>${esc(lessonName(i))}</b>. Pregúntame lo que no entiendas. No te doy la respuesta, pero te ayudo a sacarla.</div>`)+
+    S.chat.map(c=>`<div class="msg ${c.r==="u"?"u":"ia"}">${fmt(c.t)}</div>`).join("")+(IA_BUSY?`<div class="msg ia">🤖 Escribiendo...</div>`:"");
+  $("iaMsgs").scrollTop=1e9;
+  $("iaSend").disabled=IA_BUSY;
+}
+let IA_BUSY=false;
+async function iaAsk(t){
+  t=t.trim();if(!t||IA_BUSY)return;
+  S.chat.push({r:"u",t});IA_BUSY=true;renderChat();
+  const r=await preguntarGemini(t);
+  S.chat.push({r:"ia",t:r});S.chat=S.chat.slice(-40);IA_BUSY=false;save();renderChat();
+}
+function openIA(){if(VIEW==="exam")return;iaStatus();renderChat();$("ia").classList.remove("hidden");$("iaIn").focus()}
+$("iaFab").onclick=openIA;
+$("iaClose").onclick=()=>$("ia").classList.add("hidden");
+$("ia").addEventListener("click",e=>{
+  if(e.target.id==="ia")$("ia").classList.add("hidden");
+  const qb=e.target.closest("[data-qa]");if(qb)iaAsk(qb.dataset.qa);
+  if(e.target.id==="iaSetKey"){$("ia").classList.add("hidden");renderSetup();show("setup");$("inputGeminiKey").focus()}
+});
+$("iaForm").addEventListener("submit",e=>{e.preventDefault();const v=$("iaIn").value;$("iaIn").value="";iaAsk(v)});
+function fabState(){
+  const f=$("iaFab"),dock=!$("foot").classList.contains("hidden");f.classList.toggle("hidden",VIEW==="setup");
+  // con barra abajo, el botón va DENTRO de la barra para no tapar nunca las opciones
+  if(dock&&f.parentNode!==$("fabSlot"))$("fabSlot").appendChild(f);else if(!dock&&f.parentNode!==document.body)document.body.insertBefore(f,$("ia"));
+  f.classList.toggle("dock",dock);
+  const ex=VIEW==="exam";f.disabled=ex;f.textContent=ex?"🤖 En examen no te puedo ayudar":dock?"🤖 Pregúntale a la IA":"🤖 Pregúntale a la IA";
+  if(ex)$("ia").classList.add("hidden");
+}
+// ----- Llave -----
+function keyMsg(t){$("keyMsg").textContent=t;$("keyMsg").classList.toggle("hidden",!t)}
+function keyState(){$("keyNow").textContent=hasKey()?"✅ Llave guardada: IA real activada (••••"+GEMINI_API_KEY.slice(-4)+")":"Sin llave: usando IA simulada."}
+function guardarLlave(){
+  const key=$("inputGeminiKey").value.trim();
+  if(key.length<10){keyMsg("Esa llave se ve muy corta, cópiala completa de AI Studio.");return}
+  LS.set("gemini_key",key);GEMINI_API_KEY=key;$("inputGeminiKey").value="";keyMsg("¡Listo! Ya tienes IA real de Google activada 🤖");keyState();
+}
+function borrarLlave(){LS.del("gemini_key");GEMINI_API_KEY="";keyMsg("Llave borrada. Ahora uso la IA simulada.");keyState()}
+$("saveKey").onclick=guardarLlave;$("delKey").onclick=borrarLlave;
 $("footBtn").onclick=()=>{
   if(VIEW==="fin"){if(finToExam)startExam();else{renderMap();show("map")}return}
   if(VIEW==="exam"){examFoot();return}
