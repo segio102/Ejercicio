@@ -84,6 +84,13 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 .done-screen{text-align:center;padding-top:40px}
 .done-screen .big{font-size:72px;line-height:1}
 .mute{color:var(--mute);font-size:14px}
+.hint-btn{position:fixed;bottom:110px;right:16px;width:60px;height:60px;border-radius:50%;background:#FFF3B0;border:2px solid #E8A800;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.15);z-index:100;cursor:pointer;padding:0;line-height:1}
+.hint-btn:active{transform:scale(.95)}
+.hint-btn span{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:99px;background:var(--blue);color:#fff;font:900 12px/22px Nunito,sans-serif;padding:0 5px}
+.hints{background:#FFF3B0;border-color:#E8A800;font-weight:700;margin:0 0 14px}
+.hints div+div{margin-top:8px;padding-top:8px;border-top:1px dashed #E8A800}
+.hints b{color:#8a6100}
+#lesson{padding-bottom:70px}
 .warn{background:var(--soft);border:2px solid var(--yelD);border-radius:12px;padding:8px 10px;margin:10px 0 0;font-weight:800;color:var(--ink);font-size:14px}
 .modal{position:fixed;inset:0;background:rgba(24,32,58,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
 .modal .box{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%}
@@ -154,6 +161,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 </section>
 
 </div>
+<button class="hint-btn hidden" id="hintBtn" aria-label="Pista">💡<span id="hintN">3</span></button>
 <div class="modal hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><p id="dlgP"></p><button class="btn" id="dlgOk">Sí, empezar de cero</button><button class="btn ghost" id="dlgNo">Cancelar</button></div></div>
 <div class="foot hidden" id="foot"><div><div class="fb" id="fb"></div><button class="btn" id="footBtn">Comprobar</button></div></div>
 
@@ -259,7 +267,7 @@ T("En reducción solo se multiplica el lado izquierdo",false,"Es falso: se multi
 
 {n:"Fórmula general",X:"Para resolver ax² + bx + c = 0 usa x = (−b ± √(b² − 4ac)) ÷ 2a. Identifica a, b y c con sus signos. El discriminante b² − 4ac te dice cuántas soluciones hay: positivo 2, cero 1, negativo ninguna real.",p:[
 M("En x² − 5x + 6 = 0, ¿cuánto vale b?","−5",[["5","b lleva su signo: −5."],["6","6 es c."],["1","1 es a."]],"a = 1, b = −5, c = 6.","Identifica a, b y c con sus signos."),
-F("Completa la fórmula","x = (−b ± √(b² − ___)) ÷ 2a","4ac",[["2ac","El número es 4, no 2: b² − 4ac. El 2 va abajo."],["4ab","Se usan a y c, no b."]],"El discriminante es b² − 4ac.","Memoriza: b al cuadrado menos 4ac."),
+F("Completa la fórmula","x = (−b ± √(b² − ___)) ÷ 2a","4ac",[["2ac","El número es 4, no 2: b² − 4ac. El 2 va abajo."],["4ab","Se usan a y c, no b."]],"El discriminante es b² − 4ac.","El discriminante usa los tres coeficientes: b al cuadrado menos un número por a por c."),
 M("¿Soluciones de x² − 5x + 6 = 0?","2 y 3",[["−2 y −3","Olvidaste el signo de −b: −(−5) = +5."],["1 y 6","1·6 = 6, pero 1 + 6 = 7, no 5."],["5 y 6","Esos son coeficientes, no soluciones."]],"Δ = 25 − 24 = 1 → (5 ± 1) ÷ 2 = 3 y 2.","Calcula primero el discriminante."),
 T("Si b² − 4ac < 0, no hay soluciones reales",true,"Es verdadero: no existe raíz real de un número negativo.","Δ negativo → sin solución real.","El discriminante decide cuántas soluciones hay."),
 M("¿Cuánto vale el discriminante de x² + 4x + 4 = 0?","0",[["32","Es b² − 4ac = 16 − 16, no 16 + 16."],["8","b² es 16, no 8."],["−16","16 − 16 = 0."]],"Δ = 0 → una sola solución: x = −2.","Δ = b² − 4ac."),
@@ -274,7 +282,7 @@ M("Factoriza x² − 7x + 12","(x − 3)(x − 4)",[["(x + 3)(x + 4)","Daría +7
 T("x² + 9 = (x + 3)(x − 3)",false,"Es falso: (x + 3)(x − 3) = x² − 9. Una suma de cuadrados no se factoriza así.","Solo la diferencia de cuadrados.","Fíjate en el signo del medio."),
 M("Factoriza x² + x − 12","(x + 4)(x − 3)",[["(x − 4)(x + 3)","Daría −x; necesitas +x."],["(x + 6)(x − 2)","6·(−2) = −12 pero suman 4."],["(x + 12)(x − 1)","Suman 11, no 1."]],"4·(−3) = −12 y 4 − 3 = 1.","Si c es negativo, los números tienen signos distintos."),
 M("Factoriza 2x² + 6x","2x(x + 3)",[["2(x² + 3)","Falta sacar también la x: 6x = 2x·3."],["x(2x + 3)","x·3 = 3x, no 6x."],["2x(x + 6)","2x·6 = 12x, no 6x."]],"Factor común 2x.","Trampa: saca el máximo factor común, números Y letras."),
-F("Completa el paso que casi todos olvidan","x² − 25 = (x ___ 5)(x − 5)","+",[["−","Así daría (x − 5)², que tiene −10x."],["×","Es un signo."]],"(x + 5)(x − 5).","Diferencia de cuadrados: un + y un −."),
+F("Completa el paso que casi todos olvidan","x² − 25 = (x ___ 5)(x − 5)","+",[["−","Así daría (x − 5)², que tiene −10x."],["×","Es un signo."]],"(x + 5)(x − 5).","En una diferencia de cuadrados los dos paréntesis no pueden llevar el mismo signo."),
 M("¿Cuánto es (x + 3)²?","x² + 6x + 9",[["x² + 9","Olvidaste el término del medio: 2·3·x = 6x."],["x² + 3x + 9","El del medio es el doble: 6x."],["x² + 6x + 6","3² = 9, no 6."]],"(a + b)² = a² + 2ab + b².","El término del medio es el que casi todos olvidan.")]},
 
 {n:"Potencias",X:"aⁿ es multiplicar a por sí mismo n veces. Reglas con la misma base: al multiplicar se suman exponentes, al dividir se restan, potencia de potencia se multiplican. a⁰ = 1 y a⁻ⁿ = 1/aⁿ.",p:[
@@ -364,7 +372,7 @@ M("¿∫ 3x² dx?","x³ + C",[["6x + C","Eso es derivar."],["3x³ + C","3·x³/3
 T("∫ 5 dx = 5x + C",true,"Es verdadero: la integral de un número es ese número por x.","5x + C.","Constante → constante·x."),
 M("¿∫ (4x³ + 2) dx?","x⁴ + 2x + C",[["12x²","Eso es derivar."],["x⁴ + 2 + C","∫ 2 dx = 2x."],["4x⁴ + 2x + C","4·x⁴/4 = x⁴."]],"x⁴ + 2x + C.","Integra término por término."),
 M("¿∫ 1/x dx?","ln|x| + C",[["x⁰/0 + C","La regla de la potencia no sirve con n = −1."],["−1/x² + C","Eso es derivar 1/x."],["1/x² + C","No es la regla de la potencia."]],"ln|x| + C.","Trampa: 1/x es el caso especial."),
-F("Completa el paso que casi todos olvidan","∫ 6x dx = 3x² + ___","C",[["0","Siempre se suma la constante C."],["6","Se suma C, no 6."]],"3x² + C.","Nunca olvides la C."),
+F("Completa el paso que casi todos olvidan","∫ 6x dx = 3x² + ___","C",[["0","Siempre se suma la constante C."],["6","Se suma C, no 6."]],"3x² + C.","Toda integral indefinida termina con algo que representa cualquier número fijo."),
 T("∫ x dx = x²",false,"Es falso: es x²/2 + C.","x²/2 + C.","Divide y suma C.")]},
 
 {n:"Integrales por sustitución",X:"Si dentro de la integral ves una función y también su derivada, haz u = lo de adentro y du = u'·dx. Integra en u y al final regresa a x. Si falta un número para completar du, compénsalo dividiendo.",p:[
@@ -484,7 +492,7 @@ const lessonsDone=()=>{let n=0;for(let i=0;i<NL;i++)if(solved(i)>=NP)n++;return 
 const probsDone=()=>{let n=0;for(let i=0;i<NL;i++)n+=solved(i);return n};
 const unlocked=i=>i===0||solved(i-1)>=NP;
 
-function show(id){["setup","map","lesson","fin"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",id!=="lesson"&&id!=="fin");scrollTo(0,0)}
+function show(id){$("hintBtn").classList.add("hidden");["setup","map","lesson","fin"].forEach(x=>$(x).classList.toggle("hidden",x!==id));$("foot").classList.toggle("hidden",id!=="lesson"&&id!=="fin");scrollTo(0,0)}
 
 // ---------- SETUP ----------
 function renderSetup(){
@@ -569,7 +577,7 @@ $("resumeBtn").onclick=()=>{const r=S.res;if(r)startLesson(r.l,r.k)};
 let L={};
 function startLesson(i,k){
   if(k==null)k=solved(i)<NP?solved(i):0;
-  L={i,qs:problems(i),k,sel:null,bad:[],solved:false,phase:"learn",why:""};
+  L={i,qs:problems(i),k,sel:null,bad:[],solved:false,phase:"learn",why:"",hints:0};
   S.res={l:i,k};save();show("lesson");renderQ();
 }
 const correctIdx=q=>q.t==="tf"?(q.a?0:1):q.a;
@@ -580,6 +588,7 @@ function renderQ(){
   $("lBar").style.width=(L.k/NP*100)+"%";
   $("where").textContent=`Lección ${L.i+1} de ${NL} • Pregunta ${L.k+1} de ${NP}`;
   const foot=$("foot"),btn=$("footBtn");foot.className="foot";$("fb").innerHTML="";
+  $("hintBtn").classList.toggle("hidden",L.phase==="learn");
   if(L.phase==="learn"){
     // Paso 1: explica SOLO el tema, sin mostrar la pregunta
     $("qBox").innerHTML=`<div class="kind">🧠 Paso 1 · Primero entiende el tema</div><div class="q">${esc(lessonName(L.i))}</div>
@@ -588,13 +597,30 @@ function renderQ(){
     <p class="mute">Lee con calma. Luego te pongo el problema ${L.k+1} de ${NP}.</p>`;
     btn.className="btn y";btn.textContent="¡Entendido! Dame el problema →";btn.disabled=false;return;
   }
-  const opts=optsOf(q),order=q.t==="tf"?[0,1]:shuffle(opts.map((_,j)=>j),L.i*11+L.k);
+  const opts=optsOf(q),order=q.t==="tf"?[0,1]:shuffle(opts.map((_,j)=>j),L.i*11+L.k);L.order=order;
   let fill="";
   if(q.t==="fill"){const shown=L.sel!=null?`<span class="blank">${esc(opts[L.sel])}</span>`:'<span class="blank">&nbsp;?&nbsp;</span>';fill=`<div class="formula">${esc(q.f).replace("___",shown)}</div>`}
   $("qBox").innerHTML=`<div class="kind">📝 Paso 2 · ${KIND[q.t]}<span class="lvl">${LEVEL[L.k]}</span></div><div class="q">${esc(q.q)}</div>${fill}
+  ${L.hints?`<div class="card hints">${hintsFor(q).slice(0,L.hints).map((h,j)=>`<div><b>💡 Pista ${j+1} de 3 ·</b> ${esc(h)}</div>`).join("")}</div>`:""}
   ${L.why?`<div class="card why"><b>❌ Por qué está mal:</b> ${esc(L.why)}<br><b>🔁 Intenta de nuevo</b>: aquí no pierdes nada.</div>`:""}
   <div class="opts ${q.t!=="mc"?"two":""}">${order.map(j=>`<button class="opt ${L.sel===j?"sel":""} ${L.bad.includes(j)?"bad":""} ${L.solved&&correctIdx(q)===j?"good":""}" data-o="${j}" ${L.bad.includes(j)||L.solved?"disabled":""}>${esc(opts[j])}</button>`).join("")}</div>`;
   btn.className="btn";btn.textContent="Comprobar";btn.disabled=L.sel==null;
+  $("hintN").textContent=3-L.hints||"✓";
+}
+// ----- Foquito: 3 pistas que nunca dicen la respuesta -----
+const HOW={mc:"Resuélvelo tú primero en tu cuaderno sin mirar las opciones, y luego compara. También puedes probar cada opción para ver cuál cumple.",
+  fill:"Fíjate qué falta: ¿un número, un signo o una letra? Pon cada opción en el hueco y revisa si la fórmula tiene sentido.",
+  tf:"Pruébalo con números concretos: sustituye y comprueba. Si encuentras un solo caso donde no se cumple, es falso."};
+function hintsFor(q){
+  const h1=q.x||lessonX(L.i);
+  let h3="Busca la palabra clave del enunciado (siempre, único, igual…): una sola excepción basta para que sea falso.";
+  if(q.t!=="tf"){const c=correctIdx(q),opts=optsOf(q),cand=(L.order||[]).filter(j=>j!==c&&!L.bad.includes(j));
+    h3=cand.length?`Descarta «${opts[cand[0]]}»: esa no es. Te quedan menos opciones para pensar.`:"Ya descartaste las incorrectas que quedaban: revisa las opciones que siguen activas.";}
+  return ["Recuerda la idea: "+h1,HOW[q.t],h3];
+}
+$("hintBtn").onclick=()=>{
+  if(L.hints<3&&!L.solved){L.hints++;renderQ()}
+  const c=document.querySelector(".hints");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});
 }
 $("qBox").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;L.sel=+b.dataset.o;renderQ()});
 $("footBtn").onclick=()=>{
@@ -602,7 +628,7 @@ $("footBtn").onclick=()=>{
   const q=L.qs[L.k];
   if(L.phase==="learn"){L.phase="prob";renderQ();return}
   if(L.solved){
-    L.k++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";
+    L.k++;L.sel=null;L.bad=[];L.solved=false;L.phase="learn";L.why="";L.hints=0;
     if(L.k>=NP)finish();else renderQ();return;
   }
   if(L.sel==null)return;
