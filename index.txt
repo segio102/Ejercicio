@@ -84,6 +84,11 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
 .done-screen{text-align:center;padding-top:40px}
 .done-screen .big{font-size:72px;line-height:1}
 .mute{color:var(--mute);font-size:14px}
+.warn{background:var(--soft);border:2px solid var(--yelD);border-radius:12px;padding:8px 10px;margin:10px 0 0;font-weight:800;color:var(--ink);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(24,32,58,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:16px}
+.modal .box{background:#fff;border-radius:22px;padding:20px;max-width:520px;width:100%}
+.modal .box p{color:var(--ink);font-weight:700}
+.err{outline:3px solid #e5484d}
 </style>
 </head>
 <body>
@@ -96,6 +101,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
     <h2>¿De qué asignatura es el examen?</h2>
     <input id="subj" value="Matemáticas" placeholder="Escribe otra asignatura…">
     <div class="chips" id="subjChips"></div>
+    <p class="warn hidden" id="subjWarn"></p>
   </div>
   <div class="card">
     <h2>📄 ¿Cuántas páginas tiene tu material?</h2>
@@ -129,6 +135,8 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
   <button class="btn y hidden" id="resumeBtn"></button>
   <div id="units"></div>
   <p class="mute" style="text-align:center;margin-top:24px">Puedes repetir cualquier lección verde cuando quieras.</p>
+  <button class="btn ghost newExam">🔄 Nuevo examen</button>
+  <p class="mute" style="text-align:center">Empieza otro examen desde cero (borra este progreso).</p>
 </section>
 
 <section id="lesson" class="hidden">
@@ -142,9 +150,11 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--yel);out
   <h1>¡Lección completada!</h1>
   <p id="finMsg"></p>
   <div class="card" id="finPages"></div>
+  <button class="btn ghost newExam hidden" id="finNew">🔄 Nuevo examen</button>
 </section>
 
 </div>
+<div class="modal hidden" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="box"><h2 id="dlgT"></h2><p id="dlgP"></p><button class="btn" id="dlgOk">Sí, empezar de cero</button><button class="btn ghost" id="dlgNo">Cancelar</button></div></div>
 <div class="foot hidden" id="foot"><div><div class="fb" id="fb"></div><button class="btn" id="footBtn">Comprobar</button></div></div>
 
 <script>
@@ -436,9 +446,27 @@ const GENERIC=s=>[M(`¿Qué es lo más útil para aprender ${s}?`,"Practicar con
  T(`Explicar ${s} con tus palabras ayuda a entenderlo`,true,"Es verdadero: si puedes explicarlo, lo entiendes.","Explicar = entender.","Explicar en voz alta revela lo que no entiendes."),
  F("Completa la técnica","Leer → Resumir → ___","Practicar",[["Olvidar","Sin práctica se olvida; el paso es practicar."],["Dormir","Dormir ayuda, pero el paso de la técnica es practicar."]],"Practicar convierte la lectura en dominio.","Una buena técnica tiene tres pasos.")];
 
-let S={subject:"Matemáticas",pages:15,days:3,topics:"",prog:{},res:null};
-try{Object.assign(S,JSON.parse(localStorage.getItem("retoSP7")||"{}"))}catch(e){}
-const save=()=>{try{localStorage.setItem("retoSP7",JSON.stringify(S))}catch(e){}};
+// ----- Guardado POR MATERIA: "materia_actual" + "progreso_<materia>" -----
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const keyOf=m=>"progreso_"+m.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+const fresh=subject=>({subject,pages:15,days:3,topics:"",prog:{},res:null});
+LS.del("retoSP7"); // clave global vieja: prohibida
+let S=fresh("Matemáticas");
+const curMateria=LS.get("materia_actual");
+if(curMateria){try{Object.assign(S,JSON.parse(LS.get(keyOf(curMateria))||"{}"),{subject:curMateria})}catch(e){}}
+function save(){
+  const d={materia:S.subject,subject:S.subject,pages:S.pages,days:S.days,topics:S.topics,prog:S.prog,res:S.res,
+    leccion:S.res?S.res.l+1:1,pregunta:S.res?S.res.k+1:1,problemasHechos:probsDone(),
+    leccionesCompletas:Array.from({length:NL},(_,i)=>i+1).filter(i=>solved(i-1)>=NP)};
+  LS.set("materia_actual",S.subject);LS.set(keyOf(S.subject),JSON.stringify(d));LS.set("progreso_actual",JSON.stringify(d));
+}
+// Ventana de confirmar dentro de la app (confirm() está bloqueado en muchas vistas)
+let dlgOk=null,dlgNo=null;
+function ask(t,txt,ok,no){$("dlgT").textContent=t;$("dlgP").textContent=txt;dlgOk=ok;dlgNo=no||null;$("dlg").classList.remove("hidden");$("dlgOk").focus()}
+const closeDlg=()=>$("dlg").classList.add("hidden");
+$("dlgOk").onclick=()=>{closeDlg();dlgOk&&dlgOk()};
+$("dlgNo").onclick=()=>{closeDlg();dlgNo&&dlgNo()};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").classList.contains("hidden"))$("dlgNo").click()});
 
 const isMath=()=>S.subject==="Matemáticas";
 const topicList=()=>S.topics.split(/[,\n;]/).map(t=>t.trim()).filter(Boolean);
@@ -461,6 +489,7 @@ function show(id){["setup","map","lesson","fin"].forEach(x=>$(x).classList.toggl
 // ---------- SETUP ----------
 function renderSetup(){
   $("subj").value=S.subject;$("pages").value=S.pages;$("topics").value=S.topics;
+  warn();
   $("subjChips").innerHTML=SUBJECTS.map(s=>`<button class="chip ${s===S.subject?"on":""}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
   $("pageChips").innerHTML=PRESETS.map(p=>`<button class="chip ${p===S.pages?"on":""}" data-p="${p}">${p} págs</button>`).join("");
   $("dayChips").innerHTML=DAYS.map(d=>`<button class="chip ${d[1]===S.days?"on":""}" data-days="${d[1]}">${d[0]}</button>`).join("");
@@ -475,7 +504,8 @@ $("setup").addEventListener("click",e=>{
   if(b.dataset.d)setPages(S.pages+ +b.dataset.d);
   if(b.dataset.days){S.days=+b.dataset.days;$("examDate").value="";renderSetup()}
 });
-$("subj").addEventListener("input",e=>{S.subject=e.target.value.trim()||"Mi asignatura";$("subjChips").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.s===S.subject))});
+$("subj").addEventListener("input",e=>{S.subject=e.target.value.trim();$("subj").classList.remove("err");$("subjChips").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.s===S.subject));warn()});
+function warn(){const cur=LS.get("materia_actual"),w=$("subjWarn"),ch=cur&&S.subject&&cur!==S.subject;w.classList.toggle("hidden",!ch);if(ch)w.textContent=`⚠️ Al cambiar a ${S.subject} se borra tu progreso de ${cur} y empiezas en Lección 1, Pregunta 1.`}
 $("pages").addEventListener("change",e=>setPages(e.target.value));
 $("pages").addEventListener("input",e=>{if(e.target.value!=="")setPages(e.target.value)});
 $("topics").addEventListener("input",e=>S.topics=e.target.value);
@@ -484,8 +514,28 @@ $("examDate").addEventListener("change",e=>{
   const t=new Date();t.setHours(0,0,0,0);
   S.days=Math.max(1,Math.round((new Date(y,m-1,d)-t)/86400000));renderSetup();
 });
-let lastSubject=S.subject;
-$("startBtn").onclick=()=>{if(S.subject!==lastSubject){S.prog={};S.res=null;lastSubject=S.subject}save();renderMap();show("map")};
+// startExamen: misma materia → sigue; materia distinta → borra todo y Lección 1, Pregunta 1
+function startExamen(){
+  if(!S.subject){$("subj").classList.add("err");$("subj").focus();return}
+  const cur=LS.get("materia_actual"),go=()=>{save();renderMap();show("map")};
+  if(cur&&cur!==S.subject){
+    ask(`¿Cambiar a ${S.subject}?`,`Se va a borrar tu progreso de ${cur} y vas a empezar desde Lección 1, Pregunta 1.`,
+      ()=>{LS.del(keyOf(cur));LS.del("progreso_actual");const k=S;S=fresh(k.subject);S.pages=k.pages;S.days=k.days;S.topics=k.topics;go()},
+      ()=>{S.subject=cur;renderSetup()});
+    return;
+  }
+  if(!cur){S.prog={};S.res=null}
+  go();
+}
+$("startBtn").onclick=startExamen;
+function nuevoExamen(){
+  ask("¿Empezar otro examen?","Se va a borrar todo tu progreso y vas a empezar desde Lección 1.",()=>{
+    if(S.subject)LS.del(keyOf(S.subject));
+    LS.del("progreso_actual");LS.del("materia_actual");
+    S=fresh("");$("examDate").value="";renderSetup();show("setup");$("subj").focus();
+  });
+}
+document.querySelectorAll(".newExam").forEach(b=>b.onclick=nuevoExamen);
 $("editBtn").onclick=()=>{renderSetup();show("setup")};
 
 // ---------- CAMINO ----------
@@ -576,12 +626,12 @@ function finish(){
   const [a,b]=pageRange(L.i),ld=lessonsDone();
   $("finMsg").textContent=ld>=NL?"¡Completaste las 25 lecciones y los 200 problemas!":`Llevas ${ld} de ${NL} lecciones y ${probsDone()} de ${TOTAL} problemas. Sigue a tu ritmo.`;
   $("finPages").innerHTML=`📖 Lección ${L.i+1}: <b>${esc(lessonName(L.i))}</b><br>Repasa en tu material: <b>${pgTxt(L.i).replace("Págs","páginas").replace("Pág","página")}</b> de ${S.pages}.`;
-  show("fin");$("foot").className="foot ok";$("fb").innerHTML="";
+  $("finNew").classList.toggle("hidden",ld<NL);show("fin");$("foot").className="foot ok";$("fb").innerHTML="";
   const bt=$("footBtn");bt.className="btn g";bt.textContent="Volver al camino";bt.disabled=false;
 }
 
 renderSetup();
-if(S.res){renderMap();show("map")}
+if(curMateria){renderMap();show("map")}
 }
 </script>
 </body>
