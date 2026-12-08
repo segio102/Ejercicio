@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Maqueta del Proceso Productivo de las Papas Sabritas</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  :root { --am:#FFC61A; --ro:#E63946; --az:#1F6FD1; --ve:#2BA84A; --tx:#1d2433; --cafe:#B07A45; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", "DejaVu Sans", sans-serif; color: var(--tx); background:#ddd; }
+  .page {
+    width: 8.5in; height: 11in; background: #fff; position: relative; overflow: hidden;
+    page-break-after: always; padding: 0.55in 0.6in;
+    background-image:
+      linear-gradient(#e6eefc 1px, transparent 1px),
+      linear-gradient(90deg, #e6eefc 1px, transparent 1px);
+    background-size: 0.25in 0.25in;
+  }
+  .frame { position:absolute; inset:0.3in; border:5px solid var(--az); border-radius:18px; pointer-events:none; }
+  .frame::after { content:""; position:absolute; inset:6px; border:2px dashed var(--am); border-radius:12px; }
+  .stripe { position:absolute; left:0.3in; right:0.3in; top:0.3in; height:14px; display:flex; border-radius:14px 14px 0 0; overflow:hidden; }
+  .stripe span { flex:1; }
+  .stripe span:nth-child(1){background:var(--am)} .stripe span:nth-child(2){background:var(--ro)}
+  .stripe span:nth-child(3){background:var(--az)} .stripe span:nth-child(4){background:var(--ve)}
+  .inner { position:relative; height:100%; display:flex; flex-direction:column; padding-top:0.2in; }
+  h1.sheet { font-family:"Inter Display","Inter",sans-serif; font-weight:900; font-size:34px; letter-spacing:.5px;
+    background:var(--az); color:#fff; padding:12px 22px; border-radius:14px; align-self:flex-start;
+    box-shadow:6px 6px 0 var(--am); margin-bottom:26px; }
+  .num { display:inline-flex; width:46px; height:46px; border-radius:50%; background:var(--am); color:var(--tx);
+    align-items:center; justify-content:center; font-weight:900; font-size:24px; margin-right:10px; border:3px solid var(--tx); }
+  .foot { position:absolute; bottom:-0.05in; right:0; font-size:12px; color:#7a8499; font-weight:600; }
+  svg.ic { width:90px; height:90px; flex:none; }
+
+  /* Hoja 1 */
+  .cover { align-items:center; text-align:center; justify-content:space-between; }
+  .cover .tag { font-weight:800; font-size:18px; color:#fff; background:var(--ve); padding:6px 18px; border-radius:30px; letter-spacing:2px; }
+  .cover h1 { font-family:"Inter Display","Inter",sans-serif; font-weight:900; font-size:46px; line-height:1.05; margin-top:16px; }
+  .cover h1 .y { color:var(--ro); } .cover h1 .b { color:var(--az); display:block; font-size:58px;
+    background:var(--am); padding:4px 18px; border-radius:14px; margin-top:10px; border:4px solid var(--tx); }
+  .datos { width:100%; display:grid; grid-template-columns:1fr; gap:16px; font-size:20px; font-weight:700; text-align:left;
+    background:#fff; border:3px solid var(--tx); border-radius:14px; padding:18px 24px; }
+  .datos div { display:flex; gap:12px; align-items:flex-end; }
+  .datos .l { flex:1; border-bottom:2px solid var(--tx); height:24px; }
+  .datos .c { color:var(--ro); min-width:85px; }
+
+  /* Lista materiales */
+  .mat { display:grid; grid-template-columns:1fr 1fr; gap:20px 18px; }
+  .mat .it { display:flex; align-items:center; gap:14px; background:#fff; border:3px solid var(--tx); border-radius:14px; padding:18px 14px; }
+  .mat .it:nth-child(4n+1){ border-left:12px solid var(--am);} .mat .it:nth-child(4n+2){ border-left:12px solid var(--ro);}
+  .mat .it:nth-child(4n+3){ border-left:12px solid var(--az);} .mat .it:nth-child(4n+4){ border-left:12px solid var(--ve);}
+  .mat .it b { font-size:21px; display:block; } .mat .it small { font-size:14px; color:#4a5468; font-weight:600; }
+  .mat svg.ic { width:100px; height:100px; }
+
+  /* Tabla */
+  table { width:100%; border-collapse:separate; border-spacing:0; border:3px solid var(--tx); border-radius:14px; overflow:hidden; background:#fff; }
+  th { background:var(--ro); color:#fff; font-size:20px; padding:14px; text-align:left; }
+  td { border-top:3px solid var(--tx); padding:26px 14px; font-size:21px; font-weight:700; vertical-align:middle; }
+  td + td, th + th { border-left:3px solid var(--tx); }
+  tr:nth-child(even) td { background:#fff8df; }
+  td.use { color:var(--az); }
+  td svg.ic { width:120px; height:120px; display:block; margin:auto; }
+
+  /* Sistemas */
+  .sys { display:flex; flex-direction:column; gap:20px; flex:1; }
+  .box { flex:1; display:flex; align-items:center; gap:22px; background:#fff; border:3px solid var(--tx); border-radius:18px; padding:16px 22px; position:relative; }
+  .box svg.ic { width:170px; height:170px; }
+  .box h2 { font-size:26px; font-weight:900; } .box h2 em { font-style:normal; display:block; font-size:30px; }
+  .box p { font-size:17px; margin-top:8px; color:#3a4357; font-weight:600; }
+
+  /* Proceso */
+  .steps { display:flex; flex-direction:column; align-items:stretch; gap:0; flex:1; justify-content:space-between; }
+  .step { display:flex; align-items:center; gap:20px; background:#fff; border:3px solid var(--tx); border-radius:18px; padding:12px 20px; }
+  .step svg.ic { width:130px; height:130px; }
+  .step h2 { font-size:28px; font-weight:900; } .step p { font-size:16px; font-weight:600; color:#3a4357; margin-top:4px; }
+  .arrow { text-align:center; height:34px; } .arrow svg { width:40px; height:34px; }
+
+  /* Conclusión */
+  .quote { background:#fff; border:4px solid var(--tx); border-radius:22px; padding:30px 34px; font-size:28px; line-height:1.45; font-weight:700;
+    text-align:center; position:relative; box-shadow:8px 8px 0 var(--ve); }
+  .quote .q { font-size:90px; line-height:0; color:var(--ro); font-family:Georgia,serif; vertical-align:-36px; }
+  .firma { margin-top:auto; display:flex; justify-content:center; }
+  .firma div { width:60%; text-align:center; border-top:3px solid var(--tx); padding-top:8px; font-weight:800; font-size:18px; }
+</style>
+</head>
+<body>
+
+<!-- ============ ICONOS ============ -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="potato" viewBox="0 0 100 100">
+      <ellipse cx="50" cy="52" rx="38" ry="28" fill="#D9A55B" stroke="#1d2433" stroke-width="4" transform="rotate(-12 50 52)"/>
+      <circle cx="35" cy="45" r="3" fill="#8a5a24"/><circle cx="58" cy="40" r="3" fill="#8a5a24"/><circle cx="66" cy="60" r="3" fill="#8a5a24"/><circle cx="42" cy="63" r="3" fill="#8a5a24"/>
+    </symbol>
+    <symbol id="carton" viewBox="0 0 100 100">
+      <rect x="14" y="10" width="72" height="80" rx="4" fill="#C8955E" stroke="#1d2433" stroke-width="4"/>
+      <g stroke="#8a5a24" stroke-width="3"><line x1="26" y1="10" x2="26" y2="90"/><line x1="38" y1="10" x2="38" y2="90"/><line x1="50" y1="10" x2="50" y2="90"/><line x1="62" y1="10" x2="62" y2="90"/><line x1="74" y1="10" x2="74" y2="90"/></g>
+    </symbol>
+    <symbol id="paints" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3">
+        <rect x="6" y="40" width="20" height="36" rx="4" fill="#FFC61A"/><rect x="5" y="32" width="22" height="10" rx="2" fill="#fff"/>
+        <rect x="29" y="40" width="20" height="36" rx="4" fill="#9aa3ad"/><rect x="28" y="32" width="22" height="10" rx="2" fill="#fff"/>
+        <rect x="52" y="40" width="20" height="36" rx="4" fill="#2BA84A"/><rect x="51" y="32" width="22" height="10" rx="2" fill="#fff"/>
+        <rect x="75" y="40" width="20" height="36" rx="4" fill="#1F6FD1"/><rect x="74" y="32" width="22" height="10" rx="2" fill="#fff"/>
+      </g>
+    </symbol>
+    <symbol id="brush" viewBox="0 0 100 100">
+      <g transform="rotate(40 50 50)" stroke="#1d2433" stroke-width="3.5">
+        <rect x="44" y="8" width="12" height="50" rx="6" fill="#B5652B"/>
+        <rect x="42" y="56" width="16" height="12" fill="#c8ccd2"/>
+        <path d="M42 68 Q50 98 58 68 Z" fill="#E63946"/>
+      </g>
+    </symbol>
+    <symbol id="truck" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3.5">
+        <rect x="6" y="30" width="56" height="36" rx="3" fill="#2BA84A"/>
+        <path d="M62 40 H80 L92 54 V66 H62 Z" fill="#FFC61A"/>
+        <rect x="68" y="44" width="12" height="10" fill="#bfe1ff"/>
+        <circle cx="24" cy="70" r="9" fill="#fff"/><circle cx="76" cy="70" r="9" fill="#fff"/>
+      </g>
+    </symbol>
+    <symbol id="machine" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3.5">
+        <rect x="10" y="34" width="80" height="44" rx="4" fill="#9aa3ad"/>
+        <rect x="22" y="16" width="26" height="20" fill="#E63946"/>
+        <rect x="58" y="44" width="22" height="14" fill="#bfe1ff"/>
+        <circle cx="30" cy="58" r="9" fill="#FFC61A"/>
+        <line x1="10" y1="84" x2="90" y2="84"/>
+      </g>
+    </symbol>
+    <symbol id="glue" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3.5">
+        <path d="M30 40 H70 V86 Q70 92 64 92 H36 Q30 92 30 86 Z" fill="#fff"/>
+        <rect x="40" y="28" width="20" height="12" fill="#E63946"/>
+        <path d="M45 28 L50 10 L55 28 Z" fill="#E63946"/>
+        <rect x="36" y="54" width="28" height="22" rx="3" fill="#1F6FD1"/>
+      </g>
+      <text x="50" y="70" font-size="11" font-weight="900" text-anchor="middle" fill="#fff" font-family="Inter">GLUE</text>
+    </symbol>
+    <symbol id="scissors" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="4" fill="none">
+        <path d="M44 56 L86 22" stroke-width="6"/><path d="M44 46 L86 80" stroke-width="6"/>
+        <circle cx="26" cy="36" r="13" fill="#FF8A1F"/><circle cx="26" cy="66" r="13" fill="#FF8A1F"/>
+        <circle cx="26" cy="36" r="5" fill="#fff"/><circle cx="26" cy="66" r="5" fill="#fff"/>
+      </g>
+    </symbol>
+    <symbol id="saw" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3.5">
+        <path d="M30 34 L92 34 L92 50 L30 62 Z" fill="#c8ccd2"/>
+        <path d="M34 62 l5 7 l5 -8 l5 7 l5 -8 l5 7 l5 -8 l5 7 l5 -8 l5 7 l5 -8 l3 3" fill="none" stroke-width="2.5"/>
+        <rect x="6" y="28" width="26" height="40" rx="8" fill="#E63946"/>
+        <rect x="13" y="38" width="12" height="20" rx="5" fill="#fff"/>
+      </g>
+    </symbol>
+    <symbol id="foamy" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3.5">
+        <rect x="10" y="22" width="52" height="60" rx="3" fill="#2BA84A"/>
+        <rect x="36" y="14" width="52" height="60" rx="3" fill="#b9c2cc"/>
+        <path d="M44 22 L80 62" stroke="#fff" stroke-width="4" opacity=".8"/>
+      </g>
+    </symbol>
+    <symbol id="ruler" viewBox="0 0 100 100">
+      <rect x="6" y="34" width="88" height="30" rx="3" fill="#FF8A1F" stroke="#1d2433" stroke-width="3.5"/>
+      <g stroke="#1d2433" stroke-width="2.5">
+        <line x1="16" y1="34" x2="16" y2="50"/><line x1="26" y1="34" x2="26" y2="44"/><line x1="36" y1="34" x2="36" y2="50"/>
+        <line x1="46" y1="34" x2="46" y2="44"/><line x1="56" y1="34" x2="56" y2="50"/><line x1="66" y1="34" x2="66" y2="44"/>
+        <line x1="76" y1="34" x2="76" y2="50"/><line x1="86" y1="34" x2="86" y2="44"/>
+      </g>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 100 100">
+      <g transform="rotate(-40 50 50)" stroke="#1d2433" stroke-width="3.5">
+        <rect x="18" y="40" width="54" height="20" fill="#FFC61A"/>
+        <rect x="8" y="40" width="12" height="20" rx="3" fill="#F48FB1"/>
+        <path d="M72 40 L92 50 L72 60 Z" fill="#F3D7A8"/>
+        <path d="M86 47 L92 50 L86 53 Z" fill="#1d2433"/>
+      </g>
+    </symbol>
+    <symbol id="factory" viewBox="0 0 200 140">
+      <g stroke="#1d2433" stroke-width="4">
+        <rect x="128" y="18" width="18" height="50" fill="#9aa3ad"/>
+        <rect x="154" y="30" width="16" height="38" fill="#9aa3ad"/>
+        <path d="M14 128 V64 L54 44 V64 L94 44 V64 L134 44 V64 H186 V128 Z" fill="#E63946"/>
+        <rect x="26" y="80" width="26" height="20" fill="#bfe1ff"/><rect x="66" y="80" width="26" height="20" fill="#bfe1ff"/>
+        <rect x="106" y="80" width="26" height="20" fill="#bfe1ff"/>
+        <rect x="146" y="88" width="28" height="40" fill="#FFC61A"/>
+      </g>
+      <g fill="#e8ecf1" stroke="#1d2433" stroke-width="2.5">
+        <circle cx="137" cy="10" r="7"/><circle cx="150" cy="4" r="5"/><circle cx="163" cy="22" r="6"/>
+      </g>
+    </symbol>
+    <symbol id="bag" viewBox="0 0 100 100">
+      <g stroke="#1d2433" stroke-width="3.5">
+        <path d="M24 12 H76 L72 24 Q80 50 72 76 L76 88 H24 L28 76 Q20 50 28 24 Z" fill="#FFC61A"/>
+        <ellipse cx="50" cy="50" rx="16" ry="12" fill="#E63946"/>
+        <line x1="26" y1="18" x2="74" y2="18" stroke-dasharray="3 3"/>
+        <line x1="26" y1="82" x2="74" y2="82" stroke-dasharray="3 3"/>
+      </g>
+    </symbol>
+    <symbol id="arrowdown" viewBox="0 0 40 34">
+      <path d="M14 0 H26 V16 H38 L20 34 L2 16 H14 Z" fill="#E63946" stroke="#1d2433" stroke-width="2.5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ HOJA 1: CARÁTULA ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner cover">
+    <div>
+      <div class="tag">TECNOLOGÍA · PROYECTO</div>
+      <h1>MAQUETA DEL<br><span class="y">PROCESO PRODUCTIVO</span><br>DE LAS PAPAS<span class="b">SABRITAS</span></h1>
+    </div>
+    <svg viewBox="0 0 420 300" style="width:6.3in;height:4.2in">
+      <rect x="0" y="232" width="420" height="68" fill="#cfe9c9"/>
+      <rect x="0" y="252" width="420" height="22" fill="#9aa3ad"/>
+      <g stroke="#fff" stroke-width="4" stroke-dasharray="18 14"><line x1="0" y1="263" x2="420" y2="263"/></g>
+      <use href="#factory" x="70" y="40" width="280" height="196"/>
+      <use href="#truck" x="300" y="200" width="90" height="90"/>
+      <use href="#truck" x="20" y="200" width="90" height="90"/>
+      <use href="#potato" x="10" y="120" width="60" height="60"/>
+      <use href="#potato" x="350" y="110" width="60" height="60"/>
+      <use href="#bag" x="356" y="30" width="56" height="70"/>
+      <use href="#bag" x="8" y="30" width="56" height="70"/>
+    </svg>
+    <div class="datos">
+      <div><span class="c">Nombre:</span><span class="l"></span></div>
+      <div><span class="c">Grupo:</span><span class="l"></span><span class="c" style="min-width:auto">Fecha:</span><span class="l" style="flex:.8"></span></div>
+      <div><span class="c">Materia:</span><span style="flex:1;border-bottom:2px solid var(--tx);padding:0 6px">Tecnología</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HOJA 2: MATERIALES ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner">
+    <h1 class="sheet">2. MATERIALES</h1>
+    <div class="mat">
+      <div class="it"><svg class="ic"><use href="#carton"/></svg><div><b>Cartón</b><small>Para la base y la fábrica</small></div></div>
+      <div class="it"><svg class="ic"><use href="#paints"/></svg><div><b>Pinturas acrílicas</b><small>Amarillo, gris, verde y azul</small></div></div>
+      <div class="it"><svg class="ic"><use href="#brush"/></svg><div><b>Pinceles</b><small>Para pintar</small></div></div>
+      <div class="it"><svg class="ic"><use href="#truck"/></svg><div><b>Figuras de plástico</b><small>Camiones, máquinas y papas</small></div></div>
+      <div class="it"><svg class="ic"><use href="#glue"/></svg><div><b>Pegamento blanco</b><small>Para pegar</small></div></div>
+      <div class="it"><svg class="ic"><use href="#scissors"/></svg><div><b>Tijeras punta roma</b><small>Para cortar</small></div></div>
+      <div class="it"><svg class="ic"><use href="#foamy"/></svg><div><b>Foamy</b><small>Verde y metálico</small></div></div>
+      <div class="it"><svg class="ic"><use href="#ruler"/></svg><div><b>Regla</b><small>Para medir</small></div></div>
+      <div class="it" style="grid-column:1 / span 2;justify-content:center"><svg class="ic"><use href="#pencil"/></svg><div><b>Lápiz de grafito</b><small>Para trazar</small></div></div>
+    </div>
+    <div style="margin-top:auto;display:flex;justify-content:center;gap:24px">
+      <svg class="ic" style="width:70px;height:70px"><use href="#potato"/></svg>
+      <svg class="ic" style="width:70px;height:70px"><use href="#machine"/></svg>
+      <svg class="ic" style="width:70px;height:70px"><use href="#potato"/></svg>
+    </div>
+    <div class="foot">Hoja 2 de 7</div>
+  </div>
+</section>
+
+<!-- ============ HOJA 3: HERRAMIENTAS ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner">
+    <h1 class="sheet">3. HERRAMIENTAS (MEDIOS TÉCNICOS)</h1>
+    <table>
+      <tr><th style="width:24%;text-align:center">Dibujo</th><th>Herramienta</th><th>Para qué sirve</th></tr>
+      <tr><td><svg class="ic"><use href="#saw"/></svg></td><td>Tijeras (sierra / serrucho)</td><td class="use">Para cortar</td></tr>
+      <tr><td><svg class="ic"><use href="#glue"/></svg></td><td>Pegamento (blanco o 5000)</td><td class="use">Para pegar</td></tr>
+      <tr><td><svg class="ic"><use href="#brush"/></svg></td><td>Pinceles</td><td class="use">Para pintar</td></tr>
+      <tr><td><svg class="ic"><use href="#ruler"/></svg></td><td>Regla</td><td class="use">Para medir</td></tr>
+    </table>
+    <div style="margin-top:auto;background:var(--am);border:3px solid var(--tx);border-radius:14px;padding:14px 20px;font-weight:700;font-size:17px">
+      ⚠️ Usa las herramientas con cuidado y con ayuda de un adulto.
+    </div>
+    <div class="foot">Hoja 3 de 7</div>
+  </div>
+</section>
+
+<!-- ============ HOJA 4: CROQUIS ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner">
+    <h1 class="sheet">4. REPRESENTACIÓN GRÁFICA (CROQUIS)</h1>
+    <svg viewBox="0 0 720 820" style="width:100%;flex:1">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 Z" fill="#E63946"/>
+        </marker>
+      </defs>
+      <!-- camino punteado -->
+      <g fill="none" stroke="#E63946" stroke-width="4" stroke-dasharray="12 10" marker-end="url(#ah)">
+        <path d="M200 120 H500"/>
+        <path d="M560 180 Q640 260 560 320"/>
+        <path d="M500 380 H220"/>
+        <path d="M160 440 Q80 520 160 580"/>
+        <path d="M220 640 H500"/>
+        <path d="M600 700 V730"/>
+      </g>
+
+      <!-- estación genérica: caja -->
+      <g font-family="Inter" font-weight="800" text-anchor="middle" fill="#1d2433">
+        <!-- 1 lavar -->
+        <rect x="30" y="40" width="170" height="160" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <rect x="55" y="110" width="120" height="55" rx="6" fill="#7fc4ff" stroke="#1d2433" stroke-width="3"/>
+        <use href="#potato" x="70" y="85" width="40" height="40"/><use href="#potato" x="115" y="88" width="40" height="40"/>
+        <g fill="#1F6FD1"><circle cx="70" cy="78" r="5"/><circle cx="160" cy="74" r="5"/><circle cx="115" cy="66" r="4"/></g>
+        <text x="115" y="190" font-size="17">Se lavan</text>
+        <circle cx="38" cy="48" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="38" y="55" font-size="20">1</text>
+
+        <!-- 2 pelar -->
+        <rect x="510" y="40" width="180" height="160" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <use href="#potato" x="540" y="70" width="70" height="70"/>
+        <path d="M620 80 l30 -20 l8 10 l-30 22 Z" fill="#c8ccd2" stroke="#1d2433" stroke-width="3"/>
+        <path d="M600 140 q20 10 40 0 q-10 14 -40 0" fill="#D9A55B" stroke="#1d2433" stroke-width="2"/>
+        <text x="600" y="190" font-size="17">Se pelan</text>
+        <circle cx="518" cy="48" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="518" y="55" font-size="20">2</text>
+
+        <!-- 3 cortar -->
+        <rect x="510" y="310" width="180" height="160" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <use href="#machine" x="545" y="320" width="110" height="100"/>
+        <g fill="#F3D7A8" stroke="#1d2433" stroke-width="2"><ellipse cx="560" cy="432" rx="10" ry="4"/><ellipse cx="582" cy="436" rx="10" ry="4"/><ellipse cx="604" cy="432" rx="10" ry="4"/><ellipse cx="626" cy="436" rx="10" ry="4"/></g>
+        <text x="600" y="462" font-size="17">Se cortan</text>
+        <circle cx="518" cy="318" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="518" y="325" font-size="20">3</text>
+
+        <!-- 4 freir -->
+        <rect x="30" y="310" width="180" height="160" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <rect x="55" y="370" width="130" height="55" rx="6" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/>
+        <g fill="#fff" stroke="#1d2433" stroke-width="2"><circle cx="80" cy="390" r="6"/><circle cx="110" cy="400" r="5"/><circle cx="140" cy="388" r="7"/><circle cx="165" cy="402" r="5"/></g>
+        <path d="M80 360 q-8 -12 0 -24 M120 360 q-8 -12 0 -24 M160 360 q-8 -12 0 -24" fill="none" stroke="#E63946" stroke-width="3"/>
+        <text x="120" y="450" font-size="15">Se fríen con aceite</text>
+        <circle cx="38" cy="318" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="38" y="325" font-size="20">4</text>
+
+        <!-- 5 secar -->
+        <rect x="30" y="580" width="190" height="160" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <rect x="50" y="650" width="150" height="14" fill="#9aa3ad" stroke="#1d2433" stroke-width="3"/>
+        <g fill="#F3D7A8" stroke="#1d2433" stroke-width="2"><ellipse cx="75" cy="644" rx="12" ry="5"/><ellipse cx="105" cy="644" rx="12" ry="5"/><ellipse cx="135" cy="644" rx="12" ry="5"/><ellipse cx="165" cy="644" rx="12" ry="5"/></g>
+        <g transform="translate(125 610)" fill="#bfe1ff" stroke="#1d2433" stroke-width="2.5">
+          <circle r="22"/><path d="M0 0 L0 -18 Q10 -10 0 0 Z M0 0 L18 0 Q10 10 0 0 Z M0 0 L0 18 Q-10 10 0 0 Z M0 0 L-18 0 Q-10 -10 0 0 Z" fill="#1F6FD1"/>
+        </g>
+        <text x="125" y="710" font-size="17">Se secan</text>
+        <circle cx="38" cy="588" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="38" y="595" font-size="20">5</text>
+
+        <!-- 6 especias -->
+        <rect x="510" y="580" width="180" height="120" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <path d="M580 600 h40 l-6 34 h-28 Z" fill="#E63946" stroke="#1d2433" stroke-width="3"/>
+        <rect x="586" y="592" width="28" height="10" fill="#9aa3ad" stroke="#1d2433" stroke-width="2.5"/>
+        <g fill="#E63946"><circle cx="590" cy="648" r="2.5"/><circle cx="600" cy="656" r="2.5"/><circle cx="610" cy="648" r="2.5"/><circle cx="596" cy="664" r="2.5"/><circle cx="606" cy="664" r="2.5"/></g>
+        <text x="600" y="688" font-size="14">Se les ponen especias</text>
+        <circle cx="518" cy="588" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="518" y="595" font-size="20">6</text>
+
+        <!-- 7 empaquetar -->
+        <rect x="290" y="735" width="400" height="80" rx="14" fill="#fff" stroke="#1d2433" stroke-width="3"/>
+        <use href="#bag" x="300" y="740" width="60" height="70"/>
+        <use href="#bag" x="350" y="740" width="60" height="70"/>
+        <rect x="415" y="755" width="54" height="46" fill="#C8955E" stroke="#1d2433" stroke-width="3"/>
+        <path d="M442 755 V801 M415 778 H469" stroke="#1d2433" stroke-width="2.5"/>
+        <use href="#truck" x="608" y="735" width="80" height="80"/>
+        <text x="538" y="784" font-size="17">Se empaquetan</text>
+        <circle cx="298" cy="743" r="20" fill="#FFC61A" stroke="#1d2433" stroke-width="3"/><text x="298" y="750" font-size="20">7</text>
+      </g>
+      <!-- fábrica al centro -->
+      <use href="#factory" x="270" y="180" width="190" height="135"/>
+      <text x="365" y="340" font-family="Inter" font-weight="900" font-size="18" text-anchor="middle" fill="#1F6FD1">FÁBRICA</text>
+      <path d="M220 640 Q220 560 290 540" fill="none" stroke="#2BA84A" stroke-width="0"/>
+    </svg>
+    <div class="foot">Hoja 4 de 7</div>
+  </div>
+</section>
+
+<!-- ============ HOJA 5: SISTEMAS ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner">
+    <h1 class="sheet">5. SISTEMAS Y TÉCNICAS DE FABRICACIÓN</h1>
+    <div class="sys">
+      <div class="box" style="border-left:16px solid var(--am)">
+        <svg class="ic" viewBox="0 0 100 100"><use href="#carton" x="40" y="30" width="60" height="60"/><use href="#glue" x="0" y="0" width="60" height="70"/></svg>
+        <div><h2><span class="num">1</span>Sistema de unión</h2><h2><em style="color:var(--ro)">PEGAR</em></h2><p>Unimos las piezas de cartón y las figuras con pegamento blanco o 5000.</p></div>
+      </div>
+      <div class="box" style="border-left:16px solid var(--ro)">
+        <svg class="ic" viewBox="0 0 100 100"><use href="#carton" x="0" y="20" width="70" height="75"/><use href="#scissors" x="30" y="0" width="70" height="70"/></svg>
+        <div><h2><span class="num">2</span>Sistema de separación</h2><h2><em style="color:var(--az)">CORTAR</em></h2><p>Cortamos el cartón y el foamy con tijeras o serrucho para formar las piezas.</p></div>
+      </div>
+      <div class="box" style="border-left:16px solid var(--ve)">
+        <svg class="ic" viewBox="0 0 100 100"><rect x="6" y="50" width="60" height="40" rx="4" fill="#C8955E" stroke="#1d2433" stroke-width="3"/><rect x="6" y="50" width="34" height="40" rx="4" fill="#E63946" stroke="#1d2433" stroke-width="3"/><use href="#brush" x="30" y="0" width="70" height="70"/></svg>
+        <div><h2><span class="num">3</span>Sistema de acabado o recubrimiento</h2><h2><em style="color:var(--ve)">PINTAR</em></h2><p>Pintamos con pinturas acrílicas y pinceles para dar color y terminar la maqueta.</p></div>
+      </div>
+    </div>
+    <div class="foot">Hoja 5 de 7</div>
+  </div>
+</section>
+
+<!-- ============ HOJA 6: PROCESO ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner">
+    <h1 class="sheet">6. PROCESO DE ELABORACIÓN</h1>
+    <div class="steps">
+      <div class="step"><svg class="ic" viewBox="0 0 100 100"><use href="#carton" x="0" y="20" width="70" height="75"/><use href="#scissors" x="30" y="0" width="70" height="70"/></svg>
+        <div><h2><span class="num">1</span>Cortar cartón</h2><p>Medimos con la regla, trazamos con lápiz y cortamos la base y las piezas.</p></div></div>
+      <div class="arrow"><svg><use href="#arrowdown"/></svg></div>
+      <div class="step"><svg class="ic" viewBox="0 0 100 100"><use href="#carton" x="40" y="30" width="60" height="60"/><use href="#glue" x="0" y="0" width="60" height="70"/></svg>
+        <div><h2><span class="num">2</span>Pegar piezas</h2><p>Armamos la fábrica y el camino pegando las piezas sobre la base.</p></div></div>
+      <div class="arrow"><svg><use href="#arrowdown"/></svg></div>
+      <div class="step"><svg class="ic" viewBox="0 0 100 100"><use href="#paints" x="0" y="35" width="65" height="65"/><use href="#brush" x="40" y="0" width="60" height="60"/></svg>
+        <div><h2><span class="num">3</span>Pintar</h2><p>Pintamos con acrílicas amarillo, gris, verde y azul.</p></div></div>
+      <div class="arrow"><svg><use href="#arrowdown"/></svg></div>
+      <div class="step"><svg class="ic" viewBox="0 0 100 100"><use href="#truck" x="0" y="35" width="60" height="60"/><use href="#machine" x="45" y="0" width="55" height="55"/><use href="#potato" x="55" y="55" width="40" height="40"/></svg>
+        <div><h2><span class="num">4</span>Poner figuras y detalles</h2><p>Colocamos camiones, máquinas, papas de plástico y foamy.</p></div></div>
+    </div>
+    <div class="foot">Hoja 6 de 7</div>
+  </div>
+</section>
+
+<!-- ============ HOJA 7: CONCLUSIÓN ============ -->
+<section class="page">
+  <div class="stripe"><span></span><span></span><span></span><span></span></div>
+  <div class="frame"></div>
+  <div class="inner">
+    <h1 class="sheet">7. CONCLUSIÓN</h1>
+    <div class="quote">
+      <span class="q">“</span> Aprendí cómo elaborar unas <span style="color:var(--ro)">papas Sabritas</span>, cómo se construye este proyecto y se me hizo
+      <span style="background:var(--am);padding:0 8px;border-radius:6px">muy interesante</span>. <span class="q">”</span>
+    </div>
+    <svg viewBox="0 0 420 230" style="width:100%;height:3.6in;margin-top:24px">
+      <path d="M20 200 L80 120 H400 L340 200 Z" fill="#C8955E" stroke="#1d2433" stroke-width="4"/>
+      <path d="M20 200 V214 H340 L400 134 V120 L340 200 Z" fill="#8a5a24" stroke="#1d2433" stroke-width="3"/>
+      <path d="M60 180 L100 132 H360" fill="none" stroke="#9aa3ad" stroke-width="12"/>
+      <use href="#factory" x="150" y="20" width="160" height="115"/>
+      <use href="#truck" x="60" y="140" width="60" height="60"/>
+      <use href="#truck" x="290" y="130" width="60" height="60"/>
+      <use href="#potato" x="110" y="110" width="34" height="34"/>
+      <use href="#potato" x="330" y="96" width="30" height="30"/>
+      <rect x="100" y="150" width="40" height="22" fill="#2BA84A" stroke="#1d2433" stroke-width="2"/>
+    </svg>
+    <div class="firma"><div>Firma</div></div>
+    <div class="foot">Hoja 7 de 7</div>
+  </div>
+</section>
+
+</body>
+</html>
