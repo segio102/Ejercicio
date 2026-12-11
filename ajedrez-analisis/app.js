@@ -141,6 +141,14 @@ let selected = null, targets = [];
 let mode = 'bot';        // 'bot' | 'free'
 let bot = BOTS[0], colorChoice = 'w', playerColor = 'w';
 let gameOverSaid = false;
+// Menú, variantes, entrenador, puzzles y ajustes (los usa views.js)
+let variant = 'normal', gameVariant = 'normal', startFen = START_FEN, gameId = null;
+let sound = true, showAnalysis = true, boardColor = 'cafe', playerName = '';
+let drawerOpen = false, puzzleLock = false;
+const COACH = {id:'coach', name:'Profe Tomás', flag:'🧔', rating:800, color:'#3f7d4e', cat:'Entrenador',
+  hi:'Pídeme una pista cuando quieras. Yo te explico; tú decides y tú mueves.', start:'Aquí se aprende. Si te atoras, pide pista.'};
+const isCoach = () => mode === 'bot' && bot === COACH;
+const hook = (name, ...a) => (typeof window[name] === 'function' ? window[name](...a) : undefined);
 // Turno del bot por fases: 'player' (tú) → 'reading' (lees tu tarjeta) → 'waitAnalysis' → 'thinking' → 'showing' (1 s) → 'player'
 let phase = 'player';
 let speed = 'lenta', analyzeBot = false;
@@ -222,6 +230,7 @@ function select(sq){
 function canMoveNow(){
   if (game.game_over()) return false;
   if (mode === 'bot' && (game.turn() !== playerColor || phase !== 'player')) return false;
+  if (mode === 'puzzle' && (puzzleLock || game.turn() !== playerColor)) return false;
   return true;
 }
 function ownPieceAt(sq){
@@ -284,14 +293,19 @@ function applyMove(from, to, promotion, by){
                fenBefore, fenAfter:game.fen(), cls:null,
                uci:move.from + move.to + (move.promotion || '')};
   plies.push(ply);
-  enqueue(fenBefore);
-  enqueueMove(fenBefore, ply.uci);
-  enqueue(game.fen());
+  if (mode !== 'puzzle'){
+    enqueue(fenBefore);
+    enqueueMove(fenBefore, ply.uci);
+    enqueue(game.fen());
+  }
+  hook('sfx', ply, game);
   updateAll();
   return ply;
 }
 
 function tryMove(from, to){
+  if (mode === 'puzzle'){ const pz = applyMove(from, to, 'q', 'player'); if (pz) hook('puzzleMove', pz); return; }
+  hook('clearHint');
   const ply = applyMove(from, to, 'q', mode === 'bot' ? 'player' : null);
   if (!ply || mode !== 'bot') return;
   if (ply.captured && VAL[ply.captured] >= 3) say('lost');
@@ -388,15 +402,16 @@ function beginBotTurn(myPly){
   const token = ++botToken;
   myPlyRef = myPly;
   phase = 'reading';
-  readTotal = READ_MS[speed];
+  readTotal = showAnalysis ? READ_MS[speed] : 0;
   readEnd = performance.now() + readTotal;
   skipRead = false;
   updateTurnBar();
   const tick = () => {
     if (token !== botToken) return;
+    if (drawerOpen && phase === 'reading') readEnd += 100;     // con el menú abierto el reloj de lectura se pausa
     if (phase === 'reading' && (skipRead || performance.now() >= readEnd)) phase = 'waitAnalysis';
     // Nunca se analiza mi jugada y mueve el bot al mismo tiempo: primero termina mi análisis
-    if (phase === 'waitAnalysis' && (!myPlyRef || myPlyRef.cls || engineFailed)){ startThinking(token); return; }
+    if (phase === 'waitAnalysis' && (!myPlyRef || myPlyRef.cls || engineFailed || !showAnalysis)){ startThinking(token); return; }
     updateTurnBar();
     setTimeout(tick, 100);
   };
@@ -464,13 +479,14 @@ function cancelBot(){
 
 // Barra de turno: siempre dice quién mueve
 function updateTurnBar(){
+  hook('updateCoach');
   const bar = $('turnBar');
   bar.hidden = mode !== 'bot';
   $('status').hidden = mode === 'bot' && !game.game_over();
   if (mode !== 'bot') return;
   const ava = $('tbAva'), text = $('tbText'), sub = $('tbSub'), prog = $('tbProg'), skip = $('skipBtn');
   const botAva = () => { ava.textContent = bot.name[0]; ava.style.background = bot.color; };
-  const meAva = () => { ava.textContent = 'Tú'; ava.style.background = '#5d8a33'; };
+  const meAva = () => { ava.textContent = playerName ? playerName[0].toUpperCase() : 'Tú'; ava.style.background = '#5d8a33'; };
   prog.style.visibility = 'hidden'; skip.hidden = true; sub.textContent = '';
   if (game.game_over()){
     bar.className = 'theirs'; botAva();
@@ -939,9 +955,9 @@ function card(p, i, open){
   const san = toEs(p.san);
   const c = p.cls ? CLS[p.cls] : null;
   const ava = isBot ? `<span class="ava sm" style="background:${bot.color}">${esc(bot.name[0])}</span>`
-            : mode === 'bot' ? `<span class="ava sm" style="background:#5d8a33">Tú</span>`
+            : mode === 'bot' ? `<span class="ava sm" style="background:#5d8a33">${playerName ? esc(playerName[0].toUpperCase()) : 'Tú'}</span>`
             : `<span class="ava sm" style="background:${p.color === 'w' ? '#e8e6e3;color:#222' : '#111'}">${p.color === 'w' ? '♔' : '♚'}</span>`;
-  const who = isBot ? `JUGADA DE ${esc(bot.name.toUpperCase())} ${bot.rating}` : mode === 'bot' ? 'TU JUGADA' : `JUGADA DE ${sideName(p.color).toUpperCase()}`;
+  const who = isBot ? `JUGADA DE ${esc(bot.name.toUpperCase())} ${bot.rating}` : mode === 'bot' ? (playerName ? `TU JUGADA, ${esc(playerName.toUpperCase())}` : 'TU JUGADA') : `JUGADA DE ${sideName(p.color).toUpperCase()}`;
   const tag = c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : '';
   let body = '';
   if (isBot){
@@ -1005,14 +1021,17 @@ function sayGameOver(){
 }
 
 function maybeSummary(){
+  if (mode === 'puzzle') return;
   sayGameOver();
   if (!game.game_over() || !plies.length) return;
+  hook('saveGame');                                   // se guarda al terminar y se actualiza cuando llega el análisis
   if (!engineFailed && plies.some(p => !p.cls)) return;
   $('sumBtn').hidden = false;
   if (!summaryShown){ summaryShown = true; setTimeout(showSummary, 900); }
 }
 
-function showSummary(){
+// Conteo de etiquetas y precisión (fórmula tipo Lichess) por color
+function gameStats(){
   const cnt = {w:{}, b:{}}, acc = {w:[], b:[]};
   for (const p of plies){
     if (!p.cls) continue;
@@ -1022,7 +1041,13 @@ function showSummary(){
     const a = wa >= wb ? 100 : 103.1668 * Math.exp(-0.04354 * (wb - wa)) - 3.1669;
     acc[p.color].push(Math.max(0, Math.min(100, a)));
   }
-  const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) + '%' : '–';
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+  return {cnt, acc:{w:mean(acc.w), b:mean(acc.b)}};
+}
+
+function showSummary(){
+  const {cnt, acc} = gameStats();
+  const avg = a => a != null ? a.toFixed(1) + '%' : '–';
   const label = c => mode === 'bot' ? (c === playerColor ? 'Tú' : bot.name) + ` (${sideName(c)})` : 'Precisión ' + sideName(c).toLowerCase();
   $('accWName').textContent = label('w');
   $('accBName').textContent = label('b');
@@ -1048,43 +1073,60 @@ function updateAll(){
 // =====================================================================
 function renderBotList(){
   $('botList').innerHTML = CATS.map(cat => `<div class="cat">${cat}</div><div class="botRow">` +
-    BOTS.filter(b => b.cat === cat).map(b => `<button class="botBtn${b === bot ? ' on' : ''}" data-id="${b.id}">
+    BOTS.filter(b => b.cat === cat).map(b => `<button class="botBtn${b === pickBot ? ' on' : ''}" data-id="${b.id}">
       <span class="ava" style="background:${b.color}">${b.name[0]}</span>
       <span class="nm">${b.name} ${b.flag}</span><span class="rt">${b.rating}</span></button>`).join('') + '</div>').join('');
 }
 function renderBotDetail(){
-  $('bdAva').textContent = bot.name[0];
-  $('bdAva').style.background = bot.color;
-  $('bdName').textContent = bot.name;
-  $('bdFlag').textContent = bot.flag;
-  $('bdRating').textContent = `${bot.cat} · ${bot.rating}`;
-  const b = $('bdSay'); b.textContent = bot.hi; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+  const pb = pickBot === COACH ? lastBot : pickBot;
+  $('bdAva').textContent = pb.name[0];
+  $('bdAva').style.background = pb.color;
+  $('bdName').textContent = pb.name;
+  $('bdFlag').textContent = pb.flag;
+  $('bdRating').textContent = `${pb.cat} · ${pb.rating}`;
+  const b = $('bdSay'); b.textContent = pb.hi; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
 }
 $('botList').addEventListener('click', e => {
   const btn = e.target.closest('.botBtn'); if (!btn) return;
-  bot = BOTS.find(b => b.id === btn.dataset.id);
-  store('juego-ajedrez-bot', {bot:bot.id, color:colorChoice});
+  pickBot = lastBot = BOTS.find(b => b.id === btn.dataset.id);
+  store('juego-ajedrez-bot', {bot:pickBot.id, color:colorChoice});
   renderBotList(); renderBotDetail();
 });
 $('colorPick').addEventListener('click', e => {
   const btn = e.target.closest('button'); if (!btn) return;
   colorChoice = btn.dataset.c;
   [...$('colorPick').children].forEach(b => b.classList.toggle('on', b === btn));
-  store('juego-ajedrez-bot', {bot:bot.id, color:colorChoice});
+  store('juego-ajedrez-bot', {bot:lastBot.id, color:colorChoice});
 });
-function setTab(m){
-  mode = m;
-  $('tabBots').classList.toggle('on', m === 'bot');
-  $('tabFree').classList.toggle('on', m === 'free');
-  $('botsPane').hidden = m !== 'bot';
-  $('freePane').hidden = m !== 'free';
+// pickBot = el que eliges en Inicio; bot = contra quien juegas ahora (cambiar de pestaña no toca tu partida)
+let pickBot = bot, lastBot = bot;
+let homeTab = 'bot';          // 'bot' | 'coach' | 'free'
+function setTab(t){
+  homeTab = t;
+  pickBot = t === 'coach' ? COACH : lastBot;
+  $('tabBots').classList.toggle('on', t === 'bot');
+  $('tabCoach').classList.toggle('on', t === 'coach');
+  $('tabFree').classList.toggle('on', t === 'free');
+  $('botsPane').hidden = t !== 'bot';
+  $('coachPane').hidden = t !== 'coach';
+  $('freePane').hidden = t !== 'free';
+  $('sideOpts').hidden = t === 'free';
+  renderBotList(); renderBotDetail();
 }
 $('tabBots').onclick = () => setTab('bot');
+$('tabCoach').onclick = () => setTab('coach');
 $('tabFree').onclick = () => setTab('free');
 
-function newGame(){
+function newGame(fresh){
   cancelBot();
-  game.reset(); plies = []; summaryShown = false; gameOverSaid = false; selected = null; targets = [];
+  if (mode === 'puzzle') mode = homeTab === 'free' ? 'free' : 'bot';
+  if (fresh === true){ if (mode === 'bot') bot = pickBot; gameVariant = variant; }
+  document.body.classList.remove('puz');
+  $('task').hidden = true; puzzleLock = false;
+  startFen = hook('variantStartFen', gameVariant) || START_FEN;
+  game.load(startFen); plies = [];
+  gameId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  hook('clearHint'); summaryShown = false; gameOverSaid = false; selected = null; targets = [];
   openCards.clear(); closedCards.clear();
   $('sumBtn').hidden = true;
   $('modal').style.display = 'none';
@@ -1102,17 +1144,10 @@ function newGame(){
 }
 
 $('playBtn').onclick = () => {
-  $('menu').hidden = true;
-  $('play').hidden = false;
-  newGame();
+  mode = homeTab === 'free' ? 'free' : 'bot';
+  hook('showView', 'play');
+  newGame(true);
   window.scrollTo(0, 0);
-};
-$('menuBtn').onclick = () => {
-  cancelBot();
-  $('play').hidden = true;
-  $('menu').hidden = false;
-  $('modal').style.display = 'none';
-  renderBotList(); renderBotDetail();
 };
 
 // ---------- Botones de partida ----------
@@ -1132,6 +1167,7 @@ $('undoBtn').onclick = () => {
     game.undo(); plies.pop();
   }
   summaryShown = false; gameOverSaid = false; selected = null; targets = [];
+  hook('unsaveGame'); hook('clearHint');
   [...openCards].forEach(i => { if (i >= plies.length) openCards.delete(i); });
   [...closedCards].forEach(i => { if (i >= plies.length) closedCards.delete(i); });
   $('sumBtn').hidden = true;
@@ -1140,8 +1176,8 @@ $('undoBtn').onclick = () => {
   updateAll();
   if (mode === 'bot' && game.turn() !== playerColor){ const t = ++botToken; startThinking(t); }
 };
-$('resetBtn').onclick = newGame;
-$('rematchBtn').onclick = newGame;
+$('resetBtn').onclick = () => newGame();
+$('rematchBtn').onclick = () => newGame();
 $('sumBtn').onclick = showSummary;
 $('closeSum').onclick = () => { $('modal').style.display = 'none'; };
 
@@ -1150,25 +1186,34 @@ $('speedPick').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   speed = b.dataset.s;
   [...$('speedPick').children].forEach(x => x.classList.toggle('on', x === b));
-  store('juego-ajedrez-opciones', {speed, analyzeBot});
+  saveOpts();
 });
 $('analyzeBot').addEventListener('change', e => {
   analyzeBot = e.target.checked;
-  store('juego-ajedrez-opciones', {speed, analyzeBot});
+  saveOpts();
   renderFeed();
 });
+function saveOpts(){
+  store('juego-ajedrez-opciones', {speed, analyzeBot, sound, showAnalysis, boardColor});
+  hook('applyOpts');
+}
 
 (function restore(){
   const o = load('juego-ajedrez-opciones');
   if (o){
     if (READ_MS[o.speed]) speed = o.speed;
     analyzeBot = !!o.analyzeBot;
+    if (o.sound === false) sound = false;
+    if (o.showAnalysis === false) showAnalysis = false;
+    if (['verde', 'cafe', 'azul'].includes(o.boardColor)) boardColor = o.boardColor;
   }
+  const prof = load('juego-ajedrez-perfil');
+  if (prof && typeof prof.name === 'string') playerName = prof.name.slice(0, 20);
   [...$('speedPick').children].forEach(x => x.classList.toggle('on', x.dataset.s === speed));
   $('analyzeBot').checked = analyzeBot;
   const saved = load('juego-ajedrez-bot');
   if (saved){
-    bot = BOTS.find(b => b.id === saved.bot) || bot;
+    bot = pickBot = lastBot = BOTS.find(b => b.id === saved.bot) || bot;
     if (['w', 'b', 'r'].includes(saved.color)) colorChoice = saved.color;
     [...$('colorPick').children].forEach(b => b.classList.toggle('on', b.dataset.c === colorChoice));
   }
@@ -1182,5 +1227,6 @@ setTimeout(() => { initEngine(); enqueue(game.fen()); initBotEngine(); }, 0);
 // Para pruebas desde la consola
 window.__ajedrez = {
   game, get plies(){ return plies; }, evals, moveEvals, moveReplies, isSacrifice, tryMove, explain, botConfig,
-  get bot(){ return bot; }, get mode(){ return mode; }, get playerColor(){ return playerColor; }, get botReady(){ return botReady; }, get phase(){ return phase; }, thirdPerson
+  get bot(){ return bot; }, get mode(){ return mode; }, get playerColor(){ return playerColor; }, get botReady(){ return botReady; }, get phase(){ return phase; }, thirdPerson,
+  get variant(){ return variant; }, get startFen(){ return startFen; }, get gameId(){ return gameId; }, gameStats
 };

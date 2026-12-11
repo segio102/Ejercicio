@@ -3,19 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Ajedrez con análisis</title>
-<meta name="claude:search" content="Ajedrez en el navegador: juega contra 12 bots de 250 a 2300 de rating o en partida libre de dos jugadores. Stockfish califica cada jugada (brillante, mejor, inexactitud, error) y explica pros y contras con datos reales. Tablero café clásico con piezas que se arrastran con el dedo, barra de evaluación y resumen de precisión.">
+<title>Mi Ajedrez</title>
+<meta name="claude:search" content="Mi Ajedrez: juega contra 12 bots de 250 a 2300 de rating o en partida libre de dos jugadores. Stockfish califica cada jugada (brillante, mejor, inexactitud, error) y explica pros y contras con datos reales. Tablero café clásico con piezas que se arrastran con el dedo, barra de evaluación y resumen de precisión.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<!-- ============ Barra superior ============ -->
+<header id="appbar">
+  <button id="hamb" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+  <div class="brand"><span class="pawn">♟</span> Mi Ajedrez</div>
+  <span id="viewTitle"></span>
+</header>
+
+<!-- ============ Menú lateral ============ -->
+<div id="scrim"></div>
+<nav id="drawer" aria-label="Menú" aria-hidden="true">
+  <div class="dTop">
+    <div class="brand"><span class="pawn">♟</span> Mi Ajedrez</div>
+    <button id="dClose" aria-label="Cerrar menú">✕</button>
+  </div>
+  <div class="dBody">
+    <div class="dIcons">
+      <button class="dIco on" data-go="home"><span>♟</span>Jugar</button>
+      <button class="dIco" data-go="puzzles"><span>🧩</span>Puzzles</button>
+      <button class="dIco" data-go="learn"><span>🎓</span>Aprender</button>
+      <button class="dIco" data-go="daily"><span>📅</span>Diario</button>
+      <button class="dIco off" disabled><span>💎</span>Premium<small>Próximamente</small></button>
+    </div>
+    <div class="dMain">
+      <button class="dItem cont" id="dContinue" data-go="play" hidden>▶️ <b>Continuar partida</b><small id="dContSub"></small></button>
+      <div class="dHead">JUGAR</div>
+      <button class="dItem off" disabled>♟ Jugar online <small>Próximamente</small></button>
+      <button class="dItem" data-go="bots">🤖 Jugar contra bots</button>
+      <button class="dItem" data-go="coach">🧔 Juega vs. entrenador</button>
+      <button class="dItem" data-go="stats">📊 Estadísticas</button>
+      <button class="dItem off" disabled>🏅 Torneos <small>Próximamente</small></button>
+      <button class="dItem" data-go="variants">🎲 Variantes</button>
+      <button class="dItem" data-go="history">📁 Historial de partidas</button>
+      <div class="dHead">TUS PARTIDAS</div>
+      <div id="dLast" class="dLast"></div>
+      <button class="dItem small" data-go="history">Ver todo ›</button>
+      <div class="dFoot">
+        <button class="dItem" data-go="search">🔍 Buscar</button>
+        <button class="dItem" data-go="settings">⚙️ Ajustes</button>
+        <button class="dItem" data-go="profile">👤 Mi perfil</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
 <div class="app">
 
-  <!-- ============ Pantalla de selección ============ -->
-  <section id="menu">
-    <h1>♞ Ajedrez con análisis</h1>
+  <!-- ============ Inicio: elegir rival ============ -->
+  <section id="menu" class="view">
     <div class="tabs">
-      <button class="tab on" id="tabBots">🤖 Jugar contra bots</button>
-      <button class="tab" id="tabFree">👥 Partida libre</button>
+      <button class="tab on" id="tabBots">🤖 Bots</button>
+      <button class="tab" id="tabCoach">🧔 Entrenador</button>
+      <button class="tab" id="tabFree">👥 2 jugadores</button>
     </div>
 
     <div id="botsPane">
@@ -28,6 +72,20 @@
         </div>
       </div>
       <div id="botList"></div>
+    </div>
+
+    <div id="coachPane" hidden>
+      <div class="card coachIntro">
+        <div class="ava big" style="background:#3f7d4e">T</div>
+        <div class="bdInfo">
+          <div class="bdName">Profe Tomás 🧔</div>
+          <div class="bdRating">Entrenador · juega como un bot de 800</div>
+          <div class="bubble">Antes de mover puedes pedirme una pista: te digo la mejor jugada y por qué. Después te explico pros y contras. Nunca muevo por ti.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sideOpts">
       <div class="pickTitle">Juegas con</div>
       <div class="colorPick" id="colorPick">
         <button data-c="w" class="on">♔ Blancas</button>
@@ -53,11 +111,26 @@
       <p>Dos jugadores en el mismo dispositivo. Stockfish califica cada jugada de los dos y explica sus pros y contras.</p>
     </div>
 
+    <button class="variantChip" id="variantChip" data-go="variants">🎲 Variante: <b id="variantName">Normal</b> · cambiar</button>
+
     <button class="btn main big" id="playBtn">Jugar</button>
   </section>
 
   <!-- ============ Partida ============ -->
-  <section id="play" hidden>
+  <section id="play" class="view" hidden>
+    <!-- Puzzles y lecciones -->
+    <div class="card" id="task" hidden>
+      <div class="taskHead"><b id="taskTitle">Puzzle</b><span class="muted" id="taskNum"></span></div>
+      <div id="taskText"></div>
+      <div id="taskMsg"></div>
+      <div class="btns">
+        <button class="btn" id="taskHint">💡 Pista</button>
+        <button class="btn" id="taskRetry">↺ Otra vez</button>
+        <button class="btn main" id="taskNext">Siguiente ›</button>
+      </div>
+      <button class="btn" id="taskExit">← Salir</button>
+    </div>
+
     <div id="botBar" hidden>
       <div class="ava" id="bbAva">P</div>
       <div class="bbInfo">
@@ -78,6 +151,14 @@
       <button class="btn" id="skipBtn" hidden>Ver jugada del bot ▶</button>
     </div>
 
+    <!-- Entrenador: pista antes de mover -->
+    <div class="card" id="coachBox" hidden>
+      <div class="coachRow">
+        <button class="btn main" id="hintBtn">💡 Pista</button>
+        <div id="hintText" class="muted">Pídeme una pista antes de mover.</div>
+      </div>
+    </div>
+
     <!-- 2. Tablero (CSS Grid 8x8, piezas Unicode) -->
     <div id="board" aria-label="Tablero de ajedrez"></div>
 
@@ -96,8 +177,86 @@
     </div>
 
     <!-- 6. Historial -->
-    <div class="card"><div class="histTitle">Historial</div><div id="history"><span class="muted full">Todavía no hay jugadas.</span></div></div>
+    <div class="card" id="histCard"><div class="histTitle">Historial</div><div id="history"><span class="muted full">Todavía no hay jugadas.</span></div></div>
     <button class="btn" id="sumBtn" hidden>📊 Ver resumen</button>
+  </section>
+
+  <!-- ============ Estadísticas ============ -->
+  <section id="stats" class="view" hidden>
+    <h2 class="vTitle">📊 Estadísticas</h2>
+    <div id="statsBody"></div>
+  </section>
+
+  <!-- ============ Historial ============ -->
+  <section id="history-view" class="view" hidden>
+    <h2 class="vTitle">📁 Historial de partidas</h2>
+    <input id="histSearch" type="search" placeholder="🔍 Buscar por bot, resultado, variante o fecha">
+    <div id="histList"></div>
+    <button class="btn danger" id="histClear">🗑️ Borrar historial</button>
+  </section>
+  <section id="game-view" class="view" hidden>
+    <button class="btn back" data-go="history">← Historial</button>
+    <div id="gameDetail"></div>
+  </section>
+
+  <!-- ============ Variantes ============ -->
+  <section id="variants" class="view" hidden>
+    <h2 class="vTitle">🎲 Variantes</h2>
+    <div id="variantList"></div>
+    <div class="btns">
+      <button class="btn main" id="varBot">Contra bot</button>
+      <button class="btn" id="varFree">👥 2 jugadores</button>
+    </div>
+  </section>
+
+  <!-- ============ Ajustes ============ -->
+  <section id="settings" class="view" hidden>
+    <h2 class="vTitle">⚙️ Ajustes</h2>
+    <div class="card opts">
+      <div class="optRow"><span>Velocidad del bot</span>
+        <div class="seg" id="setSpeed"><button data-s="lenta">Lenta</button><button data-s="normal">Normal</button><button data-s="rapida">Rápida</button></div>
+      </div>
+      <div class="optRow"><span>Sonido</span><div class="seg" id="setSound"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      <div class="optRow"><span>Mostrar análisis</span><div class="seg" id="setAnalysis"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      <label class="optRow"><span>Analizar también al bot</span><input type="checkbox" id="setAnalyzeBot"></label>
+      <div class="optRow"><span>Color del tablero</span>
+        <div class="swatches" id="setBoard">
+          <button data-b="verde" aria-label="Verde"><i style="background:#eeeed2"></i><i style="background:#769656"></i></button>
+          <button data-b="cafe" aria-label="Café"><i style="background:#f0d9b5"></i><i style="background:#b58863"></i></button>
+          <button data-b="azul" aria-label="Azul"><i style="background:#dee3e6"></i><i style="background:#8ca2ad"></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="miniBoard" id="boardPreview"></div>
+  </section>
+
+  <!-- ============ Perfil ============ -->
+  <section id="profile" class="view" hidden>
+    <h2 class="vTitle">👤 Mi perfil</h2>
+    <div class="card profTop">
+      <div class="ava big" id="profAva">?</div>
+      <div class="bdInfo">
+        <label class="pickTitle" for="profName">Tu nombre</label>
+        <input id="profName" maxlength="20" placeholder="Escribe tu nombre" autocomplete="off">
+        <div class="muted small" id="profSaved"></div>
+      </div>
+    </div>
+    <div class="card" id="profRating"></div>
+  </section>
+
+  <!-- ============ Puzzles / Aprender / Diario ============ -->
+  <section id="puzzles" class="view" hidden>
+    <h2 class="vTitle">🧩 Puzzles</h2>
+    <p class="muted">Mate en 1. Encuentra la jugada que da jaque mate.</p>
+    <div id="puzList" class="puzGrid"></div>
+  </section>
+  <section id="learn" class="view" hidden>
+    <h2 class="vTitle">🎓 Aprender</h2>
+    <div id="learnList"></div>
+  </section>
+  <section id="daily" class="view" hidden>
+    <h2 class="vTitle">📅 Diario</h2>
+    <div id="dailyBody"></div>
   </section>
 </div>
 
@@ -116,5 +275,6 @@
 <!-- chess.js local (script normal, no module). Si falla, app.js dibuja el tablero igual. -->
 <script src="lib/chess.js"></script>
 <script src="app.js"></script>
+<script src="views.js"></script>
 </body>
 </html>
