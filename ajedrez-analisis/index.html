@@ -4,50 +4,102 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Ajedrez con análisis</title>
-<meta name="claude:search" content="Tablero de ajedrez para dos jugadores en el mismo dispositivo, con piezas que se arrastran con el dedo o el mouse. Stockfish analiza cada jugada y la califica como brillante, mejor, inexactitud, error o error grave, con barra de evaluación, historial y resumen de precisión al final. Fondo oscuro, tablero café clásico.">
-
+<meta name="claude:search" content="Ajedrez en el navegador: juega contra 12 bots de 250 a 2300 de rating o en partida libre de dos jugadores. Stockfish califica cada jugada (brillante, mejor, inexactitud, error) y explica pros y contras con datos reales. Tablero café clásico con piezas que se arrastran con el dedo, barra de evaluación y resumen de precisión.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
-  <h1>♞ Ajedrez con análisis</h1>
 
-  <!-- 1. Turno -->
-  <div id="status">Turno: Blancas</div>
+  <!-- ============ Pantalla de selección ============ -->
+  <section id="menu">
+    <h1>♞ Ajedrez con análisis</h1>
+    <div class="tabs">
+      <button class="tab on" id="tabBots">🤖 Jugar contra bots</button>
+      <button class="tab" id="tabFree">👥 Partida libre</button>
+    </div>
 
-  <!-- 2. Tablero (CSS Grid 8x8, piezas Unicode) -->
-  <div id="board" aria-label="Tablero de ajedrez"></div>
+    <div id="botsPane">
+      <div class="card" id="botDetail">
+        <div class="ava big" id="bdAva">P</div>
+        <div class="bdInfo">
+          <div class="bdName"><span id="bdName">Pepe</span> <span id="bdFlag"></span></div>
+          <div class="bdRating" id="bdRating">250</div>
+          <div class="bubble" id="bdSay">¡Hola!</div>
+        </div>
+      </div>
+      <div id="botList"></div>
+      <div class="pickTitle">Juegas con</div>
+      <div class="colorPick" id="colorPick">
+        <button data-c="w" class="on">♔ Blancas</button>
+        <button data-c="r">🎲 Aleatorio</button>
+        <button data-c="b">♚ Negras</button>
+      </div>
+    </div>
 
-  <!-- 3. Barra de evaluación -->
-  <div id="evalBar"><div id="evalWhite"></div><div id="evalTxt">+0.00</div></div>
-  <div id="engine">Cargando Stockfish…</div>
+    <div id="freePane" class="card" hidden>
+      <b>Partida libre</b>
+      <p>Dos jugadores en el mismo dispositivo. Stockfish califica cada jugada de los dos y explica sus pros y contras.</p>
+    </div>
 
-  <!-- 4. Revisión de la jugada -->
-  <div class="card" id="review">
-    <div id="revIcon">♟</div>
-    <div><div id="revTitle">Haz tu primera jugada</div><div id="revSub">Arrastra una pieza o tócala y luego toca la casilla.</div></div>
-  </div>
+    <button class="btn main big" id="playBtn">Jugar</button>
+  </section>
 
-  <!-- 5. Botones -->
-  <div class="btns">
-    <button class="btn" id="undoBtn">↩️ Deshacer movimiento</button>
-    <button class="btn main" id="resetBtn">🔄 Reiniciar partida</button>
-  </div>
+  <!-- ============ Partida ============ -->
+  <section id="play" hidden>
+    <div id="botBar" hidden>
+      <div class="ava" id="bbAva">P</div>
+      <div class="bbInfo">
+        <div><b id="bbName">Pepe</b> <span id="bbFlag"></span> <span class="muted" id="bbRating">250</span></div>
+        <div class="bubble" id="bbSay">…</div>
+      </div>
+    </div>
 
-  <!-- 6. Historial -->
-  <div class="card"><div id="history"><span class="muted full">Todavía no hay jugadas.</span></div></div>
-  <button class="btn" id="sumBtn" hidden>📊 Ver resumen</button>
+    <!-- 1. Turno -->
+    <div id="status">Turno: Blancas</div>
+
+    <!-- 2. Tablero (CSS Grid 8x8, piezas Unicode) -->
+    <div id="board" aria-label="Tablero de ajedrez"></div>
+
+    <!-- 3. Barra de evaluación -->
+    <div id="evalBar"><div id="evalWhite"></div><div id="evalTxt">+0.00</div></div>
+    <div id="engine">Cargando Stockfish…</div>
+
+    <!-- 4. Revisión de la jugada: etiqueta, evaluación, pros y contras -->
+    <div class="card" id="review">
+      <div class="revHead">
+        <div id="revIcon">♟</div>
+        <div><div id="revTitle">Haz tu primera jugada</div><div id="revSub">Arrastra una pieza o tócala y luego toca la casilla.</div></div>
+      </div>
+      <div id="revLine" hidden></div>
+      <div class="pc2">
+        <ul id="revPros" class="pros"></ul>
+        <ul id="revCons" class="cons"></ul>
+      </div>
+    </div>
+
+    <!-- 5. Botones -->
+    <div class="btns">
+      <button class="btn" id="undoBtn">↩️ Deshacer</button>
+      <button class="btn main" id="resetBtn">🔄 Reiniciar</button>
+      <button class="btn" id="menuBtn">☰ Menú</button>
+    </div>
+
+    <!-- 6. Historial -->
+    <div class="card"><div id="history"><span class="muted full">Todavía no hay jugadas.</span></div></div>
+    <button class="btn" id="sumBtn" hidden>📊 Ver resumen</button>
+  </section>
 </div>
 
 <div id="modal"><div class="card">
-  <h2>Resumen de la partida</h2>
+  <h2 id="sumTitle">Resumen de la partida</h2>
   <div class="res" id="sumRes"></div>
   <div class="acc">
-    <div class="accW">Precisión blancas<b id="accW">–</b></div>
-    <div class="accB">Precisión negras<b id="accB">–</b></div>
+    <div class="accW"><span id="accWName">Blancas</span><b id="accW">–</b></div>
+    <div class="accB"><span id="accBName">Negras</span><b id="accB">–</b></div>
   </div>
   <table class="sumT" id="sumTable"></table>
-  <button class="btn main" id="closeSum">Cerrar</button>
+  <button class="btn main" id="rematchBtn" hidden>🔁 Revancha</button>
+  <button class="btn" id="closeSum">Cerrar</button>
 </div></div>
 
 <!-- chess.js local (script normal, no module). Si falla, app.js dibuja el tablero igual. -->

@@ -57,11 +57,18 @@ h1{font-size:22px;font-weight:800;text-align:center}
 
 /* ===== Tarjetas y botones ===== */
 .card{width:100%;background:#262421;border-radius:12px;padding:12px 14px}
-#review{display:flex;gap:12px;align-items:center;min-height:68px}
+#review{min-height:68px}
+.revHead{display:flex;gap:12px;align-items:center}
+#revLine{margin-top:10px;font-size:15px;line-height:1.4;background:#1d1b19;border-radius:8px;padding:8px 10px}
+.pc2 ul{list-style:none;margin-top:8px;font-size:14px;line-height:1.4}
+.pc2 li{padding-left:22px;position:relative;margin-top:3px}
+.pros li::before{content:"＋";position:absolute;left:0;color:#81b64c;font-weight:900}
+.cons li::before{content:"－";position:absolute;left:0;color:#e5653a;font-weight:900}
 #revIcon{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;background:#3a3835}
 #revTitle{font-size:17px;font-weight:800}
 #revSub{font-size:14px;opacity:.85;margin-top:2px}
 .btns{display:flex;gap:8px}
+.btn.big{min-height:60px;font-size:22px;width:100%}
 .btn{flex:1;min-height:50px;border:0;border-radius:12px;font-size:16px;font-weight:800;background:#3a3835;color:#e8e6e3;cursor:pointer;padding:0 8px}
 .btn:active{transform:scale(.97)}
 .btn.main{background:#81b64c;color:#10200a}
@@ -87,3 +94,37 @@ h1{font-size:22px;font-weight:800;text-align:center}
 .sumT{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}
 .sumT td{padding:5px 4px;border-bottom:1px solid #3a3835}
 .sumT td:nth-child(2),.sumT td:nth-child(3){text-align:center;width:60px;font-weight:800}
+
+/* ===== Selección de bot ===== */
+#menu{display:flex;flex-direction:column;gap:12px}
+#menu[hidden],#play[hidden],#botBar[hidden],[hidden]{display:none!important}
+#play{display:flex;flex-direction:column;gap:10px}
+.tabs{display:flex;gap:6px;background:#262421;padding:4px;border-radius:12px}
+.tab{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:#e8e6e3;font-size:15px;font-weight:800;cursor:pointer}
+.tab.on{background:#3a3835}
+.ava{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.ava.big{width:76px;height:76px;font-size:36px;border-radius:16px}
+#botDetail{display:flex;gap:14px;align-items:center}
+.bdInfo{flex:1;min-width:0}
+.bdName{font-size:21px;font-weight:800}
+.bdRating{font-size:14px;opacity:.75;margin:2px 0 6px}
+.bubble{background:#f1efe9;color:#1d1b19;border-radius:12px;padding:7px 10px;font-size:14px;font-weight:600;position:relative;display:inline-block;max-width:100%}
+.bubble::before{content:"";position:absolute;left:-6px;top:10px;border:6px solid transparent;border-right-color:#f1efe9;border-left:0}
+.bubble.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.85);opacity:.3}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.bubble.pop{animation:none}}
+.cat{font-size:13px;font-weight:800;opacity:.7;margin:10px 0 6px}
+.botRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.botBtn{background:#262421;border:2px solid transparent;border-radius:12px;padding:8px 4px;color:#e8e6e3;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;min-height:96px}
+.botBtn.on{border-color:#81b64c;background:#2f3a26}
+.botBtn .nm{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.botBtn .rt{font-size:12px;opacity:.7}
+.pickTitle{font-size:13px;font-weight:800;opacity:.7;margin-top:4px}
+.colorPick{display:flex;gap:8px}
+.colorPick button{flex:1;min-height:48px;border-radius:12px;border:2px solid transparent;background:#262421;color:#e8e6e3;font-size:15px;font-weight:800;cursor:pointer}
+.colorPick button.on{border-color:#81b64c;background:#2f3a26}
+#freePane p{margin-top:6px;opacity:.85;font-size:15px}
+#botBar{display:flex;gap:10px;align-items:center;background:#262421;border-radius:12px;padding:8px 10px}
+.bbInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#rematchBtn{width:100%;margin-bottom:8px}
+#evalBar.stale{opacity:.45}
