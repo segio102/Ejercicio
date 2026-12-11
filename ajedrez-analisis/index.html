@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Ajedrez con análisis</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#161512;color:#e8e6e3;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:10px 8px 24px}
+.app{width:100%;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:10px}
+h1{font-size:22px;font-weight:800;letter-spacing:.5px}
+#status{font-size:17px;font-weight:700;min-height:24px;text-align:center}
+#status.check{color:#ff7b5c}#status.end{color:#f5c542}
+.boardRow{display:flex;gap:6px;align-items:stretch}
+#evalBar{width:18px;border-radius:4px;background:#403d39;position:relative;overflow:hidden;flex:none}
+#evalWhite{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f1f1f1;transition:height .5s ease}
+#evalTxt{position:absolute;left:0;right:0;font-size:9px;font-weight:800;text-align:center;writing-mode:horizontal-tb}
+#board{touch-action:none}
+#board .square-55d63{position:relative}
+.hl-move{box-shadow:inset 0 0 0 100px rgba(40,140,60,.45)}
+.hl-cap{box-shadow:inset 0 0 0 5px rgba(40,140,60,.9)}
+.hl-from{box-shadow:inset 0 0 0 100px rgba(255,210,60,.45)}
+.hl-best{box-shadow:inset 0 0 0 4px rgba(80,160,255,.9)}
+.badge{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;z-index:20;box-shadow:0 1px 3px #000a;pointer-events:none}
+.card{width:100%;background:#262421;border-radius:12px;padding:12px 14px}
+#review{display:flex;gap:12px;align-items:center;min-height:68px}
+#revIcon{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;background:#3a3835}
+#revTitle{font-size:17px;font-weight:800}
+#revSub{font-size:14px;opacity:.85;margin-top:2px}
+#engine{font-size:13px;opacity:.7;text-align:center;min-height:16px}
+.btns{display:flex;gap:8px;width:100%}
+.btn{flex:1;min-height:50px;border:0;border-radius:12px;font-size:16px;font-weight:800;background:#3a3835;color:#e8e6e3;cursor:pointer}
+.btn:active{transform:scale(.97)}
+.btn.main{background:#81b64c;color:#10200a}
+#history{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px 8px;font-size:14px;max-height:240px;overflow:auto}
+#history .n{opacity:.5;text-align:right}
+#history .mv{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.tag{font-size:12px;font-weight:800;padding:1px 6px;border-radius:6px;color:#fff}
+.muted{opacity:.5}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:100;padding:12px}
+#modal .card{max-width:420px;max-height:90vh;overflow:auto}
+#modal h2{font-size:22px;margin-bottom:4px;text-align:center}
+#modal .res{text-align:center;opacity:.85;margin-bottom:12px}
+.acc{display:flex;gap:10px;margin-bottom:12px}
+.acc div{flex:1;border-radius:10px;padding:10px;text-align:center;font-weight:800}
+.acc b{display:block;font-size:26px}
+.sumT{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}
+.sumT td{padding:5px 4px;border-bottom:1px solid #3a3835}
+.sumT td:nth-child(2),.sumT td:nth-child(3){text-align:center;width:60px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>♞ Ajedrez con análisis</h1>
+  <div id="status">Turno: Blancas</div>
+  <div class="boardRow">
+    <div id="evalBar"><div id="evalWhite"></div><div id="evalTxt">0.0</div></div>
+    <div id="board"></div>
+  </div>
+  <div id="engine">Cargando Stockfish…</div>
+  <div class="card" id="review">
+    <div id="revIcon">♟</div>
+    <div><div id="revTitle">Haz tu primera jugada</div><div id="revSub">Stockfish va a calificar cada movimiento.</div></div>
+  </div>
+  <div class="btns">
+    <button class="btn" id="undoBtn">↩️ Deshacer movimiento</button>
+    <button class="btn main" id="resetBtn">🔄 Reiniciar partida</button>
+  </div>
+  <div class="card"><div id="history"><span class="muted" style="grid-column:1/-1">Todavía no hay jugadas.</span></div></div>
+  <button class="btn" id="sumBtn" style="display:none;width:100%">📊 Ver resumen</button>
+</div>
+
+<div id="modal"><div class="card">
+  <h2>Resumen de la partida</h2>
+  <div class="res" id="sumRes"></div>
+  <div class="acc"><div style="background:#f1f1f1;color:#222">Precisión blancas<b id="accW">–</b></div><div style="background:#111;color:#eee;border:1px solid #444">Precisión negras<b id="accB">–</b></div></div>
+  <table class="sumT" id="sumTable"></table>
+  <button class="btn main" id="closeSum" style="width:100%">Cerrar</button>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script>
+// ================== Configuración ==================
+const DEPTH = 15;
+const STOCKFISH_URL = 'https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js';
+const PIECES = 'https://cdn.jsdelivr.net/npm/chessboardjs@0.0.1/www/img/chesspieces/wikipedia/{piece}.png';
+
+const CLS = {
+  brillante:  {label:'Brillante',    icon:'!!', color:'#1baca6'},
+  genial:     {label:'Genial',       icon:'!',  color:'#5c8bb0'},
+  mejor:      {label:'Mejor',        icon:'★',  color:'#81b64c'},
+  excelente:  {label:'Excelente',    icon:'👍', color:'#96bc4b'},
+  buena:      {label:'Buena',        icon:'✓',  color:'#77915f'},
+  inexactitud:{label:'Inexactitud',  icon:'?!', color:'#e6b12e'},
+  error:      {label:'Error',        icon:'?',  color:'#e58f2a'},
+  grave:      {label:'Error grave',  icon:'??', color:'#ca3431'}
+};
+const ORDER = ['brillante','genial','mejor','excelente','buena','inexactitud','error','grave'];
+const VAL = {p:1,n:3,b:3,r:5,q:9,k:0};
+
+// ================== Estado ==================
+const game = new Chess();
+let board;
+let plies = [];          // {san,from,to,color,piece,captured,promotion,fenBefore,fenAfter,cls,loss,best}
+const evals = {};        // fen -> {cp (perspectiva blancas), best (uci), second (cp), nLegal}
+const moveEvals = {};    // fen|uci -> cp de la jugada hecha, medida en la búsqueda de la posición anterior
+let summaryShown = false;
+
+// ================== Utilidades ==================
+const toEs = san => san.replace(/[NBRQK]/g, c => ({N:'C',B:'A',R:'T',Q:'D',K:'R'})[c]);
+const clamp = x => Math.max(-1000, Math.min(1000, x));
+const winPct = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+function fmtEval(cp){
+  if (Math.abs(cp) === 10000) return '#';
+  if (Math.abs(cp) >= 9000) return (cp > 0 ? '+M' : '-M') + (10000 - Math.abs(cp));
+  return (cp >= 0 ? '+' : '') + (cp / 100).toFixed(2);
+}
+function uciToSan(fen, uci){
+  if (!uci) return null;
+  const g = new Chess(fen);
+  const m = g.move({from:uci.slice(0,2), to:uci.slice(2,4), promotion:uci[4] || 'q'});
+  return m ? toEs(m.san) : uci;
+}
+
+// ================== Stockfish (Web Worker) ==================
+let engine = null, engineReady = false, queue = [], job = null;
+
+function initEngine(){
+  try{
+    const blob = new Blob([`importScripts('${STOCKFISH_URL}');`], {type:'application/javascript'});
+    engine = new Worker(URL.createObjectURL(blob));
+  }catch(e){ engineMsg('❌ No se pudo cargar Stockfish. Sin motor no hay clasificación.'); return; }
+  engine.onerror = () => engineMsg('❌ No se pudo cargar Stockfish. Revisa tu conexión.');
+  engine.onmessage = e => onEngineLine(String(e.data));
+  engine.postMessage('uci');
+}
+
+function onEngineLine(line){
+  if (line === 'uciok'){
+    engine.postMessage('setoption name MultiPV value 2');
+    engine.postMessage('isready');
+    return;
+  }
+  if (line === 'readyok' && !engineReady){
+    engineReady = true; nextJob(); return;
+  }
+  if (!job) return;
+  if (line.startsWith('info') && line.includes(' score ') && line.includes(' pv ')){
+    const t = line.split(' ');
+    const depth = +t[t.indexOf('depth') + 1];
+    const mpv = t.includes('multipv') ? +t[t.indexOf('multipv') + 1] : 1;
+    const si = t.indexOf('score');
+    let v = +t[si + 2];
+    if (t[si + 1] === 'mate') v = (v > 0 ? 1 : -1) * (10000 - Math.abs(v));
+    const stmWhite = job.fen.split(' ')[1] === 'w';
+    job.lines[mpv] = {cp: stmWhite ? v : -v, move: t[t.indexOf('pv') + 1], depth};
+    if (mpv === 1 && !job.uci && job.fen === game.fen()) { drawEvalBar(job.lines[1].cp); }
+    if (mpv === 1) engineMsg(`🔍 Analizando… profundidad ${depth}/${DEPTH}` + (queue.length ? ` · ${queue.length} en cola` : ''));
+  } else if (line.startsWith('bestmove')){
+    const done = job; job = null;
+    if (!done.cancelled && done.lines[1] && done.uci){
+      moveEvals[done.fen + '|' + done.uci] = done.lines[1].cp;
+    } else if (!done.cancelled && done.lines[1]){
+      evals[done.fen] = {
+        cp: done.lines[1].cp,
+        best: done.lines[1].move || line.split(' ')[1],
+        second: done.lines[2] ? done.lines[2].cp : null,
+        nLegal: new Chess(done.fen).moves().length
+      };
+    }
+    afterEval();
+    nextJob();
+  }
+}
+
+const jobKey = (fen, uci) => uci ? 'M|' + fen + '|' + uci : 'P|' + fen;
+function enqueueMove(fen, uci){
+  const k = jobKey(fen, uci);
+  if (moveEvals[fen + '|' + uci] != null || queue.includes(k) || (job && job.key === k && !job.cancelled)) return;
+  queue.push(k); nextJob();
+}
+function enqueue(fen){
+  const k = jobKey(fen);
+  if (evals[fen] || queue.includes(k) || (job && job.key === k && !job.cancelled)) return;
+  const g = new Chess(fen);
+  if (g.game_over()){ // posición final: no hace falta motor
+    let cp = 0;
+    if (g.in_checkmate()) cp = g.turn() === 'w' ? -10000 : 10000;
+    evals[fen] = {cp, best:null, second:null, nLegal:0};
+    afterEval(); return;
+  }
+  queue.push(k); nextJob();
+}
+
+function nextJob(){
+  if (!engineReady || job) return;
+  if (!queue.length){ engineMsg('✅ Análisis al día · Stockfish profundidad ' + DEPTH); return; }
+  const key = queue.shift();
+  const [type, fen, uci] = key.split('|');
+  if (type === 'M'){
+    const e = evals[fen];
+    if (e && e.best && e.best.slice(0,4) === uci.slice(0,4)){ // jugó la mejor: misma evaluación
+      moveEvals[fen + '|' + uci] = e.cp; afterEval(); nextJob(); return;
+    }
+  }
+  job = {key, fen, uci: type === 'M' ? uci : null, lines:{}, cancelled:false};
+  engine.postMessage('position fen ' + fen);
+  engine.postMessage('go depth ' + DEPTH + (job.uci ? ' searchmoves ' + job.uci : ''));
+}
+
+function pruneJobs(){ // tras deshacer / reiniciar
+  const needed = new Set([jobKey(game.fen()), ...plies.flatMap(p => [jobKey(p.fenBefore), jobKey(p.fenAfter), jobKey(p.fenBefore, p.uci)])]);
+  queue = queue.filter(k => needed.has(k));
+  if (job && !needed.has(job.key)){ job.cancelled = true; engine.postMessage('stop'); }
+}
+
+function engineMsg(t){ document.getElementById('engine').textContent = t; }
+
+// ================== Clasificación ==================
+function isSacrifice(p){
+  if (p.piece === 'p' || p.piece === 'k') return false;
+  const g = new Chess(p.fenAfter);
+  const caps = g.moves({verbose:true}).filter(m => m.to === p.to);
+  if (!caps.length) return false;
+  caps.sort((a, b) => VAL[a.piece] - VAL[b.piece]);
+  const c = caps[0];
+  g.move(c);
+  const canRecapture = g.moves({verbose:true}).some(m => m.to === p.to);
+  const given = VAL[p.piece] - (canRecapture ? VAL[c.piece] : 0);
+  const won = p.captured ? VAL[p.captured] : 0;
+  return given > won;
+}
+
+function classify(p){
+  const A = evals[p.fenBefore], played = moveEvals[p.fenBefore + '|' + p.uci];
+  const s = p.color === 'w' ? 1 : -1;
+  const before = s * clamp(A.cp), after = s * clamp(played);
+  const loss = Math.max(0, before - after) / 100;
+  const isBest = !!A.best && A.best.slice(0,4) === p.from + p.to;
+  p.loss = loss;
+  p.best = isBest ? null : uciToSan(p.fenBefore, A.best);
+  p.evalAfter = played;
+
+  if ((isBest || loss <= 0.10) && isSacrifice(p) && after >= 0) return 'brillante';
+  if (isBest && A.nLegal > 1){
+    const second = A.second != null ? s * clamp(A.second) : null;
+    const onlyMove = second != null && before - second >= 150 && before > -150;
+    const hardSpot = before <= -100;
+    if (onlyMove || hardSpot) return 'genial';
+  }
+  if (isBest) return 'mejor';
+  if (loss <= 0.20) return 'excelente';
+  if (loss <= 0.50) return 'buena';
+  if (loss <= 1.00) return 'inexactitud';
+  if (loss <= 2.00) return 'error';
+  return 'grave';
+}
+
+function afterEval(){
+  let changed = false;
+  for (const p of plies){
+    if (!p.cls && evals[p.fenBefore] && moveEvals[p.fenBefore + '|' + p.uci] != null){ p.cls = classify(p); changed = true; }
+  }
+  const e = evals[game.fen()];
+  if (e) drawEvalBar(e.cp);
+  if (changed){ renderReview(); renderHistory(); drawBadge(); }
+  maybeSummary();
+}
+
+// ================== Tablero ==================
+const $board = () => $('#board');
+function clearHl(){ $board().find('.square-55d63').removeClass('hl-move hl-cap'); }
+
+function onDragStart(source, piece){
+  if (game.game_over()) return false;
+  if ((game.turn() === 'w' && piece[0] === 'b') || (game.turn() === 'b' && piece[0] === 'w')) return false;
+  const moves = game.moves({square:source, verbose:true});
+  if (!moves.length) return false;
+  for (const m of moves) $board().find('.square-' + m.to).addClass(m.captured ? 'hl-cap' : 'hl-move');
+}
+
+function onDrop(source, target){
+  clearHl();
+  if (target === 'offboard' || source === target) return 'snapback';
+  const fenBefore = game.fen();
+  const move = game.move({from:source, to:target, promotion:'q'});
+  if (move === null) return 'snapback';
+  plies.push({san:move.san, from:move.from, to:move.to, color:move.color, piece:move.piece,
+              captured:move.captured, promotion:move.promotion, fenBefore, fenAfter:game.fen(), cls:null,
+              uci: move.from + move.to + (move.promotion || '')});
+  enqueue(fenBefore);
+  enqueueMove(fenBefore, plies[plies.length - 1].uci);
+  enqueue(game.fen());
+  updateAll();
+}
+
+function onSnapEnd(){ board.position(game.fen(), false); drawBadge(); }
+
+function drawBadge(){
+  const $b = $board();
+  $b.find('.badge').remove();
+  $b.find('.square-55d63').removeClass('hl-from hl-best');
+  const p = plies[plies.length - 1];
+  if (!p) return;
+  $b.find('.square-' + p.from).addClass('hl-from');
+  $b.find('.square-' + p.to).addClass('hl-from');
+  if (p.cls){
+    const c = CLS[p.cls];
+    $b.find('.square-' + p.to).append(`<div class="badge" style="background:${c.color}">${c.icon}</div>`);
+  }
+}
+
+function drawEvalBar(cp){
+  const pct = Math.max(2, Math.min(98, winPct(clamp(cp))));
+  document.getElementById('evalWhite').style.height = pct + '%';
+  const t = document.getElementById('evalTxt');
+  t.textContent = fmtEval(cp).replace('+','');
+  if (cp >= 0){ t.style.bottom = '3px'; t.style.top = ''; t.style.color = '#222'; }
+  else { t.style.top = '3px'; t.style.bottom = ''; t.style.color = '#eee'; }
+}
+
+function sizeBoard(){
+  const w = Math.min(window.innerWidth - 16 - 24, 520);
+  document.getElementById('board').style.width = w + 'px';
+  board.resize();
+  document.getElementById('evalBar').style.height = document.getElementById('board').offsetHeight + 'px';
+  drawBadge();
+}
+
+// ================== Interfaz ==================
+function updateStatus(){
+  const el = document.getElementById('status');
+  const turno = game.turn() === 'w' ? 'Blancas' : 'Negras';
+  el.className = '';
+  if (game.in_checkmate()){
+    el.textContent = `¡Jaque mate! Ganan las ${game.turn() === 'w' ? 'Negras' : 'Blancas'}`; el.className = 'end';
+  } else if (game.in_draw() || game.in_stalemate() || game.in_threefold_repetition()){
+    el.textContent = 'Empate: ' + drawReason(); el.className = 'end';
+  } else if (game.in_check()){
+    el.textContent = `¡Jaque! Turno: ${turno}`; el.className = 'check';
+  } else el.textContent = `Turno: ${turno}`;
+}
+function drawReason(){
+  if (game.in_stalemate()) return 'rey ahogado';
+  if (game.in_threefold_repetition()) return 'triple repetición';
+  if (game.insufficient_material()) return 'material insuficiente';
+  return 'regla de 50 movimientos';
+}
+function resultText(){
+  if (game.in_checkmate()) return `Jaque mate · Ganan las ${game.turn() === 'w' ? 'Negras' : 'Blancas'}`;
+  return 'Empate por ' + drawReason();
+}
+
+function renderReview(){
+  const p = plies[plies.length - 1];
+  const icon = document.getElementById('revIcon'), title = document.getElementById('revTitle'), sub = document.getElementById('revSub');
+  if (!p){ icon.style.background = '#3a3835'; icon.textContent = '♟'; title.textContent = 'Haz tu primera jugada'; sub.textContent = 'Stockfish va a calificar cada movimiento.'; return; }
+  const san = toEs(p.san);
+  if (!p.cls){ icon.style.background = '#3a3835'; icon.textContent = '…'; title.textContent = `${san} · analizando`; sub.textContent = 'Esperando a Stockfish…'; return; }
+  const c = CLS[p.cls];
+  icon.style.background = c.color; icon.textContent = c.icon;
+  title.innerHTML = `${san} es <span style="color:${c.color}">${c.label}</span>`;
+  sub.textContent = (p.best ? `Mejor jugada era: ${p.best} · ` : '') + `Evaluación: ${fmtEval(p.evalAfter)}` + (Math.abs(p.evalAfter) >= 9000 && (p.evalAfter > 0) !== (p.color === 'w') ? ' · ¡permite mate!' : p.loss > 0.005 ? ` · pierdes ${p.loss.toFixed(2)}` : '');
+}
+
+function renderHistory(){
+  const h = document.getElementById('history');
+  if (!plies.length){ h.innerHTML = '<span class="muted" style="grid-column:1/-1">Todavía no hay jugadas.</span>'; return; }
+  let html = '';
+  for (let i = 0; i < plies.length; i += 2){
+    html += `<span class="n">${i/2 + 1}.</span>` + cell(plies[i]) + (plies[i+1] ? cell(plies[i+1]) : '<span></span>');
+  }
+  h.innerHTML = html;
+  h.scrollTop = h.scrollHeight;
+}
+function cell(p){
+  const c = p.cls ? CLS[p.cls] : null;
+  return `<span class="mv"><b>${toEs(p.san)}</b>` + (c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : '<span class="muted">…</span>') + '</span>';
+}
+
+function maybeSummary(){
+  if (!game.game_over() || !plies.length || plies.some(p => !p.cls)) return;
+  document.getElementById('sumBtn').style.display = 'block';
+  if (!summaryShown){ summaryShown = true; setTimeout(showSummary, 700); }
+}
+
+function showSummary(){
+  const cnt = {w:{}, b:{}}, acc = {w:[], b:[]};
+  for (const p of plies){
+    cnt[p.color][p.cls] = (cnt[p.color][p.cls] || 0) + 1;
+    const s = p.color === 'w' ? 1 : -1;
+    const wb = winPct(s * evals[p.fenBefore].cp), wa = winPct(s * moveEvals[p.fenBefore + '|' + p.uci]);
+    const a = wa >= wb ? 100 : 103.1668 * Math.exp(-0.04354 * (wb - wa)) - 3.1669;
+    acc[p.color].push(Math.max(0, Math.min(100, a)));
+  }
+  const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) + '%' : '–';
+  document.getElementById('accW').textContent = avg(acc.w);
+  document.getElementById('accB').textContent = avg(acc.b);
+  document.getElementById('sumRes').textContent = resultText();
+  document.getElementById('sumTable').innerHTML =
+    '<tr><td></td><td>⚪</td><td>⚫</td></tr>' +
+    ORDER.map(k => `<tr><td><span class="tag" style="background:${CLS[k].color}">${CLS[k].icon}</span> ${CLS[k].label}</td><td>${cnt.w[k] || 0}</td><td>${cnt.b[k] || 0}</td></tr>`).join('');
+  document.getElementById('modal').style.display = 'flex';
+}
+
+function updateAll(){
+  updateStatus(); renderReview(); renderHistory(); drawBadge();
+  const e = evals[game.fen()]; if (e) drawEvalBar(e.cp);
+  maybeSummary();
+}
+
+// ================== Botones ==================
+document.getElementById('undoBtn').onclick = () => {
+  if (!game.undo()) return;
+  plies.pop(); summaryShown = false;
+  document.getElementById('sumBtn').style.display = 'none';
+  board.position(game.fen());
+  pruneJobs(); enqueue(game.fen());
+  updateAll();
+};
+document.getElementById('resetBtn').onclick = () => {
+  game.reset(); plies = []; summaryShown = false;
+  document.getElementById('sumBtn').style.display = 'none';
+  document.getElementById('modal').style.display = 'none';
+  board.start();
+  pruneJobs(); enqueue(game.fen());
+  drawEvalBar(evals[game.fen()] ? evals[game.fen()].cp : 0);
+  updateAll();
+};
+document.getElementById('sumBtn').onclick = showSummary;
+document.getElementById('closeSum').onclick = () => document.getElementById('modal').style.display = 'none';
+
+// ================== Inicio ==================
+board = Chessboard('board', {
+  draggable: true,
+  position: 'start',
+  orientation: 'white',
+  pieceTheme: PIECES,
+  onDragStart, onDrop, onSnapEnd
+});
+window.addEventListener('resize', sizeBoard);
+sizeBoard();
+drawEvalBar(0);
+initEngine();
+enqueue(game.fen());
+updateAll();
+</script>
+</body>
+</html>
