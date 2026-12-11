@@ -128,3 +128,60 @@ h1{font-size:22px;font-weight:800;text-align:center}
 .bbInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 #rematchBtn{width:100%;margin-bottom:8px}
 #evalBar.stale{opacity:.45}
+
+/* ===== Turno ===== */
+#turnBar{display:flex;gap:10px;align-items:center;border-radius:12px;padding:8px 10px;border:2px solid #3a3835;background:#262421;min-height:60px}
+#turnBar.mine{border-color:#81b64c;background:#24301d}
+#turnBar.mine #tbText{color:#9ed16a}
+#turnBar.theirs #tbText{color:#cfcac2}
+.ava.sm{width:40px;height:40px;font-size:15px;border-radius:10px}
+.tbBody{flex:1;min-width:0}
+#tbText{font-size:17px;font-weight:800}
+#tbSub{font-size:13px;opacity:.75;min-height:16px}
+#tbProg{height:4px;border-radius:2px;background:#3a3835;margin-top:4px;overflow:hidden;visibility:hidden}
+#tbProg i{display:block;height:100%;width:0;background:#9a958c;transition:width .1s linear}
+#skipBtn{flex:none;min-height:44px;font-size:14px;background:#4a4743}
+.sq.botmove{box-shadow:inset 0 0 0 4px #5ab0ff;background-image:linear-gradient(rgba(90,176,255,.45),rgba(90,176,255,.45))}
+
+/* ===== Tarjetas por jugada ===== */
+#feed{display:flex;flex-direction:column;gap:8px}
+.mcard{background:#262421;border-radius:12px;border:2px solid #4a4743;overflow:hidden}
+.mcard.mine{border-color:#81b64c}
+.mcard summary{list-style:none;display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer}
+.mcard summary::-webkit-details-marker{display:none}
+.mcard .who{font-size:12px;font-weight:900;letter-spacing:.02em;opacity:.85}
+.mcard.mine .who{color:#9ed16a}
+.mcard .mv{font-size:16px;font-weight:800}
+.mcard .hd{flex:1;min-width:0}
+.mcard .chev{opacity:.5;transition:transform .2s}
+.mcard[open] .chev{transform:rotate(90deg)}
+.mcard .bd{padding:0 12px 12px;font-size:14px;line-height:1.45}
+.mcard .lbl{display:inline-block;font-weight:800;padding:2px 8px;border-radius:7px;color:#fff;margin-bottom:6px}
+.mcard .ev{opacity:.8;font-size:13px;margin-bottom:4px}
+.mcard .line{background:#1d1b19;border-radius:8px;padding:7px 9px;margin:6px 0}
+.mcard .best{margin-top:6px;font-weight:700}
+.mcard .quote{font-style:italic;background:#f1efe9;color:#1d1b19;border-radius:10px;padding:7px 10px;display:inline-block}
+.mcard ul{list-style:none;margin-top:4px}
+.mcard li{padding-left:20px;position:relative;margin-top:2px}
+.mcard .pros li::before{content:"＋";position:absolute;left:0;color:#81b64c;font-weight:900}
+.mcard .cons li::before{content:"－";position:absolute;left:0;color:#e5653a;font-weight:900}
+.mcard .sub{font-size:12px;font-weight:800;opacity:.6;margin-top:6px}
+.mcard.flash{animation:flash 1s ease}
+@keyframes flash{0%{background:#3b4a30}100%{background:#262421}}
+
+/* ===== Historial por jugador ===== */
+.histTitle{font-size:13px;font-weight:800;opacity:.7;margin-bottom:6px}
+#history{display:flex;flex-direction:column;gap:3px;max-height:260px;overflow:auto;font-size:14px}
+.hrow{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:7px;cursor:pointer;border-left:3px solid #6b675f}
+.hrow.mine{border-left-color:#81b64c;background:#24301d}
+.hrow .no{opacity:.5;width:34px;text-align:right;flex:none}
+.hrow .pl{font-weight:800;flex:none}
+.hrow.mine .pl{color:#9ed16a}
+
+/* ===== Opciones ===== */
+.opts{display:flex;flex-direction:column;gap:10px}
+.optRow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:700}
+.seg{display:flex;background:#1d1b19;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;color:#e8e6e3;font-weight:800;font-size:14px;min-height:40px;padding:0 10px;border-radius:8px;cursor:pointer}
+.seg button.on{background:#81b64c;color:#10200a}
+.optRow input{width:24px;height:24px;accent-color:#81b64c}

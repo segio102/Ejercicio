@@ -34,6 +34,18 @@
         <button data-c="r">🎲 Aleatorio</button>
         <button data-c="b">♚ Negras</button>
       </div>
+      <div class="pickTitle">Opciones</div>
+      <div class="card opts">
+        <div class="optRow">
+          <span>Velocidad del bot</span>
+          <div class="seg" id="speedPick">
+            <button data-s="lenta" class="on">Lenta</button>
+            <button data-s="normal">Normal</button>
+            <button data-s="rapida">Rápida</button>
+          </div>
+        </div>
+        <label class="optRow"><span>Analizar también al bot</span><input type="checkbox" id="analyzeBot"></label>
+      </div>
     </div>
 
     <div id="freePane" class="card" hidden>
@@ -56,6 +68,15 @@
 
     <!-- 1. Turno -->
     <div id="status">Turno: Blancas</div>
+    <div id="turnBar" hidden>
+      <div class="ava sm" id="tbAva">Tú</div>
+      <div class="tbBody">
+        <div id="tbText">Tu turno</div>
+        <div id="tbSub"></div>
+        <div id="tbProg"><i></i></div>
+      </div>
+      <button class="btn" id="skipBtn" hidden>Ver jugada del bot ▶</button>
+    </div>
 
     <!-- 2. Tablero (CSS Grid 8x8, piezas Unicode) -->
     <div id="board" aria-label="Tablero de ajedrez"></div>
@@ -64,18 +85,8 @@
     <div id="evalBar"><div id="evalWhite"></div><div id="evalTxt">+0.00</div></div>
     <div id="engine">Cargando Stockfish…</div>
 
-    <!-- 4. Revisión de la jugada: etiqueta, evaluación, pros y contras -->
-    <div class="card" id="review">
-      <div class="revHead">
-        <div id="revIcon">♟</div>
-        <div><div id="revTitle">Haz tu primera jugada</div><div id="revSub">Arrastra una pieza o tócala y luego toca la casilla.</div></div>
-      </div>
-      <div id="revLine" hidden></div>
-      <div class="pc2">
-        <ul id="revPros" class="pros"></ul>
-        <ul id="revCons" class="cons"></ul>
-      </div>
-    </div>
+    <!-- 4. Descripción de cada jugada (la más nueva arriba) -->
+    <div id="feed"></div>
 
     <!-- 5. Botones -->
     <div class="btns">
@@ -85,7 +96,7 @@
     </div>
 
     <!-- 6. Historial -->
-    <div class="card"><div id="history"><span class="muted full">Todavía no hay jugadas.</span></div></div>
+    <div class="card"><div class="histTitle">Historial</div><div id="history"><span class="muted full">Todavía no hay jugadas.</span></div></div>
     <button class="btn" id="sumBtn" hidden>📊 Ver resumen</button>
   </section>
 </div>

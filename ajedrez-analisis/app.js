@@ -141,6 +141,19 @@ let selected = null, targets = [];
 let mode = 'bot';        // 'bot' | 'free'
 let bot = BOTS[0], colorChoice = 'w', playerColor = 'w';
 let gameOverSaid = false;
+// Turno del bot por fases: 'player' (tú) → 'reading' (lees tu tarjeta) → 'waitAnalysis' → 'thinking' → 'showing' (1 s) → 'player'
+let phase = 'player';
+let speed = 'lenta', analyzeBot = false;
+const READ_MS = {lenta:10500, normal:6000, rapida:2500};   // tiempo para leer tu tarjeta antes de que el bot piense
+let readEnd = 0, readTotal = 0, skipRead = false, myPlyRef = null, hesitating = false;
+const openCards = new Set();     // tarjetas que abriste a mano
+const closedCards = new Set();   // tarjetas recientes que cerraste a mano
+const MOVE_SAY = {
+  normal: ['Mmm, a ver qué haces ahora.', '¿Y qué tal esto?', 'Ahí te va.', 'Creo que esta es buena.', 'Tu turno.', 'Interesante…'],
+  shy:    ['Eh… creo que así se mueve.', '¿Así está bien?', 'Mmm… no estoy seguro, pero va.'],
+  capture:['¡Me la llevo!', 'Gracias por el regalo.', 'Eso es mío ahora.'],
+  check:  SAY.check
+};
 
 // ---------- Utilidades ----------
 const toEs = san => san.replace(/[NBRQK]/g, c => ({N:'C', B:'A', R:'T', Q:'D', K:'R'})[c]);
@@ -208,7 +221,7 @@ function select(sq){
 }
 function canMoveNow(){
   if (game.game_over()) return false;
-  if (mode === 'bot' && (game.turn() !== playerColor || botBusy)) return false;
+  if (mode === 'bot' && (game.turn() !== playerColor || phase !== 'player')) return false;
   return true;
 }
 function ownPieceAt(sq){
@@ -282,7 +295,7 @@ function tryMove(from, to){
   const ply = applyMove(from, to, 'q', mode === 'bot' ? 'player' : null);
   if (!ply || mode !== 'bot') return;
   if (ply.captured && VAL[ply.captured] >= 3) say('lost');
-  if (!game.game_over()) scheduleBotMove();
+  if (!game.game_over()) beginBotTurn(ply);
 }
 
 // =====================================================================
@@ -290,7 +303,6 @@ function tryMove(from, to){
 // =====================================================================
 const BOT_ENGINE_URL = 'lib/sf17/stockfish-17.1-lite-single-03e3232.js';
 let botEngine = null, botReady = false, botFailed = false;
-let botBusy = false;      // el bot está "pensando" (para bloquear el tablero)
 let botToken = 0;         // invalida búsquedas viejas (deshacer, reiniciar, menú)
 let botSearch = null;     // búsqueda en curso dentro del worker
 let botPending = null;    // búsqueda esperando a que termine una vieja
@@ -364,46 +376,141 @@ function basicMove(){  // si Stockfish no carga: jugada simple (prefiere captura
   return m.from + m.to + (m.promotion || '');
 }
 
-function scheduleBotMove(){
-  if (mode !== 'bot' || game.game_over() || game.turn() === playerColor) return;
-  botBusy = true;
+// Cuánto "piensa" cada bot: 1 a 2.5 s; los de menor nivel tardan más y a veces dudan
+function thinkTime(){
+  const t = 2500 - (bot.rating - 250) / 2050 * 1500;          // 250 → 2.5 s · 2300 → 1.0 s
+  const jitter = bot.rating <= 400 ? 0.85 + Math.random() * 0.15 : 0.85 + Math.random() * 0.3;
+  return Math.max(1000, Math.min(2500, t * jitter));
+}
+
+// a) Yo muevo → b) tablero bloqueado y mi tarjeta → c) espera de lectura o botón
+function beginBotTurn(myPly){
   const token = ++botToken;
+  myPlyRef = myPly;
+  phase = 'reading';
+  readTotal = READ_MS[speed];
+  readEnd = performance.now() + readTotal;
+  skipRead = false;
+  updateTurnBar();
+  const tick = () => {
+    if (token !== botToken) return;
+    if (phase === 'reading' && (skipRead || performance.now() >= readEnd)) phase = 'waitAnalysis';
+    // Nunca se analiza mi jugada y mueve el bot al mismo tiempo: primero termina mi análisis
+    if (phase === 'waitAnalysis' && (!myPlyRef || myPlyRef.cls || engineFailed)){ startThinking(token); return; }
+    updateTurnBar();
+    setTimeout(tick, 100);
+  };
+  tick();
+}
+
+// d) "X está pensando…" → e) mueve
+function startThinking(token){
+  if (token !== botToken || mode !== 'bot' || game.game_over() || game.turn() === playerColor) return;
+  phase = 'thinking';
+  hesitating = false;
   const fen = game.fen();
   const start = performance.now();
-  const delay = 500 + Math.random() * 1000;     // 0.5 a 1.5 s, para que parezca humano
-  updateStatus();
+  const delay = thinkTime();
+  if (bot.rating <= 400 && Math.random() < 0.5){              // a veces duda
+    setTimeout(() => { if (token === botToken && phase === 'thinking'){ hesitating = true; say(null, pick(['Mmm…', 'Eh… espera…', 'No sé, no sé…'])); updateTurnBar(); } }, delay * 0.45);
+  }
+  updateTurnBar();
   const go = () => {
     if (token !== botToken) return;
     if (botReady){
       const cfg = botConfig(bot.rating);
       startBotSearch({token, fen, cfg, errTurn: cfg.err > 0 && Math.random() < cfg.err, start, delay});
     } else if (botFailed){
-      setTimeout(() => playBotMove(token, fen, basicMove()), delay);
-    } else setTimeout(go, 250);                 // aún cargando
+      setTimeout(() => playBotMove(token, fen, basicMove()), Math.max(0, delay - (performance.now() - start)));
+    } else setTimeout(go, 250);
   };
   go();
 }
 
+function botLine(ply){
+  if (game.in_checkmate()) return pick(SAY.win);
+  if (game.in_check()) return pick(MOVE_SAY.check);
+  if (ply.captured) return pick(MOVE_SAY.capture);
+  return pick(bot.rating <= 400 && Math.random() < 0.5 ? MOVE_SAY.shy : MOVE_SAY.normal);
+}
+
+// e) mueve y se resaltan origen y destino 1 s → f) se desbloquea el tablero
 function playBotMove(token, fen, uci){
-  if (token !== botToken || game.fen() !== fen || !uci || uci === '(none)'){ return; }
-  botBusy = false;
+  if (token !== botToken || game.fen() !== fen || !uci || uci === '(none)') return;
+  phase = 'showing';
   const ply = applyMove(uci.slice(0, 2), uci.slice(2, 4), uci[4], 'bot');
-  if (!ply) return;
-  if (game.in_check() && !game.game_over()) say('check');
+  if (!ply){ phase = 'player'; updateTurnBar(); return; }
+  ply.botSay = botLine(ply);
+  if (!game.game_over()) say(null, ply.botSay);
+  renderFeed();
+  [ply.from, ply.to].forEach(sq => squares[sq] && squares[sq].classList.add('botmove'));
+  updateTurnBar();
+  setTimeout(() => {
+    [ply.from, ply.to].forEach(sq => squares[sq] && squares[sq].classList.remove('botmove'));
+    if (token !== botToken) return;
+    phase = 'player';
+    updateTurnBar(); updateStatus();
+  }, 1000);
 }
 
 function cancelBot(){
   botToken++;
-  botBusy = false;
+  phase = 'player';
   botPending = null;
+  hesitating = false;
   if (botSearch && botEngine) botEngine.postMessage('stop');
+  Object.values(squares).forEach(d => d.classList.remove('botmove'));
 }
+
+// Barra de turno: siempre dice quién mueve
+function updateTurnBar(){
+  const bar = $('turnBar');
+  bar.hidden = mode !== 'bot';
+  $('status').hidden = mode === 'bot' && !game.game_over();
+  if (mode !== 'bot') return;
+  const ava = $('tbAva'), text = $('tbText'), sub = $('tbSub'), prog = $('tbProg'), skip = $('skipBtn');
+  const botAva = () => { ava.textContent = bot.name[0]; ava.style.background = bot.color; };
+  const meAva = () => { ava.textContent = 'Tú'; ava.style.background = '#5d8a33'; };
+  prog.style.visibility = 'hidden'; skip.hidden = true; sub.textContent = '';
+  if (game.game_over()){
+    bar.className = 'theirs'; botAva();
+    text.textContent = 'Partida terminada'; sub.textContent = resultText();
+    return;
+  }
+  if (game.turn() === playerColor && phase === 'player'){
+    bar.className = 'mine'; meAva();
+    text.textContent = 'Tu turno';
+    sub.textContent = game.in_check() ? '¡Estás en jaque!' : `Juegas con ${sideName(playerColor).toLowerCase()}`;
+    return;
+  }
+  bar.className = 'theirs'; botAva();
+  if (phase === 'reading'){
+    const left = Math.max(0, readEnd - performance.now());
+    text.textContent = `Turno de ${bot.name}…`;
+    sub.textContent = `Lee tu jugada · ${bot.name} piensa en ${Math.ceil(left / 1000)} s`;
+    prog.style.visibility = 'visible';
+    prog.firstElementChild.style.width = (100 - left / readTotal * 100) + '%';
+    skip.hidden = false;
+  } else if (phase === 'waitAnalysis'){
+    text.textContent = `Turno de ${bot.name}…`;
+    sub.textContent = 'Esperando a que termine el análisis de tu jugada…';
+  } else if (phase === 'thinking'){
+    text.textContent = hesitating ? `${bot.name} está dudando…` : `${bot.name} está pensando…`;
+    sub.textContent = bot.rating <= 400 ? 'Se está tomando su tiempo' : bot.rating >= 2000 ? 'Ya casi lo tiene' : '';
+  } else if (phase === 'showing'){
+    const last = plies[plies.length - 1];
+    text.textContent = `${bot.name} jugó ${last ? toEs(last.san) : ''}`;
+  } else {
+    text.textContent = `Turno de ${bot.name}…`;
+  }
+}
+$('skipBtn').onclick = () => { skipRead = true; };
 
 // ---------- Voz del bot ----------
 function say(kind, text){
   if (mode !== 'bot') return;
   const el = $('bbSay');
-  el.textContent = text || pick(SAY[kind]);
+  el.textContent = text || pick(SAY[kind] || MOVE_SAY.normal);
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
 }
 function updateBotBar(){
@@ -426,7 +533,7 @@ function engineUnavailable(){
   if (engineReady) return;
   engineFailed = true;
   engineMsg('⚠️ Análisis no disponible · puedes jugar normal');
-  renderReview(); renderHistory();
+  renderFeed(); renderHistory();
 }
 
 function initEngine(){
@@ -446,7 +553,7 @@ function onEngineLine(line){
   }
   if (line === 'readyok' && !engineReady){
     engineReady = true;
-    if (engineFailed){ engineFailed = false; renderReview(); renderHistory(); }
+    if (engineFailed){ engineFailed = false; renderFeed(); renderHistory(); }
     nextJob(); return;
   }
   if (!job) return;
@@ -640,7 +747,7 @@ function explain(p){
   const A = evals[p.fenBefore], played = moveEvals[key];
   const s = p.color === 'w' ? 1 : -1;
   const me = p.color, them = other(p.color);
-  const who = (mode === 'bot' && p.by === 'player') ? bot.name : 'tu rival';
+  const who = p.by === 'bot' ? 'tú' : (mode === 'bot' && p.by === 'player') ? bot.name : 'tu rival';
   const reply = uciMove(p.fenAfter, moveReplies[key]);
   const mapB = fenToMap(p.fenBefore), mapA = fenToMap(p.fenAfter);
   const fullmove = +p.fenBefore.split(' ')[5];
@@ -714,7 +821,20 @@ function explain(p){
   }
   if (p.loss >= 1 && p.best) cons.push(`había una jugada mucho mejor: ${p.best}, porque ${bestReason(p, hit)}`);
 
-  return {pros, cons};
+  return p.by === 'bot' ? {pros: pros.map(thirdPerson), cons: cons.map(thirdPerson)} : {pros, cons};
+}
+
+// Pasa una frase de "tú" a "el bot" (para analizar también al bot)
+function thirdPerson(t){
+  const rules = [
+    [/\bte (lo|la) puede (capturar|ganar)\b/g, 'se $1 puedes $2'], [/\btú puede responder\b/g, 'tú puedes responder'],
+    [/\bdejas\b/g, 'deja'], [/\btu\b/g, 'su'], [/\bcapturaste\b/g, 'capturó'], [/\bganaste\b/g, 'ganó'],
+    [/\bcambias\b/g, 'cambia'], [/\benrocaste\b/g, 'enrocó'], [/\bcontrolas\b/g, 'controla'],
+    [/\bdesarrollaste\b/g, 'desarrolló'], [/\bdesarrollas\b/g, 'desarrolla'], [/\bdas\b/g, 'da'],
+    [/\batacas\b/g, 'ataca'], [/\bcreas\b/g, 'crea'], [/\bpermites\b/g, 'permite'], [/\bpierdes\b/g, 'pierde'],
+    [/\babriste\b/g, 'abrió'], [/\bmoviste\b/g, 'movió'], [/\bpara ti\b/g, 'para ' + bot.name], [/\bsu jugada\b/g, 'su jugada']
+  ];
+  return rules.reduce((x, [re, to]) => x.replace(re, to), t);
 }
 
 function bestReason(p, hit){
@@ -742,7 +862,7 @@ function afterEval(){
   }
   const e = evals[game.fen()];
   if (e) drawEvalBar(e.cp);
-  if (changed){ renderReview(); renderHistory(); render(); }
+  if (changed){ renderFeed(); renderHistory(); render(); }
   maybeSummary();
 }
 
@@ -787,61 +907,95 @@ function updateStatus(){
   else if (game.game_over()){ el.textContent = 'Empate: ' + drawReason(); el.className = 'end'; }
   else if (mode === 'bot'){
     const mine = game.turn() === playerColor;
-    el.textContent = (game.in_check() ? '¡Jaque! ' : '') + (mine ? `Tu turno (${sideName(playerColor)})` : `${bot.name} está pensando…`);
+    el.textContent = (game.in_check() ? '¡Jaque! ' : '') + (mine ? 'Tu turno' : `Turno de ${bot.name}…`);
     if (game.in_check()) el.className = 'check';
   }
   else if (game.in_check()){ el.textContent = `¡Jaque! Turno: ${sideName(game.turn())}`; el.className = 'check'; }
   else el.textContent = `Turno: ${sideName(game.turn())}`;
 }
 
-function reviewPly(){   // contra bots se revisan MIS jugadas; en partida libre, todas
-  if (mode === 'bot'){ for (let i = plies.length - 1; i >= 0; i--) if (plies[i].by === 'player') return plies[i]; return null; }
-  return plies[plies.length - 1] || null;
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const moveNo = p => { const n = +p.fenBefore.split(' ')[5]; return p.color === 'w' ? `${n}.` : `${n}...`; };
+const whoPlayed = p => mode !== 'bot' ? sideName(p.color) : p.by === 'player' ? 'Tú' : bot.name;
+
+// Una tarjeta por jugada, la más nueva arriba. Las dos últimas abiertas; las viejas se abren tocándolas.
+function renderFeed(){
+  const feed = $('feed');
+  if (!plies.length){
+    feed.innerHTML = `<div class="card muted">${mode === 'bot' && playerColor === 'b' ? 'El bot abre la partida…' : 'Haz tu primera jugada: arrastra una pieza o tócala y luego toca la casilla.'}</div>`;
+    return;
+  }
+  const n = plies.length;
+  feed.innerHTML = plies.map((p, i) => ({p, i})).reverse().map(({p, i}) => {
+    const recent = i >= n - 2;
+    const open = (recent && !closedCards.has(i)) || openCards.has(i);
+    return card(p, i, open);
+  }).join('');
 }
 
-function renderReview(){
-  const p = reviewPly();
-  const icon = $('revIcon'), title = $('revTitle'), sub = $('revSub');
-  const line = $('revLine'), pros = $('revPros'), cons = $('revCons');
-  icon.style.background = '#3a3835';
-  line.hidden = true; pros.innerHTML = ''; cons.innerHTML = '';
-  if (!p){ icon.textContent = '♟'; title.textContent = 'Haz tu primera jugada'; sub.textContent = 'Arrastra una pieza o tócala y luego toca la casilla.'; return; }
+function card(p, i, open){
+  const mine = mode === 'bot' ? p.by === 'player' : true;
+  const isBot = mode === 'bot' && p.by === 'bot';
   const san = toEs(p.san);
-  if (!p.cls && engineFailed){ icon.textContent = '♟'; title.textContent = `Jugaste ${san}`; sub.textContent = 'Análisis no disponible.'; return; }
-  if (!p.cls){ icon.textContent = '…'; title.textContent = `${san} · analizando`; sub.textContent = 'Stockfish está revisando tu jugada…'; return; }
-  const c = CLS[p.cls], s = p.color === 'w' ? 1 : -1;
-  const forWhom = mode === 'bot' ? 'para ti' : 'para ' + sideName(p.color);
-  icon.style.background = c.color; icon.textContent = c.icon;
-  title.innerHTML = `${san} es <span style="color:${c.color}">${c.label}</span>`;
-  sub.textContent = `Evaluación ${forWhom}: ${fmtEval(s * evals[p.fenBefore].cp)} → ${fmtEval(s * p.evalAfter)}` + (p.best ? ` · Mejor jugada era: ${p.best}` : '');
-  const w = p.why || {pros:[], cons:[]};
-  const head = `${c.label} ${c.icon}`;
-  line.textContent = head + ' - ' + [p.best ? `${p.best} era mejor.` : '',
-    w.pros.length ? `Pro: ${w.pros[0]}.` : '',
-    w.cons.length ? `Contra: ${w.cons[0]}.` : ''].filter(Boolean).join(' ');
-  line.hidden = false;
-  pros.innerHTML = w.pros.map(x => `<li>${cap1(x)}</li>`).join('');
-  cons.innerHTML = w.cons.map(x => `<li>${cap1(x)}</li>`).join('');
+  const c = p.cls ? CLS[p.cls] : null;
+  const ava = isBot ? `<span class="ava sm" style="background:${bot.color}">${esc(bot.name[0])}</span>`
+            : mode === 'bot' ? `<span class="ava sm" style="background:#5d8a33">Tú</span>`
+            : `<span class="ava sm" style="background:${p.color === 'w' ? '#e8e6e3;color:#222' : '#111'}">${p.color === 'w' ? '♔' : '♚'}</span>`;
+  const who = isBot ? `JUGADA DE ${esc(bot.name.toUpperCase())} ${bot.rating}` : mode === 'bot' ? 'TU JUGADA' : `JUGADA DE ${sideName(p.color).toUpperCase()}`;
+  const tag = c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : '';
+  let body = '';
+  if (isBot){
+    body += `<div class="quote">“${esc(p.botSay || '…')}”</div>`;
+    if (analyzeBot) body += analysis(p, false);
+  } else body += analysis(p, true);
+  return `<details class="mcard ${mine && !isBot ? 'mine' : 'bot'}" data-i="${i}"${open ? ' open' : ''}>
+    <summary>${ava}<div class="hd"><div class="who">${who} - ${sideName(p.color)} - ${moveNo(p)} ${esc(san)}</div><div class="mv">${esc(san)} ${tag}</div></div><span class="chev">›</span></summary>
+    <div class="bd">${body}</div></details>`;
 }
 
+function analysis(p, mine){
+  if (!p.cls) return `<div class="muted">${engineFailed ? 'Análisis no disponible.' : 'Stockfish está revisando esta jugada…'}</div>`;
+  const c = CLS[p.cls], s = p.color === 'w' ? 1 : -1;
+  const forWhom = mode === 'bot' ? (mine ? 'para ti' : 'para ' + bot.name) : 'para ' + sideName(p.color);
+  const w = p.why || {pros:[], cons:[]};
+  const line = `${c.label} ${c.icon} - ` + [p.best ? `${p.best} era mejor.` : '', w.pros.length ? `Pro: ${w.pros[0]}.` : '', w.cons.length ? `Contra: ${w.cons[0]}.` : ''].filter(Boolean).join(' ');
+  return `<span class="lbl" style="background:${c.color}">${c.icon} ${c.label}</span>
+    <div class="ev">Evaluación ${forWhom}: ${fmtEval(s * evals[p.fenBefore].cp)} → ${fmtEval(s * p.evalAfter)}</div>
+    <div class="line">${esc(line)}</div>
+    ${w.pros.length ? `<div class="sub">PROS</div><ul class="pros">${w.pros.map(x => `<li>${esc(cap1(x))}</li>`).join('')}</ul>` : ''}
+    ${w.cons.length ? `<div class="sub">CONTRAS</div><ul class="cons">${w.cons.map(x => `<li>${esc(cap1(x))}</li>`).join('')}</ul>` : ''}
+    <div class="best">${p.best ? `Mejor era: ${esc(p.best)}` : '★ Hiciste la mejor jugada de Stockfish'.replace('Hiciste', mine ? 'Hiciste' : 'Hizo')}</div>`;
+}
+
+// Solo cuenta lo que TÚ abres o cierras (no el redibujado)
+$('feed').addEventListener('click', e => {
+  const sum = e.target.closest('summary'); if (!sum) return;
+  const d = sum.parentElement, i = +d.dataset.i;
+  setTimeout(() => {
+    if (d.open){ openCards.add(i); closedCards.delete(i); } else { openCards.delete(i); closedCards.add(i); }
+  }, 0);
+});
+
+// Historial: una fila por jugada, separado por quién la hizo. Tocar una fila abre su tarjeta.
 function renderHistory(){
   const h = $('history');
-  if (!plies.length){ h.innerHTML = '<span class="muted full">Todavía no hay jugadas.</span>'; return; }
-  const firstBlack = plies[0].color === 'b';
-  const list = firstBlack ? [null, ...plies] : plies;
-  const startNo = +plies[0].fenBefore.split(' ')[5];
-  let html = '';
-  for (let i = 0; i < list.length; i += 2){
-    html += `<span class="n">${startNo + i / 2}.</span>` + (list[i] ? cell(list[i]) : '<span class="muted">…</span>') + (list[i + 1] ? cell(list[i + 1]) : '<span></span>');
-  }
-  h.innerHTML = html;
+  if (!plies.length){ h.innerHTML = '<span class="muted">Todavía no hay jugadas.</span>'; return; }
+  h.innerHTML = plies.map((p, i) => {
+    const c = p.cls ? CLS[p.cls] : null;
+    const mine = mode === 'bot' ? p.by === 'player' : p.color === 'w';
+    return `<div class="hrow ${mine ? 'mine' : 'bot'}" data-i="${i}"><span class="no">${moveNo(p)}</span><span class="pl">${esc(whoPlayed(p))}:</span><b>${esc(toEs(p.san))}</b>` +
+      (c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : engineFailed ? '' : '<span class="muted">…</span>') + '</div>';
+  }).join('');
   h.scrollTop = h.scrollHeight;
 }
-function cell(p){
-  const c = p.cls ? CLS[p.cls] : null;
-  return `<span class="mv"><b>${toEs(p.san)}</b>` +
-    (c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : engineFailed ? '' : '<span class="muted">…</span>') + '</span>';
-}
+$('history').addEventListener('click', e => {
+  const row = e.target.closest('.hrow'); if (!row) return;
+  const i = +row.dataset.i;
+  openCards.add(i); closedCards.delete(i);
+  renderFeed();
+  const d = $('feed').querySelector(`details[data-i="${i}"]`);
+  if (d){ d.scrollIntoView({behavior:'smooth', block:'center'}); d.classList.add('flash'); }
+});
 
 function sayGameOver(){
   if (gameOverSaid || mode !== 'bot' || !game.game_over()) return;
@@ -884,7 +1038,7 @@ function showSummary(){
 }
 
 function updateAll(){
-  render(); updateStatus(); renderReview(); renderHistory();
+  render(); updateStatus(); updateTurnBar(); renderFeed(); renderHistory();
   const e = evals[game.fen()]; if (e) drawEvalBar(e.cp); else markEvalStale();
   maybeSummary();
 }
@@ -931,6 +1085,7 @@ $('tabFree').onclick = () => setTab('free');
 function newGame(){
   cancelBot();
   game.reset(); plies = []; summaryShown = false; gameOverSaid = false; selected = null; targets = [];
+  openCards.clear(); closedCards.clear();
   $('sumBtn').hidden = true;
   $('modal').style.display = 'none';
   playerColor = mode === 'bot' ? (colorChoice === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : colorChoice) : 'w';
@@ -940,7 +1095,10 @@ function newGame(){
   pruneJobs(); enqueue(game.fen());
   drawEvalBar(evals[game.fen()] ? evals[game.fen()].cp : 0);
   updateAll();
-  if (mode === 'bot'){ say('start', bot.start); scheduleBotMove(); }
+  if (mode === 'bot'){
+    say('start', bot.start);
+    if (playerColor === 'b'){ const t = ++botToken; phase = 'waitAnalysis'; updateTurnBar(); setTimeout(() => startThinking(t), 1200); }
+  }
 }
 
 $('playBtn').onclick = () => {
@@ -974,11 +1132,13 @@ $('undoBtn').onclick = () => {
     game.undo(); plies.pop();
   }
   summaryShown = false; gameOverSaid = false; selected = null; targets = [];
+  [...openCards].forEach(i => { if (i >= plies.length) openCards.delete(i); });
+  [...closedCards].forEach(i => { if (i >= plies.length) closedCards.delete(i); });
   $('sumBtn').hidden = true;
   $('modal').style.display = 'none';
   pruneJobs(); enqueue(game.fen());
   updateAll();
-  if (mode === 'bot' && game.turn() !== playerColor) scheduleBotMove();
+  if (mode === 'bot' && game.turn() !== playerColor){ const t = ++botToken; startThinking(t); }
 };
 $('resetBtn').onclick = newGame;
 $('rematchBtn').onclick = newGame;
@@ -986,7 +1146,26 @@ $('sumBtn').onclick = showSummary;
 $('closeSum').onclick = () => { $('modal').style.display = 'none'; };
 
 // ---------- Arranque ----------
+$('speedPick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  speed = b.dataset.s;
+  [...$('speedPick').children].forEach(x => x.classList.toggle('on', x === b));
+  store('juego-ajedrez-opciones', {speed, analyzeBot});
+});
+$('analyzeBot').addEventListener('change', e => {
+  analyzeBot = e.target.checked;
+  store('juego-ajedrez-opciones', {speed, analyzeBot});
+  renderFeed();
+});
+
 (function restore(){
+  const o = load('juego-ajedrez-opciones');
+  if (o){
+    if (READ_MS[o.speed]) speed = o.speed;
+    analyzeBot = !!o.analyzeBot;
+  }
+  [...$('speedPick').children].forEach(x => x.classList.toggle('on', x.dataset.s === speed));
+  $('analyzeBot').checked = analyzeBot;
   const saved = load('juego-ajedrez-bot');
   if (saved){
     bot = BOTS.find(b => b.id === saved.bot) || bot;
@@ -1003,5 +1182,5 @@ setTimeout(() => { initEngine(); enqueue(game.fen()); initBotEngine(); }, 0);
 // Para pruebas desde la consola
 window.__ajedrez = {
   game, get plies(){ return plies; }, evals, moveEvals, moveReplies, isSacrifice, tryMove, explain, botConfig,
-  get bot(){ return bot; }, get mode(){ return mode; }, get playerColor(){ return playerColor; }, get botReady(){ return botReady; }
+  get bot(){ return bot; }, get mode(){ return mode; }, get playerColor(){ return playerColor; }, get botReady(){ return botReady; }, get phase(){ return phase; }, thirdPerson
 };
