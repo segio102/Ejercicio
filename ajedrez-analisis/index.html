@@ -12,11 +12,12 @@ body{background:#161512;color:#e8e6e3;font-family:system-ui,-apple-system,Segoe 
 h1{font-size:22px;font-weight:800;letter-spacing:.5px}
 #status{font-size:17px;font-weight:700;min-height:24px;text-align:center}
 #status.check{color:#ff7b5c}#status.end{color:#f5c542}
-.boardRow{display:flex;gap:6px;align-items:stretch}
-#evalBar{width:18px;border-radius:4px;background:#403d39;position:relative;overflow:hidden;flex:none}
-#evalWhite{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f1f1f1;transition:height .5s ease}
-#evalTxt{position:absolute;left:0;right:0;font-size:9px;font-weight:800;text-align:center;writing-mode:horizontal-tb}
-#board{touch-action:none}
+.boardWrap{width:min(95vw,500px);margin:0 auto;display:flex;flex-direction:column;gap:6px}
+#evalBar{width:100%;height:20px;border-radius:5px;background:#403d39;position:relative;overflow:hidden}
+#evalWhite{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f1f1f1;transition:width .5s ease}
+#evalTxt{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:12px;font-weight:800}
+#board{width:min(95vw,500px);margin:0 auto;touch-action:none;-webkit-user-select:none;user-select:none}
+#boardError{display:none;width:min(95vw,500px);margin:0 auto;padding:30px 16px;text-align:center;background:#3a2020;border-radius:12px;font-weight:700}
 #board .square-55d63{position:relative}
 .hl-move{box-shadow:inset 0 0 0 100px rgba(40,140,60,.45)}
 .hl-cap{box-shadow:inset 0 0 0 5px rgba(40,140,60,.9)}
@@ -54,8 +55,9 @@ h1{font-size:22px;font-weight:800;letter-spacing:.5px}
 <div class="app">
   <h1>♞ Ajedrez con análisis</h1>
   <div id="status">Turno: Blancas</div>
-  <div class="boardRow">
+  <div class="boardWrap">
     <div id="evalBar"><div id="evalWhite"></div><div id="evalTxt">0.0</div></div>
+    <div id="boardError">❌ No se pudo cargar el tablero. Revisa tu conexión a internet y recarga la página.</div>
     <div id="board"></div>
   </div>
   <div id="engine">Cargando Stockfish…</div>
@@ -79,14 +81,30 @@ h1{font-size:22px;font-weight:800;letter-spacing:.5px}
   <button class="btn main" id="closeSum" style="width:100%">Cerrar</button>
 </div></div>
 
+<!-- Orden: jQuery → chess.js → chessboard.js (su CSS va en el <head>). Si jsDelivr falla, se usa unpkg. -->
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script>window.jQuery || document.write('<script src="https://unpkg.com/jquery@3.7.1/dist/jquery.min.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js"></script>
+<script>window.Chess || document.write('<script src="https://unpkg.com/chess.js@0.10.3/chess.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script>window.Chessboard || document.write('<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css"><script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"><\/script>')</script>
 <script>
 // ================== Configuración ==================
 const DEPTH = 15;
 const STOCKFISH_URL = 'https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js';
 const PIECES = 'https://cdn.jsdelivr.net/npm/chessboardjs@0.0.1/www/img/chesspieces/wikipedia/{piece}.png';
+const PIECES_BACKUP = [
+  'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png',
+  'https://lichess1.org/assets/piece/cburnett/{piece}.svg'
+];
+// Si una imagen de pieza no carga, prueba el siguiente CDN
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!img || img.tagName !== 'IMG' || !img.closest || !img.closest('#board')) return;
+  const piece = (img.src.match(/\/(w|b)([KQRBNP])\.(png|svg)/) || []).slice(1,3).join('');
+  const i = +(img.dataset.try || 0);
+  if (piece && i < PIECES_BACKUP.length){ img.dataset.try = i + 1; img.src = PIECES_BACKUP[i].replace('{piece}', piece); }
+}, true);
 
 const CLS = {
   brillante:  {label:'Brillante',    icon:'!!', color:'#1baca6'},
@@ -126,14 +144,21 @@ function uciToSan(fen, uci){
 }
 
 // ================== Stockfish (Web Worker) ==================
-let engine = null, engineReady = false, queue = [], job = null;
+let engine = null, engineReady = false, engineFailed = false, queue = [], job = null;
 
+function engineUnavailable(){
+  if (engineReady) return;
+  engineFailed = true;
+  engineMsg('⚠️ Análisis no disponible · puedes jugar normal');
+  renderReview(); renderHistory();
+}
 function initEngine(){
+  setTimeout(engineUnavailable, 5000); // si en 5 s no está listo, se juega sin análisis
   try{
-    const blob = new Blob([`importScripts('${STOCKFISH_URL}');`], {type:'application/javascript'});
+    const blob = new Blob([`try{importScripts('${STOCKFISH_URL}')}catch(e){importScripts('${STOCKFISH_URL.replace('cdn.jsdelivr.net/npm', 'unpkg.com')}')}`], {type:'application/javascript'});
     engine = new Worker(URL.createObjectURL(blob));
-  }catch(e){ engineMsg('❌ No se pudo cargar Stockfish. Sin motor no hay clasificación.'); return; }
-  engine.onerror = () => engineMsg('❌ No se pudo cargar Stockfish. Revisa tu conexión.');
+  }catch(e){ engineUnavailable(); return; }
+  engine.onerror = engineUnavailable;
   engine.onmessage = e => onEngineLine(String(e.data));
   engine.postMessage('uci');
 }
@@ -145,7 +170,9 @@ function onEngineLine(line){
     return;
   }
   if (line === 'readyok' && !engineReady){
-    engineReady = true; nextJob(); return;
+    engineReady = true; // si llega tarde, se activa el análisis igual
+    if (engineFailed){ engineFailed = false; renderReview(); renderHistory(); }
+    nextJob(); return;
   }
   if (!job) return;
   if (line.startsWith('info') && line.includes(' score ') && line.includes(' pv ')){
@@ -315,18 +342,20 @@ function drawBadge(){
 
 function drawEvalBar(cp){
   const pct = Math.max(2, Math.min(98, winPct(clamp(cp))));
-  document.getElementById('evalWhite').style.height = pct + '%';
+  document.getElementById('evalWhite').style.width = pct + '%';
   const t = document.getElementById('evalTxt');
-  t.textContent = fmtEval(cp).replace('+','');
-  if (cp >= 0){ t.style.bottom = '3px'; t.style.top = ''; t.style.color = '#222'; }
-  else { t.style.top = '3px'; t.style.bottom = ''; t.style.color = '#eee'; }
+  t.textContent = fmtEval(cp);
+  if (cp >= 0){ t.style.left = '8px'; t.style.right = ''; t.style.color = '#222'; }
+  else { t.style.right = '8px'; t.style.left = ''; t.style.color = '#eee'; }
 }
 
-function sizeBoard(){
-  const w = Math.min(window.innerWidth - 16 - 24, 520);
-  document.getElementById('board').style.width = w + 'px';
+let lastW = 0;
+function sizeBoard(){ // el ancho lo da el CSS: min(95vw, 500px)
+  if (!board) return;
+  const w = document.getElementById('board').clientWidth;
+  if (!w || w === lastW) return;
+  lastW = w;
   board.resize();
-  document.getElementById('evalBar').style.height = document.getElementById('board').offsetHeight + 'px';
   drawBadge();
 }
 
@@ -359,6 +388,7 @@ function renderReview(){
   const icon = document.getElementById('revIcon'), title = document.getElementById('revTitle'), sub = document.getElementById('revSub');
   if (!p){ icon.style.background = '#3a3835'; icon.textContent = '♟'; title.textContent = 'Haz tu primera jugada'; sub.textContent = 'Stockfish va a calificar cada movimiento.'; return; }
   const san = toEs(p.san);
+  if (!p.cls && engineFailed){ icon.style.background = '#3a3835'; icon.textContent = '♟'; title.textContent = `Jugaste ${san}`; sub.textContent = 'Análisis no disponible.'; return; }
   if (!p.cls){ icon.style.background = '#3a3835'; icon.textContent = '…'; title.textContent = `${san} · analizando`; sub.textContent = 'Esperando a Stockfish…'; return; }
   const c = CLS[p.cls];
   icon.style.background = c.color; icon.textContent = c.icon;
@@ -378,7 +408,7 @@ function renderHistory(){
 }
 function cell(p){
   const c = p.cls ? CLS[p.cls] : null;
-  return `<span class="mv"><b>${toEs(p.san)}</b>` + (c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : '<span class="muted">…</span>') + '</span>';
+  return `<span class="mv"><b>${toEs(p.san)}</b>` + (c ? `<span class="tag" style="background:${c.color}">${c.icon} ${c.label}</span>` : engineFailed ? '' : '<span class="muted">…</span>') + '</span>';
 }
 
 function maybeSummary(){
@@ -434,19 +464,32 @@ document.getElementById('sumBtn').onclick = showSummary;
 document.getElementById('closeSum').onclick = () => document.getElementById('modal').style.display = 'none';
 
 // ================== Inicio ==================
-board = Chessboard('board', {
-  draggable: true,
-  position: 'start',
-  orientation: 'white',
-  pieceTheme: PIECES,
-  onDragStart, onDrop, onSnapEnd
-});
+// 1) El tablero se dibuja de inmediato, sin esperar a Stockfish
+try{
+  board = Chessboard('board', {
+    draggable: true,
+    position: 'start',
+    orientation: 'white',
+    pieceTheme: PIECES,
+    onDragStart, onDrop, onSnapEnd
+  });
+}catch(e){
+  document.getElementById('board').style.display = 'none';
+  document.getElementById('boardError').style.display = 'block';
+}
 window.addEventListener('resize', sizeBoard);
-sizeBoard();
+window.addEventListener('load', sizeBoard);
+if (window.ResizeObserver) new ResizeObserver(sizeBoard).observe(document.getElementById('board'));
+
+// 2) Dedo: que arrastrar la pieza no mueva la página
+const boardEl = document.getElementById('board');
+['touchstart','touchmove'].forEach(ev => boardEl.addEventListener(ev, e => e.preventDefault(), {passive:false}));
+
 drawEvalBar(0);
-initEngine();
-enqueue(game.fen());
 updateAll();
+
+// 3) Stockfish al final; si falla, el juego sigue
+setTimeout(() => { initEngine(); enqueue(game.fen()); }, 0);
 </script>
 </body>
 </html>
