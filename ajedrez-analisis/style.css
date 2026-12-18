@@ -296,3 +296,7 @@ body.puz #botBar,body.puz #turnBar,body.puz #evalBar,body.puz #engine,body.puz #
 .kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .full3{grid-column:1/-1}
 #hintBtn:disabled{opacity:.45}
+.lvlSeg button{flex:1;padding:0 4px;font-size:13px}
+.lvlGo{width:100%;margin-top:10px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}
+.pager .btn{min-width:64px}

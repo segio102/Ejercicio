@@ -352,6 +352,30 @@ const LESSONS = [
    text:'Da jaque mate con la torre.', goal:isMate, ok:'¡Jaque mate! Los peones encerraron a su propio rey.'}
 ];
 
+// Puzzles reales de la base de Lichess (database.lichess.org, licencia CC0), validados con chess.js.
+// Cada archivo es un nivel y solo se descarga cuando lo eliges.
+const LEVELS = [
+  {id:'basicos', name:'Básicos', sub:'16 mates en 1', list:PUZZLES},
+  {id:'n1', name:'Nivel 1', sub:'Rating 600–1000', file:'puzzles/n1.json'},
+  {id:'n2', name:'Nivel 2', sub:'Rating 1000–1400', file:'puzzles/n2.json'},
+  {id:'n3', name:'Nivel 3', sub:'Rating 1400–1800', file:'puzzles/n3.json'}
+];
+const LVL_KEY = 'juego-ajedrez-nivel', PAGE = 60;
+let puzLevel = LEVELS.find(l => l.id === localStorage.getItem(LVL_KEY)) || LEVELS[0], puzPage = 0;
+function liTask(p){
+  const side = p.fen.split(' ')[1] === 'w' ? 'blancas' : 'negras', mine = Math.ceil(p.solucion.length / 2);
+  return {id:'li_' + p.id, fen:p.fen, sol:p.solucion, rating:p.rating, title:p.titulo, lichess:p.id,
+    text:`Juegan ${side} · rating ${p.rating}. ` + (mine > 1 ? `Encuentra la secuencia: ${mine} jugadas tuyas.` : 'Encuentra la mejor jugada.'),
+    ok:'¡Resuelto!'};
+}
+function levelList(lv){
+  if (lv.list) return Promise.resolve(lv.list);
+  if (!lv.loading) lv.loading = fetch(lv.file).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(a => (lv.list = a.map(liTask)))
+    .catch(e => { lv.loading = null; throw e; });
+  return lv.loading;
+}
+
 let task = null, taskToken = 0, session = null, taskBack = 'puzzles';
 function puzState(){ const s = load(PUZ_KEY) || {}; s.solved = s.solved || {}; s.daily = s.daily || {}; return s; }
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -405,15 +429,38 @@ function loadTask(){
   $('taskNext').textContent = task.idx + 1 < task.list.length ? 'Siguiente ›' : 'Terminar';
   updateAll();
 }
+function markSolved(t){
+  const st = puzState(); st.solved[t.id] = true;
+  if (taskBack === 'daily') st.daily[todayKey()] = true;
+  store(PUZ_KEY, st);
+  $('taskMsg').textContent = '✅ ' + t.ok; $('taskMsg').className = 'ok';
+}
 function puzzleMove(ply){
   const t = task.list[task.idx], tok = taskToken;
   puzzleLock = true;
-  if (t.goal(ply)){
-    const st = puzState(); st.solved[t.id] = true;
-    if (taskBack === 'daily') st.daily[todayKey()] = true;
-    store(PUZ_KEY, st);
-    $('taskMsg').textContent = '✅ ' + t.ok; $('taskMsg').className = 'ok';
-  } else {
+  document.querySelectorAll('.sq.hint').forEach(e => e.classList.remove('hint'));
+  if (t.sol){
+    // La solución de Lichess alterna: tu jugada, respuesta del rival, tu jugada...
+    const step = plies.length - 1, want = t.sol[step];
+    const same = ply.uci.slice(0, 4) === want.slice(0, 4);
+    const otherMate = !same && step === t.sol.length - 1 && game.in_checkmate();  // otro mate también vale
+    if (same || otherMate){
+      if (same && ply.uci !== want){ game.undo(); plies.pop(); applyMove(want.slice(0, 2), want.slice(2, 4), want[4], 'player'); }
+      if (step + 1 >= t.sol.length){ markSolved(t); render(); return; }
+      $('taskMsg').textContent = '✅ ¡Bien! Ahora responde el rival…'; $('taskMsg').className = 'ok';
+      setTimeout(() => {
+        if (tok !== taskToken) return;
+        const r = t.sol[step + 1];
+        applyMove(r.slice(0, 2), r.slice(2, 4), r[4], 'rival');
+        puzzleLock = false;
+        $('taskMsg').textContent = 'Tu turno: sigue la secuencia.'; $('taskMsg').className = '';
+        render();
+      }, 650);
+      render(); return;
+    }
+  }
+  if (!t.sol && t.goal(ply)) markSolved(t);
+  else {
     $('taskMsg').textContent = `❌ ${toEs(ply.san)} no es. Inténtalo otra vez.`; $('taskMsg').className = 'bad';
     setTimeout(() => {
       if (tok !== taskToken) return;
@@ -425,6 +472,13 @@ function puzzleMove(ply){
 $('taskHint').onclick = () => {
   if (!task) return;
   const t = task.list[task.idx];
+  if (t.sol){
+    if (puzzleLock || game.turn() !== playerColor) return;
+    const from = t.sol[plies.length].slice(0, 2);
+    squares[from].classList.add('hint');
+    $('taskMsg').textContent = `💡 Mueve la pieza de ${from}.`; $('taskMsg').className = '';
+    return;
+  }
   const g = new Chess(t.fen);
   const sol = g.moves({verbose:true}).find(m => { const h = new Chess(t.fen); const r = h.move(m); return t.goal(r); });
   if (!sol) return;
@@ -449,12 +503,31 @@ function exitTask(){
 }
 
 function renderPuzzles(){
-  const st = puzState();
-  const n = PUZZLES.filter(p => st.solved[p.id]).length;
-  $('puzList').innerHTML = `<div class="card full3">Resueltos: <b>${n} de ${PUZZLES.length}</b></div>` +
-    PUZZLES.map((p, i) => `<button class="puzBtn${st.solved[p.id] ? ' done' : ''}" data-pz="${i}">${st.solved[p.id] ? '✅' : '🧩'} ${i + 1}<small>${esc(p.title)}</small></button>`).join('');
+  const lv = puzLevel, tabs = `<div class="seg full3 lvlSeg">${LEVELS.map(l => `<button data-lv="${l.id}" class="${l === lv ? 'on' : ''}">${l.name}</button>`).join('')}</div>`;
+  if (!lv.list){
+    $('puzList').innerHTML = tabs + `<div class="card full3" id="lvlMsg">Cargando ${esc(lv.name)}…</div>`;
+    levelList(lv).then(() => { if (puzLevel === lv && currentView === 'puzzles') renderPuzzles(); })
+      .catch(() => { const m = $('lvlMsg'); if (m && puzLevel === lv) m.innerHTML = 'No se pudo cargar este nivel. <button class="btn" data-retry>Reintentar</button>'; });
+    return;
+  }
+  const st = puzState(), list = lv.list, n = list.filter(p => st.solved[p.id]).length;
+  const pages = Math.ceil(list.length / PAGE); puzPage = Math.min(puzPage, pages - 1);
+  const next = list.findIndex(p => !st.solved[p.id]), a = puzPage * PAGE;
+  $('puzList').innerHTML = tabs +
+    `<div class="card full3">${esc(lv.sub)} · Resueltos: <b>${n} de ${list.length}</b>
+      ${next >= 0 ? `<button class="btn main lvlGo" data-pz="${next}">▶ Siguiente sin resolver (#${next + 1})</button>` : '<p>¡Resolviste todo el nivel!</p>'}</div>` +
+    list.slice(a, a + PAGE).map((p, k) => { const i = a + k, ok = st.solved[p.id];
+      return `<button class="puzBtn${ok ? ' done' : ''}" data-pz="${i}">${ok ? '✅' : '🧩'} ${i + 1}<small>${esc(p.title)}${p.rating ? ' · ' + p.rating : ''}</small></button>`; }).join('') +
+    (pages > 1 ? `<div class="full3 pager"><button class="btn" data-pg="-1" ${puzPage ? '' : 'disabled'}>‹</button><span>Página ${puzPage + 1} de ${pages}</span><button class="btn" data-pg="1" ${puzPage + 1 < pages ? '' : 'disabled'}>›</button></div>` : '');
 }
-$('puzList').addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (b) startTask(PUZZLES, +b.dataset.pz, 'puzzles'); });
+$('puzList').addEventListener('click', e => {
+  const lvb = e.target.closest('[data-lv]');
+  if (lvb){ puzLevel = LEVELS.find(l => l.id === lvb.dataset.lv); puzPage = 0; localStorage.setItem(LVL_KEY, puzLevel.id); renderPuzzles(); return; }
+  const pg = e.target.closest('[data-pg]');
+  if (pg){ puzPage += +pg.dataset.pg; renderPuzzles(); $('puzList').scrollIntoView(); return; }
+  if (e.target.closest('[data-retry]')){ renderPuzzles(); return; }
+  const b = e.target.closest('[data-pz]'); if (b && puzLevel.list) startTask(puzLevel.list, +b.dataset.pz, 'puzzles');
+});
 
 function renderLearn(){
   const st = puzState();
@@ -572,5 +645,5 @@ const RENDER = {
 
 Object.defineProperties(window.__ajedrez, Object.getOwnPropertyDescriptors({
   showView, openDrawer, closeDrawer, loadRecs, get currentView(){ return currentView; }, get drawerOpen(){ return drawerOpen; },
-  PUZZLES, LESSONS, fen960, get task(){ return task; }, get session(){ return session; }
+  PUZZLES, LESSONS, LEVELS, levelList, fen960, get task(){ return task; }, get session(){ return session; }
 }));
