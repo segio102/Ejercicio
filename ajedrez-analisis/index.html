@@ -26,6 +26,7 @@
     <div class="dIcons">
       <button class="dIco on" data-go="home"><span>♟</span>Jugar</button>
       <button class="dIco" data-go="puzzles"><span>🧩</span>Puzzles</button>
+      <button class="dIco" data-go="vision"><span>👁️</span>Visión</button>
       <button class="dIco" data-go="learn"><span>🎓</span>Aprender</button>
       <button class="dIco" data-go="daily"><span>📅</span>Diario</button>
       <button class="dIco off" disabled><span>💎</span>Premium<small>Próximamente</small></button>
@@ -250,6 +251,20 @@
     <p class="muted">Mate en 1. Encuentra la jugada que da jaque mate.</p>
     <div id="puzList" class="puzGrid"></div>
   </section>
+  <section id="vision" class="view" hidden>
+    <h2 class="vTitle">👁️ Visión del tablero</h2>
+    <p class="muted">Ejercicios cortos para dejar de colgar piezas y aprender a calcular.</p>
+    <div id="vLobby"></div>
+    <div id="vPlay" hidden>
+      <div class="vTop"><span id="vHead"></span><button class="btn back" id="vExit">Salir</button></div>
+      <div class="card" id="vAskCard"><div id="vAsk"></div></div>
+      <div id="vBoard"></div>
+      <div id="vLegend" class="vLegend" hidden><span><i class="lg vbad"></i>Colgada</span><span><i class="lg vwarn"></i>Atacada pero defendida</span><span><i class="lg vok"></i>Defendida</span><span><i class="lg"></i>Sin marcar: ni atacada ni defendida</span></div>
+      <div id="vMsg"></div>
+      <div id="vBtns" class="vBtns"></div>
+    </div>
+    <div id="vEnd" hidden></div>
+  </section>
   <section id="learn" class="view" hidden>
     <h2 class="vTitle">🎓 Aprender</h2>
     <div id="learnList"></div>
@@ -276,5 +291,6 @@
 <script src="lib/chess.js"></script>
 <script src="app.js"></script>
 <script src="views.js"></script>
+<script src="vision.js"></script>
 </body>
 </html>

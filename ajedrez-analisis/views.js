@@ -364,7 +364,7 @@ const LVL_KEY = 'juego-ajedrez-nivel', PAGE = 60;
 let puzLevel = LEVELS.find(l => l.id === localStorage.getItem(LVL_KEY)) || LEVELS[0], puzPage = 0;
 function liTask(p){
   const side = p.fen.split(' ')[1] === 'w' ? 'blancas' : 'negras', mine = Math.ceil(p.solucion.length / 2);
-  return {id:'li_' + p.id, fen:p.fen, sol:p.solucion, rating:p.rating, title:p.titulo, lichess:p.id,
+  return {id:'li_' + p.id, fen:p.fen, sol:p.solucion, rating:p.rating, title:p.titulo, lichess:p.id, temas:p.temas,
     text:`Juegan ${side} · rating ${p.rating}. ` + (mine > 1 ? `Encuentra la secuencia: ${mine} jugadas tuyas.` : 'Encuentra la mejor jugada.'),
     ok:'¡Resuelto!'};
 }
