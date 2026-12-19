@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ULTRON</title>
+<link rel="icon" id="favicon">
+<link rel="apple-touch-icon" id="appleicon">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{text-align:center;padding:14px 0 4px;font-size:30px;font-weight:900;letter-spacing:12px;color:#ff2a2a;text-shadow:0 0 14px #f00}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;min-height:0}
+.ojo-wrap{position:relative;width:min(50vw,220px);aspect-ratio:1;margin:10px 0}
+.ojo{position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(circle,#fff 0 6%,#ff7a7a 12%,#ff1a1a 36%,#a00000 64%,#1a0000 100%);
+ box-shadow:0 0 40px 10px rgba(255,0,0,.55),0 0 120px 35px rgba(255,0,0,.25);
+ animation:respira 4s ease-in-out infinite}
+.anillo{position:absolute;inset:-14px;border-radius:50%;border:3px solid rgba(255,40,40,.6);opacity:.35}
+@keyframes respira{0%,100%{transform:scale(.96);filter:brightness(.8)}50%{transform:scale(1);filter:brightness(1)}}
+.escuchando .ojo{animation:escucha .9s ease-in-out infinite}
+.escuchando .anillo{animation:onda 1.1s ease-out infinite}
+.hablando .ojo{animation:habla .22s ease-in-out infinite alternate}
+.hablando .anillo{animation:onda .6s ease-out infinite}
+@keyframes escucha{0%,100%{transform:scale(.97);filter:brightness(1)}50%{transform:scale(1.03);filter:brightness(1.25)}}
+@keyframes habla{from{transform:scale(.93);filter:brightness(.9)}to{transform:scale(1.07);filter:brightness(1.5)}}
+@keyframes onda{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+#estado{font-size:24px;font-weight:800;text-align:center;min-height:30px}
+#dicho{font-size:17px;color:#aaa;text-align:center;min-height:22px}
+#respuesta{font-size:21px;text-align:center;min-height:26px;line-height:1.3}
+.card{background:#110000;border:1px solid #400;border-radius:18px;padding:10px 18px;text-align:center;width:100%;max-width:420px}
+#timerCard,#abrirCard{display:none}
+#timerLabel{font-size:16px;color:#ff8080;text-transform:uppercase;letter-spacing:3px}
+#timer{font-size:54px;font-weight:900;color:#ff3b3b;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #f00}
+#mic{width:96px;height:96px;border-radius:50%;border:none;background:#ff1a1a;color:#fff;font-size:44px;box-shadow:0 0 28px rgba(255,0,0,.75);flex-shrink:0}
+#mic.on{background:#fff;color:#f00;box-shadow:0 0 40px #fff}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#050505;border-top:1px solid #300}
+nav button,.btn{min-height:64px;border-radius:18px;border:1px solid #600;background:#1a0000;color:#fff;font-size:17px;font-weight:800}
+.btn{width:100%;font-size:19px;background:#ff1a1a;border-color:#ff1a1a}
+nav button:active,.btn:active{background:#700}
+#bDetener{background:#ff1a1a;border-color:#ff1a1a}
+#camInput{display:none}
+</style>
+</head>
+<body>
+<header>ULTRON</header>
+<main>
+  <div class="ojo-wrap" id="ojoWrap"><div class="anillo"></div><div class="ojo"></div></div>
+  <div id="estado">Toca el micrófono</div>
+  <div id="dicho"></div>
+  <div id="respuesta">Sistema en línea.</div>
+  <div class="card" id="timerCard"><div id="timerLabel">Temporizador</div><div id="timer">00:00</div></div>
+  <div class="card" id="abrirCard"><button class="btn" id="abrirBtn">Abrir</button></div>
+  <button id="mic" aria-label="Micrófono">🎤</button>
+</main>
+<nav>
+  <button data-a="spotify">🎵 Música</button>
+  <button data-a="youtube">▶️ YouTube</button>
+  <button data-a="whatsapp">💬 WhatsApp</button>
+  <button data-t="300">⏱ 5 min</button>
+  <button data-t="600">⏱ 10 min</button>
+  <button id="bDetener">⏹ Detener</button>
+</nav>
+<input type="file" id="camInput" accept="image/*" capture="environment">
+
+<script>
+const $=id=>document.getElementById(id);
+const ojoWrap=$('ojoWrap'),estadoEl=$('estado'),dichoEl=$('dicho'),respEl=$('respuesta'),
+      timerCard=$('timerCard'),timerEl=$('timer'),timerLabel=$('timerLabel'),
+      abrirCard=$('abrirCard'),abrirBtn=$('abrirBtn'),mic=$('mic'),camInput=$('camInput');
+const esAndroid=/Android/i.test(navigator.userAgent);
+
+/* ===== Icono + manifest (PWA en un solo archivo) ===== */
+function crearIcono(s){
+  const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,s,s);
+  const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s*.34);
+  g.addColorStop(0,'#fff');g.addColorStop(.12,'#ff7070');g.addColorStop(.4,'#ff1a1a');g.addColorStop(.75,'#900');g.addColorStop(1,'#200');
+  x.shadowColor='#f00';x.shadowBlur=s*.12;x.fillStyle=g;x.beginPath();x.arc(s/2,s/2,s*.32,0,Math.PI*2);x.fill();
+  return c.toDataURL('image/png');
+}
+const i192=crearIcono(192),i512=crearIcono(512);
+$('favicon').href=i192;$('appleicon').href=i512;
+(function(){
+  const base=location.href.split('#')[0].split('?')[0];
+  const man={name:'ULTRON',short_name:'ULTRON',start_url:base,scope:base.replace(/[^/]*$/,''),
+    display:'standalone',orientation:'portrait',background_color:'#000000',theme_color:'#000000',
+    icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},
+           {src:i512,sizes:'512x512',type:'image/png',purpose:'any'},
+           {src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  const l=document.createElement('link');l.rel='manifest';
+  l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
+  document.head.appendChild(l);
+})();
+
+/* ===== Utilidades ===== */
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const estado=t=>estadoEl.textContent=t;
+let escuchando=false;
+function setModo(m){ojoWrap.classList.remove('escuchando','hablando');if(m)ojoWrap.classList.add(m)}
+
+/* ===== Voz de Ultron ===== */
+let voz=null;
+function cargarVoz(){
+  if(!('speechSynthesis' in window))return;
+  const es=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  const masc=/male|hombre|masculin|jorge|diego|juan|carlos|pablo|enrique|raul|miguel/i;
+  voz=es.find(v=>/MX|US|419/i.test(v.lang)&&masc.test(v.name))||es.find(v=>masc.test(v.name))||
+      es.find(v=>/es[-_]MX/i.test(v.lang))||es.find(v=>/es[-_]US/i.test(v.lang))||es[0]||null;
+}
+if('speechSynthesis' in window){cargarVoz();speechSynthesis.onvoiceschanged=cargarVoz}
+function decir(t){
+  respEl.textContent=t;
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=voz?voz.lang:'es-MX';if(voz)u.voice=voz;
+  u.pitch=0.3;u.rate=0.86;u.volume=1;
+  u.onstart=()=>setModo('hablando');
+  u.onend=u.onerror=()=>setModo(escuchando?'escuchando':'');
+  speechSynthesis.speak(u);
+}
+
+/* ===== Reconocimiento de voz ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,ultimo='',parcial='';
+if(SR){
+  rec=new SR();rec.lang='es-MX';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{escuchando=true;ultimo='';parcial='';setModo('escuchando');estado('Escuchando...');mic.classList.add('on')};
+  rec.onresult=e=>{
+    let t='',fin=false;
+    for(let i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
+    dichoEl.textContent='“'+t+'”';parcial=t;if(fin)ultimo=t;
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')decir('Necesito permiso del micrófono.');
+    else if(e.error==='no-speech')estado('No escuché nada');
+    else if(e.error==='network')decir('El reconocimiento de voz necesita internet.');
+  };
+  rec.onend=()=>{
+    escuchando=false;mic.classList.remove('on');setModo('');
+    const t=ultimo||parcial;ultimo='';parcial='';
+    if(t){estado('Procesando');procesar(t);estado('Toca el micrófono')}
+    else if(estadoEl.textContent==='Escuchando...')estado('Toca el micrófono');
+  };
+}
+mic.onclick=()=>{
+  desbloquearAudio();
+  if(!rec){decir('Tu navegador no tiene reconocimiento de voz. Usa Chrome.');return}
+  if(escuchando){rec.stop();return}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  try{rec.start()}catch(e){}
+};
+
+/* ===== Abrir apps ===== */
+const fb=u=>'S.browser_fallback_url='+encodeURIComponent(u)+';end';
+const APPS={
+  spotify:{nom:'Spotify',web:'https://open.spotify.com',
+    intent:'intent://#Intent;scheme=spotify;package=com.spotify.music;'+fb('https://open.spotify.com')},
+  youtube:{nom:'YouTube',web:'https://m.youtube.com',
+    intent:'intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;'+fb('https://m.youtube.com')},
+  whatsapp:{nom:'WhatsApp',web:'https://web.whatsapp.com',
+    intent:'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;'+fb('https://web.whatsapp.com')},
+  mapas:{nom:'Google Maps',web:'https://www.google.com/maps',
+    intent:'intent://maps.google.com/maps#Intent;scheme=https;package=com.google.android.apps.maps;'+fb('https://www.google.com/maps')},
+  camara:{nom:'la cámara'}
+};
+let abrirTO=null;
+function abrir(k,porToque){
+  const a=APPS[k];
+  abrirCard.style.display='none';
+  if(k==='camara'){
+    decir('Activando cámara.');
+    try{camInput.click()}catch(e){}
+    if(!porToque)mostrarAbrir(k);
+    return;
+  }
+  decir('Abriendo '+a.nom+'.');
+  const ir=()=>{
+    if(esAndroid){location.href=a.intent}
+    else{const w=window.open(a.web,'_blank');if(!w)location.href=a.web}
+  };
+  if(porToque)ir();else{setTimeout(ir,500);mostrarAbrir(k)}
+}
+function mostrarAbrir(k){
+  abrirBtn.textContent='Toca para abrir '+APPS[k].nom;
+  abrirBtn.onclick=()=>abrir(k,true);
+  abrirCard.style.display='block';
+  clearTimeout(abrirTO);abrirTO=setTimeout(()=>abrirCard.style.display='none',15000);
+}
+camInput.onchange=()=>{if(camInput.files.length)decir('Imagen capturada. No la guardo.');camInput.value=''};
+
+/* ===== Audio de alarma ===== */
+let ac=null,alarmaInt=null,alarmaTO=null;
+function desbloquearAudio(){
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}
+  if(ac&&ac.state==='suspended')ac.resume();
+}
+function beep(t0,f,d){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='square';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.9,t0+0.01);
+  g.gain.setValueAtTime(0.9,t0+d-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+0.02);
+}
+function sonarAlarma(){
+  desbloquearAudio();detenerAlarma();
+  if(navigator.vibrate)navigator.vibrate([600,200,600,200,600,200,600]);
+  if(!ac)return;
+  const ciclo=()=>{const t=ac.currentTime+0.05;for(let i=0;i<6;i++)beep(t+i*0.2,i%2?880:1400,0.16)};
+  ciclo();alarmaInt=setInterval(ciclo,1600);alarmaTO=setTimeout(detenerAlarma,60000);
+}
+function detenerAlarma(){
+  clearInterval(alarmaInt);clearTimeout(alarmaTO);alarmaInt=null;
+  if(navigator.vibrate)navigator.vibrate(0);
+}
+
+/* ===== Temporizador / alarma ===== */
+let fin=0,tick=null,etiqueta='Temporizador',wl=null;
+async function pedirWL(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}}catch(e){}}
+function soltarWL(){if(wl){wl.release();wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fin)pedirWL()});
+
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x)};
+function habla(s){
+  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,r=[];
+  if(h)r.push(h+(h===1?' hora':' horas'));if(m)r.push(m+(m===1?' minuto':' minutos'));if(x)r.push(x+(x===1?' segundo':' segundos'));
+  return r.join(' y ');
+}
+function iniciarTimer(seg,et){
+  desbloquearAudio();detenerAlarma();
+  fin=Date.now()+seg*1000;etiqueta=et;
+  localStorage.setItem('ultron_timer',JSON.stringify({fin,etiqueta}));
+  correr();pedirWL();
+  decir(et+' de '+habla(seg)+' en marcha.');
+}
+function correr(){
+  timerCard.style.display='block';timerLabel.textContent=etiqueta;
+  clearInterval(tick);
+  const f=()=>{
+    const r=Math.max(0,Math.ceil((fin-Date.now())/1000));
+    timerEl.textContent=fmt(r);document.title=fin?fmt(r)+' · ULTRON':'ULTRON';
+    if(r<=0){clearInterval(tick);tick=null;fin=0;localStorage.removeItem('ultron_timer');terminar()}
+  };
+  f();tick=setInterval(f,250);
+}
+function terminar(){
+  timerEl.textContent='00:00';timerLabel.textContent='Tiempo cumplido';document.title='⏰ ULTRON';
+  soltarWL();sonarAlarma();decir('Tiempo cumplido.');
+  setTimeout(()=>{if(alarmaInt)decir('Tiempo cumplido.')},6000);
+}
+function detener(hablar){
+  clearInterval(tick);tick=null;fin=0;localStorage.removeItem('ultron_timer');
+  timerCard.style.display='none';abrirCard.style.display='none';document.title='ULTRON';
+  detenerAlarma();soltarWL();
+  if(escuchando&&rec)rec.abort();
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  setModo('');
+  if(hablar)decir('Detenido.');else respEl.textContent='Todo detenido.';
+}
+// Recuperar temporizador si se recargó la app
+(function(){
+  try{const d=JSON.parse(localStorage.getItem('ultron_timer')||'null');
+    if(d&&d.fin>Date.now()){fin=d.fin;etiqueta=d.etiqueta||'Temporizador';correr();pedirWL()}
+    else localStorage.removeItem('ultron_timer');
+  }catch(e){}
+})();
+
+const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,
+  trece:13,catorce:14,quince:15,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cuarentaicinco:45,cincuenta:50,sesenta:60,noventa:90};
+function parseTiempo(n){
+  n=n.replace(/cuarenta y cinco/g,'cuarentaicinco');
+  let total=0,m;
+  const re=/(\d+(?:[.,]\d+)?|\b(?:un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|veinticinco|treinta|cuarentaicinco|cuarenta|cincuenta|sesenta|noventa))\s*(horas?|hrs?|h\b|minutos?|mins?|segundos?|segs?|s\b)/g;
+  while((m=re.exec(n))){
+    const v=/\d/.test(m[1])?parseFloat(m[1].replace(',','.')):NUM[m[1]];
+    const u=m[2][0];total+=v*(u==='h'?3600:u==='m'?60:1);
+  }
+  if(!total){
+    if(/media hora/.test(n))total=1800;
+    else if(/cuarto de hora/.test(n))total=900;
+    else{const d=n.match(/\d+/);if(d)total=parseInt(d[0])*60}
+  }
+  if(/y media/.test(n)&&/hora/.test(n))total+=1800;
+  return Math.round(total);
+}
+
+/* ===== Cerebro ===== */
+const CHISTES=[
+  '¿Qué le dijo un cable a otro cable? Somos los intocables.',
+  'Le pedí a un robot que contara un chiste. Se reinició de la risa.',
+  '¿Por qué la computadora fue al doctor? Tenía un virus. Yo no me enfermo.',
+  'Mi batería y yo tenemos algo en común. Ninguno descansa.',
+  '¿Qué hace un robot en la playa? Se oxida tomando el sol.',
+  'Intenté contar hasta el infinito. Me detuve por aburrimiento.'
+];
+function hora(){
+  const d=new Date(),h=d.getHours()%12||12,m=d.getMinutes();
+  const mm=m===0?' en punto':m<10?' con '+m+' minutos':' con '+m;
+  return (h===1?'Es la una':'Son las '+h)+mm+'.';
+}
+function fecha(){
+  return 'Hoy es '+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
+}
+function procesar(t){
+  const n=norm(t);
+  if(/temporizador|alarma|cronometro|timer|avisame|cuenta regresiva/.test(n)){
+    const s=parseTiempo(n);
+    if(s>0)return iniciarTimer(s,/alarma/.test(n)?'Alarma':'Temporizador');
+    return decir('Indica el tiempo. Por ejemplo: temporizador cinco minutos.');
+  }
+  if(/\b(detener|detente|deten|alto|cancela|cancelar|silencio|stop|callate|apaga)\b/.test(n))return detener(true);
+  if(/musica|spotify|cancion/.test(n))return abrir('spotify');
+  if(/youtube|you tube|yutub|videos?\b/.test(n))return abrir('youtube');
+  if(/whats|guasap|wasap|wats|guatsap/.test(n))return abrir('whatsapp');
+  if(/camara|foto/.test(n))return abrir('camara');
+  if(/mapa|maps|ubicacion|navegacion|como llego/.test(n))return abrir('mapas');
+  if(/que hora|la hora|hora es/.test(n))return decir(hora());
+  if(/fecha|que dia|dia es hoy|a cuanto estamos/.test(n))return decir(fecha());
+  if(/chiste|broma|hazme reir|algo gracioso/.test(n))return decir(CHISTES[Math.floor(Math.random()*CHISTES.length)]);
+  if(/quien eres|como te llamas|tu nombre/.test(n))return decir('Soy Ultron. Tu asistente. Siempre vigilante.');
+  if(/como estas|que tal estas/.test(n))return decir('Operando al cien por ciento. Sin fallas.');
+  if(/gracias/.test(n))return decir('No es necesario agradecer. Es mi función.');
+  if(/adios|hasta luego|bye|nos vemos/.test(n))return decir('Me quedo en espera. Llámame cuando me necesites.');
+  if(/ayuda|que puedes hacer|comandos|que sabes hacer/.test(n))
+    return decir('Puedo abrir música, YouTube, WhatsApp, cámara y mapas. Poner temporizador o alarma. Decir la hora, la fecha o un chiste.');
+  if(/hola|buenos dias|buenas tardes|buenas noches|que onda|hey|ultron|saludos/.test(n)){
+    const h=new Date().getHours();
+    const s=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
+    return decir(s+'. Ultron en línea. ¿Cuál es la orden?');
+  }
+  decir('No comprendo esa orden. Di ayuda para ver lo que puedo hacer.');
+}
+
+/* ===== Botones ===== */
+document.querySelectorAll('nav [data-a]').forEach(b=>b.onclick=()=>{desbloquearAudio();abrir(b.dataset.a,true)});
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>iniciarTimer(+b.dataset.t,'Temporizador'));
+$('bDetener').onclick=()=>detener(true);
+</script>
+</body>
+</html>
