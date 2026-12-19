@@ -14,9 +14,10 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;user-select:none}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{text-align:center;padding:14px 0 4px;font-size:30px;font-weight:900;letter-spacing:12px;color:#ff2a2a;text-shadow:0 0 14px #f00}
-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:0 16px;min-height:0}
-.ojo-wrap{position:relative;width:min(50vw,220px);aspect-ratio:1;margin:10px 0}
+header{position:relative;text-align:center;padding:14px 0 4px;font-size:30px;font-weight:900;letter-spacing:12px;color:#ff2a2a;text-shadow:0 0 14px #f00}
+#bAjustes{position:absolute;right:10px;top:8px;width:50px;height:50px;border-radius:18px;border:1px solid #600;background:#1a0000;color:#fff;font-size:24px;letter-spacing:0}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 16px;min-height:0}
+.ojo-wrap{position:relative;width:min(44vw,200px);aspect-ratio:1;margin:8px 0;flex-shrink:0}
 .ojo{position:absolute;inset:0;border-radius:50%;
  background:radial-gradient(circle,#fff 0 6%,#ff7a7a 12%,#ff1a1a 36%,#a00000 64%,#1a0000 100%);
  box-shadow:0 0 40px 10px rgba(255,0,0,.55),0 0 120px 35px rgba(255,0,0,.25);
@@ -27,28 +28,42 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;justify-conten
 .escuchando .anillo{animation:onda 1.1s ease-out infinite}
 .hablando .ojo{animation:habla .22s ease-in-out infinite alternate}
 .hablando .anillo{animation:onda .6s ease-out infinite}
+.pensando .ojo{animation:piensa 1.6s linear infinite}
+.pensando .anillo{border-style:dashed;opacity:.8;animation:gira 2s linear infinite}
 @keyframes escucha{0%,100%{transform:scale(.97);filter:brightness(1)}50%{transform:scale(1.03);filter:brightness(1.25)}}
 @keyframes habla{from{transform:scale(.93);filter:brightness(.9)}to{transform:scale(1.07);filter:brightness(1.5)}}
+@keyframes piensa{0%,100%{filter:brightness(.6)}50%{filter:brightness(1.3)}}
 @keyframes onda{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+@keyframes gira{to{transform:rotate(360deg)}}
 #estado{font-size:24px;font-weight:800;text-align:center;min-height:30px}
 #dicho{font-size:17px;color:#aaa;text-align:center;min-height:22px}
-#respuesta{font-size:21px;text-align:center;min-height:26px;line-height:1.3}
+#respuesta{font-size:19px;text-align:center;min-height:26px;line-height:1.35;max-height:28vh;overflow-y:auto;width:100%;max-width:520px;user-select:text}
+#respuesta.error{color:#ff5555;font-weight:700}
 .card{background:#110000;border:1px solid #400;border-radius:18px;padding:10px 18px;text-align:center;width:100%;max-width:420px}
 #timerCard,#abrirCard{display:none}
 #timerLabel{font-size:16px;color:#ff8080;text-transform:uppercase;letter-spacing:3px}
-#timer{font-size:54px;font-weight:900;color:#ff3b3b;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #f00}
-#mic{width:96px;height:96px;border-radius:50%;border:none;background:#ff1a1a;color:#fff;font-size:44px;box-shadow:0 0 28px rgba(255,0,0,.75);flex-shrink:0}
+#timer{font-size:50px;font-weight:900;color:#ff3b3b;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #f00}
+#mic{width:92px;height:92px;border-radius:50%;border:none;background:#ff1a1a;color:#fff;font-size:42px;box-shadow:0 0 28px rgba(255,0,0,.75);flex-shrink:0}
 #mic.on{background:#fff;color:#f00;box-shadow:0 0 40px #fff}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#050505;border-top:1px solid #300}
-nav button,.btn{min-height:64px;border-radius:18px;border:1px solid #600;background:#1a0000;color:#fff;font-size:17px;font-weight:800}
+nav button,.btn{min-height:62px;border-radius:18px;border:1px solid #600;background:#1a0000;color:#fff;font-size:17px;font-weight:800}
 .btn{width:100%;font-size:19px;background:#ff1a1a;border-color:#ff1a1a}
+.btn.sec{background:#1a0000;border-color:#600}
 nav button:active,.btn:active{background:#700}
 #bDetener{background:#ff1a1a;border-color:#ff1a1a}
 #camInput{display:none}
+#ajustes{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+#ajustes.abierto{display:flex}
+.panel{background:#110000;border:1px solid #600;border-radius:18px;padding:20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.panel h2{color:#ff3b3b;font-size:24px;letter-spacing:4px;text-align:center}
+.panel label{font-size:17px;color:#ddd}
+.panel input{width:100%;min-height:56px;border-radius:18px;border:1px solid #600;background:#000;color:#fff;font-size:17px;padding:0 14px;user-select:text}
+#keyEstado{font-size:16px;color:#aaa;text-align:center}
+.nota{font-size:14px;color:#888;text-align:center;line-height:1.35}
 </style>
 </head>
 <body>
-<header>ULTRON</header>
+<header>ULTRON<button id="bAjustes" aria-label="Ajustes">⚙️</button></header>
 <main>
   <div class="ojo-wrap" id="ojoWrap"><div class="anillo"></div><div class="ojo"></div></div>
   <div id="estado">Toca el micrófono</div>
@@ -67,6 +82,20 @@ nav button:active,.btn:active{background:#700}
   <button id="bDetener">⏹ Detener</button>
 </nav>
 <input type="file" id="camInput" accept="image/*" capture="environment">
+
+<div id="ajustes">
+  <div class="panel">
+    <h2>AJUSTES</h2>
+    <label for="keyInput">API key de Groq</label>
+    <input type="password" id="keyInput" placeholder="Pega aquí tu key (gsk_...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="keyEstado"></div>
+    <button class="btn" id="bGuardarKey">Guardar key</button>
+    <button class="btn sec" id="bBorrarKey">Borrar key</button>
+    <button class="btn sec" id="bBorrarChat">Borrar conversación</button>
+    <button class="btn sec" id="bCerrarAjustes">Cerrar</button>
+    <div class="nota">La key se guarda solo en este celular (localStorage). Solo se envía a api.groq.com.</div>
+  </div>
+</div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -102,7 +131,11 @@ $('favicon').href=i192;$('appleicon').href=i512;
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
 const estado=t=>estadoEl.textContent=t;
 let escuchando=false;
-function setModo(m){ojoWrap.classList.remove('escuchando','hablando');if(m)ojoWrap.classList.add(m)}
+function setModo(m){ojoWrap.classList.remove('escuchando','hablando','pensando');if(m)ojoWrap.classList.add(m)}
+function limpiar(t){
+  return t.replace(/```[\s\S]*?```/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')
+          .replace(/[*_#`>|~]/g,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
+}
 
 /* ===== Voz de Ultron ===== */
 let voz=null;
@@ -114,16 +147,82 @@ function cargarVoz(){
       es.find(v=>/es[-_]MX/i.test(v.lang))||es.find(v=>/es[-_]US/i.test(v.lang))||es[0]||null;
 }
 if('speechSynthesis' in window){cargarVoz();speechSynthesis.onvoiceschanged=cargarVoz}
-function decir(t){
-  respEl.textContent=t;
+function trozos(t){
+  const frases=t.replace(/\n+/g,'. ').match(/[^.!?]+[.!?]*/g)||[t];
+  const out=[];let cur='';
+  for(const f of frases){
+    if((cur+f).length>180&&cur){out.push(cur.trim());cur=''}
+    cur+=f;
+    while(cur.length>220){out.push(cur.slice(0,220));cur=cur.slice(220)}
+  }
+  if(cur.trim())out.push(cur.trim());
+  return out;
+}
+function decir(t,esError){
+  respEl.textContent=t;respEl.classList.toggle('error',!!esError);respEl.scrollTop=0;
   if(!('speechSynthesis' in window))return;
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(t);
-  u.lang=voz?voz.lang:'es-MX';if(voz)u.voice=voz;
-  u.pitch=0.3;u.rate=0.86;u.volume=1;
-  u.onstart=()=>setModo('hablando');
-  u.onend=u.onerror=()=>setModo(escuchando?'escuchando':'');
-  speechSynthesis.speak(u);
+  const partes=trozos(t);
+  partes.forEach((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p);
+    u.lang=voz?voz.lang:'es-MX';if(voz)u.voice=voz;
+    u.pitch=0.3;u.rate=0.9;u.volume=1;
+    if(i===0)u.onstart=()=>setModo('hablando');
+    if(i===partes.length-1)u.onend=u.onerror=()=>setModo(escuchando?'escuchando':'');
+    speechSynthesis.speak(u);
+  });
+}
+const avisar=t=>decir(t,true);
+
+/* ===== Cerebro IA (Groq) ===== */
+const GROQ_URL='https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODELO='openai/gpt-oss-120b';
+const KEY_LS='ultron_groq_key';
+const SYSTEM_PROMPT='Eres ULTRON, asistente de Sergio, respondes en español, directo, inteligente y con personalidad fría pero útil.';
+const MAX_HIST=20;
+let historial=[],pensando=false,ctrl=null,cancelado=false;
+const getKey=()=>(localStorage.getItem(KEY_LS)||'').trim();
+function sistema(){
+  const ahora=new Date().toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short'});
+  return SYSTEM_PROMPT+' Tus respuestas se leen en voz alta: sé breve (máximo 3 o 4 frases, salvo que Sergio pida detalle), sin markdown, sin listas, sin tablas ni emojis. Fecha y hora actual: '+ahora+'.';
+}
+function quitarUltimoUser(){if(historial.length&&historial[historial.length-1].role==='user')historial.pop()}
+async function preguntarIA(texto){
+  const key=getKey();
+  if(!key){avisar('No hay API key. Abre Ajustes y pega tu key de Groq.');return}
+  if(pensando&&ctrl){cancelado=true;ctrl.abort()}
+  historial.push({role:'user',content:texto});
+  if(historial.length>MAX_HIST)historial=historial.slice(-MAX_HIST);
+  pensando=true;cancelado=false;setModo('pensando');estado('Pensando...');
+  const miCtrl=new AbortController();ctrl=miCtrl;
+  const to=setTimeout(()=>miCtrl.abort(),30000);
+  try{
+    const r=await fetch(GROQ_URL,{method:'POST',signal:miCtrl.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:GROQ_MODELO,
+        messages:[{role:'system',content:sistema()},...historial],
+        temperature:0.7,max_completion_tokens:1024,reasoning_effort:'low'})});
+    if(!r.ok){
+      quitarUltimoUser();
+      let det='';try{const j=await r.json();det=(j.error&&j.error.message)||''}catch(e){}
+      if(r.status===429)return avisar('Error 429: límite de uso de Groq alcanzado. Espera un momento y vuelve a intentar.');
+      if(r.status===401)return avisar('Error 401: la API key no es válida. Revísala en Ajustes.');
+      return avisar('Error '+r.status+' de Groq. '+det.slice(0,140));
+    }
+    const j=await r.json();
+    const resp=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+    if(!resp){quitarUltimoUser();return avisar('Groq no devolvió respuesta. Intenta otra vez.')}
+    historial.push({role:'assistant',content:resp});
+    decir(limpiar(resp));
+  }catch(e){
+    quitarUltimoUser();
+    if(cancelado&&ctrl!==miCtrl)return;          // reemplazada por otra pregunta
+    if(cancelado){respEl.textContent='Cancelado.';return}
+    avisar(e.name==='AbortError'?'Groq tardó demasiado. Revisa tu conexión.':'Sin conexión con Groq. Revisa tu internet.');
+  }finally{
+    clearTimeout(to);
+    if(ctrl===miCtrl){pensando=false;ctrl=null;if(ojoWrap.classList.contains('pensando'))setModo('');estado('Toca el micrófono')}
+  }
 }
 
 /* ===== Reconocimiento de voz ===== */
@@ -138,20 +237,20 @@ if(SR){
     dichoEl.textContent='“'+t+'”';parcial=t;if(fin)ultimo=t;
   };
   rec.onerror=e=>{
-    if(e.error==='not-allowed'||e.error==='service-not-allowed')decir('Necesito permiso del micrófono.');
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')avisar('Necesito permiso del micrófono.');
     else if(e.error==='no-speech')estado('No escuché nada');
-    else if(e.error==='network')decir('El reconocimiento de voz necesita internet.');
+    else if(e.error==='network')avisar('El reconocimiento de voz necesita internet.');
   };
   rec.onend=()=>{
     escuchando=false;mic.classList.remove('on');setModo('');
     const t=ultimo||parcial;ultimo='';parcial='';
-    if(t){estado('Procesando');procesar(t);estado('Toca el micrófono')}
+    if(t){estado('Toca el micrófono');procesar(t)}
     else if(estadoEl.textContent==='Escuchando...')estado('Toca el micrófono');
   };
 }
 mic.onclick=()=>{
   desbloquearAudio();
-  if(!rec){decir('Tu navegador no tiene reconocimiento de voz. Usa Chrome.');return}
+  if(!rec){avisar('Tu navegador no tiene reconocimiento de voz. Usa Chrome.');return}
   if(escuchando){rec.stop();return}
   if('speechSynthesis' in window)speechSynthesis.cancel();
   try{rec.start()}catch(e){}
@@ -258,9 +357,10 @@ function detener(hablar){
   clearInterval(tick);tick=null;fin=0;localStorage.removeItem('ultron_timer');
   timerCard.style.display='none';abrirCard.style.display='none';document.title='ULTRON';
   detenerAlarma();soltarWL();
+  if(ctrl){cancelado=true;ctrl.abort()}
   if(escuchando&&rec)rec.abort();
   if('speechSynthesis' in window)speechSynthesis.cancel();
-  setModo('');
+  setModo('');estado('Toca el micrófono');
   if(hablar)decir('Detenido.');else respEl.textContent='Todo detenido.';
 }
 // Recuperar temporizador si se recargó la app
@@ -290,57 +390,54 @@ function parseTiempo(n){
   return Math.round(total);
 }
 
-/* ===== Cerebro ===== */
-const CHISTES=[
-  '¿Qué le dijo un cable a otro cable? Somos los intocables.',
-  'Le pedí a un robot que contara un chiste. Se reinició de la risa.',
-  '¿Por qué la computadora fue al doctor? Tenía un virus. Yo no me enfermo.',
-  'Mi batería y yo tenemos algo en común. Ninguno descansa.',
-  '¿Qué hace un robot en la playa? Se oxida tomando el sol.',
-  'Intenté contar hasta el infinito. Me detuve por aburrimiento.'
-];
-function hora(){
-  const d=new Date(),h=d.getHours()%12||12,m=d.getMinutes();
-  const mm=m===0?' en punto':m<10?' con '+m+' minutos':' con '+m;
-  return (h===1?'Es la una':'Son las '+h)+mm+'.';
-}
-function fecha(){
-  return 'Hoy es '+new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
-}
+/* ===== Órdenes locales primero, todo lo demás va a la IA ===== */
 function procesar(t){
   const n=norm(t);
-  if(/temporizador|alarma|cronometro|timer|avisame|cuenta regresiva/.test(n)){
+  const palabras=n.split(/\s+/).filter(Boolean).length;
+  const esOrden=palabras<=4||/^(ultron\s+)?(abre|abrir|abreme|pon|ponme|lanza|inicia|activa|muestra)\b/.test(n);
+  if(/temporizador|alarma|cronometro|timer|avisame en|cuenta regresiva/.test(n)){
     const s=parseTiempo(n);
     if(s>0)return iniciarTimer(s,/alarma/.test(n)?'Alarma':'Temporizador');
-    return decir('Indica el tiempo. Por ejemplo: temporizador cinco minutos.');
+    if(esOrden)return decir('Indica el tiempo. Por ejemplo: temporizador cinco minutos.');
   }
-  if(/\b(detener|detente|deten|alto|cancela|cancelar|silencio|stop|callate|apaga)\b/.test(n))return detener(true);
-  if(/musica|spotify|cancion/.test(n))return abrir('spotify');
-  if(/youtube|you tube|yutub|videos?\b/.test(n))return abrir('youtube');
-  if(/whats|guasap|wasap|wats|guatsap/.test(n))return abrir('whatsapp');
-  if(/camara|foto/.test(n))return abrir('camara');
-  if(/mapa|maps|ubicacion|navegacion|como llego/.test(n))return abrir('mapas');
-  if(/que hora|la hora|hora es/.test(n))return decir(hora());
-  if(/fecha|que dia|dia es hoy|a cuanto estamos/.test(n))return decir(fecha());
-  if(/chiste|broma|hazme reir|algo gracioso/.test(n))return decir(CHISTES[Math.floor(Math.random()*CHISTES.length)]);
-  if(/quien eres|como te llamas|tu nombre/.test(n))return decir('Soy Ultron. Tu asistente. Siempre vigilante.');
-  if(/como estas|que tal estas/.test(n))return decir('Operando al cien por ciento. Sin fallas.');
-  if(/gracias/.test(n))return decir('No es necesario agradecer. Es mi función.');
-  if(/adios|hasta luego|bye|nos vemos/.test(n))return decir('Me quedo en espera. Llámame cuando me necesites.');
-  if(/ayuda|que puedes hacer|comandos|que sabes hacer/.test(n))
-    return decir('Puedo abrir música, YouTube, WhatsApp, cámara y mapas. Poner temporizador o alarma. Decir la hora, la fecha o un chiste.');
-  if(/hola|buenos dias|buenas tardes|buenas noches|que onda|hey|ultron|saludos/.test(n)){
-    const h=new Date().getHours();
-    const s=h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';
-    return decir(s+'. Ultron en línea. ¿Cuál es la orden?');
+  if(palabras<=3&&/\b(detener|detente|deten|alto|cancela|cancelar|silencio|stop|callate|apaga|para)\b/.test(n))return detener(true);
+  if(/borra(r)? (la )?conversacion|nueva conversacion|olvida (todo|la conversacion)/.test(n)){historial=[];return decir('Conversación borrada.')}
+  if(esOrden){
+    if(/musica|spotify|cancion/.test(n))return abrir('spotify');
+    if(/youtube|you tube|yutub/.test(n))return abrir('youtube');
+    if(/whats|guasap|wasap|wats|guatsap/.test(n))return abrir('whatsapp');
+    if(/camara/.test(n))return abrir('camara');
+    if(/mapa|maps|google maps/.test(n))return abrir('mapas');
   }
-  decir('No comprendo esa orden. Di ayuda para ver lo que puedo hacer.');
+  preguntarIA(t);
 }
+
+/* ===== Ajustes ===== */
+const ajustes=$('ajustes'),keyInput=$('keyInput'),keyEstado=$('keyEstado');
+function pintarKey(){
+  const k=getKey();
+  keyEstado.textContent=k?'✓ Key guardada (termina en …'+k.slice(-4)+')':'Sin key guardada';
+  keyEstado.style.color=k?'#7f7':'#f77';
+}
+$('bAjustes').onclick=()=>{keyInput.value='';pintarKey();ajustes.classList.add('abierto')};
+$('bCerrarAjustes').onclick=()=>ajustes.classList.remove('abierto');
+ajustes.onclick=e=>{if(e.target===ajustes)ajustes.classList.remove('abierto')};
+$('bGuardarKey').onclick=()=>{
+  const k=keyInput.value.trim();
+  if(!k){keyEstado.textContent='Pega una key primero.';keyEstado.style.color='#f77';return}
+  localStorage.setItem(KEY_LS,k);keyInput.value='';pintarKey();
+  if(!k.startsWith('gsk_')){keyEstado.textContent+=' · Ojo: las keys de Groq suelen empezar con gsk_'}
+  respEl.classList.remove('error');respEl.textContent='Key configurada. Listo para conversar.';
+};
+$('bBorrarKey').onclick=()=>{localStorage.removeItem(KEY_LS);pintarKey()};
+$('bBorrarChat').onclick=()=>{historial=[];keyEstado.textContent='Conversación borrada.';keyEstado.style.color='#aaa'};
 
 /* ===== Botones ===== */
 document.querySelectorAll('nav [data-a]').forEach(b=>b.onclick=()=>{desbloquearAudio();abrir(b.dataset.a,true)});
 document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>iniciarTimer(+b.dataset.t,'Temporizador'));
 $('bDetener').onclick=()=>detener(true);
+
+if(!getKey()){respEl.classList.add('error');respEl.textContent='Sin API key. Toca ⚙️ Ajustes y pega tu key de Groq.'}
 </script>
 </body>
 </html>
