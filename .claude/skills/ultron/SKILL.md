@@ -5,7 +5,7 @@ description: Editar mi asistente ULTRON en Netlify. Úsala cuando pida agregar a
 
 # ULTRON
 - Es una página HTML en Netlify instalada como app desde Chrome.
-- Tiene una key de Groq adentro. Nunca me pidas la key ni la borres.
+- Tiene una key de groq adentro. Nunca me pidas la key ni la borres.
 - Al editar, dame solo el pedazo de código que cambia, no todo el archivo.
 - Para abrir apps usa: intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=PAQUETE;end
 - Voz con webkitSpeechRecognition en es-MX, respuesta con speechSynthesis.
