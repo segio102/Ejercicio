@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escuela</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* V14.1 · 1° y 2° de secundaria · ejercicios fijos, la IA solo resume.
+   Fondo blanco, una columna de 520px, barra fija abajo, nunca se corta el texto. */
+:root{color-scheme:light;--card:#f3f5fb;--line:#dde2ef;--ink:#18203a;--mute:#5b6584;--blue:#2f5bea;--blueD:#1f3fb0;--grn:#2fb36b;--grnD:#208a50;--lock:#e4e7ef;--lockD:#c5cad8}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#fff;margin:0}
+body{color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-wrap:anywhere}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 170px}
+h1{font-size:28px;line-height:1.15;margin:6px 0;font-weight:900}
+h2{font-size:21px;line-height:1.2;margin:4px 0 8px;font-weight:900}
+.sub{color:var(--mute);margin:0 0 6px;font-weight:700}
+.tx{margin:6px 0;color:var(--ink)}.tx.big{font-size:17px;font-weight:800}.small,.tx.small{font-size:14px;color:var(--mute)}
+.hidden{display:none!important}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;position:relative}
+.card>b:first-child{display:block;margin-bottom:4px}
+.learn{background:#e8eefe;border-color:#2f5bea}
+.why{background:#fff4d6;border:2px solid #d9a800;border-radius:14px;padding:10px 12px;margin:10px 0}
+.detail{background:#FFF8E1;border:2px solid #E8A800;border-radius:14px;padding:10px 12px;margin-top:10px}
+.ai{background:#E8F0FE;border-color:#1A73E8}
+.exm{background:#F3E8FF;border-color:#7C3AED}
+.ref{background:#FFF4E5;border-color:#FF8A00}
+.ok{background:#e3f8ec;border-color:#2fb36b}.no{background:#fdecec;border-color:#e03131}
+.tag{font-size:13px;font-weight:900;color:#2f5bea}
+ul,ol{margin:6px 0;padding-left:22px}li{margin:4px 0}
+.row{display:flex;gap:8px;margin-top:8px}
+input,textarea{width:100%;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px;font:800 16px Nunito,sans-serif;margin-top:8px}
+textarea{min-height:80px;font-weight:700}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid #ffd43b;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid var(--line);border-bottom-width:4px;background:#fff;color:var(--ink);padding:9px 13px;border-radius:14px;font:800 15px Nunito,sans-serif;cursor:pointer;min-height:44px;white-space:normal;text-align:left}
+.chip.sm{padding:6px 12px;min-height:38px}
+.chip.on{background:var(--blue);border-color:var(--blueD);color:#fff}
+.chip.soon{color:var(--mute);background:#fafbfe}
+.chip:disabled{opacity:.5}
+.mini{border:0;border-bottom:4px solid var(--blueD);background:var(--blue);color:#fff;border-radius:14px;font:900 15px Nunito,sans-serif;padding:0 14px;margin-top:8px;cursor:pointer;flex:none}
+.link{background:none;border:0;color:var(--blue);font:800 15px Nunito,sans-serif;padding:6px 0;cursor:pointer;text-decoration:underline}
+.up{display:block;margin-top:8px;border:2px dashed var(--blue);border-radius:14px;padding:12px;text-align:center;font-weight:900;color:var(--blue);cursor:pointer;background:#fff}
+.up input{display:none}
+.pg{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px;margin-top:6px}
+.pg button{border:0;border-bottom:4px solid var(--blueD);background:var(--blue);color:#fff;border-radius:14px;font:900 17px Nunito,sans-serif;min-height:48px;cursor:pointer;margin-top:8px}
+.pg input{text-align:center;font-size:22px}
+.btn{display:block;width:100%;border:0;border-bottom:5px solid var(--blueD);background:var(--blue);color:#fff;padding:14px;border-radius:16px;font:900 17px Nunito,sans-serif;cursor:pointer;margin-top:10px;white-space:normal;line-height:1.25}
+.btn:active{transform:translateY(2px)}
+.btn.g{background:var(--grn);border-color:var(--grnD)}.btn.p{background:#7C3AED;border-color:#5b21b6}.btn.o{background:#FF8A00;border-color:#c26900}.btn.b{background:#1A73E8;border-color:#1254b0}
+.btn.ghost{background:#fff;color:var(--mute);border:2px solid var(--line);border-bottom-width:4px}
+.btn:disabled{background:var(--lock);border-color:var(--lockD);color:var(--mute);cursor:default}
+.head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.head small{color:var(--mute);font-weight:800}
+.prog{display:flex;align-items:center;gap:10px;margin:8px 0}.prog b{white-space:nowrap;font-size:14px}
+.bar{height:14px;background:var(--lock);border-radius:99px;overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--grn)}.bar.ex i{background:#7C3AED}
+.path{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.les{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.les .num{width:42px;height:42px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;display:grid;place-items:center;flex:none}
+.les.done .num{background:var(--grn)}
+.les .nm{display:flex;flex-direction:column}.les small{color:var(--mute);font-weight:700}
+.plus{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:2px solid #E8A800;background:#FFF8E1;font:900 24px Nunito,sans-serif;color:#7a5b00;cursor:pointer}
+.learn h2{padding-right:46px}
+.q{font-size:19px;font-weight:900;margin:0 0 10px}
+.img{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;margin:8px 0 12px}.img svg{display:block;width:100%;height:auto;max-height:300px}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:2px solid var(--line);border-bottom-width:4px;background:#fff;border-radius:14px;padding:12px 14px;text-align:left;font:800 17px Nunito,sans-serif;color:var(--ink);cursor:pointer;white-space:normal}
+.opt.sel{border-color:var(--blue);background:#e8eefe}.opt.good{border-color:var(--grn);background:#e3f8ec}.opt.bad{border-color:#e03131;background:#fdecec}
+.opt:disabled{cursor:default;color:var(--ink)}
+.done-screen{text-align:center;padding-top:20px}.done-screen .emo{font-size:64px}
+.load{animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.4}}
+#foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);padding:6px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+#foot>*{max-width:520px;margin-left:auto;margin-right:auto}
+#fab{position:fixed;right:12px;bottom:96px;z-index:6;border:3px solid #fff;border-radius:99px;background:#1A73E8;color:#fff;font:900 26px Nunito,sans-serif;width:58px;height:58px;padding:0;box-shadow:0 6px 16px #1a73e855;cursor:pointer}
+#ia{position:fixed;inset:0;background:#0006;z-index:9;display:flex;align-items:flex-end;justify-content:center}
+#ia .pan{background:#fff;width:100%;max-width:520px;height:80vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:14px}
+#iaLog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.msg{padding:10px 12px;border-radius:14px;white-space:pre-wrap;max-width:90%}.msg.ia{background:#E8F0FE;align-self:flex-start}.msg.yo{background:#2f5bea;color:#fff;align-self:flex-end}
+#dlg{position:fixed;inset:0;background:#0006;z-index:10;display:grid;place-items:center;padding:16px}
+#dlg .pan{background:#fff;border-radius:20px;padding:18px;max-width:420px;width:100%}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="foot" class="hidden"></div>
+<button id="fab" class="hidden" onclick="openIA()" aria-label="Pregúntale a la IA" title="Pregúntale a la IA">🤖</button>
+<div id="ia" class="hidden" onclick="if(event.target===this)closeIA()"><div class="pan">
+  <div class="head"><b>🤖 IA de resúmenes</b><button class="link" onclick="closeIA()">Cerrar ✕</button></div>
+  <div id="iaLog"></div>
+  <div class="row"><input id="iaIn" placeholder="¿Qué tema quieres que te resuma?" onkeydown="if(event.key==='Enter')iaSend()"><button id="iaSend" class="mini" onclick="iaSend()">Enviar</button></div>
+</div></div>
+<div id="dlg" class="hidden"><div class="pan"><h2 id="dlgT"></h2><p id="dlgP" class="tx"></p><button id="dlgOk" class="btn o"></button><button id="dlgNo" class="btn ghost">Cancelar</button></div></div>
+<script id="data">
+// ===== EJERCICIOS YA HECHOS (fijos, NO los crea la IA). Cada lección tiene su generador fijo:
+// el número j siempre da el mismo ejercicio. Lección: j 0–7 · Refuerzo: j 8–23 · Examen: j 24–35.
+const fmt=n=>n<0?"−"+(-n):String(n);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const fr=(n,d)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;return d===1?fmt(n):(n<0?"−":"")+Math.abs(n)+"/"+d};
+const dec=x=>fmt(Math.round(x*100)/100);
+const money=x=>"$"+(Math.round(x*100)/100).toFixed(2);
+const pick=(a,j)=>a[j%a.length];
+const P=n=>n<0?`(${fmt(n)})`:String(n);
+const sup=n=>String(n).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[c]).join("");
+const sgn=b=>b===0?"":(b>0?` + ${b}`:` − ${-b}`);
+
+function Q(q,ok,wr,e,img){
+  ok=String(ok);const seen=new Set([ok]),w3=[];
+  for(const [t,why] of wr){const s=String(t);if(!seen.has(s)&&w3.length<3){seen.add(s);w3.push([s,why])}}
+  if(w3.length<3)fill(ok,seen,w3);
+  let h=7;for(const c of q+(img||""))h=(h*31+c.charCodeAt(0))>>>0;
+  const pos=h%(w3.length+1),o=[],w={};let k=0;
+  for(let p=0;p<=w3.length;p++){if(p===pos)o.push(ok);else{const [s,why]=w3[k++];w[o.length]=why;o.push(s)}}
+  return {q,o,a:pos,e,w,img:img||""};
+}
+// Si faltan opciones, se agregan variantes cercanas del resultado (errores de cuenta).
+function fill(ok,seen,w3){const m=ok.match(/−?\d+(\.\d+)?/);if(!m)return;const n=Number(m[0].replace("−","-")),d=(m[1]||"").length-1;
+  for(const v of [n+1,n-1,n+2,n*2,n+10,n-2,n*3]){if(w3.length>=3)break;const t=v<0?"−"+(-v).toFixed(Math.max(d,0)):v.toFixed(Math.max(d,0));const s=ok.replace(m[0],t);
+    if(!seen.has(s)){seen.add(s);w3.push([s,`Revisa la cuenta paso por paso: con estos datos no sale ${s}.`])}}
+}
+
+// ===== Dibujos (SVG) para preguntas con imagen =====
+const SV=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,sans-serif" font-weight="800">${inner}</svg>`;
+function svgFrac(n,d){const W=300/d;let s="";for(let i=0;i<d;i++)s+=`<rect x="${10+i*W}" y="20" width="${W}" height="60" fill="${i<n?"#ffd43b":"#fff"}" stroke="#18203a" stroke-width="3"/>`;return SV(320,100,s)}
+function svgPlane(x,y){let s="";const c=v=>150+v*22,r=v=>150-v*22;for(let i=-6;i<=6;i++){s+=`<line x1="${c(i)}" y1="18" x2="${c(i)}" y2="282" stroke="#dde2ef"/><line x1="18" y1="${r(i)}" x2="282" y2="${r(i)}" stroke="#dde2ef"/>`}
+  s+=`<line x1="12" y1="150" x2="288" y2="150" stroke="#18203a" stroke-width="2.5"/><line x1="150" y1="12" x2="150" y2="288" stroke="#18203a" stroke-width="2.5"/><text x="290" y="145" font-size="14">x</text><text x="156" y="16" font-size="14">y</text>`;
+  for(let i=-6;i<=6;i++)if(i)s+=`<text x="${c(i)}" y="166" font-size="10" text-anchor="middle" fill="#5b6584">${i}</text><text x="142" y="${r(i)+4}" font-size="10" text-anchor="end" fill="#5b6584">${i}</text>`;
+  s+=`<circle cx="${c(x)}" cy="${r(y)}" r="7" fill="#2f5bea"/><text x="${c(x)+9}" y="${r(y)-9}" font-size="16" fill="#2f5bea">P</text>`;return SV(300,300,s)}
+function svgTri(a,b){return SV(320,200,`<polygon points="30,170 290,170 120,30" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><text x="48" y="160" font-size="18">${a}°</text><text x="236" y="160" font-size="18">${b}°</text><text x="110" y="66" font-size="20" fill="#d9480f">?</text>`)}
+function svgRect(l,a,u){return SV(320,190,`<rect x="40" y="30" width="240" height="120" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><text x="160" y="176" font-size="18" text-anchor="middle">${l} ${u}</text><text x="292" y="96" font-size="18">${a} ${u}</text>`)}
+function svgSq(s,u){return SV(320,200,`<rect x="90" y="25" width="140" height="140" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><text x="160" y="190" font-size="18" text-anchor="middle">${s} ${u}</text>`)}
+function svgTriBH(b,h){return SV(320,200,`<polygon points="40,170 280,170 190,30" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><line x1="190" y1="30" x2="190" y2="170" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="6 5"/><text x="160" y="194" font-size="18" text-anchor="middle">base ${b} cm</text><text x="198" y="110" font-size="18" fill="#d9480f">altura ${h} cm</text>`)}
+function svgBox(l,a,h){return SV(320,210,`<polygon points="40,80 210,80 260,40 90,40" fill="#fff4d6" stroke="#18203a" stroke-width="3"/><polygon points="40,80 210,80 210,180 40,180" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><polygon points="210,80 260,40 260,140 210,180" fill="#dbe4fb" stroke="#18203a" stroke-width="3"/><text x="125" y="202" font-size="17" text-anchor="middle">largo ${l} cm</text><text x="246" y="72" font-size="15">ancho ${a} cm</text><text x="266" y="118" font-size="15">alto</text><text x="266" y="136" font-size="15">${h} cm</text>`)}
+function svgBars(lab,val,title){const mx=Math.max(...val),W=56;let s=`<text x="160" y="14" font-size="15" text-anchor="middle">${title}</text>`;const st=mx<=12?2:mx<=30?5:10;for(let v=0;v<=mx;v+=st)s+=`<line x1="34" x2="310" y1="${200-v*150/mx}" y2="${200-v*150/mx}" stroke="#dde2ef"/><text x="28" y="${204-v*150/mx}" font-size="11" text-anchor="end" fill="#5b6584">${v}</text>`;
+  lab.forEach((t,i)=>{const h=val[i]*150/mx;s+=`<rect x="${44+i*W}" y="${200-h}" width="40" height="${h}" fill="#2f5bea"/><text x="${64+i*W}" y="${194-h}" font-size="14" text-anchor="middle">${val[i]}</text><text x="${64+i*W}" y="218" font-size="13" text-anchor="middle">${t}</text>`});return SV(320,228,s+`<line x1="34" y1="200" x2="310" y2="200" stroke="#18203a" stroke-width="2"/>`)}
+function svgRight(a,b,c){return SV(320,220,`<polygon points="50,180 270,180 50,40" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><rect x="50" y="162" width="18" height="18" fill="none" stroke="#18203a" stroke-width="2"/><text x="160" y="206" font-size="18" text-anchor="middle">${b}</text><text x="40" y="115" font-size="18" text-anchor="end">${a}</text><text x="170" y="102" font-size="18">${c}</text>`)}
+function svgCircle(t){return SV(320,220,`<circle cx="160" cy="110" r="90" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><circle cx="160" cy="110" r="4" fill="#18203a"/><line x1="160" y1="110" x2="${t.startsWith("d")?70:250}" y2="110" stroke="#d9480f" stroke-width="3"/>${t.startsWith("d")?`<line x1="160" y1="110" x2="250" y2="110" stroke="#d9480f" stroke-width="3"/>`:""}<text x="${t.startsWith("d")?160:205}" y="100" font-size="18" text-anchor="middle" fill="#d9480f">${t}</text>`)}
+function svgShape(kind,L){const t=(x,y,s,c)=>`<text x="${x}" y="${y}" font-size="17" text-anchor="middle" ${c?`fill="${c}"`:""}>${s}</text>`;
+  if(kind==="trap")return SV(320,210,`<polygon points="30,170 290,170 220,50 100,50" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><line x1="140" y1="50" x2="140" y2="170" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="6 5"/>`+t(160,196,L[0])+t(160,40,L[1])+t(190,118,L[2],"#d9480f"));
+  if(kind==="rombo")return SV(320,220,`<polygon points="160,20 290,110 160,200 30,110" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><line x1="30" y1="110" x2="290" y2="110" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="6 5"/><line x1="160" y1="20" x2="160" y2="200" stroke="#2f5bea" stroke-width="2.5" stroke-dasharray="6 5"/>`+t(90,102,L[0],"#d9480f")+t(196,160,L[1],"#2f5bea"));
+  return SV(320,200,`<polygon points="30,160 230,160 290,50 90,50" fill="#e8eefe" stroke="#18203a" stroke-width="3"/><line x1="200" y1="50" x2="200" y2="160" stroke="#d9480f" stroke-width="2.5" stroke-dasharray="6 5"/>`+t(130,186,L[0])+t(232,112,L[1],"#d9480f"))}
+function svgLine(m,b,v){const X=x=>40+x*48,ymin=Math.min(0,b)-1,ymax=m*5+b+1,Y=y=>190-(y-ymin)*170/(ymax-ymin);let s="";
+  for(let y=ymin;y<=ymax;y++)s+=`<line x1="40" x2="290" y1="${Y(y)}" y2="${Y(y)}" stroke="#dde2ef"/>`+((y-ymin)%2===0?`<text x="34" y="${Y(y)+4}" font-size="10" text-anchor="end" fill="#5b6584">${y}</text>`:"");
+  for(let x=0;x<=5;x++)s+=`<line y1="${Y(ymin)}" y2="${Y(ymax)}" x1="${X(x)}" x2="${X(x)}" stroke="#dde2ef"/><text x="${X(x)}" y="${Y(ymin)+14}" font-size="11" text-anchor="middle" fill="#5b6584">${x}</text>`;
+  s+=`<line x1="40" x2="290" y1="${Y(0)}" y2="${Y(0)}" stroke="#18203a" stroke-width="2"/><line x1="40" x2="40" y1="${Y(ymin)}" y2="${Y(ymax)}" stroke="#18203a" stroke-width="2"/><line x1="${X(0)}" y1="${Y(b)}" x2="${X(5)}" y2="${Y(5*m+b)}" stroke="#2f5bea" stroke-width="3"/>`;
+  for(let x=0;x<=5;x++)if(x!==v)s+=`<circle cx="${X(x)}" cy="${Y(m*x+b)}" r="4" fill="#2f5bea"/>`;
+  return SV(310,215,s+`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(ymin)}" y2="${Y(ymax)}" stroke="#d9480f" stroke-width="2" stroke-dasharray="5 4"/>`)}
+
+const L=(n,X,k,g,im)=>({n,X,k:{queEs:k[0],analogia:k[1],ejemplo:k[2],enExamen:k[3],errorComun:k[4],detail:k[5]},g,im:!!im});
+
+// ======================= MATEMÁTICAS 1° =======================
+const PROPS=[
+ ["¿Qué cuadrilátero tiene 4 lados iguales y 4 ángulos rectos?","Cuadrado",[["Rombo","El rombo tiene 4 lados iguales, pero sus ángulos NO son rectos."],["Rectángulo","El rectángulo tiene 4 ángulos rectos, pero no todos sus lados son iguales."],["Trapecio","El trapecio solo tiene un par de lados paralelos."]],"Cuadrado = lados iguales + ángulos de 90°."],
+ ["¿Qué cuadrilátero tiene 4 lados iguales pero sus ángulos NO son rectos?","Rombo",[["Cuadrado","El cuadrado sí tiene ángulos rectos."],["Rectángulo","El rectángulo no tiene todos sus lados iguales."],["Trapecio","El trapecio no tiene sus 4 lados iguales."]],"El rombo es como un cuadrado “aplastado”: lados iguales, ángulos de distinto tamaño."],
+ ["¿Qué cuadrilátero tiene 4 ángulos rectos y sus lados opuestos iguales, pero no todos sus lados iguales?","Rectángulo",[["Cuadrado","El cuadrado tiene los 4 lados iguales."],["Rombo","El rombo no tiene ángulos rectos."],["Trapecio","El trapecio no tiene 4 ángulos rectos."]],"Rectángulo: 4 ángulos de 90° y dos lados largos iguales y dos cortos iguales."],
+ ["¿Qué cuadrilátero tiene solo UN par de lados paralelos?","Trapecio",[["Romboide","El romboide tiene DOS pares de lados paralelos."],["Rectángulo","El rectángulo tiene dos pares de lados paralelos."],["Rombo","El rombo tiene dos pares de lados paralelos."]],"El trapecio tiene una base mayor y una base menor paralelas; los otros dos lados no lo son."],
+ ["¿Cuántos ángulos rectos (de 90°) tiene un rectángulo?","4",[["2","Todos sus ángulos son rectos, no solo dos."],["1","Ese sería un trapecio rectángulo."],["0","El rombo es el que no tiene ángulos rectos."]],"4 ángulos × 90° = 360°, la suma de cualquier cuadrilátero."],
+ ["¿Cuánto suman los ángulos interiores de cualquier cuadrilátero?","360°",[["180°","180° es la suma de un triángulo."],["90°","90° es solo un ángulo recto."],["540°","540° es la suma de un pentágono."]],"Una diagonal parte el cuadrilátero en 2 triángulos: 2 × 180° = 360°."],
+ ["¿Cuántas diagonales tiene un cuadrilátero?","2",[["4","4 son sus lados, no sus diagonales."],["1","Desde cada esquina sale una, y hay dos pares de esquinas opuestas."],["3","Un cuadrilátero tiene 2 diagonales; 3 no se puede."]],"Una diagonal une dos vértices opuestos: en un cuadrilátero hay 2."],
+ ["¿Qué cuadrilátero tiene lados opuestos paralelos e iguales, ángulos que NO son rectos y lados que no son todos iguales?","Romboide",[["Rombo","El rombo sí tiene los 4 lados iguales."],["Rectángulo","El rectángulo tiene ángulos rectos."],["Trapecio","El trapecio solo tiene un par de lados paralelos."]],"El romboide es como un rectángulo “inclinado”."],
+ ["¿Cuál de estas figuras NO es un cuadrilátero?","Pentágono",[["Rombo","El rombo tiene 4 lados: sí es cuadrilátero."],["Trapecio","El trapecio tiene 4 lados: sí es cuadrilátero."],["Cuadrado","El cuadrado tiene 4 lados: sí es cuadrilátero."]],"Cuadri = 4. El pentágono tiene 5 lados."],
+ ["Un cuadrado, ¿también es un rectángulo?","Sí, porque tiene 4 ángulos rectos",[["No, porque sus lados son iguales","Tener lados iguales no le quita sus 4 ángulos rectos."],["No, porque no tiene lados paralelos","El cuadrado sí tiene dos pares de lados paralelos."],["Solo si está acostado","La posición no cambia la figura."]],"Todo cuadrado cumple lo del rectángulo (4 ángulos de 90°), y además tiene lados iguales."],
+ ["¿Cuántos pares de lados paralelos tiene un paralelogramo?","2",[["1","Con 1 par sería trapecio."],["0","Paralelogramo significa justamente lados paralelos."],["4","Solo hay 4 lados, que forman 2 pares."]],"Para-lelo-gramo: sus lados opuestos son paralelos de dos en dos."],
+ ["¿En qué cuadrilátero las diagonales son iguales y se cortan en ángulo recto?","Cuadrado",[["Rectángulo","En el rectángulo son iguales pero no se cortan a 90°."],["Rombo","En el rombo se cortan a 90° pero no son iguales."],["Trapecio","En el trapecio no pasa ninguna de las dos cosas."]],"El cuadrado junta lo del rectángulo (diagonales iguales) y lo del rombo (se cortan a 90°)."],
+];
+
+const M1=[
+L("Números naturales y enteros","Los enteros son los naturales (1, 2, 3…), el 0 y los negativos (−1, −2…). En la recta numérica, más a la izquierda = más pequeño: −8 es menor que −3.",
+ ["Los números enteros juntan positivos, negativos y el cero. Se acomodan en la recta numérica.","Como los pisos de un edificio: el sótano −2 está más abajo que la planta baja (0) y que el piso 3.","−7 < −2, porque −7 está más lejos del 0 hacia la izquierda.","Te piden ordenar números o decir cuál es menor o mayor.","Pensar que −8 es mayor que −3 porque 8 es mayor que 3.","Entre dos negativos, es mayor el que está más cerca del 0. Cualquier positivo es mayor que cualquier negativo, y el 0 está en medio."],
+ j=>{const x=-(j+2),y=x-(j%3+2),z=j%5+1;return Q(`De estos números: ${z}, ${fmt(x)}, 0 y ${fmt(y)}, ¿cuál es el MENOR?`,fmt(y),[[fmt(x),`${fmt(x)} está más cerca del 0 que ${fmt(y)}, así que es mayor.`],["0","El 0 es mayor que cualquier número negativo."],[z,`${z} es positivo: es mayor que todos los negativos.`]],`En la recta numérica ${fmt(y)} es el que queda más a la izquierda: entre más lejos del 0 hacia la izquierda, más pequeño.`)}),
+L("Suma y resta con signo","Con signos iguales se suman y se queda el signo; con signos distintos se restan y gana el signo del número más grande sin signo: −5 + 8 = 3.",
+ ["Sumar y restar números positivos y negativos, como temperaturas o dinero que debes.","Si debes $5 (−5) y te dan $8, pagas y te quedan $3.","−9 + 4 = −5, porque 9 − 4 = 5 y gana el signo del 9 (negativo).","Problemas de temperatura, de pisos o de deudas.","Sumar 9 + 4 = 13 sin fijarte en que los signos son distintos.","Restar un número es sumar su contrario: 3 − (−2) = 3 + 2 = 5."],
+ j=>{const a=-(j+3),b=j%4+5,r=a+b;return Q(`En Toluca el termómetro marca ${fmt(a)} °C en la mañana y la temperatura sube ${b} °C. ¿Qué temperatura marca ahora?`,fmt(r)+" °C",[[fmt(a-b)+" °C","Bajaste en vez de subir: si sube, se suma."],[fmt(-r)+" °C",`El signo está al revés: gana el signo del número más grande sin signo (${Math.max(-a,b)}).`],[fmt(-a+b)+" °C",`Ignoraste el signo negativo de ${fmt(a)}.`],[fmt(r+1)+" °C","Revisa la resta de los números sin signo."]],`${fmt(a)} + ${b} = ${fmt(r)}: signos distintos se restan (${Math.max(-a,b)} − ${Math.min(-a,b)} = ${Math.abs(r)}) y se queda el signo del más grande.`)}),
+L("Multiplicación y división con signo","Ley de los signos: signos iguales dan +, signos distintos dan −. Ejemplo: (−4) × (−3) = 12 y 12 ÷ (−4) = −3.",
+ ["Multiplicar o dividir con negativos usando la ley de los signos.","El enemigo de mi enemigo es mi amigo: − por − da +.","(−6) × 2 = −12, porque los signos son distintos.","Operaciones directas o tablas de signos.","Pensar que menos por menos da menos.","+×+ = +, −×− = +, +×− = −, −×+ = −. Para dividir es exactamente igual."],
+ j=>{const x=-(j%7+2),y=-(j%5+3);if(j%2===0)return Q(`¿Cuánto es ${P(x)} × ${P(y)}?`,fmt(x*y),[[fmt(-x*y),"Menos por menos da MÁS."],[fmt(x+y),"Sumaste en vez de multiplicar."],[fmt(-(x+y)),"Sumaste los números; aquí se multiplica."],[fmt(x*y+1),"Revisa la tabla de multiplicar."]],`Signos iguales dan positivo: ${-x} × ${-y} = ${x*y}, y − × − = +.`);
+  const p=x*y;return Q(`¿Cuánto es ${p} ÷ ${P(x)}?`,fmt(y),[[fmt(-y),"Positivo entre negativo da NEGATIVO."],[fmt(x),"Ese es el divisor, no el resultado."],[fmt(p),"Copiaste el número sin dividir."],[fmt(y-1),"Revisa la división."],[fmt(y+1),"Revisa la división."]],`${p} ÷ ${-x} = ${-y}, y + ÷ − = −, así que da ${fmt(y)}.`)}),
+L("Fracciones: qué son","Una fracción dice cuántas partes tomas (numerador, arriba) de un entero partido en partes iguales (denominador, abajo): 3/8 = 3 de 8 rebanadas.",
+ ["Una fracción representa partes iguales de un entero.","Una pizza en 8 rebanadas: si te comes 3, comiste 3/8.","Si una barra tiene 5 partes y pintas 2, está pintado 2/5.","Te muestran una figura o un problema y preguntan qué fracción es.","Poner al revés: el total va ABAJO, no arriba.","Numerador = partes que tomas. Denominador = partes iguales en que se partió. Si las partes no son iguales, no es fracción."],
+ (j,im)=>{let d=j%5+4,n=j%3+1;const it=pick(["Una pizza","Un pastel","Una barra de chocolate","Una sandía"],j);
+  if(im){const F=[];for(let D=3;D<=8;D++)for(let N=1;N<D;N++)F.push([N,D]);[n,d]=F[(j<24?(j-3)/4:6+j-24)%F.length|0];return Q(`Observa la barra. ¿Qué fracción está pintada de amarillo?`,`${n}/${d}`,[[`${d}/${n}`,"Está al revés: el total de partes va abajo."],[`${d-n}/${d}`,"Esa es la parte que NO está pintada."],[`${n}/${d+n}`,"El denominador es el total de partes, no pintadas + total."],[`1/${d}`,"Esa es solo una de las partes."]],`Hay ${d} partes iguales y ${n} pintadas: ${n}/${d}.`,svgFrac(n,d))}
+  return Q(`${it} se parte en ${d} pedazos iguales y te comes ${n}. ¿Qué fracción te comiste?`,`${n}/${d}`,[[`${d}/${n}`,"Está al revés: el total de pedazos va abajo."],[`${d-n}/${d}`,"Eso es lo que sobró, no lo que te comiste."],[`${n}/${d+n}`,"El de abajo es el total de pedazos, no total + comidos."],[`1/${d}`,"Eso es un solo pedazo."]],`Partes que tomas (${n}) sobre partes iguales del entero (${d}): ${n}/${d}.`)},true),
+L("Suma y resta de fracciones","Con el mismo denominador, solo sumas los de arriba: 2/7 + 3/7 = 5/7. Si son distintos, primero los igualas: 1/4 + 1/8 = 2/8 + 1/8 = 3/8.",
+ ["Juntar o quitar partes de un entero cuando las partes son del mismo tamaño.","Solo puedes sumar rebanadas del mismo tamaño: no se suman octavos con cuartos sin convertirlos.","1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2.","Operaciones directas o problemas de recetas y pasteles.","Sumar también los denominadores: 1/4 + 1/4 NO es 2/8.","Para igualar denominadores multiplica arriba y abajo por el mismo número. Al final simplifica si se puede."],
+ j=>{const d=j%5+3,a=j%3+1,b=j%4+1;if(j%2===0)return Q(`¿Cuánto es ${a}/${d} + ${b}/${d}?`,fr(a+b,d),[[fr(a+b,2*d),"Sumaste también los denominadores; el de abajo se queda igual."],[fr(a*b,d),"Multiplicaste los numeradores en vez de sumarlos."],[fr(a+b,d*d),"Multiplicaste los denominadores; si son iguales, se quedan igual."],[fr(a+b+1,d),"Revisa la suma de arriba."]],`Mismo denominador: se suman solo los de arriba: ${a} + ${b} = ${a+b}, queda ${a+b}/${d}${fr(a+b,d)!==(a+b)+"/"+d?" = "+fr(a+b,d):""}.`);
+  const D=2*d;return Q(`¿Cuánto es ${a}/${d} + ${b}/${D}?`,fr(2*a+b,D),[[fr(a+b,d+D),"Sumaste arriba con arriba y abajo con abajo: así no se hace."],[fr(a+b,D),`Cambiaste el denominador a ${D} pero no multiplicaste el ${a} por 2.`],[fr(2*a+b,d),`El denominador común es ${D}, no ${d}.`],[fr(a+b,d),"No igualaste los denominadores."]],`${a}/${d} = ${2*a}/${D}. Luego ${2*a}/${D} + ${b}/${D} = ${2*a+b}/${D}${fr(2*a+b,D)!==(2*a+b)+"/"+D?" = "+fr(2*a+b,D):""}.`)}),
+L("Multiplicación de fracciones","Para multiplicar fracciones: arriba por arriba y abajo por abajo. 2/3 × 4/5 = 8/15. “La mitad de” es multiplicar por 1/2.",
+ ["Multiplicar fracciones es sacar una parte de otra parte.","La mitad de media pizza es 1/2 × 1/2 = 1/4 de pizza.","3/4 × 2/5 = 6/20 = 3/10.","Operaciones directas o “¿cuánto es 2/3 de 3/4?”.","Cruzar los números (eso es para dividir) o sumar en vez de multiplicar.","No necesitas igualar denominadores. Simplifica al final dividiendo arriba y abajo entre el mismo número."],
+ j=>{const a=j%4+1,b=a+j%3+1,c=j%5+1,d=c+j%2+2;const t=j%2?`¿Cuánto es ${a}/${b} de ${c}/${d}?`:`¿Cuánto es ${a}/${b} × ${c}/${d}?`;return Q(t,fr(a*c,b*d),[[fr(a+c,b+d),"Sumaste en vez de multiplicar."],[fr(a*d,b*c),"Multiplicaste cruzado: eso es para DIVIDIR fracciones."],[fr(a*c,b+d),"Abajo también se multiplica, no se suma."],[fr(a+c,b*d),"Arriba también se multiplica."]],`Arriba: ${a} × ${c} = ${a*c}. Abajo: ${b} × ${d} = ${b*d}. Resultado: ${a*c}/${b*d}${fr(a*c,b*d)!==(a*c)+"/"+(b*d)?" = "+fr(a*c,b*d):""}.`)}),
+L("Decimales","Para sumar decimales acomodas el punto uno debajo del otro: 12.50 + 7.75 = 20.25. Los centavos son décimos y centésimos de peso.",
+ ["Los decimales son partes de un entero escritas con punto: 0.5 = medio.","Como el dinero: $0.50 son 50 centavos, la mitad de un peso.","$15.75 + $8.50 = $24.25.","Cuentas de la tiendita, precios y cambio.","No alinear el punto o no llevar el 1 cuando los centavos pasan de 100.","Completa con ceros para que tengan los mismos decimales (8.5 = 8.50). Suma como siempre y baja el punto en el mismo lugar."],
+ j=>{const x=10+j+pick([0.5,0.25,0.75,0.2,0.6],j),y=7+j%4+pick([0.75,0.5,0.9,0.85,0.6],j),s=x+y,c=(x%1)+(y%1)>=1;
+  return Q(`En la tiendita compras un refresco de ${money(x)} y unas papas de ${money(y)}. ¿Cuánto pagas en total?`,money(s),[[money(c?s-1:s+1),c?"No llevaste el 1 que sale al sumar los centavos.":"Llevaste 1 peso de más: los centavos no pasaron de 100."],[money(Math.floor(x)+Math.floor(y)),"Ignoraste los centavos."],[money(s+0.1),"Acomoda bien el punto decimal, uno debajo del otro."],[money(s-0.05),"Revisa la suma de los centavos."]],`${x.toFixed(2)} + ${y.toFixed(2)} = ${s.toFixed(2)}: suma con el punto alineado${c?" y lleva 1 peso porque los centavos pasan de 100":""}.`)}),
+L("Porcentajes fáciles","Porcentaje = partes de cada 100. El 10% es dividir entre 10, el 50% es la mitad y el 25% es la cuarta parte: 25% de $400 = $100.",
+ ["Un porcentaje dice cuánto de cada 100 tomas.","Si de 100 alumnos 30 usan lentes, el 30% usa lentes.","20% de $300 = 300 × 20 ÷ 100 = $60.","Descuentos en tiendas y calificaciones.","Restar el porcentaje como si fuera dinero ($300 − 20) o dividir entre 10 en vez de 100.","Truco: saca el 10% (÷10) y luego multiplícalo: 30% = 3 veces el 10%. Para el precio final: precio − descuento."],
+ j=>{const N=(j+2)*20,p=pick([10,20,25,50,75],j),a=p*N/100;return Q(`Unos tenis cuestan $${N} y tienen ${p}% de descuento. ¿De cuánto es el descuento?`,"$"+a,[["$"+(N-a),"Eso es lo que pagas, no el descuento."],["$"+p,"Solo copiaste el número del porcentaje."],["$"+(N*p/10),"Dividiste entre 10 en vez de entre 100."],["$"+(N-p),"Restaste el porcentaje como si fueran pesos."]],`${p}% de ${N} = ${N} × ${p} ÷ 100 = ${a}.`)}),
+L("Proporcionalidad","Dos cantidades son proporcionales si al doble le toca el doble. Primero sacas cuánto vale 1: si 3 cuadernos cuestan $27, uno cuesta $9.",
+ ["Cuando una cantidad crece, la otra crece en la misma proporción.","Si 1 taco cuesta $15, 4 tacos cuestan 4 veces más: $60.","5 lápices cuestan $40 → 1 lápiz $8 → 7 lápices $56.","Tablas de precios o problemas de compras.","Sumar en vez de multiplicar: no basta con sumar los cuadernos extra al precio.","Valor unitario = total ÷ cantidad. Luego multiplicas por lo que te piden."],
+ j=>{const u=j%5+8,k=j%3+2,m=k+j%4+2,c=k*u;return Q(`Si ${k} cuadernos cuestan $${c}, ¿cuánto cuestan ${m} cuadernos?`,"$"+m*u,[["$"+(c+m),"Sumaste cuadernos y pesos."],["$"+c*m,`Multiplicaste por el precio de ${k}, no por el de 1.`],["$"+(m-k)*u,"Solo calculaste los cuadernos de más."],["$"+u,"Ese es el precio de un cuaderno."]],`1 cuaderno: ${c} ÷ ${k} = $${u}. Entonces ${m} × ${u} = $${m*u}.`)}),
+L("Regla de tres","La regla de tres resuelve proporciones: multiplicas cruzado y divides. Si 2 personas usan 150 g, 6 personas usan 150 × 6 ÷ 2 = 450 g.",
+ ["Un método para encontrar un dato que falta en una proporción.","Como una receta: si cocinas para más gente, aumentas todo en la misma proporción.","4 vasos → 2 L de agua; 10 vasos → 2 × 10 ÷ 4 = 5 L.","Recetas, mapas, velocidades y precios.","Multiplicar sin dividir entre el dato que acompaña.","Acomoda: a → b, c → x. Entonces x = b × c ÷ a."],
+ j=>{const p=j%3+2,per=(j%4+2)*25,Pp=p+j%5+1,g=p*per;return Q(`Para ${p} personas usas ${g} g de arroz. ¿Cuántos gramos necesitas para ${Pp} personas?`,(Pp*per)+" g",[[(g+Pp)+" g","Sumaste personas con gramos."],[(g*Pp)+" g",`Multiplicaste sin dividir entre ${p}.`],[(g+Pp-p)+" g","Sumaste las personas de más como si fueran gramos."],[per+" g","Eso es lo de 1 persona."]],`Regla de tres: ${g} × ${Pp} ÷ ${p} = ${Pp*per} g.`)}),
+L("Potencias sencillas","Una potencia es multiplicar un número por sí mismo varias veces: 3³ = 3 × 3 × 3 = 27. La base es el 3 y el exponente (3) dice cuántas veces.",
+ ["La potencia es una multiplicación repetida.","Como un chisme: 1 persona le cuenta a 2, cada una a 2 más… 2 × 2 × 2 crece rápido.","5² = 5 × 5 = 25 (no 10).","Calcular potencias o áreas de cuadrados.","Multiplicar la base por el exponente: 4² NO es 8.","Cualquier número a la 1 es él mismo; a la 0 es 1. El cuadrado de 10 es 100 y el cubo es 1000."],
+ j=>{let b,e;if(j%2===0){b=j/2+2;e=2}else{const k=(j-1)/2;b=k%6+2;e=3+Math.floor(k/6)}const v=b**e;return Q(`¿Cuánto es ${b}${sup(e)}?`,v,[[b*e,"Multiplicaste la base por el exponente."],[b+e,"Sumaste la base y el exponente."],[b**(e-1),"Te faltó multiplicar una vez más."],[v+b,"Multiplicaste una vez de más."]],`${b}${sup(e)} = ${Array(e).fill(b).join(" × ")} = ${v}.`)}),
+L("Raíz cuadrada sencilla","La raíz cuadrada busca el número que multiplicado por sí mismo da el que tienes: √49 = 7 porque 7 × 7 = 49.",
+ ["La raíz cuadrada es lo contrario de elevar al cuadrado.","Si un piso cuadrado tiene 36 losetas, cada lado tiene 6 losetas.","√81 = 9 porque 9 × 9 = 81.","Raíces directas o el lado de un cuadrado con su área.","Dividir entre 2: √64 NO es 32.","Memoriza los cuadrados del 1 al 15: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225."],
+ j=>{const n=j+2,u=j%2?" m":"";const t=j%2?`Un terreno cuadrado tiene ${n*n} m² de área. ¿Cuánto mide cada lado?`:`¿Cuánto es √${n*n}?`;return Q(t,n+u,[[(n*n/2)+u,"Dividiste entre 2; la raíz busca el número que por sí mismo da el total."],[(n+1)+u,`${n+1} × ${n+1} = ${(n+1)**2}, no ${n*n}.`],[(n-1)+u,`${n-1} × ${n-1} = ${(n-1)**2}, no ${n*n}.`],[(2*n)+u,"Multiplicaste por 2."]],`${n} × ${n} = ${n*n}, así que √${n*n} = ${n}.`)}),
+L("Álgebra: qué es x","En álgebra la letra x guarda un número que no conocemos. 3x significa 3 por x: si x = 5, entonces 3x + 2 = 15 + 2 = 17.",
+ ["El álgebra usa letras para representar números.","x es como una caja cerrada con un número adentro.","Si x = 4, entonces 2x + 1 = 2 × 4 + 1 = 9.","Te dan el valor de x y te piden sustituir.","Pegar los números: si x = 5, 3x NO es 35, es 3 × 5 = 15.","Sustituir: cambias la x por su valor y luego haces primero la multiplicación y después la suma."],
+ j=>{const v=j%5+2,a=j%4+2,b=j%7+1;return Q(`Si x = ${v}, ¿cuánto vale ${a}x + ${b}?`,a*v+b,[[Number(`${a}${v}`)+b,`Pegaste el ${a} y el ${v}; ${a}x significa ${a} × x.`],[a+v+b,`Sumaste ${a} + x; ${a}x es multiplicar.`],[a*(v+b),"Sumaste antes de multiplicar."],[a*v,`Te faltó sumar el ${b}.`]],`${a}x + ${b} = ${a} × ${v} + ${b} = ${a*v} + ${b} = ${a*v+b}.`)}),
+L("Expresiones algebraicas","Solo se suman términos semejantes (misma letra): 3x + 5x = 8x. Un número sin letra no se junta con las x: 4x + 2 se queda así.",
+ ["Una expresión algebraica mezcla números, letras y operaciones.","Manzanas con manzanas: 3 manzanas + 5 manzanas = 8 manzanas, pero no se juntan con naranjas.","2x + 7 + 4x = 6x + 7.","Simplificar o reducir términos semejantes.","Pensar que x + x = x² (es 2x) o juntar números con x.","Términos semejantes = misma letra con el mismo exponente. Sumas los números de adelante (coeficientes) y dejas la letra."],
+ j=>{const a=j%5+2,b=j%7+3,c=j%6+1;if(j%2===0)return Q(`Simplifica: ${a}x + ${b}x`,`${a+b}x`,[[`${a+b}x²`,"Sumar x + x no da x²."],[`${a*b}x`,"Multiplicaste los coeficientes; se suman."],[`${a+b}`,"Se te olvidó la x."]],`Términos semejantes: ${a} + ${b} = ${a+b}, queda ${a+b}x.`);
+  return Q(`Simplifica: ${a}x + ${c} + ${b}x`,`${a+b}x + ${c}`,[[`${a+b+c}x`,`No puedes sumar el ${c} con los términos que tienen x.`],[`${a+b}x² + ${c}`,"Sumar x + x no da x²."],[`${a+c}x + ${b}`,`Juntaste el ${c} con ${a}x; se juntan ${a}x y ${b}x.`]],`Juntas las x: ${a}x + ${b}x = ${a+b}x. El ${c} se queda solo: ${a+b}x + ${c}.`)}),
+L("Ecuaciones de 1er grado (1)","Una ecuación es una balanza: lo que haces de un lado lo haces del otro. x + 7 = 12 → x = 12 − 7 = 5. 4x = 20 → x = 20 ÷ 4 = 5.",
+ ["Resolver una ecuación es encontrar el valor de x que hace verdadera la igualdad.","Una balanza equilibrada: si quitas 7 de un lado, quitas 7 del otro.","x + 9 = 15 → x = 6. Comprueba: 6 + 9 = 15 ✔.","Ecuaciones de un paso: suma o multiplicación.","Pasar el número con la misma operación: lo que suma pasa restando y lo que multiplica pasa dividiendo.","Siempre puedes comprobar sustituyendo tu respuesta en la ecuación."],
+ j=>{const x=j+3,a=j%6+2;if(j%2===0)return Q(`Resuelve: x + ${a} = ${x+a}`,`x = ${x}`,[[`x = ${x+2*a}`,`El ${a} pasa RESTANDO, no sumando.`],[`x = ${x+a}`,`Te faltó quitar el ${a}.`],[`x = ${a}`,"Ese es el número que se suma, no x."]],`x = ${x+a} − ${a} = ${x}. Comprueba: ${x} + ${a} = ${x+a} ✔.`);
+  return Q(`Resuelve: ${a}x = ${a*x}`,`x = ${x}`,[[`x = ${a*x-a}`,`El ${a} multiplica, así que pasa DIVIDIENDO, no restando.`],[`x = ${a*a*x}`,`Multiplicaste por ${a}; debes dividir.`],[`x = ${a*x+a}`,"Sumaste; debes dividir."]],`x = ${a*x} ÷ ${a} = ${x}. Comprueba: ${a} × ${x} = ${a*x} ✔.`)}),
+L("Ecuaciones de 1er grado (2)","Para 3x + 4 = 19: primero quitas el 4 (19 − 4 = 15) y luego divides entre 3 (15 ÷ 3 = 5). Primero suma/resta, después división.",
+ ["Ecuaciones de dos pasos: un número suma y otro multiplica a la x.","Como desenvolver un regalo: quitas primero el moño (lo que suma) y luego la caja (lo que multiplica).","2x + 3 = 11 → 2x = 8 → x = 4.","Ecuaciones de dos pasos y comprobar la solución.","Dividir antes de restar, o pasar el número con la misma operación.","Comprueba siempre: sustituye x y verifica que los dos lados den lo mismo."],
+ j=>{const x=j%9+2,a=j%4+2,b=j%5+1,c=a*x+b;return Q(`Resuelve: ${a}x + ${b} = ${c}`,`x = ${x}`,[[`x = ${fr(c+b,a)}`,`Sumaste el ${b}; debe pasar restando.`],[`x = ${c-b}`,`Te faltó dividir entre ${a}.`],[`x = ${fr(c,a)}`,`Te faltó quitar primero el ${b}.`],[`x = ${x+1}`,`Comprueba: ${a} × ${x+1} + ${b} = ${a*(x+1)+b}, no ${c}.`]],`${a}x = ${c} − ${b} = ${c-b}; x = ${c-b} ÷ ${a} = ${x}.`)}),
+L("Problemas con ecuaciones","Para resolver un problema: llamas x a lo que no sabes, escribes la ecuación y la resuelves. “Pedro tiene 3 más que Juan” → Pedro = x + 3.",
+ ["Traducir un problema con palabras a una ecuación.","Es como traducir del español al idioma de las matemáticas.","Juan tiene x canicas y Pedro x + 4. Juntos 20 → 2x + 4 = 20 → x = 8.","Problemas de edades, dinero o canicas.","Dividir el total a la mitad sin quitar lo que uno tiene de más.","“El doble” = 2x, “3 más que” = x + 3, “la mitad” = x ÷ 2. Al final contesta lo que te preguntaron."],
+ j=>{const n=j+5,k=j%4+2,T=2*n+k;return Q(`Juan y Pedro juntan ${T} canicas. Pedro tiene ${k} más que Juan. ¿Cuántas canicas tiene Juan?`,n,[[n+k,"Esas son las de Pedro."],[fr(T,2),`Repartiste a la mitad sin quitar las ${k} de más.`],[T-k,"Ese es el doble de lo de Juan; falta dividir entre 2."]],`x + (x + ${k}) = ${T} → 2x = ${T-k} → x = ${n}.`)}),
+L("Plano cartesiano","Un punto se escribe (x, y): primero lo horizontal y luego lo vertical. Los cuadrantes van I (+,+), II (−,+), III (−,−) y IV (+,−).",
+ ["El plano cartesiano son dos rectas numéricas: eje x horizontal y eje y vertical.","Como buscar un asiento en el cine: primero la columna, luego la fila.","El punto (−3, 2) está 3 a la izquierda y 2 arriba: cuadrante II.","Ubicar puntos, leer coordenadas o decir el cuadrante.","Poner las coordenadas al revés (y, x).","Cuadrante I arriba a la derecha y se cuenta en sentido contrario al reloj: II arriba izquierda, III abajo izquierda, IV abajo derecha."],
+ (j,im)=>{const sx=[1,-1,-1,1][j%4],sy=[1,1,-1,-1][j%4],x=sx*(j%5+1),y=sy*(j%3+2),C=["I","II","III","IV"][j%4];
+  if(im)return Q("¿Cuáles son las coordenadas del punto P?",`(${fmt(x)}, ${fmt(y)})`,[[`(${fmt(y)}, ${fmt(x)})`,"Está al revés: primero x (horizontal) y luego y (vertical)."],[`(${fmt(-x)}, ${fmt(y)})`,"Revisa el signo de x: ¿P está a la izquierda o a la derecha?"],[`(${fmt(x)}, ${fmt(-y)})`,"Revisa el signo de y: ¿P está arriba o abajo?"],[`(${fmt(-x)}, ${fmt(-y)})`,"Los dos signos están al revés."]],`P está ${Math.abs(x)} a la ${x>0?"derecha":"izquierda"} y ${Math.abs(y)} ${y>0?"arriba":"abajo"}: (${fmt(x)}, ${fmt(y)}).`,svgPlane(x,y));
+  const R={I:"Cuadrante I es (+, +).",II:"Cuadrante II es (−, +).",III:"Cuadrante III es (−, −).",IV:"Cuadrante IV es (+, −)."};return Q(`¿En qué cuadrante está el punto (${fmt(x)}, ${fmt(y)})?`,"Cuadrante "+C,["I","II","III","IV"].filter(c=>c!==C).map(c=>["Cuadrante "+c,R[c]+" Fíjate en los signos del punto."]),`x es ${x>0?"positivo":"negativo"} y y es ${y>0?"positivo":"negativo"}: cuadrante ${C}.`)},true),
+L("Ángulos","Ángulos complementarios suman 90° y suplementarios suman 180°. El complemento de 35° es 55° y su suplemento es 145°.",
+ ["Un ángulo es la abertura entre dos líneas; se mide en grados con el transportador.","Las manecillas del reloj a las 3:00 forman un ángulo recto (90°).","El suplemento de 120° es 180° − 120° = 60°.","Calcular complementos, suplementos o clasificar ángulos.","Confundir complemento (90°) con suplemento (180°).","Agudo < 90°, recto = 90°, obtuso entre 90° y 180°, llano = 180°. Truco: C de complemento va antes que S de suplemento, como 90 antes que 180."],
+ j=>{const a=12+j*2,s=j%2===1,r=s?180-a:90-a;return Q(`¿Cuál es el ${s?"suplemento":"complemento"} de un ángulo de ${a}°?`,r+"°",[[(s?90-a:180-a)+"°",s?"Usaste 90°: eso es el complemento.":"Usaste 180°: eso es el suplemento."],[(360-a)+"°","360° es una vuelta completa, no aplica aquí."],[a+"°","Ese es el mismo ángulo."],[(r+10)+"°","Revisa la resta."]],`${s?"Suplementarios suman 180°":"Complementarios suman 90°"}: ${s?180:90}° − ${a}° = ${r}°.`)}),
+L("Triángulos","Los 3 ángulos de cualquier triángulo suman 180°. Si dos miden 50° y 60°, el tercero mide 180° − 110° = 70°.",
+ ["El triángulo es la figura de 3 lados y 3 ángulos.","Si cortas las 3 esquinas de un triángulo de papel y las juntas, forman una línea recta (180°).","Ángulos 90° y 40° → el tercero es 50°.","Encontrar el ángulo que falta o clasificar triángulos.","Usar 360° (eso es en los cuadriláteros).","Por lados: equilátero (3 iguales), isósceles (2 iguales), escaleno (ninguno). Por ángulos: acutángulo, rectángulo, obtusángulo."],
+ (j,im)=>{const a=30+j%8*5,b=40+j%5*4,c=180-a-b;const W=[[(360-a-b)+"°","Los ángulos de un triángulo suman 180°, no 360°."],[(a+b)+"°","Esa es la suma de los dos que ya tienes."],[(180-a)+"°",`Te faltó restar también el ${b}°.`],[(c+10)+"°","Revisa la resta."]];
+  if(im)return Q("En el triángulo de la figura, ¿cuánto mide el ángulo marcado con “?”",c+"°",W,`180° − ${a}° − ${b}° = ${c}°.`,svgTri(a,b));
+  return Q(`Un triángulo tiene dos ángulos de ${a}° y ${b}°. ¿Cuánto mide el tercero?`,c+"°",W,`180° − ${a}° − ${b}° = ${c}°.`)},true),
+L("Cuadriláteros","Un cuadrilátero tiene 4 lados y sus ángulos suman 360°. Cuadrado, rectángulo, rombo, romboide y trapecio son cuadriláteros.",
+ ["Figuras de 4 lados y 4 ángulos.","Como una mesa: el tablero puede ser cuadrado o rectangular, siempre con 4 lados.","Si tres ángulos miden 90°, 90° y 100°, el cuarto mide 80°.","Reconocer cuadriláteros por sus lados y ángulos, o calcular un ángulo.","Usar 180° (eso es del triángulo).","Paralelogramos: cuadrado, rectángulo, rombo, romboide (2 pares de lados paralelos). Trapecio: 1 par."],
+ j=>{if(j%3===0){const p=PROPS[Math.floor(j/3)%PROPS.length];return Q(p[0],p[1],p[2],p[3])}const a=80+j,b=95+j%4*5,c=70+j%6*3,s=a+b+c;return Q(`Un cuadrilátero tiene tres ángulos de ${a}°, ${b}° y ${c}°. ¿Cuánto mide el cuarto?`,(360-s)+"°",[[s+"°","Esa es la suma de los tres que ya tienes."],[(360-a-b)+"°",`Te faltó restar también el ${c}°.`],[Math.abs(180-s)+"°","Usaste 180°: eso es del triángulo, el cuadrilátero suma 360°."],[(370-s)+"°","Revisa la resta."]],`360° − (${a}° + ${b}° + ${c}°) = 360° − ${s}° = ${360-s}°.`)}),
+L("Perímetro","El perímetro es la medida del contorno: sumas todos los lados. Rectángulo de 8 × 3: 8 + 3 + 8 + 3 = 22 cm.",
+ ["El perímetro es lo que mide la orilla de una figura.","Como poner cinta alrededor de un cuaderno: lo que gastas de cinta es el perímetro.","Cuadrado de lado 6 cm → 4 × 6 = 24 cm.","Calcular perímetros de rectángulos, cuadrados o figuras con medidas.","Confundir perímetro (se suma) con área (se multiplica).","Rectángulo: 2 × (largo + ancho). Cuadrado: 4 × lado. Las unidades son lineales (cm), no cm²."],
+ (j,im)=>{const l=j+5,a=j%4+2;if(j%2===0||im)return Q(im?"¿Cuál es el perímetro del rectángulo de la figura?":`Un rectángulo mide ${l} cm de largo y ${a} cm de ancho. ¿Cuál es su perímetro?`,2*(l+a)+" cm",[[l*a+" cm","Multiplicaste: eso es el área."],[(l+a)+" cm","Solo sumaste dos lados; son cuatro."],[(2*l+a)+" cm","Te faltó un lado."]],`2 × (${l} + ${a}) = ${2*(l+a)} cm.`,im?svgRect(l,a,"cm"):"");
+  const s=j+2;return Q(`Un cuadrado mide ${s} cm de cada lado. ¿Cuál es su perímetro?`,4*s+" cm",[[s*s+" cm","Multiplicaste lado × lado: eso es el área."],[2*s+" cm","El cuadrado tiene 4 lados, no 2."],[(s+4)+" cm","Sumaste 4 en vez de multiplicar por 4."]],`4 × ${s} = ${4*s} cm.`)},true),
+L("Área","El área es lo que cubre una figura por dentro. Rectángulo: base × altura. Triángulo: base × altura ÷ 2. Se mide en cm² o m².",
+ ["El área es la superficie de una figura.","Como contar cuántas losetas cuadradas caben en el piso.","Triángulo de base 10 y altura 6: 10 × 6 ÷ 2 = 30 cm².","Calcular áreas de rectángulos, cuadrados y triángulos.","En el triángulo olvidar dividir entre 2.","Un triángulo es la mitad de un rectángulo con la misma base y altura; por eso se divide entre 2."],
+ (j,im)=>{if(j%2===0){const l=j+4,a=j%5+2;return Q(im?"¿Cuál es el área del rectángulo de la figura?":`Un rectángulo mide ${l} m de base y ${a} m de altura. ¿Cuál es su área?`,l*a+" m²",[[2*(l+a)+" m²","Sumaste el contorno: eso es el perímetro."],[(l+a)+" m²","Sumaste; el área se multiplica."],[(l*a/2)+" m²","Dividiste entre 2: eso es para triángulos."]],`${l} × ${a} = ${l*a} m².`,im?svgRect(l,a,"m"):"")}
+  const b=2*(j%7+2),h=j%5+3;return Q(im?"¿Cuál es el área del triángulo de la figura?":`Un triángulo tiene ${b} cm de base y ${h} cm de altura. ¿Cuál es su área?`,b*h/2+" cm²",[[b*h+" cm²","Te faltó dividir entre 2."],[(b+h)+" cm²","Sumaste; el área se multiplica."],[(b+h)*2+" cm²","Eso parece un perímetro, no un área."]],`${b} × ${h} ÷ 2 = ${b*h/2} cm².`,im?svgTriBH(b,h):"")},true),
+L("Volumen de prismas","El volumen dice cuánto cabe dentro de un cuerpo: largo × ancho × alto. Una caja de 5 × 4 × 3 tiene 60 cm³.",
+ ["El volumen es el espacio que ocupa un cuerpo.","Cuántos cubitos de azúcar caben en una caja.","Caja de 10 × 2 × 3 cm → 60 cm³.","Volumen de cajas, peceras y cubos.","Sumar las medidas o calcular solo la base.","Las unidades son cúbicas (cm³). Un cubo de arista 2 tiene 2 × 2 × 2 = 8 cm³. 1 L = 1000 cm³."],
+ (j,im)=>{const l=j%6+2,a=j%4+2,h=j%5+1,V=l*a*h;return Q(im?"¿Cuál es el volumen de la caja de la figura?":`Una caja mide ${l} cm de largo, ${a} cm de ancho y ${h} cm de alto. ¿Cuál es su volumen?`,V+" cm³",[[(l+a+h)+" cm³","Sumaste las medidas; se multiplican."],[l*a+" cm³","Solo calculaste la base; falta × alto."],[2*(l*a+l*h+a*h)+" cm³","Eso es el área de todas las caras, no el volumen."],[(V+l)+" cm³","Revisa la multiplicación."]],`${l} × ${a} × ${h} = ${V} cm³.`,im?svgBox(l,a,h):"")},true),
+L("Probabilidad y gráficas","Probabilidad = casos favorables ÷ casos totales. En una bolsa con 3 rojas y 5 azules, P(roja) = 3/8. Las gráficas de barras muestran cantidades.",
+ ["La probabilidad mide qué tan posible es que pase algo; las gráficas ordenan datos.","Rifa: si compras 2 boletos de 50, tienes 2/50 de ganar.","Dado: P(sacar 6) = 1/6.","Bolsas con canicas, dados, y leer gráficas de barras.","Dividir entre los otros casos en vez de entre el TOTAL.","Probabilidad va de 0 (imposible) a 1 (seguro). En una gráfica de barras primero lee la escala del eje."],
+ (j,im)=>{if(j%2===0&&!im){const r=j%5+2,b=j%4+2,g=j%3+2,T=r+b+g;return Q(`En una bolsa hay ${r} canicas rojas, ${b} azules y ${g} verdes. Si sacas una sin ver, ¿cuál es la probabilidad de que sea roja?`,fr(r,T),[[fr(r,b+g),"Dividiste entre las otras canicas; va entre el TOTAL."],[fr(1,T),"Esa sería si solo hubiera 1 roja."],[String(r),"Eso es cuántas rojas hay, no la probabilidad."],[fr(b,T),"Esa es la de sacar azul."]],`Favorables ${r}, total ${r}+${b}+${g} = ${T}: ${r}/${T}${fr(r,T)!==r+"/"+T?" = "+fr(r,T):""}.`)}
+  const it=pick(["tortas","jugos","tamales","elotes","quesadillas"],Math.floor(j/7)),D=["Lun","Mar","Mié","Jue","Vie"],v=D.map((_,i)=>2+(j+i*3)%7),S=v.reduce((x,y)=>x+y,0),mx=Math.max(...v);
+  return Q(im?`La gráfica muestra las ${it} vendidas en la semana. ¿Cuántas se vendieron en total?`:`En la cooperativa se vendieron ${it}: lunes ${v[0]}, martes ${v[1]}, miércoles ${v[2]}, jueves ${v[3]} y viernes ${v[4]}. ¿Cuántas se vendieron en total?`,S,[[mx,"Ese es solo el día que más se vendió."],[S-v[4],"Te faltó sumar el viernes."],[S+2,"Revisa la suma."],[S/5,"Eso es el promedio, no el total."]],`${v.join(" + ")} = ${S}.`,im?svgBars(D,v,it+" vendidas"):"")},true),
+];
+
+// ======================= MATEMÁTICAS 2° =======================
+const EQ=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[1,20],[9,20],[1,25],[3,25]];
+const M2=[
+L("Repaso: enteros y fracciones","Restar un negativo es sumar: (−7) − (−3) = −7 + 3 = −4. Una fracción de una cantidad: 3/4 de 40 = 40 ÷ 4 × 3 = 30.",
+ ["Repaso de operaciones con signo y de fracciones de una cantidad.","Quitar una deuda es como ganar dinero: − (−3) = + 3.","2/5 de 30 = 30 ÷ 5 × 2 = 12.","Restas con negativos y “¿cuánto es 2/3 de…?”.","Escribir (−7) − (−3) = −10.","Para sacar a/b de N: divide N entre b y multiplica por a."],
+ j=>{if(j%2===0){const a=j+2,b=j%6+3;return Q(`¿Cuánto es (${fmt(-a)}) − (${fmt(-b)})?`,fmt(-a+b),[[fmt(-a-b),`Restar un negativo es sumar: −(−${b}) = +${b}.`],[fmt(a+b),"Perdiste el signo del primer número."],[fmt(a-b),"El signo del resultado está al revés."],[fmt(-a+b+1),"Revisa la resta."]],`(${fmt(-a)}) − (${fmt(-b)}) = ${fmt(-a)} + ${b} = ${fmt(-a+b)}.`)}
+  const d=pick([2,3,4,5],(j-1)/2),n=1+(j>>2)%Math.max(1,d-1),N=d*(j%7+3),r=n*N/d;return Q(`¿Cuánto es ${n}/${d} de ${N}?`,r,[[N/d,`Solo dividiste entre ${d}; te faltó multiplicar por ${n}.`],[N*n,`Multiplicaste sin dividir entre ${d}.`],[N-r,"Esa es la parte que sobra."],[r+d,"Revisa la cuenta."]],`${N} ÷ ${d} = ${N/d}; ${N/d} × ${n} = ${r}.`)}),
+L("Números decimales y porcentaje","Para aumentar un porcentaje: saca el porcentaje y súmalo. $2,000 + 15% = 2,000 + 300 = $2,300. 15% = 0.15.",
+ ["Usar porcentajes para aumentos, descuentos e IVA.","El IVA en México es 16%: a un precio de $100 le sumas $16.","$800 con 25% de aumento: 800 × 0.25 = 200 → $1,000.","Precios con aumento, descuento o IVA.","Sumar el número del porcentaje como si fueran pesos ($800 + 25).","Atajo: precio con aumento de p% = precio × (1 + p/100). Con descuento = precio × (1 − p/100)."],
+ j=>{const Pp=(j+4)*100,p=pick([10,15,20,25,5,30],j),inc=Pp*p/100;return Q(`Un celular cuesta $${Pp} y su precio sube ${p}%. ¿Cuál es el nuevo precio?`,"$"+(Pp+inc),[["$"+inc,"Ese es solo el aumento; falta sumarlo al precio."],["$"+(Pp+p),"Sumaste el número del porcentaje como si fueran pesos."],["$"+(Pp-inc),"Restaste: eso sería un descuento."],["$"+(Pp+inc*2),"Sumaste el aumento dos veces."]],`${p}% de ${Pp} = ${inc}. Nuevo precio: ${Pp} + ${inc} = $${Pp+inc}.`)}),
+L("Proporcionalidad directa","En la proporcionalidad directa y = k·x: si x crece, y crece igual. k es la constante: si 3 kg cuestan $45, k = 45 ÷ 3 = 15.",
+ ["Dos cantidades que aumentan o disminuyen en la misma proporción.","Más litros de gasolina, más pagas: el precio por litro es la constante.","k = 12 → 5 kg cuestan 5 × 12 = $60.","Tablas, constante de proporcionalidad y problemas de compras.","Sumar en vez de multiplicar por la constante.","La gráfica de una proporción directa es una recta que pasa por el origen (0, 0)."],
+ j=>{const a=j%5+2,k=j%7+3,c=a+j%6+1,b=a*k;if(j%2===1)return Q(`y es directamente proporcional a x: y = k·x. Si x = ${a}, entonces y = ${b}. ¿Cuánto vale la constante k?`,k,[[b*a,"Multiplicaste; k = y ÷ x."],[b-a,"Restaste; k = y ÷ x."],[fr(a,b),"Lo dividiste al revés: k = y ÷ x."]],`k = y ÷ x = ${b} ÷ ${a} = ${k}.`);
+  return Q(`${a} kg de naranja cuestan $${b}. Si el precio es directamente proporcional, ¿cuánto cuestan ${c} kg?`,"$"+c*k,[["$"+(b+c),"Sumaste kilos con pesos."],["$"+b*c,`Multiplicaste por el precio de ${a} kg, no de 1 kg.`],["$"+k,"Ese es el precio de 1 kg (la constante)."]],`k = ${b} ÷ ${a} = ${k} pesos por kg; ${c} × ${k} = $${c*k}.`)}),
+L("Proporcionalidad inversa","En la inversa, si una cantidad aumenta la otra disminuye: el producto se mantiene. 4 pintores en 6 días = 24; 8 pintores tardan 24 ÷ 8 = 3 días.",
+ ["Cuando una cantidad sube y la otra baja en la misma proporción.","Si más amigos se reparten una pizza, a cada uno le toca menos.","3 llaves llenan un tinaco en 8 h; 6 llaves en 3 × 8 ÷ 6 = 4 h.","Trabajadores y días, velocidad y tiempo, repartos.","Resolverla como directa (más trabajadores → más días).","Multiplica las dos cantidades conocidas (eso no cambia) y divide entre la nueva."],
+ j=>{const w=j%4+2,mu=j%2?3:2,W=w*mu,ans=j%9+2,d=ans*mu;return Q(`${w} pintores tardan ${d} días en pintar una escuela. Trabajando igual, ¿cuántos días tardarán ${W} pintores?`,ans+" días",[[d*mu+" días","La hiciste directa; con más pintores se tarda MENOS."],[d+" días","Con más pintores no se tarda lo mismo."],[(d-(W-w))+" días","Restaste pintores a días; se multiplica y divide."]],`${w} × ${d} = ${w*d} días-pintor; ${w*d} ÷ ${W} = ${ans} días.`)}),
+L("Regla de tres compuesta","Con 3 cantidades, primero sacas lo que hace 1 en 1: si 3 albañiles hacen 60 m en 4 días, 1 albañil hace 60 ÷ (3 × 4) = 5 m al día.",
+ ["Problemas de proporcionalidad con más de dos cantidades.","Como calcular cuántas tortillas salen: depende de cuántas personas y cuántas horas trabajen.","2 máquinas en 5 h hacen 100 piezas → 1 máquina en 1 h hace 10.","Obreros, días y metros; máquinas, horas y piezas.","Usar solo una de las cantidades y olvidar la otra.","Saca la unidad (1 trabajador, 1 día) y multiplica por los nuevos datos."],
+ j=>{const r=j%4+2,w=j%3+2,d=j%5+2,m=r*w*d,W=w+1+j%2,D=d+2,ans=r*W*D;return Q(`${w} albañiles construyen ${m} m de barda en ${d} días. ¿Cuántos metros construyen ${W} albañiles en ${D} días?`,ans+" m",[[m*W/w+" m","Olvidaste cambiar los días."],[r*w*D+" m","Olvidaste cambiar los albañiles."],[(m+(W-w)+(D-d))+" m","Sumaste; se multiplica."]],`1 albañil en 1 día: ${m} ÷ (${w} × ${d}) = ${r} m. Entonces ${W} × ${D} × ${r} = ${ans} m.`)}),
+L("Potencias y raíz","Leyes de exponentes: misma base al multiplicar se SUMAN exponentes (2³ · 2⁴ = 2⁷); potencia de potencia se MULTIPLICAN ((2³)² = 2⁶).",
+ ["Reglas para operar potencias sin hacer todas las multiplicaciones.","2³ · 2⁴ es juntar 3 doses y 4 doses: 7 doses multiplicados.","5² · 5³ = 5⁵; (3²)⁴ = 3⁸.","Escribir el resultado con un solo exponente.","Multiplicar exponentes cuando se multiplican potencias de la misma base.","Al dividir con la misma base se RESTAN exponentes: 7⁵ ÷ 7² = 7³. La base no cambia."],
+ j=>{const b=pick([2,3,5,10,7,4],j),m=j%5+2,n=j%7+2;if(j%2===0)return Q(`¿Qué exponente falta? ${b}${sup(m)} · ${b}${sup(n)} = ${b}^?`,m+n,[[m*n,"Multiplicaste exponentes: eso es potencia de potencia."],[Math.abs(m-n),"Restaste: eso es al dividir."],[m+n+1,"Revisa la suma."],[b,"La base no es el exponente."]],`Misma base multiplicando: se suman exponentes. ${m} + ${n} = ${m+n}.`);
+  return Q(`¿Qué exponente falta? (${b}${sup(m)})${sup(n)} = ${b}^?`,m*n,[[m+n,"Sumaste: eso es al multiplicar potencias de la misma base."],[m**n,"Elevaste el exponente; se multiplican."],[m*n+1,"Revisa la multiplicación."]],`Potencia de potencia: se multiplican. ${m} × ${n} = ${m*n}.`)}),
+L("Expresiones algebraicas 2","Ley distributiva: el número de afuera multiplica a TODO lo de adentro. 3(x + 4) = 3x + 12. Ojo con los signos: 2(x − 5) = 2x − 10.",
+ ["Multiplicar un número por una suma o resta dentro de un paréntesis.","Si compras 3 combos de torta + refresco, pagas 3 tortas y 3 refrescos.","5(2x + 1) = 10x + 5.","Desarrollar paréntesis y reducir términos.","Multiplicar solo el primer término: 3(x + 4) NO es 3x + 4.","Después de quitar el paréntesis, junta términos semejantes."],
+ j=>{const a=j%5+2,b=j%7+1,c=j%4+1;if(j%2===0)return Q(`Desarrolla: ${a}(x + ${b})`,`${a}x + ${a*b}`,[[`${a}x + ${b}`,`Solo multiplicaste la x; el ${a} multiplica también al ${b}.`],[`${a+b}x`,"Juntaste números que no son semejantes."],[`x + ${a*b}`,`Te faltó multiplicar la x por ${a}.`]],`${a} · x + ${a} · ${b} = ${a}x + ${a*b}.`);
+  return Q(`Desarrolla: ${a}(${b}x − ${c})`,`${a*b}x − ${a*c}`,[[`${a*b}x − ${c}`,`Te faltó multiplicar el ${c} por ${a}.`],[`${a*b}x + ${a*c}`,"El signo menos se conserva."],[`${a+b}x − ${a+c}`,"Sumaste; se multiplica."]],`${a} · ${b}x − ${a} · ${c} = ${a*b}x − ${a*c}.`)}),
+L("Ecuaciones de 1er grado","Con x en los dos lados, juntas las x de un lado y los números del otro: 5x + 2 = 3x + 10 → 2x = 8 → x = 4.",
+ ["Ecuaciones con la incógnita en ambos lados del igual.","Como acomodar tu cuarto: la ropa (x) en un cajón y los libros (números) en otro.","7x − 3 = 4x + 9 → 3x = 12 → x = 4.","Resolver y comprobar ecuaciones.","Al pasar un término, no cambiarle la operación.","Lo que suma pasa restando, lo que resta pasa sumando, lo que multiplica pasa dividiendo."],
+ j=>{const x=j%8+2,c=j%3+1,a=c+j%4+1,b=j%5+1,d=(a-c)*x+b;return Q(`Resuelve: ${a}x + ${b} = ${c===1?"":c}x + ${d}`,`x = ${x}`,[[`x = ${fr(d-b,a+c)}`,`Sumaste ${c}x; al pasar al otro lado se resta.`],[`x = ${fr(d+b,a-c)}`,`El ${b} pasa restando, no sumando.`],[`x = ${d-b}`,`Te faltó dividir entre ${a-c}.`],[`x = ${x+1}`,"Comprueba sustituyendo: no da igual."]],`${a}x − ${c}x = ${d} − ${b} → ${a-c}x = ${d-b} → x = ${x}.`)}),
+L("Problemas con ecuaciones","Plantea con x lo que no conoces. Tres consecutivos: x, x + 1, x + 2. Rectángulo: perímetro = 2(largo + ancho).",
+ ["Plantear y resolver problemas con ecuaciones de primer grado.","Un problema es un acertijo: la ecuación es la llave para abrirlo.","Tres consecutivos suman 30: 3x + 3 = 30 → x = 9 (9, 10, 11).","Problemas de números consecutivos, perímetros, edades y dinero.","Contestar otro dato (el de en medio o el largo) en vez del que piden.","Al final relee la pregunta: ¿piden x o algo que se calcula con x?"],
+ j=>{if(j%2===0){const w=j+3,k=j%4+2,Pm=2*(2*w+k);return Q(`El largo de un terreno mide ${k} m más que el ancho y su perímetro es ${Pm} m. ¿Cuánto mide el ancho?`,w+" m",[[(w+k)+" m","Ese es el largo, no el ancho."],[fr(Pm,4)+" m","Dividiste entre 4 como si fuera un cuadrado."],[(2*w)+" m","Te faltó dividir entre 2 al final."]],`2(x + x + ${k}) = ${Pm} → 2x + ${k} = ${Pm/2} → 2x = ${Pm/2-k} → x = ${w} m.`)}
+  const n=j+4,S=3*n+3;return Q(`Tres números consecutivos suman ${S}. ¿Cuál es el menor?`,n,[[n+1,"Ese es el de en medio."],[n+2,"Ese es el mayor."],[S-3,"Te faltó dividir entre 3."]],`x + (x+1) + (x+2) = ${S} → 3x + 3 = ${S} → x = ${n}.`)}),
+L("Sistema de ecuaciones (suma y resta)","Si x + y = 10 y x − y = 4, al sumarlas se va la y: 2x = 14 → x = 7, y = 3. Método de suma y resta (eliminación).",
+ ["Dos ecuaciones con dos incógnitas que se cumplen al mismo tiempo.","Dos pistas para adivinar dos números: con una sola no alcanza.","x + y = 12, x − y = 2 → 2x = 14 → x = 7, y = 5.","Encontrar x, y, o el par (x, y).","Dar el par al revés (y, x) o no dividir entre 2.","Comprueba en las dos ecuaciones. Si los coeficientes no se eliminan, multiplica una ecuación primero."],
+ j=>{const x=j+4,y=j%5+1,S=x+y,D=x-y;if(j%2===0)return Q(`Resuelve: x + y = ${S} y x − y = ${D}. ¿Cuánto vale x?`,x,[[y,"Ese es el valor de y."],[S+D,"Te faltó dividir entre 2."],[S,"Ese es x + y, no x."]],`Sumando: 2x = ${S} + ${D} = ${S+D} → x = ${x}.`);
+  return Q(`Resuelve el sistema: x + y = ${S} y x − y = ${D}. ¿Cuál es la solución (x, y)?`,`(${x}, ${y})`,[[`(${y}, ${x})`,"Está al revés: primero x, luego y."],[`(${S}, ${D})`,"Esos son los resultados de las ecuaciones, no x y y."],[`(${x}, ${D})`,`y no es ${D}: y = ${S} − ${x}.`]],`2x = ${S+D} → x = ${x}; y = ${S} − ${x} = ${y}.`)}),
+L("Plano cartesiano y gráficas","En una gráfica de recta, para cada x hay un y. En y = 2x + 1, si x = 3 entonces y = 7: el punto (3, 7) está en la recta.",
+ ["Leer y usar gráficas de rectas en el plano cartesiano.","Como el taxímetro: cada kilómetro (x) suma lo mismo al cobro (y).","y = 3x − 2, x = 4 → y = 10.","Leer valores de una gráfica o sustituir en una ecuación.","Sumar en vez de multiplicar mx, o leer el eje equivocado.","Para leer una gráfica, sube desde el valor de x hasta la recta y mira a qué altura (y) está."],
+ (j,im)=>{const m=j%3+1,b=j%5-2,v=j%4+1,y=m*v+b,f=fmt;const W=[[m+v+b,`Sumaste ${m} + ${v}; ${m}x es multiplicar.`],[m*(v+b),"Sumaste antes de multiplicar."],[m*v-b,"El signo del número que se suma está al revés."],[y+1,"Revisa la cuenta."]];
+  W.forEach(w=>w[0]=f(w[0]));if(im)return Q(`Según la gráfica de la recta, ¿cuánto vale y cuando x = ${v}?`,f(y),W.slice(2).concat([[f(y+m),"Te pasaste un cuadrito en x."],[f(y-m),"Te faltó un cuadrito en x."]]),`La recta es y = ${m}x${sgn(b)}: con x = ${v}, y = ${y}.`,svgLine(m,b,v));
+  return Q(`En la recta y = ${m===1?"":m}x${sgn(b)}, ¿cuánto vale y cuando x = ${v}?`,f(y),W,`y = ${m} × ${v}${sgn(b)} = ${fmt(y)}.`)},true),
+L("Función lineal","En y = mx + b, m es la pendiente (cuánto sube y por cada 1 de x) y b es la ordenada al origen (donde corta al eje y). Pendiente = (y₂ − y₁) ÷ (x₂ − x₁).",
+ ["Una función lineal se grafica como una recta: y = mx + b.","Tu ahorro: empiezas con $50 (b) y metes $20 cada semana (m).","De (1, 5) a (3, 11): m = (11 − 5) ÷ (3 − 1) = 3.","Encontrar pendiente u ordenada al origen.","Dividir al revés (Δx ÷ Δy) o confundir m con b.","Si m es positiva la recta sube; si es negativa, baja. b es el valor de y cuando x = 0."],
+ j=>{const s=j%3===0?-1:1,m=s*(j%4+1),b=j%5-1;if(j%2===0){const x1=j%3,x2=x1+2,y1=m*x1+b,y2=m*x2+b;return Q(`¿Cuál es la pendiente de la recta que pasa por (${x1}, ${fmt(y1)}) y (${x2}, ${fmt(y2)})?`,fmt(m),[[fr(2,y2-y1),"Lo dividiste al revés: es Δy ÷ Δx."],[fmt(-m),"Revisa el signo: ¿la recta sube o baja?"],[fmt(y2-y1),"Te faltó dividir entre Δx = 2."],[fmt(m+1),"Revisa la resta."]],`m = (${fmt(y2)} − ${P(y1)}) ÷ (${x2} − ${x1}) = ${fmt(y2-y1)} ÷ 2 = ${fmt(m)}.`)}
+  const b2=j%7-2,m2=s*((j>>1)%5+1);return Q(`En la función y = ${m2===1?"":m2===-1?"−":fmt(m2)}x${sgn(b2)}, ¿cuál es la ordenada al origen?`,fmt(b2),[[fmt(m2),"Esa es la pendiente."],[fmt(-b2),"Revisa el signo."],[fmt(m2+b2),"Ese es el valor de y cuando x = 1."],["0","Solo es 0 si no hay número sin x."]],`La ordenada al origen es el número sin x: b = ${fmt(b2)} (el valor de y cuando x = 0).`)}),
+L("Ángulos y rectas","Ángulos opuestos por el vértice son iguales; adyacentes en una recta suman 180°; con paralelas y una transversal, los correspondientes son iguales.",
+ ["Relaciones de ángulos cuando se cruzan rectas.","Unas tijeras abiertas: los ángulos de enfrente siempre son iguales.","Si un ángulo mide 70°, su adyacente mide 110° y su opuesto 70°.","Encontrar ángulos en cruces de rectas o paralelas.","Pensar que el opuesto por el vértice suma 180°.","Alternos internos y correspondientes son iguales cuando las rectas son paralelas."],
+ j=>{const a=25+j*3,t=j%3;const T=[`Dos rectas se cruzan y forman un ángulo de ${a}°. ¿Cuánto mide el ángulo opuesto por el vértice?`,`Dos ángulos son adyacentes sobre una recta (juntos forman un ángulo llano). Uno mide ${a}°. ¿Cuánto mide el otro?`,`Dos rectas paralelas son cortadas por una transversal. Un ángulo mide ${a}°. ¿Cuánto mide su ángulo correspondiente?`][t],r=t===1?180-a:a;
+  return Q(T,r+"°",[[(t===1?a:180-a)+"°",t===1?"Adyacentes en una recta suman 180°, no son iguales.":"Ese sería el adyacente; este es igual."],[Math.abs(90-a)+"°","No son complementarios (90°)."],[(360-a)+"°","360° es una vuelta completa."]],t===0?`Opuestos por el vértice son iguales: ${a}°.`:t===1?`180° − ${a}° = ${180-a}°.`:`Con paralelas, los correspondientes son iguales: ${a}°.`)}),
+L("Triángulos y Pitágoras sencillo","En un triángulo rectángulo: hipotenusa² = cateto² + cateto². Con catetos 3 y 4: c² = 9 + 16 = 25 → c = 5.",
+ ["El teorema de Pitágoras relaciona los lados de un triángulo rectángulo.","Una escalera recargada en la pared: la escalera es la hipotenusa.","Catetos 6 y 8: c² = 36 + 64 = 100 → c = 10.","Encontrar la hipotenusa o un cateto.","Sumar los catetos sin elevarlos, u olvidar sacar la raíz.","La hipotenusa es el lado más largo, enfrente del ángulo de 90°. Para un cateto se RESTA: a² = c² − b²."],
+ (j,im)=>{const t=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41]][j%6],k=Math.floor(j/6)+1,[a,b,c]=t.map(v=>v*k);
+  if(Math.floor(j/6)%2===0||im)return Q(im?"¿Cuánto mide la hipotenusa (?) del triángulo rectángulo?":`Un triángulo rectángulo tiene catetos de ${a} cm y ${b} cm. ¿Cuánto mide la hipotenusa?`,c+" cm",[[(a+b)+" cm","Sumaste los catetos sin elevarlos al cuadrado."],[(a*a+b*b)+" cm","Te faltó sacar la raíz cuadrada."],[(c+1)+" cm",`${c+1}² no es ${a*a} + ${b*b}.`]],`c² = ${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c} → c = ${c} cm.`,im?svgRight(a+" cm",b+" cm","?"):"");
+  return Q(`Una escalera de ${c} m está recargada en una pared y su pie está a ${a} m de la pared. ¿A qué altura llega?`,b+" m",[[(c-a)+" m","Restaste los lados sin elevarlos al cuadrado."],["√"+(c*c+a*a)+" m","Sumaste; para un cateto se resta."],[(c*c-a*a)+" m","Te faltó sacar la raíz."]],`h² = ${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b} → h = ${b} m.`)},true),
+L("Cuadriláteros","Áreas: trapecio (B + b) × h ÷ 2, rombo D × d ÷ 2, paralelogramo (romboide) base × altura.",
+ ["Calcular áreas de trapecios, rombos y romboides.","Un papalote con forma de rombo: sus dos varitas son las diagonales.","Trapecio B = 10, b = 6, h = 4: (10 + 6) × 4 ÷ 2 = 32.","Calcular áreas con fórmula.","En trapecio y rombo olvidar dividir entre 2.","El romboide es un rectángulo “inclinado”: usa la altura (línea recta), no el lado inclinado."],
+ (j,im)=>{const t=j%3;if(t===0){const B=j+6,b=j%4+2,h=2*(j%5+2);return Q(im?"¿Cuál es el área del trapecio de la figura?":`Un trapecio tiene base mayor ${B} cm, base menor ${b} cm y altura ${h} cm. ¿Cuál es su área?`,(B+b)*h/2+" cm²",[[(B+b)*h+" cm²","Te faltó dividir entre 2."],[B*h+" cm²","Usaste solo la base mayor."],[(B+b+h)+" cm²","Sumaste todo; hay que multiplicar."]],`(${B} + ${b}) × ${h} ÷ 2 = ${(B+b)*h/2} cm².`,im?svgShape("trap",[`B = ${B} cm`,`b = ${b} cm`,`h = ${h} cm`]):"")}
+  if(t===1){const D=2*(j%5+3),d=j%4+2;return Q(im?"¿Cuál es el área del rombo si sus diagonales miden lo que dice la figura?":`Un rombo tiene diagonales de ${D} cm y ${d} cm. ¿Cuál es su área?`,D*d/2+" cm²",[[D*d+" cm²","Te faltó dividir entre 2."],[(D+d)+" cm²","Sumaste las diagonales."],[2*(D+d)+" cm²","Eso parece un perímetro."]],`${D} × ${d} ÷ 2 = ${D*d/2} cm².`,im?svgShape("rombo",[`D = ${D} cm`,`d = ${d} cm`]):"")}
+  const b=j%7+4,h=j%5+2;return Q(im?"¿Cuál es el área del romboide de la figura?":`Un romboide tiene base ${b} cm y altura ${h} cm. ¿Cuál es su área?`,b*h+" cm²",[[b*h/2+" cm²","Dividiste entre 2; eso es para triángulos."],[2*(b+h)+" cm²","Eso es un perímetro."],[(b+h)+" cm²","Sumaste; se multiplica."]],`${b} × ${h} = ${b*h} cm².`,im?svgShape("romb",[`base ${b} cm`,`h = ${h} cm`]):"")},true),
+L("Círculo: perímetro y área","Con π ≈ 3.14: perímetro = 2 × π × r (o π × d) y área = π × r². Radio 5 cm: perímetro 31.4 cm, área 78.5 cm².",
+ ["Fórmulas para medir el contorno y la superficie de un círculo.","El radio es como un rayo de la bici: del centro a la llanta.","r = 3: área = 3.14 × 9 = 28.26 cm².","Calcular perímetro o área con radio o diámetro.","Usar el diámetro en la fórmula del radio, o no elevar r al cuadrado.","Diámetro = 2 × radio. El perímetro se mide en cm y el área en cm²."],
+ (j,im)=>{const r=j%9+1,t=j%4,D=2*r,pi=3.14;
+  const q=t===0?["perímetro",`radio ${r} cm`,2*pi*r,[[pi*r,"Olvidaste multiplicar por 2."],[pi*r*r,"Eso es el área."],[2*r+pi,"Sumaste; se multiplica."]],`2 × 3.14 × ${r}`]:
+   t===1?["área",`radio ${r} cm`,pi*r*r,[[2*pi*r,"Eso es el perímetro."],[pi*r*2,"Multiplicaste r × 2 en vez de r × r."],[pi*D*D,"Usaste el diámetro en vez del radio."]],`3.14 × ${r}²`]:
+   t===2?["perímetro",`diámetro ${D} cm`,pi*D,[[2*pi*D,"Ya era diámetro: no se multiplica por 2."],[pi*D*D/4*4,"Eso no es perímetro."],[D+pi,"Sumaste; se multiplica."]],`3.14 × ${D}`]:
+   ["área",`diámetro ${D} cm`,pi*r*r,[[pi*D*D,"Usaste el diámetro; el área usa el radio (la mitad)."],[pi*D,"Eso es el perímetro."],[pi*r,"Te faltó elevar el radio al cuadrado."]],`radio = ${r}; 3.14 × ${r}²`];
+  const u=q[0]==="área"?" cm²":" cm";return Q(im?`¿Cuál es el ${q[0]} del círculo de la figura? (usa π = 3.14)`:`¿Cuál es el ${q[0]} de un círculo de ${q[1]}? (usa π = 3.14)`,dec(q[2])+u,q[3].map(([v,w])=>[dec(v)+u,w]),`${q[4]} = ${dec(q[2])}${u}.`,im?svgCircle((t>=2?"d = ":"r = ")+q[1].split(" ")[1]+" cm"):"")},true),
+L("Prismas y pirámides","Un prisma tiene 2 bases iguales; una pirámide tiene 1 base y una punta (cúspide). Prisma de base n lados: n + 2 caras, 2n vértices, 3n aristas.",
+ ["Cuerpos geométricos con caras planas.","Una caja de cereal es un prisma; las pirámides de Teotihuacan son pirámides.","Prisma hexagonal: 8 caras, 12 vértices, 18 aristas.","Contar caras, vértices y aristas.","Contar solo los lados de la base.","Pirámide de base n lados: n + 1 caras, n + 1 vértices, 2n aristas. Fórmula de Euler: caras + vértices − aristas = 2."],
+ j=>{if(j>=30){const n=[3,4,5,6,8,7][(j-30)%6],pr=j%2===0,C=pr?n+2:n+1,V=pr?2*n:n+1,A=C+V-2;return Q(`Un cuerpo geométrico tiene ${C} caras y ${V} vértices. Usando la fórmula de Euler (caras + vértices − aristas = 2), ¿cuántas aristas tiene?`,A,[[C+V,"Sumaste caras y vértices pero te faltó restar 2."],[C+V+2,"Se resta 2, no se suma."],[C*V,"Multiplicaste; la fórmula suma."]],`${C} + ${V} − aristas = 2 → aristas = ${C} + ${V} − 2 = ${A}.`)}
+  const bi=j%5,n=[3,4,5,6,8][bi],nom=["triangular","cuadrangular","pentagonal","hexagonal","octagonal"][bi],pr=Math.floor(j/5)%2===0,qi=Math.floor(j/10)%3,qn=["caras","vértices","aristas"][qi];
+  const val=pr?[n+2,2*n,3*n][qi]:[n+1,n+1,2*n][qi];const C=[[n+2,"Así se cuentan las caras de un prisma."],[n+1,"Así se cuentan caras o vértices de una pirámide."],[2*n,"Así se cuentan los vértices de un prisma o las aristas de una pirámide."],[3*n,"Así se cuentan las aristas de un prisma."],[n,"Solo contaste los lados de la base."],[n+3,"Revisa el conteo."]].filter(c=>c[0]!==val);
+  return Q(`¿Cuántas ${qn} tiene ${pr?"un prisma":"una pirámide"} ${nom}?`,val,C,pr?`Prisma con base de ${n} lados: ${n+2} caras, ${2*n} vértices, ${3*n} aristas.`:`Pirámide con base de ${n} lados: ${n+1} caras, ${n+1} vértices, ${2*n} aristas.`)}),
+L("Volumen","Prisma = área de la base × altura; pirámide = área de la base × altura ÷ 3; cilindro = π × r² × altura.",
+ ["Calcular cuánto cabe en prismas, pirámides y cilindros.","Una pirámide llena de agua cabe 3 veces en un prisma de la misma base y altura.","Cilindro r = 2, h = 5: 3.14 × 4 × 5 = 62.8 cm³.","Volumen con fórmulas y unidades cúbicas.","En la pirámide olvidar dividir entre 3.","Primero calcula el área de la base, luego multiplica por la altura."],
+ j=>{const t=j%3;if(t===0){const s=j%5+2,h=3*(j%4+1),V=s*s*h/3;return Q(`Una pirámide de base cuadrada tiene ${s} cm de lado y ${h} cm de altura. ¿Cuál es su volumen?`,V+" cm³",[[s*s*h+" cm³","Te faltó dividir entre 3."],[s*h+" cm³","La base es un cuadrado: lado × lado."],[s*s*h/2+" cm³","Se divide entre 3, no entre 2."]],`${s} × ${s} × ${h} ÷ 3 = ${V} cm³.`)}
+  if(t===1){const r=j%4+1,h=j%5+2;return Q(`Un vaso cilíndrico tiene radio ${r} cm y altura ${h} cm. ¿Cuál es su volumen? (π = 3.14)`,dec(3.14*r*r*h)+" cm³",[[dec(2*3.14*r*h)+" cm³","Eso es el área de la pared del vaso."],[dec(3.14*r*h)+" cm³","Te faltó elevar el radio al cuadrado."],[dec(3.14*r*r)+" cm³","Esa es solo el área de la base; falta × altura."]],`3.14 × ${r}² × ${h} = ${dec(3.14*r*r*h)} cm³.`)}
+  const b=2*(j%4+2),hb=j%3+2,Lg=j%5+3,A=b*hb/2;return Q(`Un prisma triangular tiene una base triangular de ${b} cm de base y ${hb} cm de altura, y mide ${Lg} cm de largo. ¿Cuál es su volumen?`,A*Lg+" cm³",[[b*hb*Lg+" cm³","El triángulo de la base se divide entre 2."],[(A+Lg)+" cm³","Sumaste el largo; se multiplica."],[(b+hb+Lg)+" cm³","Sumaste las medidas."]],`Base: ${b} × ${hb} ÷ 2 = ${A} cm²; volumen ${A} × ${Lg} = ${A*Lg} cm³.`)}),
+L("Medidas y conversión","De unidad grande a chica se multiplica: 1 km = 1000 m, 1 m = 100 cm, 1 L = 1000 mL, 1 kg = 1000 g, 1 h = 60 min.",
+ ["Cambiar una medida a otra unidad.","Un billete de $100 son 100 monedas de $1: más pequeñas, más cantidad.","2.5 km = 2.5 × 1000 = 2500 m.","Conversiones en problemas de distancia, peso, capacidad y tiempo.","Dividir en vez de multiplicar, o usar 100 minutos por hora.","De chica a grande se divide: 300 cm = 3 m. Mueve el punto decimal tantos lugares como ceros tenga el número."],
+ j=>{const v=(j+3)/2,T=[["km","m",1000,"Una carrera mide"],["m","cm",100,"Una tela mide"],["L","mL",1000,"Una botella tiene"],["kg","g",1000,"Un costal de frijol pesa"],["h","min",60,"Una película dura"]][j%5],r=v*T[2];
+  return Q(`${T[3]} ${dec(v)} ${T[0]}. ¿Cuánto es en ${T[1]}?`,dec(r)+" "+T[1],[[dec(r/10)+" "+T[1],"Te faltó un cero."],[dec(r*10)+" "+T[1],"Pusiste un cero de más."],[String(+(v/T[2]).toPrecision(3))+" "+T[1],"Dividiste; de grande a chica se multiplica."],[dec(v*100)+" "+T[1],"Una hora tiene 60 minutos, no 100."]],`1 ${T[0]} = ${T[2]} ${T[1]}: ${dec(v)} × ${T[2]} = ${dec(r)} ${T[1]}.`)}),
+L("Estadística: media, mediana, moda","Media = suma ÷ cantidad de datos. Mediana = el de en medio ya ordenados. Moda = el que más se repite. Datos 2, 3, 3, 7, 10: media 5, mediana 3, moda 3.",
+ ["Medidas que resumen un grupo de datos.","Tus calificaciones: la media es tu promedio de la boleta.","4, 6, 6, 8, 11: media 7, mediana 6, moda 6.","Calcular media, mediana o moda de una lista.","Buscar la mediana sin ordenar los datos primero.","Si hay cantidad par de datos, la mediana es el promedio de los dos de en medio. Rango = mayor − menor."],
+ (j,im)=>{const a=j+2,d=[a+5,a,a+12,a+3,a],t=j%3,st=["media (promedio)","mediana","moda"][t],V=[a+4,a+3,a],r=V[t];
+  return Q(im?`La gráfica muestra los puntos que anotó un equipo de basquetbol en 5 partidos. ¿Cuál es la ${st}?`:`Un equipo de basquetbol anotó en 5 partidos: ${d.join(", ")} puntos. ¿Cuál es la ${st}?`,r,[0,1,2].filter(i=>i!==t).map(i=>[V[i],["Esa es la media (suma ÷ 5).","Esa es la mediana (el de en medio ordenados).","Esa es la moda (el que más se repite)."][i]]).concat([[a+12,"Ese es el dato mayor."],[12,"Ese es el rango."],[a+5,"Ese es el primer dato, sin ordenar."]]),t===0?`(${d.join(" + ")}) ÷ 5 = ${5*a+20} ÷ 5 = ${a+4}.`:t===1?`Ordenados: ${[a,a,a+3,a+5,a+12].join(", ")}; el de en medio es ${a+3}.`:`El ${a} aparece 2 veces: es la moda.`,im?svgBars(["P1","P2","P3","P4","P5"],d,"puntos por partido"):"")},true),
+L("Probabilidad","Probabilidad = casos favorables ÷ casos posibles. Al lanzar un dado, P(mayor que 4) = 2/6 = 1/3. P(no pase) = 1 − P(pase).",
+ ["Calcular qué tan probable es un evento.","Si en la rifa hay 100 boletos y compras 5, tu probabilidad es 5/100 = 1/20.","Dado: P(par) = 3/6 = 1/2.","Bolsas de canicas, dados y ruletas.","Dividir entre los casos que no sirven en vez de entre el total.","“Mayor que 4” no incluye al 4. La suma de las probabilidades de todos los casos da 1."],
+ j=>{if(j%2===0){const r=j%5+2,b=j%4+2,g=j%3+2,T=r+b+g;return Q(`En una urna hay ${r} canicas rojas, ${b} azules y ${g} verdes. ¿Cuál es la probabilidad de sacar una que NO sea roja?`,fr(b+g,T),[[fr(r,T),"Esa es la de SÍ sacar roja."],[fr(b+g,r),"Dividiste entre las rojas; va entre el total."],[fr(1,T),"Esa es la de sacar una canica en específico."],[fr(b,T),"Solo contaste las azules."]],`No rojas: ${b} + ${g} = ${b+g}; total ${T}: ${b+g}/${T}${fr(b+g,T)!==(b+g)+"/"+T?" = "+fr(b+g,T):""}.`)}
+  const F=[6,8,10,12][Math.floor(j/10)%4],k=j%5+1;return Q(`Una ruleta tiene ${F} casillas iguales numeradas del 1 al ${F}. ¿Cuál es la probabilidad de que salga un número mayor que ${k}?`,fr(F-k,F),[[fr(F-k+1,F),`Incluiste el ${k}; “mayor que” no lo cuenta.`],[fr(k,F),`Esos son los números de 1 a ${k}.`],[fr(1,F),"Esa es la de que salga UN número en específico."],[fr(F-k,k),"Va entre el total de casillas."]],`Mayores que ${k}: ${F-k} casillas de ${F}: ${F-k}/${F}${fr(F-k,F)!==(F-k)+"/"+F?" = "+fr(F-k,F):""}.`)}),
+L("Sucesiones","En una sucesión aritmética se suma siempre lo mismo (diferencia d). Término n = primero + (n − 1) × d. Regla general: dn + (primero − d).",
+ ["Listas de números que siguen un patrón.","Los asientos de un auditorio: cada fila tiene 3 más que la anterior.","5, 8, 11, 14… d = 3; término 10 = 5 + 9 × 3 = 32; regla 3n + 2.","Encontrar un término lejano o la regla general.","Multiplicar por n en vez de por (n − 1).","Comprueba la regla con n = 1 y n = 2: debe dar los primeros términos."],
+ j=>{const a=j%7+2,d=j%5+2,s=[0,1,2,3].map(i=>a+i*d).join(", ");if(j%2===0)return Q(`¿Cuál es el término número 10 de la sucesión ${s}, …?`,a+9*d,[[a+10*d,"Sumaste la diferencia 10 veces; del término 1 al 10 son 9 saltos."],[10*d,"Te faltó partir del primer término."],[a*10,"Multiplicaste el primero por 10."]],`${a} + 9 × ${d} = ${a+9*d}.`);
+  const c=a-d;return Q(`¿Cuál es la regla general de la sucesión ${s}, …?`,`${d}n${sgn(c)}`,[[`${a}n${sgn(d)}`,"Usaste el primer término como multiplicador; va la diferencia."],[`n + ${d}`,"La diferencia multiplica a n."],[`${d}n`,`Con n = 1 da ${d}, no ${a}: falta ajustar.`],[`${d}n${sgn(a)}`,`Con n = 1 da ${d+a}, no ${a}.`]],`Diferencia ${d} → ${d}n; con n = 1 debe dar ${a}: ${d} + (${fmt(c)}) = ${a}.`)}),
+L("Jerarquía de operaciones","Orden: 1) paréntesis, 2) potencias y raíces, 3) multiplicaciones y divisiones, 4) sumas y restas. 2 + 3 × 4 = 14, no 20.",
+ ["Reglas para saber qué operación va primero.","Vestirse: primero calcetines y luego zapatos; al revés sale mal.","5 + 2 × 3 = 5 + 6 = 11.","Operaciones combinadas.","Hacer las operaciones de izquierda a derecha sin respetar la jerarquía.","Multiplicación y división tienen el mismo nivel: se hacen de izquierda a derecha."],
+ j=>{const a=j%9+2,b=j%5+2,c=j%4+2,t=j%3;if(t===0)return Q(`¿Cuánto es ${a} + ${b} × ${c}?`,a+b*c,[[(a+b)*c,"Sumaste primero; va primero la multiplicación."],[a+b+c,"Sumaste todo."],[a*b+c,"Multiplicaste los números equivocados."]],`${b} × ${c} = ${b*c}; ${a} + ${b*c} = ${a+b*c}.`);
+  if(t===1)return Q(`¿Cuánto es ${a} × (${b} + ${c}) − ${b}?`,a*(b+c)-b,[[a*b+c-b,"Quitaste el paréntesis; va primero."],[a*(b+c-b),"Restaste dentro del paréntesis."],[a*(b+c),`Te faltó restar el ${b}.`]],`(${b} + ${c}) = ${b+c}; ${a} × ${b+c} = ${a*(b+c)}; − ${b} = ${a*(b+c)-b}.`);
+  return Q(`¿Cuánto es ${a*c} ÷ ${c} + ${b}²?`,a+b*b,[[a+2*b,`${b}² no es ${b} × 2.`],[(a+b)**2,"Sumaste antes de elevar."],[a*c+b*b,`Te faltó dividir entre ${c}.`]],`${a*c} ÷ ${c} = ${a}; ${b}² = ${b*b}; ${a} + ${b*b} = ${a+b*b}.`)}),
+L("Problemas de la vida real","Lee, identifica datos y operación: cambio = pagaste − total; distancia = velocidad × tiempo; descuento del 20% = pagas el 80%.",
+ ["Usar lo que sabes de matemáticas en situaciones diarias.","Como ir al súper con una lista y un presupuesto.","Camión a 80 km/h durante 3 h → 240 km.","Compras, cambio, viajes y descuentos.","Usar el dato de una sola cosa en vez del total.","Subraya lo que te piden y revisa las unidades de tu respuesta."],
+ j=>{const t=j%3;if(t===0){const n=j%4+2,p=pick([25,30,35,40,45],j),tot=n*p,B=(Math.floor(tot/100)+1)*100;return Q(`Compras ${n} tortas de $${p} y pagas con un billete de $${B}. ¿Cuánto te dan de cambio?`,"$"+(B-tot),[["$"+tot,"Ese es el total que gastaste."],["$"+(B-p),"Restaste solo una torta."],["$"+(B-tot+p),"Te faltó restar una torta."]],`${n} × ${p} = ${tot}; ${B} − ${tot} = $${B-tot}.`)}
+  if(t===1){const v=pick([60,80,90,100,70],j),h=j%4+2;return Q(`Un camión viaja a ${v} km/h durante ${h} horas. ¿Qué distancia recorre?`,v*h+" km",[[(v+h)+" km","Sumaste; distancia = velocidad × tiempo."],[fr(v,h)+" km","Dividiste; se multiplica."],[v*h/2+" km","Dividiste entre 2 sin razón."]],`${v} × ${h} = ${v*h} km.`)}
+  const Pp=(j%13+3)*100;return Q(`Una mochila cuesta $${Pp} y tiene 20% de descuento. Si compras 2, ¿cuánto pagas?`,"$"+2*Pp*0.8,[["$"+(2*Pp-20),"Restaste $20 en vez del 20%."],["$"+2*Pp*0.2,"Ese es el descuento, no lo que pagas."],["$"+Pp*0.8,"Esa es solo una mochila."]],`Cada una: ${Pp} − 20% = ${Pp*0.8}; dos: $${2*Pp*0.8}.`)}),
+L("Repaso final 2°","Fracción, decimal y porcentaje son lo mismo escrito distinto: 3/4 = 0.75 = 75%. Para pasar de fracción a porcentaje, divide y multiplica por 100.",
+ ["Equivalencias entre fracciones, decimales y porcentajes.","Medio pastel = 1/2 = 0.5 = 50% del pastel.","2/5 = 0.4 = 40%.","Convertir entre las tres formas.","Escribir 0.5 como 5% (es 50%).","Porcentaje → decimal: divide entre 100 (35% = 0.35). Decimal → fracción: pon 10 o 100 abajo y simplifica."],
+ j=>{const [n,d]=EQ[j%EQ.length],t=j%3,pc=n*100/d,de=n/d;if(t===0)return Q(`¿Qué porcentaje es ${n}/${d}?`,pc+"%",[[dec(de)+"%","Ese es el decimal; falta multiplicar por 100."],[(n*10)+"%","No basta con poner un cero."],[(100-pc)+"%","Ese es el porcentaje que falta para el 100%."]],`${n} ÷ ${d} = ${dec(de)}; × 100 = ${pc}%.`);
+  if(t===1)return Q(`¿Cómo se escribe ${pc}% como número decimal?`,dec(de),[[dec(pc/10),"Dividiste entre 10; es entre 100."],[String(pc),"Ese es el porcentaje sin cambiar."],[String(pc/1000),"Dividiste entre 1000; es entre 100."]],`${pc} ÷ 100 = ${dec(de)}.`);
+  return Q(`¿Qué fracción simplificada es igual a ${dec(de)}?`,`${n}/${d}`,[[`${d}/${n}`,"Está al revés."],[`1/${Math.round(de*100)}`,"No es 1 entre los centésimos."],[`${Math.round(de*100)}/10`,"Usaste 10 abajo; son centésimos (100)."],[`${n}/${d*2}`,"Esa es la mitad."]],`${dec(de)} = ${Math.round(de*100)}/100 = ${n}/${d}.`)}),
+];
+
+</script>
+<script>
+// ===================== APP V14.1 =====================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const NL=25,NP=8,PASS=14,NEX=20,NIMG=5;
+const BANKS={"1°":{"Matemáticas":M1},"2°":{"Matemáticas":M2}};
+const MATS=["Ciencias","Matemáticas","Español","Historia","Geografía","Inglés","Artes","Educación Física","FCyE","Taller","Tecnología / Computación"];
+const matName=(m,g)=>m==="Ciencias"?(g==="2°"?"Ciencias (Física)":"Ciencias (Biología)"):m;
+const hasBank=(g,m)=>!!(BANKS[g]&&BANKS[g][matName(m,g)]);
+const PRESETS=[10,15,30,50,100,180,300,500];
+
+let GEMINI_API_KEY=LS.get("gemini_key")||"";
+const hasKey=()=>!!GEMINI_API_KEY;
+const KEY_S="reto_v14";
+const fresh=()=>({grado:null,mat:null,tema:"",apTxt:"",pages:100,prog:{},stage:"lessons",cur:null,exam:null,attempt:0,last:null,ref:null,refRound:{},chat:[],ai:{},view:"setup"});
+let S;try{S=JSON.parse(LS.get(KEY_S))||fresh()}catch(e){S=fresh()}
+S={...fresh(),...S};
+let AP=null;try{AP=JSON.parse(LS.get(KEY_S+"_ap"))}catch(e){AP=null}
+function save(){LS.set(KEY_S,JSON.stringify(S))}
+
+const B_=()=>BANKS[S.grado][matName(S.mat,S.grado)];
+const LES=i=>B_()[i];
+const getQ=(i,j,im)=>LES(i).g(j,im===undefined?(LES(i).im&&j%4===3&&j<NP):im);
+function pageRange(i){const a=Math.floor(i*S.pages/NL)+1;return [Math.min(a,S.pages),Math.min(S.pages,Math.max(a,Math.floor((i+1)*S.pages/NL)))]}
+const doneCount=()=>Object.values(S.prog).filter(p=>p.done).length;
+const hasProgress=()=>Object.keys(S.prog).length>0||!!S.exam||!!S.last||!!S.cur;
+
+// ---------- UI helpers ----------
+let VIEW="setup";
+function show(v){VIEW=v;S.view=v;save();render();scrollTo(0,0)}
+function foot(html){$("foot").innerHTML=html;$("foot").classList.toggle("hidden",!html)}
+function dlg(t,p,ok,okTxt){$("dlgT").textContent=t;$("dlgP").textContent=p;$("dlgOk").textContent=okTxt||"Sí, continuar";$("dlg").classList.remove("hidden");$("dlgOk").onclick=()=>{$("dlg").classList.add("hidden");ok&&ok()};$("dlgNo").onclick=()=>$("dlg").classList.add("hidden")}
+const list=x=>{if(!x)return"";const a=Array.isArray(x)?x:String(x).split(/\n+|(?:^|\s)•\s*/).map(s=>s.replace(/^\s*[-*\d.)]+\s*/,"").trim()).filter(Boolean);return a.length>1?`<ul>${a.map(t=>`<li>${esc(typeof t==="object"?Object.values(t).join(": "):t)}</li>`).join("")}</ul>`:`<p class="tx">${esc(a[0]||x)}</p>`};
+function render(){({setup:rSetup,map:rMap,lesson:rLesson,final:rFinal,exam:rExam,result:rResult}[VIEW]||rSetup)();fab()}
+
+// ---------- SETUP ----------
+function rSetup(){
+  const g=S.grado;
+  $("app").innerHTML=`
+  <h1>🤖 RETO DE ESTUDIO</h1><p class="sub">1° y 2° de secundaria · ejercicios ya hechos · la IA solo te da resúmenes</p>
+  <div class="card key"><b>🔑 Llave Google Gemini (opcional, solo para resúmenes con IA)</b>
+    <div class="row"><input id="keyIn" type="password" autocomplete="off" placeholder="Pega tu llave aquí" value=""><button class="mini" onclick="guardarLlave()">💾 GUARDAR</button></div>
+    <p id="keyNow" class="tx">${hasKey()?"✅ Llave guardada (••••"+esc(GEMINI_API_KEY.slice(-4))+"). La IA te hará resúmenes de TUS apuntes.":"Sin llave, te doy resúmenes ya hechos. Con llave, la IA te hace resúmenes de TUS apuntes."}</p>
+    ${hasKey()?`<button class="link" onclick="borrarLlave()">Borrar llave</button>`:""}
+    <p class="tx small">¿De dónde saco la llave? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a> → Get API Key</p></div>
+  <div class="card"><b>🎓 ¿Qué grado?</b><div class="chips">${["1°","2°"].map(x=>`<button class="chip ${g===x?"on":""}" onclick="pickGrado('${x}')">${x} SECUNDARIA</button>`).join("")}</div></div>
+  <div class="card"><b>📚 Materia</b>${g?"":`<p class="tx small">Primero elige tu grado.</p>`}
+    <div class="chips">${MATS.map(m=>{const ok=g&&hasBank(g,m);return `<button class="chip ${S.mat===m?"on":""} ${ok?"":"soon"}" ${g?"":"disabled"} onclick="pickMat('${m}')">${esc(g?matName(m,g):m)}${g&&!ok?" 🔜":""}</button>`}).join("")}</div>
+    <p id="soonMsg" class="tx small hidden"></p></div>
+  <div class="card"><b>📖 Tema</b> <span class="small">(opcional, para que la IA te resuma ese tema)</span><input id="tema" value="${esc(S.tema)}" placeholder="Ej. Ecuaciones, fracciones, Pitágoras…" oninput="S.tema=this.value;save()"></div>
+  <div class="card"><b>📄 Tus apuntes</b> <span class="small">(opcional)</span>
+    <label class="up">📎 Subir foto / PDF<input id="apFile" type="file" accept="image/*,application/pdf" onchange="subirAp(this)"></label>
+    <p id="apNow" class="tx small">${AP?"✅ Archivo cargado: "+esc(AP.name)+` <button class="link" onclick="quitarAp()">quitar</button>`:""}</p>
+    <textarea id="apTxt" placeholder="…o escribe aquí tus apuntes" oninput="S.apTxt=this.value;save()">${esc(S.apTxt)}</textarea></div>
+  <div class="card"><b>📖 ¿Cuántas páginas tiene lo que vas a estudiar?</b>
+    <div class="pg"><button onclick="setPages(S.pages-10)">−10</button><input id="pgIn" type="number" inputmode="numeric" value="${S.pages}" onchange="setPages(this.value)"><button onclick="setPages(S.pages+10)">+10</button></div>
+    <div class="chips">${PRESETS.map(p=>`<button class="chip sm ${S.pages===p?"on":""}" onclick="setPages(${p})">${p}</button>`).join("")}</div>
+    <p class="tx small">Se reparten en 25 lecciones: unas ${Math.max(1,Math.round(S.pages/NL))} páginas por lección.</p></div>`;
+  const can=g&&S.mat&&hasBank(g,S.mat);
+  foot(`<button class="btn" ${can?"":"disabled"} onclick="empezar()">🚀 EMPEZAR MI RETO →</button>`);
+}
+function setPages(v){S.pages=Math.max(1,Math.min(2000,parseInt(v)||1));save();rSetup()}
+function resetAll(){const keep={grado:S.grado,mat:S.mat,pages:S.pages};S={...fresh(),...keep};AP=null;LS.del(KEY_S+"_ap");save()}
+function cambio(nuevo){if(hasProgress()){dlg("¿Cambiar "+nuevo.what+"?","Al cambiar de materia o de grado se REINICIA todo: se borra tu progreso, examen, refuerzo, chat y apuntes. Tu llave NO se borra.",()=>{Object.assign(S,nuevo.set);resetAll();rSetup()},"Sí, reiniciar")}else{Object.assign(S,nuevo.set);save();rSetup()}}
+function pickGrado(g){if(g===S.grado)return;let m=S.mat;cambio({what:"de grado",set:{grado:g,mat:m}})}
+function pickMat(m){if(!S.grado)return;if(!hasBank(S.grado,m)){const e=$("soonMsg");e.textContent=`🔜 ${matName(m,S.grado)} de ${S.grado} todavía se está escribiendo (25 lecciones × 8 ejercicios ya hechos). Por ahora ya está lista Matemáticas.`;e.classList.remove("hidden");return}if(m===S.mat)return;cambio({what:"de materia",set:{mat:m}})}
+function subirAp(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.size>8e6){$("apNow").textContent="😅 El archivo pesa más de 8 MB. Sube una foto más ligera.";return}
+  const r=new FileReader();r.onload=()=>{AP={name:f.name,mime:f.type||"image/jpeg",data:String(r.result).split(",")[1]};delete S.ai.apuntes;LS.set(KEY_S+"_ap",JSON.stringify(AP));save();rSetup()};r.readAsDataURL(f)}
+function quitarAp(){AP=null;LS.del(KEY_S+"_ap");delete S.ai.apuntes;save();rSetup()}
+function guardarLlave(){const v=$("keyIn").value.trim();if(!v){$("keyNow").textContent="Pega tu llave primero.";return}GEMINI_API_KEY=v;LS.set("gemini_key",v);rSetup()}
+function borrarLlave(){GEMINI_API_KEY="";LS.del("gemini_key");rSetup()}
+function empezar(){S.stage=S.stage||"lessons";show("map")}
+
+// ---------- MAPA ----------
+function rMap(){
+  const n=doneCount(),tm=S.tema.trim().toLowerCase();
+  const tw=tm?tm.split(/\s+/).filter(w=>w.length>3):[];
+  let next="";
+  if(S.stage==="ref"&&S.ref)next=`<div class="card ref"><b>📚 Guía de refuerzo</b><p class="tx">Te faltan ${S.ref.list.length-S.ref.idx} lección(es) de refuerzo con ejercicios NUEVOS.</p><button class="btn o" onclick="seguirRef()">Seguir mi refuerzo →</button></div>`;
+  else if(S.last&&!S.last.pass&&S.stage==="retry")next=`<div class="card exm"><b>📝 Ya terminaste tu refuerzo</b><p class="tx">Ahora haz el examen otra vez, con preguntas nuevas.</p><button class="btn p" onclick="irExamen()">📝 EXAMEN OTRA VEZ →</button></div>`;
+  else if(n>=NL)next=`<div class="card exm"><b>🎯 ¡Terminaste las 25 lecciones!</b><p class="tx">Antes del examen, lee tu resumen final.</p><button class="btn p" onclick="show('final')">📝 RESUMEN FINAL ANTES DEL EXAMEN →</button></div>`;
+  $("app").innerHTML=`
+  <div class="head"><button class="link" onclick="show('setup')">⚙️ Cambiar</button><small>${esc(S.grado)} secundaria · ${esc(matName(S.mat,S.grado))}</small></div>
+  <h1>${esc(matName(S.mat,S.grado))} ${esc(S.grado)}</h1>
+  <div class="prog"><div class="bar"><i style="width:${n/NL*100}%"></i></div><b>${n}/25</b></div>
+  ${S.tema.trim()?`<p class="tx small">📖 Tu tema: <b>${esc(S.tema)}</b> — las lecciones relacionadas tienen ⭐.</p>`:""}
+  ${next}
+  ${(AP||S.apTxt.trim())?`<div class="card ai"><b>📄 Tus apuntes</b><div id="apBox">${S.ai.apuntes?apHTML(S.ai.apuntes):`<p class="tx">${hasKey()?"La IA puede resumir tus apuntes en 5 puntos.":"Pon tu llave de Gemini en ⚙️ Cambiar para que la IA lea y resuma tus apuntes."}</p>`}</div>${hasKey()&&!S.ai.apuntes?`<button class="btn b" onclick="iaApuntes()">🤖 RESUMEN DE MIS APUNTES</button>`:""}</div>`:""}
+  <div class="path">${B_().map((l,i)=>{const p=S.prog[i],[a,b]=pageRange(i),star=tw.some(w=>l.n.toLowerCase().includes(w));
+    return `<button class="les ${p&&p.done?"done":""}" onclick="abrir(${i})"><span class="num">${p&&p.done?"✅":i+1}</span><span class="nm"><b>${star?"⭐ ":""}${esc(l.n)}</b><small>Págs. ${a}–${b}${p&&p.done?` · ${p.ok}/8 bien`:p&&p.k?` · vas en el reto ${p.k+1}`:""}</small></span></button>`}).join("")}</div>`;
+  foot(n>=NL&&S.stage==="lessons"?`<button class="btn p" onclick="show('final')">📝 RESUMEN FINAL Y EXAMEN →</button>`:"");
+}
+function abrir(i){if(S.stage==="ref"){dlg("Estás en tu refuerzo","Termina primero tu guía de refuerzo. ¿Quieres repasar esta lección de todos modos? (no cambia tu calificación)",()=>startLesson(i,"repaso"),"Sí, repasar");return}startLesson(i,"lesson")}
+
+// ---------- LECCIÓN / REFUERZO ----------
+function startLesson(i,mode){
+  const base=mode==="ref"?8+8*((S.refRound[i]||1)-1)%16:0;
+  const p=S.prog[i];
+  const resume=mode==="lesson"&&p&&!p.done&&p.k;
+  S.cur={i,mode,base,k:resume?p.k:0,ok:resume?p.ok||0:0,studied:!!resume,sel:null,ans:null,wrong:resume?p.wrong||[]:[],open:false};
+  show("lesson");
+}
+function studyHTML(i,cls){const l=LES(i),k=l.k,[a,b]=pageRange(i),ai=S.ai["L"+i];
+  return `<div class="card ${cls||"learn"}"><div class="tag">📖 LECCIÓN ${i+1} · Págs. ${a}–${b}</div><h2>${esc(l.n)}</h2><p class="tx big">${esc(l.X)}</p>
+  <p class="tx"><b>🧠 Qué es:</b> ${esc(k.queEs)}</p><p class="tx"><b>✅ Ejemplo:</b> ${esc(k.ejemplo)}</p>
+  <div class="why"><b>📌 Que no olvides:</b><ul><li>🎯 En el examen: ${esc(k.enExamen)}</li><li>❌ Error común: ${esc(k.errorComun)}</li></ul></div>
+  <button class="plus" onclick="S.cur.open=!S.cur.open;save();rLesson()">${S.cur.open?"−":"+"}</button>
+  ${S.cur.open?`<div class="detail"><p class="tx"><b>🌮 Piénsalo así:</b> ${esc(k.analogia)}</p><p class="tx"><b>➕ Más detalle:</b> ${esc(k.detail)}</p></div>`:""}</div>
+  <div class="card ai"><b>🤖 RESUMEN DE LA IA</b><div id="aiL">${ai?aiLHTML(ai):`<p class="tx">${hasKey()?"La IA te puede hacer un resumen en 5 puntos de esta lección"+(AP||S.apTxt.trim()?" con tus apuntes":"")+".":"Sin llave: arriba tienes el resumen ya hecho. Con tu llave de Gemini, la IA te hace un resumen con TUS apuntes."}</p>`}</div>
+  ${hasKey()&&!ai?`<button class="btn b" onclick="iaLeccion(${i})">🤖 Hazme el resumen con IA</button>`:""}${hasKey()&&ai&&!ai.largo?`<button class="btn ghost" onclick="iaLeccion(${i},true)">➕ Quiero el resumen más detallado</button>`:""}</div>`}
+function rLesson(){
+  const c=S.cur;if(!c){show("map");return}const l=LES(c.i),title=c.mode==="ref"?"📚 REFUERZO":c.mode==="repaso"?"🔄 REPASO":"";
+  if(!c.studied){$("app").innerHTML=`<div class="head"><button class="link" onclick="salirLeccion()">← Lecciones</button><small>${title||"Lección "+(c.i+1)+" de 25"}</small></div>${c.mode==="ref"?`<div class="card ref"><b>📚 Refuerzo de: ${esc(l.n)}</b><p class="tx">Aquí fallaste en el examen. Repasa el resumen y haz 8 ejercicios NUEVOS.</p></div>`:""}${studyHTML(c.i)}`;
+    foot(`<button class="btn g" onclick="S.cur.studied=true;save();rLesson()">🎯 EMPEZAR LOS 8 RETOS →</button>`);return}
+  if(c.k>=NP){const done=c.mode==="lesson";$("app").innerHTML=`<div class="done-screen"><div class="emo">${c.ok>=6?"🎉":c.ok>=4?"💪":"😅"}</div><h1>${c.ok}/8 bien</h1><p class="tx big">${esc(l.n)}</p>${c.wrong.length?`<div class="card why"><b>💛 Repasa:</b>${list(c.wrong.map(w=>w.q))}</div>`:"<p class='tx'>¡Todo bien! ✅</p>"}</div>`;
+    foot(`<button class="btn g" onclick="finLeccion()">${c.mode==="ref"?"Siguiente →":"Continuar →"}</button>`);return}
+  const q=getQ(c.i,c.base+c.k),ans=c.ans!=null;
+  $("app").innerHTML=`<div class="head"><button class="link" onclick="salirLeccion()">← Lecciones</button><small>${title||esc(l.n)}</small></div>
+  <div class="prog"><div class="bar"><i style="width:${c.k/NP*100}%"></i></div><b>Reto ${c.k+1} de 8</b></div>
+  <div class="card ${c.mode==="ref"?"ref":""}"><p class="q">${esc(q.q)}</p>${q.img?`<div class="img">${q.img}</div>`:""}
+  <div class="opts">${q.o.map((o,x)=>`<button class="opt ${c.sel===x?"sel":""} ${ans&&x===q.a?"good":""} ${ans&&x===c.ans&&x!==q.a?"bad":""}" ${ans?"disabled":""} onclick="S.cur.sel=${x};save();rLesson()">${esc(o)}</button>`).join("")}</div></div>
+  ${ans?(c.ans===q.a?`<div class="card ok"><b>✅ ¡Bien!</b><p class="tx">${esc(q.e)}</p></div>`:`<div class="card no"><b>❌ No es “${esc(q.o[c.ans])}”</b><p class="tx">${esc(q.w[c.ans]||"")}</p><p class="tx"><b>✅ La correcta es “${esc(q.o[q.a])}”:</b> ${esc(q.e)}</p></div>
+   <div class="card ai"><b>💛 POR QUÉ FALLASTE – RESUMEN DE LA IA</b><div id="aiF">${c.fallo?falloHTML(c.fallo):""}</div>${c.fallo?"":`<button class="btn b" onclick="iaFallo()">💛 Explícame por qué fallé</button>`}</div>`):""}`;
+  foot(ans?`<button class="btn g" onclick="sigReto()">${c.k+1<NP?"Siguiente →":"Terminar ✔"}</button>`:`<button class="btn" ${c.sel==null?"disabled":""} onclick="responder()">✅ RESPONDER</button>`);
+}
+function responder(){const c=S.cur,q=getQ(c.i,c.base+c.k);if(c.sel==null)return;c.ans=c.sel;if(c.ans===q.a)c.ok++;else c.wrong.push({q:q.q,j:c.base+c.k,dio:q.o[c.ans]});
+  if(c.mode==="lesson")S.prog[c.i]={...(S.prog[c.i]||{}),done:false,k:c.k,ok:c.ok,wrong:c.wrong};save();rLesson()}
+function sigReto(){const c=S.cur;c.k++;c.sel=null;c.ans=null;c.fallo=null;if(c.mode==="lesson")S.prog[c.i]={done:false,k:c.k,ok:c.ok,wrong:c.wrong};save();rLesson();scrollTo(0,0)}
+function finLeccion(){const c=S.cur;
+  if(c.mode==="lesson"){S.prog[c.i]={done:true,ok:c.ok,wrong:c.wrong};S.cur=null;save();show("map");return}
+  if(c.mode==="ref"){S.refRound[c.i]=(S.refRound[c.i]||1)+1;S.ref.idx++;S.cur=null;if(S.ref.idx>=S.ref.list.length){S.ref=null;S.stage="retry";save();show("map")}else{save();startLesson(S.ref.list[S.ref.idx],"ref")}return}
+  S.cur=null;save();show("map")}
+function salirLeccion(){if(S.cur&&S.cur.mode==="lesson"&&S.cur.k<NP&&S.cur.studied){S.prog[S.cur.i]={done:false,k:S.cur.k,ok:S.cur.ok,wrong:S.cur.wrong}}S.cur=null;save();show("map")}
+function seguirRef(){startLesson(S.ref.list[S.ref.idx],"ref")}
+
+// ---------- RESUMEN FINAL ----------
+function fallosPorLeccion(){return B_().map((l,i)=>({i,f:(S.prog[i]&&S.prog[i].wrong||[]).length+(S.last&&S.last.failed?S.last.failed.filter(x=>x===i).length:0)})).sort((a,b)=>b.f-a.f||a.i-b.i)}
+function rFinal(){
+  const ord=fallosPorLeccion(),top=ord.slice(0,10),tr=ord.slice(0,3),ai=S.ai.final;
+  $("app").innerHTML=`<div class="head"><button class="link" onclick="show('map')">← Lecciones</button><small>Antes del examen</small></div>
+  <h1>📝 Resumen final</h1>
+  <div class="card ai"><b>🤖 RESUMEN FINAL ANTES DEL EXAMEN</b><div id="aiFin">${ai?finHTML(ai):`<p class="tx small">${hasKey()?"Resumen ya hecho (empieza por lo que más fallaste). Pídele a la IA el tuyo:":"Resumen ya hecho, empezando por lo que más fallaste:"}</p><ol>${top.map(t=>`<li><b>${esc(LES(t.i).n)}:</b> ${esc(LES(t.i).X)}</li>`).join("")}</ol><div class="why"><b>⚠️ Cuidado con estas 3 trampas:</b><ul>${tr.map(t=>`<li>${esc(LES(t.i).n)}: ${esc(LES(t.i).k.errorComun)}</li>`).join("")}</ul></div>`}</div>
+  ${hasKey()&&!ai?`<button class="btn b" onclick="iaFinal()">🤖 Hazme mi resumen final con IA</button>`:""}</div>
+  <div class="card exm"><b>📝 Examen final</b><p class="tx">20 preguntas (15 de texto + 5 con imagen) que NO salieron en las lecciones. Sin ayuda y sin IA. Apruebas con ${PASS}/20.</p></div>`;
+  foot(`<button class="btn p" onclick="irExamen()">📝 IR AL EXAMEN FINAL →</button>`);
+}
+
+// ---------- EXAMEN ----------
+function irExamen(){if(!S.exam||S.exam.done){const a=S.attempt,j=24+a%12,im=[],tx=[];B_().forEach((l,i)=>(l.im?im:tx).push(i));
+  const rot=(arr,o)=>arr.map((_,x)=>arr[(x+o)%arr.length]);const imgL=rot(im,a*2).slice(0,NIMG),rest=B_().map((_,i)=>i).filter(i=>!imgL.includes(i)),txtL=rot(rest,a*5).slice(0,NEX-imgL.length);
+  let qs=[...txtL.map(i=>({i,j,im:false})),...imgL.map(i=>({i,j,im:true}))];qs=shuffle(qs,a+7);S.exam={qs,k:0,ans:[],sel:null,done:false}}S.stage=S.stage==="retry"?"retry":"exam";save();show("exam")}
+function shuffle(a,seed){a=a.slice();let s=seed+1;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rExam(){const E=S.exam;if(!E||E.done||!E.qs[E.k]){show(S.last?"result":"map");return}const it=E.qs[E.k],q=getQ(it.i,it.j,it.im);
+  $("app").innerHTML=`<div class="head"><small>📝 EXAMEN FINAL · sin ayuda</small><small>${q.img?"🖼️ con imagen":""}</small></div>
+  <div class="prog"><div class="bar ex"><i style="width:${E.k/NEX*100}%"></i></div><b>Pregunta ${E.k+1} de ${NEX}</b></div>
+  <div class="card exm"><p class="q">${esc(q.q)}</p>${q.img?`<div class="img">${q.img}</div>`:""}<div class="opts">${q.o.map((o,x)=>`<button class="opt ${E.sel===x?"sel":""}" onclick="S.exam.sel=${x};save();rExam()">${esc(o)}</button>`).join("")}</div></div>`;
+  foot(`<button class="btn p" ${E.sel==null?"disabled":""} onclick="sigExam()">${E.k+1<NEX?"Siguiente →":"Terminar examen ✔"}</button>`)}
+function sigExam(){const E=S.exam;if(E.sel==null)return;E.ans[E.k]=E.sel;E.sel=null;E.k++;
+  if(E.k>=NEX){E.done=true;const res=E.qs.map((it,x)=>{const q=getQ(it.i,it.j,it.im);return {i:it.i,ok:E.ans[x]===q.a,q:q.q,dio:q.o[E.ans[x]],img:!!q.img}});
+    const sc=res.filter(r=>r.ok).length,failed=res.filter(r=>!r.ok).map(r=>r.i);S.last={score:sc,pass:sc>=PASS,failed,res};S.attempt++;S.stage=sc>=PASS?"passed":"failed";delete S.ai.fallado;save();show("result");return}
+  save();rExam();scrollTo(0,0)}
+function rResult(){const R=S.last;if(!R){show("map");return}const fl=[...new Set(R.failed)];
+  $("app").innerHTML=`<div class="done-screen"><div class="emo">${R.pass?"🎉":"😅"}</div><h1>${R.score}/20</h1><p class="tx big">${R.pass?"¡Aprobaste! Muy bien.":`Te faltaron ${PASS-R.score} para pasar. ¡Tú puedes! Haz tu refuerzo.`}</p></div>
+  ${fl.length?`<div class="card ${R.pass?"why":"ref"}"><b>${R.pass?"💛 Lo que aún puedes mejorar":"❌ Lecciones que fallaste"}</b><ul>${fl.map(i=>`<li>${esc(LES(i).n)} <small>(${R.failed.filter(x=>x===i).length} mal)</small></li>`).join("")}</ul></div>`:""}
+  ${!R.pass?`<div class="card ai"><b>📚 RESUMEN DE LO QUE FALLASTE</b><div id="aiFa">${S.ai.fallado?fallHTML(S.ai.fallado):`<ul>${fl.map(i=>`<li><b>${esc(LES(i).n)}:</b> ${esc(LES(i).X)}</li>`).join("")}</ul>`}</div>${hasKey()&&!S.ai.fallado?`<button class="btn b" onclick="iaFallado()">📚 VER RESUMEN DE LO QUE FALLÉ – IA</button>`:""}</div>`:""}`;
+  foot(R.pass?`<button class="btn g" onclick="nuevoExamen()">🔄 Hacer otro examen (preguntas nuevas)</button><button class="btn ghost" onclick="show('map')">Ver mis lecciones</button>`:`<button class="btn o" onclick="empezarRef()">📚 EMPEZAR MI GUÍA DE REFUERZO →</button>`)}
+function empezarRef(){const fl=[...new Set(S.last.failed)];S.ref={list:fl,idx:0};S.stage="ref";save();startLesson(fl[0],"ref")}
+function nuevoExamen(){S.exam=null;S.stage="exam";save();irExamen()}
+
+// ---------- IA: SOLO RESÚMENES ----------
+const MODELS=["gemini-2.0-flash","gemini-2.5-flash","gemini-flash-latest"];
+async function llamarGemini(prompt,extra){
+  if(!GEMINI_API_KEY)return null;
+  for(const m of MODELS){try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({contents:[{parts:[{text:prompt},...(extra||[])]}],generationConfig:{temperature:0.5,maxOutputTokens:4000,responseMimeType:"application/json"}})});
+    const data=await res.json();if(data.error){if(res.status===400||res.status===401||res.status===403)return null;continue}
+    let t=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("")||"";t=t.replace(/```json/g,"").replace(/```/g,"").trim();
+    const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a>=0&&b>a)t=t.slice(a,b+1);return JSON.parse(t)}catch(e){continue}}
+  return null}
+const BASE=()=>`Eres una IA que SOLO hace resúmenes para un estudiante de ${S.grado} de secundaria (12 a 14 años) en México. Materia: ${matName(S.mat,S.grado)}.${S.tema.trim()?" Tema que estudia: "+S.tema.trim()+".":""} NUNCA des la respuesta de un ejercicio. NUNCA uses temas de prepa (nada de cálculo, derivadas, integrales, límites, logaritmos ni matrices). NUNCA seas genérico: prohibido "lee despacio, subraya, haz esquema"; todo debe mencionar el tema con un dato concreto. Español sencillo. Responde SOLO JSON.`;
+const apParts=()=>AP?[{inline_data:{mime_type:AP.mime,data:AP.data}}]:[];
+const apTxt=()=>S.apTxt.trim()?"\nApuntes escritos del estudiante: "+S.apTxt.trim().slice(0,6000):"";
+function loading(id,t){const e=$(id);if(e)e.innerHTML=`<p class="tx load">🤖 ${t}…</p>`}
+function failMsg(id,t){const e=$(id);if(e)e.innerHTML=`<p class="tx">😅 No pude conectar con la IA (revisa tu llave o tu internet). ${t}</p>`}
+
+async function iaLeccion(i,largo){const l=LES(i);loading("aiL","Haciendo tu resumen");
+  const r=await llamarGemini(BASE()+`\nLección: "${l.n}". Resumen ya hecho: ${l.X} ${l.k.queEs} Ejemplo: ${l.k.ejemplo}${apTxt()}${AP?"\nTambién te mando la foto/PDF de sus apuntes: úsala si habla de este tema.":""}
+Crea un resumen ${largo?"MÁS DETALLADO (cada punto 2 renglones)":""}. JSON: {"resumen":["5 puntos, ${largo?"2 renglones":"1 renglón"} cada uno, con un dato concreto de este tema"],"queNoOlvides":["3 cosas que no debe olvidar para el examen"],"analogia":"1 analogía con tacos, celular, casa o escuela","ejemplo":"1 ejemplo resuelto con números de este tema, distinto a los ejercicios"}`,AP?apParts():[]);
+  if(!r){failMsg("aiL","Usa el resumen ya hecho de arriba.");return}r.largo=!!largo;S.ai["L"+i]=r;save();rLesson()}
+function aiLHTML(r){return `${list(r.resumen)}${r.queNoOlvides?`<div class="why"><b>📌 Que no olvides:</b>${list(r.queNoOlvides)}</div>`:""}${r.analogia?`<p class="tx"><b>🌮 Analogía:</b> ${esc(r.analogia)}</p>`:""}${r.ejemplo?`<p class="tx"><b>✅ Ejemplo:</b> ${esc(r.ejemplo)}</p>`:""}`}
+
+async function iaApuntes(){loading("apBox","Leyendo tus apuntes");
+  const r=await llamarGemini(BASE()+`\nResume los apuntes del estudiante (foto/PDF adjunto y/o texto).${apTxt()}
+JSON: {"resumenApuntes":["5 puntos de lo que dicen SUS apuntes, con datos que aparecen en ellos"],"loMasImportante":"lo más importante para el examen, 2 renglones","preguntasQueTePuedenHacer":["3 preguntas que le pueden hacer de sus apuntes, sin respuesta"]}`,apParts());
+  if(!r){failMsg("apBox","Intenta otra vez.");return}S.ai.apuntes=r;save();rMap()}
+function apHTML(r){return `${list(r.resumenApuntes)}${r.loMasImportante?`<div class="why"><b>⭐ Lo más importante:</b> ${esc(Array.isArray(r.loMasImportante)?r.loMasImportante.join(" "):r.loMasImportante)}</div>`:""}${r.preguntasQueTePuedenHacer?`<p class="tx"><b>❓ Te pueden preguntar:</b></p>${list(r.preguntasQueTePuedenHacer)}`:""}`}
+
+async function iaFallo(){const c=S.cur,l=LES(c.i),q=getQ(c.i,c.base+c.k),ej=getQ(c.i,c.base+c.k+40,false);
+  const pre={porQueFallaste:q.w[c.ans]||`Revisa: ${l.k.errorComun}`,resumenParaEntender:[l.k.queEs,l.X,"Error común: "+l.k.errorComun],ejemploParecido:`${ej.q} → ${ej.o[ej.a]}. ${ej.e}`,preguntaParaTi:`Antes de seguir: ¿en qué paso de “${l.n}” te confundiste?`};
+  if(!hasKey()){c.fallo=pre;save();rLesson();return}
+  loading("aiF","Pensando por qué fallaste");
+  const r=await llamarGemini(BASE()+`\nTema: "${l.n}". El estudiante falló: "${q.q}". Contestó: "${q.o[c.ans]}". Ya vio cuál era la correcta; NO la repitas ni la des.
+JSON: {"porQueFallaste":"2 renglones: qué confundió, con un dato del tema","resumenParaEntender":["3 puntos para entender el tema y no volver a fallar"],"ejemploParecido":"un ejemplo parecido, NO igual, resuelto paso a paso con otros números","preguntaParaTi":"1 pregunta para que piense, sin dar la respuesta"}`);
+  c.fallo=r||pre;save();rLesson()}
+function falloHTML(r){return `<p class="tx"><b>❓ Por qué fallaste:</b> ${esc(r.porQueFallaste)}</p><p class="tx"><b>🧠 Para entender:</b></p>${list(r.resumenParaEntender)}<p class="tx"><b>✅ Ejemplo parecido:</b> ${esc(r.ejemploParecido)}</p><p class="tx"><b>🤔 Pregunta para ti:</b> ${esc(r.preguntaParaTi)}</p>`}
+
+async function iaFinal(){loading("aiFin","Haciendo tu resumen final");const ord=fallosPorLeccion();
+  const r=await llamarGemini(BASE()+`\nResumen final antes del examen. Temas que vio: ${B_().map(l=>l.n).join(", ")}. Temas que más falló: ${ord.slice(0,5).map(t=>LES(t.i).n).join(", ")}.${apTxt()}
+JSON: {"resumenFinal":["10 puntos, 1 renglón cada uno, los 10 datos más importantes, empezando por lo que más falló"],"cuidadoCon":["3 trampas comunes de estos temas"]}`);
+  if(!r){failMsg("aiFin","Abajo sigue tu resumen ya hecho.");setTimeout(rFinal,2500);return}S.ai.final=r;save();rFinal()}
+function finHTML(r){return `${list(r.resumenFinal)}<div class="why"><b>⚠️ Cuidado con:</b>${list(r.cuidadoCon)}</div>`}
+
+async function iaFallado(){const fl=[...new Set(S.last.failed)];loading("aiFa","Resumiendo lo que fallaste");
+  const det=S.last.res.filter(r=>!r.ok).map(r=>`"${r.q}" (contestó ${r.dio})`).join("; ");
+  const r=await llamarGemini(BASE()+`\nReprobó el examen con ${S.last.score}/20. Lecciones que falló: ${fl.map(i=>LES(i).n).join(", ")}. Preguntas que falló: ${det}. NO des las respuestas de esas preguntas.
+JSON: {"resumen":[{"leccion":"nombre","puntos":"3 puntos clave de esa lección en 2 renglones con un dato"}],"consejo":"1 consejo concreto sobre el error que más repitió"}`);
+  if(!r){failMsg("aiFa","");setTimeout(rResult,2500);return}S.ai.fallado=r;save();rResult()}
+function fallHTML(r){return `${(r.resumen||[]).map(x=>`<p class="tx"><b>${esc(x.leccion||"")}:</b> ${esc(Array.isArray(x.puntos)?x.puntos.join(" "):x.puntos||"")}</p>`).join("")}${r.consejo?`<div class="why"><b>💡 Consejo:</b> ${esc(r.consejo)}</div>`:""}`}
+
+// ---------- IA TUTORA (chat) ----------
+function fab(){$("fab").classList.toggle("hidden",VIEW==="setup")}
+function curLesson(){if(S.cur)return S.cur.i;const n=B_?doneCount():0;return Math.min(n,NL-1)}
+function openIA(){$("ia").classList.remove("hidden");renderChat()}
+function closeIA(){$("ia").classList.add("hidden")}
+function renderChat(){const lock=VIEW==="exam";$("iaLog").innerHTML=(lock?[{r:"ia",t:"En examen no te puedo ayudar, tú puedes 💪"}]:S.chat.length?S.chat:[{r:"ia",t:`¡Hola! Soy tu IA de resúmenes de ${matName(S.mat,S.grado)} ${S.grado}. Pregúntame un tema y te lo resumo. No te doy respuestas de los ejercicios 😉`}]).map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join("");
+  $("iaIn").disabled=lock;$("iaSend").disabled=lock;$("iaLog").scrollTop=1e9}
+async function iaSend(){if(VIEW==="exam")return;const t=$("iaIn").value.trim();if(!t)return;$("iaIn").value="";S.chat.push({r:"yo",t});S.chat=S.chat.slice(-30);save();renderChat();
+  const nrm=x=>x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const ws=nrm(t).split(/\W+/).filter(w=>w.length>3);
+  let li=curLesson();if(ws.length){const hit=B_().findIndex(L=>{const n=nrm(L.n+" "+L.X);return ws.some(w=>n.includes(w.slice(0,Math.max(4,w.length-2))))});if(hit>=0)li=hit}
+  const l=LES(li);let ans;
+  if(hasKey()){S.chat.push({r:"ia",t:"🤖 Pensando…"});renderChat();
+    const r=await llamarGemini(BASE()+`\nLección actual: "${l.n}" (${l.X}). Pregunta del estudiante: "${t}". Si pide la respuesta de un ejercicio, NO la des: explica el tema.
+JSON: {"resumen":"resumen en 4 renglones del tema que pregunta, con un dato concreto","ejemplo":"un ejemplo parecido resuelto con otros números","pregunta":"una pregunta de regreso para que piense"}`);
+    S.chat.pop();if(r)ans=`${r.resumen}\n\n✅ Ejemplo: ${r.ejemplo}\n\n🤔 ${r.pregunta}`}
+  if(!ans)ans=`${hasKey()?"(No pude conectar con la IA; te dejo el resumen ya hecho.)\n\n":""}📖 ${l.n}: ${l.X}\n\n✅ Ejemplo: ${l.k.ejemplo}\n\n🤔 ¿${l.k.enExamen.replace(/\.$/,"")}: cómo lo harías tú?`;
+  S.chat.push({r:"ia",t:ans});save();renderChat()}
+
+// ---------- INICIO ----------
+if(!S.grado||!S.mat||!hasBank(S.grado,S.mat))S.view="setup";
+VIEW=S.view||"setup";if(VIEW==="lesson"&&!S.cur)VIEW="map";if(VIEW==="exam"&&!S.exam)VIEW="map";if(VIEW==="result"&&!S.last)VIEW="map";
+render();
+
+</script>
+</body>
+</html>

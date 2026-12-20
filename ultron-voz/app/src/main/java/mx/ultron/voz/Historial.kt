@@ -1,0 +1,54 @@
+package mx.ultron.voz
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
+data class Mensaje(val rol: String, val texto: String, val local: Boolean = false)
+
+/** Historial del chat. Úsalo solo desde el hilo principal. */
+object Historial {
+    private val lista = mutableListOf<Mensaje>()
+    private var cargado = false
+    private val oyentes = mutableListOf<() -> Unit>()
+    var pensando = false
+        set(v) { field = v; avisar() }
+
+    fun todos(): List<Mensaje> { cargar(); return lista.toList() }
+
+    /** Lo que se manda al cerebro: todo el historial, sin los mensajes de comandos */
+    fun paraCerebro(): List<Mensaje> = todos().filter { !it.local }
+
+    fun agregar(rol: String, texto: String, local: Boolean = false) {
+        cargar(); lista.add(Mensaje(rol, texto, local)); guardar(); avisar()
+    }
+
+    fun quitarUltimoSiEsUsuario() {
+        cargar()
+        if (lista.isNotEmpty() && lista.last().rol == "user" && !lista.last().local) { lista.removeAt(lista.size - 1); guardar(); avisar() }
+    }
+
+    fun borrar() { cargar(); lista.clear(); guardar(); avisar() }
+
+    fun oyente(f: () -> Unit) { oyentes.add(f) }
+    fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }
+    private fun avisar() { for (f in oyentes.toList()) f() }
+
+    private fun cargar() {
+        if (cargado) return
+        cargado = true
+        try {
+            val a = JSONArray(Ajustes.historialJson)
+            for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local")))
+            }
+        } catch (_: Exception) { }
+    }
+
+    private fun guardar() {
+        val a = JSONArray()
+        for (m in lista) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
+        Ajustes.historialJson = a.toString()
+    }
+}

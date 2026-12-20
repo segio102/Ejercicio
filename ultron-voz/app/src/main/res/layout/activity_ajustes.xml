@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:letterSpacing="0.3"
+            android:text="AJUSTES"
+            android:textColor="#FF2A2A"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <!-- ===== KEYS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="KEYS" />
+
+            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" android:text="Groq" />
+            <EditText
+                android:id="@+id/keyGroq"
+                style="@style/Caja"
+                android:hint="Pega la key de Groq (vacío = no cambiar)"
+                android:inputType="textPassword" />
+            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
+
+            <TextView android:id="@+id/estadoGemini" style="@style/Etiqueta" android:text="Gemini" />
+            <EditText
+                android:id="@+id/keyGemini"
+                style="@style/Caja"
+                android:hint="Pega la key de Gemini (vacío = no cambiar)"
+                android:inputType="textPassword" />
+            <Button android:id="@+id/btnBorrarGemini" style="@style/BotonSec" android:text="Borrar key de Gemini" />
+
+            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
+        </LinearLayout>
+
+        <!-- ===== VOZ DE ULTRON (solo Gemini) ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
+
+            <TextView style="@style/Etiqueta" android:text="Género" />
+            <Spinner
+                android:id="@+id/spGenero"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
+
+            <TextView style="@style/Etiqueta" android:text="Voz" />
+            <Spinner
+                android:id="@+id/spVoz"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
+
+            <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
+        </LinearLayout>
+
+        <!-- ===== CONTACTOS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="CONTACTOS DE WHATSAPP" />
+            <TextView style="@style/Etiqueta" android:text="Uno por línea: nombre=5512345678" />
+            <EditText
+                android:id="@+id/contactos"
+                style="@style/Caja"
+                android:gravity="top"
+                android:hint="mamá=5512345678"
+                android:inputType="textMultiLine"
+                android:minLines="4" />
+            <Button android:id="@+id/btnGuardarContactos" style="@style/BotonSec" android:text="Guardar contactos" />
+        </LinearLayout>
+
+        <Button android:id="@+id/btnBorrarChat" style="@style/BotonSec" android:text="Borrar historial del chat" />
+    </LinearLayout>
+</ScrollView>

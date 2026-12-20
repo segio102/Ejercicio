@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ULTRON</title>
+<link rel="icon" id="favicon">
+<link rel="apple-touch-icon" id="appleicon">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;user-select:none}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{position:relative;text-align:center;padding:14px 0 4px;font-size:30px;font-weight:900;letter-spacing:12px;color:#ff2a2a;text-shadow:0 0 14px #f00}
+#bAjustes{position:absolute;right:10px;top:8px;width:50px;height:50px;border-radius:18px;border:1px solid #600;background:#1a0000;color:#fff;font-size:24px;letter-spacing:0}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 16px;min-height:0}
+.ojo-wrap{position:relative;width:min(44vw,200px);aspect-ratio:1;margin:8px 0;flex-shrink:0}
+.ojo{position:absolute;inset:0;border-radius:50%;
+ background:radial-gradient(circle,#fff 0 6%,#ff7a7a 12%,#ff1a1a 36%,#a00000 64%,#1a0000 100%);
+ box-shadow:0 0 40px 10px rgba(255,0,0,.55),0 0 120px 35px rgba(255,0,0,.25);
+ animation:respira 4s ease-in-out infinite}
+.anillo{position:absolute;inset:-14px;border-radius:50%;border:3px solid rgba(255,40,40,.6);opacity:.35}
+@keyframes respira{0%,100%{transform:scale(.96);filter:brightness(.8)}50%{transform:scale(1);filter:brightness(1)}}
+.escuchando .ojo{animation:escucha .9s ease-in-out infinite}
+.escuchando .anillo{animation:onda 1.1s ease-out infinite}
+.hablando .ojo{animation:habla .22s ease-in-out infinite alternate}
+.hablando .anillo{animation:onda .6s ease-out infinite}
+.pensando .ojo{animation:piensa 1.6s linear infinite}
+.pensando .anillo{border-style:dashed;opacity:.8;animation:gira 2s linear infinite}
+@keyframes escucha{0%,100%{transform:scale(.97);filter:brightness(1)}50%{transform:scale(1.03);filter:brightness(1.25)}}
+@keyframes habla{from{transform:scale(.93);filter:brightness(.9)}to{transform:scale(1.07);filter:brightness(1.5)}}
+@keyframes piensa{0%,100%{filter:brightness(.6)}50%{filter:brightness(1.3)}}
+@keyframes onda{from{transform:scale(.9);opacity:.9}to{transform:scale(1.35);opacity:0}}
+@keyframes gira{to{transform:rotate(360deg)}}
+#estado{font-size:24px;font-weight:800;text-align:center;min-height:30px}
+#dicho{font-size:17px;color:#aaa;text-align:center;min-height:22px}
+#respuesta{font-size:19px;text-align:center;min-height:26px;line-height:1.35;max-height:28vh;overflow-y:auto;width:100%;max-width:520px;user-select:text}
+#respuesta.error{color:#ff5555;font-weight:700}
+.card{background:#110000;border:1px solid #400;border-radius:18px;padding:10px 18px;text-align:center;width:100%;max-width:420px}
+#timerCard,#abrirCard{display:none}
+#timerLabel{font-size:16px;color:#ff8080;text-transform:uppercase;letter-spacing:3px}
+#timer{font-size:50px;font-weight:900;color:#ff3b3b;font-variant-numeric:tabular-nums;text-shadow:0 0 12px #f00}
+#mic{width:92px;height:92px;border-radius:50%;border:none;background:#ff1a1a;color:#fff;font-size:42px;box-shadow:0 0 28px rgba(255,0,0,.75);flex-shrink:0}
+#mic.on{background:#fff;color:#f00;box-shadow:0 0 40px #fff}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#050505;border-top:1px solid #300}
+nav button,.btn{min-height:62px;border-radius:18px;border:1px solid #600;background:#1a0000;color:#fff;font-size:17px;font-weight:800}
+.btn{width:100%;font-size:19px;background:#ff1a1a;border-color:#ff1a1a}
+.btn.sec{background:#1a0000;border-color:#600}
+nav button:active,.btn:active{background:#700}
+#bDetener{background:#ff1a1a;border-color:#ff1a1a}
+#camInput{display:none}
+#ajustes{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+#ajustes.abierto{display:flex}
+.panel{max-height:92vh;overflow-y:auto;background:#110000;border:1px solid #600;border-radius:18px;padding:20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.panel h2{color:#ff3b3b;font-size:24px;letter-spacing:4px;text-align:center}
+.panel label{font-size:17px;color:#ddd}
+.panel input{width:100%;min-height:56px;border-radius:18px;border:1px solid #600;background:#000;color:#fff;font-size:17px;padding:0 14px;user-select:text}
+#keyEstado,#ttsKeyEstado{font-size:16px;color:#aaa;text-align:center}
+.nota{font-size:14px;color:#888;text-align:center;line-height:1.35}
+</style>
+</head>
+<body>
+<header>ULTRON<button id="bAjustes" aria-label="Ajustes">⚙️</button></header>
+<main>
+  <div class="ojo-wrap" id="ojoWrap"><div class="anillo"></div><div class="ojo"></div></div>
+  <div id="estado">Toca el micrófono</div>
+  <div id="dicho"></div>
+  <div id="respuesta">Sistema en línea.</div>
+  <div class="card" id="timerCard"><div id="timerLabel">Temporizador</div><div id="timer">00:00</div></div>
+  <div class="card" id="abrirCard"><button class="btn" id="abrirBtn">Abrir</button></div>
+  <button id="mic" aria-label="Micrófono">🎤</button>
+</main>
+<nav>
+  <button data-a="spotify">🎵 Música</button>
+  <button data-a="youtube">▶️ YouTube</button>
+  <button data-a="whatsapp">💬 WhatsApp</button>
+  <button data-t="300">⏱ 5 min</button>
+  <button data-t="600">⏱ 10 min</button>
+  <button id="bDetener">⏹ Detener</button>
+</nav>
+<input type="file" id="camInput" accept="image/*" capture="environment">
+
+<div id="ajustes">
+  <div class="panel">
+    <h2>AJUSTES</h2>
+    <label for="keyInput">API key de Groq</label>
+    <input type="password" id="keyInput" placeholder="Pega aquí tu key (gsk_...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="keyEstado"></div>
+    <button class="btn" id="bGuardarKey">Guardar key</button>
+    <button class="btn sec" id="bBorrarKey">Borrar key</button>
+    <label for="ttsKeyInput">API key de Google Gemini (voz)</label>
+    <input type="password" id="ttsKeyInput" placeholder="Pega aquí tu key (AIza...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="ttsKeyEstado"></div>
+    <button class="btn" id="bGuardarTts">Guardar key de voz</button>
+    <button class="btn sec" id="bBorrarTts">Borrar key de voz</button>
+    <button class="btn sec" id="bBorrarChat">Borrar conversación</button>
+    <button class="btn sec" id="bCerrarAjustes">Cerrar</button>
+    <div class="nota">Las keys se guardan solo en este celular (localStorage). La de Groq solo se envía a api.groq.com y la de voz solo a generativelanguage.googleapis.com.</div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const ojoWrap=$('ojoWrap'),estadoEl=$('estado'),dichoEl=$('dicho'),respEl=$('respuesta'),
+      timerCard=$('timerCard'),timerEl=$('timer'),timerLabel=$('timerLabel'),
+      abrirCard=$('abrirCard'),abrirBtn=$('abrirBtn'),mic=$('mic'),camInput=$('camInput');
+const esAndroid=/Android/i.test(navigator.userAgent);
+
+/* ===== Icono + manifest (PWA en un solo archivo) ===== */
+function crearIcono(s){
+  const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,s,s);
+  const g=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s*.34);
+  g.addColorStop(0,'#fff');g.addColorStop(.12,'#ff7070');g.addColorStop(.4,'#ff1a1a');g.addColorStop(.75,'#900');g.addColorStop(1,'#200');
+  x.shadowColor='#f00';x.shadowBlur=s*.12;x.fillStyle=g;x.beginPath();x.arc(s/2,s/2,s*.32,0,Math.PI*2);x.fill();
+  return c.toDataURL('image/png');
+}
+// Usa icon-192.png / icon-512.png si están junto al HTML; si no, dibuja el ojo
+const ICO192=new URL('icon-192.png',location.href).href,ICO512=new URL('icon-512.png',location.href).href;
+const prueba=new Image();
+prueba.onload=()=>ponerIconos(ICO192,ICO512);
+prueba.onerror=()=>ponerIconos(crearIcono(192),crearIcono(512));
+prueba.src=ICO192;
+function ponerIconos(i192,i512){
+  $('favicon').href=i192;$('appleicon').href=i512;
+  const base=location.href.split('#')[0].split('?')[0];
+  const man={name:'ULTRON',short_name:'ULTRON',start_url:base,scope:base.replace(/[^/]*$/,''),
+    display:'standalone',orientation:'portrait',background_color:'#000000',theme_color:'#000000',
+    icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},
+           {src:i512,sizes:'512x512',type:'image/png',purpose:'any'},
+           {src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  const l=document.createElement('link');l.rel='manifest';
+  l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
+  document.head.appendChild(l);
+}
+
+/* ===== Utilidades ===== */
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const estado=t=>estadoEl.textContent=t;
+let escuchando=false;
+function setModo(m){ojoWrap.classList.remove('escuchando','hablando','pensando');if(m)ojoWrap.classList.add(m)}
+function limpiar(t){
+  return t.replace(/```[\s\S]*?```/g,' ').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1')
+          .replace(/[*_#`>|~]/g,'').replace(/^\s*[-•]\s+/gm,'').replace(/\n{2,}/g,'\n').trim();
+}
+
+/* ===== Voz de Ultron ===== */
+// Respaldo: mejor voz es-MX de Google del sistema
+let voz=null;
+function cargarVoz(){
+  if(!('speechSynthesis' in window))return;
+  const es=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
+  const mx=v=>/es[-_]MX/i.test(v.lang),us=v=>/es[-_](US|419)/i.test(v.lang),g=v=>/google/i.test(v.name);
+  voz=es.find(v=>mx(v)&&g(v))||es.find(v=>mx(v))||es.find(v=>us(v)&&g(v))||es.find(v=>us(v))||es.find(g)||es[0]||null;
+}
+if('speechSynthesis' in window){cargarVoz();speechSynthesis.onvoiceschanged=cargarVoz}
+function trozos(t){
+  const frases=t.replace(/\n+/g,'. ').match(/[^.!?]+[.!?]*/g)||[t];
+  const out=[];let cur='';
+  for(const f of frases){
+    if((cur+f).length>180&&cur){out.push(cur.trim());cur=''}
+    cur+=f;
+    while(cur.length>220){out.push(cur.slice(0,220));cur=cur.slice(220)}
+  }
+  if(cur.trim())out.push(cur.trim());
+  return out;
+}
+function vozRespaldo(t){
+  if(window.AndroidVoz){ // APK: voz nativa de Android
+    window.__ttsFin=()=>setModo(escuchando?'escuchando':'');
+    setModo('hablando');AndroidVoz.hablar(t,0.85,0.95);return;
+  }
+  if(!('speechSynthesis' in window)){setModo(escuchando?'escuchando':'');return}
+  speechSynthesis.cancel();
+  if(!voz)cargarVoz();
+  const partes=trozos(t);
+  partes.forEach((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p);
+    u.lang=voz?voz.lang:'es-MX';if(voz)u.voice=voz;
+    u.pitch=0.85;u.rate=0.95;u.volume=1;
+    if(i===0)u.onstart=()=>setModo('hablando');
+    if(i===partes.length-1)u.onend=u.onerror=()=>setModo(escuchando?'escuchando':'');
+    speechSynthesis.speak(u);
+  });
+}
+
+// Voz principal: Gemini TTS (voz Fenrir)
+const TTS_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent';
+const TTS_KEY_LS='ultron_gemini_key';
+const TTS_INSTR='Di esto en español mexicano, voz masculina grave, fría, calmada e intimidante como Ultron, sin leer esta instrucción:';
+const getTtsKey=()=>(localStorage.getItem(TTS_KEY_LS)||'').trim();
+let vozId=0,ttsCtrl=null,fuente=null;
+function pararVoz(){
+  vozId++;
+  if(ttsCtrl){ttsCtrl.abort();ttsCtrl=null}
+  if(fuente){try{fuente.onended=null;fuente.stop()}catch(e){}fuente=null}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(window.AndroidVoz)AndroidVoz.callar();
+}
+async function ttsGemini(t,id){
+  const key=getTtsKey();if(!key)throw new Error('sin key');
+  const c=new AbortController();ttsCtrl=c;const to=setTimeout(()=>c.abort(),25000);
+  try{
+    const r=await fetch(TTS_URL,{method:'POST',signal:c.signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:TTS_INSTR+' '+t}]}],
+        generationConfig:{responseModalities:['AUDIO'],
+          speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Fenrir'}}}}})});
+    if(!r.ok)throw new Error('TTS '+r.status);
+    const j=await r.json();
+    const inl=j.candidates[0].content.parts[0].inlineData;
+    if(!inl||!inl.data)throw new Error('sin audio');
+    if(id!==vozId)return;
+    const bin=atob(inl.data),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    desbloquearAudio();if(!ac)throw new Error('sin AudioContext');
+    const mime=(inl.mimeType||'').toLowerCase();
+    let buf;
+    if(/wav|mp3|mpeg|ogg|webm/.test(mime)){buf=await ac.decodeAudioData(bytes.buffer)}
+    else{ // PCM 16 bits little-endian (audio/L16;rate=24000)
+      const rate=+((mime.match(/rate=(\d+)/)||[])[1]||24000),n=bytes.length>>1,dv=new DataView(bytes.buffer);
+      buf=ac.createBuffer(1,n,rate);const ch=buf.getChannelData(0);
+      for(let i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+    }
+    if(id!==vozId)return;
+    const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);
+    s.onended=()=>{if(fuente===s){fuente=null;setModo(escuchando?'escuchando':'')}};
+    fuente=s;setModo('hablando');s.start();
+  }finally{clearTimeout(to);if(ttsCtrl===c)ttsCtrl=null}
+}
+function decir(t,esError){
+  respEl.textContent=t;respEl.classList.toggle('error',!!esError);respEl.scrollTop=0;
+  pararVoz();const id=vozId;
+  if(!getTtsKey()){vozRespaldo(t);return}
+  ttsGemini(t,id).catch(()=>{if(id===vozId)vozRespaldo(t)});
+}
+const avisar=t=>decir(t,true);
+
+/* ===== Cerebro IA (Groq) ===== */
+const GROQ_URL='https://api.groq.com/openai/v1/chat/completions';
+const GROQ_MODELO='openai/gpt-oss-120b';
+const KEY_LS='ultron_groq_key';
+const SYSTEM_PROMPT='Eres ULTRON, asistente de Sergio, respondes en español, directo, inteligente y con personalidad fría pero útil.';
+const MAX_HIST=20;
+let historial=[],pensando=false,ctrl=null,cancelado=false;
+const getKey=()=>(localStorage.getItem(KEY_LS)||'').trim();
+function sistema(){
+  const ahora=new Date().toLocaleString('es-MX',{dateStyle:'full',timeStyle:'short'});
+  return SYSTEM_PROMPT+' Tus respuestas se leen en voz alta: sé breve (máximo 3 o 4 frases, salvo que Sergio pida detalle), sin markdown, sin listas, sin tablas ni emojis. Fecha y hora actual: '+ahora+'.';
+}
+function quitarUltimoUser(){if(historial.length&&historial[historial.length-1].role==='user')historial.pop()}
+async function preguntarIA(texto){
+  const key=getKey();
+  if(!key){avisar('No hay API key. Abre Ajustes y pega tu key de Groq.');return}
+  if(pensando&&ctrl){cancelado=true;ctrl.abort()}
+  historial.push({role:'user',content:texto});
+  if(historial.length>MAX_HIST)historial=historial.slice(-MAX_HIST);
+  pensando=true;cancelado=false;setModo('pensando');estado('Pensando...');
+  const miCtrl=new AbortController();ctrl=miCtrl;
+  const to=setTimeout(()=>miCtrl.abort(),30000);
+  try{
+    const r=await fetch(GROQ_URL,{method:'POST',signal:miCtrl.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:GROQ_MODELO,
+        messages:[{role:'system',content:sistema()},...historial],
+        temperature:0.7,max_completion_tokens:1024,reasoning_effort:'low'})});
+    if(!r.ok){
+      quitarUltimoUser();
+      let det='';try{const j=await r.json();det=(j.error&&j.error.message)||''}catch(e){}
+      if(r.status===429)return avisar('Error 429: límite de uso de Groq alcanzado. Espera un momento y vuelve a intentar.');
+      if(r.status===401)return avisar('Error 401: la API key no es válida. Revísala en Ajustes.');
+      return avisar('Error '+r.status+' de Groq. '+det.slice(0,140));
+    }
+    const j=await r.json();
+    const resp=((j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'').trim();
+    if(!resp){quitarUltimoUser();return avisar('Groq no devolvió respuesta. Intenta otra vez.')}
+    historial.push({role:'assistant',content:resp});
+    decir(limpiar(resp));
+  }catch(e){
+    quitarUltimoUser();
+    if(cancelado&&ctrl!==miCtrl)return;          // reemplazada por otra pregunta
+    if(cancelado){respEl.textContent='Cancelado.';return}
+    avisar(e.name==='AbortError'?'Groq tardó demasiado. Revisa tu conexión.':'Sin conexión con Groq. Revisa tu internet.');
+  }finally{
+    clearTimeout(to);
+    if(ctrl===miCtrl){pensando=false;ctrl=null;if(ojoWrap.classList.contains('pensando'))setModo('');estado('Toca el micrófono')}
+  }
+}
+
+/* ===== Reconocimiento de voz ===== */
+// Dentro del APK: usa el reconocimiento nativo de Android
+if(window.AndroidVoz){
+  window.SpeechRecognition=window.webkitSpeechRecognition=function(){
+    const r=this;window.__srObj=r;
+    r.start=()=>AndroidVoz.escuchar(r.lang||'es-MX');
+    r.stop=()=>AndroidVoz.parar();
+    r.abort=()=>AndroidVoz.abortar();
+  };
+  window.__srEvento=(tipo,dato)=>{
+    const r=window.__srObj;if(!r)return;
+    if(tipo==='start'&&r.onstart)r.onstart();
+    else if((tipo==='parcial'||tipo==='final')&&r.onresult)
+      r.onresult({resultIndex:0,results:[{0:{transcript:dato},isFinal:tipo==='final',length:1}]});
+    else if(tipo==='error'&&r.onerror)r.onerror({error:dato});
+    else if(tipo==='end'&&r.onend)r.onend();
+  };
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,ultimo='',parcial='';
+if(SR){
+  rec=new SR();rec.lang='es-MX';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec.onstart=()=>{escuchando=true;ultimo='';parcial='';setModo('escuchando');estado('Escuchando...');mic.classList.add('on')};
+  rec.onresult=e=>{
+    let t='',fin=false;
+    for(let i=e.resultIndex;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
+    dichoEl.textContent='“'+t+'”';parcial=t;if(fin)ultimo=t;
+  };
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')avisar('Necesito permiso del micrófono.');
+    else if(e.error==='no-speech')estado('No escuché nada');
+    else if(e.error==='network')avisar('El reconocimiento de voz necesita internet.');
+  };
+  rec.onend=()=>{
+    escuchando=false;mic.classList.remove('on');setModo('');
+    const t=ultimo||parcial;ultimo='';parcial='';
+    if(t){estado('Toca el micrófono');procesar(t)}
+    else if(estadoEl.textContent==='Escuchando...')estado('Toca el micrófono');
+  };
+}
+mic.onclick=()=>{
+  desbloquearAudio();
+  if(!rec){avisar('Tu navegador no tiene reconocimiento de voz. Usa Chrome.');return}
+  if(escuchando){rec.stop();return}
+  pararVoz();
+  try{rec.start()}catch(e){}
+};
+
+/* ===== Abrir apps ===== */
+const fb=u=>'S.browser_fallback_url='+encodeURIComponent(u)+';end';
+const APPS={
+  spotify:{nom:'Spotify',web:'https://open.spotify.com',
+    intent:'intent://#Intent;scheme=spotify;package=com.spotify.music;'+fb('https://open.spotify.com')},
+  youtube:{nom:'YouTube',web:'https://m.youtube.com',
+    intent:'intent://www.youtube.com/#Intent;scheme=https;package=com.google.android.youtube;'+fb('https://m.youtube.com')},
+  whatsapp:{nom:'WhatsApp',web:'https://web.whatsapp.com',
+    intent:'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;'+fb('https://web.whatsapp.com')},
+  mapas:{nom:'Google Maps',web:'https://www.google.com/maps',
+    intent:'intent://maps.google.com/maps#Intent;scheme=https;package=com.google.android.apps.maps;'+fb('https://www.google.com/maps')},
+  canva:{nom:'Canva',web:'https://www.canva.com',
+    intent:'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.canva.editor;end'},
+  duolingo:{nom:'Duolingo',web:'https://www.duolingo.com',
+    intent:'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.duolingo;end'},
+  claude:{nom:'Claude',web:'https://claude.ai',
+    intent:'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;end'},
+  camara:{nom:'la cámara'}
+};
+let abrirTO=null;
+function abrir(k,porToque){
+  const a=APPS[k];
+  abrirCard.style.display='none';
+  if(k==='camara'){
+    decir('Activando cámara.');
+    try{camInput.click()}catch(e){}
+    if(!porToque)mostrarAbrir(k);
+    return;
+  }
+  decir('Abriendo '+a.nom+'.');
+  const ir=()=>{
+    if(esAndroid){location.href=a.intent}
+    else{const w=window.open(a.web,'_blank');if(!w)location.href=a.web}
+  };
+  if(porToque)ir();else{setTimeout(ir,500);mostrarAbrir(k)}
+}
+function mostrarAbrir(k){
+  abrirBtn.textContent='Toca para abrir '+APPS[k].nom;
+  abrirBtn.onclick=()=>abrir(k,true);
+  abrirCard.style.display='block';
+  clearTimeout(abrirTO);abrirTO=setTimeout(()=>abrirCard.style.display='none',15000);
+}
+camInput.onchange=()=>{if(camInput.files.length)decir('Imagen capturada. No la guardo.');camInput.value=''};
+
+/* ===== Audio de alarma ===== */
+let ac=null,alarmaInt=null,alarmaTO=null;
+function desbloquearAudio(){
+  if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}
+  if(ac&&ac.state==='suspended')ac.resume();
+}
+function beep(t0,f,d){
+  const o=ac.createOscillator(),g=ac.createGain();
+  o.type='square';o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.9,t0+0.01);
+  g.gain.setValueAtTime(0.9,t0+d-0.03);g.gain.exponentialRampToValueAtTime(0.0001,t0+d);
+  o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d+0.02);
+}
+function sonarAlarma(){
+  desbloquearAudio();detenerAlarma();
+  if(navigator.vibrate)navigator.vibrate([600,200,600,200,600,200,600]);
+  if(!ac)return;
+  const ciclo=()=>{const t=ac.currentTime+0.05;for(let i=0;i<6;i++)beep(t+i*0.2,i%2?880:1400,0.16)};
+  ciclo();alarmaInt=setInterval(ciclo,1600);alarmaTO=setTimeout(detenerAlarma,60000);
+}
+function detenerAlarma(){
+  clearInterval(alarmaInt);clearTimeout(alarmaTO);alarmaInt=null;
+  if(navigator.vibrate)navigator.vibrate(0);
+}
+
+/* ===== Temporizador / alarma ===== */
+let fin=0,tick=null,etiqueta='Temporizador',wl=null;
+async function pedirWL(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.onrelease=()=>wl=null}}catch(e){}}
+function soltarWL(){if(wl){wl.release();wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&fin)pedirWL()});
+
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):p(m)+':'+p(x)};
+function habla(s){
+  const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,r=[];
+  if(h)r.push(h+(h===1?' hora':' horas'));if(m)r.push(m+(m===1?' minuto':' minutos'));if(x)r.push(x+(x===1?' segundo':' segundos'));
+  return r.join(' y ');
+}
+function iniciarTimer(seg,et){
+  desbloquearAudio();detenerAlarma();
+  fin=Date.now()+seg*1000;etiqueta=et;
+  localStorage.setItem('ultron_timer',JSON.stringify({fin,etiqueta}));
+  correr();pedirWL();
+  decir(et+' de '+habla(seg)+' en marcha.');
+}
+function correr(){
+  timerCard.style.display='block';timerLabel.textContent=etiqueta;
+  clearInterval(tick);
+  const f=()=>{
+    const r=Math.max(0,Math.ceil((fin-Date.now())/1000));
+    timerEl.textContent=fmt(r);document.title=fin?fmt(r)+' · ULTRON':'ULTRON';
+    if(r<=0){clearInterval(tick);tick=null;fin=0;localStorage.removeItem('ultron_timer');terminar()}
+  };
+  f();tick=setInterval(f,250);
+}
+function terminar(){
+  timerEl.textContent='00:00';timerLabel.textContent='Tiempo cumplido';document.title='⏰ ULTRON';
+  soltarWL();sonarAlarma();decir('Tiempo cumplido.');
+  setTimeout(()=>{if(alarmaInt)decir('Tiempo cumplido.')},6000);
+}
+function detener(hablar){
+  clearInterval(tick);tick=null;fin=0;localStorage.removeItem('ultron_timer');
+  timerCard.style.display='none';abrirCard.style.display='none';document.title='ULTRON';
+  detenerAlarma();soltarWL();
+  if(ctrl){cancelado=true;ctrl.abort()}
+  if(escuchando&&rec)rec.abort();
+  pararVoz();
+  setModo('');estado('Toca el micrófono');
+  if(hablar)decir('Detenido.');else respEl.textContent='Todo detenido.';
+}
+// Recuperar temporizador si se recargó la app
+(function(){
+  try{const d=JSON.parse(localStorage.getItem('ultron_timer')||'null');
+    if(d&&d.fin>Date.now()){fin=d.fin;etiqueta=d.etiqueta||'Temporizador';correr();pedirWL()}
+    else localStorage.removeItem('ultron_timer');
+  }catch(e){}
+})();
+
+const NUM={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,
+  trece:13,catorce:14,quince:15,veinte:20,veinticinco:25,treinta:30,cuarenta:40,cuarentaicinco:45,cincuenta:50,sesenta:60,noventa:90};
+function parseTiempo(n){
+  n=n.replace(/cuarenta y cinco/g,'cuarentaicinco');
+  let total=0,m;
+  const re=/(\d+(?:[.,]\d+)?|\b(?:un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|veinticinco|treinta|cuarentaicinco|cuarenta|cincuenta|sesenta|noventa))\s*(horas?|hrs?|h\b|minutos?|mins?|segundos?|segs?|s\b)/g;
+  while((m=re.exec(n))){
+    const v=/\d/.test(m[1])?parseFloat(m[1].replace(',','.')):NUM[m[1]];
+    const u=m[2][0];total+=v*(u==='h'?3600:u==='m'?60:1);
+  }
+  if(!total){
+    if(/media hora/.test(n))total=1800;
+    else if(/cuarto de hora/.test(n))total=900;
+    else{const d=n.match(/\d+/);if(d)total=parseInt(d[0])*60}
+  }
+  if(/y media/.test(n)&&/hora/.test(n))total+=1800;
+  return Math.round(total);
+}
+
+/* ===== Órdenes locales primero, todo lo demás va a la IA ===== */
+function procesar(t){
+  const n=norm(t);
+  const palabras=n.split(/\s+/).filter(Boolean).length;
+  const esOrden=palabras<=4||/^(ultron\s+)?(abre|abrir|abreme|pon|ponme|lanza|inicia|activa|muestra)\b/.test(n);
+  if(/temporizador|alarma|cronometro|timer|avisame en|cuenta regresiva/.test(n)){
+    const s=parseTiempo(n);
+    if(s>0)return iniciarTimer(s,/alarma/.test(n)?'Alarma':'Temporizador');
+    if(esOrden)return decir('Indica el tiempo. Por ejemplo: temporizador cinco minutos.');
+  }
+  if(palabras<=3&&/\b(detener|detente|deten|alto|cancela|cancelar|silencio|stop|callate|apaga|para)\b/.test(n))return detener(true);
+  if(/borra(r)? (la )?conversacion|nueva conversacion|olvida (todo|la conversacion)/.test(n)){historial=[];return decir('Conversación borrada.')}
+  if(esOrden){
+    if(/musica|spotify|cancion/.test(n))return abrir('spotify');
+    if(/youtube|you tube|yutub/.test(n))return abrir('youtube');
+    if(/whats|guasap|wasap|wats|guatsap/.test(n))return abrir('whatsapp');
+    if(/camara/.test(n))return abrir('camara');
+    if(/mapa|maps|google maps/.test(n))return abrir('mapas');
+    if(/canva|kanva|canba/.test(n))return abrir('canva');
+    if(/duolingo|duo lingo|dulingo/.test(n))return abrir('duolingo');
+    if(/claude|clod|clau\b|cloud/.test(n))return abrir('claude');
+  }
+  preguntarIA(t);
+}
+
+/* ===== Ajustes ===== */
+const ajustes=$('ajustes'),keyInput=$('keyInput'),keyEstado=$('keyEstado');
+function pintarKey(){
+  const k=getKey();
+  keyEstado.textContent=k?'✓ Key guardada (termina en …'+k.slice(-4)+')':'Sin key guardada';
+  keyEstado.style.color=k?'#7f7':'#f77';
+}
+const ttsKeyInput=$('ttsKeyInput'),ttsKeyEstado=$('ttsKeyEstado');
+function pintarTts(){
+  const k=getTtsKey();
+  ttsKeyEstado.textContent=k?'✓ Key de voz guardada (termina en …'+k.slice(-4)+')':'Sin key de voz: usa la voz del celular';
+  ttsKeyEstado.style.color=k?'#7f7':'#f77';
+}
+$('bGuardarTts').onclick=()=>{
+  const k=ttsKeyInput.value.trim();
+  if(!k){ttsKeyEstado.textContent='Pega una key primero.';ttsKeyEstado.style.color='#f77';return}
+  localStorage.setItem(TTS_KEY_LS,k);ttsKeyInput.value='';pintarTts();
+};
+$('bBorrarTts').onclick=()=>{localStorage.removeItem(TTS_KEY_LS);pintarTts()};
+$('bAjustes').onclick=()=>{keyInput.value='';ttsKeyInput.value='';pintarKey();pintarTts();ajustes.classList.add('abierto')};
+$('bCerrarAjustes').onclick=()=>ajustes.classList.remove('abierto');
+ajustes.onclick=e=>{if(e.target===ajustes)ajustes.classList.remove('abierto')};
+$('bGuardarKey').onclick=()=>{
+  const k=keyInput.value.trim();
+  if(!k){keyEstado.textContent='Pega una key primero.';keyEstado.style.color='#f77';return}
+  localStorage.setItem(KEY_LS,k);keyInput.value='';pintarKey();
+  if(!k.startsWith('gsk_')){keyEstado.textContent+=' · Ojo: las keys de Groq suelen empezar con gsk_'}
+  respEl.classList.remove('error');respEl.textContent='Key configurada. Listo para conversar.';
+};
+$('bBorrarKey').onclick=()=>{localStorage.removeItem(KEY_LS);pintarKey()};
+$('bBorrarChat').onclick=()=>{historial=[];keyEstado.textContent='Conversación borrada.';keyEstado.style.color='#aaa'};
+
+/* ===== Botones ===== */
+document.querySelectorAll('nav [data-a]').forEach(b=>b.onclick=()=>{desbloquearAudio();abrir(b.dataset.a,true)});
+document.querySelectorAll('nav [data-t]').forEach(b=>b.onclick=()=>iniciarTimer(+b.dataset.t,'Temporizador'));
+$('bDetener').onclick=()=>detener(true);
+
+if(!getKey()){respEl.classList.add('error');respEl.textContent='Sin API key. Toca ⚙️ Ajustes y pega tu key de Groq.'}
+</script>
+</body>
+</html>
