@@ -3,55 +3,107 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="#0A0000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:letterSpacing="0.3"
+            android:text="ULTRON"
+            android:textColor="#FF2A2A"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnEscucha"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:backgroundTint="#330000"
+            android:text="👂 ON"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnAjustes"
+            android:layout_width="56dp"
+            android:layout_height="52dp"
+            android:backgroundTint="#330000"
+            android:text="⚙️"
+            android:textSize="20sp" />
+    </LinearLayout>
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:letterSpacing="0.4"
-        android:text="ULTRON"
-        android:textColor="#FF2A2A"
-        android:textSize="40sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/estado"
+        android:id="@+id/aviso"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:background="#550000"
         android:gravity="center"
+        android:padding="12dp"
+        android:text="Servicio de accesibilidad apagado. Toca aquí para activarlo."
         android:textColor="#FFFFFF"
-        android:textSize="20sp" />
+        android:textSize="16sp"
+        android:visibility="gone" />
 
-    <Button
-        android:id="@+id/btnAccesibilidad"
+    <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:layout_marginTop="32dp"
-        android:backgroundTint="#FF1A1A"
-        android:text="Activar en Accesibilidad"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <Button
-        android:id="@+id/btnMic"
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:layout_marginTop="12dp"
-        android:backgroundTint="#330000"
-        android:text="Dar permiso de micrófono"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp" />
+        <LinearLayout
+            android:id="@+id/mensajes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp" />
+    </ScrollView>
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:gravity="center"
-        android:lineSpacingExtra="4dp"
-        android:text="Ejemplos:\n“Ultron, abre WhatsApp”\n“Ultron, pica enviar”\n“Ultron, escribe hola”\n“Ultron, lee la pantalla”\n“Ultron, atrás”"
-        android:textColor="#AAAAAA"
-        android:textSize="16sp" />
+        android:background="#0A0000"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <EditText
+            android:id="@+id/entrada"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="Escribe a Ultron…"
+            android:imeOptions="actionSend"
+            android:inputType="textCapSentences|textMultiLine"
+            android:maxLines="4"
+            android:minHeight="52dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#777777" />
+
+        <Button
+            android:id="@+id/btnMic"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:backgroundTint="#FF1A1A"
+            android:text="🎤"
+            android:textSize="20sp" />
+
+        <Button
+            android:id="@+id/btnEnviar"
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:backgroundTint="#550000"
+            android:text="➤"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp" />
+    </LinearLayout>
 </LinearLayout>
