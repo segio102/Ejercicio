@@ -22,7 +22,6 @@ class AjustesActivity : Activity() {
     private val cerebros = listOf("auto" to "Automático (Groq → Gemini)", "groq" to "Groq", "gemini" to "Gemini")
     private val vocesGemini = listOf(Voz.CELULAR) + Voz.VOCES_GEMINI
     private var vocesCel: List<Voice> = emptyList()
-    private var listoParaProbar = false   // evita hablar con la selección automática al abrir
 
     private lateinit var spVoz: Spinner
 
@@ -91,27 +90,64 @@ class AjustesActivity : Activity() {
     override fun onResume() {
         super.onResume()
         // por si regresas de instalar voces o cambiar el motor
-        if (::spVoz.isInitialized) Voz.cuandoListo { llenarVocesCelular() }
+        if (::spAvanzado.isInitialized) Voz.cuandoListo { llenarVocesCelular() }
     }
 
-    // ================= Voz del celular =================
+    // ================= Voz del celular: género, perfiles, tono, velocidad =================
+    private val generos = listOf("m" to "Masculino", "f" to "Femenino")
+    private var perfilesGenero: List<Perfil> = emptyList()
+    private var ignorar = false           // cambios hechos por código, no por ti
+
+    private lateinit var spGenero: Spinner
+    private lateinit var spPerfil: Spinner
+    private lateinit var spAvanzado: Spinner
+    private lateinit var sbTono: SeekBar
+    private lateinit var sbVel: SeekBar
+    private lateinit var txtTono: TextView
+    private lateinit var txtVel: TextView
+    private lateinit var info: TextView
+
+    // 0..30 -> 0.5..2.0 en pasos de 0.05
+    private fun aValor(p: Int) = 0.5f + p * 0.05f
+    private fun aPaso(v: Float) = Math.round((v - 0.5f) / 0.05f).coerceIn(0, 30)
+
     private fun prepararVozCelular() {
-        val txtTono = findViewById<TextView>(R.id.txtTono)
-        val txtVel = findViewById<TextView>(R.id.txtVelocidad)
-        val sbTono = findViewById<SeekBar>(R.id.sbTono)
-        val sbVel = findViewById<SeekBar>(R.id.sbVelocidad)
+        spGenero = findViewById(R.id.spGenero)
+        spPerfil = findViewById(R.id.spPerfil)
+        spAvanzado = findViewById(R.id.spVozCelular)
+        sbTono = findViewById(R.id.sbTono)
+        sbVel = findViewById(R.id.sbVelocidad)
+        txtTono = findViewById(R.id.txtTono)
+        txtVel = findViewById(R.id.txtVelocidad)
+        info = findViewById(R.id.infoVoces)
 
-        // 0..30 -> 0.5..2.0 en pasos de 0.05
-        fun aValor(p: Int) = 0.5f + p * 0.05f
-        fun aPaso(v: Float) = Math.round((v - 0.5f) / 0.05f).coerceIn(0, 30)
-        fun etiquetas() {
-            txtTono.text = String.format(Locale.US, "Tono: %.2f   (0.6 grave tipo ULTRON · 1.4 agudo)", Ajustes.tono)
-            txtVel.text = String.format(Locale.US, "Velocidad: %.2f", Ajustes.velocidad)
+        ignorar = true
+        spGenero.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, generos.map { it.second })
+        spGenero.setSelection(maxOf(0, generos.indexOfFirst { it.first == Ajustes.genero }), false)
+        llenarPerfiles()
+        moverBarras()
+        spGenero.post { ignorar = false }
+
+        spGenero.onItemSelectedListener = alElegir { pos ->
+            if (generos[pos].first == Ajustes.genero) return@alElegir   // misma opción: no hacer nada
+            Ajustes.genero = generos[pos].first          // carga perfil/voz/tono/velocidad guardados de ese género
+            ignorar = true; llenarPerfiles(); moverBarras(); llenarAvanzado(); spGenero.post { ignorar = false }
+            probarCelular()
         }
-        sbTono.progress = aPaso(Ajustes.tono)
-        sbVel.progress = aPaso(Ajustes.velocidad)
-        etiquetas()
-
+        spPerfil.onItemSelectedListener = alElegir { pos ->
+            if (pos in perfilesGenero.indices && perfilesGenero[pos].nombre != Ajustes.perfil) {
+                Perfiles.aplicar(perfilesGenero[pos])
+                ignorar = true; moverBarras(); llenarAvanzado(); spPerfil.post { ignorar = false }
+                probarCelular()
+            }
+        }
+        spAvanzado.onItemSelectedListener = alElegir { pos ->
+            if (pos in vocesCel.indices && vocesCel[pos].name != Ajustes.vozCelular) {
+                Ajustes.vozCelular = vocesCel[pos].name     // nombre exacto
+                volverPersonalizado()
+                probarCelular()
+            }
+        }
         val oyente = object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar, p: Int, delUsuario: Boolean) {
                 if (!delUsuario) return
@@ -119,40 +155,76 @@ class AjustesActivity : Activity() {
                 etiquetas()
             }
             override fun onStartTrackingTouch(sb: SeekBar) {}
-            override fun onStopTrackingTouch(sb: SeekBar) { probarCelular() }
+            override fun onStopTrackingTouch(sb: SeekBar) { volverPersonalizado(); probarCelular() }
         }
         sbTono.setOnSeekBarChangeListener(oyente)
         sbVel.setOnSeekBarChangeListener(oyente)
 
-        findViewById<Spinner>(R.id.spVozCelular).onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                if (!listoParaProbar || pos !in vocesCel.indices) return
-                Ajustes.vozCelular = vocesCel[pos].name      // nombre exacto
-                probarCelular()
-            }
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-
-        findViewById<TextView>(R.id.infoVoces).text = "Cargando voces del celular…"
+        info.text = "Cargando voces del celular…"
         Voz.cuandoListo { llenarVocesCelular() }
     }
 
+    private fun alElegir(f: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
+        override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) { if (!ignorar) f(pos) }
+        override fun onNothingSelected(parent: AdapterView<*>?) {}
+    }
+
+    /** Perfiles del género actual + "Personalizado" al final */
+    private fun llenarPerfiles() {
+        perfilesGenero = Perfiles.deGenero(Ajustes.genero)
+        val nombres = perfilesGenero.map { it.nombre } + Perfiles.PERSONALIZADO
+        spPerfil.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, nombres)
+        val i = nombres.indexOf(Ajustes.perfil)
+        spPerfil.setSelection(if (i >= 0) i else nombres.size - 1, false)
+    }
+
+    /** Si mueves algo a mano, el perfil pasa a "Personalizado" */
+    private fun volverPersonalizado() {
+        if (Ajustes.perfil == Perfiles.PERSONALIZADO) return
+        Ajustes.perfil = Perfiles.PERSONALIZADO
+        ignorar = true
+        spPerfil.setSelection(perfilesGenero.size, false)
+        spPerfil.post { ignorar = false }
+    }
+
+    private fun moverBarras() {
+        sbTono.progress = aPaso(Ajustes.tono)
+        sbVel.progress = aPaso(Ajustes.velocidad)
+        etiquetas()
+    }
+
+    private fun etiquetas() {
+        txtTono.text = String.format(Locale.US, "Tono: %.2f   (0.6 grave · 1.4 agudo)", Ajustes.tono)
+        txtVel.text = String.format(Locale.US, "Velocidad: %.2f", Ajustes.velocidad)
+    }
+
     private fun llenarVocesCelular() {
-        listoParaProbar = false
-        val info = findViewById<TextView>(R.id.infoVoces)
-        val sp = findViewById<Spinner>(R.id.spVozCelular)
         vocesCel = Voz.vocesEspanol()
+        ignorar = true
+        llenarAvanzado()
+        spAvanzado.post { ignorar = false }
+        pintarInfo()
+    }
+
+    /** Lista completa (Avanzado) marcando la voz del perfil actual */
+    private fun llenarAvanzado() {
+        spAvanzado.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, vocesCel.map { etiqueta(it) })
+        val i = vocesCel.indexOfFirst { it.name == Ajustes.vozCelular }
+        if (i >= 0) spAvanzado.setSelection(i, false)
+    }
+
+    private fun pintarInfo() {
         val x = vocesCel.size
+        Voz.configurarCelular()
+        val pedida = Ajustes.vozCelular
+        val respaldo = if (pedida.isNotEmpty() && Voz.vozAplicada != pedida)
+            "\nLa voz $pedida no está en tu cel; uso ${Voz.vozAplicada} con el tono y velocidad del perfil." else ""
         info.text = when {
             x == 0 -> "Tu cel no tiene voces en español. Instala Google Speech Services."
             x <= 2 -> "Tu cel solo tiene $x voces, instala Google Speech Services"
             else -> "Tu cel tiene $x voces en español."
-        }
-        info.setTextColor(if (x <= 2) 0xFFFF5555.toInt() else 0xFFBBBBBB.toInt())
-        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, vocesCel.map { etiqueta(it) })
-        val actual = vocesCel.indexOfFirst { it.name == Ajustes.vozCelular }
-        if (actual >= 0) sp.setSelection(actual, false)
-        sp.post { listoParaProbar = true }
+        } + respaldo
+        info.setTextColor(if (x <= 2 || respaldo.isNotEmpty()) 0xFFFF5555.toInt() else 0xFFBBBBBB.toInt())
     }
 
     private fun etiqueta(v: Voice): String {
@@ -169,6 +241,7 @@ class AjustesActivity : Activity() {
             Ajustes.voz = Voz.CELULAR             // si estaba Gemini, no oirías el cambio
             spVoz.setSelection(0)
         }
+        if (vocesCel.isNotEmpty()) pintarInfo()
         Voz.probarCelular("Soy ULTRON.")
     }
 }

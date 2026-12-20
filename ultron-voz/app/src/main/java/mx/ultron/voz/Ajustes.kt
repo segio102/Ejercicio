@@ -38,18 +38,28 @@ object Ajustes {
     var historialJson: String
         get() = s("historial", "[]")
         set(v) = put("historial", v)
+    /** Género de la voz: "m" o "f". Cada género guarda su propio perfil, voz, tono y velocidad. */
+    var genero: String
+        get() = s("genero", "m")
+        set(v) = put("genero", v)
+    private fun g() = genero
+    /** Nombre del perfil (ULTRON, Grave… o Personalizado) */
+    var perfil: String
+        get() = s("perfil_" + g(), if (g() == "f") "Asistente" else "ULTRON")
+        set(v) = put("perfil_" + g(), v)
     /** Nombre exacto de la voz del celular (tts.voices) */
     var vozCelular: String
-        get() = s("voz_celular")
-        set(v) = put("voz_celular", v)
+        get() = s("voz_" + g(), Perfiles.porNombre(perfil, g())?.voz ?: "")
+        set(v) = put("voz_" + g(), v)
     /** Tono 0.5 a 2.0 (0.6 = grave tipo Ultron) */
     var tono: Float
-        get() = p.getFloat("tono", 0.85f)
-        set(v) = p.edit().putFloat("tono", v.coerceIn(0.5f, 2.0f)).apply()
+        get() = p.getFloat("tono_" + g(), Perfiles.porNombre(perfil, g())?.tono ?: 1.0f)
+        set(v) = p.edit().putFloat("tono_" + g(), v.coerceIn(0.5f, 2.0f)).apply()
     /** Velocidad 0.5 a 2.0 */
     var velocidad: Float
-        get() = p.getFloat("velocidad", 0.95f)
-        set(v) = p.edit().putFloat("velocidad", v.coerceIn(0.5f, 2.0f)).apply()
+        get() = p.getFloat("velocidad_" + g(), Perfiles.porNombre(perfil, g())?.velocidad ?: 1.0f)
+        set(v) = p.edit().putFloat("velocidad_" + g(), v.coerceIn(0.5f, 2.0f)).apply()
+
     var escuchaActiva: Boolean
         get() = p.getBoolean("escucha", true)
         set(v) = p.edit().putBoolean("escucha", v).apply()

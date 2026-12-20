@@ -66,11 +66,23 @@ object Voz {
         catch (_: Exception) { emptyList() }
 
     /** Aplica la voz guardada (por nombre exacto), el tono y la velocidad */
+    /** Nombre de la voz que de verdad quedó puesta (puede ser el respaldo) */
+    var vozAplicada: String = ""
+        private set
+
     fun configurarCelular() {
         val tt = tts ?: return
         val nombre = Ajustes.vozCelular
-        val v = if (nombre.isEmpty()) null else try { tt.voices?.firstOrNull { it.name == nombre } } catch (_: Exception) { null }
-        if (v != null) tt.voice = v else tt.language = Locale("es", "MX")
+        val espanol = vocesEspanol()
+        // 1) la voz pedida  2) si no existe, la primera en español (instaladas primero)  3) idioma es-MX
+        val candidatas = listOfNotNull(espanol.firstOrNull { it.name == nombre }) +
+            espanol.sortedBy { if (it.features?.contains("notInstalled") == true) 1 else 0 }
+        vozAplicada = ""
+        for (v in candidatas) {
+            if (try { tt.setVoice(v) } catch (_: Exception) { TextToSpeech.ERROR } == TextToSpeech.SUCCESS) { vozAplicada = v.name; break }
+        }
+        if (vozAplicada.isEmpty()) { tt.language = Locale("es", "MX"); vozAplicada = tt.voice?.name ?: "es-MX" }
+        // tono y velocidad siempre se aplican, aunque sea la voz de respaldo
         tt.setPitch(Ajustes.tono)
         tt.setSpeechRate(Ajustes.velocidad)
     }
