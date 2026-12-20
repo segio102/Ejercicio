@@ -169,6 +169,10 @@ function trozos(t){
   return out;
 }
 function vozRespaldo(t){
+  if(window.AndroidVoz){ // APK: voz nativa de Android
+    window.__ttsFin=()=>setModo(escuchando?'escuchando':'');
+    setModo('hablando');AndroidVoz.hablar(t,0.85,0.95);return;
+  }
   if(!('speechSynthesis' in window)){setModo(escuchando?'escuchando':'');return}
   speechSynthesis.cancel();
   if(!voz)cargarVoz();
@@ -194,6 +198,7 @@ function pararVoz(){
   if(ttsCtrl){ttsCtrl.abort();ttsCtrl=null}
   if(fuente){try{fuente.onended=null;fuente.stop()}catch(e){}fuente=null}
   if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(window.AndroidVoz)AndroidVoz.callar();
 }
 async function ttsGemini(t,id){
   const key=getTtsKey();if(!key)throw new Error('sin key');
@@ -286,6 +291,23 @@ async function preguntarIA(texto){
 }
 
 /* ===== Reconocimiento de voz ===== */
+// Dentro del APK: usa el reconocimiento nativo de Android
+if(window.AndroidVoz){
+  window.SpeechRecognition=window.webkitSpeechRecognition=function(){
+    const r=this;window.__srObj=r;
+    r.start=()=>AndroidVoz.escuchar(r.lang||'es-MX');
+    r.stop=()=>AndroidVoz.parar();
+    r.abort=()=>AndroidVoz.abortar();
+  };
+  window.__srEvento=(tipo,dato)=>{
+    const r=window.__srObj;if(!r)return;
+    if(tipo==='start'&&r.onstart)r.onstart();
+    else if((tipo==='parcial'||tipo==='final')&&r.onresult)
+      r.onresult({resultIndex:0,results:[{0:{transcript:dato},isFinal:tipo==='final',length:1}]});
+    else if(tipo==='error'&&r.onerror)r.onerror({error:dato});
+    else if(tipo==='end'&&r.onend)r.onend();
+  };
+}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,ultimo='',parcial='';
 if(SR){
@@ -327,6 +349,12 @@ const APPS={
     intent:'intent://send/#Intent;scheme=whatsapp;package=com.whatsapp;'+fb('https://web.whatsapp.com')},
   mapas:{nom:'Google Maps',web:'https://www.google.com/maps',
     intent:'intent://maps.google.com/maps#Intent;scheme=https;package=com.google.android.apps.maps;'+fb('https://www.google.com/maps')},
+  canva:{nom:'Canva',web:'https://www.canva.com',
+    intent:'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.canva.editor;end'},
+  duolingo:{nom:'Duolingo',web:'https://www.duolingo.com',
+    intent:'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.duolingo;end'},
+  claude:{nom:'Claude',web:'https://claude.ai',
+    intent:'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.anthropic.claude;end'},
   camara:{nom:'la cámara'}
 };
 let abrirTO=null;
@@ -468,6 +496,9 @@ function procesar(t){
     if(/whats|guasap|wasap|wats|guatsap/.test(n))return abrir('whatsapp');
     if(/camara/.test(n))return abrir('camara');
     if(/mapa|maps|google maps/.test(n))return abrir('mapas');
+    if(/canva|kanva|canba/.test(n))return abrir('canva');
+    if(/duolingo|duo lingo|dulingo/.test(n))return abrir('duolingo');
+    if(/claude|clod|clau\b|cloud/.test(n))return abrir('claude');
   }
   preguntarIA(t);
 }
