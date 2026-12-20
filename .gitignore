@@ -1,2 +1,3 @@
 ultron/android/build/
 ultron-voz/build/
+*.idsig
