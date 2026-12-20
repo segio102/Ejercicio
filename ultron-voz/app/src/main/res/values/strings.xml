@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ULTRON</string>
+    <string name="servicio_nombre">ULTRON Voz</string>
+    <string name="servicio_desc">Ultron escucha la palabra \"Ultron\" seguida de un comando. Puede abrir apps, leer la pantalla y picar botones por su texto. No guarda ni envía lo que hay en tu pantalla.</string>
+</resources>
