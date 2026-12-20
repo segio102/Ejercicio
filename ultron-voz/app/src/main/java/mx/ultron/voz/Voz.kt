@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
@@ -39,17 +40,47 @@ object Voz {
         if (tts != null) return
         tts = TextToSpeech(ctx.applicationContext) { st ->
             if (st == TextToSpeech.SUCCESS) {
-                tts?.language = Locale("es", "MX")
-                tts?.setPitch(0.85f)
-                tts?.setSpeechRate(0.95f)
+                configurarCelular()
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) {}
                     override fun onDone(id: String?) { termino(id) }
                     @Deprecated("") override fun onError(id: String?) { termino(id) }
                 })
                 ttsListo = true
+                for (f in alListo.toList()) f()
+                alListo.clear()
             }
         }
+    }
+
+    private val alListo = mutableListOf<() -> Unit>()
+
+    /** Corre f cuando el TextToSpeech del celular ya está listo */
+    fun cuandoListo(f: () -> Unit) {
+        if (ttsListo) f() else alListo.add(f)
+    }
+
+    /** Voces reales del celular en español */
+    fun vocesEspanol(): List<Voice> =
+        try { tts?.voices?.filter { it.locale.language == "es" }?.sortedBy { it.name } ?: emptyList() }
+        catch (_: Exception) { emptyList() }
+
+    /** Aplica la voz guardada (por nombre exacto), el tono y la velocidad */
+    fun configurarCelular() {
+        val tt = tts ?: return
+        val nombre = Ajustes.vozCelular
+        val v = if (nombre.isEmpty()) null else try { tt.voices?.firstOrNull { it.name == nombre } } catch (_: Exception) { null }
+        if (v != null) tt.voice = v else tt.language = Locale("es", "MX")
+        tt.setPitch(Ajustes.tono)
+        tt.setSpeechRate(Ajustes.velocidad)
+    }
+
+    /** Prueba directa con la voz del celular (sin Gemini) */
+    fun probarCelular(texto: String) {
+        parar()
+        val g = ++gen
+        estado(true)
+        celular(texto, g)
     }
 
     private fun termino(id: String?) {
@@ -95,6 +126,7 @@ object Voz {
     private fun celular(t: String, g: Int) {
         val tt = tts
         if (tt == null || !ttsListo) { estado(false); return }
+        configurarCelular()
         tt.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u$g")
     }
 

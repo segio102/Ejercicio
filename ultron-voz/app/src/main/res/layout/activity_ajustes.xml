@@ -50,7 +50,36 @@
             android:layout_width="match_parent"
             android:layout_height="56dp" />
 
-        <TextView style="@style/Etiqueta" android:text="Voz de Ultron" />
+        <TextView style="@style/Etiqueta" android:text="VOZ DEL CELULAR" android:textColor="#FF5555" android:textStyle="bold" />
+        <TextView
+            android:id="@+id/infoVoces"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#BBBBBB"
+            android:textSize="15sp" />
+        <Spinner
+            android:id="@+id/spVozCelular"
+            android:layout_width="match_parent"
+            android:layout_height="56dp" />
+
+        <TextView android:id="@+id/txtTono" style="@style/Etiqueta" android:text="Tono" />
+        <SeekBar
+            android:id="@+id/sbTono"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:max="30" />
+
+        <TextView android:id="@+id/txtVelocidad" style="@style/Etiqueta" android:text="Velocidad" />
+        <SeekBar
+            android:id="@+id/sbVelocidad"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:max="30" />
+
+        <Button android:id="@+id/btnMotorVoz" style="@style/BotonSec" android:text="Cambiar motor de voz" />
+
+        <TextView style="@style/Etiqueta" android:text="VOZ DE GEMINI (necesita key de Gemini)" android:textColor="#FF5555" android:textStyle="bold" />
         <Spinner
             android:id="@+id/spVoz"
             android:layout_width="match_parent"
