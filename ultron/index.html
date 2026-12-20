@@ -113,9 +113,14 @@ function crearIcono(s){
   x.shadowColor='#f00';x.shadowBlur=s*.12;x.fillStyle=g;x.beginPath();x.arc(s/2,s/2,s*.32,0,Math.PI*2);x.fill();
   return c.toDataURL('image/png');
 }
-const i192=crearIcono(192),i512=crearIcono(512);
-$('favicon').href=i192;$('appleicon').href=i512;
-(function(){
+// Usa icon-192.png / icon-512.png si están junto al HTML; si no, dibuja el ojo
+const ICO192=new URL('icon-192.png',location.href).href,ICO512=new URL('icon-512.png',location.href).href;
+const prueba=new Image();
+prueba.onload=()=>ponerIconos(ICO192,ICO512);
+prueba.onerror=()=>ponerIconos(crearIcono(192),crearIcono(512));
+prueba.src=ICO192;
+function ponerIconos(i192,i512){
+  $('favicon').href=i192;$('appleicon').href=i512;
   const base=location.href.split('#')[0].split('?')[0];
   const man={name:'ULTRON',short_name:'ULTRON',start_url:base,scope:base.replace(/[^/]*$/,''),
     display:'standalone',orientation:'portrait',background_color:'#000000',theme_color:'#000000',
@@ -125,7 +130,7 @@ $('favicon').href=i192;$('appleicon').href=i512;
   const l=document.createElement('link');l.rel='manifest';
   l.href='data:application/manifest+json,'+encodeURIComponent(JSON.stringify(man));
   document.head.appendChild(l);
-})();
+}
 
 /* ===== Utilidades ===== */
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
