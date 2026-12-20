@@ -1,0 +1,102 @@
+package mx.ultron.voz
+
+import android.app.Notification
+import android.app.RemoteInput
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+
+/**
+ * Lectura de notificaciones: avisa quién te escribió por WhatsApp (sin leerlo),
+ * lee tus últimas notificaciones, contesta desde la notificación y controla la música.
+ */
+class NotisService : NotificationListenerService() {
+
+    companion object {
+        var instancia: NotisService? = null
+            private set
+        private const val WHATSAPP = "com.whatsapp"
+
+        fun activo(ctx: Context): Boolean {
+            val s = Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: return false
+            return s.contains(ComponentName(ctx, NotisService::class.java).flattenToString())
+        }
+
+        /** Sesiones de música activas (Spotify, YouTube…). Necesita la lectura de notificaciones. */
+        fun reproductor(ctx: Context): MediaController? = try {
+            val msm = ctx.getSystemService(MediaSessionManager::class.java)
+            val l = msm.getActiveSessions(ComponentName(ctx, NotisService::class.java))
+            l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: l.firstOrNull()
+        } catch (_: Exception) { null }
+    }
+
+    /** El último WhatsApp que llegó */
+    class Whats(val quien: String, val texto: String, val sbn: StatusBarNotification)
+
+    var ultimoWhats: Whats? = null
+        private set
+    private var ultimaClave = ""
+    private val h = Handler(Looper.getMainLooper())
+
+    override fun onListenerConnected() { Ajustes.init(this); instancia = this }
+    override fun onListenerDisconnected() { if (instancia === this) instancia = null }
+    override fun onDestroy() { if (instancia === this) instancia = null; super.onDestroy() }
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (sbn.packageName != WHATSAPP) return
+        val n = sbn.notification
+        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return
+        val quien = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
+        val texto = (n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: n.extras.getCharSequence(Notification.EXTRA_TEXT))
+            ?.toString()?.trim() ?: return
+        val clave = "$quien|$texto"
+        if (clave == ultimaClave) return     // WhatsApp repite la misma notificación
+        ultimaClave = clave
+        ultimoWhats = Whats(quien, texto, sbn)
+        // Avisa quién es, sin leer el mensaje hasta que digas "léelo"
+        h.post {
+            if (Ajustes.escuchaActiva && EscuchaService.instancia != null && !Voz.hablando)
+                Comandos.responder("WhatsApp de $quien.")
+        }
+    }
+
+    /** Últimas N notificaciones: "App: título" */
+    fun ultimas(n: Int): List<String> {
+        val pm = packageManager
+        return try {
+            activeNotifications
+                .filter { !it.isOngoing && it.packageName != packageName &&
+                          it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+                .sortedByDescending { it.postTime }
+                .take(n)
+                .map { s ->
+                    val app = try { pm.getApplicationLabel(pm.getApplicationInfo(s.packageName, 0)).toString() } catch (_: Exception) { s.packageName }
+                    val t = s.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
+                    if (t.isEmpty()) app else "$app: $t"
+                }
+        } catch (_: Exception) { emptyList() }
+    }
+
+    /** Contesta el último WhatsApp desde su notificación. true si se mandó. */
+    fun contestar(texto: String): Boolean {
+        val w = ultimoWhats ?: return false
+        val acciones = ArrayList<Notification.Action>()
+        w.sbn.notification.actions?.let { acciones.addAll(it) }
+        acciones.addAll(Notification.WearableExtender(w.sbn.notification).actions)
+        val accion = acciones.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true } ?: return false
+        val intent = Intent()
+        val datos = Bundle()
+        for (ri in accion.remoteInputs) datos.putCharSequence(ri.resultKey, texto)
+        RemoteInput.addResultsToIntent(accion.remoteInputs, intent, datos)
+        return try { accion.actionIntent.send(this, 0, intent); true } catch (_: Exception) { false }
+    }
+}

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.speech.RecognitionListener
@@ -48,21 +49,48 @@ class MainActivity : Activity() {
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
-        aviso.setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        aviso.setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         btnEscucha.setOnClickListener {
-            Ajustes.escuchaActiva = !Ajustes.escuchaActiva
-            UltronService.instancia?.actualizarEscucha()
-            pintarEstado()
+            // ON = escucha permanente con notificación. OFF = apagada del todo.
+            if (EscuchaService.instancia != null && Ajustes.escuchaActiva) {
+                Ajustes.escuchaActiva = false
+                EscuchaService.detener(this)
+            } else {
+                Ajustes.escuchaActiva = true
+                val e = EscuchaService.instancia
+                if (e != null) e.actualizarEscucha() else EscuchaService.iniciar(this)
+            }
+            btnEscucha.postDelayed({ pintarEstado() }, 400)
         }
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED)
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1)
+        pedirPermisos()
+    }
+
+    /** La primera vez pide micrófono, notificaciones y llamadas */
+    private fun pedirPermisos() {
+        val faltan = arrayListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CALL_PHONE)
+        if (Build.VERSION.SDK_INT >= 33) faltan.add(Manifest.permission.POST_NOTIFICATIONS)
+        faltan.removeAll { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+        if (faltan.isEmpty()) return
+        // Después de la primera vez, solo insiste con el micrófono
+        if (Ajustes.permisosPedidos) faltan.retainAll(listOf(Manifest.permission.RECORD_AUDIO))
+        Ajustes.permisosPedidos = true
+        if (faltan.isNotEmpty()) requestPermissions(faltan.toTypedArray(), 1)
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (Ajustes.escuchaActiva) EscuchaService.iniciar(this)
+        btnEscucha.postDelayed({ pintarEstado() }, 400)
     }
 
     override fun onResume() {
         super.onResume()
         Historial.oyente(alCambiar)
         pintar()
+        // Prende la escucha permanente (si no la apagaste tú)
+        if (Ajustes.escuchaActiva && EscuchaService.instancia == null) EscuchaService.iniciar(this)
         pintarEstado()
+        btnEscucha.postDelayed({ pintarEstado() }, 600)
     }
 
     override fun onPause() {
@@ -115,9 +143,13 @@ class MainActivity : Activity() {
     }
 
     private fun pintarEstado() {
-        val activo = servicioActivo()
-        aviso.visibility = if (activo) View.GONE else View.VISIBLE
-        btnEscucha.text = if (Ajustes.escuchaActiva) "👂 ON" else "👂 OFF"
+        val falta = !servicioActivo() || !NotisService.activo(this)
+        aviso.visibility = if (falta) View.VISIBLE else View.GONE
+        btnEscucha.text = when {
+            EscuchaService.instancia == null -> "👂 OFF"
+            Ajustes.escuchaActiva -> "👂 ON"
+            else -> "💤"
+        }
     }
 
     private fun servicioActivo(): Boolean {
@@ -131,7 +163,7 @@ class MainActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1); return
         }
         Voz.parar()
-        UltronService.instancia?.pausar()
+        EscuchaService.instancia?.pausar()
         val rec = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { sr = it }
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(p: Bundle?) { grabando = true; btnMic.text = "⏺"; entrada.hint = "Escuchando…" }
@@ -162,6 +194,6 @@ class MainActivity : Activity() {
         grabando = false
         btnMic.text = "🎤"
         entrada.hint = "Escribe a Ultron…"
-        UltronService.instancia?.reanudar()
+        EscuchaService.instancia?.reanudar()
     }
 }

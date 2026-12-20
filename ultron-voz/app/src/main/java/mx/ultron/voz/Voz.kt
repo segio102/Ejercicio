@@ -1,22 +1,32 @@
 package mx.ultron.voz
 
+import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
+import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.Executors
 
 /** Modelo de voz de Gemini: cámbialo solo aquí */
 const val MODELO_VOZ = "gemini-3.8-flash-lite-tts"
 
+/** La frase de Ultron cuando lo llamas y en PROBAR VOZ */
+const val A_SUS_ORDENES = "A sus órdenes."
+
 data class VozGemini(val nombre: String, val estilo: String, val genero: String)
 
-/** La voz de Ultron: solo Gemini TTS. Si falla, el error completo va al chat (sin voz del celular). */
+/**
+ * La voz de Ultron: Gemini TTS o una voz personalizada de ElevenLabs.
+ * Las frases fijas se guardan en caché (una carpeta por voz) para no pedirlas cada vez.
+ */
 object Voz {
     val VOCES = listOf(
         // MASCULINAS
@@ -55,6 +65,15 @@ object Voz {
 
     fun voces(genero: String) = VOCES.filter { it.genero == genero }
 
+    /** Frases que siempre son iguales: van a la caché */
+    private val FIJAS = setOf(
+        A_SUS_ORDENES, "Listo.", "Atrás.", "Inicio.", "Cancelado.", "No lo mandé.", "Mensaje enviado.",
+        "Escucha activada.", "Me duermo. Di Ultron, despierta.", "Ultron en línea.", "No tienes esa app.",
+        "Revísalo y pica enviar.", "Pausado.", "Reproduciendo.", "Siguiente canción.", "Canción anterior.",
+        "No hay notificaciones nuevas.", "Llamando."
+    )
+    private fun esFija(t: String) = t in FIJAS || Regex("^Abriendo [^.]{1,30}\\.$").matches(t)
+
     private fun instruccion(genero: String) =
         if (genero == "f") "Di esto en español mexicano, voz firme y calmada, sin leer esta instrucción:"
         else "Di esto en español mexicano, voz grave y calmada, sin leer esta instrucción:"
@@ -63,6 +82,8 @@ object Voz {
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var gen = 0
     @Volatile private var track: AudioTrack? = null
+    private var mp: MediaPlayer? = null
+    private var avisoSinKeyEleven = false
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
         private set
@@ -76,22 +97,50 @@ object Voz {
         for (f in oyentes.toList()) f(b)
     }
 
-    /** Llamar desde el hilo principal. */
-    fun decir(texto: String) {
+    /**
+     * Llamar desde el hilo principal.
+     * alTerminar: se llama cuando termina de hablar (o si falló la voz), no si la interrumpen.
+     * vozProbar: para el botón PROBAR de una voz personalizada de la lista.
+     */
+    fun decir(texto: String, vozProbar: VozPropia? = null, alTerminar: (() -> Unit)? = null) {
         parar()
         val g = ++gen
-        if (texto.isBlank()) return
-        val key = Ajustes.keyGemini
-        if (key.isEmpty()) { error("Voz: no hay key de Gemini. Ponla en Ajustes > KEYS."); return }
-        val voz = Ajustes.voz
-        val instr = instruccion(Ajustes.genero)
+        if (texto.isBlank()) { alTerminar?.invoke(); return }
+        var propia = vozProbar ?: Ajustes.vozPropiaActual()
+        val keyE = Ajustes.keyEleven
+        if (propia != null && keyE.isEmpty()) {
+            if (vozProbar != null || !avisoSinKeyEleven) {
+                avisoSinKeyEleven = true
+                error("No hay key de ElevenLabs. Uso la voz de Gemini (${Ajustes.voz}). Ponla en Ajustes > KEYS.")
+            }
+            propia = null
+        }
+        val keyG = Ajustes.keyGemini
+        if (propia == null && keyG.isEmpty()) {
+            error("Voz: no hay key de Gemini. Ponla en Ajustes > KEYS."); alTerminar?.invoke(); return
+        }
+        val vozG = Ajustes.voz
+        val genero = Ajustes.genero
+        val fija = esFija(texto.trim())
         estado(true)
         hilo.execute {
             try {
-                val (pcm, rate) = pedirAudio("$instr $texto", voz, key)
-                if (g == gen) reproducir(pcm, rate, g)
+                if (propia != null) {
+                    try {
+                        val mp3 = audioEleven(texto.trim(), propia, keyE, fija)
+                        if (g == gen) main.post { if (g == gen) tocarMp3(mp3, g, alTerminar) }
+                        return@execute
+                    } catch (e: Exception) {
+                        if (keyG.isEmpty()) throw e
+                        main.post { error((e.message ?: "Voz ElevenLabs falló.") + "\nUso la voz de Gemini.") }
+                    }
+                }
+                val (pcm, rate) = audioGemini(texto.trim(), vozG, genero, keyG, fija)
+                if (g == gen) reproducir(pcm, rate, g, alTerminar)
             } catch (e: Exception) {
-                main.post { if (g == gen) { estado(false); error(e.message ?: "Voz: error desconocido.") } }
+                main.post {
+                    if (g == gen) { estado(false); error(e.message ?: "Voz: error desconocido."); alTerminar?.invoke() }
+                }
             }
         }
     }
@@ -99,10 +148,75 @@ object Voz {
     fun parar() {
         gen++
         track?.let { try { it.pause(); it.flush() } catch (_: Exception) {} }
+        mp?.let { try { it.stop() } catch (_: Exception) {}; it.release() }
+        mp = null
         estado(false)
     }
 
     private fun error(msg: String) = Historial.agregar("assistant", msg, local = true)
+
+    // ================= Caché =================
+    private fun sha(t: String): String =
+        MessageDigest.getInstance("SHA-1").digest(t.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+
+    private fun carpeta(vozKey: String) = File(Ajustes.ctx.filesDir, "voz_cache/" + sha(vozKey)).apply { mkdirs() }
+
+    /** Borra la caché de una voz personalizada (al borrarla) */
+    fun borrarCache(id: String) { carpeta("e:$id").deleteRecursively() }
+
+    // ================= ElevenLabs =================
+    private fun audioEleven(texto: String, v: VozPropia, key: String, fija: Boolean): File {
+        val f = if (fija) File(carpeta("e:${v.id}"), sha(texto) + ".mp3")
+                else File(Ajustes.ctx.cacheDir, "ultima_voz.mp3")
+        if (fija && f.length() > 100) return f
+        val mp3 = Eleven.hablar(key, v.id, texto)
+        val tmp = File(f.path + ".tmp")
+        tmp.writeBytes(mp3)
+        tmp.renameTo(f)
+        return f
+    }
+
+    /** Hilo principal */
+    private fun tocarMp3(f: File, g: Int, alTerminar: (() -> Unit)?) {
+        val p = MediaPlayer()
+        mp = p
+        fun fin() {
+            if (mp === p) { mp = null; p.release() }
+            if (g == gen) { estado(false); alTerminar?.invoke() }
+        }
+        try {
+            p.setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+            p.setDataSource(f.path)
+            p.setOnCompletionListener { fin() }
+            p.setOnErrorListener { _, _, _ -> fin(); true }
+            p.prepare()
+            p.start()
+        } catch (e: Exception) {
+            error("Voz ElevenLabs: no pude reproducir el audio (${e.message}).")
+            fin()
+        }
+    }
+
+    // ================= Gemini =================
+    private fun audioGemini(texto: String, voz: String, genero: String, key: String, fija: Boolean): Pair<ByteArray, Int> {
+        val dir = if (fija) carpeta("g:$voz") else null
+        if (dir != null) {
+            dir.listFiles()?.firstOrNull { it.name.startsWith(sha(texto) + "_") && it.length() > 100 }?.let { f ->
+                val rate = f.name.substringAfter('_').substringBefore('.').toIntOrNull() ?: 24000
+                return Pair(f.readBytes(), rate)
+            }
+        }
+        val r = pedirAudio("${instruccion(genero)} $texto", voz, key)
+        if (dir != null) {
+            val f = File(dir, sha(texto) + "_" + r.second + ".pcm")
+            val tmp = File(f.path + ".tmp")
+            tmp.writeBytes(r.first)
+            tmp.renameTo(f)
+        }
+        return r
+    }
 
     private fun pedirAudio(texto: String, voz: String, key: String): Pair<ByteArray, Int> {
         val body = JSONObject()
@@ -127,7 +241,7 @@ object Voz {
 
     /** Corre en el hilo de fondo */
     @Suppress("DEPRECATION")
-    private fun reproducir(pcm: ByteArray, rate: Int, g: Int) {
+    private fun reproducir(pcm: ByteArray, rate: Int, g: Int, alTerminar: (() -> Unit)?) {
         val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val at = AudioTrack(AudioManager.STREAM_MUSIC, rate, AudioFormat.CHANNEL_OUT_MONO,
             AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 8192), AudioTrack.MODE_STREAM)
@@ -148,7 +262,7 @@ object Voz {
             try { at.stop() } catch (_: Exception) {}
             at.release()
             if (track === at) track = null
-            main.post { if (g == gen) estado(false) }
+            main.post { if (g == gen) { estado(false); alTerminar?.invoke() } }
         }
     }
 }
