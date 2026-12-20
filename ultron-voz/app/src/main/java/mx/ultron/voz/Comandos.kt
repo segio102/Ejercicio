@@ -41,8 +41,12 @@ object Comandos {
         if (t.isEmpty()) return
         if (ejecutar(ctx, normalizar(t), t)) return
         Cerebro.preguntar(t) { resp, error ->
-            if (error) Historial.agregar("assistant", resp, local = true)
-            Voz.decir(limpiarMarkdown(resp))
+            if (error) {
+                // En el chat: el error completo. En voz: solo "Gemini error 404".
+                Historial.agregar("assistant", resp, local = true)
+                val cortos = Regex("(Groq|Gemini) (error \\d+|no devolvió texto|respuesta rara)").findAll(resp).map { it.value }.toList()
+                Voz.decir(if (cortos.isNotEmpty()) cortos.joinToString(". ") + "." else resp.substringBefore(":").take(100))
+            } else Voz.decir(limpiarMarkdown(resp))
         }
     }
 
