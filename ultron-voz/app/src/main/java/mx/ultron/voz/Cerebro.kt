@@ -41,22 +41,17 @@ object Cerebro {
     private fun responder(hist: List<Mensaje>): String {
         val kg = Ajustes.keyGroq
         val ke = Ajustes.keyGemini
-        return when (Ajustes.cerebro) {
-            "groq" -> if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes.") else groq(hist, kg)
-            "gemini" -> if (ke.isEmpty()) throw Falla("No hay key de Gemini. Ponla en Ajustes.") else gemini(hist, ke)
-            else -> {
-                if (kg.isEmpty() && ke.isEmpty()) throw Falla("No hay keys. Pon la de Groq o la de Gemini en Ajustes.")
-                var fallaGroq: String? = null
-                if (kg.isNotEmpty()) {
-                    try { return groq(hist, kg) } catch (e: Exception) {
-                        if (ke.isEmpty()) throw e
-                        fallaGroq = e.message
-                    }
-                }
-                try { gemini(hist, ke) } catch (e: Exception) {
-                    throw Falla(listOfNotNull(fallaGroq, e.message).joinToString("\n\n"))
-                }
+        // Siempre automático: Groq primero, Gemini de respaldo
+        if (kg.isEmpty() && ke.isEmpty()) throw Falla("No hay keys. Pon la de Groq o la de Gemini en Ajustes.")
+        var fallaGroq: String? = null
+        if (kg.isNotEmpty()) {
+            try { return groq(hist, kg) } catch (e: Exception) {
+                if (ke.isEmpty()) throw e
+                fallaGroq = e.message
             }
+        }
+        try { return gemini(hist, ke) } catch (e: Exception) {
+            throw Falla(listOfNotNull(fallaGroq, e.message).joinToString("\n\n"))
         }
     }
 

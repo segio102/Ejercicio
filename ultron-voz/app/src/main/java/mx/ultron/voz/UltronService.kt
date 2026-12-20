@@ -40,7 +40,6 @@ class UltronService : AccessibilityService() {
         instancia = this
         conectado = true
         Ajustes.init(this)
-        Voz.init(this)
         Voz.oyente(oyenteVoz)
         h.postDelayed({ if (Ajustes.escuchaActiva) Voz.decir("Ultron en línea.") }, 1200)
         reiniciar(1500)

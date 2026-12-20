@@ -1,33 +1,64 @@
 package mx.ultron.voz
 
-import android.content.Context
 import android.media.AudioFormat
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
-import android.speech.tts.Voice
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Locale
 import java.util.concurrent.Executors
 
-/** Voz de Ultron: voces de Gemini (TTS) con respaldo de TextToSpeech del celular. */
-object Voz {
-    const val CELULAR = "celular"
-    val VOCES_GEMINI = listOf(
-        "Fenrir", "Charon", "Orus", "Iapetus", "Algenib", "Alnilam", "Rasalgethi", "Schedar",
-        "Sadaltager", "Enceladus", "Umbriel", "Algieba", "Achird", "Zubenelgenubi", "Puck",
-        "Kore", "Zephyr", "Leda", "Aoede", "Callirrhoe", "Autonoe", "Despina", "Erinome",
-        "Laomedeia", "Achernar", "Gacrux", "Pulcherrima", "Vindemiatrix", "Sadachbia", "Sulafat"
-    )
-    private const val INSTRUCCION = "Di esto en español mexicano, voz masculina grave, fría, calmada e intimidante como Ultron, sin leer esta instrucción:"
+/** Modelo de voz de Gemini: cámbialo solo aquí */
+const val MODELO_VOZ = "gemini-3.8-flash-lite-tts"
 
-    private var tts: TextToSpeech? = null
-    private var ttsListo = false
+data class VozGemini(val nombre: String, val estilo: String, val genero: String)
+
+/** La voz de Ultron: solo Gemini TTS. Si falla, el error completo va al chat (sin voz del celular). */
+object Voz {
+    val VOCES = listOf(
+        // MASCULINAS
+        VozGemini("Enceladus", "suave, la de ULTRON", "m"),
+        VozGemini("Charon", "serio", "m"),
+        VozGemini("Fenrir", "enérgico", "m"),
+        VozGemini("Orus", "firme", "m"),
+        VozGemini("Iapetus", "claro", "m"),
+        VozGemini("Algenib", "rasposo", "m"),
+        VozGemini("Alnilam", "firme", "m"),
+        VozGemini("Rasalgethi", "informativo", "m"),
+        VozGemini("Schedar", "parejo", "m"),
+        VozGemini("Sadaltager", "experto", "m"),
+        VozGemini("Puck", "animado", "m"),
+        VozGemini("Umbriel", "relajado", "m"),
+        VozGemini("Algieba", "terso", "m"),
+        VozGemini("Achird", "amigable", "m"),
+        VozGemini("Zubenelgenubi", "casual", "m"),
+        // FEMENINAS
+        VozGemini("Kore", "firme", "f"),
+        VozGemini("Aoede", "ligera", "f"),
+        VozGemini("Zephyr", "brillante", "f"),
+        VozGemini("Leda", "juvenil", "f"),
+        VozGemini("Callirrhoe", "tranquila", "f"),
+        VozGemini("Autonoe", "brillante", "f"),
+        VozGemini("Despina", "tersa", "f"),
+        VozGemini("Erinome", "clara", "f"),
+        VozGemini("Laomedeia", "animada", "f"),
+        VozGemini("Achernar", "suave", "f"),
+        VozGemini("Gacrux", "madura", "f"),
+        VozGemini("Pulcherrima", "directa", "f"),
+        VozGemini("Vindemiatrix", "amable", "f"),
+        VozGemini("Sadachbia", "viva", "f"),
+        VozGemini("Sulafat", "cálida", "f")
+    )
+
+    fun voces(genero: String) = VOCES.filter { it.genero == genero }
+
+    private fun instruccion(genero: String) =
+        if (genero == "f") "Di esto en español mexicano, voz firme y calmada, sin leer esta instrucción:"
+        else "Di esto en español mexicano, voz grave y calmada, sin leer esta instrucción:"
+
     private val hilo = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var gen = 0
@@ -35,69 +66,6 @@ object Voz {
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
         private set
-
-    fun init(ctx: Context) {
-        if (tts != null) return
-        tts = TextToSpeech(ctx.applicationContext) { st ->
-            if (st == TextToSpeech.SUCCESS) {
-                configurarCelular()
-                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(id: String?) {}
-                    override fun onDone(id: String?) { termino(id) }
-                    @Deprecated("") override fun onError(id: String?) { termino(id) }
-                })
-                ttsListo = true
-                for (f in alListo.toList()) f()
-                alListo.clear()
-            }
-        }
-    }
-
-    private val alListo = mutableListOf<() -> Unit>()
-
-    /** Corre f cuando el TextToSpeech del celular ya está listo */
-    fun cuandoListo(f: () -> Unit) {
-        if (ttsListo) f() else alListo.add(f)
-    }
-
-    /** Voces reales del celular en español */
-    fun vocesEspanol(): List<Voice> =
-        try { tts?.voices?.filter { it.locale.language == "es" }?.sortedBy { it.name } ?: emptyList() }
-        catch (_: Exception) { emptyList() }
-
-    /** Aplica la voz guardada (por nombre exacto), el tono y la velocidad */
-    /** Nombre de la voz que de verdad quedó puesta (puede ser el respaldo) */
-    var vozAplicada: String = ""
-        private set
-
-    fun configurarCelular() {
-        val tt = tts ?: return
-        val nombre = Ajustes.vozCelular
-        val espanol = vocesEspanol()
-        // 1) la voz pedida  2) si no existe, la primera en español (instaladas primero)  3) idioma es-MX
-        val candidatas = listOfNotNull(espanol.firstOrNull { it.name == nombre }) +
-            espanol.sortedBy { if (it.features?.contains("notInstalled") == true) 1 else 0 }
-        vozAplicada = ""
-        for (v in candidatas) {
-            if (try { tt.setVoice(v) } catch (_: Exception) { TextToSpeech.ERROR } == TextToSpeech.SUCCESS) { vozAplicada = v.name; break }
-        }
-        if (vozAplicada.isEmpty()) { tt.language = Locale("es", "MX"); vozAplicada = tt.voice?.name ?: "es-MX" }
-        // tono y velocidad siempre se aplican, aunque sea la voz de respaldo
-        tt.setPitch(Ajustes.tono)
-        tt.setSpeechRate(Ajustes.velocidad)
-    }
-
-    /** Prueba directa con la voz del celular (sin Gemini) */
-    fun probarCelular(texto: String) {
-        parar()
-        val g = ++gen
-        estado(true)
-        celular(texto, g)
-    }
-
-    private fun termino(id: String?) {
-        main.post { if (id == "u$gen") estado(false) }
-    }
 
     /** Escucha cuándo empieza y termina de hablar (el servicio pausa el micrófono). */
     fun oyente(f: (Boolean) -> Unit) { oyentes.add(f) }
@@ -113,17 +81,17 @@ object Voz {
         parar()
         val g = ++gen
         if (texto.isBlank()) return
-        estado(true)
-        val voz = Ajustes.voz
         val key = Ajustes.keyGemini
-        if (voz == CELULAR || key.isEmpty()) { celular(texto, g); return }
-        val modelo = Ajustes.modeloTts
+        if (key.isEmpty()) { error("Voz: no hay key de Gemini. Ponla en Ajustes > KEYS."); return }
+        val voz = Ajustes.voz
+        val instr = instruccion(Ajustes.genero)
+        estado(true)
         hilo.execute {
             try {
-                val (pcm, rate) = pedirAudioGemini(texto, voz, key, modelo)
+                val (pcm, rate) = pedirAudio("$instr $texto", voz, key)
                 if (g == gen) reproducir(pcm, rate, g)
             } catch (e: Exception) {
-                main.post { if (g == gen) celular(texto, g) }   // respaldo
+                main.post { if (g == gen) { estado(false); error(e.message ?: "Voz: error desconocido.") } }
             }
         }
     }
@@ -131,30 +99,26 @@ object Voz {
     fun parar() {
         gen++
         track?.let { try { it.pause(); it.flush() } catch (_: Exception) {} }
-        tts?.stop()
         estado(false)
     }
 
-    private fun celular(t: String, g: Int) {
-        val tt = tts
-        if (tt == null || !ttsListo) { estado(false); return }
-        configurarCelular()
-        tt.speak(t, TextToSpeech.QUEUE_FLUSH, null, "u$g")
-    }
+    private fun error(msg: String) = Historial.agregar("assistant", msg, local = true)
 
-    private fun pedirAudioGemini(texto: String, voz: String, key: String, modelo: String): Pair<ByteArray, Int> {
+    private fun pedirAudio(texto: String, voz: String, key: String): Pair<ByteArray, Int> {
         val body = JSONObject()
             .put("contents", JSONArray().put(JSONObject().put("parts",
-                JSONArray().put(JSONObject().put("text", "$INSTRUCCION $texto")))))
+                JSONArray().put(JSONObject().put("text", texto)))))
             .put("generationConfig", JSONObject()
                 .put("responseModalities", JSONArray().put("AUDIO"))
                 .put("speechConfig", JSONObject().put("voiceConfig", JSONObject()
                     .put("prebuiltVoiceConfig", JSONObject().put("voiceName", voz)))))
-        val url = "https://generativelanguage.googleapis.com/v1beta/models/$modelo:generateContent"
+        val url = "https://generativelanguage.googleapis.com/v1beta/models/$MODELO_VOZ:generateContent"
         val (code, txt) = Red.post(url, mapOf("x-goog-api-key" to key), body.toString())
-        if (code !in 200..299) throw Exception("TTS $code")
-        val inline = JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
-            .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getJSONObject("inlineData")
+        if (code !in 200..299) throw Exception("Voz Gemini error $code: $txt")
+        val inline = try {
+            JSONObject(txt).getJSONArray("candidates").getJSONObject(0)
+                .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getJSONObject("inlineData")
+        } catch (e: Exception) { throw Exception("Voz Gemini no devolvió audio: $txt") }
         val datos = Base64.decode(inline.getString("data"), Base64.DEFAULT)
         val mime = inline.optString("mimeType").lowercase(Locale.ROOT)
         val rate = Regex("rate=(\\d+)").find(mime)?.groupValues?.get(1)?.toInt() ?: 24000

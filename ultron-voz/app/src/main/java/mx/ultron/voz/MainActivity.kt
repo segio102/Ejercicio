@@ -36,7 +36,6 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Ajustes.init(this)
-        Voz.init(this)
         setContentView(R.layout.activity_main)
         mensajes = findViewById(R.id.mensajes)
         scroll = findViewById(R.id.scroll)

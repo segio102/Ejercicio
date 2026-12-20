@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="match_parent"
@@ -20,112 +20,61 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <TextView style="@style/Etiqueta" android:text="VOZ DE ULTRON" android:textColor="#FF5555" android:textStyle="bold" />
+        <!-- ===== KEYS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="KEYS" />
 
-        <TextView style="@style/Etiqueta" android:text="Género" />
-        <Spinner
-            android:id="@+id/spGenero"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
+            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" android:text="Groq" />
+            <EditText
+                android:id="@+id/keyGroq"
+                style="@style/Caja"
+                android:hint="Pega la key de Groq (vacío = no cambiar)"
+                android:inputType="textPassword" />
+            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
 
-        <TextView style="@style/Etiqueta" android:text="Perfil" />
-        <Spinner
-            android:id="@+id/spPerfil"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
+            <TextView android:id="@+id/estadoGemini" style="@style/Etiqueta" android:text="Gemini" />
+            <EditText
+                android:id="@+id/keyGemini"
+                style="@style/Caja"
+                android:hint="Pega la key de Gemini (vacío = no cambiar)"
+                android:inputType="textPassword" />
+            <Button android:id="@+id/btnBorrarGemini" style="@style/BotonSec" android:text="Borrar key de Gemini" />
 
-        <TextView
-            android:id="@+id/infoVoces"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="#BBBBBB"
-            android:textSize="15sp" />
+            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
+        </LinearLayout>
 
-        <TextView android:id="@+id/txtTono" style="@style/Etiqueta" android:text="Tono" />
-        <SeekBar
-            android:id="@+id/sbTono"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:max="30" />
+        <!-- ===== VOZ DE ULTRON (solo Gemini) ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
 
-        <TextView android:id="@+id/txtVelocidad" style="@style/Etiqueta" android:text="Velocidad" />
-        <SeekBar
-            android:id="@+id/sbVelocidad"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:max="30" />
+            <TextView style="@style/Etiqueta" android:text="Género" />
+            <Spinner
+                android:id="@+id/spGenero"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
 
-        <TextView style="@style/Etiqueta" android:text="Avanzado: todas las voces en español" android:textColor="#AAAAAA" />
-        <Spinner
-            android:id="@+id/spVozCelular"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
+            <TextView style="@style/Etiqueta" android:text="Voz" />
+            <Spinner
+                android:id="@+id/spVoz"
+                android:layout_width="match_parent"
+                android:layout_height="56dp" />
 
-        <Button android:id="@+id/btnMotorVoz" style="@style/BotonSec" android:text="Cambiar motor de voz" />
+            <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
+        </LinearLayout>
 
-        <TextView
-            android:id="@+id/estadoKeys"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:textColor="#BBBBBB"
-            android:textSize="15sp" />
-
-        <TextView style="@style/Etiqueta" android:text="Key de Groq" />
-        <EditText
-            android:id="@+id/keyGroq"
-            style="@style/Caja"
-            android:hint="Pega aquí (déjala vacía para no cambiarla)"
-            android:inputType="textPassword" />
-        <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
-
-        <TextView style="@style/Etiqueta" android:text="Key de Gemini" />
-        <EditText
-            android:id="@+id/keyGemini"
-            style="@style/Caja"
-            android:hint="Pega aquí (déjala vacía para no cambiarla)"
-            android:inputType="textPassword" />
-        <Button android:id="@+id/btnBorrarGemini" style="@style/BotonSec" android:text="Borrar key de Gemini" />
-
-        <TextView style="@style/Etiqueta" android:text="Cerebro" />
-        <Spinner
-            android:id="@+id/spCerebro"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
-
-
-        <TextView style="@style/Etiqueta" android:text="VOZ DE GEMINI (necesita key de Gemini)" android:textColor="#FF5555" android:textStyle="bold" />
-        <Spinner
-            android:id="@+id/spVoz"
-            android:layout_width="match_parent"
-            android:layout_height="56dp" />
-
-        <TextView style="@style/Etiqueta" android:text="Modelo de voz de Gemini" />
-        <EditText
-            android:id="@+id/modeloTts"
-            style="@style/Caja"
-            android:inputType="text" />
-        <Button android:id="@+id/btnProbarVoz" style="@style/BotonSec" android:text="Probar voz" />
-
-        <TextView style="@style/Etiqueta" android:text="Contactos de WhatsApp (uno por línea: nombre=5512345678)" />
-        <EditText
-            android:id="@+id/contactos"
-            style="@style/Caja"
-            android:gravity="top"
-            android:hint="mamá=5512345678"
-            android:inputType="textMultiLine"
-            android:minLines="4" />
-
-        <Button
-            android:id="@+id/btnGuardar"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_marginTop="20dp"
-            android:backgroundTint="#FF1A1A"
-            android:text="Guardar"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp" />
+        <!-- ===== CONTACTOS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="CONTACTOS DE WHATSAPP" />
+            <TextView style="@style/Etiqueta" android:text="Uno por línea: nombre=5512345678" />
+            <EditText
+                android:id="@+id/contactos"
+                style="@style/Caja"
+                android:gravity="top"
+                android:hint="mamá=5512345678"
+                android:inputType="textMultiLine"
+                android:minLines="4" />
+            <Button android:id="@+id/btnGuardarContactos" style="@style/BotonSec" android:text="Guardar contactos" />
+        </LinearLayout>
 
         <Button android:id="@+id/btnBorrarChat" style="@style/BotonSec" android:text="Borrar historial del chat" />
     </LinearLayout>
