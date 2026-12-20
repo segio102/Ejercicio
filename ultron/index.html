@@ -54,11 +54,11 @@ nav button:active,.btn:active{background:#700}
 #camInput{display:none}
 #ajustes{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
 #ajustes.abierto{display:flex}
-.panel{background:#110000;border:1px solid #600;border-radius:18px;padding:20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.panel{max-height:92vh;overflow-y:auto;background:#110000;border:1px solid #600;border-radius:18px;padding:20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
 .panel h2{color:#ff3b3b;font-size:24px;letter-spacing:4px;text-align:center}
 .panel label{font-size:17px;color:#ddd}
 .panel input{width:100%;min-height:56px;border-radius:18px;border:1px solid #600;background:#000;color:#fff;font-size:17px;padding:0 14px;user-select:text}
-#keyEstado{font-size:16px;color:#aaa;text-align:center}
+#keyEstado,#ttsKeyEstado{font-size:16px;color:#aaa;text-align:center}
 .nota{font-size:14px;color:#888;text-align:center;line-height:1.35}
 </style>
 </head>
@@ -91,9 +91,14 @@ nav button:active,.btn:active{background:#700}
     <div id="keyEstado"></div>
     <button class="btn" id="bGuardarKey">Guardar key</button>
     <button class="btn sec" id="bBorrarKey">Borrar key</button>
+    <label for="ttsKeyInput">API key de Google Gemini (voz)</label>
+    <input type="password" id="ttsKeyInput" placeholder="Pega aquí tu key (AIza...)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div id="ttsKeyEstado"></div>
+    <button class="btn" id="bGuardarTts">Guardar key de voz</button>
+    <button class="btn sec" id="bBorrarTts">Borrar key de voz</button>
     <button class="btn sec" id="bBorrarChat">Borrar conversación</button>
     <button class="btn sec" id="bCerrarAjustes">Cerrar</button>
-    <div class="nota">La key se guarda solo en este celular (localStorage). Solo se envía a api.groq.com.</div>
+    <div class="nota">Las keys se guardan solo en este celular (localStorage). La de Groq solo se envía a api.groq.com y la de voz solo a generativelanguage.googleapis.com.</div>
   </div>
 </div>
 
@@ -143,13 +148,13 @@ function limpiar(t){
 }
 
 /* ===== Voz de Ultron ===== */
+// Respaldo: mejor voz es-MX de Google del sistema
 let voz=null;
 function cargarVoz(){
   if(!('speechSynthesis' in window))return;
   const es=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang));
-  const masc=/male|hombre|masculin|jorge|diego|juan|carlos|pablo|enrique|raul|miguel/i;
-  voz=es.find(v=>/MX|US|419/i.test(v.lang)&&masc.test(v.name))||es.find(v=>masc.test(v.name))||
-      es.find(v=>/es[-_]MX/i.test(v.lang))||es.find(v=>/es[-_]US/i.test(v.lang))||es[0]||null;
+  const mx=v=>/es[-_]MX/i.test(v.lang),us=v=>/es[-_](US|419)/i.test(v.lang),g=v=>/google/i.test(v.name);
+  voz=es.find(v=>mx(v)&&g(v))||es.find(v=>mx(v))||es.find(v=>us(v)&&g(v))||es.find(v=>us(v))||es.find(g)||es[0]||null;
 }
 if('speechSynthesis' in window){cargarVoz();speechSynthesis.onvoiceschanged=cargarVoz}
 function trozos(t){
@@ -163,19 +168,69 @@ function trozos(t){
   if(cur.trim())out.push(cur.trim());
   return out;
 }
-function decir(t,esError){
-  respEl.textContent=t;respEl.classList.toggle('error',!!esError);respEl.scrollTop=0;
-  if(!('speechSynthesis' in window))return;
+function vozRespaldo(t){
+  if(!('speechSynthesis' in window)){setModo(escuchando?'escuchando':'');return}
   speechSynthesis.cancel();
+  if(!voz)cargarVoz();
   const partes=trozos(t);
   partes.forEach((p,i)=>{
     const u=new SpeechSynthesisUtterance(p);
     u.lang=voz?voz.lang:'es-MX';if(voz)u.voice=voz;
-    u.pitch=0.3;u.rate=0.9;u.volume=1;
+    u.pitch=0.85;u.rate=0.95;u.volume=1;
     if(i===0)u.onstart=()=>setModo('hablando');
     if(i===partes.length-1)u.onend=u.onerror=()=>setModo(escuchando?'escuchando':'');
     speechSynthesis.speak(u);
   });
+}
+
+// Voz principal: Gemini TTS (voz Fenrir)
+const TTS_URL='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent';
+const TTS_KEY_LS='ultron_gemini_key';
+const TTS_INSTR='Di esto en español mexicano, voz masculina grave, fría, calmada e intimidante como Ultron, sin leer esta instrucción:';
+const getTtsKey=()=>(localStorage.getItem(TTS_KEY_LS)||'').trim();
+let vozId=0,ttsCtrl=null,fuente=null;
+function pararVoz(){
+  vozId++;
+  if(ttsCtrl){ttsCtrl.abort();ttsCtrl=null}
+  if(fuente){try{fuente.onended=null;fuente.stop()}catch(e){}fuente=null}
+  if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+async function ttsGemini(t,id){
+  const key=getTtsKey();if(!key)throw new Error('sin key');
+  const c=new AbortController();ttsCtrl=c;const to=setTimeout(()=>c.abort(),25000);
+  try{
+    const r=await fetch(TTS_URL,{method:'POST',signal:c.signal,
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({contents:[{parts:[{text:TTS_INSTR+' '+t}]}],
+        generationConfig:{responseModalities:['AUDIO'],
+          speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Fenrir'}}}}})});
+    if(!r.ok)throw new Error('TTS '+r.status);
+    const j=await r.json();
+    const inl=j.candidates[0].content.parts[0].inlineData;
+    if(!inl||!inl.data)throw new Error('sin audio');
+    if(id!==vozId)return;
+    const bin=atob(inl.data),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    desbloquearAudio();if(!ac)throw new Error('sin AudioContext');
+    const mime=(inl.mimeType||'').toLowerCase();
+    let buf;
+    if(/wav|mp3|mpeg|ogg|webm/.test(mime)){buf=await ac.decodeAudioData(bytes.buffer)}
+    else{ // PCM 16 bits little-endian (audio/L16;rate=24000)
+      const rate=+((mime.match(/rate=(\d+)/)||[])[1]||24000),n=bytes.length>>1,dv=new DataView(bytes.buffer);
+      buf=ac.createBuffer(1,n,rate);const ch=buf.getChannelData(0);
+      for(let i=0;i<n;i++)ch[i]=dv.getInt16(i*2,true)/32768;
+    }
+    if(id!==vozId)return;
+    const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);
+    s.onended=()=>{if(fuente===s){fuente=null;setModo(escuchando?'escuchando':'')}};
+    fuente=s;setModo('hablando');s.start();
+  }finally{clearTimeout(to);if(ttsCtrl===c)ttsCtrl=null}
+}
+function decir(t,esError){
+  respEl.textContent=t;respEl.classList.toggle('error',!!esError);respEl.scrollTop=0;
+  pararVoz();const id=vozId;
+  if(!getTtsKey()){vozRespaldo(t);return}
+  ttsGemini(t,id).catch(()=>{if(id===vozId)vozRespaldo(t)});
 }
 const avisar=t=>decir(t,true);
 
@@ -257,7 +312,7 @@ mic.onclick=()=>{
   desbloquearAudio();
   if(!rec){avisar('Tu navegador no tiene reconocimiento de voz. Usa Chrome.');return}
   if(escuchando){rec.stop();return}
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  pararVoz();
   try{rec.start()}catch(e){}
 };
 
@@ -364,7 +419,7 @@ function detener(hablar){
   detenerAlarma();soltarWL();
   if(ctrl){cancelado=true;ctrl.abort()}
   if(escuchando&&rec)rec.abort();
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  pararVoz();
   setModo('');estado('Toca el micrófono');
   if(hablar)decir('Detenido.');else respEl.textContent='Todo detenido.';
 }
@@ -424,7 +479,19 @@ function pintarKey(){
   keyEstado.textContent=k?'✓ Key guardada (termina en …'+k.slice(-4)+')':'Sin key guardada';
   keyEstado.style.color=k?'#7f7':'#f77';
 }
-$('bAjustes').onclick=()=>{keyInput.value='';pintarKey();ajustes.classList.add('abierto')};
+const ttsKeyInput=$('ttsKeyInput'),ttsKeyEstado=$('ttsKeyEstado');
+function pintarTts(){
+  const k=getTtsKey();
+  ttsKeyEstado.textContent=k?'✓ Key de voz guardada (termina en …'+k.slice(-4)+')':'Sin key de voz: usa la voz del celular';
+  ttsKeyEstado.style.color=k?'#7f7':'#f77';
+}
+$('bGuardarTts').onclick=()=>{
+  const k=ttsKeyInput.value.trim();
+  if(!k){ttsKeyEstado.textContent='Pega una key primero.';ttsKeyEstado.style.color='#f77';return}
+  localStorage.setItem(TTS_KEY_LS,k);ttsKeyInput.value='';pintarTts();
+};
+$('bBorrarTts').onclick=()=>{localStorage.removeItem(TTS_KEY_LS);pintarTts()};
+$('bAjustes').onclick=()=>{keyInput.value='';ttsKeyInput.value='';pintarKey();pintarTts();ajustes.classList.add('abierto')};
 $('bCerrarAjustes').onclick=()=>ajustes.classList.remove('abierto');
 ajustes.onclick=e=>{if(e.target===ajustes)ajustes.classList.remove('abierto')};
 $('bGuardarKey').onclick=()=>{
