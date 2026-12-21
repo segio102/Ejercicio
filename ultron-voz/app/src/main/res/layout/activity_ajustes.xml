@@ -140,7 +140,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Solo para leer lo que tienes en pantalla cuando tú lo pidas: &quot;¿qué dice aquí?&quot;, &quot;léeme esto&quot; o &quot;¿qué estoy viendo?&quot;. Nunca lee en segundo plano ni contraseñas. Ocupa su propia Accesibilidad (ver PERMISOS)."
+                android:text="ULTRON ve y usa el cel solo cuando tú lo pides: &quot;¿qué dice aquí?&quot;, &quot;pícale a Enviar&quot;, &quot;escribe hola&quot;, &quot;bájale&quot;, &quot;súbele&quot;, &quot;regrésate&quot;. Todo en el cel: sin screenshots, nada a internet, nunca contraseñas. Mientras está prendido ves &quot;● ULTRON está viendo&quot;. Al prenderlo te lleva a Accesibilidad para prender &quot;ULTRON ver y usar el cel&quot; (Android no deja hacerlo solo)."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
         </LinearLayout>

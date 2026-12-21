@@ -31,6 +31,19 @@ object Sistema {
     /** true mientras una pantalla de ULTRON está a la vista */
     var appVisible = false
 
+    /** Paquete de una app instalada por su nombre ("Netflix", "calculadora"). null si no está. */
+    fun appPorNombre(ctx: Context, nombre: String): String? {
+        val n = normalizar(nombre).removePrefix("la ").removePrefix("el ").trim()
+        if (n.isEmpty()) return null
+        val pm = ctx.packageManager
+        val apps = pm.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName to normalizar(it.loadLabel(pm).toString()) }
+            .filter { it.first != ctx.packageName }
+        return (apps.firstOrNull { it.second == n } ?: apps.firstOrNull { Contactos.nivel(n, it.second) >= 2 }
+            ?: apps.firstOrNull { n.length >= 4 && it.second.contains(n) })?.first
+    }
+
     fun canales(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL_AVISOS, "Avisos de ULTRON", NotificationManager.IMPORTANCE_HIGH))
@@ -69,7 +82,7 @@ object Sistema {
     fun abrir(ctx: Context, intent: Intent, nombre: String) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
-        if (appVisible || EnviarService.instancia != null) {
+        if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
             try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
             return
         }

@@ -45,6 +45,11 @@
             <data android:scheme="https" />
         </intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <!-- "Abre Netflix": encontrar cualquier app instalada por su nombre -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -115,9 +120,9 @@
                 android:resource="@xml/enviar_whatsapp" />
         </service>
 
-        <!-- "Ver mi pantalla": lee el texto de la app abierta solo cuando tú lo pides (switch apagado por default) -->
+        <!-- "Ver y usar el cel": lee la pantalla y pica/escribe/scroll solo cuando tú lo pides (switch apagado por default) -->
         <service
-            android:name=".PantallaService"
+            android:name=".UltronAccessibilityService"
             android:exported="true"
             android:label="@string/pantalla_nombre"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -126,7 +131,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/ver_pantalla" />
+                android:resource="@xml/accessibility_service_config" />
         </service>
 
         <!-- Suena alarmas, timers y recordatorios -->

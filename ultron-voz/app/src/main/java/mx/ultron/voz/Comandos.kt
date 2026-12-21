@@ -434,8 +434,16 @@ object Comandos {
 
         // ----- Abrir apps: solo cuando tú dices "abre…" -----
         ABRIR.find(c)?.let { m ->
-            val pkg = buscarApp(m.groupValues[2]) ?: return@let
-            usuario(); abrirApp(ctx, pkg); return true
+            val pkg = buscarApp(m.groupValues[2])
+            if (pkg != null) { usuario(); abrirApp(ctx, pkg); return true }
+            // Cualquier otra app instalada por su nombre ("abre Netflix")
+            val otra = Sistema.appPorNombre(ctx, mensajeOriginal(original, m.groupValues[2])) ?: return@let
+            val i = ctx.packageManager.getLaunchIntentForPackage(otra) ?: return@let
+            usuario()
+            val nombre = try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(otra, 0)).toString() } catch (_: Exception) { "la app" }
+            responder("Abriendo $nombre.")
+            Sistema.abrir(ctx, i, nombre)
+            return true
         }
         if (!c.contains(Regex("\\b(alarma|temporizador|timer|linterna)\\b"))) SPOTIFY.find(c)?.let { m ->
             usuario()
@@ -445,13 +453,8 @@ object Comandos {
             return true
         }
 
-        // ----- Ver mi pantalla: solo cuando tú lo pides -----
-        val pantalla = when {
-            c.matches(Regex("^(que estoy viendo|que ves|que ves en (la|mi) pantalla|que hay en (la|mi) pantalla|que tengo en (la|mi) pantalla)$")) -> "ver"
-            c.matches(Regex("^(que dice aqui|que dice ahi|que dice esto|que dice la pantalla|leeme esto|lee esto|leeme lo que dice|leeme la pantalla|lee la pantalla)$")) -> "leer"
-            else -> null
-        }
-        if (pantalla != null) { usuario(); verPantalla(ctx, pantalla == "ver"); return true }
+        // ----- Ver y usar el cel: solo cuando tú lo pides (todo local, nada a internet) -----
+        if (usarCel(ctx, c, original, usuario)) return true
 
         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
         if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Voz.parar(); return true }
@@ -460,18 +463,58 @@ object Comandos {
         return false
     }
 
-    private fun verPantalla(ctx: Context, resumir: Boolean) {
-        if (!Ajustes.verPantalla) { responder("Prende 'Ver mi pantalla' en Ajustes."); return }
-        val s = PantallaService.instancia
-        if (s == null || !PantallaService.activo(ctx)) { responder("Falta prender la Accesibilidad de 'Ver mi pantalla'. Está en Ajustes, en PERMISOS."); return }
-        val leido = s.leer()
-        if (leido == null) { responder("No veo texto en la pantalla. Si estás en ULTRON, abre la otra app y pregúntame desde ahí."); return }
-        val (app, texto) = leido
-        if (resumir) Cerebro.resumirPantalla(app, texto) { r, _ -> responder(limpiarMarkdown(r)) }
-        else {
-            val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
-            responder("En $app dice: " + corto.replace("\n", ". "))
+    private val VER = Regex("^(que dice aqui|que dice ahi|que dice esto|que dice la pantalla|que hay en (la |mi )?pantalla|que estoy viendo|que ves|que ves en (la |mi )?pantalla|que tengo en (la |mi )?pantalla|leeme esto|lee esto|leeme lo que dice|leeme la pantalla|lee la pantalla)$")
+    private val PICALE = Regex("^(picale|pica|picarle|dale click|dale clic|dale clik|presiona|aprieta|pulsa|apachurra)\\s+(a\\s+|en\\s+|al\\s+|el\\s+|la\\s+|el boton( de)?\\s+|en el boton( de)?\\s+)?(.+)$")
+    private val BAJALE = Regex("^(bajale|baja|mas abajo|scroll abajo|baja la pantalla|bajale tantito|desliza abajo|para abajo)$")
+    private val SUBELE = Regex("^(subele|sube|mas arriba|scroll arriba|sube la pantalla|subele tantito|desliza arriba|para arriba)$")
+    private val ATRAS = Regex("^(regresate|regresa|atras|ve para atras|ve pa tras|vete para atras|dale atras|pagina anterior)$")
+    private val ESCRIBE = Regex("^(escribe|escribeme|teclea)\\s+(.+)$")
+
+    /** "¿Qué dice aquí?", "pícale a Enviar", "bájale", "súbele", "regrésate", "escribe hola" */
+    private fun usarCel(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+        val accion = when {
+            c.matches(VER) -> "ver"
+            c.matches(BAJALE) -> "abajo"
+            c.matches(SUBELE) -> "arriba"
+            c.matches(ATRAS) -> "atras"
+            PICALE.matches(c) -> "picale"
+            ESCRIBE.matches(c) && !c.matches(Regex("^escribe(le)?\\s+a\\s+.+\\s+que\\s+.+$")) -> "escribe"
+            else -> return false
         }
+        usuario()
+        val s = servicioCel(ctx) ?: return true
+        when (accion) {
+            "ver" -> {
+                val leido = s.leer()
+                if (leido == null) { responder("No veo texto en la pantalla. Si estás en ULTRON, abre la otra app y pregúntame desde ahí."); return true }
+                val (app, texto) = leido
+                val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
+                responder("En $app dice: " + corto.replace("\n", ". "))
+            }
+            "abajo" -> responder(if (s.scrollAbajo()) "Listo." else "No pude bajarle.")
+            "arriba" -> responder(if (s.scrollArriba()) "Listo." else "No pude subirle.")
+            "atras" -> { s.presionarAtras(); responder("Listo.") }
+            "picale" -> {
+                val que = mensajeOriginal(original, PICALE.find(c)!!.groupValues[5])
+                responder(if (s.clickPorTexto(que)) "Listo, le piqué a $que." else "No encontré $que en la pantalla.")
+            }
+            "escribe" -> {
+                val txt = mensajeOriginal(original, ESCRIBE.find(c)!!.groupValues[2])
+                responder(if (s.escribir(txt)) "Listo, escribí $txt." else "No encontré dónde escribir. Toca la caja de texto y vuelve a pedírmelo.")
+            }
+        }
+        return true
+    }
+
+    /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y abre los Ajustes de Android */
+    private fun servicioCel(ctx: Context): UltronAccessibilityService? {
+        val s = UltronAccessibilityService.instancia
+        if (Ajustes.verPantalla && s != null && UltronAccessibilityService.activo(ctx)) return s
+        Ajustes.verPantalla = true   // tú lo pediste: al prender ULTRON en Accesibilidad ya queda listo
+        responder("Dame permiso para ver tu pantalla. Prende ULTRON ver y usar el cel.") {
+            Sistema.abrir(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
+        }
+        return null
     }
 
     // ================= YouTube, Instagram y TikTok =================

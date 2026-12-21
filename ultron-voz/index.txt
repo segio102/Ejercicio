@@ -1,12 +1,18 @@
-ULTRON Voz 4.9 - archivos que cambiaron (desde la 4.8)
-Modo sin internet ligero (sin IA local)
+ULTRON Voz 5.0 - archivos que cambiaron (desde la 4.9)
+Ver y usar el cel (Accesibilidad, todo local)
 
 Lista:
   app/src/main/AndroidManifest.xml
+  app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+  app/src/main/java/mx/ultron/voz/Cerebro.kt
   app/src/main/java/mx/ultron/voz/Comandos.kt
-  app/src/main/java/mx/ultron/voz/Redes.kt
-  app/src/main/java/mx/ultron/voz/Util.kt
-  app/src/main/java/mx/ultron/voz/Voz.kt
+  app/src/main/java/mx/ultron/voz/PantallaService.kt (BORRADO)
+  app/src/main/java/mx/ultron/voz/Sistema.kt
+  app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+  app/src/main/res/layout/activity_ajustes.xml
+  app/src/main/res/values/strings.xml
+  app/src/main/res/xml/accessibility_service_config.xml
+  app/src/main/res/xml/ver_pantalla.xml (BORRADO)
 
 ==================================================================
 == app/src/main/AndroidManifest.xml
@@ -58,6 +64,11 @@ Lista:
             <data android:scheme="https" />
         </intent>
         <intent><action android:name="android.intent.action.DIAL" /></intent>
+        <!-- "Abre Netflix": encontrar cualquier app instalada por su nombre -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -128,9 +139,9 @@ Lista:
                 android:resource="@xml/enviar_whatsapp" />
         </service>
 
-        <!-- "Ver mi pantalla": lee el texto de la app abierta solo cuando tú lo pides (switch apagado por default) -->
+        <!-- "Ver y usar el cel": lee la pantalla y pica/escribe/scroll solo cuando tú lo pides (switch apagado por default) -->
         <service
-            android:name=".PantallaService"
+            android:name=".UltronAccessibilityService"
             android:exported="true"
             android:label="@string/pantalla_nombre"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -139,7 +150,7 @@ Lista:
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/ver_pantalla" />
+                android:resource="@xml/accessibility_service_config" />
         </service>
 
         <!-- Suena alarmas, timers y recordatorios -->
@@ -153,6 +164,385 @@ Lista:
         </receiver>
     </application>
 </manifest>
+
+==================================================================
+== app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+==================================================================
+package mx.ultron.voz
+
+import android.Manifest
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Switch
+import android.widget.TextView
+import android.widget.Toast
+
+/** Ajustes: KEYS (Groq y Fish), VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
+class AjustesActivity : Activity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Ajustes.init(this)
+        setContentView(R.layout.activity_ajustes)
+
+        // ===== KEYS =====
+        val keyGroq = findViewById<EditText>(R.id.keyGroq)
+        val keyFish = findViewById<EditText>(R.id.keyFish)
+        val estadoGroq = findViewById<TextView>(R.id.estadoGroq)
+        val estadoFish = findViewById<TextView>(R.id.estadoFish)
+        fun e(k: String) = if (k.isEmpty()) "✗ sin key" else "✓ guardada (…${k.takeLast(4)})"
+        fun pintarKeys() {
+            estadoGroq.text = "Groq: ${e(Ajustes.keyGroq)}"
+            estadoFish.text = "Fish Audio: ${e(Ajustes.keyFish)}"
+        }
+        pintarKeys()
+        findViewById<Button>(R.id.btnGuardarKeys).setOnClickListener {
+            // Campo vacío = no cambiar esa key
+            keyGroq.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyGroq = it }
+            keyFish.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyFish = it }
+            keyGroq.setText(""); keyFish.setText("")
+            pintarKeys()
+            Toast.makeText(this, "Keys guardadas", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.btnBorrarGroq).setOnClickListener { Ajustes.keyGroq = ""; pintarKeys() }
+        findViewById<Button>(R.id.btnBorrarFish).setOnClickListener { Ajustes.keyFish = ""; pintarKeys() }
+
+        // ===== VOZ DE ULTRON (solo Fish) =====
+        val estadoVoz = findViewById<TextView>(R.id.estadoVoz)
+        fun pintarVoz() {
+            estadoVoz.text = "Voz: " + (if (Ajustes.codigoFish == FISH_CODIGO_DEFAULT) "Gojo (Fish)" else "Fish …${Ajustes.codigoFish.takeLast(6)}") +
+                (if (Ajustes.keyFish.isEmpty()) "\nSin key de Fish: usa la voz del celular" else "")
+        }
+        pintarVoz()
+        findViewById<Button>(R.id.btnProbarVoz).setOnClickListener { Voz.decir(A_SUS_ORDENES) }
+
+        // Código de voz Fish: vacío = Gojo. Al cambiarlo se borra la caché del anterior.
+        val codigo = findViewById<EditText>(R.id.codigoFish)
+        if (Ajustes.codigoFish != FISH_CODIGO_DEFAULT) codigo.setText(Ajustes.codigoFish)
+        findViewById<Button>(R.id.btnGuardarCodigo).setOnClickListener {
+            val nuevo = codigo.text.toString().trim().ifEmpty { FISH_CODIGO_DEFAULT }
+            val anterior = Ajustes.codigoFish
+            if (nuevo != anterior) { Voz.borrarCacheFish(anterior); Ajustes.codigoFish = nuevo }
+            pintarVoz()
+            Toast.makeText(this, if (nuevo == FISH_CODIGO_DEFAULT) "Voz Fish: Gojo" else "Código de voz guardado", Toast.LENGTH_SHORT).show()
+        }
+
+        // ===== SEGUNDO PLANO =====
+        val swSegundo = findViewById<Switch>(R.id.swSegundoPlano)
+        val swInicio = findViewById<Switch>(R.id.swInicio)
+        swSegundo.isChecked = Ajustes.segundoPlano
+        swInicio.isChecked = Ajustes.inicioAlPrender
+        swSegundo.setOnCheckedChangeListener { _, on ->
+            Ajustes.segundoPlano = on
+            if (on) { Ajustes.escuchaActiva = true; EscuchaService.iniciar(this) } else EscuchaService.detener(this)
+        }
+        swInicio.setOnCheckedChangeListener { _, on -> Ajustes.inicioAlPrender = on }
+        val swAuto = findViewById<Switch>(R.id.swAutoEnviar)
+        swAuto.isChecked = Ajustes.autoEnviar
+        swAuto.setOnCheckedChangeListener { _, on ->
+            Ajustes.autoEnviar = on
+            if (on && !EnviarService.activo(this)) aviso("Falta prender la Accesibilidad de ULTRON en PERMISOS.")
+        }
+
+        // ===== VER MI PANTALLA (apagado por default) =====
+        val swPantalla = findViewById<Switch>(R.id.swVerPantalla)
+        swPantalla.isChecked = Ajustes.verPantalla
+        swPantalla.setOnCheckedChangeListener { _, on ->
+            Ajustes.verPantalla = on
+            if (!on) UltronAccessibilityService.instancia?.apagar()          // apagado → se apaga el servicio
+            else if (!UltronAccessibilityService.activo(this)) {
+                // Android NO deja prenderlo con un switch: hay que prender "ULTRON ver y usar el cel" a mano
+                aviso("Prende \"ULTRON ver y usar el cel\" en Accesibilidad. Solo lee y pica cuando tú lo pides.")
+                abrirPantalla(UltronAccessibilityService.intentAjustes(this), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else UltronAccessibilityService.instancia?.actualizarAviso()
+            pintarPermisos()
+        }
+
+        // ===== MIS REDES =====
+        val redes = findViewById<EditText>(R.id.redes)
+        findViewById<Button>(R.id.btnGuardarRedes).setOnClickListener {
+            Ajustes.redesTexto = redes.text.toString()
+            Toast.makeText(this, "Redes guardadas", Toast.LENGTH_SHORT).show()
+        }
+
+        // ===== SPOTIFY =====
+        val clientId = findViewById<EditText>(R.id.spotifyClientId)
+        clientId.setText(Ajustes.spotifyClientId)
+        findViewById<Button>(R.id.btnConectarSpotify).setOnClickListener {
+            val id = clientId.text.toString().trim()
+            if (id.isEmpty()) { aviso("Pega primero el Client ID de tu app de Spotify."); return@setOnClickListener }
+            if (id != Ajustes.spotifyClientId) { Spotify.desconectar(); Ajustes.spotifyClientId = id }
+            val url = Spotify.urlConectar() ?: return@setOnClickListener
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { aviso("No encontré un navegador para conectar Spotify.") }
+        }
+        findViewById<Button>(R.id.btnDesconectarSpotify).setOnClickListener { Spotify.desconectar(); pintarSpotify() }
+
+        // ===== CONTACTOS =====
+        val contactos = findViewById<EditText>(R.id.contactos)
+        contactos.setText(Ajustes.contactosTexto)
+        findViewById<Button>(R.id.btnGuardarContactos).setOnClickListener {
+            Ajustes.contactosTexto = contactos.text.toString()
+            Toast.makeText(this, "Contactos guardados", Toast.LENGTH_SHORT).show()
+        }
+        findViewById<Button>(R.id.btnBorrarChat).setOnClickListener {
+            Historial.borrar(); Toast.makeText(this, "Chat borrado", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Sistema.appVisible = true
+        pintarPermisos()
+        pintarSpotify()
+        findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+    }
+
+    private fun pintarSpotify() {
+        findViewById<TextView>(R.id.estadoSpotify).text = if (Spotify.conectado()) "Spotify: conectado ✓" else "Spotify: no conectado"
+        findViewById<Button>(R.id.btnDesconectarSpotify).visibility = if (Spotify.conectado()) View.VISIBLE else View.GONE
+    }
+
+    override fun onPause() {
+        Sistema.appVisible = false
+        super.onPause()
+    }
+
+    // ================= Permisos =================
+    /** Cada permiso con para qué es, si está activo y un botón para activarlo */
+    private fun pintarPermisos() {
+        val caja = findViewById<LinearLayout>(R.id.listaPermisos)
+        caja.removeAllViews()
+        fun concedido(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+        fun pedir(p: String) {
+            if (concedido(p)) return
+            if (shouldShowRequestPermissionRationale(p) || !Ajustes.permisosPedidos) requestPermissions(arrayOf(p), 5)
+            else startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        val notisOk = Build.VERSION.SDK_INT < 33 || concedido(Manifest.permission.POST_NOTIFICATIONS)
+        fila(caja, "Micrófono en segundo plano", concedido(Manifest.permission.RECORD_AUDIO),
+            "Para oír \"Ultron\". Con el modo segundo plano sigue oyendo con la pantalla apagada; Android lo permite por la notificación \"ULTRON activo\". Sin ese modo no se usa el micrófono.") {
+            pedir(Manifest.permission.RECORD_AUDIO)
+        }
+        fila(caja, "Notificaciones", notisOk,
+            "Para la notificación \"ULTRON activo\", las alarmas, los recordatorios y los avisos cuando no puede hablar.") {
+            if (Build.VERSION.SDK_INT >= 33) pedir(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        fila(caja, "Alarmas exactas", Sistema.alarmasExactas(this),
+            "Para que alarmas, timers y recordatorios suenen al minuto exacto, aunque el cel esté dormido.") {
+            abrirPantalla(Sistema.pantallaAlarmasExactas(this), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        fila(caja, "Batería sin restricciones", Sistema.bateriaLibre(this),
+            "Para que Android no cierre a ULTRON cuando apagas la pantalla.") {
+            abrirPantalla(Sistema.pantallaBateria(this), Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+        fila(caja, "Inicio al prender el celular", Ajustes.inicioAlPrender,
+            "Ya viene incluido. Al prender el cel reprograma tus alarmas y recordatorios. Android 14 o más nuevo no deja prender el micrófono solo: te deja una notificación para tocarla.") {
+            findViewById<Switch>(R.id.swInicio).isChecked = true
+        }
+        fila(caja, "Lectura de notificaciones", NotisService.activo(this),
+            "Para avisarte quién te escribió por WhatsApp, contestar sin abrirlo, leerte tus notificaciones y controlar la música.") {
+            abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+        fila(caja, "Accesibilidad (auto-enviar WhatsApp)", EnviarService.activo(this),
+            "Se usa solo cuando tú lo pides: le da enviar a WhatsApp y en Instagram solo deja el mensaje escrito, sin enviarlo. No lee ni toca nada más.") {
+            abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, EnviarService::class.java).flattenToString()),
+                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        if (Ajustes.verPantalla) fila(caja, "Accesibilidad (ver y usar el cel)", UltronAccessibilityService.activo(this),
+            "Para \"¿qué dice aquí?\", \"pícale a…\", \"escribe…\", \"bájale\" y \"regrésate\". Solo cuando tú lo pides, todo en el cel, sin screenshots.") {
+            abrirPantalla(UltronAccessibilityService.intentAjustes(this), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        fila(caja, "Mostrar sobre otras apps", Settings.canDrawOverlays(this),
+            "Solo para abrir la app que pediste (o a la que dijiste que sí) mientras ULTRON está en segundo plano. Sin esto te deja una notificación para tocarla.") {
+            abrirPantalla(Sistema.pantallaSobreApps(this), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        fila(caja, "Contactos", concedido(Manifest.permission.READ_CONTACTS),
+            "Para \"mándale a Pedro…\" y \"llama a Pedro\": busca el número en tus contactos. Sin esto solo usa la lista de CONTACTOS de abajo.") {
+            pedir(Manifest.permission.READ_CONTACTS)
+        }
+        fila(caja, "Llamadas", concedido(Manifest.permission.CALL_PHONE),
+            "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
+            pedir(Manifest.permission.CALL_PHONE)
+        }
+    }
+
+    private fun fila(caja: LinearLayout, titulo: String, ok: Boolean, para: String, activar: () -> Unit) {
+        val dp = resources.displayMetrics.density
+        caja.addView(TextView(this).apply {
+            text = "${if (ok) "✓" else "✗"} $titulo"
+            setTextColor(if (ok) Color.parseColor("#66DD66") else Color.parseColor("#FF5555"))
+            textSize = 16f
+            setPadding(0, (14 * dp).toInt(), 0, 0)
+        })
+        caja.addView(TextView(this).apply { text = para; setTextColor(Color.parseColor("#AAAAAA")); textSize = 14f })
+        if (!ok) caja.addView(Button(this).apply {
+            text = "Activar"
+            setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
+            setOnClickListener { activar() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (52 * dp).toInt()))
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        pintarPermisos()
+        if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
+    }
+
+    private fun abrirPantalla(exacta: Intent, general: Intent) {
+        try { startActivity(exacta) } catch (_: Exception) {
+            try { startActivity(general) } catch (_: Exception) { aviso("No pude abrir los ajustes del celular.") }
+        }
+    }
+
+    private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
+}
+
+==================================================================
+== app/src/main/java/mx/ultron/voz/Cerebro.kt
+==================================================================
+package mx.ultron.voz
+
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.Executors
+
+/** Cerebro: Groq. Búsquedas: Groq con internet (compound) y, si falla, Wikipedia. */
+object Cerebro {
+    const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
+        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis."
+    private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+    /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
+    const val GROQ_MODEL = "openai/gpt-oss-20b"
+    const val GROQ_MODEL_RESPALDO = "openai/gpt-oss-120b"
+    /** Lo único que ve el usuario cuando Groq falla (el error completo va al Log) */
+    const val SE_ME_FUE = "Se me fue el cerebro un momento, dime de nuevo."
+    private const val GROQ_BUSQUEDA = "groq/compound"
+
+    private val hilo = Executors.newSingleThreadExecutor()
+    private val main = Handler(Looper.getMainLooper())
+
+    private class Falla(msg: String) : Exception(msg)
+
+    /** Agrega la pregunta al historial, manda TODO el historial y responde en el hilo principal. */
+    fun preguntar(texto: String, listo: (respuesta: String, error: Boolean) -> Unit) {
+        Historial.agregar("user", texto)
+        val hist = Historial.paraCerebro()
+        Historial.pensando = true
+        hilo.execute {
+            var error = false
+            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
+                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
+            main.post {
+                Historial.pensando = false
+                if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
+                listo(resp, error)
+            }
+        }
+    }
+
+    private fun responder(hist: List<Mensaje>): String {
+        val kg = Ajustes.keyGroq
+        if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes > KEYS.")
+        return groq(hist, kg)
+    }
+
+    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: solo SE_ME_FUE. */
+    private fun groq(hist: List<Mensaje>, key: String): String {
+        val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
+        for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
+        return conRespaldo(msgs, key)
+    }
+
+    private fun conRespaldo(msgs: JSONArray, key: String): String {
+        return try { groqModelo(GROQ_MODEL, msgs, key) }
+        catch (e: Exception) {
+            Log.e("ULTRON", "Groq $GROQ_MODEL falló: ${e.message}. Reintento con $GROQ_MODEL_RESPALDO")
+            try { groqModelo(GROQ_MODEL_RESPALDO, msgs, key) }
+            catch (e2: Exception) {
+                Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
+                // Sin internet: lo dice tal cual. Nunca inventa respuesta.
+                throw Falla(if (sinInternet(e) || sinInternet(e2)) SIN_INTERNET else SE_ME_FUE)
+            }
+        }
+    }
+
+    private fun groqModelo(modelo: String, msgs: JSONArray, key: String): String {
+        val body = JSONObject().put("model", modelo).put("messages", msgs).put("temperature", 0.6)
+            .put("reasoning_effort", "low")   // gpt-oss piensa poco: contesta más rápido
+        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
+        if (code !in 200..299) throw Exception("Groq $modelo error $code: $txt")
+        val r = try {
+            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
+        } catch (e: Exception) { throw Exception("Groq $modelo respuesta rara: $txt") }
+        if (r.isEmpty()) throw Exception("Groq $modelo no devolvió texto: $txt")
+        return r
+    }
+
+    // ================= Buscar en internet =================
+    /** Groq con internet; si falla, Wikipedia. Responde en el hilo principal. */
+    fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
+        hilo.execute {
+            val fallas = ArrayList<String>()
+            var red = false
+            var r: String? = null
+            if (Ajustes.keyGroq.isNotEmpty()) {
+                r = try { groqBusqueda(q, Ajustes.keyGroq) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Búsqueda Groq falló"); null }
+            }
+            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Wikipedia falló"); null }
+            val res = r
+            if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
+            main.post { if (res != null) listo(res, false) else listo(if (red) SIN_INTERNET else SE_ME_FUE, true) }
+        }
+    }
+
+    private fun groqBusqueda(q: String, key: String): String {
+        val msgs = JSONArray()
+            .put(JSONObject().put("role", "system").put("content", PERSONALIDAD + " Busca en internet y contesta en 2 o 3 frases."))
+            .put(JSONObject().put("role", "user").put("content", q))
+        val body = JSONObject().put("model", GROQ_BUSQUEDA).put("messages", msgs)
+        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
+        if (code !in 200..299) throw Falla("Búsqueda Groq error $code: $txt")
+        val r = try {
+            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
+        } catch (e: Exception) { throw Falla("Búsqueda Groq respuesta rara: $txt") }
+        return r.ifEmpty { throw Falla("Búsqueda Groq no devolvió texto: $txt") }
+    }
+
+    private fun wikipedia(q: String): String {
+        val enc = java.net.URLEncoder.encode(q, "UTF-8")
+        val (c1, t1) = Red.get("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=$enc",
+            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
+        if (c1 !in 200..299) throw Falla("Wikipedia error $c1: $t1")
+        val titulo = JSONObject(t1).getJSONObject("query").getJSONArray("search").optJSONObject(0)?.getString("title")
+            ?: throw Falla("No encontré nada sobre $q.")
+        val (c2, t2) = Red.get("https://es.wikipedia.org/api/rest_v1/page/summary/" + java.net.URLEncoder.encode(titulo.replace(' ', '_'), "UTF-8"),
+            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
+        if (c2 !in 200..299) throw Falla("Wikipedia error $c2: $t2")
+        val ext = JSONObject(t2).optString("extract").trim()
+        if (ext.isEmpty()) throw Falla("Wikipedia no tiene resumen de $titulo.")
+        // Solo las primeras 3 frases para leerlas en voz alta
+        return Regex("(?<=[.!?])\\s+").split(ext).take(3).joinToString(" ")
+    }
+}
 
 ==================================================================
 == app/src/main/java/mx/ultron/voz/Comandos.kt
@@ -593,8 +983,16 @@ object Comandos {
 
         // ----- Abrir apps: solo cuando tú dices "abre…" -----
         ABRIR.find(c)?.let { m ->
-            val pkg = buscarApp(m.groupValues[2]) ?: return@let
-            usuario(); abrirApp(ctx, pkg); return true
+            val pkg = buscarApp(m.groupValues[2])
+            if (pkg != null) { usuario(); abrirApp(ctx, pkg); return true }
+            // Cualquier otra app instalada por su nombre ("abre Netflix")
+            val otra = Sistema.appPorNombre(ctx, mensajeOriginal(original, m.groupValues[2])) ?: return@let
+            val i = ctx.packageManager.getLaunchIntentForPackage(otra) ?: return@let
+            usuario()
+            val nombre = try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(otra, 0)).toString() } catch (_: Exception) { "la app" }
+            responder("Abriendo $nombre.")
+            Sistema.abrir(ctx, i, nombre)
+            return true
         }
         if (!c.contains(Regex("\\b(alarma|temporizador|timer|linterna)\\b"))) SPOTIFY.find(c)?.let { m ->
             usuario()
@@ -604,13 +1002,8 @@ object Comandos {
             return true
         }
 
-        // ----- Ver mi pantalla: solo cuando tú lo pides -----
-        val pantalla = when {
-            c.matches(Regex("^(que estoy viendo|que ves|que ves en (la|mi) pantalla|que hay en (la|mi) pantalla|que tengo en (la|mi) pantalla)$")) -> "ver"
-            c.matches(Regex("^(que dice aqui|que dice ahi|que dice esto|que dice la pantalla|leeme esto|lee esto|leeme lo que dice|leeme la pantalla|lee la pantalla)$")) -> "leer"
-            else -> null
-        }
-        if (pantalla != null) { usuario(); verPantalla(ctx, pantalla == "ver"); return true }
+        // ----- Ver y usar el cel: solo cuando tú lo pides (todo local, nada a internet) -----
+        if (usarCel(ctx, c, original, usuario)) return true
 
         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
         if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Voz.parar(); return true }
@@ -619,18 +1012,58 @@ object Comandos {
         return false
     }
 
-    private fun verPantalla(ctx: Context, resumir: Boolean) {
-        if (!Ajustes.verPantalla) { responder("Prende 'Ver mi pantalla' en Ajustes."); return }
-        val s = PantallaService.instancia
-        if (s == null || !PantallaService.activo(ctx)) { responder("Falta prender la Accesibilidad de 'Ver mi pantalla'. Está en Ajustes, en PERMISOS."); return }
-        val leido = s.leer()
-        if (leido == null) { responder("No veo texto en la pantalla. Si estás en ULTRON, abre la otra app y pregúntame desde ahí."); return }
-        val (app, texto) = leido
-        if (resumir) Cerebro.resumirPantalla(app, texto) { r, _ -> responder(limpiarMarkdown(r)) }
-        else {
-            val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
-            responder("En $app dice: " + corto.replace("\n", ". "))
+    private val VER = Regex("^(que dice aqui|que dice ahi|que dice esto|que dice la pantalla|que hay en (la |mi )?pantalla|que estoy viendo|que ves|que ves en (la |mi )?pantalla|que tengo en (la |mi )?pantalla|leeme esto|lee esto|leeme lo que dice|leeme la pantalla|lee la pantalla)$")
+    private val PICALE = Regex("^(picale|pica|picarle|dale click|dale clic|dale clik|presiona|aprieta|pulsa|apachurra)\\s+(a\\s+|en\\s+|al\\s+|el\\s+|la\\s+|el boton( de)?\\s+|en el boton( de)?\\s+)?(.+)$")
+    private val BAJALE = Regex("^(bajale|baja|mas abajo|scroll abajo|baja la pantalla|bajale tantito|desliza abajo|para abajo)$")
+    private val SUBELE = Regex("^(subele|sube|mas arriba|scroll arriba|sube la pantalla|subele tantito|desliza arriba|para arriba)$")
+    private val ATRAS = Regex("^(regresate|regresa|atras|ve para atras|ve pa tras|vete para atras|dale atras|pagina anterior)$")
+    private val ESCRIBE = Regex("^(escribe|escribeme|teclea)\\s+(.+)$")
+
+    /** "¿Qué dice aquí?", "pícale a Enviar", "bájale", "súbele", "regrésate", "escribe hola" */
+    private fun usarCel(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+        val accion = when {
+            c.matches(VER) -> "ver"
+            c.matches(BAJALE) -> "abajo"
+            c.matches(SUBELE) -> "arriba"
+            c.matches(ATRAS) -> "atras"
+            PICALE.matches(c) -> "picale"
+            ESCRIBE.matches(c) && !c.matches(Regex("^escribe(le)?\\s+a\\s+.+\\s+que\\s+.+$")) -> "escribe"
+            else -> return false
         }
+        usuario()
+        val s = servicioCel(ctx) ?: return true
+        when (accion) {
+            "ver" -> {
+                val leido = s.leer()
+                if (leido == null) { responder("No veo texto en la pantalla. Si estás en ULTRON, abre la otra app y pregúntame desde ahí."); return true }
+                val (app, texto) = leido
+                val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
+                responder("En $app dice: " + corto.replace("\n", ". "))
+            }
+            "abajo" -> responder(if (s.scrollAbajo()) "Listo." else "No pude bajarle.")
+            "arriba" -> responder(if (s.scrollArriba()) "Listo." else "No pude subirle.")
+            "atras" -> { s.presionarAtras(); responder("Listo.") }
+            "picale" -> {
+                val que = mensajeOriginal(original, PICALE.find(c)!!.groupValues[5])
+                responder(if (s.clickPorTexto(que)) "Listo, le piqué a $que." else "No encontré $que en la pantalla.")
+            }
+            "escribe" -> {
+                val txt = mensajeOriginal(original, ESCRIBE.find(c)!!.groupValues[2])
+                responder(if (s.escribir(txt)) "Listo, escribí $txt." else "No encontré dónde escribir. Toca la caja de texto y vuelve a pedírmelo.")
+            }
+        }
+        return true
+    }
+
+    /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y abre los Ajustes de Android */
+    private fun servicioCel(ctx: Context): UltronAccessibilityService? {
+        val s = UltronAccessibilityService.instancia
+        if (Ajustes.verPantalla && s != null && UltronAccessibilityService.activo(ctx)) return s
+        Ajustes.verPantalla = true   // tú lo pediste: al prender ULTRON en Accesibilidad ya queda listo
+        responder("Dame permiso para ver tu pantalla. Prende ULTRON ver y usar el cel.") {
+            Sistema.abrir(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
+        }
+        return null
     }
 
     // ================= YouTube, Instagram y TikTok =================
@@ -976,599 +1409,560 @@ object Comandos {
 }
 
 ==================================================================
-== app/src/main/java/mx/ultron/voz/Redes.kt
+== app/src/main/java/mx/ultron/voz/Sistema.kt
 ==================================================================
 package mx.ultron.voz
 
-import android.content.ClipData
-import android.content.ClipboardManager
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.session.PlaybackState
-import android.net.Uri
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
-import java.util.concurrent.Executors
-
-/**
- * YouTube, Instagram y TikTok con Intents y Deep Links (sin APIs privadas).
- * Si la app no está instalada, abre lo mismo en el navegador.
- * Nunca dice que mandó algo: en Instagram solo deja el mensaje escrito; en TikTok no manda nada.
- */
-object Redes {
-    const val YOUTUBE = "com.google.android.youtube"
-    const val INSTAGRAM = "com.instagram.android"
-    private val TIKTOK = listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill")
-    const val RED_IG = "Instagram"
-    const val RED_TT = "TikTok"
-
-    private val hilo = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
-
-    private fun instalado(ctx: Context, pkg: String) = ctx.packageManager.getLaunchIntentForPackage(pkg) != null
-    private fun tiktok(ctx: Context) = TIKTOK.firstOrNull { instalado(ctx, it) }
-    private fun q(s: String) = Uri.encode(s)
-
-    /** Abre la URL en la app si está instalada y la entiende; si no, en el navegador. Devuelve true si fue en la app. */
-    private fun abrirUrl(ctx: Context, url: String, pkg: String?, nombre: String): Boolean {
-        val enApp = pkg != null && instalado(ctx, pkg) &&
-            Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(pkg).resolveActivity(ctx.packageManager) != null
-        val i = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        if (enApp) i.setPackage(pkg)
-        Sistema.abrir(ctx, i, if (enApp) nombre else "el navegador")
-        return enApp
-    }
-
-    // ================= YouTube =================
-    /** Abre YouTube buscando ese texto */
-    fun buscarYouTube(ctx: Context, texto: String) {
-        abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
-        Comandos.responder("Buscando $texto en YouTube.")
-    }
-
-    /** Busca y pone el primer resultado. Si no lo encuentra, deja abierta la búsqueda (y lo dice). */
-    fun ponerYouTube(ctx: Context, texto: String) {
-        if (!hayInternet(ctx)) {
-            abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
-            Comandos.responder("Sin internet no puedo poner el video, pero te abrí YouTube con $texto.")
-            return
-        }
-        hilo.execute {
-            val id = try {
-                val (c, html) = Red.get("https://www.youtube.com/results?search_query=" + q(texto),
-                    mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "Accept-Language" to "es-MX,es;q=0.9"))
-                if (c in 200..299) Regex("\"videoId\":\"([A-Za-z0-9_-]{11})\"").find(html)?.groupValues?.get(1) else null
-            } catch (e: Exception) { Log.e("ULTRON", "YouTube primer resultado", e); null }
-            main.post {
-                if (id == null) {
-                    abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
-                    Comandos.responder("No pude sacar el primer video. Te abrí la búsqueda de $texto en YouTube.")
-                } else {
-                    abrirUrl(ctx, "https://www.youtube.com/watch?v=$id", YOUTUBE, "YouTube")
-                    Comandos.responder("Poniendo $texto en YouTube.")
-                }
-            }
-        }
-    }
-
-    /** Sin tema: Shorts general. Con tema: búsqueda con el filtro de Shorts. */
-    fun abrirShorts(ctx: Context, tema: String) {
-        if (tema.isBlank()) {
-            abrirUrl(ctx, "https://www.youtube.com/shorts", YOUTUBE, "YouTube")
-            Comandos.responder("Abriendo Shorts.")
-        } else {
-            // sp=EgIQCQ%3D%3D es el filtro "Shorts" de la búsqueda de YouTube
-            abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(tema) + "&sp=EgIQCQ%253D%253D", YOUTUBE, "YouTube")
-            Comandos.responder("Abriendo Shorts de $tema.")
-        }
-    }
-
-    private fun sesionYouTube(ctx: Context) = NotisService.sesiones(ctx).firstOrNull { it.packageName == YOUTUBE }
-
-    fun pausarYouTube(ctx: Context) {
-        if (!NotisService.activo(ctx)) { Comandos.responder("Activa la lectura de notificaciones de ULTRON en Ajustes."); return }
-        val s = sesionYouTube(ctx)
-        if (s == null || s.playbackState?.state != PlaybackState.STATE_PLAYING) { Comandos.responder("YouTube no está sonando."); return }
-        s.transportControls.pause()
-        Comandos.responder("Video en pausa.")
-    }
-
-    fun siguienteYouTube(ctx: Context) {
-        if (!NotisService.activo(ctx)) { Comandos.responder("Activa la lectura de notificaciones de ULTRON en Ajustes."); return }
-        val s = sesionYouTube(ctx) ?: run { Comandos.responder("YouTube no está abierto."); return }
-        if ((s.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SKIP_TO_NEXT == 0L) {
-            Comandos.responder("YouTube no deja pasar al siguiente en este video."); return
-        }
-        s.transportControls.skipToNext()
-        Comandos.responder("Siguiente video.")
-    }
-
-    // ================= Instagram =================
-    /** Abre la app (o instagram.com). Con usuario: su perfil, si existe. */
-    fun abrirInstagram(ctx: Context, usuario: String?) {
-        if (usuario == null) {
-            val i = ctx.packageManager.getLaunchIntentForPackage(INSTAGRAM)
-            if (i != null) Sistema.abrir(ctx, i, "Instagram") else abrirUrl(ctx, "https://www.instagram.com/", null, "Instagram")
-            Comandos.responder("Abriendo Instagram.")
-            return
-        }
-        existeInstagram(usuario) {
-            abrirUrl(ctx, "https://www.instagram.com/$usuario/", INSTAGRAM, "Instagram")
-            Comandos.responder("Abriendo el Instagram de $usuario.")
-        }
-    }
-
-    fun abrirDMsInstagram(ctx: Context) {
-        abrirUrl(ctx, "https://www.instagram.com/direct/inbox/", INSTAGRAM, "Instagram")
-        Comandos.responder("Abriendo tus mensajes de Instagram.")
-    }
-
-    /** Abre el chat y deja el mensaje escrito. NUNCA lo envía. */
-    fun abrirDMInstagram(ctx: Context, usuario: String, mensaje: String, quien: String) {
-        existeInstagram(usuario) {
-            val enApp = abrirUrl(ctx, "https://ig.me/m/$usuario", INSTAGRAM, "Instagram")
-            if (mensaje.isBlank()) { Comandos.responder("Te abrí el chat de Instagram con $quien."); return@existeInstagram }
-            copiar(ctx, mensaje)
-            val env = EnviarService.instancia
-            if (enApp && env != null) env.escribirInstagram(mensaje)   // responde "Te dejé el mensaje listo para enviar"
-            else Comandos.responder("Te abrí el chat con $quien. El mensaje está copiado: pégalo y dale enviar.")
-        }
-    }
-
-    fun abrirReels(ctx: Context) {
-        abrirUrl(ctx, "https://www.instagram.com/reels/", INSTAGRAM, "Instagram")
-        Comandos.responder("Abriendo Reels.")
-    }
-
-    /** Si Instagram contesta 404, ese usuario no existe. Cualquier otra cosa: lo abre. */
-    private fun existeInstagram(usuario: String, si: () -> Unit) {
-        hilo.execute {
-            val code = try { Red.get("https://www.instagram.com/$usuario/", mapOf("User-Agent" to "Mozilla/5.0")).first }
-                catch (e: Exception) { Log.e("ULTRON", "Instagram existe", e); 0 }
-            main.post { if (code == 404) Comandos.responder("No encontré ese Instagram.") else si() }
-        }
-    }
-
-    private fun copiar(ctx: Context, t: String) {
-        try { ctx.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("ULTRON", t)) } catch (_: Exception) { }
-    }
-
-    // ================= TikTok =================
-    fun abrirTikTok(ctx: Context) {
-        val pkg = tiktok(ctx)
-        val i = pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
-        if (i != null) Sistema.abrir(ctx, i, "TikTok") else abrirUrl(ctx, "https://www.tiktok.com/", null, "TikTok")
-        Comandos.responder("Abriendo TikTok.")
-    }
-
-    fun buscarTikTok(ctx: Context, texto: String) {
-        abrirUrl(ctx, "https://www.tiktok.com/search?q=" + q(texto), tiktok(ctx), "TikTok")
-        Comandos.responder("Buscando $texto en TikTok.")
-    }
-
-    fun abrirPerfilTikTok(ctx: Context, usuario: String) {
-        abrirUrl(ctx, "https://www.tiktok.com/@$usuario", tiktok(ctx), "TikTok")
-        Comandos.responder("Abriendo el TikTok de $usuario.")
-    }
-
-    fun abrirInboxTikTok(ctx: Context) {
-        val pkg = tiktok(ctx)
-        if (!abrirUrl(ctx, "https://www.tiktok.com/messages", pkg, "TikTok") && pkg != null) {
-            // La app no entendió el link: por lo menos abre TikTok
-            ctx.packageManager.getLaunchIntentForPackage(pkg)?.let { Sistema.abrir(ctx, it, "TikTok") }
-        }
-        Comandos.responder("Abriendo tu bandeja de TikTok.")
-    }
-
-    // ================= Mis redes: @ por contacto =================
-    /** "pedro punto garcia guion bajo 10", "arroba pedrog" → "pedro.garcia_10". null si no es un @ válido. */
-    fun limpiarUsuario(dicho: String): String? {
-        // Como normalizar() pero sin quitar puntos (los @ los usan)
-        val base = java.text.Normalizer.normalize(dicho.lowercase(java.util.Locale.ROOT), java.text.Normalizer.Form.NFD)
-            .replace(Regex("\\p{M}"), "").replace(Regex("[¿?¡!,;:\"]"), " ").trim().removeSuffix(".")
-        val u = base
-            .replace(Regex("\\b(es|el|la|su|arroba|instagram|insta|tiktok|tik tok|de)\\b"), " ")
-            .replace(Regex("\\bguion bajo\\b"), "_").replace(Regex("\\bpunto\\b"), ".").replace(Regex("\\bguion\\b"), "_")
-            .replace("@", "").replace(Regex("\\s+"), "")
-        return u.takeIf { it.matches(Regex("^[a-z0-9._]{1,30}$")) }
-    }
-
-    /** ¿Lo que dijiste ya es un @? Solo si dijiste "arroba" o trae número, punto o guion bajo. */
-    fun yaEsUsuario(dicho: String): String? {
-        val n = normalizar(dicho)
-        val pinta = n.contains("arroba") || dicho.contains("@") || Regex("[0-9_]|[a-z]\\.[a-z0-9]").containsMatchIn(dicho.lowercase()) ||
-            Regex("[0-9]|\\bpunto\\b|\\bguion\\b").containsMatchIn(n)
-        return if (pinta) limpiarUsuario(dicho) else null
-    }
-
-    /** Pedro → "Pedro García" si está en tus contactos (uno solo); si no, lo que dijiste */
-    fun quien(dicho: String): String {
-        val l = Contactos.buscar(dicho)
-        return if (l.size == 1 && !l[0].id.startsWith("manual:")) l[0].nombre else Contactos.limpiarDicho(dicho)
-    }
-
-    /** Una línea por persona: "pedro garcia: ig=pedro.garcia tt=pedrog" */
-    private fun leer(): LinkedHashMap<String, MutableMap<String, String>> {
-        val m = LinkedHashMap<String, MutableMap<String, String>>()
-        for (linea in Ajustes.redesTexto.lines()) {
-            val i = linea.indexOf(':').takeIf { it > 0 } ?: linea.indexOf('=').takeIf { it > 0 } ?: continue
-            val nombre = normalizar(linea.substring(0, i))
-            if (nombre.isEmpty()) continue
-            val redes = m.getOrPut(nombre) { LinkedHashMap() }
-            for (r in Regex("\\b(ig|tt)\\s*=\\s*@?([A-Za-z0-9._]+)").findAll(linea.substring(i + 1)))
-                redes[r.groupValues[1]] = r.groupValues[2].lowercase()
-        }
-        return m
-    }
-
-    private fun clave(red: String) = if (red == RED_IG) "ig" else "tt"
-
-    /** El @ guardado de esa persona en esa red (busca por nombre completo y por nombre parcial) */
-    fun arroba(nombre: String, red: String): String? {
-        val n = normalizar(nombre)
-        val m = leer()
-        m[n]?.get(clave(red))?.let { return it }
-        return m.entries.filter { Contactos.nivel(n, it.key) >= 3 || Contactos.nivel(it.key, n) >= 3 }
-            .mapNotNull { it.value[clave(red)] }.singleOrNull()
-    }
-
-    /** Lo guarda para la próxima (también se ve y se edita en Ajustes > MIS REDES) */
-    fun guardar(nombre: String, red: String, usuario: String) {
-        val m = leer()
-        m.getOrPut(normalizar(nombre)) { LinkedHashMap() }[clave(red)] = usuario
-        Ajustes.redesTexto = m.entries.joinToString("\n") { (n, r) -> "$n: " + r.entries.joinToString(" ") { "${it.key}=${it.value}" } }
-    }
-}
-
-==================================================================
-== app/src/main/java/mx/ultron/voz/Util.kt
-==================================================================
-package mx.ultron.voz
-
-import java.net.HttpURLConnection
-import java.net.URL
-import java.text.Normalizer
-import java.util.Locale
-
-/** minúsculas, sin acentos, sin signos y con espacios simples */
-fun normalizar(s: String): String =
-    Normalizer.normalize(s.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}"), "")
-        .replace(Regex("[¿?¡!.,;:\"]"), " ")
-        .replace(Regex("\\s+"), " ")
-        .trim()
-
-/** Lo que se dice cuando no hay internet (Groq o Fish) */
-const val SIN_INTERNET = "Te escuché, pero sin internet solo puedo hacer lo básico. ¿Le mando a alguien o pongo música?"
-const val SIN_INTERNET_VOZ = "No tengo internet ahorita, no pude hablar, pero aquí está escrito."
-
-/** ¿Hay internet ahorita? (WiFi o datos con salida a internet) */
-fun hayInternet(ctx: android.content.Context = Ajustes.ctx): Boolean = try {
-    val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
-    val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-    caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
-        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-} catch (_: Exception) { true }   // si no se puede saber, lo intenta
-
-/** ¿Falló por falta de internet? (UnknownHost, conexión abortada, timeout, sin ruta…) */
-fun sinInternet(e: Throwable?): Boolean {
-    var x = e
-    while (x != null) {
-        if (x is java.net.UnknownHostException || x is java.net.ConnectException || x is java.net.SocketTimeoutException ||
-            x is java.net.NoRouteToHostException || x is java.net.SocketException || x is javax.net.ssl.SSLException ||
-            x is java.io.InterruptedIOException) return true
-        val m = x.message?.lowercase() ?: ""
-        if ("unable to resolve host" in m || "connection abort" in m || "network is unreachable" in m || "failed to connect" in m) return true
-        x = x.cause
-    }
-    return false
-}
-
-/** Quita markdown para que la voz no lea asteriscos */
-fun limpiarMarkdown(t: String): String =
-    t.replace(Regex("```[\\s\\S]*?```"), " ")
-        .replace(Regex("\\[([^\\]]*)\\]\\([^)]*\\)"), "$1")
-        .replace(Regex("[*_#`>|~]"), "")
-        .replace(Regex("(?m)^\\s*[-•]\\s+"), "")
-        .trim()
-
-object Red {
-    private fun abrir(url: String, metodo: String, headers: Map<String, String>): HttpURLConnection {
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.requestMethod = metodo
-        c.connectTimeout = 20000
-        c.readTimeout = 60000
-        for ((k, v) in headers) c.setRequestProperty(k, v)
-        return c
-    }
-
-    private fun leer(c: HttpURLConnection): Pair<Int, ByteArray> {
-        val code = c.responseCode
-        val stream = if (code in 200..299) c.inputStream else c.errorStream
-        return Pair(code, stream?.use { it.readBytes() } ?: ByteArray(0))
-    }
-
-    /** POST JSON. Devuelve código HTTP y cuerpo como bytes (para audio). */
-    fun postBytes(url: String, headers: Map<String, String>, json: String): Pair<Int, ByteArray> {
-        val c = abrir(url, "POST", headers)
-        try {
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
-            return leer(c)
-        } finally { c.disconnect() }
-    }
-
-    fun get(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, String> {
-        val c = abrir(url, "GET", headers)
-        try {
-            val (code, b) = leer(c)
-            return Pair(code, String(b, Charsets.UTF_8))
-        } finally { c.disconnect() }
-    }
-
-    /** Cualquier método (GET, PUT, POST…) con JSON opcional. PUT/POST sin cuerpo mandan Content-Length 0. */
-    fun pedir(metodo: String, url: String, headers: Map<String, String>, json: String? = null): Pair<Int, String> {
-        val c = abrir(url, metodo, headers)
-        try {
-            if (metodo != "GET") {
-                c.doOutput = true
-                if (json != null) c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                c.outputStream.use { it.write((json ?: "").toByteArray(Charsets.UTF_8)) }
-            }
-            val (code, b) = leer(c)
-            return Pair(code, String(b, Charsets.UTF_8))
-        } finally { c.disconnect() }
-    }
-
-    /** POST application/x-www-form-urlencoded (tokens de Spotify) */
-    fun form(url: String, cuerpo: String): Pair<Int, String> {
-        val c = abrir(url, "POST", emptyMap())
-        try {
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-            c.outputStream.use { it.write(cuerpo.toByteArray(Charsets.UTF_8)) }
-            val (code, b) = leer(c)
-            return Pair(code, String(b, Charsets.UTF_8))
-        } finally { c.disconnect() }
-    }
-
-    /** POST JSON. Devuelve código HTTP y cuerpo. */
-    fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
-        val (code, b) = postBytes(url, headers, json)
-        return Pair(code, String(b, Charsets.UTF_8))
-    }
-}
-
-==================================================================
-== app/src/main/java/mx/ultron/voz/Voz.kt
-==================================================================
-package mx.ultron.voz
-
+import android.graphics.PixelFormat
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
 import android.media.AudioAttributes
-import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
-import java.io.File
-import java.security.MessageDigest
-import java.util.Locale
-import java.util.concurrent.Executors
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.View
+import android.view.WindowManager
 
-/** La frase de Ultron cuando lo llamas y en PROBAR VOZ */
-const val A_SUS_ORDENES = "A sus órdenes."
+/** Avisos por notificación, abrir apps (solo si tú dices que sí) y linterna. */
+object Sistema {
+    const val CANAL_AVISOS = "avisos"
+    const val CANAL_ALARMAS = "alarmas_v1"
+    private val h = Handler(Looper.getMainLooper())
+    private var siguienteId = 1000
 
-/**
- * La voz de Ultron: solo Fish Audio. A Fish se le manda SOLO el texto que va a sonar, limpio.
- * Si Fish falla o no hay key: error real al chat y respaldo con la voz del sistema (no se queda callado).
- * Cada respuesta es un mp3 NUEVO con nombre único (ultron_<hora>.mp3) y un MediaPlayer nuevo;
- * el mp3 se borra al terminar. Solo "A sus órdenes" va en caché (una por código de voz).
- */
-object Voz {
-    /** Lo único que va en caché */
-    private fun esFija(t: String) = t == A_SUS_ORDENES
+    /** true mientras una pantalla de ULTRON está a la vista */
+    var appVisible = false
 
-    private val hilo = Executors.newCachedThreadPool()   // una respuesta nueva no espera a la anterior
-    private val main = Handler(Looper.getMainLooper())
-    @Volatile private var gen = 0
-    private var mp: MediaPlayer? = null
-    private var tts: TextToSpeech? = null
-    private var ttsListo = false
-    private var avisoSinKey = false
-    /** "No tengo internet… aquí está escrito" sale una sola vez hasta que regrese el internet */
-    private var avisoSinRed = false
-    private val fin = HashMap<String, () -> Unit>()
-    private val oyentes = mutableListOf<(Boolean) -> Unit>()
-    var hablando = false
-        private set
-
-    /** Escucha cuándo empieza y termina de hablar (el servicio pausa el micrófono). */
-    fun oyente(f: (Boolean) -> Unit) { oyentes.add(f) }
-    fun quitarOyente(f: (Boolean) -> Unit) { oyentes.remove(f) }
-    private fun estado(b: Boolean) {
-        if (hablando == b) return
-        hablando = b
-        for (f in oyentes.toList()) f(b)
+    /** Paquete de una app instalada por su nombre ("Netflix", "calculadora"). null si no está. */
+    fun appPorNombre(ctx: Context, nombre: String): String? {
+        val n = normalizar(nombre).removePrefix("la ").removePrefix("el ").trim()
+        if (n.isEmpty()) return null
+        val pm = ctx.packageManager
+        val apps = pm.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName to normalizar(it.loadLabel(pm).toString()) }
+            .filter { it.first != ctx.packageName }
+        return (apps.firstOrNull { it.second == n } ?: apps.firstOrNull { Contactos.nivel(n, it.second) >= 2 }
+            ?: apps.firstOrNull { n.length >= 4 && it.second.contains(n) })?.first
     }
 
-    /** Sin markdown, sin *, sin emojis, sin corchetes: solo lo que va a sonar */
-    fun limpiar(t: String): String =
-        limpiarMarkdown(t)
-            .replace(Regex("\\[[^\\]]*\\]|\\{[^}]*\\}"), " ")
-            .replace(Regex("[\\[\\]{}()<>*_#`~|\\\\]"), " ")
-            .replace(Regex("[\\p{So}\\p{Cn}\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}\\x{200D}]"), "")
-            .replace(Regex("\\s+"), " ")
-            .trim()
+    fun canales(ctx: Context) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CANAL_AVISOS, "Avisos de ULTRON", NotificationManager.IMPORTANCE_HIGH))
+        val alarmas = NotificationChannel(CANAL_ALARMAS, "Alarmas y timers de ULTRON", NotificationManager.IMPORTANCE_HIGH)
+        alarmas.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+        alarmas.enableVibration(true)
+        nm.createNotificationChannel(alarmas)
+    }
+
+    /** Notificación de aviso. Devuelve su id. */
+    fun notificar(ctx: Context, titulo: String, texto: String, toque: PendingIntent? = null,
+                  id: Int = siguienteId++, canal: String = CANAL_AVISOS, insistente: Boolean = false,
+                  acciones: List<Notification.Action> = emptyList()): Int {
+        canales(ctx)
+        val b = Notification.Builder(ctx, canal)
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle(titulo)
+            .setContentText(texto)
+            .setStyle(Notification.BigTextStyle().bigText(texto))
+            .setAutoCancel(true)
+        if (toque != null) b.setContentIntent(toque)
+        if (canal == CANAL_ALARMAS) b.setCategory(Notification.CATEGORY_ALARM)
+        for (a in acciones) b.addAction(a)
+        val n = b.build()
+        if (insistente) n.flags = n.flags or Notification.FLAG_INSISTENT   // suena hasta que la quites
+        try { ctx.getSystemService(NotificationManager::class.java).notify(id, n) } catch (_: Exception) { }
+        return id
+    }
 
     /**
-     * Llamar desde el hilo principal.
-     * alTerminar: se llama cuando termina de hablar (o si no pudo), no si la interrumpen.
+     * Abre otra app. Solo se llama cuando tú lo pediste ("abre…") o dijiste que sí.
+     * Con ULTRON en segundo plano Android bloquea abrir apps, salvo con "Mostrar sobre otras apps".
+     * Sin ese permiso deja una notificación para que la toques.
      */
-    fun decir(texto: String, alTerminar: (() -> Unit)? = null) {
-        parar()
-        val g = ++gen
-        val t = limpiar(texto)
-        if (t.isBlank()) { alTerminar?.invoke(); return }
-        val key = Ajustes.keyFish
-        if (key.isEmpty()) {
-            if (!avisoSinKey) { avisoSinKey = true; error("Voz Fish: no hay key de Fish Audio. Uso la voz del celular. Ponla en Ajustes > KEYS.") }
-            sistema(t, g, alTerminar); return
+    fun abrir(ctx: Context, intent: Intent, nombre: String) {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
+        if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
+            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
+            return
         }
-        // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
-        if (!hayInternet()) {
-            if (!avisoSinRed) { avisoSinRed = true; if (t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ) }
-            sistema(t, g, alTerminar); return
+        if (Settings.canDrawOverlays(ctx)) {
+            // Android 15 pide una ventana visible: un punto transparente de 1 pixel por un segundo
+            val wm = ctx.getSystemService(WindowManager::class.java)
+            val v = View(ctx)
+            val ok = try {
+                wm.addView(v, WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                    PixelFormat.TRANSPARENT)); true
+            } catch (_: Exception) { false }
+            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
+            if (ok) h.postDelayed({ try { wm.removeView(v) } catch (_: Exception) { } }, 1200)
+            return
         }
-        val codigo = Ajustes.codigoFish
-        val fija = esFija(t)
-        Log.d("ULTRON", "Hablando: $t")
-        borrarAudiosViejos()
-        estado(true)   // silencio mientras llega el audio nuevo: nunca se toca el anterior
-        hilo.execute {
-            var intento = 0
-            while (true) {
-                try {
-                    val mp3 = audioFish(t, codigo, key, fija)
-                    avisoSinRed = false
-                    main.post {
-                        if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
-                        else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
-                    }
-                    return@execute
-                } catch (e: Exception) {
-                    val red = sinInternet(e)
-                    // Sin internet: reintenta Fish una sola vez
-                    if (red && intento == 0 && g == gen) { intento++; Log.w("ULTRON", "Fish sin internet, reintento: ${e.message}"); Thread.sleep(1200); continue }
-                    Log.e("ULTRON", "Fish falló", e)
-                    main.post {
-                        if (g != gen) return@post
-                        // El texto ya está en el chat; nunca se queda callado: voz del celular
-                        if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
-                        else error(e.message ?: "Voz Fish: error desconocido.")
-                        sistema(t, g, alTerminar)
-                    }
-                    return@execute
-                }
-            }
+        val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
+        Comandos.responder("Toca la notificación para abrir $nombre.")
+    }
+
+    // ================= Linterna =================
+    private var linternaPrendida = false
+    private var oyendoLinterna = false
+
+    private fun camaraConFlash(cm: CameraManager): String? = cm.cameraIdList.firstOrNull {
+        cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+    }
+
+    /** prender = null cambia al contrario. Devuelve el estado nuevo, o null si no hay flash. */
+    fun linterna(ctx: Context, prender: Boolean?): Boolean? {
+        val cm = ctx.getSystemService(CameraManager::class.java)
+        if (!oyendoLinterna) {
+            oyendoLinterna = true
+            cm.registerTorchCallback(object : CameraManager.TorchCallback() {
+                override fun onTorchModeChanged(id: String, on: Boolean) { linternaPrendida = on }
+            }, h)
         }
+        val id = try { camaraConFlash(cm) } catch (_: Exception) { null } ?: return null
+        val nuevo = prender ?: !linternaPrendida
+        return try { cm.setTorchMode(id, nuevo); linternaPrendida = nuevo; nuevo } catch (_: Exception) { null }
     }
 
-    fun parar() {
-        gen++
-        soltarPlayer()
-        try { tts?.stop() } catch (_: Exception) {}
-        fin.clear()
-        estado(false)
-    }
+    // ================= Permisos especiales =================
+    fun alarmasExactas(ctx: Context): Boolean =
+        Build.VERSION.SDK_INT < 31 || ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
-    /** stop, reset y release del MediaPlayer anterior */
-    private fun soltarPlayer() {
-        val p = mp ?: return
-        mp = null
-        try { p.stop() } catch (_: Exception) {}
-        try { p.reset() } catch (_: Exception) {}
-        p.release()
-    }
+    fun bateriaLibre(ctx: Context): Boolean =
+        ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
 
-    /** Borra los mp3 de respuestas anteriores que quedaron (interrumpidas) */
-    private fun borrarAudiosViejos() {
-        Ajustes.ctx.cacheDir.listFiles()?.filter { it.name.startsWith("ultron_") || it.name.startsWith("ultima_voz") }?.forEach { it.delete() }
-    }
+    fun pantallaAlarmasExactas(ctx: Context) =
+        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
 
-    private fun error(msg: String) = Historial.agregar("assistant", msg, local = true)
+    @Suppress("BatteryLife")
+    fun pantallaBateria(ctx: Context) =
+        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
 
-    // ================= Caché =================
-    private fun sha(t: String): String =
-        MessageDigest.getInstance("SHA-1").digest(t.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
-
-    private fun carpeta(vozKey: String) = File(Ajustes.ctx.filesDir, "voz_cache/" + sha(vozKey)).apply { mkdirs() }
-
-    /** Al cambiar el código de voz de Fish: borra la caché del código anterior (la nueva se genera sola) */
-    fun borrarCacheFish(codigo: String) { carpeta("f:$codigo").deleteRecursively() }
-
-    // ================= Fish =================
-    private fun audioFish(texto: String, codigo: String, key: String, fija: Boolean): File {
-        if (fija) {
-            val f = File(carpeta("f:$codigo"), sha(texto) + ".mp3")
-            if (f.length() > 100) return f
-            val tmp = File(f.path + ".tmp")
-            tmp.writeBytes(Fish.hablar(key, codigo, texto))
-            tmp.renameTo(f)
-            return f
-        }
-        // Respuesta normal: siempre audio nuevo con nombre único, sin caché
-        val f = File(Ajustes.ctx.cacheDir, "ultron_${System.currentTimeMillis()}.mp3")
-        f.writeBytes(Fish.hablar(key, codigo, texto))
-        return f
-    }
-
-    /** Hilo principal */
-    private fun tocarMp3(f: File, g: Int, texto: String, fija: Boolean, alTerminar: (() -> Unit)?) {
-        soltarPlayer()
-        val p = MediaPlayer()   // uno nuevo cada vez
-        mp = p
-        fun acabar() {
-            if (mp === p) soltarPlayer()
-            if (!fija) f.delete()   // ya sonó: se borra
-            if (g == gen) { estado(false); alTerminar?.invoke() }
-        }
-        try {
-            p.setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-            p.setDataSource(f.path)
-            p.setOnCompletionListener { acabar() }
-            p.setOnErrorListener { _, _, _ -> acabar(); true }
-            p.prepare()
-            p.start()
-        } catch (e: Exception) {
-            if (mp === p) soltarPlayer()
-            if (!fija) f.delete()
-            error("Voz Fish: no pude reproducir el audio (${e.message}).")
-            sistema(texto, g, alTerminar)
-        }
-    }
-
-    // ================= Respaldo: voz del sistema =================
-    private fun sistema(texto: String, g: Int, alTerminar: (() -> Unit)?) {
-        estado(true)
-        val motor = tts
-        if (motor != null && ttsListo) { hablarSistema(motor, texto, g, alTerminar); return }
-        if (motor == null) {
-            tts = TextToSpeech(Ajustes.ctx) { st ->
-                main.post {
-                    ttsListo = st == TextToSpeech.SUCCESS
-                    val m = tts
-                    if (!ttsListo || m == null) {
-                        error("Voz del celular no disponible.")
-                        if (g == gen) { estado(false); alTerminar?.invoke() }
-                        if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)
-                        return@post
-                    }
-                    m.language = Locale("es", "MX")
-                    m.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                        override fun onStart(id: String?) {}
-                        override fun onDone(id: String?) { main.post { terminar(id) } }
-                        @Deprecated("Deprecated in Java")
-                        override fun onError(id: String?) { main.post { terminar(id) } }
-                    })
-                    if (g == gen) hablarSistema(m, texto, g, alTerminar)
-                }
-            }
-        } else {
-            // Todavía arrancando: lo intenta en un momento
-            main.postDelayed({ if (g == gen) sistema(texto, g, alTerminar) }, 400)
-        }
-    }
-
-    private fun hablarSistema(m: TextToSpeech, texto: String, g: Int, alTerminar: (() -> Unit)?) {
-        val id = "u$g"
-        fin[id] = { if (g == gen) { estado(false); alTerminar?.invoke() } }
-        if (m.speak(texto, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) terminar(id)
-    }
-
-    private fun terminar(id: String?) { fin.remove(id ?: return)?.invoke() }
+    fun pantallaSobreApps(ctx: Context) =
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
 }
+
+==================================================================
+== app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+==================================================================
+package mx.ultron.voz
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.provider.Settings
+import android.view.Gravity
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.TextView
+
+/**
+ * "Ver y usar el cel": lee el texto de la pantalla y pica, escribe, hace scroll o se regresa
+ * SOLO cuando tú lo pides por voz, y SOLO con el switch "Ver mi pantalla" prendido.
+ * Todo es local: no toma screenshots, no manda nada a internet, no guarda nada, nunca lee contraseñas.
+ * Mientras está activo se ve el aviso "● ULTRON está viendo".
+ */
+class UltronAccessibilityService : AccessibilityService() {
+    companion object {
+        @Volatile var instancia: UltronAccessibilityService? = null
+            private set
+        /** Lo último que leyó (solo en memoria, se pierde al cerrar) */
+        var ultimaPantallaLeida: String = ""
+            private set
+
+        fun activo(ctx: Context): Boolean {
+            val activos = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
+            val yo = ComponentName(ctx, UltronAccessibilityService::class.java)
+            return activos.split(':').any { ComponentName.unflattenFromString(it) == yo }
+        }
+
+        /** Pantalla de Android donde se prende "ULTRON" (Android no deja prenderlo solo) */
+        fun intentAjustes(ctx: Context) = Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+            .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(ctx, UltronAccessibilityService::class.java).flattenToString())
+    }
+
+    private var aviso: TextView? = null
+
+    override fun onServiceConnected() {
+        Ajustes.init(this)
+        // Switch apagado: no se queda prendido
+        if (!Ajustes.verPantalla) { disableSelf(); return }
+        instancia = this
+        actualizarAviso()
+    }
+    override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
+    override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
+
+    // Ignora todo: solo actúa cuando tú lo pides
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onInterrupt() {}
+
+    /** Switch apagado en Ajustes → se apaga el servicio */
+    fun apagar() { quitarAviso(); instancia = null; disableSelf() }
+
+    // ================= Aviso "ULTRON está viendo" =================
+    fun actualizarAviso() { if (Ajustes.verPantalla) ponerAviso() else quitarAviso() }
+
+    private fun ponerAviso() {
+        if (aviso != null) return
+        val dp = resources.displayMetrics.density
+        val v = TextView(this).apply {
+            text = "● ULTRON está viendo"
+            setTextColor(Color.WHITE)
+            textSize = 10f
+            setPadding((8 * dp).toInt(), (2 * dp).toInt(), (8 * dp).toInt(), (2 * dp).toInt())
+            background = GradientDrawable().apply { cornerRadius = 20 * dp; setColor(Color.argb(170, 170, 0, 0)) }
+        }
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.END; x = (8 * dp).toInt(); y = (36 * dp).toInt() }
+        try { getSystemService(WindowManager::class.java).addView(v, lp); aviso = v } catch (_: Exception) { }
+    }
+
+    private fun quitarAviso() {
+        val v = aviso ?: return
+        aviso = null
+        try { getSystemService(WindowManager::class.java).removeView(v) } catch (_: Exception) { }
+    }
+
+    // ================= Ventana: la app de hasta arriba que no sea ULTRON =================
+    private fun raiz(): AccessibilityNodeInfo? = try {
+        windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            .mapNotNull { it.root }
+            .firstOrNull { it.packageName?.toString() != packageName }
+    } catch (_: Exception) { null } ?: rootInActiveWindow?.takeIf { it.packageName?.toString() != packageName }
+
+    private fun nombreApp(pkg: String) =
+        try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
+
+    private fun recorrer(n: AccessibilityNodeInfo?, prof: Int = 0, f: (AccessibilityNodeInfo) -> Unit) {
+        if (n == null || prof > 45) return
+        f(n)
+        for (i in 0 until n.childCount) recorrer(n.getChild(i), prof + 1, f)
+    }
+
+    // ================= Ver =================
+    /** (app, texto en pantalla). null si no hay nada que leer. */
+    fun leer(): Pair<String, String>? {
+        val r = raiz() ?: return null
+        val partes = ArrayList<String>()
+        var total = 0
+        recorrer(r) { n ->
+            if (total > 6000 || n.isPassword || !n.isVisibleToUser) return@recorrer   // contraseñas nunca
+            val t = (n.text ?: n.contentDescription)?.toString()?.trim()
+            if (!t.isNullOrEmpty() && (partes.isEmpty() || partes.last() != t)) { partes.add(t); total += t.length }
+        }
+        val texto = partes.joinToString("\n").trim()
+        ultimaPantallaLeida = texto
+        return if (texto.isEmpty()) null else nombreApp(r.packageName?.toString().orEmpty()) to texto
+    }
+
+    // ================= Usar =================
+    /** "Pícale a Enviar": busca un botón o texto con ese nombre y le pica. */
+    fun clickPorTexto(texto: String): Boolean {
+        val r = raiz() ?: return false
+        val buscado = normalizar(texto)
+        if (buscado.isEmpty()) return false
+        var exacto: AccessibilityNodeInfo? = null
+        var parecido: AccessibilityNodeInfo? = null
+        recorrer(r) { n ->
+            if (!n.isVisibleToUser) return@recorrer
+            val t = normalizar((n.text ?: "").toString())
+            val d = normalizar((n.contentDescription ?: "").toString())
+            if (exacto == null && (t == buscado || d == buscado)) exacto = n
+            else if (parecido == null && buscado.length >= 3 && (t.contains(buscado) || d.contains(buscado))) parecido = n
+        }
+        val nodo = exacto ?: parecido ?: return false
+        var c: AccessibilityNodeInfo? = nodo
+        while (c != null && !c.isClickable) c = c.parent
+        if (c != null && c.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+        // Nadie "clickable": toque en el centro del texto
+        val b = Rect().also { nodo.getBoundsInScreen(it) }
+        return tocar(b.exactCenterX(), b.exactCenterY())
+    }
+
+    /** "Escribe hola": en el campo donde está el teclado (o el primer campo de texto) */
+    fun escribir(texto: String): Boolean {
+        val r = raiz() ?: return false
+        var campo = r.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
+        if (campo == null) recorrer(r) { n -> if (campo == null && n.isEditable && n.isVisibleToUser && !n.isPassword) campo = n }
+        val f = campo ?: return false
+        if (f.isPassword) return false
+        val actual = if (f.text != null && f.text.toString() != (f.hintText?.toString() ?: "")) f.text.toString() else ""
+        val nuevo = if (actual.isBlank()) texto else "$actual $texto"
+        val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, nuevo) }
+        return f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    }
+
+    fun scrollAbajo() = scroll(true)
+    fun scrollArriba() = scroll(false)
+
+    private fun scroll(abajo: Boolean): Boolean {
+        val r = raiz()
+        var mejor: AccessibilityNodeInfo? = null
+        var area = 0
+        recorrer(r) { n ->
+            if (n.isScrollable && n.isVisibleToUser) {
+                val b = Rect().also { n.getBoundsInScreen(it) }
+                if (b.width() * b.height() > area) { area = b.width() * b.height(); mejor = n }
+            }
+        }
+        val accion = if (abajo) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+        if (mejor?.performAction(accion) == true) return true
+        // Sin lista que se deje: desliza el dedo a media pantalla
+        val m = resources.displayMetrics
+        val x = m.widthPixels / 2f
+        val (y1, y2) = if (abajo) m.heightPixels * 0.7f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.7f
+        return gesto(Path().apply { moveTo(x, y1); lineTo(x, y2) }, 350)
+    }
+
+    fun presionarAtras() = performGlobalAction(GLOBAL_ACTION_BACK)
+
+    /** Abre cualquier app instalada por su nombre ("Netflix", "Calculadora") */
+    fun abrirApp(nombre: String): Boolean {
+        val pkg = Sistema.appPorNombre(this, nombre) ?: return false
+        val i = packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return true
+    }
+
+    private fun tocar(x: Float, y: Float) = gesto(Path().apply { moveTo(x, y) }, 60)
+
+    private fun gesto(p: Path, ms: Long): Boolean = try {
+        dispatchGesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(p, 0, ms)).build(), null, null)
+    } catch (_: Exception) { false }
+}
+
+==================================================================
+== app/src/main/res/layout/activity_ajustes.xml
+==================================================================
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:letterSpacing="0.3"
+            android:text="AJUSTES"
+            android:textColor="#FF2A2A"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <!-- ===== KEYS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="KEYS" />
+
+            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" android:text="Groq" />
+            <EditText
+                android:id="@+id/keyGroq"
+                style="@style/Caja"
+                android:hint="Pega la key de Groq (vacío = no cambiar)"
+                android:inputType="textPassword" />
+            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
+
+            <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
+            <EditText
+                android:id="@+id/keyFish"
+                style="@style/Caja"
+                android:hint="Pega la key de Fish Audio (vacío = no cambiar)"
+                android:inputType="textPassword" />
+            <Button android:id="@+id/btnBorrarFish" style="@style/BotonSec" android:text="Borrar key de Fish Audio" />
+
+            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
+        </LinearLayout>
+
+        <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
+            <TextView android:id="@+id/estadoVoz" style="@style/Etiqueta" android:text="Voz: Gojo (Fish)" />
+
+            <TextView style="@style/Etiqueta" android:text="Código de voz Fish (opcional)" />
+            <EditText
+                android:id="@+id/codigoFish"
+                style="@style/Caja"
+                android:hint="Vacío = Gojo"
+                android:inputType="text|textNoSuggestions" />
+            <Button android:id="@+id/btnGuardarCodigo" style="@style/BotonSec" android:text="Guardar código de voz" />
+
+            <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
+        </LinearLayout>
+
+        <!-- ===== SEGUNDO PLANO ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="SEGUNDO PLANO" />
+            <Switch
+                android:id="@+id/swSegundoPlano"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Modo segundo plano (ULTRON activo)" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Escucha &quot;Ultron&quot; con la pantalla apagada o la app cerrada. Hace las tareas sin abrir apps y te avisa con voz o notificación."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <Switch
+                android:id="@+id/swAutoEnviar"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Auto-enviar WhatsApp" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Cuando dices &quot;mándale a…&quot;, ULTRON le da enviar solo. Ocupa la Accesibilidad de ULTRON (ver PERMISOS)."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <Switch
+                android:id="@+id/swInicio"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Iniciar al prender el celular" />
+        </LinearLayout>
+
+        <!-- ===== SPOTIFY ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="SPOTIFY" />
+            <TextView android:id="@+id/estadoSpotify" style="@style/Etiqueta" android:text="Spotify: no conectado" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="1. Entra a developer.spotify.com, crea una app y marca Web API.\n2. En Redirect URIs pon: ultronvoz://spotify\n3. Pega aquí el Client ID y dale Conectar Spotify."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <EditText
+                android:id="@+id/spotifyClientId"
+                style="@style/Caja"
+                android:hint="Client ID de Spotify"
+                android:inputType="text|textNoSuggestions" />
+            <Button android:id="@+id/btnConectarSpotify" style="@style/BotonPrin" android:text="Conectar Spotify" />
+            <Button android:id="@+id/btnDesconectarSpotify" style="@style/BotonSec" android:text="Desconectar Spotify" />
+        </LinearLayout>
+
+        <!-- ===== MIS REDES: @ de Instagram y TikTok por contacto ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="MIS REDES" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="El @ de Instagram (ig) y TikTok (tt) de cada persona, uno por línea:\npedro: ig=pedro.garcia tt=pedrog\nSi no lo sabe, ULTRON te pregunta y lo guarda aquí."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <EditText
+                android:id="@+id/redes"
+                style="@style/Caja"
+                android:gravity="top"
+                android:hint="pedro: ig=pedro.garcia tt=pedrog"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:minLines="3" />
+            <Button android:id="@+id/btnGuardarRedes" style="@style/BotonSec" android:text="Guardar mis redes" />
+        </LinearLayout>
+
+        <!-- ===== VER MI PANTALLA (apagado por default) ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="VER MI PANTALLA" />
+            <Switch
+                android:id="@+id/swVerPantalla"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Ver mi pantalla" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="ULTRON ve y usa el cel solo cuando tú lo pides: &quot;¿qué dice aquí?&quot;, &quot;pícale a Enviar&quot;, &quot;escribe hola&quot;, &quot;bájale&quot;, &quot;súbele&quot;, &quot;regrésate&quot;. Todo en el cel: sin screenshots, nada a internet, nunca contraseñas. Mientras está prendido ves &quot;● ULTRON está viendo&quot;. Al prenderlo te lleva a Accesibilidad para prender &quot;ULTRON ver y usar el cel&quot; (Android no deja hacerlo solo)."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- ===== PERMISOS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="PERMISOS" />
+            <LinearLayout
+                android:id="@+id/listaPermisos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
+        <!-- ===== CONTACTOS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="CONTACTOS (WHATSAPP Y LLAMADAS)" />
+            <TextView style="@style/Etiqueta" android:text="Opcional: ya busca en los contactos del cel. Aquí van los que quieras forzar, uno por línea: nombre=5512345678" />
+            <EditText
+                android:id="@+id/contactos"
+                style="@style/Caja"
+                android:gravity="top"
+                android:hint="mamá=5512345678"
+                android:inputType="textMultiLine"
+                android:minLines="4" />
+            <Button android:id="@+id/btnGuardarContactos" style="@style/BotonSec" android:text="Guardar contactos" />
+        </LinearLayout>
+
+        <Button android:id="@+id/btnBorrarChat" style="@style/BotonSec" android:text="Borrar historial del chat" />
+    </LinearLayout>
+</ScrollView>
+
+==================================================================
+== app/src/main/res/values/strings.xml
+==================================================================
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ULTRON</string>
+    <string name="notis_nombre">ULTRON notificaciones</string>
+    <string name="enviar_nombre">ULTRON auto-enviar WhatsApp</string>
+    <string name="enviar_desc">Se usa solo cuando tú lo pides: en WhatsApp le da enviar (\"mándale a…\") y en Instagram solo deja el mensaje escrito, sin enviarlo (\"mándale por Instagram a…\"). No lee ni toca nada más.</string>
+    <string name="pantalla_nombre">ULTRON ver y usar el cel</string>
+    <string name="pantalla_desc">Solo cuando tú lo pides por voz: lee lo que tienes en pantalla (\"¿qué dice aquí?\") y pica, escribe, hace scroll o se regresa (\"pícale a Enviar\", \"escribe hola\", \"bájale\", \"regrésate\"). Todo en el cel: no toma screenshots, no manda nada a internet, no guarda nada y nunca lee contraseñas. Mientras está activo ves \"● ULTRON está viendo\". Se apaga con el switch \"Ver mi pantalla\" en Ajustes.</string>
+</resources>
+
+==================================================================
+== app/src/main/res/xml/accessibility_service_config.xml
+==================================================================
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. No reacciona a eventos. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/pantalla_desc"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
+    android:canRetrieveWindowContent="true"
+    android:canPerformGestures="true"
+    android:notificationTimeout="1000" />

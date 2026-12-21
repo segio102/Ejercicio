@@ -91,12 +91,12 @@ class AjustesActivity : Activity() {
         swPantalla.isChecked = Ajustes.verPantalla
         swPantalla.setOnCheckedChangeListener { _, on ->
             Ajustes.verPantalla = on
-            if (on && !PantallaService.activo(this)) {
-                aviso("Solo para leer lo que tienes en pantalla cuando tú lo pidas. Prende \"ULTRON ver mi pantalla\" en Accesibilidad.")
-                abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
-                    .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, PantallaService::class.java).flattenToString()),
-                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
+            if (!on) UltronAccessibilityService.instancia?.apagar()          // apagado → se apaga el servicio
+            else if (!UltronAccessibilityService.activo(this)) {
+                // Android NO deja prenderlo con un switch: hay que prender "ULTRON ver y usar el cel" a mano
+                aviso("Prende \"ULTRON ver y usar el cel\" en Accesibilidad. Solo lee y pica cuando tú lo pides.")
+                abrirPantalla(UltronAccessibilityService.intentAjustes(this), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else UltronAccessibilityService.instancia?.actualizarAviso()
             pintarPermisos()
         }
 
@@ -193,11 +193,9 @@ class AjustesActivity : Activity() {
                 .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, EnviarService::class.java).flattenToString()),
                 Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        if (Ajustes.verPantalla) fila(caja, "Accesibilidad (ver mi pantalla)", PantallaService.activo(this),
-            "Solo para leer lo que tienes en pantalla cuando tú lo pidas. Nunca en segundo plano.") {
-            abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
-                .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, PantallaService::class.java).flattenToString()),
-                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        if (Ajustes.verPantalla) fila(caja, "Accesibilidad (ver y usar el cel)", UltronAccessibilityService.activo(this),
+            "Para \"¿qué dice aquí?\", \"pícale a…\", \"escribe…\", \"bájale\" y \"regrésate\". Solo cuando tú lo pides, todo en el cel, sin screenshots.") {
+            abrirPantalla(UltronAccessibilityService.intentAjustes(this), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         fila(caja, "Mostrar sobre otras apps", Settings.canDrawOverlays(this),
             "Solo para abrir la app que pediste (o a la que dijiste que sí) mientras ULTRON está en segundo plano. Sin esto te deja una notificación para tocarla.") {
