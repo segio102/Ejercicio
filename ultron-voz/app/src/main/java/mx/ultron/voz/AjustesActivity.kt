@@ -269,7 +269,7 @@ class AjustesActivity : Activity() {
             findViewById<Switch>(R.id.swInicio).isChecked = true
         }
         fila(caja, "Leer notificaciones", NotisService.activo(this),
-            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides ('léeme mis mensajes'). Solo en tu cel, no se guarda: se queda en memoria 30 minutos, nunca en archivo ni en internet. También sirve para contestar sin abrir WhatsApp y controlar la música.") {
+            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides. Solo en tu cel, no se guarda.") {
             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
