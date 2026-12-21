@@ -87,7 +87,7 @@ object Redes {
     private fun sesionYouTube(ctx: Context) = NotisService.sesiones(ctx).firstOrNull { it.packageName == YOUTUBE }
 
     fun pausarYouTube(ctx: Context) {
-        if (!NotisService.activo(ctx)) { Comandos.responder("Activa la lectura de notificaciones de ULTRON en Ajustes."); return }
+        if (!NotisService.activo(ctx)) { Comandos.responder("Prende Leer notificaciones en Ajustes."); return }
         val s = sesionYouTube(ctx)
         if (s == null || s.playbackState?.state != PlaybackState.STATE_PLAYING) { Comandos.responder("YouTube no está sonando."); return }
         s.transportControls.pause()
@@ -95,7 +95,7 @@ object Redes {
     }
 
     fun siguienteYouTube(ctx: Context) {
-        if (!NotisService.activo(ctx)) { Comandos.responder("Activa la lectura de notificaciones de ULTRON en Ajustes."); return }
+        if (!NotisService.activo(ctx)) { Comandos.responder("Prende Leer notificaciones en Ajustes."); return }
         val s = sesionYouTube(ctx) ?: run { Comandos.responder("YouTube no está abierto."); return }
         if ((s.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SKIP_TO_NEXT == 0L) {
             Comandos.responder("YouTube no deja pasar al siguiente en este video."); return

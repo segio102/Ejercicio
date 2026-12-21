@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
-data class Mensaje(val rol: String, val texto: String, val local: Boolean = false)
+data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "")
 
 /** Historial del chat. Úsalo solo desde el hilo principal. */
 object Historial {
@@ -30,6 +30,17 @@ object Historial {
 
     fun borrar() { cargar(); lista.clear(); guardar(); avisar() }
 
+    /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
+    fun agregarWhats(texto: String, paraLeer: String) {
+        cargar(); lista.add(Mensaje("whats", texto, local = true, efimero = true, hora = System.currentTimeMillis(), leer = paraLeer)); avisar()
+    }
+
+    /** Quita las burbujas 📩 de antes de [limite] (30 min) */
+    fun quitarEfimeros(limite: Long) {
+        cargar()
+        if (lista.removeAll { it.efimero && it.hora < limite }) avisar()
+    }
+
     fun oyente(f: () -> Unit) { oyentes.add(f) }
     fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }
     private fun avisar() { for (f in oyentes.toList()) f() }
@@ -48,7 +59,7 @@ object Historial {
 
     private fun guardar() {
         val a = JSONArray()
-        for (m in lista) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
+        for (m in lista) if (!m.efimero) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
         Ajustes.historialJson = a.toString()
     }
 }

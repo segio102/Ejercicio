@@ -268,8 +268,8 @@ class AjustesActivity : Activity() {
             "Ya viene incluido. Al prender el cel reprograma tus alarmas y recordatorios. Android 14 o más nuevo no deja prender el micrófono solo: te deja una notificación para tocarla.") {
             findViewById<Switch>(R.id.swInicio).isChecked = true
         }
-        fila(caja, "Lectura de notificaciones", NotisService.activo(this),
-            "Para avisarte quién te escribió por WhatsApp, contestar sin abrirlo, leerte tus notificaciones y controlar la música.") {
+        fila(caja, "Leer notificaciones", NotisService.activo(this),
+            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides ('léeme mis mensajes'). Solo en tu cel, no se guarda: se queda en memoria 30 minutos, nunca en archivo ni en internet. También sirve para contestar sin abrir WhatsApp y controlar la música.") {
             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))

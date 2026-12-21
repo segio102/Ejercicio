@@ -109,6 +109,7 @@ object AntiRobo {
 
     fun bloquear(ctx: Context, motivo: String, alarma: Boolean = false) {
         Ajustes.bloqueado = true
+        NotificacionesService.borrar()   // bloqueado: nada de mensajes en memoria
         Ajustes.motivoBloqueo = motivo
         Ajustes.brilloMax = alarma
         AntiRoboService.iniciar(ctx)

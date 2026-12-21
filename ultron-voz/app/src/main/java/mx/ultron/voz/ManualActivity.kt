@@ -33,6 +33,8 @@ class ManualActivity : Activity() {
             "Oye ULTRON, ¿qué dice aquí?" to "lee tu pantalla",
             "Oye ULTRON, pícale a Enviar" to "pica el botón",
             "Oye ULTRON, ¿qué hora es?" to "dice la hora sin internet",
+            "Oye ULTRON, léeme mis mensajes" to "te lee los últimos 3 con texto completo",
+            "Oye ULTRON, ¿qué me dijo Pedro?" to "te lee lo que te dijo Pedro",
         )
     }
 
@@ -88,11 +90,14 @@ class ManualActivity : Activity() {
         when (paso) {
             0 -> {
                 txt("1. PERMISOS", 20f, negrita = true)
-                txt("Ajustes > Apps > ULTRON > Permisos. Prende Micrófono, Notificaciones y Teléfono. Si no, no te escucho.")
+                txt("Ajustes > Apps > ULTRON > Permisos. Prende Micrófono, Notificaciones, Teléfono y Lectura de notificaciones para que te lea lo que dice el mensaje, no solo quién te escribió. Si no, no te escucho.")
                 val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
                 txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" +
-                    estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)), 15f, "#CCCCCC")
+                    estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)) + "\n" +
+                    estado("Leer notificaciones", NotisService.activo(this)), 15f, "#CCCCCC")
                 boton("ABRIR PERMISOS") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+                txt("Leer notificaciones: para que pueda leerte lo que dice el mensaje, no solo quién te escribió. Solo lo lee cuando tú le dices 'léeme mis mensajes'.", 14f, "#AAAAAA")
+                boton("ACTIVAR LEER NOTIFICACIONES") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             }
             1 -> {
                 txt("2. VER Y USAR EL CEL", 20f, negrita = true)

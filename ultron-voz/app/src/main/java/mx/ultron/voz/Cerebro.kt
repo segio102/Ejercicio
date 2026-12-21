@@ -10,7 +10,8 @@ import java.util.concurrent.Executors
 /** Cerebro: Groq. Búsquedas: Groq con internet (compound) y, si falla, Wikipedia. */
 object Cerebro {
     const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
-        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis."
+        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis. " +
+        "Nunca inventes lo que dice un mensaje de WhatsApp de alguien: tú no ves sus mensajes."
     private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
     /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
     const val GROQ_MODEL = "openai/gpt-oss-20b"

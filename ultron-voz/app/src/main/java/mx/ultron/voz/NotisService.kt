@@ -16,7 +16,7 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
 /**
- * Lectura de notificaciones: avisa quién te escribió por WhatsApp (sin leerlo),
+ * Leer notificaciones: avisa quién te escribió por WhatsApp (el texto solo te lo lee si se lo pides),
  * lee tus últimas notificaciones, contesta desde la notificación y controla la música.
  */
 class NotisService : NotificationListenerService() {
@@ -70,20 +70,31 @@ class NotisService : NotificationListenerService() {
         if (sbn.packageName != WHATSAPP) return
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return
-        val quien = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
-        val texto = (n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: n.extras.getCharSequence(Notification.EXTRA_TEXT))
-            ?.toString()?.trim() ?: return
+        val quienTitulo = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
+        val (quien, texto) = NotificacionesService.leer(sbn) ?: return
         val clave = "$quien|$texto"
         if (clave == ultimaClave) return     // WhatsApp repite la misma notificación
         ultimaClave = clave
-        ultimoWhats = Whats(quien, texto, sbn)
-        chats[normalizar(quien)] = ultimoWhats!!
+        ultimoWhats = Whats(quienTitulo, texto, sbn)
+        chats[normalizar(quienTitulo)] = ultimoWhats!!
+        // Mensaje completo SOLO en RAM (20 máx, 30 min). Se lee cuando tú lo pides.
+        NotificacionesService.agregar(quien, texto)
+        val m = NotificacionesService.ultimo()
+        if (m != null && m.quien == quien) h.post {
+            Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 $quien: $texto", m.decir())
+        }
         // Avisa quién es, sin leer el mensaje hasta que digas "léelo"
         h.post {
             if (Ajustes.escuchaActiva && EscuchaService.instancia != null && !Voz.hablando)
                 Comandos.responder("WhatsApp de $quien.")
         }
     }
+
+    /** Mensajes de WhatsApp completos en RAM (máx 20, 30 min; nunca en archivo ni internet). Viven en NotificacionesService. */
+    val ultimosMensajes: List<NotificacionesService.Msg> get() = NotificacionesService.todos()
+    /** Último mensaje de esa persona, o null (nunca inventa) */
+    fun ultimoDe(nombre: String): String? = NotificacionesService.ultimoDe(nombre)?.let { if (it.oculto) null else it.texto }
+    fun ultimos3(): List<NotificacionesService.Msg> = NotificacionesService.todos().takeLast(3)
 
     /** Últimas N notificaciones: "App: título" */
     fun ultimas(n: Int): List<String> {

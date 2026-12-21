@@ -110,6 +110,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         sr?.destroy()
+        if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: los mensajes se borran de la RAM
         super.onDestroy()
     }
 
@@ -138,7 +139,17 @@ class MainActivity : Activity() {
         mensajes.removeAllViews()
         val lista = Historial.todos()
         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
-        for (m in lista) burbuja(m.texto, m.rol == "user")
+        for (m in lista) {
+            burbuja(m.texto, m.rol == "user")
+            // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
+            if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
+                text = "🔊 Leer en voz alta"
+                setTextColor(Color.WHITE)
+                textSize = 13f
+                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
+                setOnClickListener { Voz.decir(m.leer) }
+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
+        }
         if (Historial.pensando) burbuja("Pensando…", false)
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
