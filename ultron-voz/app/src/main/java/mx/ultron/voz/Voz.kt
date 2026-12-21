@@ -24,7 +24,8 @@ const val A_SUS_ORDENES = "A sus órdenes."
 data class VozGemini(val nombre: String, val estilo: String, val genero: String)
 
 /**
- * La voz de Ultron: Gemini TTS o una voz personalizada de ElevenLabs.
+ * La voz de Ultron: Gojo con Fish Audio (por defecto) o Gemini TTS.
+ * Si Fish falla o no hay key, cae a Gemini y el error completo va al chat.
  * Las frases fijas se guardan en caché (una carpeta por voz) para no pedirlas cada vez.
  */
 object Voz {
@@ -83,7 +84,7 @@ object Voz {
     @Volatile private var gen = 0
     @Volatile private var track: AudioTrack? = null
     private var mp: MediaPlayer? = null
-    private var avisoSinKeyEleven = false
+    private var avisoSinKeyFish = false
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
         private set
@@ -100,42 +101,44 @@ object Voz {
     /**
      * Llamar desde el hilo principal.
      * alTerminar: se llama cuando termina de hablar (o si falló la voz), no si la interrumpen.
-     * vozProbar: para el botón PROBAR de una voz personalizada de la lista.
      */
-    fun decir(texto: String, vozProbar: VozPropia? = null, alTerminar: (() -> Unit)? = null) {
+    fun decir(texto: String, alTerminar: (() -> Unit)? = null) {
         parar()
         val g = ++gen
         if (texto.isBlank()) { alTerminar?.invoke(); return }
-        var propia = vozProbar ?: Ajustes.vozPropiaActual()
-        val keyE = Ajustes.keyEleven
-        if (propia != null && keyE.isEmpty()) {
-            if (vozProbar != null || !avisoSinKeyEleven) {
-                avisoSinKeyEleven = true
-                error("No hay key de ElevenLabs. Uso la voz de Gemini (${Ajustes.voz}). Ponla en Ajustes > KEYS.")
-            }
-            propia = null
-        }
+        val keyF = Ajustes.keyFish
         val keyG = Ajustes.keyGemini
-        if (propia == null && keyG.isEmpty()) {
+        var fish = Ajustes.usarFish
+        if (fish && keyF.isEmpty()) {
+            if (!avisoSinKeyFish) {
+                avisoSinKeyFish = true
+                error("Voz Fish: no hay key de Fish Audio. Uso la voz de Gemini (${Ajustes.voz}). Ponla en Ajustes > KEYS.")
+            }
+            fish = false
+        }
+        if (!fish && keyG.isEmpty()) {
             error("Voz: no hay key de Gemini. Ponla en Ajustes > KEYS."); alTerminar?.invoke(); return
         }
+        val codigo = Ajustes.codigoFish
         val vozG = Ajustes.voz
         val genero = Ajustes.genero
-        val fija = esFija(texto.trim())
+        val t = texto.trim()
+        val fija = esFija(t)
         estado(true)
         hilo.execute {
             try {
-                if (propia != null) {
+                if (fish) {
                     try {
-                        val mp3 = audioEleven(texto.trim(), propia, keyE, fija)
+                        val mp3 = audioFish(t, codigo, keyF, fija)
                         if (g == gen) main.post { if (g == gen) tocarMp3(mp3, g, alTerminar) }
                         return@execute
                     } catch (e: Exception) {
-                        if (keyG.isEmpty()) throw e
-                        main.post { error((e.message ?: "Voz ElevenLabs falló.") + "\nUso la voz de Gemini.") }
+                        // Sin quedarse callado: error completo al chat y habla con Gemini
+                        main.post { error((e.message ?: "Voz Fish falló.") + "\nUso la voz de Gemini.") }
+                        if (keyG.isEmpty()) throw Exception("Voz: no hay key de Gemini para el respaldo.")
                     }
                 }
-                val (pcm, rate) = audioGemini(texto.trim(), vozG, genero, keyG, fija)
+                val (pcm, rate) = audioGemini(t, vozG, genero, keyG, fija)
                 if (g == gen) reproducir(pcm, rate, g, alTerminar)
             } catch (e: Exception) {
                 main.post {
@@ -161,15 +164,15 @@ object Voz {
 
     private fun carpeta(vozKey: String) = File(Ajustes.ctx.filesDir, "voz_cache/" + sha(vozKey)).apply { mkdirs() }
 
-    /** Borra la caché de una voz personalizada (al borrarla) */
-    fun borrarCache(id: String) { carpeta("e:$id").deleteRecursively() }
+    /** Al cambiar el código de voz de Fish: borra la caché del código anterior (la nueva se genera sola) */
+    fun borrarCacheFish(codigo: String) { carpeta("f:$codigo").deleteRecursively() }
 
-    // ================= ElevenLabs =================
-    private fun audioEleven(texto: String, v: VozPropia, key: String, fija: Boolean): File {
-        val f = if (fija) File(carpeta("e:${v.id}"), sha(texto) + ".mp3")
+    // ================= Fish =================
+    private fun audioFish(texto: String, codigo: String, key: String, fija: Boolean): File {
+        val f = if (fija) File(carpeta("f:$codigo"), sha(texto) + ".mp3")
                 else File(Ajustes.ctx.cacheDir, "ultima_voz.mp3")
         if (fija && f.length() > 100) return f
-        val mp3 = Eleven.hablar(key, v.id, texto)
+        val mp3 = Fish.hablar(key, codigo, texto)
         val tmp = File(f.path + ".tmp")
         tmp.writeBytes(mp3)
         tmp.renameTo(f)
@@ -194,7 +197,7 @@ object Voz {
             p.prepare()
             p.start()
         } catch (e: Exception) {
-            error("Voz ElevenLabs: no pude reproducir el audio (${e.message}).")
+            error("Voz Fish: no pude reproducir el audio (${e.message}).")
             fin()
         }
     }

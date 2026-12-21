@@ -2,11 +2,9 @@ package mx.ultron.voz
 
 import android.content.Context
 import android.content.SharedPreferences
-import org.json.JSONArray
-import org.json.JSONObject
 
-/** Voz creada en ElevenLabs con tu audio */
-data class VozPropia(val id: String, val nombre: String, val genero: String)
+/** Voz de Gojo en Fish Audio (reference_id por defecto) */
+const val FISH_CODIGO_DEFAULT = "4659ee01c0be46dfa77e4148a7c3607d"
 
 /** Todo se guarda en SharedPreferences del celular. Ninguna key va escrita en el código. */
 object Ajustes {
@@ -18,7 +16,15 @@ object Ajustes {
         if (!::p.isInitialized) {
             ctx = c.applicationContext
             p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
+            quitarElevenLabs()
         }
+    }
+
+    /** Una sola vez: borra todo lo de ElevenLabs. Si usabas una voz personalizada, pasa a Gojo (Fish). */
+    private fun quitarElevenLabs() {
+        if (!p.contains("key_eleven") && !p.contains("voces_propias") && !p.contains("voz_propia")) return
+        p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").putBoolean("usar_fish", true).apply()
+        java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
     }
 
     private fun s(k: String, def: String = "") = p.getString(k, def) ?: def
@@ -30,9 +36,9 @@ object Ajustes {
     var keyGemini: String
         get() = s("key_gemini").trim()
         set(v) = put("key_gemini", v.trim())
-    var keyEleven: String
-        get() = s("key_eleven").trim()
-        set(v) = put("key_eleven", v.trim())
+    var keyFish: String
+        get() = s("key_fish").trim()
+        set(v) = put("key_fish", v.trim())
     /** Una línea por contacto: nombre=5512345678 */
     var contactosTexto: String
         get() = s("contactos")
@@ -44,14 +50,18 @@ object Ajustes {
     var genero: String
         get() = s("genero", "m")
         set(v) = put("genero", v)
-    /** Nombre de la voz de Gemini (Enceladus, Kore…). Se queda aunque uses una voz personalizada. */
+    /** Nombre de la voz de Gemini (Enceladus, Kore…). Se queda aunque uses Gojo (Fish). */
     var voz: String
         get() = s("voz_gemini", Voz.voces(genero).first().nombre)
         set(v) = put("voz_gemini", v)
-    /** voice_id de la voz personalizada en uso. Vacío = voz de Gemini. */
-    var vozPropiaId: String
-        get() = s("voz_propia")
-        set(v) = put("voz_propia", v)
+    /** true = Gojo (Fish), por defecto. false = la voz de Gemini elegida. */
+    var usarFish: Boolean
+        get() = p.getBoolean("usar_fish", true)
+        set(v) = p.edit().putBoolean("usar_fish", v).apply()
+    /** reference_id de Fish. Vacío = Gojo. */
+    var codigoFish: String
+        get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
+        set(v) = put("codigo_fish", v.trim())
 
     /** Escucha despierta (true) o dormida (false) */
     var escuchaActiva: Boolean
@@ -60,36 +70,6 @@ object Ajustes {
     var permisosPedidos: Boolean
         get() = p.getBoolean("permisos_pedidos", false)
         set(v) = p.edit().putBoolean("permisos_pedidos", v).apply()
-
-    // ===== Voces personalizadas =====
-    fun vocesPropias(): List<VozPropia> {
-        val out = ArrayList<VozPropia>()
-        try {
-            val a = JSONArray(s("voces_propias", "[]"))
-            for (i in 0 until a.length()) {
-                val o = a.getJSONObject(i)
-                out.add(VozPropia(o.getString("id"), o.getString("nombre"), o.optString("genero", "m")))
-            }
-        } catch (_: Exception) { }
-        return out
-    }
-
-    private fun guardarVoces(l: List<VozPropia>) {
-        val a = JSONArray()
-        for (v in l) a.put(JSONObject().put("id", v.id).put("nombre", v.nombre).put("genero", v.genero))
-        put("voces_propias", a.toString())
-    }
-
-    fun agregarVoz(v: VozPropia) = guardarVoces(vocesPropias().filter { it.id != v.id } + v)
-
-    fun quitarVoz(id: String) {
-        guardarVoces(vocesPropias().filter { it.id != id })
-        if (vozPropiaId == id) vozPropiaId = ""
-    }
-
-    /** La voz personalizada elegida, si existe y es del género actual */
-    fun vozPropiaActual(): VozPropia? =
-        vocesPropias().firstOrNull { it.id == vozPropiaId && it.genero == genero }
 
     /** Contactos: nombre (normalizado) -> número solo dígitos */
     fun contactos(): Map<String, String> {

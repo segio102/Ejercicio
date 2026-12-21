@@ -1,6 +1,5 @@
 package mx.ultron.voz
 
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.text.Normalizer
@@ -53,40 +52,5 @@ object Red {
     fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
         val (code, b) = postBytes(url, headers, json)
         return Pair(code, String(b, Charsets.UTF_8))
-    }
-
-    fun delete(url: String, headers: Map<String, String>): Pair<Int, String> {
-        val c = abrir(url, "DELETE", headers)
-        try {
-            val (code, b) = leer(c)
-            return Pair(code, String(b, Charsets.UTF_8))
-        } finally { c.disconnect() }
-    }
-
-    /** POST multipart/form-data: campos de texto + archivos (campo, archivo, nombre, mime). */
-    fun multipart(url: String, headers: Map<String, String>, campos: Map<String, String>,
-                  archivos: List<Triple<String, File, Pair<String, String>>>): Pair<Int, String> {
-        val limite = "----ultron" + System.currentTimeMillis()
-        val c = abrir(url, "POST", headers)
-        c.readTimeout = 120000
-        try {
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "multipart/form-data; boundary=$limite")
-            c.outputStream.use { o ->
-                fun w(t: String) = o.write(t.toByteArray(Charsets.UTF_8))
-                for ((k, v) in campos) {
-                    w("--$limite\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n")
-                }
-                for ((campo, f, nm) in archivos) {
-                    w("--$limite\r\nContent-Disposition: form-data; name=\"$campo\"; filename=\"${nm.first}\"\r\n")
-                    w("Content-Type: ${nm.second}\r\n\r\n")
-                    f.inputStream().use { it.copyTo(o) }
-                    w("\r\n")
-                }
-                w("--$limite--\r\n")
-            }
-            val (code, b) = leer(c)
-            return Pair(code, String(b, Charsets.UTF_8))
-        } finally { c.disconnect() }
     }
 }

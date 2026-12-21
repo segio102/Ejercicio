@@ -47,14 +47,8 @@ Pon en Ajustes dos botones que abran la pantalla exacta:
 - "Activar lectura de notificaciones" para ULTRON
 Si falta alguno y lo necesito, ULTRON me lo dice por voz.
 
-## Voces personalizadas (ElevenLabs)
-- Ajustes > VOCES PERSONALIZADAS: CREAR VOZ con audio del cel (mp3, wav, m4a) o grabando 1 minuto.
-- Aviso antes de subir: "Solo sube tu voz o una que tengas permiso de usar".
-- POST /v1/voices/add (multipart: name, files), guarda voice_id + nombre + género.
-- Lista: probar, usar, borrar (DELETE /v1/voices/{voice_id}).
-- Habla con POST /v1/text-to-speech/{voice_id}, model_id eleven_flash_v2_5, language_code es,
-  stability 0.5, similarity_boost 0.8. Caché de frases fijas por voz.
-- Sin key de ElevenLabs: avisa y usa la voz de Gemini.
+## Voz
+Gojo con Fish Audio por defecto, o las voces de Gemini. Ver skill ultron-voz-fish.
 
 ## Entrega
 Solo archivos que cambian con su carpeta, el AndroidManifest completo

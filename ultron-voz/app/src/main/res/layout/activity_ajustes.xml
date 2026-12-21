@@ -40,18 +40,18 @@
                 android:inputType="textPassword" />
             <Button android:id="@+id/btnBorrarGemini" style="@style/BotonSec" android:text="Borrar key de Gemini" />
 
-            <TextView android:id="@+id/estadoEleven" style="@style/Etiqueta" android:text="ElevenLabs" />
+            <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
             <EditText
-                android:id="@+id/keyEleven"
+                android:id="@+id/keyFish"
                 style="@style/Caja"
-                android:hint="Pega la key de ElevenLabs (vacío = no cambiar)"
+                android:hint="Pega la key de Fish Audio (vacío = no cambiar)"
                 android:inputType="textPassword" />
-            <Button android:id="@+id/btnBorrarEleven" style="@style/BotonSec" android:text="Borrar key de ElevenLabs" />
+            <Button android:id="@+id/btnBorrarFish" style="@style/BotonSec" android:text="Borrar key de Fish Audio" />
 
             <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
         </LinearLayout>
 
-        <!-- ===== VOZ DE ULTRON: Mis voces (ElevenLabs) + Gemini ===== -->
+        <!-- ===== VOZ DE ULTRON: Gojo (Fish) + Gemini ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
 
@@ -67,58 +67,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp" />
 
+            <TextView style="@style/Etiqueta" android:text="Código de voz Fish (opcional)" />
+            <EditText
+                android:id="@+id/codigoFish"
+                style="@style/Caja"
+                android:hint="Vacío = Gojo"
+                android:inputType="text|textNoSuggestions" />
+            <Button android:id="@+id/btnGuardarCodigo" style="@style/BotonSec" android:text="Guardar código de voz" />
+
             <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
-        </LinearLayout>
-
-        <!-- ===== VOCES PERSONALIZADAS (ElevenLabs) ===== -->
-        <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="VOCES PERSONALIZADAS" />
-            <Button android:id="@+id/btnCrearVoz" style="@style/BotonPrin" android:text="CREAR VOZ" />
-
-            <LinearLayout
-                android:id="@+id/formVoz"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView style="@style/Etiqueta" android:text="Nombre de la voz" />
-                <EditText
-                    android:id="@+id/nombreVoz"
-                    style="@style/Caja"
-                    android:hint="Ej. Mi voz"
-                    android:inputType="textCapSentences" />
-
-                <TextView style="@style/Etiqueta" android:text="Género" />
-                <Spinner
-                    android:id="@+id/spGeneroNueva"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp" />
-
-                <TextView style="@style/Etiqueta" android:text="Audio (mp3, wav o m4a, o graba 1 minuto)" />
-                <Button android:id="@+id/btnElegirAudio" style="@style/BotonSec" android:text="ELEGIR AUDIO DEL CEL" />
-                <Button android:id="@+id/btnGrabar" style="@style/BotonSec" android:text="🎙 GRABAR 1 MINUTO" />
-                <TextView
-                    android:id="@+id/estadoAudio"
-                    style="@style/Etiqueta"
-                    android:text="Sin audio"
-                    android:textColor="#AAAAAA" />
-
-                <TextView
-                    style="@style/Etiqueta"
-                    android:text="⚠ Solo sube tu voz o una que tengas permiso de usar."
-                    android:textColor="#FFC940" />
-
-                <Button android:id="@+id/btnSubirVoz" style="@style/BotonPrin" android:text="SUBIR VOZ" />
-                <Button android:id="@+id/btnCancelarVoz" style="@style/BotonSec" android:text="Cancelar" />
-            </LinearLayout>
-
-            <TextView style="@style/Etiqueta" android:text="Mis voces" />
-            <LinearLayout
-                android:id="@+id/listaVoces"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
         </LinearLayout>
 
         <!-- ===== PERMISOS ===== -->
