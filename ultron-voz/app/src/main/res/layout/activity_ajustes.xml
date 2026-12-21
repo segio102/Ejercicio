@@ -110,6 +110,22 @@
             <Button android:id="@+id/btnDesconectarSpotify" style="@style/BotonSec" android:text="Desconectar Spotify" />
         </LinearLayout>
 
+        <!-- ===== VER MI PANTALLA (apagado por default) ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="VER MI PANTALLA" />
+            <Switch
+                android:id="@+id/swVerPantalla"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Ver mi pantalla" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Solo para leer lo que tienes en pantalla cuando tú lo pidas: &quot;¿qué dice aquí?&quot;, &quot;léeme esto&quot; o &quot;¿qué estoy viendo?&quot;. Nunca lee en segundo plano ni contraseñas. Ocupa su propia Accesibilidad (ver PERMISOS)."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+        </LinearLayout>
+
         <!-- ===== PERMISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERMISOS" />

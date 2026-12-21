@@ -404,11 +404,33 @@ object Comandos {
             return true
         }
 
+        // ----- Ver mi pantalla: solo cuando tú lo pides -----
+        val pantalla = when {
+            c.matches(Regex("^(que estoy viendo|que ves|que ves en (la|mi) pantalla|que hay en (la|mi) pantalla|que tengo en (la|mi) pantalla)$")) -> "ver"
+            c.matches(Regex("^(que dice aqui|que dice ahi|que dice esto|que dice la pantalla|leeme esto|lee esto|leeme lo que dice|leeme la pantalla|lee la pantalla)$")) -> "leer"
+            else -> null
+        }
+        if (pantalla != null) { usuario(); verPantalla(ctx, pantalla == "ver"); return true }
+
         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
         if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Voz.parar(); return true }
         // "Ultron WhatsApp" sin verbo (solo frases cortas): eso es pedir abrirla
         if (c.split(" ").size <= 3) buscarApp(c)?.takeIf { it != ULTRON }?.let { usuario(); abrirApp(ctx, it); return true }
         return false
+    }
+
+    private fun verPantalla(ctx: Context, resumir: Boolean) {
+        if (!Ajustes.verPantalla) { responder("Prende 'Ver mi pantalla' en Ajustes."); return }
+        val s = PantallaService.instancia
+        if (s == null || !PantallaService.activo(ctx)) { responder("Falta prender la Accesibilidad de 'Ver mi pantalla'. Está en Ajustes, en PERMISOS."); return }
+        val leido = s.leer()
+        if (leido == null) { responder("No veo texto en la pantalla. Si estás en ULTRON, abre la otra app y pregúntame desde ahí."); return }
+        val (app, texto) = leido
+        if (resumir) Cerebro.resumirPantalla(app, texto) { r, _ -> responder(limpiarMarkdown(r)) }
+        else {
+            val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
+            responder("En $app dice: " + corto.replace("\n", ". "))
+        }
     }
 
     private fun faltaNotis() = responder("Activa la lectura de notificaciones de ULTRON en Ajustes.")

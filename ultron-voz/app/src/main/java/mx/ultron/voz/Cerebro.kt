@@ -51,6 +51,28 @@ object Cerebro {
     private fun groq(hist: List<Mensaje>, key: String): String {
         val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
         for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
+        return conRespaldo(msgs, key)
+    }
+
+    /** "¿Qué estoy viendo?": resume el texto de la pantalla. No se guarda en el historial. */
+    fun resumirPantalla(app: String, texto: String, listo: (respuesta: String, error: Boolean) -> Unit) {
+        hilo.execute {
+            var error = false
+            val r = try {
+                val kg = Ajustes.keyGroq
+                if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes > KEYS.")
+                val msgs = JSONArray()
+                    .put(JSONObject().put("role", "system").put("content", PERSONALIDAD +
+                        " Te paso el texto que el usuario tiene en pantalla. Dile en 2 o 3 frases qué está viendo. No inventes nada que no esté en el texto."))
+                    .put(JSONObject().put("role", "user").put("content", "App: $app\n\n${texto.take(5000)}"))
+                conRespaldo(msgs, kg)
+            } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
+              catch (e: Exception) { Log.e("ULTRON", "resumirPantalla", e); error = true; SE_ME_FUE }
+            main.post { listo(r, error) }
+        }
+    }
+
+    private fun conRespaldo(msgs: JSONArray, key: String): String {
         return try { groqModelo(GROQ_MODEL, msgs, key) }
         catch (e: Exception) {
             Log.e("ULTRON", "Groq $GROQ_MODEL falló: ${e.message}. Reintento con $GROQ_MODEL_RESPALDO")

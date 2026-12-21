@@ -86,6 +86,20 @@ class AjustesActivity : Activity() {
             if (on && !EnviarService.activo(this)) aviso("Falta prender la Accesibilidad de ULTRON en PERMISOS.")
         }
 
+        // ===== VER MI PANTALLA (apagado por default) =====
+        val swPantalla = findViewById<Switch>(R.id.swVerPantalla)
+        swPantalla.isChecked = Ajustes.verPantalla
+        swPantalla.setOnCheckedChangeListener { _, on ->
+            Ajustes.verPantalla = on
+            if (on && !PantallaService.activo(this)) {
+                aviso("Solo para leer lo que tienes en pantalla cuando tú lo pidas. Prende \"ULTRON ver mi pantalla\" en Accesibilidad.")
+                abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                    .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, PantallaService::class.java).flattenToString()),
+                    Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            pintarPermisos()
+        }
+
         // ===== SPOTIFY =====
         val clientId = findViewById<EditText>(R.id.spotifyClientId)
         clientId.setText(Ajustes.spotifyClientId)
@@ -169,6 +183,12 @@ class AjustesActivity : Activity() {
             "Se usa solo para darle enviar a WhatsApp cuando tú lo pides. No lee ni toca nada más.") {
             abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
                 .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, EnviarService::class.java).flattenToString()),
+                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        if (Ajustes.verPantalla) fila(caja, "Accesibilidad (ver mi pantalla)", PantallaService.activo(this),
+            "Solo para leer lo que tienes en pantalla cuando tú lo pidas. Nunca en segundo plano.") {
+            abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, PantallaService::class.java).flattenToString()),
                 Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         fila(caja, "Mostrar sobre otras apps", Settings.canDrawOverlays(this),

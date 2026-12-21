@@ -4,4 +4,6 @@
     <string name="notis_nombre">ULTRON notificaciones</string>
     <string name="enviar_nombre">ULTRON auto-enviar WhatsApp</string>
     <string name="enviar_desc">Se usa solo para darle enviar a WhatsApp cuando tú lo pides (\"mándale a…\"). No lee ni toca nada más.</string>
+    <string name="pantalla_nombre">ULTRON ver mi pantalla</string>
+    <string name="pantalla_desc">Solo para leer lo que tienes en pantalla cuando tú lo pidas (\"¿qué dice aquí?\", \"léeme esto\", \"¿qué estoy viendo?\"). No lee en segundo plano, no guarda nada y nunca lee contraseñas. Además tiene que estar prendido el switch \"Ver mi pantalla\" en Ajustes.</string>
 </resources>

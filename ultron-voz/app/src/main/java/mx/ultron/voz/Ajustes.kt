@@ -85,6 +85,11 @@ object Ajustes {
         get() = s("spotify_estado")
         set(v) = put("spotify_estado", v)
 
+    /** "Ver mi pantalla": APAGADO por default */
+    var verPantalla: Boolean
+        get() = p.getBoolean("ver_pantalla", false)
+        set(v) = p.edit().putBoolean("ver_pantalla", v).apply()
+
     /** El permiso de contactos se pide una sola vez al abrir la app */
     var contactosPedidos: Boolean
         get() = p.getBoolean("contactos_pedidos", false)
