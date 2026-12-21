@@ -91,6 +91,25 @@
                 android:text="Iniciar al prender el celular" />
         </LinearLayout>
 
+        <!-- ===== SPOTIFY ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="SPOTIFY" />
+            <TextView android:id="@+id/estadoSpotify" style="@style/Etiqueta" android:text="Spotify: no conectado" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="1. Entra a developer.spotify.com, crea una app y marca Web API.\n2. En Redirect URIs pon: ultronvoz://spotify\n3. Pega aquí el Client ID y dale Conectar Spotify."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <EditText
+                android:id="@+id/spotifyClientId"
+                style="@style/Caja"
+                android:hint="Client ID de Spotify"
+                android:inputType="text|textNoSuggestions" />
+            <Button android:id="@+id/btnConectarSpotify" style="@style/BotonPrin" android:text="Conectar Spotify" />
+            <Button android:id="@+id/btnDesconectarSpotify" style="@style/BotonSec" android:text="Desconectar Spotify" />
+        </LinearLayout>
+
         <!-- ===== PERMISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERMISOS" />

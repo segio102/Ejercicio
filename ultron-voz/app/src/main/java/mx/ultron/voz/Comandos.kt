@@ -57,6 +57,8 @@ object Comandos {
     private val LLEVAME = Regex("^(llevame|como llego|ruta|navega|vamos)\\s+(a|al|hacia|hasta)\\s+(.+)$")
     private val YOUTUBE = Regex("^(busca|buscame|pon|ponme|reproduce)\\s+(.+?)\\s+en\\s+(youtube|you tube|yutub)$")
     private val INTERNET = Regex("^(busca|buscame|investiga|googlea)\\s+(en internet\\s+|en google\\s+)?(.+?)(\\s+en internet|\\s+en google)?$")
+    /** "pon mi playlist de gym", "ponme la lista gym", "reproduce la playlist que se llama x" */
+    private val PLAYLIST = Regex("^(pon|ponme|reproduce|toca)\\s+(mi |la |una |mis )?(playlist|playlists|lista de reproduccion|lista)\\s+(de |del |que se llama |llamada )?(.+?)(\\s+en\\s+spotify)?$")
     private val SPOTIFY = Regex("^(pon|ponme|reproduce|toca)\\s+(.+?)(\\s+en\\s+spotify)?$")
     private val ALARMA = Regex("^(pon(me)?\\s+)?(una\\s+)?(alarma|despiertame)\\s+(para\\s+)?(manana\\s+)?(a las|para las|a la|para la|en la|en las)\\s+(.+)$")
     private val TEMPORIZADOR = Regex("^(pon(me)?\\s+)?(un\\s+)?(temporizador|timer|cronometro)\\s+(de\\s+|por\\s+)?(.+)$")
@@ -347,6 +349,16 @@ object Comandos {
             return true
         }
 
+        // ----- Spotify: playlist por nombre (API real) -----
+        PLAYLIST.find(c)?.let { m ->
+            usuario()
+            val nombre = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+spotify\\s*$"), ""), m.groupValues[5])
+            if (!Spotify.conectado()) { responder(Spotify.NO_CONECTADO); return true }
+            fun pedir(reintento: Boolean) { Spotify.ponerPlaylist(nombre, respuestaSpotify(ctx, reintento) { pedir(true) }) }
+            pedir(false)
+            return true
+        }
+
         // ----- Música sin abrir la app -----
         val musica = when {
             c.matches(Regex("^(pausa|pausala|pausar|pausa la musica|para la musica|deten la musica|quita la musica)$")) -> "pausa"
@@ -506,6 +518,11 @@ object Comandos {
     // ================= Música =================
     /** Spotify: si ya tiene sesión, pide la canción sin abrirlo. Si no, pregunta si lo abre. */
     private fun ponerEnSpotify(ctx: Context, q: String) {
+        if (Spotify.conectado()) {
+            fun pedir(reintento: Boolean) { Spotify.poner(q, respuestaSpotify(ctx, reintento) { pedir(true) }) }
+            pedir(false)
+            return
+        }
         val sp = NotisService.sesiones(ctx).firstOrNull { it.packageName == "com.spotify.music" }
         if (sp != null && (sp.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {
             sp.transportControls.playFromSearch(q, null)
@@ -518,15 +535,43 @@ object Comandos {
         }
     }
 
+    /**
+     * Lo que contesta Spotify. Si no está abierto en ningún lado, pregunta si lo abre y lo vuelve a intentar una vez.
+     */
+    private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
+        if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
+        else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
+        else preguntar("Spotify no está abierto. Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
+            val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
+            if (i == null) responder("No tienes la app de Spotify.")
+            else { responder("Abriendo Spotify."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
+        }
+    }
+
     private fun controlarMusica(ctx: Context, accion: String) {
+        // Con Spotify conectado: la API de verdad
+        if (Spotify.conectado()) {
+            fun pedir(reintento: Boolean) {
+                val listo = respuestaSpotify(ctx, reintento) { pedir(true) }
+                when (accion) {
+                    "cual" -> Spotify.queSuena(listo)
+                    "pausa" -> Spotify.pausar(listo)
+                    "play" -> Spotify.seguir(listo)
+                    "siguiente" -> Spotify.siguiente(listo)
+                    else -> Spotify.anterior(listo)
+                }
+            }
+            pedir(false)
+            return
+        }
         val mc = NotisService.reproductor(ctx)
         if (accion == "cual") {
-            if (!NotisService.activo(ctx)) { faltaNotis(); return }
+            if (!NotisService.activo(ctx) || mc == null) { responder(Spotify.NO_CONECTADO); return }
             val md = mc?.metadata
             val titulo = md?.getString(MediaMetadata.METADATA_KEY_TITLE)
             val artista = md?.getString(MediaMetadata.METADATA_KEY_ARTIST)
             responder(when {
-                titulo.isNullOrBlank() -> "No está sonando nada."
+                titulo.isNullOrBlank() -> Spotify.NADA_SONANDO
                 artista.isNullOrBlank() -> "Es $titulo."
                 else -> "Es $titulo, de $artista."
             })

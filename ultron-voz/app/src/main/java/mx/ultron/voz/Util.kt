@@ -56,6 +56,32 @@ object Red {
         } finally { c.disconnect() }
     }
 
+    /** Cualquier método (GET, PUT, POST…) con JSON opcional. PUT/POST sin cuerpo mandan Content-Length 0. */
+    fun pedir(metodo: String, url: String, headers: Map<String, String>, json: String? = null): Pair<Int, String> {
+        val c = abrir(url, metodo, headers)
+        try {
+            if (metodo != "GET") {
+                c.doOutput = true
+                if (json != null) c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                c.outputStream.use { it.write((json ?: "").toByteArray(Charsets.UTF_8)) }
+            }
+            val (code, b) = leer(c)
+            return Pair(code, String(b, Charsets.UTF_8))
+        } finally { c.disconnect() }
+    }
+
+    /** POST application/x-www-form-urlencoded (tokens de Spotify) */
+    fun form(url: String, cuerpo: String): Pair<Int, String> {
+        val c = abrir(url, "POST", emptyMap())
+        try {
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
+            c.outputStream.use { it.write(cuerpo.toByteArray(Charsets.UTF_8)) }
+            val (code, b) = leer(c)
+            return Pair(code, String(b, Charsets.UTF_8))
+        } finally { c.disconnect() }
+    }
+
     /** POST JSON. Devuelve código HTTP y cuerpo. */
     fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
         val (code, b) = postBytes(url, headers, json)

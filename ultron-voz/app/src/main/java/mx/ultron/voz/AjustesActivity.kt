@@ -86,6 +86,18 @@ class AjustesActivity : Activity() {
             if (on && !EnviarService.activo(this)) aviso("Falta prender la Accesibilidad de ULTRON en PERMISOS.")
         }
 
+        // ===== SPOTIFY =====
+        val clientId = findViewById<EditText>(R.id.spotifyClientId)
+        clientId.setText(Ajustes.spotifyClientId)
+        findViewById<Button>(R.id.btnConectarSpotify).setOnClickListener {
+            val id = clientId.text.toString().trim()
+            if (id.isEmpty()) { aviso("Pega primero el Client ID de tu app de Spotify."); return@setOnClickListener }
+            if (id != Ajustes.spotifyClientId) { Spotify.desconectar(); Ajustes.spotifyClientId = id }
+            val url = Spotify.urlConectar() ?: return@setOnClickListener
+            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { aviso("No encontré un navegador para conectar Spotify.") }
+        }
+        findViewById<Button>(R.id.btnDesconectarSpotify).setOnClickListener { Spotify.desconectar(); pintarSpotify() }
+
         // ===== CONTACTOS =====
         val contactos = findViewById<EditText>(R.id.contactos)
         contactos.setText(Ajustes.contactosTexto)
@@ -102,6 +114,12 @@ class AjustesActivity : Activity() {
         super.onResume()
         Sistema.appVisible = true
         pintarPermisos()
+        pintarSpotify()
+    }
+
+    private fun pintarSpotify() {
+        findViewById<TextView>(R.id.estadoSpotify).text = if (Spotify.conectado()) "Spotify: conectado ✓" else "Spotify: no conectado"
+        findViewById<Button>(R.id.btnDesconectarSpotify).visibility = if (Spotify.conectado()) View.VISIBLE else View.GONE
     }
 
     override fun onPause() {
