@@ -206,11 +206,12 @@ object Comandos {
         // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
         if (!hayInternet(ctx)) {
             Historial.agregar("user", t, local = true)
-            responder(SIN_INTERNET)
+            responder(OfflineEngine.procesarSinInternet(t))
             return
         }
         Cerebro.preguntar(t) { resp, error ->
-            if (error) responder(resp)   // ya viene corto y sin JSON; el error completo está en Log
+            // Groq falló (sin internet o caído): contesta el cerebro local. Solo "falta key" se dice tal cual.
+            if (error) responder(if (resp == SIN_INTERNET) OfflineEngine.procesarSinInternet(t) else resp)   // el error completo está en Log
             else Voz.decir(limpiarMarkdown(resp))
         }
     }

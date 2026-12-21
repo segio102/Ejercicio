@@ -15,8 +15,6 @@ object Cerebro {
     /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
     const val GROQ_MODEL = "openai/gpt-oss-20b"
     const val GROQ_MODEL_RESPALDO = "openai/gpt-oss-120b"
-    /** Lo único que ve el usuario cuando Groq falla (el error completo va al Log) */
-    const val SE_ME_FUE = "Se me fue el cerebro un momento, dime de nuevo."
     private const val GROQ_BUSQUEDA = "groq/compound"
 
     private val hilo = Executors.newSingleThreadExecutor()
@@ -31,8 +29,8 @@ object Cerebro {
         Historial.pensando = true
         hilo.execute {
             var error = false
-            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
-                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
+            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SIN_INTERNET }
+                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; SIN_INTERNET }
             main.post {
                 Historial.pensando = false
                 if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
@@ -47,7 +45,7 @@ object Cerebro {
         return groq(hist, kg)
     }
 
-    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: solo SE_ME_FUE. */
+    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: si falla, Comandos contesta con OfflineEngine. */
     private fun groq(hist: List<Mensaje>, key: String): String {
         val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
         for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
@@ -62,7 +60,7 @@ object Cerebro {
             catch (e2: Exception) {
                 Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
                 // Sin internet: lo dice tal cual. Nunca inventa respuesta.
-                throw Falla(if (sinInternet(e) || sinInternet(e2)) SIN_INTERNET else SE_ME_FUE)
+                throw Falla(SIN_INTERNET)
             }
         }
     }
@@ -92,7 +90,7 @@ object Cerebro {
             if (r == null) r = try { wikipedia(q) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Wikipedia falló"); null }
             val res = r
             if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
-            main.post { if (res != null) listo(res, false) else listo(if (red) SIN_INTERNET else SE_ME_FUE, true) }
+            main.post { if (res != null) listo(res, false) else listo(SIN_INTERNET, true) }
         }
     }
 
