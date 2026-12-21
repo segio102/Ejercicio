@@ -133,9 +133,9 @@ object Comandos {
         if (ejecutar(ctx, c, t)) return
         Cerebro.preguntar(t) { resp, error ->
             if (error) {
-                // En el chat: el error completo. En voz: solo "Gemini error 404".
+                // En el chat: el error completo. En voz: solo "Groq error 401".
                 Historial.agregar("assistant", resp, local = true)
-                val cortos = Regex("(Groq|Gemini) (error \\d+|no devolvió texto|respuesta rara)").findAll(resp).map { it.value }.toList()
+                val cortos = Regex("(Groq) (error \\d+|no devolvió texto|respuesta rara)").findAll(resp).map { it.value }.toList()
                 Voz.decir(if (cortos.isNotEmpty()) cortos.joinToString(". ") + "." else resp.substringBefore(":").take(100))
             } else Voz.decir(limpiarMarkdown(resp))
         }

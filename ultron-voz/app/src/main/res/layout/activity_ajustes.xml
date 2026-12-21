@@ -32,14 +32,6 @@
                 android:inputType="textPassword" />
             <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
 
-            <TextView android:id="@+id/estadoGemini" style="@style/Etiqueta" android:text="Gemini" />
-            <EditText
-                android:id="@+id/keyGemini"
-                style="@style/Caja"
-                android:hint="Pega la key de Gemini (vacío = no cambiar)"
-                android:inputType="textPassword" />
-            <Button android:id="@+id/btnBorrarGemini" style="@style/BotonSec" android:text="Borrar key de Gemini" />
-
             <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
             <EditText
                 android:id="@+id/keyFish"
@@ -51,21 +43,10 @@
             <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
         </LinearLayout>
 
-        <!-- ===== VOZ DE ULTRON: Gojo (Fish) + Gemini ===== -->
+        <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
-
-            <TextView style="@style/Etiqueta" android:text="Género" />
-            <Spinner
-                android:id="@+id/spGenero"
-                android:layout_width="match_parent"
-                android:layout_height="56dp" />
-
-            <TextView style="@style/Etiqueta" android:text="Voz" />
-            <Spinner
-                android:id="@+id/spVoz"
-                android:layout_width="match_parent"
-                android:layout_height="56dp" />
+            <TextView android:id="@+id/estadoVoz" style="@style/Etiqueta" android:text="Voz: Gojo (Fish)" />
 
             <TextView style="@style/Etiqueta" android:text="Código de voz Fish (opcional)" />
             <EditText

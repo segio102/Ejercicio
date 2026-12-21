@@ -20,10 +20,12 @@ object Ajustes {
         }
     }
 
-    /** Una sola vez: borra todo lo de ElevenLabs. Si usabas una voz personalizada, pasa a Gojo (Fish). */
+    /** Borra lo que ya no se usa: ElevenLabs y Gemini. La voz es solo Fish. */
     private fun quitarElevenLabs() {
+        // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
+        p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
         if (!p.contains("key_eleven") && !p.contains("voces_propias") && !p.contains("voz_propia")) return
-        p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").putBoolean("usar_fish", true).apply()
+        p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").apply()
         java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
     }
 
@@ -33,9 +35,6 @@ object Ajustes {
     var keyGroq: String
         get() = s("key_groq").trim()
         set(v) = put("key_groq", v.trim())
-    var keyGemini: String
-        get() = s("key_gemini").trim()
-        set(v) = put("key_gemini", v.trim())
     var keyFish: String
         get() = s("key_fish").trim()
         set(v) = put("key_fish", v.trim())
@@ -46,18 +45,6 @@ object Ajustes {
     var historialJson: String
         get() = s("historial", "[]")
         set(v) = put("historial", v)
-    /** Género de la voz: "m" o "f" */
-    var genero: String
-        get() = s("genero", "m")
-        set(v) = put("genero", v)
-    /** Nombre de la voz de Gemini (Enceladus, Kore…). Se queda aunque uses Gojo (Fish). */
-    var voz: String
-        get() = s("voz_gemini", Voz.voces(genero).first().nombre)
-        set(v) = put("voz_gemini", v)
-    /** true = Gojo (Fish), por defecto. false = la voz de Gemini elegida. */
-    var usarFish: Boolean
-        get() = p.getBoolean("usar_fish", true)
-        set(v) = p.edit().putBoolean("usar_fish", v).apply()
     /** reference_id de Fish. Vacío = Gojo. */
     var codigoFish: String
         get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
