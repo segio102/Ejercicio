@@ -21,6 +21,15 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Abrir la app que pediste mientras ULTRON está en segundo plano -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Anti-Robo (tu propio cel): comandos "ULTRON BLOQUEAR + PIN" por SMS, ubicación a tu contacto de confianza, cambio de SIM -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <!-- Android 11+: para ver las apps que Ultron abre y los servicios de voz -->
     <queries>
@@ -133,6 +142,37 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <!-- Anti-Robo: pantalla "Celular protegido por ULTRON - Pon tu PIN" -->
+        <activity
+            android:name=".BloqueoActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true" />
+
+        <!-- Anti-Robo: servicio visible "ULTRON Anti-Robo activo" (revisa SIM y vuelve a poner el PIN) -->
+        <service
+            android:name=".AntiRoboService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Anti-robo del propio celular: detecta cambio de SIM y mantiene la pantalla de PIN mientras está bloqueado" />
+        </service>
+
+        <!-- Anti-Robo: SMS "ULTRON BLOQUEAR + PIN" (sin PIN correcto no hace nada) -->
+        <receiver
+            android:name=".SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".PararAlarmaReceiver" android:exported="false" />
 
         <!-- Suena alarmas, timers y recordatorios -->
         <receiver android:name=".AlarmaReceiver" android:exported="false" />

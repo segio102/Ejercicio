@@ -177,6 +177,8 @@ object Comandos {
         if (t.isEmpty()) return
         val c = normalizar(t)
         esperandoComando = false
+        // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
+        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular protegido por ULTRON."); return }
 
         // ¿Contestando "¿Cuál?"?
         val cual = elegirResp
@@ -650,8 +652,10 @@ object Comandos {
     private fun conContacto(nombreDicho: String, usar: (Contactos.Contacto) -> Unit) {
         val lista = Contactos.buscar(nombreDicho)
         when {
+            // Nunca inventa destinatario: pregunta "¿A quién?" (di "no" para cancelar)
             lista.isEmpty() ->
-                responder(if (Contactos.permiso()) "No tengo a ese contacto." else "No tengo a ese contacto. Dame permiso de contactos en Ajustes.")
+                if (Contactos.permiso()) preguntarCual("No tengo a ese contacto. ¿A quién se lo mando?") { _, original -> conContacto(original, usar) }
+                else responder("No tengo a ese contacto. Dame permiso de contactos en Ajustes.")
             lista.size == 1 -> usar(lista[0])
             else -> {
                 val opciones = lista.take(4)

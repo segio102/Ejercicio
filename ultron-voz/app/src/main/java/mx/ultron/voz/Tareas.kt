@@ -148,5 +148,11 @@ class InicioReceiver : BroadcastReceiver() {
         Ajustes.init(ctx)
         Tareas.reprogramar(ctx)
         if (Ajustes.inicioAlPrender && Ajustes.segundoPlano) EscuchaService.iniciar(ctx, desdeAtras = true)
+        // Anti-Robo: al volver a prender pide el PIN de ULTRON si estaba bloqueado, y revisa la SIM
+        if (Ajustes.antiRobo) {
+            AntiRoboService.iniciar(ctx)
+            AntiRobo.revisarSim(ctx)
+            if (Ajustes.bloqueado) AntiRobo.mostrarBloqueo(ctx)
+        }
     }
 }

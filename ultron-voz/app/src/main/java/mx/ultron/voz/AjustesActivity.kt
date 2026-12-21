@@ -100,6 +100,9 @@ class AjustesActivity : Activity() {
             pintarPermisos()
         }
 
+        // ===== ANTI-ROBO =====
+        antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
+
         // ===== MI VOZ =====
         val palabra = findViewById<EditText>(R.id.palabraClave)
         val nombre = findViewById<EditText>(R.id.miNombre)
@@ -157,10 +160,12 @@ class AjustesActivity : Activity() {
         Sistema.appVisible = true
         pintarPermisos()
         pintarSpotify()
+        antiRobo?.pintar()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
     }
 
     private var entrenando = false
+    private var antiRobo: AntiRoboAjustes? = null
 
     private fun pintarMiVoz(extra: String = "") {
         val t = findViewById<TextView>(R.id.estadoMiVoz)
@@ -279,6 +284,22 @@ class AjustesActivity : Activity() {
             "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
             pedir(Manifest.permission.CALL_PHONE)
         }
+        // Anti-Robo
+        fila(caja, "SMS (Anti-Robo)", concedido(Manifest.permission.RECEIVE_SMS) && concedido(Manifest.permission.SEND_SMS),
+            "Para recibir \"ULTRON BLOQUEAR + PIN\" por SMS y mandarle tu ubicación a tu contacto de confianza. Solo lee comandos de ULTRON.") {
+            requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS), 5)
+        }
+        fila(caja, "Teléfono (Anti-Robo)", concedido(Manifest.permission.READ_PHONE_STATE),
+            "Para darse cuenta si cambian la SIM y bloquear el cel.") {
+            pedir(Manifest.permission.READ_PHONE_STATE)
+        }
+        val ubi = concedido(Manifest.permission.ACCESS_FINE_LOCATION)
+        val ubiSiempre = Build.VERSION.SDK_INT < 29 || concedido(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+        fila(caja, "Ubicación todo el tiempo (Anti-Robo)", ubi && ubiSiempre,
+            "Para mandar dónde está tu cel cuando lo pides con PIN, aunque esté guardado. Solo se manda a tu contacto de confianza.") {
+            if (!ubi) requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 5)
+            else if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 5)
+        }
     }
 
     private fun fila(caja: LinearLayout, titulo: String, ok: Boolean, para: String, activar: () -> Unit) {
@@ -301,6 +322,7 @@ class AjustesActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         pintarPermisos()
+        antiRobo?.pintar()
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
     }
 

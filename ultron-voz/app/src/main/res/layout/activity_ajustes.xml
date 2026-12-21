@@ -176,6 +176,16 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- ===== ANTI-ROBO (para tu propio celular) ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="ANTI-ROBO" />
+            <LinearLayout
+                android:id="@+id/cajaAntiRobo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
         <!-- ===== PERMISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERMISOS" />

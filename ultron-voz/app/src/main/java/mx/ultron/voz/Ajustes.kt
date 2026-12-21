@@ -90,6 +90,39 @@ object Ajustes {
         get() = s("redes")
         set(v) = put("redes", v)
 
+    // ===== Anti-Robo =====
+    var antiRobo: Boolean
+        get() = p.getBoolean("anti_robo", false)
+        set(v) = p.edit().putBoolean("anti_robo", v).apply()
+    /** PIN de ULTRON: "sal:hash" PBKDF2, nunca el PIN */
+    var pinHash: String
+        get() = s("pin_hash")
+        set(v) = put("pin_hash", v)
+    var contactoConfianza: String
+        get() = s("contacto_confianza").trim()
+        set(v) = put("contacto_confianza", v.trim())
+    var simHuella: String
+        get() = s("sim_huella")
+        set(v) = put("sim_huella", v)
+    var bloqueado: Boolean
+        get() = p.getBoolean("bloqueado", false)
+        set(v) = p.edit().putBoolean("bloqueado", v).commit().let { }
+    var motivoBloqueo: String
+        get() = s("motivo_bloqueo")
+        set(v) = put("motivo_bloqueo", v)
+    var brilloMax: Boolean
+        get() = p.getBoolean("brillo_max", false)
+        set(v) = p.edit().putBoolean("brillo_max", v).apply()
+    var intentos: Int
+        get() = p.getInt("intentos", 0)
+        set(v) = p.edit().putInt("intentos", v).commit().let { }
+    var esperaHasta: Long
+        get() = p.getLong("espera_hasta", 0L)
+        set(v) = p.edit().putLong("espera_hasta", v).commit().let { }
+    var intentosLog: String
+        get() = s("intentos_log", "[]")
+        set(v) = put("intentos_log", v)
+
     // ===== Solo mi voz =====
     /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
     var soloYo: Boolean

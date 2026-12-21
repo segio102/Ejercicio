@@ -58,6 +58,15 @@ class NotisService : NotificationListenerService() {
     override fun onDestroy() { if (instancia === this) instancia = null; super.onDestroy() }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        // Anti-Robo: "ULTRON BLOQUEAR <PIN>" por WhatsApp (SMS lo agarra SmsReceiver). Se esconde la notificación del comando.
+        if (Ajustes.antiRobo && (sbn.packageName == WHATSAPP || sbn.packageName == android.provider.Telephony.Sms.getDefaultSmsPackage(this))) {
+            val txt = (sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT) ?: "").toString().trim()
+            if (AntiRobo.pareceComando(txt)) {
+                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null)
+                try { cancelNotification(sbn.key) } catch (_: Exception) { }
+                return
+            }
+        }
         if (sbn.packageName != WHATSAPP) return
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return

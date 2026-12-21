@@ -8,9 +8,10 @@ import java.util.Locale
  * Cerebro sin internet para cualquier cel (gama baja incluida): 0 MB, sin modelo, sin MediaPipe, sin ML Kit.
  * Los comandos (WhatsApp, Spotify, YouTube, alarmas, linterna, abrir apps…) ya los hace Comandos sin internet.
  * Esto contesta lo demás con reglas: saludos, chistes, fecha, cuentas sencillas. Nunca inventa.
- * Si no entiende, dice SIN_INTERNET ("Te escuché, pero sin internet solo puedo hacer lo básico…").
+ * Si no entiende: "Sin internet solo puedo mandar, poner YouTube o Spotify. Dime qué hago."
  */
 object OfflineEngine {
+    const val NO_ENTIENDO = "Sin internet solo puedo mandar, poner YouTube o Spotify. Dime qué hago."
     private val CHISTES = listOf(
         "¿Qué le dice un techo a otro? Techo de menos.",
         "¿Por qué el libro de matemáticas estaba triste? Porque tenía muchos problemas.",
@@ -44,7 +45,7 @@ object OfflineEngine {
                 "Son las " + SimpleDateFormat("h:mm a", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
             c.contains(Regex("\\b(que dia es|que fecha es|a como estamos|la fecha|que dia es hoy)\\b")) ->
                 "Hoy es " + SimpleDateFormat("EEEE d 'de' MMMM", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
-            else -> cuenta(c) ?: SIN_INTERNET
+            else -> cuenta(c) ?: NO_ENTIENDO
         }
     }
 
