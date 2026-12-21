@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.io.File
@@ -17,19 +18,14 @@ const val A_SUS_ORDENES = "A sus órdenes."
 /**
  * La voz de Ultron: solo Fish Audio. A Fish se le manda SOLO el texto que va a sonar, limpio.
  * Si Fish falla o no hay key: error real al chat y respaldo con la voz del sistema (no se queda callado).
- * Las frases fijas se guardan en caché por código de voz.
+ * Cada respuesta es un mp3 NUEVO con nombre único (ultron_<hora>.mp3) y un MediaPlayer nuevo;
+ * el mp3 se borra al terminar. Solo "A sus órdenes" va en caché (una por código de voz).
  */
 object Voz {
-    /** Frases que siempre son iguales: van a la caché */
-    private val FIJAS = setOf(
-        A_SUS_ORDENES, "Listo.", "Cancelado.", "No lo mandé.", "Mensaje enviado.",
-        "Escucha activada.", "Me duermo. Di Ultron, despierta.", "Ultron en línea.", "No tienes esa app.",
-        "Pausado.", "Reproduciendo.", "Siguiente canción.", "Canción anterior.",
-        "No hay notificaciones nuevas.", "Llamando.", "Linterna prendida.", "Linterna apagada.", "Es hora."
-    )
-    private fun esFija(t: String) = t in FIJAS || Regex("^Abriendo [^.]{1,30}\\.$").matches(t)
+    /** Lo único que va en caché */
+    private fun esFija(t: String) = t == A_SUS_ORDENES
 
-    private val hilo = Executors.newSingleThreadExecutor()
+    private val hilo = Executors.newCachedThreadPool()   // una respuesta nueva no espera a la anterior
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var gen = 0
     private var mp: MediaPlayer? = null
@@ -75,11 +71,16 @@ object Voz {
         }
         val codigo = Ajustes.codigoFish
         val fija = esFija(t)
-        estado(true)
+        Log.d("ULTRON", "Hablando: $t")
+        borrarAudiosViejos()
+        estado(true)   // silencio mientras llega el audio nuevo: nunca se toca el anterior
         hilo.execute {
             try {
                 val mp3 = audioFish(t, codigo, key, fija)
-                main.post { if (g == gen) tocarMp3(mp3, g, t, alTerminar) }
+                main.post {
+                    if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
+                    else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
+                }
             } catch (e: Exception) {
                 main.post {
                     if (g != gen) return@post
@@ -92,11 +93,24 @@ object Voz {
 
     fun parar() {
         gen++
-        mp?.let { try { it.stop() } catch (_: Exception) {}; it.release() }
-        mp = null
+        soltarPlayer()
         try { tts?.stop() } catch (_: Exception) {}
         fin.clear()
         estado(false)
+    }
+
+    /** stop, reset y release del MediaPlayer anterior */
+    private fun soltarPlayer() {
+        val p = mp ?: return
+        mp = null
+        try { p.stop() } catch (_: Exception) {}
+        try { p.reset() } catch (_: Exception) {}
+        p.release()
+    }
+
+    /** Borra los mp3 de respuestas anteriores que quedaron (interrumpidas) */
+    private fun borrarAudiosViejos() {
+        Ajustes.ctx.cacheDir.listFiles()?.filter { it.name.startsWith("ultron_") || it.name.startsWith("ultima_voz") }?.forEach { it.delete() }
     }
 
     private fun error(msg: String) = Historial.agregar("assistant", msg, local = true)
@@ -112,22 +126,28 @@ object Voz {
 
     // ================= Fish =================
     private fun audioFish(texto: String, codigo: String, key: String, fija: Boolean): File {
-        val f = if (fija) File(carpeta("f:$codigo"), sha(texto) + ".mp3")
-                else File(Ajustes.ctx.cacheDir, "ultima_voz.mp3")
-        if (fija && f.length() > 100) return f
-        val mp3 = Fish.hablar(key, codigo, texto)
-        val tmp = File(f.path + ".tmp")
-        tmp.writeBytes(mp3)
-        tmp.renameTo(f)
+        if (fija) {
+            val f = File(carpeta("f:$codigo"), sha(texto) + ".mp3")
+            if (f.length() > 100) return f
+            val tmp = File(f.path + ".tmp")
+            tmp.writeBytes(Fish.hablar(key, codigo, texto))
+            tmp.renameTo(f)
+            return f
+        }
+        // Respuesta normal: siempre audio nuevo con nombre único, sin caché
+        val f = File(Ajustes.ctx.cacheDir, "ultron_${System.currentTimeMillis()}.mp3")
+        f.writeBytes(Fish.hablar(key, codigo, texto))
         return f
     }
 
     /** Hilo principal */
-    private fun tocarMp3(f: File, g: Int, texto: String, alTerminar: (() -> Unit)?) {
-        val p = MediaPlayer()
+    private fun tocarMp3(f: File, g: Int, texto: String, fija: Boolean, alTerminar: (() -> Unit)?) {
+        soltarPlayer()
+        val p = MediaPlayer()   // uno nuevo cada vez
         mp = p
         fun acabar() {
-            if (mp === p) { mp = null; p.release() }
+            if (mp === p) soltarPlayer()
+            if (!fija) f.delete()   // ya sonó: se borra
             if (g == gen) { estado(false); alTerminar?.invoke() }
         }
         try {
@@ -140,7 +160,8 @@ object Voz {
             p.prepare()
             p.start()
         } catch (e: Exception) {
-            if (mp === p) { mp = null; p.release() }
+            if (mp === p) soltarPlayer()
+            if (!fija) f.delete()
             error("Voz Fish: no pude reproducir el audio (${e.message}).")
             sistema(texto, g, alTerminar)
         }

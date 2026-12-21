@@ -68,7 +68,8 @@ object Sistema {
      */
     fun abrir(ctx: Context, intent: Intent, nombre: String) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (appVisible) {
+        // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
+        if (appVisible || EnviarService.instancia != null) {
             try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
             return
         }

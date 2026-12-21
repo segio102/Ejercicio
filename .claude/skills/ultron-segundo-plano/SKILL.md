@@ -41,6 +41,9 @@ Pedir y explicar para qué es cada uno:
 - No hacer cosas sin avisarme con voz o notificación.
 - No dejar el micrófono grabando todo el tiempo sin el servicio activo.
 
+## Excepción (skill ultron-fix-completo)
+- Accesibilidad SOLO para darle enviar a WhatsApp cuando digo "mándale" (switch Auto-enviar WhatsApp).
+
 ## Cómo quedó (límites de Android)
 - WiFi y Bluetooth: Android 10+/13+ no deja a las apps cambiarlos; pregunta y abre el panel.
 - WhatsApp: en segundo plano solo contestando desde la notificación de esa persona;

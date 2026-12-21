@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">ULTRON</string>
     <string name="notis_nombre">ULTRON notificaciones</string>
+    <string name="enviar_nombre">ULTRON auto-enviar WhatsApp</string>
+    <string name="enviar_desc">Se usa solo para darle enviar a WhatsApp cuando tú lo pides (\"mándale a…\"). No lee ni toca nada más.</string>
 </resources>

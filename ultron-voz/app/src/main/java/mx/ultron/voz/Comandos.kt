@@ -365,15 +365,17 @@ object Comandos {
     }
 
     /**
-     * Si esa persona te escribió (hay notificación), le contesta desde ahí sin abrir WhatsApp.
-     * Si no, Android no deja mandarlo en segundo plano: pregunta si abre WhatsApp con el mensaje listo.
+     * "Mándale a [nombre] que [mensaje]": lo manda completo, solo después de tu "sí".
+     * 1) Si esa persona te escribió, contesta desde la notificación sin abrir WhatsApp.
+     * 2) Si no, abre el chat con el mensaje escrito y la Accesibilidad le da enviar (switch "Auto-enviar WhatsApp").
+     *    Sin Accesibilidad: deja el mensaje escrito y te avisa.
      */
     private fun mandarWhatsApp(ctx: Context, nombreDicho: String, mensaje: String) {
         val n = NotisService.instancia
         val chat = n?.chatDe(nombreDicho)
         if (n != null && chat != null) {
             preguntar("¿Se lo mando a $nombreDicho?") {
-                responder(if (n.contestar(chat, mensaje)) "Mensaje enviado a $nombreDicho." else "No pude mandarlo desde la notificación.")
+                responder(if (n.contestar(chat, mensaje)) "Ya se lo mandé a $nombreDicho." else "No pude mandarlo desde la notificación.")
             }
             return
         }
@@ -381,10 +383,17 @@ object Comandos {
         if (contacto == null) { responder("No tengo el número de $nombreDicho. Agrégalo en Ajustes."); return }
         val num = contacto.second
         val numero = if (num.length == 10) "52$num" else num
-        preguntar("Esto ocupa abrir WhatsApp, ¿lo abro?", "No lo mandé.") {
+        preguntar("¿Se lo mando a $nombreDicho?") {
             val texto = URLEncoder.encode(mensaje, "UTF-8").replace("+", "%20")
-            responder("Ahí está el mensaje para $nombreDicho. Pica enviar.")
-            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto")).setPackage("com.whatsapp"), "WhatsApp")
+            val wa = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto")).setPackage("com.whatsapp")
+            val env = EnviarService.instancia
+            if (Ajustes.autoEnviar && env != null) {
+                Sistema.abrir(ctx, wa, "WhatsApp")
+                env.enviar(nombreDicho, mensaje)
+            } else {
+                Sistema.abrir(ctx, wa, "WhatsApp")
+                responder("Te dejé el mensaje escrito. Prende el auto-enviar en Ajustes.")
+            }
         }
     }
 

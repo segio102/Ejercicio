@@ -74,6 +74,17 @@
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
             <Switch
+                android:id="@+id/swAutoEnviar"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Auto-enviar WhatsApp" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Cuando dices &quot;mándale a…&quot;, ULTRON le da enviar solo. Ocupa la Accesibilidad de ULTRON (ver PERMISOS)."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <Switch
                 android:id="@+id/swInicio"
                 style="@style/Etiqueta"
                 android:minHeight="48dp"

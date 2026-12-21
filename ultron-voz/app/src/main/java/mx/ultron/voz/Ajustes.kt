@@ -61,6 +61,10 @@ object Ajustes {
     var inicioAlPrender: Boolean
         get() = p.getBoolean("inicio_al_prender", true)
         set(v) = p.edit().putBoolean("inicio_al_prender", v).apply()
+    /** Auto-enviar WhatsApp con Accesibilidad (solo cuando dices "mándale") */
+    var autoEnviar: Boolean
+        get() = p.getBoolean("auto_enviar", true)
+        set(v) = p.edit().putBoolean("auto_enviar", v).apply()
     var permisosPedidos: Boolean
         get() = p.getBoolean("permisos_pedidos", false)
         set(v) = p.edit().putBoolean("permisos_pedidos", v).apply()

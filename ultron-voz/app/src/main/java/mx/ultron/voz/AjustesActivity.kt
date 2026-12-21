@@ -79,6 +79,12 @@ class AjustesActivity : Activity() {
             if (on) { Ajustes.escuchaActiva = true; EscuchaService.iniciar(this) } else EscuchaService.detener(this)
         }
         swInicio.setOnCheckedChangeListener { _, on -> Ajustes.inicioAlPrender = on }
+        val swAuto = findViewById<Switch>(R.id.swAutoEnviar)
+        swAuto.isChecked = Ajustes.autoEnviar
+        swAuto.setOnCheckedChangeListener { _, on ->
+            Ajustes.autoEnviar = on
+            if (on && !EnviarService.activo(this)) aviso("Falta prender la Accesibilidad de ULTRON en PERMISOS.")
+        }
 
         // ===== CONTACTOS =====
         val contactos = findViewById<EditText>(R.id.contactos)
@@ -140,6 +146,12 @@ class AjustesActivity : Activity() {
             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+        fila(caja, "Accesibilidad (auto-enviar WhatsApp)", EnviarService.activo(this),
+            "Se usa solo para darle enviar a WhatsApp cuando tú lo pides. No lee ni toca nada más.") {
+            abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
+                .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, EnviarService::class.java).flattenToString()),
+                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         fila(caja, "Mostrar sobre otras apps", Settings.canDrawOverlays(this),
             "Solo para abrir la app que pediste (o a la que dijiste que sí) mientras ULTRON está en segundo plano. Sin esto te deja una notificación para tocarla.") {
