@@ -33,6 +33,16 @@
             android:textColor="#FFFFFF" />
 
         <Button
+            android:id="@+id/btnManual"
+            android:layout_width="48dp"
+            android:layout_height="52dp"
+            android:backgroundTint="#330000"
+            android:text="\?"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
             android:id="@+id/btnAjustes"
             android:layout_width="56dp"
             android:layout_height="52dp"

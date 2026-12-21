@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -161,7 +162,18 @@ class AjustesActivity : Activity() {
         pintarPermisos()
         pintarSpotify()
         antiRobo?.pintar()
+        irASeccion()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+    }
+
+    /** Desde el Manual: "IR A KEYS" / "IR A ANTI-ROBO" baja directo a esa tarjeta */
+    private fun irASeccion() {
+        val seccion = intent.getStringExtra("ir") ?: return
+        intent.removeExtra("ir")
+        val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.keyGroq)
+        val tarjeta = v.parent as View
+        val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
+        scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
     }
 
     private var entrenando = false

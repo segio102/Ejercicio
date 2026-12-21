@@ -123,6 +123,11 @@ object Ajustes {
         get() = s("intentos_log", "[]")
         set(v) = put("intentos_log", v)
 
+    /** Manual de bienvenida: se muestra hasta que le das "Ya entendí" */
+    var manualVisto: Boolean
+        get() = p.getBoolean("manual_visto", false)
+        set(v) = p.edit().putBoolean("manual_visto", v).apply()
+
     // ===== Solo mi voz =====
     /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
     var soloYo: Boolean

@@ -78,6 +78,13 @@
             </intent-filter>
         </activity>
 
+        <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
+        <activity
+            android:name=".ManualActivity"
+            android:exported="false"
+            android:label="Manual ULTRON"
+            android:screenOrientation="portrait" />
+
         <activity
             android:name=".AjustesActivity"
             android:exported="false"

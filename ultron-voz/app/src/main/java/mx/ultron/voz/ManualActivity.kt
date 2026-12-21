@@ -1,0 +1,166 @@
+package mx.ultron.voz
+
+import android.Manifest
+import android.app.Activity
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+
+/**
+ * MANUAL ULTRON: 5 pasos + "Cómo usarlo". La primera vez no se puede saltar
+ * (hasta "Ya entendí"). Después se abre cuando quieras con el botón "?".
+ */
+class ManualActivity : Activity() {
+    companion object {
+        private val EJEMPLOS = listOf(
+            "Oye ULTRON, mándale a Pedro hola" to "manda WhatsApp (te pregunta antes)",
+            "Oye ULTRON, pon en YouTube shorts de gatos" to "abre Shorts",
+            "Oye ULTRON, pon en Spotify Bad Bunny" to "pone música",
+            "Oye ULTRON, ¿qué dice aquí?" to "lee tu pantalla",
+            "Oye ULTRON, pícale a Enviar" to "pica el botón",
+            "Oye ULTRON, ¿qué hora es?" to "dice la hora sin internet",
+        )
+    }
+
+    private var paso = 0
+    private val dp by lazy { resources.displayMetrics.density }
+    private lateinit var caja: LinearLayout
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        Ajustes.init(this)
+        paso = b?.getInt("paso") ?: 0
+        val scroll = ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true }
+        caja = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((20 * dp).toInt(), (28 * dp).toInt(), (20 * dp).toInt(), (28 * dp).toInt())
+        }
+        scroll.addView(caja)
+        setContentView(scroll)
+    }
+
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putInt("paso", paso) }
+    override fun onResume() { super.onResume(); pintar() }   // al regresar de Ajustes se ve si ya quedó ✓
+
+    @Deprecated("La primera vez no se puede saltar el manual")
+    override fun onBackPressed() {
+        when {
+            paso > 0 -> { paso--; pintar() }
+            Ajustes.manualVisto -> super.onBackPressed()
+            else -> Toast.makeText(this, "Termina el manual primero 🙂", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun ok(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+
+    private fun pintar() {
+        caja.removeAllViews()
+        fun txt(t: String, tam: Float = 16f, color: String = "#FFFFFF", negrita: Boolean = false) = TextView(this).apply {
+            text = t; textSize = tam; setTextColor(Color.parseColor(color))
+            if (negrita) setTypeface(null, Typeface.BOLD)
+            setPadding(0, (10 * dp).toInt(), 0, 0)
+        }.also { caja.addView(it) }
+        fun boton(t: String, principal: Boolean = false, click: () -> Unit) = Button(this).apply {
+            text = t; setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (principal) "#FF1A1A" else "#330000"))
+            setOnClickListener { click() }
+        }.also {
+            caja.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (58 * dp).toInt()).apply { topMargin = (12 * dp).toInt() })
+        }
+
+        txt("MANUAL ULTRON", 26f, "#FF2A2A", true).apply { letterSpacing = 0.2f; gravity = Gravity.CENTER }
+        txt(if (paso < 5) "Paso ${paso + 1} de 5" else "Cómo usarlo", 14f, "#AAAAAA").gravity = Gravity.CENTER
+
+        when (paso) {
+            0 -> {
+                txt("1. PERMISOS", 20f, negrita = true)
+                txt("Ajustes > Apps > ULTRON > Permisos. Prende Micrófono, Notificaciones y Teléfono. Si no, no te escucho.")
+                val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
+                txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" +
+                    estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)), 15f, "#CCCCCC")
+                boton("ABRIR PERMISOS") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+            }
+            1 -> {
+                txt("2. VER Y USAR EL CEL", 20f, negrita = true)
+                txt("Para que pueda picarle a Enviar, escribir y leer tu pantalla: Ajustes > Accesibilidad > ULTRON > Prender. Google te va a pedir permiso, ponle Permitir.")
+                txt("⚠️ Android no deja prenderlo solo, tú lo tienes que prender manual.", 15f, "#FFB74D")
+                txt(estado("ULTRON ver y usar el cel", UltronAccessibilityService.activo(this)) + "\n" +
+                    estado("ULTRON auto-enviar WhatsApp", EnviarService.activo(this)), 15f, "#CCCCCC")
+                boton("ABRIR ACCESIBILIDAD") { Ajustes.verPantalla = true; abrir(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            }
+            2 -> {
+                txt("3. QUE NO SE APAGUE", 20f, negrita = true)
+                txt("Ajustes > Apps > ULTRON > Batería > Sin restricciones. Si no, Android me mata y dejo de escucharte.")
+                val sinRestriccion = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+                txt(estado("Batería sin restricciones", sinRestriccion), 15f, "#CCCCCC")
+                boton("ABRIR BATERÍA") {
+                    @Suppress("BatteryLife")
+                    val pedir = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+                    if (!sinRestriccion && abrir(pedir, avisar = false)) return@boton
+                    abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+                }
+            }
+            3 -> {
+                txt("4. TUS KEYS", 20f, negrita = true)
+                txt("Pega tu Key de Groq y tu Key de Fish Audio y pícale GUARDAR KEYS. Sin Keys solo jalo sin internet.")
+                txt(estado("Key de Groq", Ajustes.keyGroq.isNotEmpty()) + "\n" + estado("Key de Fish Audio", Ajustes.keyFish.isNotEmpty()), 15f, "#CCCCCC")
+                boton("IR A KEYS") { irAjustes("keys") }
+            }
+            4 -> {
+                txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)
+                txt("En Ajustes > Anti-Robo: Pon tu PIN de 4 a 6 dígitos, tu contacto de confianza y entrena tu voz diciendo 3 veces Oye ULTRON. Si te roban, manda desde otro cel: ULTRON BLOQUEAR + tu PIN")
+                txt(estado("PIN", AntiRobo.hayPin()) + "\n" + estado("Contacto de confianza", Ajustes.contactoConfianza.isNotBlank()) + "\n" +
+                    estado("Voz entrenada", MiVoz.entrenada()) + "\n" + estado("Anti-Robo prendido", Ajustes.antiRobo), 15f, "#CCCCCC")
+                boton("IR A ANTI-ROBO") { irAjustes("antirobo") }
+            }
+            else -> {
+                txt("CÓMO USARLO", 20f, negrita = true)
+                txt("Dime \"${Ajustes.palabraClave}\" y luego lo que quieres. Pícale \"Probar\" para mandarlo al chat:", 15f, "#CCCCCC")
+                for ((frase, hace) in EJEMPLOS) {
+                    txt("\"$frase\"\n→ $hace", 15f)
+                    boton("Probar") { terminar(frase.substringAfter(", ")) }
+                }
+            }
+        }
+
+        // Navegación
+        if (paso < 5) boton(if (paso == 4) "SIGUIENTE: CÓMO USARLO" else "Siguiente", principal = true) { paso++; pintar() }
+        else {
+            boton("YA ENTENDÍ", principal = true) { terminar(null) }
+            boton("EMPEZAR A USAR ULTRON", principal = true) { terminar(null) }
+        }
+        if (paso > 0) boton("Atrás") { paso--; pintar() }
+    }
+
+    private fun estado(que: String, listo: Boolean) = (if (listo) "✓ " else "✗ ") + que
+
+    private fun abrir(i: Intent, avisar: Boolean = true): Boolean = try { startActivity(i); true } catch (_: Exception) {
+        if (avisar) Toast.makeText(this, "No pude abrir esa pantalla. Búscala en Ajustes del cel.", Toast.LENGTH_LONG).show()
+        false
+    }
+
+    private fun irAjustes(seccion: String) = startActivity(Intent(this, AjustesActivity::class.java).putExtra("ir", seccion))
+
+    /** "Ya entendí": se marca visto y regresa al chat (con el comando de prueba si picaste "Probar") */
+    private fun terminar(probar: String?) {
+        Ajustes.manualVisto = true
+        val i = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        if (probar != null) i.putExtra("probar", probar)
+        startActivity(i)
+        finish()
+    }
+}

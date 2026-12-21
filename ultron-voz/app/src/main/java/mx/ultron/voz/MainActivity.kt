@@ -48,6 +48,10 @@ class MainActivity : Activity() {
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
+        findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
+        // Primera vez: el Manual va antes que todo
+        if (!Ajustes.manualVisto) startActivity(Intent(this, ManualActivity::class.java))
+        else probar(intent)
         aviso.setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         btnEscucha.setOnClickListener {
             // ON = escucha permanente con notificación. OFF = apagada del todo.
@@ -107,6 +111,19 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         sr?.destroy()
         super.onDestroy()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        probar(intent)
+    }
+
+    /** "Probar" del Manual: manda el comando de ejemplo al chat */
+    private fun probar(i: Intent?) {
+        val t = i?.getStringExtra("probar") ?: return
+        i.removeExtra("probar")
+        entrada.postDelayed({ Comandos.procesar(this, t) }, 400)
     }
 
     private fun enviar() {
