@@ -101,6 +101,14 @@ class AjustesActivity : Activity() {
             pintarPermisos()
         }
 
+        // ===== MODO FOCO =====
+        findViewById<Switch>(R.id.swFoco).setOnCheckedChangeListener { v, on ->
+            if (!v.isPressed) return@setOnCheckedChangeListener
+            if (on) { if (!Foco.activar(this, 60)) aviso("Modo foco 1 hora. Para silenciar el cel activa No molestar en PERMISOS.") }
+            else Foco.desactivar(this)
+            pintarFoco()
+        }
+
         // ===== ANTI-ROBO =====
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
 
@@ -162,6 +170,7 @@ class AjustesActivity : Activity() {
         pintarPermisos()
         pintarSpotify()
         antiRobo?.pintar()
+        pintarFoco()
         irASeccion()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
     }
@@ -174,6 +183,14 @@ class AjustesActivity : Activity() {
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
+    }
+
+    private fun pintarFoco() {
+        if (Ajustes.focoActivo && Ajustes.focoHasta in 1 until System.currentTimeMillis()) Foco.desactivar(this)
+        findViewById<Switch>(R.id.swFoco).isChecked = Ajustes.focoActivo
+        findViewById<TextView>(R.id.estadoFoco).text = if (Ajustes.focoActivo)
+            "🎯 Activo hasta las ${FechaVoz.decirHora(Ajustes.focoHasta)}. Solo pasan tu mamá y tu contacto de confianza."
+            else "Apagado. Dile: \"Oye ULTRON, ponme modo foco 1 hora\"."
     }
 
     private var entrenando = false
@@ -304,6 +321,10 @@ class AjustesActivity : Activity() {
             else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 5)
             Ajustes.calendarioPedido = true
         }
+        fila(caja, "No molestar (Modo Foco)", Foco.permisoNoMolestar(this),
+            "Para que el modo foco silencie el cel. Solo pasan alarmas, la voz de ULTRON y llamadas de tus favoritos; ULTRON te avisa si te escribe tu mamá o tu contacto de confianza.") {
+            abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), Intent(Settings.ACTION_SETTINGS))
+        }
         // Anti-Robo
         fila(caja, "SMS (Anti-Robo)", concedido(Manifest.permission.RECEIVE_SMS) && concedido(Manifest.permission.SEND_SMS),
             "Para recibir \"ULTRON BLOQUEAR + PIN\" por SMS y mandarle tu ubicación a tu contacto de confianza. Solo lee comandos de ULTRON.") {
@@ -315,8 +336,8 @@ class AjustesActivity : Activity() {
         }
         val ubi = concedido(Manifest.permission.ACCESS_FINE_LOCATION)
         val ubiSiempre = Build.VERSION.SDK_INT < 29 || concedido(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-        fila(caja, "Ubicación todo el tiempo (Anti-Robo)", ubi && ubiSiempre,
-            "Para mandar dónde está tu cel cuando lo pides con PIN, aunque esté guardado. Solo se manda a tu contacto de confianza.") {
+        fila(caja, "Ubicación (lugares y Anti-Robo)", ubi && ubiSiempre,
+            "Solo para avisarte cuando llegues a un lugar que tú me pediste. No se manda a internet. En Anti-Robo, solo se manda a tu contacto de confianza cuando lo pides con PIN. Pon \"Permitir todo el tiempo\" para que jale con el cel guardado.") {
             if (!ubi) requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 5)
             else if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 5)
         }

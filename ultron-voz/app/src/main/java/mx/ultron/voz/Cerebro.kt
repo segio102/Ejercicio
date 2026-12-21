@@ -78,6 +78,18 @@ object Cerebro {
         return r
     }
 
+    /** Pregunta suelta a Groq (sin historial). null si no hay key o falla. Responde en el hilo principal. */
+    fun simple(sistema: String, texto: String, listo: (String?) -> Unit) {
+        val kg = Ajustes.keyGroq
+        if (kg.isEmpty()) { listo(null); return }
+        hilo.execute {
+            val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", sistema))
+                .put(JSONObject().put("role", "user").put("content", texto))
+            val r = try { conRespaldo(msgs, kg) } catch (e: Exception) { Log.e("ULTRON", "Groq simple", e); null }
+            main.post { listo(r) }
+        }
+    }
+
     // ================= Buscar en internet =================
     /** Groq con internet; si falla, Wikipedia. Responde en el hilo principal. */
     fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {

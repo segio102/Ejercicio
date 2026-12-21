@@ -80,8 +80,21 @@ class NotisService : NotificationListenerService() {
         // Mensaje completo SOLO en RAM (20 máx, 30 min). Se lee cuando tú lo pides.
         NotificacionesService.agregar(quien, texto)
         val m = NotificacionesService.ultimo()
-        if (m != null && m.quien == quien) h.post {
+        if (m != null && m.quien == quien && !Ajustes.focoActivo) h.post {
             Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 $quien: $texto", m.decir())
+        }
+        // Modo foco: solo mamá y tu contacto de confianza pasan (con su mensaje). Los demás: burbuja callada.
+        if (Ajustes.focoActivo) {
+            val pasa = Foco.puedePasar(quienTitulo)
+            h.post {
+                if (!pasa) Historial.agregarEfimero("assistant", "📩 $quienTitulo te escribió, estás en modo foco")
+                else if (!Ajustes.bloqueado) {
+                    val dice = if (m != null && !m.oculto) "${Foco.nombreBonito(quienTitulo)} dice: $texto" else "${Foco.nombreBonito(quienTitulo)} te escribió."
+                    m?.leido = true
+                    Historial.agregarEfimero("assistant", dice); Voz.decir(dice)
+                }
+            }
+            return
         }
         // Avisa quién es, sin leer el mensaje hasta que digas "léelo"
         h.post {

@@ -55,7 +55,7 @@ object Tareas {
         val am = ctx.getSystemService(AlarmManager::class.java)
         val exacta = Sistema.alarmasExactas(ctx)
         try {
-            if (exacta && t.tipo == "alarma") {
+            if (exacta && (t.tipo == "alarma" || t.tipo == "resumen")) {
                 val ver = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
                 am.setAlarmClock(AlarmManager.AlarmClockInfo(t.cuando, ver), pi(ctx, t.id))
             } else if (exacta) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.cuando, pi(ctx, t.id))
@@ -86,6 +86,13 @@ object Tareas {
     fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
         val t = lista().firstOrNull { it.id == id } ?: return
         guardar(lista().filter { it.id != id })
+        // Modo foco: se acabó el tiempo
+        if (t.tipo == "foco") {
+            Foco.desactivar(ctx)
+            Sistema.notificar(ctx, "🎯 Se acabó el modo foco", "Ya te llegan tus notificaciones normal.")
+            if (!atrasada) { Historial.agregarEfimero("assistant", "Se acabó el modo foco."); Voz.decir("Se acabó el modo foco.") }
+            return
+        }
         val abrir = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val detener = PendingIntent.getBroadcast(ctx, id,
             Intent(ctx, AlarmaReceiver::class.java).setAction(AlarmaReceiver.DETENER).putExtra("id", id),
@@ -94,6 +101,8 @@ object Tareas {
         val extra = if (atrasada) " (con el cel apagado)" else ""
         val (titulo, texto, voz) = when (t.tipo) {
             "alarma" -> Triple("⏰ Alarma$extra", t.texto.ifEmpty { "Es hora." }, "Es hora. " + t.texto)
+            // Despertador con resumen: calendario + notas + mensajes de verdad, nunca inventados
+            "resumen" -> Triple("⏰ Buenos días$extra", "Tu resumen de hoy", Resumen.texto(ctx))
             "timer" -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
             else -> Triple("🔔 Recordatorio$extra", t.texto, "Recordatorio: ${t.texto}")
         }
@@ -102,7 +111,7 @@ object Tareas {
             canal = if (sonar) Sistema.CANAL_ALARMAS else Sistema.CANAL_AVISOS,
             insistente = sonar, acciones = if (sonar) listOf(accion) else emptyList())
         if (!atrasada) {
-            Historial.agregar("assistant", "$titulo: $texto", local = true)
+            if (t.tipo == "resumen") Historial.agregarEfimero("assistant", voz) else Historial.agregar("assistant", "$titulo: $texto", local = true)
             Voz.decir(voz.trim())
         }
     }
@@ -121,6 +130,27 @@ object Tareas {
         val hoy = Calendar.getInstance()
         val dia = if (c.get(Calendar.DAY_OF_YEAR) != hoy.get(Calendar.DAY_OF_YEAR)) " de mañana" else ""
         return "${c.get(Calendar.HOUR_OF_DAY)}:${"%02d".format(c.get(Calendar.MINUTE))}$dia"
+    }
+}
+
+/** Lo que dice el despertador con resumen. Solo lo que de verdad hay. */
+object Resumen {
+    fun texto(ctx: Context): String {
+        val ahora = Calendar.getInstance()
+        val p = StringBuilder("Ya son las ${FechaVoz.decirHora(ahora.timeInMillis)}, buenos días.")
+        if (Calendario.permiso(ctx)) {
+            val ev = Calendario.eventosDeHoy()
+            if (ev.isEmpty()) p.append(" Hoy no tienes nada en tu calendario.")
+            else p.append(" Hoy tienes ${ev.size} ${if (ev.size == 1) "cosa" else "cosas"} en tu calendario: " +
+                ev.joinToString(", ") { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" } + ".")
+        }
+        val notas = Notas.todas()
+        if (notas.isEmpty()) p.append(" No tienes notas apuntadas.")
+        else p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota apuntada" else "notas apuntadas"}: " +
+            notas.take(5).mapIndexed { i, n -> "${i + 1}, ${n.texto}" }.joinToString(". ") + ".")
+        val msgs = NotificacionesService.noLeidos().size
+        p.append(if (msgs == 0) " No tienes mensajes sin leer." else " Tienes $msgs ${if (msgs == 1) "mensaje" else "mensajes"} sin leer.")
+        return p.toString()
     }
 }
 
@@ -147,6 +177,7 @@ class InicioReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         Ajustes.init(ctx)
         Tareas.reprogramar(ctx)
+        Lugares.reprogramar(ctx)
         if (Ajustes.inicioAlPrender && Ajustes.segundoPlano) EscuchaService.iniciar(ctx, desdeAtras = true)
         // Anti-Robo: al volver a prender pide el PIN de ULTRON si estaba bloqueado, y revisa la SIM
         if (Ajustes.antiRobo) {

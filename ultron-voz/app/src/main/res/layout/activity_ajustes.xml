@@ -176,6 +176,22 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- ===== MODO FOCO ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="MODO FOCO" />
+            <Switch
+                android:id="@+id/swFoco"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Modo Foco (1 hora)" />
+            <TextView
+                android:id="@+id/estadoFoco"
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+        </LinearLayout>
+
         <!-- ===== ANTI-ROBO (para tu propio celular) ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="ANTI-ROBO" />

@@ -128,6 +128,13 @@ object Ajustes {
         get() = p.getBoolean("manual_visto", false)
         set(v) = p.edit().putBoolean("manual_visto", v).apply()
 
+    var focoActivo: Boolean
+        get() = p.getBoolean("foco_activo", false)
+        set(v) = p.edit().putBoolean("foco_activo", v).apply()
+    var focoHasta: Long
+        get() = p.getLong("foco_hasta", 0L)
+        set(v) = p.edit().putLong("foco_hasta", v).apply()
+
     var calendarioPedido: Boolean
         get() = p.getBoolean("calendario_pedido", false)
         set(v) = p.edit().putBoolean("calendario_pedido", v).apply()

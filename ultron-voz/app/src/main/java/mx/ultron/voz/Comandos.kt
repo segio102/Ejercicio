@@ -204,6 +204,12 @@ object Comandos {
             }
             return
         }
+        // ¿Contestando el cuestionario? (A, B o C)
+        if (Cuestionario.activo) {
+            val op = Cuestionario.opcionDicha(c)
+            if (op >= 0) { Historial.agregar("user", t, local = true); responder(Cuestionario.contestar(op)); return }
+            if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Listo, paré el cuestionario."); return }
+        }
         if (ejecutar(ctx, c, t)) return
         // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
         if (!hayInternet(ctx)) {
@@ -308,6 +314,9 @@ object Comandos {
             responder(if (l.isEmpty()) "No hay notificaciones nuevas." else "Tienes: " + l.joinToString(". ") + ".")
             return true
         }
+
+        // ----- 5.7: notas, foco, lugares, cuestionario, despertador con resumen -----
+        if (nuevos57(ctx, c, original, usuario)) return true
 
         // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
         ALARMA.find(c)?.let { m ->
@@ -758,6 +767,154 @@ object Comandos {
         if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Listo, ya te puse $titulo $cuando en tu calendario con alarma.")
         else responderLocal("Listo, ya te puse $titulo $cuando en tu calendario, te aviso 15 minutos antes.")
         burbujaEvento(Calendario.Evento(id, titulo, inicio, inicio + 3_600_000L, "", ""))
+    }
+
+    // ================= 5.7: Notas, Modo foco, Lugares, Cuestionario, Despertador con resumen, Batería =================
+    private val NOTA_PON = Regex("^(apuntame|apunta|anota|anotame|apunta que|anota que|guarda una nota|toma nota|haz una nota)\\s+(que\\s+)?(.+)$")
+    private val NOTA_LEE = Regex("^(que me apuntaste|que tengo apuntado|que me anotaste|que tengo anotado|leeme mis notas|lee mis notas|mis notas|que notas tengo|dime mis notas|cuales son mis notas)$")
+    private val NOTA_BORRA_TODAS = Regex("^(borra|borrame|elimina|quita) (todas )?(mis |las )?notas$")
+    private val NOTA_BORRA = Regex("^(borra|borrame|elimina|quita) (la |mi )?nota (de |que dice |que )?(.+)$")
+    private val FOCO_ON = Regex("^(ponme|pon|activa|prende|entra a|entra en|inicia)\\s+(el )?modo (foco|escuela|estudio|concentracion|tarea)\\s*(por |de |durante )?(.*)$")
+    private val FOCO_OFF = Regex("^(quitame|quita|desactiva|apaga|termina|sal del|salte del|sal de) (el )?modo (foco|escuela|estudio|concentracion|tarea)$")
+    private val LUGAR = Regex("^cuando (llegue|este|entre|salga|me vaya) (a|al|en|de|del) (la |el |mi |los |las )?(.+?),? (recuerdame|avisame|dime|que me recuerdes|me recuerdas) (que |de )?(.+)$")
+    private val LUGAR_AL_REVES = Regex("^(.+?) cuando (llegue|este|entre|salga|me vaya) (a|al|en|de|del) (la |el |mi |los |las )?(.+)$")
+    private val LUGAR_AQUI = Regex("^(este lugar es|aqui es|guarda este lugar como|guarda aqui como|este es|estoy en) (la |el |mi )?(casa|escuela|trabajo|chamba|metro|gym|gimnasio|oficina|.+)$")
+    private val QUIZ = Regex("^(hazme|haz|dame|ponme) (un |una )?(cuestionario|examen|quiz|prueba|preguntas) (de|sobre|del) (.+)$|^preguntame (de|sobre|del) (.+)$")
+    private val QUIZ_FIN = Regex("^(ya no|ya|para|parale|termina|cancela|basta|deja el|sal del) ?(el )?(cuestionario|examen|quiz)?$")
+    private val DESPIERTA_RESUMEN = Regex("^(despiertame|levantame|ponme el despertador|pon el despertador)\\s+(manana\\s+)?(a las|a la|para las)\\s+(.+?)\\s+con (mi |el |un )?resumen$")
+
+    private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+        // ----- Notas -----
+        if (!Regex("\\b(calendario|agenda)\\b").containsMatchIn(c)) NOTA_PON.find(c)?.let { m ->
+            val txt = tramo(original, c, m.groups[3]!!.range)
+            if (txt.isBlank()) return@let
+            usuario(); Notas.agregar(txt)
+            responder("Listo, ya te apunté: $txt.")
+            return true
+        }
+        if (c.matches(NOTA_LEE)) {
+            usuario()
+            val l = Notas.todas()
+            responder(if (l.isEmpty()) "No tienes notas apuntadas."
+                else "Tienes ${l.size} ${if (l.size == 1) "nota" else "notas"}: " + l.mapIndexed { i, n -> "${i + 1}. ${n.texto}" }.joinToString(", ") + ".")
+            return true
+        }
+        if (c.matches(NOTA_BORRA_TODAS)) {
+            usuario()
+            val n = Notas.todas().size
+            if (n == 0) responder("No tienes notas apuntadas.")
+            else preguntar("¿Borro todas tus notas? Son $n.", "No las borré.") { Notas.borrarTodas(); responder("Listo, borré todas tus notas.") }
+            return true
+        }
+        NOTA_BORRA.find(c)?.let { m ->
+            usuario()
+            val que = m.groupValues[4]
+            val nota = Notas.buscar(que).firstOrNull()
+            if (nota == null) responder("No tienes ninguna nota de $que.")
+            else preguntar("¿Borro la nota ${nota.texto}?", "No la borré.") { Notas.borrar(nota.id); responder("Listo, borré la nota.") }
+            return true
+        }
+        // ----- Modo foco -----
+        FOCO_ON.find(c)?.let { m ->
+            val resto = m.groupValues[5].trim()
+            val seg = if (resto.isEmpty()) 3600 else Horas.segundosDe(resto) ?: return@let
+            val min = (seg / 60).coerceAtLeast(1)
+            usuario()
+            val dnd = Foco.activar(ctx, min)
+            val tiempo = if (min % 60 == 0) (if (min == 60) "1 hora" else "${min / 60} horas") else "$min minutos"
+            if (dnd) responder("Listo, modo foco por $tiempo. Solo te aviso si te escribe tu mamá o tu contacto de confianza.")
+            else {
+                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar, te lo abro.")
+                try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+            }
+            return true
+        }
+        if (c.matches(FOCO_OFF)) {
+            usuario(); Foco.desactivar(ctx); responder("Listo, ya quité modo foco.")
+            return true
+        }
+        // ----- Recordatorio por lugar -----
+        LUGAR_AQUI.find(c)?.let { m ->
+            if (m.groupValues[1] == "estoy en" || m.groupValues[1] == "este es") return@let   // muy común en plática
+            usuario()
+            val nombre = tramo(original, c, m.groups[3]!!.range)
+            if (!Lugares.permiso(ctx)) { responder("Prende Ubicación en Ajustes para guardar lugares."); return true }
+            Lugares.guardarAqui(ctx, nombre) { ok ->
+                responder(if (ok) "Listo, ya sé dónde es $nombre." else "No pude saber dónde estás. Prende el GPS e intenta otra vez.")
+            }
+            return true
+        }
+        val lugar = LUGAR.find(c)?.let { m -> Triple(m.groupValues[3] + tramo(original, c, m.groups[4]!!.range), tramo(original, c, m.groups[7]!!.range), m.groupValues[1].startsWith("salg") || m.groupValues[1] == "me vaya") }
+            ?: if (RECUERDAME.containsMatchIn(c)) RECUERDAME.find(c)?.let { r ->
+                LUGAR_AL_REVES.find(r.groupValues[2])?.let { m ->
+                    val off = r.groups[2]!!.range.first
+                    Triple(m.groupValues[4] + tramo(original, c, (m.groups[5]!!.range.first + off)..(m.groups[5]!!.range.last + off)),
+                        tramo(original, c, (m.groups[1]!!.range.first + off)..(m.groups[1]!!.range.last + off)),
+                        m.groupValues[2].startsWith("salg") || m.groupValues[2] == "me vaya")
+                }
+            } else null
+        if (lugar != null) {
+            usuario()
+            val (donde, que, salir) = lugar
+            recordarEnLugar(ctx, donde, que, salir)
+            return true
+        }
+        if (c.matches(Regex("^(cancela|borra|quita) (los |mis )?recordatorios (por|de) lugar(es)?$"))) {
+            usuario(); val n = Lugares.cancelarTodos(ctx)
+            responder(if (n == 0) "No tenías recordatorios por lugar." else "Listo, quité $n.")
+            return true
+        }
+        // ----- Cuestionario -----
+        QUIZ.find(c)?.let { m ->
+            val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
+            usuario()
+            if (!hayInternet(ctx)) { responder("Para el cuestionario necesito internet."); return true }
+            if (Ajustes.keyGroq.isEmpty()) { responder("Para el cuestionario ponme tu key de Groq en Ajustes."); return true }
+            responder("Va, te hago 5 preguntas de $tema.")
+            Cuestionario.generarCuestionario(tema) { primera ->
+                if (primera == null) responder("No pude armar el cuestionario. Intenta otra vez.")
+                else responder("$primera Contesta A, B o C.")
+            }
+            return true
+        }
+        // ----- Despertador con resumen -----
+        DESPIERTA_RESUMEN.find(c)?.let { m ->
+            val hm = Horas.horaDe(m.groupValues[4]) ?: return@let
+            usuario()
+            val cuando = Tareas.proxima(hm.first, hm.second, manana = m.groupValues[2].isNotEmpty())
+            avisoExacta(ctx, Tareas.programar(ctx, "resumen", cuando, ""),
+                "Listo, te despierto ${FechaVoz.decirCuando(cuando)} con tu resumen: calendario, notas y mensajes.")
+            return true
+        }
+        return false
+    }
+
+    private fun recordarEnLugar(ctx: Context, donde: String, que: String, salir: Boolean) {
+        if (!Lugares.permiso(ctx)) { responder("Prende Ubicación en Ajustes para recordarte cosas por lugar."); return }
+        val aviso = { if (!Lugares.permisoSiempre(ctx)) " Ojo: prende Ubicación todo el tiempo en Ajustes para que jale con el cel guardado." else "" }
+        val listo = { lat: Double, lon: Double ->
+            Lugares.agregar(ctx, que, donde, lat, lon, salir)
+            responder("Listo, cuando ${if (salir) "salgas de" else "llegues a"} $donde te recuerdo $que." + aviso())
+        }
+        Lugares.lugarGuardado(donde)?.let { (lat, lon) -> listo(lat, lon); return }
+        val pedirDireccion = {
+            preguntarCual("¿Qué lugar es? Dime la dirección. O cuando estés ahí dime: este lugar es $donde.", "Va, no lo puse.") { _, dir ->
+                Lugares.buscarDireccion(ctx, dir) { r -> if (r == null) responder("No encontré esa dirección.") else listo(r.first, r.second) }
+            }
+        }
+        // Solo busca en el mapa si parece dirección (trae número o coma); "la escuela" sola no se adivina
+        if (Regex("\\d|,").containsMatchIn(donde) || donde.trim().split(" ").size >= 3)
+            Lugares.buscarDireccion(ctx, donde) { r -> if (r == null) pedirDireccion() else listo(r.first, r.second) }
+        else pedirDireccion()
+    }
+
+    /** EscuchaService: batería baja. Pregunta y SOLO apaga la escucha si dices "sí". */
+    fun preguntarBateria(ctx: Context, pct: Int) {
+        preguntar("Te queda $pct% de batería, ¿apago la escucha para que te dure? Dime sí o no.", "Va, sigo escuchando.") {
+            Ajustes.segundoPlano = false
+            EscuchaService.detener(ctx)
+            responder("Listo, apagué la escucha. Las alarmas y el Anti-Robo siguen.")
+        }
     }
 
     private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")

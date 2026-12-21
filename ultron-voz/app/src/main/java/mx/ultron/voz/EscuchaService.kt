@@ -91,6 +91,25 @@ class EscuchaService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
         nm.deleteNotificationChannel("escucha")
+        registerReceiver(bateria, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    }
+
+    // ===== Ahorro de batería: pregunta en 15%, 10% y 5%. Nunca apaga sin tu "sí". =====
+    private var ultimoAviso = 101
+    private val bateria = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val nivel = i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
+            val escala = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100)
+            val cargando = i.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0
+            if (nivel < 0 || escala <= 0) return
+            val pct = nivel * 100 / escala
+            if (cargando || pct > 20) { ultimoAviso = 101; return }
+            val umbral = listOf(15, 10, 5).firstOrNull { pct <= it && it < ultimoAviso } ?: return
+            if (pct > umbral) return
+            ultimoAviso = listOf(15, 10, 5).filter { pct <= it }.minOrNull() ?: umbral
+            Sistema.notificar(c, "🔋 Te queda $pct% de batería", "Dile a ULTRON \"sí\" para apagar la escucha y que te dure (alarmas y Anti-Robo siguen).")
+            Comandos.preguntarBateria(c, pct)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -119,6 +138,7 @@ class EscuchaService : Service() {
     }
 
     override fun onDestroy() {
+        try { unregisterReceiver(bateria) } catch (_: Exception) { }
         vivo = false
         Voz.quitarOyente(oyenteVoz)
         h.removeCallbacksAndMessages(null)

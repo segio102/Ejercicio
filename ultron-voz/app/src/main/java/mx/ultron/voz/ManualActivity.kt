@@ -38,6 +38,8 @@ class ManualActivity : Activity() {
             "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
             "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
+            "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
+            "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
     }
 
