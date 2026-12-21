@@ -32,7 +32,7 @@ object Cerebro {
         hilo.execute {
             var error = false
             val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
-                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; SE_ME_FUE }
+                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
             main.post {
                 Historial.pensando = false
                 if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
@@ -67,7 +67,7 @@ object Cerebro {
                     .put(JSONObject().put("role", "user").put("content", "App: $app\n\n${texto.take(5000)}"))
                 conRespaldo(msgs, kg)
             } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
-              catch (e: Exception) { Log.e("ULTRON", "resumirPantalla", e); error = true; SE_ME_FUE }
+              catch (e: Exception) { Log.e("ULTRON", "resumirPantalla", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
             main.post { listo(r, error) }
         }
     }
@@ -79,7 +79,8 @@ object Cerebro {
             try { groqModelo(GROQ_MODEL_RESPALDO, msgs, key) }
             catch (e2: Exception) {
                 Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
-                throw Falla(SE_ME_FUE)
+                // Sin internet: lo dice tal cual. Nunca inventa respuesta.
+                throw Falla(if (sinInternet(e) || sinInternet(e2)) SIN_INTERNET else SE_ME_FUE)
             }
         }
     }
@@ -101,14 +102,15 @@ object Cerebro {
     fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
         hilo.execute {
             val fallas = ArrayList<String>()
+            var red = false
             var r: String? = null
             if (Ajustes.keyGroq.isNotEmpty()) {
-                r = try { groqBusqueda(q, Ajustes.keyGroq) } catch (e: Exception) { fallas.add(e.message ?: "Búsqueda Groq falló"); null }
+                r = try { groqBusqueda(q, Ajustes.keyGroq) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Búsqueda Groq falló"); null }
             }
-            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { fallas.add(e.message ?: "Wikipedia falló"); null }
+            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Wikipedia falló"); null }
             val res = r
             if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
-            main.post { if (res != null) listo(res, false) else listo(SE_ME_FUE, true) }
+            main.post { if (res != null) listo(res, false) else listo(if (red) SIN_INTERNET else SE_ME_FUE, true) }
         }
     }
 

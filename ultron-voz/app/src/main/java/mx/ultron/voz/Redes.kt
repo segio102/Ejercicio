@@ -67,6 +67,18 @@ object Redes {
         }
     }
 
+    /** Sin tema: Shorts general. Con tema: búsqueda con el filtro de Shorts. */
+    fun abrirShorts(ctx: Context, tema: String) {
+        if (tema.isBlank()) {
+            abrirUrl(ctx, "https://www.youtube.com/shorts", YOUTUBE, "YouTube")
+            Comandos.responder("Abriendo Shorts.")
+        } else {
+            // sp=EgIQCQ%3D%3D es el filtro "Shorts" de la búsqueda de YouTube
+            abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(tema) + "&sp=EgIQCQ%253D%253D", YOUTUBE, "YouTube")
+            Comandos.responder("Abriendo Shorts de $tema.")
+        }
+    }
+
     private fun sesionYouTube(ctx: Context) = NotisService.sesiones(ctx).firstOrNull { it.packageName == YOUTUBE }
 
     fun pausarYouTube(ctx: Context) {

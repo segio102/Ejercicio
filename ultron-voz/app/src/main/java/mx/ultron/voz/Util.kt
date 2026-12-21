@@ -13,6 +13,24 @@ fun normalizar(s: String): String =
         .replace(Regex("\\s+"), " ")
         .trim()
 
+/** Lo que se dice cuando no hay internet (Groq o Fish) */
+const val SIN_INTERNET = "No tengo internet ahorita, no pude contestarte."
+const val SIN_INTERNET_VOZ = "No tengo internet ahorita, no pude hablar, pero aquí está escrito."
+
+/** ¿Falló por falta de internet? (UnknownHost, conexión abortada, timeout, sin ruta…) */
+fun sinInternet(e: Throwable?): Boolean {
+    var x = e
+    while (x != null) {
+        if (x is java.net.UnknownHostException || x is java.net.ConnectException || x is java.net.SocketTimeoutException ||
+            x is java.net.NoRouteToHostException || x is java.net.SocketException || x is javax.net.ssl.SSLException ||
+            x is java.io.InterruptedIOException) return true
+        val m = x.message?.lowercase() ?: ""
+        if ("unable to resolve host" in m || "connection abort" in m || "network is unreachable" in m || "failed to connect" in m) return true
+        x = x.cause
+    }
+    return false
+}
+
 /** Quita markdown para que la voz no lea asteriscos */
 fun limpiarMarkdown(t: String): String =
     t.replace(Regex("```[\\s\\S]*?```"), " ")

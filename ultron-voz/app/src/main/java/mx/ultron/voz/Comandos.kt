@@ -52,13 +52,17 @@ object Comandos {
     private val MANDAR = Regex("^(mandale|manda|mandar|enviale|envia|enviar|escribele)\\s+(un\\s+)?(mensaje|whatsapp|wasap|msj)?\\s*(de whatsapp\\s+|por whatsapp\\s+)?a\\s+(.+?)\\s+(que diga|que dice|diciendo|que)\\s+(.+)$")
     /** "Mándale a Pedro hola" (sin "que"): el nombre se saca buscando en tus contactos */
     private val MANDAR_SIN_QUE = Regex("^(mandale|manda|mandar|enviale|envia|enviar|escribele)\\s+(un\\s+)?(mensaje|whatsapp|wasap|msj)?\\s*(de whatsapp\\s+|por whatsapp\\s+)?a\\s+(.+)$")
-    private val CONTESTAR = Regex("^(contestale|respondele|contesta que|responde que|dile que)\\s+(que\\s+)?(.+)$")
+    /** "dile que…" sola ya NO es mandar (eso es platicar). Solo contéstale / respóndele. */
+    private val CONTESTAR = Regex("^(contestale|respondele|contesta que|responde que)\\s+(que\\s+)?(.+)$")
+    /** "dile a Pedro que ya voy" */
+    private val DILE_A = Regex("^(dile|avisale|comentale)\\s+a\\s+(.+?)\\s+que\\s+(.+)$")
     private val LLAMAR = Regex("^(llama|llamale|marca|marcale|haz una llamada)\\s+(a\\s+)?(.+)$")
     private val LLEVAME = Regex("^(llevame|como llego|ruta|navega|vamos)\\s+(a|al|hacia|hasta)\\s+(.+)$")
     // ----- YouTube, Instagram y TikTok -----
     private const val YT = "(youtube|you tube|yutub|yutu)"
     private const val IG = "(instagram|insta|ig)"
     private const val TT = "(tiktok|tik tok|tic toc|tic tok|tik toc|tictoc)"
+    private val YT_SHORTS = Regex("^(abre|abreme|pon|ponme|ve a|entra a|quiero ver|ver)\\s+(los\\s+|unos\\s+)?shorts(\\s+(de|en)\\s+$YT)?$")
     private val YT_PON = Regex("^(pon|ponme|reproduce|pon me)\\s+en\\s+$YT\\s+(a\\s+|el\\s+|la\\s+)?(.+)$")
     private val YT_BUSCA = Regex("^(busca|buscame|abre)\\s+en\\s+$YT\\s+(a\\s+)?(.+)$")
     private val YT_PAUSA = Regex("^(pausa|pausala|pausar|para|deten|detén)\\s+(el\\s+)?(video|youtube|you tube|el video de youtube)$")
@@ -273,10 +277,19 @@ object Comandos {
             }
             return true
         }
+        DILE_A.find(c)?.let { m ->
+            val nombre = m.groupValues[2]
+            // Solo si es alguien real (Contactos, Mis redes o un chat de WhatsApp). Si no, es plática normal.
+            if (!destinatarioReal(nombre)) return@let
+            usuario(); mandarWhatsApp(ctx, nombre, mensajeOriginal(original, m.groupValues[3]))
+            return true
+        }
         CONTESTAR.find(c)?.let { m ->
-            usuario()
             val n = NotisService.instancia
             val w = n?.ultimoWhats
+            // Nunca inventa destinatario: si el último chat no es alguien real (p. ej. Meta AI), es plática
+            if (w != null && !destinatarioReal(w.quien)) return@let
+            usuario()
             val msg = mensajeOriginal(original, m.groupValues[3])
             when {
                 n == null -> faltaNotis()
@@ -398,7 +411,7 @@ object Comandos {
             // "pon Peso Pluma en YouTube" / "busca Peso Pluma en YouTube": ya lo pediste, se abre directo
             usuario()
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+(youtube|you tube|yutub)\\s*$"), ""), m.groupValues[2])
-            if (m.groupValues[1].startsWith("busca")) Redes.buscarYouTube(ctx, q) else Redes.ponerYouTube(ctx, q)
+            youtube(ctx, q, poner = !m.groupValues[1].startsWith("busca"))
             return true
         }
         INTERNET.find(c)?.let { m ->
@@ -406,7 +419,7 @@ object Comandos {
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
             Historial.agregar("assistant", "Buscando $q…", local = true)
             Cerebro.buscar(q) { resp, error ->
-                if (error) responder("No pude buscar $q.")   // el error completo está en Log
+                if (error) responder(if (resp == SIN_INTERNET) resp else "No pude buscar $q.")   // el error completo está en Log
                 else responder(limpiarMarkdown(resp))
             }
             return true
@@ -456,8 +469,9 @@ object Comandos {
 
     // ================= YouTube, Instagram y TikTok =================
     private fun redes(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
-        YT_PON.find(c)?.let { m -> usuario(); Redes.ponerYouTube(ctx, mensajeOriginal(original, m.groupValues[4])); return true }
-        YT_BUSCA.find(c)?.let { m -> usuario(); Redes.buscarYouTube(ctx, mensajeOriginal(original, m.groupValues[4])); return true }
+        if (c.matches(YT_SHORTS)) { usuario(); Redes.abrirShorts(ctx, ""); return true }
+        YT_PON.find(c)?.let { m -> usuario(); youtube(ctx, mensajeOriginal(original, m.groupValues[4]), poner = true); return true }
+        YT_BUSCA.find(c)?.let { m -> usuario(); youtube(ctx, mensajeOriginal(original, m.groupValues[4]), poner = false); return true }
         if (c.matches(YT_PAUSA)) { usuario(); Redes.pausarYouTube(ctx); return true }
         if (c.matches(YT_SIGUE)) { usuario(); Redes.siguienteYouTube(ctx); return true }
 
@@ -490,6 +504,18 @@ object Comandos {
         return false
     }
 
+    /** "shorts" nunca se busca como video normal: abre Shorts (con tema si lo dijiste) */
+    private fun youtube(ctx: Context, q: String, poner: Boolean) {
+        val n = normalizar(q)
+        if (Regex("\\bshorts?\\b").containsMatchIn(n)) {
+            val tema = q.replace(Regex("(?i)\\b(youtube|los|unos|shorts?)\\b"), " ").trim()
+                .replace(Regex("(?i)^(de|del|sobre|con)\\s+"), "").replace(Regex("\\s+"), " ").trim()
+            Redes.abrirShorts(ctx, tema)
+            return
+        }
+        if (poner) Redes.ponerYouTube(ctx, q) else Redes.buscarYouTube(ctx, q)
+    }
+
     /**
      * Saca el @ de esa persona: guardado en Mis redes, o lo que dijiste si ya es un @ ("arroba pedro punto g").
      * Si no lo sabe pregunta "¿Cuál es el @ de Pedro en Instagram?" y lo guarda para la próxima.
@@ -506,6 +532,16 @@ object Comandos {
             }
         }
         preguntarArroba("¿Cuál es el @ de $quien en $red?")
+    }
+
+    /** ¿Es alguien que de verdad existe? Contactos, Mis redes, o un número. "Meta AI" y otros bots, no. */
+    private fun destinatarioReal(nombre: String): Boolean {
+        val n = normalizar(nombre)
+        if (n.contains(Regex("\\b(meta ai|meta|ai|ia|bot|chatgpt|gemini)\\b"))) return false
+        if (nombre.count { it.isDigit() } >= 8) return true
+        if (Contactos.buscar(nombre).isNotEmpty()) return true
+        if (Redes.arroba(nombre, Redes.RED_IG) != null || Redes.arroba(nombre, Redes.RED_TT) != null) return true
+        return NotisService.instancia?.chatDe(nombre) != null
     }
 
     private fun faltaNotis() = responder("Activa la lectura de notificaciones de ULTRON en Ajustes.")

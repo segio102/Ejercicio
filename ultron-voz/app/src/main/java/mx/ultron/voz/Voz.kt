@@ -75,17 +75,28 @@ object Voz {
         borrarAudiosViejos()
         estado(true)   // silencio mientras llega el audio nuevo: nunca se toca el anterior
         hilo.execute {
-            try {
-                val mp3 = audioFish(t, codigo, key, fija)
-                main.post {
-                    if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
-                    else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
-                }
-            } catch (e: Exception) {
-                main.post {
-                    if (g != gen) return@post
-                    error(e.message ?: "Voz Fish: error desconocido.")
-                    sistema(t, g, alTerminar)
+            var intento = 0
+            while (true) {
+                try {
+                    val mp3 = audioFish(t, codigo, key, fija)
+                    main.post {
+                        if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
+                        else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
+                    }
+                    return@execute
+                } catch (e: Exception) {
+                    val red = sinInternet(e)
+                    // Sin internet: reintenta Fish una sola vez
+                    if (red && intento == 0 && g == gen) { intento++; Log.w("ULTRON", "Fish sin internet, reintento: ${e.message}"); Thread.sleep(1200); continue }
+                    Log.e("ULTRON", "Fish falló", e)
+                    main.post {
+                        if (g != gen) return@post
+                        // El texto ya está en el chat; nunca se queda callado: voz del celular
+                        if (red) { if (!t.startsWith("No tengo internet")) error(SIN_INTERNET_VOZ) }
+                        else error(e.message ?: "Voz Fish: error desconocido.")
+                        sistema(t, g, alTerminar)
+                    }
+                    return@execute
                 }
             }
         }
