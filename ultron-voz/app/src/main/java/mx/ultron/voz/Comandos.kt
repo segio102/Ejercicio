@@ -178,7 +178,7 @@ object Comandos {
         val c = normalizar(t)
         esperandoComando = false
         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
-        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular protegido por ULTRON."); return }
+        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado, pon tu PIN."); return }
 
         // ¿Contestando "¿Cuál?"?
         val cual = elegirResp
@@ -325,11 +325,8 @@ object Comandos {
             return true
         }
         RECUERDAME.find(c)?.let { m ->
-            val r = recordatorio(mensajeOriginal(original, m.groupValues[2]))
             usuario()
-            if (r == null) { responder("¿A qué hora? Di por ejemplo: recuérdame tomar agua en 20 minutos."); return true }
-            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", r.first, r.second),
-                "Te recuerdo ${r.second} a las ${Tareas.decirHora(r.first)}.")
+            recordar(ctx, tramo(original, c, m.groups[2]!!.range))
             return true
         }
         if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|temporizadores|pendientes) (tengo|hay)$"))) {
@@ -349,6 +346,9 @@ object Comandos {
             responder(if (n == 0) "No había nada que cancelar." else "Listo, cancelé $n.")
             return true
         }
+
+        // ----- Calendario -----
+        if (calendario(ctx, c, original, usuario)) return true
 
         // ----- Linterna, WiFi, Bluetooth -----
         LINTERNA.find(c)?.let { m ->
@@ -585,6 +585,181 @@ object Comandos {
         if (Contactos.buscar(nombre).isNotEmpty()) return true
         if (Redes.arroba(nombre, Redes.RED_IG) != null || Redes.arroba(nombre, Redes.RED_TT) != null) return true
         return NotisService.instancia?.chatDe(nombre) != null
+    }
+
+    // ================= Calendario (CalendarContract del cel; nunca Groq, nunca inventa) =================
+    private const val CAL = "(calendario|agenda)"
+    private val CAL_PON1 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda|agenda|agendame)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\s+(.+)$")
+    private val CAL_PON2 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda)\\s+(.+?)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\b\\s*(.*)$")
+    private val CAL_AGENDA = Regex("^(agenda|agendame)\\s+(.+)$")
+    private val CAL_QUE = Regex("^(y )?(que|q) (tengo que hacer|tengo pendiente|tengo agendado|tengo|hay)\\b\\s*(.*)$")
+    private val CAL_MI_AGENDA = Regex("^(mi|ver mi|lee mi|leeme mi|dime mi) $CAL( de| para)?\\s*(.*)$")
+    private val CAL_PROXIMO = Regex("^(cual es |que es |dime )?(mi )?(proximo|siguiente) (evento|pendiente|cita|compromiso)( en mi $CAL)?$")
+    private val CAL_CUANDO = Regex("^(cuando|a que hora|que dia) (tengo|es|son|me toca|toca) (el |la |los |las |mi |mis )?(.+?)( en mi $CAL)?$")
+    private val CAL_BORRA1 = Regex("^(borra|borrame|elimina|quita|quitame|cancela)\\s+(el evento |la cita |el |la |mi )?(.+?)\\s+(de|del)\\s+(mi |el |la )?$CAL$")
+    private val CAL_BORRA2 = Regex("^(borra|borrame|elimina|quita|cancela)\\s+(el evento |la cita |el |la |mi )?(.+)$")
+    private val ALARMA_PARA = Regex("^(pon(me)?\\s+)?(una\\s+)?alarma\\s+(para|de)\\s+(el |la |mi )?(.+)$")
+
+    /** Texto original (con acentos) de un pedazo del texto normalizado */
+    private fun tramo(original: String, c: String, r: IntRange): String {
+        if (r.isEmpty()) return ""
+        val toks = Normalizer.normalize(original.trim(), Normalizer.Form.NFC).split(Regex("\\s+")).filter { normalizar(it).isNotEmpty() }
+        if (toks.joinToString(" ") { normalizar(it) } != c) return c.substring(r).trim()
+        val antes = c.substring(0, r.first).split(" ").count { it.isNotEmpty() }
+        val n = c.substring(r).split(" ").count { it.isNotEmpty() }
+        return toks.drop(antes).take(n).joinToString(" ").trim('¿', '?', '¡', '!', '.', ',')
+    }
+
+    /** Respuesta que NO se guarda en el historial (solo burbuja local + voz) */
+    private fun responderLocal(t: String, alTerminar: (() -> Unit)? = null) {
+        Historial.agregarEfimero("assistant", t)
+        Voz.decir(t, alTerminar = alTerminar)
+    }
+
+    private fun burbujaEvento(e: Calendario.Evento) =
+        Historial.agregarEvento("📅 ${e.titulo} - ${FechaVoz.corto(e.inicio, e.todoElDia)}", e.id, e.inicio)
+
+    private fun decirEvento(e: Calendario.Evento) =
+        if (e.todoElDia) "${FechaVoz.decirDia(e.inicio)} todo el día ${e.titulo}" else "${FechaVoz.decirCuando(e.inicio)} ${e.titulo}"
+
+    private fun calendario(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+        // ----- Agregar -----
+        val pon = CAL_PON1.find(c)?.let { tramo(original, c, it.groups[5]!!.range) }
+            ?: CAL_PON2.find(c)?.let { m -> (tramo(original, c, m.groups[2]!!.range) + " " + (m.groups[6]?.let { tramo(original, c, it.range) } ?: "")).trim() }
+            ?: CAL_AGENDA.find(c)?.let { m -> val p = FechaVoz.entender(m.groupValues[2]); if (p.tieneHora || p.dia != null) tramo(original, c, m.groups[2]!!.range) else null }
+        if (pon != null) {
+            usuario()
+            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
+            agregarAlCalendario(ctx, FechaVoz.entender(pon), alarma = false)
+            return true
+        }
+        // ----- Alarma para un evento -----
+        ALARMA_PARA.find(c)?.let { m ->
+            val que = tramo(original, c, m.groups[6]!!.range)
+            val plan = FechaVoz.entender(que)
+            val ev = if (Calendario.permiso(ctx)) Calendario.buscarEvento(plan.titulo).firstOrNull { it.inicio > System.currentTimeMillis() } else null
+            usuario()
+            when {
+                ev != null -> {
+                    avisoExacta(ctx, Tareas.programar(ctx, "alarma", ev.inicio, ev.titulo),
+                        "Listo, alarma para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.")
+                    burbujaEvento(ev)
+                }
+                !Calendario.permiso(ctx) && !plan.tieneHora -> responder(Calendario.SIN_PERMISO)
+                else -> agregarAlCalendario(ctx, plan, alarma = true)
+            }
+            return true
+        }
+        // ----- ¿Qué tengo hoy / mañana / el viernes? -----
+        val diaPedido: Pair<Long, String>? = run {
+            val rest = CAL_QUE.find(c)?.groupValues?.get(4) ?: CAL_MI_AGENDA.find(c)?.groupValues?.get(4) ?: return@run null
+            val enCal = Regex("\\b(en )?(mi |el |la )?$CAL\\b").containsMatchIn(rest) || CAL_MI_AGENDA.matches(c)
+            val r = rest.replace(Regex("\\b(en |de )?(mi |el |la )?$CAL\\b"), " ").replace(Regex("^\\s*(para|en|de)\\s+"), " ").trim()
+            if (r.isEmpty()) return@run if (enCal) System.currentTimeMillis() to "hoy" else null
+            val d = FechaVoz.soloDia(r) ?: return@run null
+            d.timeInMillis to FechaVoz.decirDia(d.timeInMillis)
+        }
+        if (diaPedido != null) {
+            usuario()
+            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
+            val (ms, cuando) = diaPedido
+            val l = Calendario.eventosDe(ms)
+            val Cuando = cuando.replaceFirstChar { it.uppercase() }
+            if (l.isEmpty()) responderLocal(if (cuando == "hoy") "Hoy no tienes nada en tu calendario, día libre." else "$Cuando no tienes nada en tu calendario.")
+            else {
+                val partes = l.map { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" }
+                val lista = if (partes.size == 1) partes[0] else partes.dropLast(1).joinToString(", ") + " y " + partes.last()
+                responderLocal("$Cuando tienes ${l.size}: $lista.")
+                l.forEach { burbujaEvento(it) }
+            }
+            return true
+        }
+        if (c.matches(CAL_PROXIMO)) {
+            usuario()
+            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
+            val e = Calendario.proximoEvento()
+            if (e == null) responderLocal("No tienes nada próximo en tu calendario.") else { responderLocal("Lo que sigue: ${decirEvento(e)}."); burbujaEvento(e) }
+            return true
+        }
+        // ----- ¿Cuándo tengo dentista? -----
+        CAL_CUANDO.find(c)?.let { m ->
+            val que = m.groupValues[4]
+            val conTengo = m.groupValues[2] == "tengo" || m.groupValues[2] == "me toca" || m.groupValues[5].isNotEmpty()
+            if (!Calendario.permiso(ctx)) { if (!conTengo) return@let; usuario(); responder(Calendario.SIN_PERMISO); return true }
+            val e = Calendario.buscarEvento(que).firstOrNull { it.fin > System.currentTimeMillis() }
+            if (e == null && !conTengo) return@let          // "¿cuándo es navidad?" es plática
+            usuario()
+            if (e == null) responderLocal("No encontré $que en tu calendario.")
+            else { responderLocal("Tienes ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) + " todo el día" else FechaVoz.decirCuando(e.inicio)}."); burbujaEvento(e) }
+            return true
+        }
+        // ----- Borrar (siempre pregunta) -----
+        val borrar = CAL_BORRA1.find(c)?.let { it.groupValues[3] to true } ?: CAL_BORRA2.find(c)?.let { it.groupValues[3] to false }
+        if (borrar != null) {
+            val (que, dijoCal) = borrar
+            if (!Calendario.permiso(ctx)) { if (!dijoCal) return false; usuario(); responder(Calendario.SIN_PERMISO); return true }
+            val ahora = System.currentTimeMillis()
+            val l = Calendario.buscarEvento(que)
+            val e = l.firstOrNull { it.fin > ahora } ?: l.lastOrNull()
+            if (e == null) { if (!dijoCal) return false; usuario(); responderLocal("No encontré $que en tu calendario."); return true }
+            usuario()
+            preguntarBorrar(e)
+            return true
+        }
+        return false
+    }
+
+    /** "Recuérdame llamar a Pedro en 10 minutos": alarma propia (AlarmaReceiver) + evento en el calendario si hay permiso */
+    private fun recordar(ctx: Context, que: String) {
+        val plan = FechaVoz.entender(que)
+        val titulo = plan.titulo.ifEmpty { "lo que me pediste" }
+        if (!plan.tieneHora) {
+            preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no te lo recuerdo.") { c2, o ->
+                val extra = if (Regex("^(a las|a la|en |al |dentro de|manana|hoy|el |pasado)").containsMatchIn(c2)) o else "a las $o"
+                if (!FechaVoz.entender(extra).tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: en 10 minutos o a las 5."); return@preguntarCual }
+                recordar(ctx, "$que $extra")
+            }
+            return
+        }
+        val cuando = plan.inicio() ?: return
+        val exacta = Tareas.programar(ctx, "recordatorio", cuando, titulo)
+        val texto = "Listo, te recuerdo $titulo ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}."
+        if (exacta) responderLocal(texto) else responderLocal("$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
+        if (Calendario.permiso(ctx)) Calendario.agregarEvento(titulo, cuando, cuando + 30 * 60_000L, "Recordatorio de ULTRON", -1)?.let { id ->
+            burbujaEvento(Calendario.Evento(id, titulo, cuando, cuando + 30 * 60_000L, "", ""))
+        }
+    }
+
+    private fun preguntarBorrar(e: Calendario.Evento) {
+        preguntar("¿Borro ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")}?", siNo = "No lo borré.") {
+            if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo}.") }
+            else responderLocal("No pude borrarlo.")
+        }
+    }
+
+    /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
+    private fun agregarAlCalendario(ctx: Context, plan: FechaVoz.Plan, alarma: Boolean) {
+        val titulo = plan.titulo.ifEmpty { "Evento" }
+        if (!plan.tieneHora) {
+            if (plan.dia == null) preguntarCual("¿Para cuándo lo pongo? ¿Hoy, mañana o qué día?", siNo = "Va, no lo puse.") { _, o ->
+                val p = FechaVoz.entender(o)
+                if (!p.tieneHora && p.dia == null) { responderLocal("No te entendí la fecha. Di por ejemplo: mañana a las 5."); return@preguntarCual }
+                agregarAlCalendario(ctx, FechaVoz.Plan(titulo, p.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = p.diaSemana }, alarma)
+            } else preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no lo puse.") { c2, o ->
+                val p = FechaVoz.entender(if (Regex("^(a las|a la|en |al |para las)").containsMatchIn(c2)) o else "a las $o")
+                if (!p.tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: a las 5."); return@preguntarCual }
+                agregarAlCalendario(ctx, FechaVoz.Plan(titulo, plan.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = plan.diaSemana }, alarma)
+            }
+            return
+        }
+        if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return }
+        val inicio = plan.inicio() ?: return
+        val id = Calendario.agregarEvento(titulo, inicio, inicio + 3_600_000L, "Lo puso ULTRON", if (alarma) -1 else 15)
+        if (id == null) { responderLocal(Calendario.SIN_CALENDARIO); return }
+        val cuando = FechaVoz.decirCuando(inicio)
+        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Listo, ya te puse $titulo $cuando en tu calendario con alarma.")
+        else responderLocal("Listo, ya te puse $titulo $cuando en tu calendario, te aviso 15 minutos antes.")
+        burbujaEvento(Calendario.Evento(id, titulo, inicio, inicio + 3_600_000L, "", ""))
     }
 
     private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")
@@ -859,44 +1034,9 @@ object Comandos {
         return cuando to palabras.joinToString(" ").trim().ifEmpty { "lo que me pediste" }
     }
 
-    // ================= Horas y números =================
-    private val NUMEROS = mapOf(
-        "un" to 1, "una" to 1, "uno" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5, "seis" to 6,
-        "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "quince" to 15,
-        "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cuarenta y cinco" to 45, "sesenta" to 60, "noventa" to 90
-    )
-
-    private fun numero(s: String): Int? = s.trim().toIntOrNull() ?: NUMEROS[s.trim()]
-
-    /** "7", "7:30", "7 y media", "siete y cuarto de la tarde", "7 30 pm" → (hora 0-23, minutos) */
-    fun horaDe(s: String): Pair<Int, Int>? {
-        val t = s.replace(Regex("\\b(a m|am)\\b"), "de la manana").replace(Regex("\\b(p m|pm)\\b"), "de la tarde")
-        val m = Regex("^(\\d{1,2}|[a-z]+)(?:[: ](\\d{2}))?(?:\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(?:\\s+(?:de la|en la|por la)\\s+(manana|tarde|noche|madrugada))?").find(t)
-            ?: return null
-        var hh = numero(m.groupValues[1]) ?: return null
-        var mm = m.groupValues[2].toIntOrNull() ?: when (val y = m.groupValues[3]) {
-            "" -> 0; "media" -> 30; "cuarto" -> 15; else -> numero(y) ?: 0
-        }
-        if (hh !in 0..23 || mm !in 0..59) return null
-        when (m.groupValues[4]) {
-            "tarde", "noche" -> if (hh in 1..11) hh += 12
-            "manana", "madrugada" -> if (hh == 12) hh = 0
-        }
-        return hh to mm
-    }
-
-    /** "10 minutos", "una hora", "media hora", "30 segundos", "1 hora y 20 minutos" → segundos */
-    fun segundosDe(s: String): Int? {
-        if (Regex("^media hora").containsMatchIn(s)) return 1800
-        if (Regex("^medio minuto").containsMatchIn(s)) return 30
-        var total = 0
-        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
-        for (m in r.findAll(s)) {
-            val n = numero(m.groupValues[1]) ?: continue
-            total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
-        }
-        return total.takeIf { it > 0 }
-    }
+    // ================= Horas y números (viven en Horas, Calendario.kt) =================
+    fun horaDe(s: String) = Horas.horaDe(s)
+    fun segundosDe(s: String) = Horas.segundosDe(s)
 
     private fun duracion(seg: Int): String {
         val h = seg / 3600; val m = seg % 3600 / 60; val s = seg % 60

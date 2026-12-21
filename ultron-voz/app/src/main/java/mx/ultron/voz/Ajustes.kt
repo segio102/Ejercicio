@@ -128,6 +128,10 @@ object Ajustes {
         get() = p.getBoolean("manual_visto", false)
         set(v) = p.edit().putBoolean("manual_visto", v).apply()
 
+    var calendarioPedido: Boolean
+        get() = p.getBoolean("calendario_pedido", false)
+        set(v) = p.edit().putBoolean("calendario_pedido", v).apply()
+
     // ===== Solo mi voz =====
     /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
     var soloYo: Boolean

@@ -296,6 +296,14 @@ class AjustesActivity : Activity() {
             "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
             pedir(Manifest.permission.CALL_PHONE)
         }
+        fila(caja, "Calendario", Calendario.permiso(this),
+            "Para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.") {
+            val p = Manifest.permission.READ_CALENDAR
+            if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 5)
+            Ajustes.calendarioPedido = true
+        }
         // Anti-Robo
         fila(caja, "SMS (Anti-Robo)", concedido(Manifest.permission.RECEIVE_SMS) && concedido(Manifest.permission.SEND_SMS),
             "Para recibir \"ULTRON BLOQUEAR + PIN\" por SMS y mandarle tu ubicación a tu contacto de confianza. Solo lee comandos de ULTRON.") {

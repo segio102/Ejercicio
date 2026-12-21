@@ -35,6 +35,9 @@ class ManualActivity : Activity() {
             "Oye ULTRON, ¿qué hora es?" to "dice la hora sin internet",
             "Oye ULTRON, léeme mis mensajes" to "te lee los últimos 3 con texto completo",
             "Oye ULTRON, ¿qué me dijo Pedro?" to "te lee lo que te dijo Pedro",
+            "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
+            "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
+            "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
         )
     }
 
@@ -94,10 +97,13 @@ class ManualActivity : Activity() {
                 val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
                 txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" +
                     estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)) + "\n" +
-                    estado("Leer notificaciones", NotisService.activo(this)), 15f, "#CCCCCC")
+                    estado("Leer notificaciones", NotisService.activo(this)) + "\n" +
+                    estado("Calendario", Calendario.permiso(this)), 15f, "#CCCCCC")
                 boton("ABRIR PERMISOS") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
                 txt("Leer notificaciones: para que pueda leerte lo que dice el mensaje, no solo quién te escribió. Solo lo lee cuando tú le dices 'léeme mis mensajes'.", 14f, "#AAAAAA")
                 boton("ACTIVAR LEER NOTIFICACIONES") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                txt("Calendario: para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.", 14f, "#AAAAAA")
+                boton("ACTIVAR CALENDARIO") { pedirCalendario() }
             }
             1 -> {
                 txt("2. VER Y USAR EL CEL", 20f, negrita = true)
@@ -149,6 +155,21 @@ class ManualActivity : Activity() {
             boton("EMPEZAR A USAR ULTRON", principal = true) { terminar(null) }
         }
         if (paso > 0) boton("Atrás") { paso--; pintar() }
+    }
+
+    /** Pide Calendario; si ya dijiste "no" dos veces, Android solo deja prenderlo en Ajustes de la app */
+    private fun pedirCalendario() {
+        if (Calendario.permiso(this)) return
+        val p = Manifest.permission.READ_CALENDAR
+        if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
+            abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 9)
+        Ajustes.calendarioPedido = true
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        pintar()
     }
 
     private fun estado(que: String, listo: Boolean) = (if (listo) "✓ " else "✗ ") + que

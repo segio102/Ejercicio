@@ -19,6 +19,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
 /** Chat tipo ChatGPT: burbujas, caja de texto y micrófono. */
 class MainActivity : Activity() {
@@ -141,6 +142,7 @@ class MainActivity : Activity() {
         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
         for (m in lista) {
             burbuja(m.texto, m.rol == "user")
+            if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
             if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
                 text = "🔊 Leer en voz alta"
@@ -152,6 +154,28 @@ class MainActivity : Activity() {
         }
         if (Historial.pensando) burbuja("Pensando…", false)
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    /** 📅 "Ver en Calendario" y "Borrar" (pregunta antes de borrar) */
+    private fun botonesEvento(m: Mensaje) {
+        val dp = resources.displayMetrics.density
+        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun b(t: String, click: () -> Unit) = fila.addView(Button(this).apply {
+            text = t; setTextColor(Color.WHITE); textSize = 13f
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
+            setOnClickListener { click() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
+        b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
+        b("Borrar") {
+            android.app.AlertDialog.Builder(this)
+                .setMessage("¿Borro ${m.texto.removePrefix("📅 ")} de tu calendario?")
+                .setPositiveButton("Sí, bórralo") { _, _ ->
+                    if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
+                    else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
+                }
+                .setNegativeButton("No", null).show()
+        }
+        mensajes.addView(fila)
     }
 
     private fun burbuja(texto: String, mio: Boolean) {

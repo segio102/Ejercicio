@@ -4,7 +4,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
-data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "")
+data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "",
+                   val eventoId: Long = 0L, val eventoInicio: Long = 0L)
 
 /** Historial del chat. Úsalo solo desde el hilo principal. */
 object Historial {
@@ -38,8 +39,20 @@ object Historial {
     /** Quita las burbujas 📩 de antes de [limite] (30 min) */
     fun quitarEfimeros(limite: Long) {
         cargar()
-        if (lista.removeAll { it.efimero && it.hora < limite }) avisar()
+        if (lista.removeAll { it.rol == "whats" && it.hora < limite }) avisar()
     }
+
+    /** Burbuja que se ve en el chat pero NO se guarda (respuestas del calendario) */
+    fun agregarEfimero(rol: String, texto: String) {
+        cargar(); lista.add(Mensaje(rol, texto, local = true, efimero = true, hora = System.currentTimeMillis())); avisar()
+    }
+
+    /** Burbuja 📅 con botones "Ver en Calendario" y "Borrar" (no se guarda) */
+    fun agregarEvento(texto: String, id: Long, inicio: Long) {
+        cargar(); lista.add(Mensaje("evento", texto, local = true, efimero = true, hora = System.currentTimeMillis(), eventoId = id, eventoInicio = inicio)); avisar()
+    }
+
+    fun quitarEvento(id: Long) { cargar(); if (lista.removeAll { it.rol == "evento" && it.eventoId == id }) avisar() }
 
     fun oyente(f: () -> Unit) { oyentes.add(f) }
     fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }

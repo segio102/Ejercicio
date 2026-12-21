@@ -13,6 +13,9 @@
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <!-- "Mándale a Pedro…" y "llama a Pedro": busca el número en tus contactos -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Calendario del cel (CalendarContract): poner eventos, "qué tengo hoy". Nada a internet -->
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Que Android no cierre a ULTRON con la pantalla apagada -->
