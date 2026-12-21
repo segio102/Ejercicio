@@ -297,7 +297,7 @@ class AjustesActivity : Activity() {
             pedir(Manifest.permission.CALL_PHONE)
         }
         fila(caja, "Calendario", Calendario.permiso(this),
-            "Para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.") {
+            "Para ponerte eventos y decirte qué tienes hoy. Solo en tu cel") {
             val p = Manifest.permission.READ_CALENDAR
             if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))

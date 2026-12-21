@@ -364,10 +364,10 @@ object Comandos {
             val wifi = m.groupValues[3].startsWith("wi")
             val nombre = if (wifi) "WiFi" else "Bluetooth"
             // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
-            preguntar("Android no me deja cambiar el $nombre solo. Esto ocupa abrir el panel de $nombre, ¿lo abro?", "Cancelado.") {
-                val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-                Sistema.abrir(ctx, i, "el panel de $nombre")
-            }
+            // Sin preguntar (solo llamadas y WhatsApp piden "sí")
+            responder("Android no me deja cambiar el $nombre solo. Te abro el panel de $nombre.")
+            val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+            Sistema.abrir(ctx, i, "el panel de $nombre")
             return true
         }
 
@@ -376,11 +376,9 @@ object Comandos {
         LLEVAME.find(c)?.let { m ->
             usuario()
             val lugar = mensajeOriginal(original, m.groupValues[3])
-            preguntar("Esto ocupa abrir Maps, ¿lo abro?", "Cancelado.") {
-                Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
-                    .setPackage("com.google.android.apps.maps"), "Maps")
-                responder("Ruta a $lugar.")
-            }
+            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
+                .setPackage("com.google.android.apps.maps"), "Maps")
+            responder("Ruta a $lugar.")
             return true
         }
 
@@ -703,7 +701,7 @@ object Comandos {
             val e = l.firstOrNull { it.fin > ahora } ?: l.lastOrNull()
             if (e == null) { if (!dijoCal) return false; usuario(); responderLocal("No encontré $que en tu calendario."); return true }
             usuario()
-            preguntarBorrar(e)
+            borrarDelCalendario(e)
             return true
         }
         return false
@@ -730,11 +728,11 @@ object Comandos {
         }
     }
 
-    private fun preguntarBorrar(e: Calendario.Evento) {
-        preguntar("¿Borro ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")}?", siNo = "No lo borré.") {
-            if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo}.") }
-            else responderLocal("No pude borrarlo.")
-        }
+    private fun borrarDelCalendario(e: Calendario.Evento) {
+        // Sin preguntar (solo llamadas y WhatsApp piden "sí"): lo borra y te dice cuál fue
+        val cuando = if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")
+        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo} $cuando.") }
+        else responderLocal("No pude borrarlo.")
     }
 
     /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
@@ -943,10 +941,8 @@ object Comandos {
             responder("Poniendo $q.")
             return
         }
-        preguntar("Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
-            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
-            responder("Buscando $q en Spotify.")
-        }
+        Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
+        responder("Buscando $q en Spotify.")
     }
 
     /**
@@ -955,10 +951,10 @@ object Comandos {
     private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
         if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
         else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
-        else preguntar("Spotify no está abierto. Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
+        else {
             val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
             if (i == null) responder("No tienes la app de Spotify.")
-            else { responder("Abriendo Spotify."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
+            else { responder("Spotify no estaba abierto, lo abro."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
         }
     }
 

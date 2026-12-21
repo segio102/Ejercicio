@@ -166,14 +166,9 @@ class MainActivity : Activity() {
             setOnClickListener { click() }
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
         b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
-        b("Borrar") {
-            android.app.AlertDialog.Builder(this)
-                .setMessage("¿Borro ${m.texto.removePrefix("📅 ")} de tu calendario?")
-                .setPositiveButton("Sí, bórralo") { _, _ ->
-                    if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
-                    else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
-                }
-                .setNegativeButton("No", null).show()
+        b("Borrar") {   // sin preguntar: solo llamadas y WhatsApp piden "sí"
+            if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
+            else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
         }
         mensajes.addView(fila)
     }
