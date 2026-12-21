@@ -100,6 +100,27 @@ class AjustesActivity : Activity() {
             pintarPermisos()
         }
 
+        // ===== MI VOZ =====
+        val palabra = findViewById<EditText>(R.id.palabraClave)
+        val nombre = findViewById<EditText>(R.id.miNombre)
+        if (Ajustes.palabraClave != WakeWord.DEFAULT) palabra.setText(Ajustes.palabraClave)
+        nombre.setText(Ajustes.miNombre)
+        findViewById<Button>(R.id.btnGuardarPalabra).setOnClickListener {
+            Ajustes.palabraClave = palabra.text.toString().trim().ifEmpty { WakeWord.DEFAULT }
+            Ajustes.miNombre = nombre.text.toString()
+            EscuchaService.instancia?.actualizarEscucha()
+            Toast.makeText(this, "Ahora dime \"${Ajustes.palabraClave}\"", Toast.LENGTH_SHORT).show()
+        }
+        val swSoloYo = findViewById<Switch>(R.id.swSoloYo)
+        swSoloYo.isChecked = Ajustes.soloYo
+        swSoloYo.setOnCheckedChangeListener { _, on ->
+            Ajustes.soloYo = on
+            EscuchaService.instancia?.actualizarEscucha()
+            pintarMiVoz()
+        }
+        pintarMiVoz()
+        findViewById<Button>(R.id.btnEntrenarVoz).setOnClickListener { entrenarVoz() }
+
         // ===== MIS REDES =====
         val redes = findViewById<EditText>(R.id.redes)
         findViewById<Button>(R.id.btnGuardarRedes).setOnClickListener {
@@ -137,6 +158,55 @@ class AjustesActivity : Activity() {
         pintarPermisos()
         pintarSpotify()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+    }
+
+    private var entrenando = false
+
+    private fun pintarMiVoz(extra: String = "") {
+        val t = findViewById<TextView>(R.id.estadoMiVoz)
+        t.text = when {
+            !Ajustes.soloYo -> "Modo fiesta: le hace caso a cualquiera que diga \"${Ajustes.palabraClave}\"."
+            Build.VERSION.SDK_INT < 33 -> "Tu Android es menor a 13: solo se usa la palabra clave, no se puede verificar la voz."
+            Ajustes.audioPropioNoJala -> "El reconocedor de voz de tu cel no deja verificar la voz: solo se usa la palabra clave."
+            !MiVoz.entrenada() -> "Falta entrenar tu voz. Mientras, le hace caso a cualquiera que diga la palabra clave."
+            else -> "✓ Voz entrenada: solo te hace caso a ti."
+        } + extra
+        findViewById<Button>(R.id.btnEntrenarVoz).text = if (MiVoz.entrenada()) "Volver a entrenar mi voz" else "Entrenar mi voz"
+    }
+
+    /** Dices 3 veces "Oye ULTRON". Se graba solo en memoria, se sacan 13 números y el audio se tira. */
+    private fun entrenarVoz() {
+        if (entrenando) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 5); return
+        }
+        entrenando = true
+        val estado = findViewById<TextView>(R.id.estadoMiVoz)
+        val frase = Ajustes.palabraClave
+        EscuchaService.instancia?.pausar()
+        Voz.parar()
+        Thread {
+            val tomas = ArrayList<MiVoz.Huella>()
+            var intentos = 0
+            while (tomas.size < 3 && intentos < 6) {
+                intentos++
+                runOnUiThread { estado.text = "🎙 Di \"$frase\" (${tomas.size + 1} de 3)…" }
+                Thread.sleep(500)
+                val (pcm, n) = try { MiVoz.grabar(2500) } catch (e: Exception) { ShortArray(0) to 0 }
+                val h = MiVoz.huella(pcm, n)
+                if (h == null) { runOnUiThread { estado.text = "No te oí bien. Otra vez, un poco más fuerte…" }; Thread.sleep(1200) }
+                else tomas.add(h)
+            }
+            runOnUiThread {
+                entrenando = false
+                EscuchaService.instancia?.reanudar()
+                if (tomas.size < 3) { pintarMiVoz("\nNo se pudo entrenar: busca un lugar sin ruido e intenta otra vez."); return@runOnUiThread }
+                val propio = MiVoz.guardar(tomas)
+                Ajustes.audioPropioNoJala = false   // con voz nueva se vuelve a intentar
+                EscuchaService.instancia?.actualizarEscucha()
+                pintarMiVoz("\nTe pareces a ti mismo ${(propio * 100).toInt()}% entre las 3 tomas.")
+            }
+        }.start()
     }
 
     private fun pintarSpotify() {

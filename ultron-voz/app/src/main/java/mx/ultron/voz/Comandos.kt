@@ -117,15 +117,15 @@ object Comandos {
             (elegirResp != null && ahora < limiteElegir)
     }
 
-    /** Solo dijiste "Ultron": contesta y espera el comando 6 segundos (contados al terminar de hablar) */
+    /** Solo dijiste "Oye ULTRON": contesta y espera el comando 10 segundos (contados al terminar de hablar) */
     fun esperarComando() {
         esperandoComando = true
         limiteComando = Long.MAX_VALUE
         val turno = ++turnoComando
         Voz.decir(A_SUS_ORDENES) {
             if (turno != turnoComando || !esperandoComando) return@decir
-            limiteComando = SystemClock.elapsedRealtime() + 6000
-            vencer(6000, 0) { if (turno == turnoComando) esperandoComando = false }   // vuelve a esperar "Ultron"
+            limiteComando = SystemClock.elapsedRealtime() + WakeWord.VENTANA_MS
+            vencer(WakeWord.VENTANA_MS, 0) { if (turno == turnoComando) esperandoComando = false }   // se vuelve a dormir
         }
     }
 
@@ -240,7 +240,7 @@ object Comandos {
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
             usuario(); Ajustes.escuchaActiva = false
             EscuchaService.instancia?.actualizarEscucha()
-            responder("Me duermo. Di Ultron, despierta.")
+            responder("Me duermo. Di ${Ajustes.palabraClave}, despierta.")
             return true
         }
         if (c.matches(Regex("^(despierta|despiertate|enciendete|prendete|activate)\\b.*"))) {

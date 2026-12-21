@@ -1,169 +1,166 @@
-ULTRON Voz 5.0 - archivos que cambiaron (desde la 4.9)
-Ver y usar el cel (Accesibilidad, todo local)
+ULTRON Voz 5.1 - archivos que cambiaron (desde la 5.0)
+Solo mi voz: palabra clave + huella de voz local
 
 Lista:
-  app/src/main/AndroidManifest.xml
+  app/src/main/java/mx/ultron/voz/Ajustes.kt
   app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-  app/src/main/java/mx/ultron/voz/Cerebro.kt
   app/src/main/java/mx/ultron/voz/Comandos.kt
-  app/src/main/java/mx/ultron/voz/PantallaService.kt (BORRADO)
-  app/src/main/java/mx/ultron/voz/Sistema.kt
-  app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+  app/src/main/java/mx/ultron/voz/EscuchaService.kt
+  app/src/main/java/mx/ultron/voz/MiVoz.kt
+  app/src/main/java/mx/ultron/voz/WakeWord.kt
   app/src/main/res/layout/activity_ajustes.xml
-  app/src/main/res/values/strings.xml
-  app/src/main/res/xml/accessibility_service_config.xml
-  app/src/main/res/xml/ver_pantalla.xml (BORRADO)
 
 ==================================================================
-== app/src/main/AndroidManifest.xml
+== app/src/main/java/mx/ultron/voz/Ajustes.kt
 ==================================================================
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+package mx.ultron.voz
 
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Saber si hay internet: sin internet no se espera a Groq ni a Fish -->
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Escucha permanente -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- "llama a [nombre]" marca directo -->
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <!-- "Mándale a Pedro…" y "llama a Pedro": busca el número en tus contactos -->
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-    <!-- Que Android no cierre a ULTRON con la pantalla apagada -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Al prender el cel: reprogramar recordatorios y prender ULTRON -->
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Abrir la app que pediste mientras ULTRON está en segundo plano -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+import android.content.Context
+import android.content.SharedPreferences
 
-    <!-- Android 11+: para ver las apps que Ultron abre y los servicios de voz -->
-    <queries>
-        <intent><action android:name="android.speech.RecognitionService" /></intent>
-        <package android:name="com.whatsapp" />
-        <package android:name="com.google.android.youtube" />
-        <package android:name="com.spotify.music" />
-        <package android:name="com.canva.editor" />
-        <package android:name="com.duolingo" />
-        <package android:name="com.anthropic.claude" />
-        <package android:name="com.samsung.android.app.notes" />
-        <package android:name="com.sec.android.app.clockpackage" />
-        <package android:name="com.activision.callofduty.shooter" />
-        <package android:name="com.sec.android.app.camera" />
-        <package android:name="com.google.android.apps.maps" />
-        <package android:name="com.instagram.android" />
-        <package android:name="com.zhiliaoapp.musically" />
-        <package android:name="com.ss.android.ugc.trill" />
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="https" />
-        </intent>
-        <intent><action android:name="android.intent.action.DIAL" /></intent>
-        <!-- "Abre Netflix": encontrar cualquier app instalada por su nombre -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
-    </queries>
+/** Voz de Gojo en Fish Audio (reference_id por defecto) */
+const val FISH_CODIGO_DEFAULT = "4659ee01c0be46dfa77e4148a7c3607d"
 
-    <application
-        android:allowBackup="false"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+/** Todo se guarda en SharedPreferences del celular. Ninguna key va escrita en el código. */
+object Ajustes {
+    private lateinit var p: SharedPreferences
+    lateinit var ctx: Context
+        private set
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:screenOrientation="portrait"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+    fun init(c: Context) {
+        if (!::p.isInitialized) {
+            ctx = c.applicationContext
+            p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
+            quitarElevenLabs()
+        }
+    }
 
-        <activity
-            android:name=".AjustesActivity"
-            android:exported="false"
-            android:label="Ajustes"
-            android:screenOrientation="portrait" />
+    /** Borra lo que ya no se usa: ElevenLabs y Gemini. La voz es solo Fish. */
+    private fun quitarElevenLabs() {
+        // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
+        p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
+        if (!p.contains("key_eleven") && !p.contains("voces_propias") && !p.contains("voz_propia")) return
+        p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").apply()
+        java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
+    }
 
+    private fun s(k: String, def: String = "") = p.getString(k, def) ?: def
+    private fun put(k: String, v: String) = p.edit().putString(k, v).apply()
 
-        <!-- Spotify regresa aquí después de "Conectar Spotify" -->
-        <activity
-            android:name=".SpotifyActivity"
-            android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="ultronvoz" android:host="spotify" />
-            </intent-filter>
-        </activity>
+    var keyGroq: String
+        get() = s("key_groq").trim()
+        set(v) = put("key_groq", v.trim())
+    var keyFish: String
+        get() = s("key_fish").trim()
+        set(v) = put("key_fish", v.trim())
+    /** Una línea por contacto: nombre=5512345678 */
+    var contactosTexto: String
+        get() = s("contactos")
+        set(v) = put("contactos", v)
+    var historialJson: String
+        get() = s("historial", "[]")
+        set(v) = put("historial", v)
+    /** reference_id de Fish. Vacío = Gojo. */
+    var codigoFish: String
+        get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
+        set(v) = put("codigo_fish", v.trim())
 
-        <!-- Modo segundo plano: notificación chiquita "ULTRON activo" -->
-        <service
-            android:name=".EscuchaService"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
+    /** Escucha despierta (true) o dormida (false) */
+    var escuchaActiva: Boolean
+        get() = p.getBoolean("escucha", true)
+        set(v) = p.edit().putBoolean("escucha", v).apply()
+    /** Modo segundo plano: servicio "ULTRON activo" prendido (se apaga desde 👂, Ajustes o la notificación) */
+    var segundoPlano: Boolean
+        get() = p.getBoolean("segundo_plano", true)
+        set(v) = p.edit().putBoolean("segundo_plano", v).apply()
+    var inicioAlPrender: Boolean
+        get() = p.getBoolean("inicio_al_prender", true)
+        set(v) = p.edit().putBoolean("inicio_al_prender", v).apply()
+    /** Auto-enviar WhatsApp con Accesibilidad (solo cuando dices "mándale") */
+    var autoEnviar: Boolean
+        get() = p.getBoolean("auto_enviar", true)
+        set(v) = p.edit().putBoolean("auto_enviar", v).apply()
+    // ===== Spotify (OAuth PKCE: solo Client ID) =====
+    var spotifyClientId: String
+        get() = s("spotify_client_id").trim()
+        set(v) = put("spotify_client_id", v.trim())
+    var spotifyToken: String
+        get() = s("spotify_token")
+        set(v) = put("spotify_token", v)
+    var spotifyRefresh: String
+        get() = s("spotify_refresh")
+        set(v) = put("spotify_refresh", v)
+    var spotifyExpira: Long
+        get() = p.getLong("spotify_expira", 0L)
+        set(v) = p.edit().putLong("spotify_expira", v).apply()
+    var spotifyVerifier: String
+        get() = s("spotify_verifier")
+        set(v) = put("spotify_verifier", v)
+    var spotifyEstado: String
+        get() = s("spotify_estado")
+        set(v) = put("spotify_estado", v)
 
-        <!-- Lectura de notificaciones: WhatsApp, "qué notificaciones tengo", "contéstale", música -->
-        <service
-            android:name=".NotisService"
-            android:exported="true"
-            android:label="@string/notis_nombre"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
+    /** Mis redes: "pedro garcia: ig=pedro.garcia tt=pedrog", una por línea */
+    var redesTexto: String
+        get() = s("redes")
+        set(v) = put("redes", v)
 
-        <!-- Accesibilidad solo para darle enviar a WhatsApp cuando tú lo pides -->
-        <service
-            android:name=".EnviarService"
-            android:exported="true"
-            android:label="@string/enviar_nombre"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/enviar_whatsapp" />
-        </service>
+    // ===== Solo mi voz =====
+    /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
+    var soloYo: Boolean
+        get() = p.getBoolean("solo_yo", true)
+        set(v) = p.edit().putBoolean("solo_yo", v).apply()
+    /** Palabra para llamarlo */
+    var palabraClave: String
+        get() = s("palabra_clave").trim().ifEmpty { WakeWord.DEFAULT }
+        set(v) = put("palabra_clave", v.trim())
+    /** Tu nombre, para "No eres Sergio" */
+    var miNombre: String
+        get() = s("mi_nombre").trim()
+        set(v) = put("mi_nombre", v.trim())
+    /** Huella de voz: 13 números en JSON (nunca el audio) */
+    var huellaVoz: String
+        get() = s("huella_voz")
+        set(v) = put("huella_voz", v)
+    /** El reconocedor de este cel no acepta el audio de ULTRON (no se puede verificar la voz) */
+    var audioPropioNoJala: Boolean
+        get() = p.getBoolean("audio_propio_no", false)
+        set(v) = p.edit().putBoolean("audio_propio_no", v).apply()
 
-        <!-- "Ver y usar el cel": lee la pantalla y pica/escribe/scroll solo cuando tú lo pides (switch apagado por default) -->
-        <service
-            android:name=".UltronAccessibilityService"
-            android:exported="true"
-            android:label="@string/pantalla_nombre"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
+    /** "Ver mi pantalla": APAGADO por default */
+    var verPantalla: Boolean
+        get() = p.getBoolean("ver_pantalla", false)
+        set(v) = p.edit().putBoolean("ver_pantalla", v).apply()
 
-        <!-- Suena alarmas, timers y recordatorios -->
-        <receiver android:name=".AlarmaReceiver" android:exported="false" />
+    /** El permiso de contactos se pide una sola vez al abrir la app */
+    var contactosPedidos: Boolean
+        get() = p.getBoolean("contactos_pedidos", false)
+        set(v) = p.edit().putBoolean("contactos_pedidos", v).apply()
+    var permisosPedidos: Boolean
+        get() = p.getBoolean("permisos_pedidos", false)
+        set(v) = p.edit().putBoolean("permisos_pedidos", v).apply()
 
-        <!-- Al prender el celular -->
-        <receiver android:name=".InicioReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
-    </application>
-</manifest>
+    /** Contactos: nombre (normalizado) -> número solo dígitos */
+    fun contactos(): Map<String, String> {
+        val m = LinkedHashMap<String, String>()
+        for (linea in contactosTexto.lines()) {
+            val partes = linea.split('=', ':')
+            if (partes.size < 2) continue
+            val nombre = normalizar(partes[0])
+            val num = partes[1].filter { it.isDigit() }
+            if (nombre.isNotEmpty() && num.length >= 10) m[nombre] = num
+        }
+        return m
+    }
+
+    /** Busca un contacto por lo que dijiste ("mamá", "a mi mamá") */
+    fun buscarContacto(dicho: String): Pair<String, String>? {
+        val c = contactos()
+        val n = normalizar(dicho).replace(Regex("^(a |mi |a mi )+"), "")
+        c[n]?.let { return n to it }
+        return c.entries.firstOrNull { n.contains(it.key) || it.key.contains(n) }?.let { it.key to it.value }
+    }
+}
 
 ==================================================================
 == app/src/main/java/mx/ultron/voz/AjustesActivity.kt
@@ -270,6 +267,27 @@ class AjustesActivity : Activity() {
             pintarPermisos()
         }
 
+        // ===== MI VOZ =====
+        val palabra = findViewById<EditText>(R.id.palabraClave)
+        val nombre = findViewById<EditText>(R.id.miNombre)
+        if (Ajustes.palabraClave != WakeWord.DEFAULT) palabra.setText(Ajustes.palabraClave)
+        nombre.setText(Ajustes.miNombre)
+        findViewById<Button>(R.id.btnGuardarPalabra).setOnClickListener {
+            Ajustes.palabraClave = palabra.text.toString().trim().ifEmpty { WakeWord.DEFAULT }
+            Ajustes.miNombre = nombre.text.toString()
+            EscuchaService.instancia?.actualizarEscucha()
+            Toast.makeText(this, "Ahora dime \"${Ajustes.palabraClave}\"", Toast.LENGTH_SHORT).show()
+        }
+        val swSoloYo = findViewById<Switch>(R.id.swSoloYo)
+        swSoloYo.isChecked = Ajustes.soloYo
+        swSoloYo.setOnCheckedChangeListener { _, on ->
+            Ajustes.soloYo = on
+            EscuchaService.instancia?.actualizarEscucha()
+            pintarMiVoz()
+        }
+        pintarMiVoz()
+        findViewById<Button>(R.id.btnEntrenarVoz).setOnClickListener { entrenarVoz() }
+
         // ===== MIS REDES =====
         val redes = findViewById<EditText>(R.id.redes)
         findViewById<Button>(R.id.btnGuardarRedes).setOnClickListener {
@@ -307,6 +325,55 @@ class AjustesActivity : Activity() {
         pintarPermisos()
         pintarSpotify()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+    }
+
+    private var entrenando = false
+
+    private fun pintarMiVoz(extra: String = "") {
+        val t = findViewById<TextView>(R.id.estadoMiVoz)
+        t.text = when {
+            !Ajustes.soloYo -> "Modo fiesta: le hace caso a cualquiera que diga \"${Ajustes.palabraClave}\"."
+            Build.VERSION.SDK_INT < 33 -> "Tu Android es menor a 13: solo se usa la palabra clave, no se puede verificar la voz."
+            Ajustes.audioPropioNoJala -> "El reconocedor de voz de tu cel no deja verificar la voz: solo se usa la palabra clave."
+            !MiVoz.entrenada() -> "Falta entrenar tu voz. Mientras, le hace caso a cualquiera que diga la palabra clave."
+            else -> "✓ Voz entrenada: solo te hace caso a ti."
+        } + extra
+        findViewById<Button>(R.id.btnEntrenarVoz).text = if (MiVoz.entrenada()) "Volver a entrenar mi voz" else "Entrenar mi voz"
+    }
+
+    /** Dices 3 veces "Oye ULTRON". Se graba solo en memoria, se sacan 13 números y el audio se tira. */
+    private fun entrenarVoz() {
+        if (entrenando) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 5); return
+        }
+        entrenando = true
+        val estado = findViewById<TextView>(R.id.estadoMiVoz)
+        val frase = Ajustes.palabraClave
+        EscuchaService.instancia?.pausar()
+        Voz.parar()
+        Thread {
+            val tomas = ArrayList<MiVoz.Huella>()
+            var intentos = 0
+            while (tomas.size < 3 && intentos < 6) {
+                intentos++
+                runOnUiThread { estado.text = "🎙 Di \"$frase\" (${tomas.size + 1} de 3)…" }
+                Thread.sleep(500)
+                val (pcm, n) = try { MiVoz.grabar(2500) } catch (e: Exception) { ShortArray(0) to 0 }
+                val h = MiVoz.huella(pcm, n)
+                if (h == null) { runOnUiThread { estado.text = "No te oí bien. Otra vez, un poco más fuerte…" }; Thread.sleep(1200) }
+                else tomas.add(h)
+            }
+            runOnUiThread {
+                entrenando = false
+                EscuchaService.instancia?.reanudar()
+                if (tomas.size < 3) { pintarMiVoz("\nNo se pudo entrenar: busca un lugar sin ruido e intenta otra vez."); return@runOnUiThread }
+                val propio = MiVoz.guardar(tomas)
+                Ajustes.audioPropioNoJala = false   // con voz nueva se vuelve a intentar
+                EscuchaService.instancia?.actualizarEscucha()
+                pintarMiVoz("\nTe pareces a ti mismo ${(propio * 100).toInt()}% entre las 3 tomas.")
+            }
+        }.start()
     }
 
     private fun pintarSpotify() {
@@ -411,137 +478,6 @@ class AjustesActivity : Activity() {
     }
 
     private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
-}
-
-==================================================================
-== app/src/main/java/mx/ultron/voz/Cerebro.kt
-==================================================================
-package mx.ultron.voz
-
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
-import org.json.JSONArray
-import org.json.JSONObject
-import java.util.concurrent.Executors
-
-/** Cerebro: Groq. Búsquedas: Groq con internet (compound) y, si falla, Wikipedia. */
-object Cerebro {
-    const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
-        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis."
-    private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-    /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
-    const val GROQ_MODEL = "openai/gpt-oss-20b"
-    const val GROQ_MODEL_RESPALDO = "openai/gpt-oss-120b"
-    /** Lo único que ve el usuario cuando Groq falla (el error completo va al Log) */
-    const val SE_ME_FUE = "Se me fue el cerebro un momento, dime de nuevo."
-    private const val GROQ_BUSQUEDA = "groq/compound"
-
-    private val hilo = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
-
-    private class Falla(msg: String) : Exception(msg)
-
-    /** Agrega la pregunta al historial, manda TODO el historial y responde en el hilo principal. */
-    fun preguntar(texto: String, listo: (respuesta: String, error: Boolean) -> Unit) {
-        Historial.agregar("user", texto)
-        val hist = Historial.paraCerebro()
-        Historial.pensando = true
-        hilo.execute {
-            var error = false
-            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
-                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
-            main.post {
-                Historial.pensando = false
-                if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
-                listo(resp, error)
-            }
-        }
-    }
-
-    private fun responder(hist: List<Mensaje>): String {
-        val kg = Ajustes.keyGroq
-        if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes > KEYS.")
-        return groq(hist, kg)
-    }
-
-    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: solo SE_ME_FUE. */
-    private fun groq(hist: List<Mensaje>, key: String): String {
-        val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
-        for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
-        return conRespaldo(msgs, key)
-    }
-
-    private fun conRespaldo(msgs: JSONArray, key: String): String {
-        return try { groqModelo(GROQ_MODEL, msgs, key) }
-        catch (e: Exception) {
-            Log.e("ULTRON", "Groq $GROQ_MODEL falló: ${e.message}. Reintento con $GROQ_MODEL_RESPALDO")
-            try { groqModelo(GROQ_MODEL_RESPALDO, msgs, key) }
-            catch (e2: Exception) {
-                Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
-                // Sin internet: lo dice tal cual. Nunca inventa respuesta.
-                throw Falla(if (sinInternet(e) || sinInternet(e2)) SIN_INTERNET else SE_ME_FUE)
-            }
-        }
-    }
-
-    private fun groqModelo(modelo: String, msgs: JSONArray, key: String): String {
-        val body = JSONObject().put("model", modelo).put("messages", msgs).put("temperature", 0.6)
-            .put("reasoning_effort", "low")   // gpt-oss piensa poco: contesta más rápido
-        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
-        if (code !in 200..299) throw Exception("Groq $modelo error $code: $txt")
-        val r = try {
-            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
-        } catch (e: Exception) { throw Exception("Groq $modelo respuesta rara: $txt") }
-        if (r.isEmpty()) throw Exception("Groq $modelo no devolvió texto: $txt")
-        return r
-    }
-
-    // ================= Buscar en internet =================
-    /** Groq con internet; si falla, Wikipedia. Responde en el hilo principal. */
-    fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
-        hilo.execute {
-            val fallas = ArrayList<String>()
-            var red = false
-            var r: String? = null
-            if (Ajustes.keyGroq.isNotEmpty()) {
-                r = try { groqBusqueda(q, Ajustes.keyGroq) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Búsqueda Groq falló"); null }
-            }
-            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Wikipedia falló"); null }
-            val res = r
-            if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
-            main.post { if (res != null) listo(res, false) else listo(if (red) SIN_INTERNET else SE_ME_FUE, true) }
-        }
-    }
-
-    private fun groqBusqueda(q: String, key: String): String {
-        val msgs = JSONArray()
-            .put(JSONObject().put("role", "system").put("content", PERSONALIDAD + " Busca en internet y contesta en 2 o 3 frases."))
-            .put(JSONObject().put("role", "user").put("content", q))
-        val body = JSONObject().put("model", GROQ_BUSQUEDA).put("messages", msgs)
-        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
-        if (code !in 200..299) throw Falla("Búsqueda Groq error $code: $txt")
-        val r = try {
-            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
-        } catch (e: Exception) { throw Falla("Búsqueda Groq respuesta rara: $txt") }
-        return r.ifEmpty { throw Falla("Búsqueda Groq no devolvió texto: $txt") }
-    }
-
-    private fun wikipedia(q: String): String {
-        val enc = java.net.URLEncoder.encode(q, "UTF-8")
-        val (c1, t1) = Red.get("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=$enc",
-            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
-        if (c1 !in 200..299) throw Falla("Wikipedia error $c1: $t1")
-        val titulo = JSONObject(t1).getJSONObject("query").getJSONArray("search").optJSONObject(0)?.getString("title")
-            ?: throw Falla("No encontré nada sobre $q.")
-        val (c2, t2) = Red.get("https://es.wikipedia.org/api/rest_v1/page/summary/" + java.net.URLEncoder.encode(titulo.replace(' ', '_'), "UTF-8"),
-            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
-        if (c2 !in 200..299) throw Falla("Wikipedia error $c2: $t2")
-        val ext = JSONObject(t2).optString("extract").trim()
-        if (ext.isEmpty()) throw Falla("Wikipedia no tiene resumen de $titulo.")
-        // Solo las primeras 3 frases para leerlas en voz alta
-        return Regex("(?<=[.!?])\\s+").split(ext).take(3).joinToString(" ")
-    }
 }
 
 ==================================================================
@@ -666,15 +602,15 @@ object Comandos {
             (elegirResp != null && ahora < limiteElegir)
     }
 
-    /** Solo dijiste "Ultron": contesta y espera el comando 6 segundos (contados al terminar de hablar) */
+    /** Solo dijiste "Oye ULTRON": contesta y espera el comando 10 segundos (contados al terminar de hablar) */
     fun esperarComando() {
         esperandoComando = true
         limiteComando = Long.MAX_VALUE
         val turno = ++turnoComando
         Voz.decir(A_SUS_ORDENES) {
             if (turno != turnoComando || !esperandoComando) return@decir
-            limiteComando = SystemClock.elapsedRealtime() + 6000
-            vencer(6000, 0) { if (turno == turnoComando) esperandoComando = false }   // vuelve a esperar "Ultron"
+            limiteComando = SystemClock.elapsedRealtime() + WakeWord.VENTANA_MS
+            vencer(WakeWord.VENTANA_MS, 0) { if (turno == turnoComando) esperandoComando = false }   // se vuelve a dormir
         }
     }
 
@@ -789,7 +725,7 @@ object Comandos {
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
             usuario(); Ajustes.escuchaActiva = false
             EscuchaService.instancia?.actualizarEscucha()
-            responder("Me duermo. Di Ultron, despierta.")
+            responder("Me duermo. Di ${Ajustes.palabraClave}, despierta.")
             return true
         }
         if (c.matches(Regex("^(despierta|despiertate|enciendete|prendete|activate)\\b.*"))) {
@@ -1409,357 +1345,581 @@ object Comandos {
 }
 
 ==================================================================
-== app/src/main/java/mx/ultron/voz/Sistema.kt
+== app/src/main/java/mx/ultron/voz/EscuchaService.kt
 ==================================================================
 package mx.ultron.voz
 
-import android.app.AlarmManager
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.graphics.PixelFormat
-import android.hardware.camera2.CameraCharacteristics
-import android.hardware.camera2.CameraManager
-import android.media.AudioAttributes
-import android.media.RingtoneManager
-import android.net.Uri
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
-import android.os.PowerManager
-import android.provider.Settings
-import android.view.View
-import android.view.WindowManager
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.annotation.SuppressLint
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.ParcelFileDescriptor
+import android.util.Log
 
-/** Avisos por notificación, abrir apps (solo si tú dices que sí) y linterna. */
-object Sistema {
-    const val CANAL_AVISOS = "avisos"
-    const val CANAL_ALARMAS = "alarmas_v1"
+/**
+ * Modo segundo plano: escucha permanente con la notificación chiquita "ULTRON activo".
+ * Sigue con la pantalla apagada o la app cerrada.
+ * Solo reacciona a la palabra clave ("Oye ULTRON"). Lo demás se ignora: no se guarda ni se manda a ninguna API.
+ *
+ * "Solo responderme a mí" (Android 13+): ULTRON graba el micrófono él mismo, en memoria, y se lo pasa al
+ * reconocedor. Con ese mismo audio compara tu huella de voz (MiVoz), todo en el cel. El audio se tira al terminar.
+ */
+class EscuchaService : Service() {
+
+    companion object {
+        var instancia: EscuchaService? = null
+            private set
+        private const val CANAL = "activo"
+        private const val NOTI_ID = 7
+        private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
+
+        /**
+         * Desde la app visible siempre funciona. Desde atrás (al prender el cel) Android 14+ no deja
+         * prender el micrófono: entonces deja una notificación para tocarla y activarlo.
+         */
+        fun iniciar(ctx: Context, desdeAtras: Boolean = false) {
+            if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+            try { ctx.startForegroundService(Intent(ctx, EscuchaService::class.java)) }
+            catch (_: Exception) { if (desdeAtras) pedirToque(ctx) }
+        }
+
+        fun pedirToque(ctx: Context) {
+            val pi = PendingIntent.getForegroundService(ctx, 3, Intent(ctx, EscuchaService::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8)
+        }
+
+        fun detener(ctx: Context) { ctx.stopService(Intent(ctx, EscuchaService::class.java)) }
+    }
+
     private val h = Handler(Looper.getMainLooper())
-    private var siguienteId = 1000
+    private var sr: SpeechRecognizer? = null
+    private var vivo = false
+    private var pausado = false
+    private var usuarioHablando = false
+    private val escucharR = Runnable { escuchar() }
+    private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
 
-    /** true mientras una pantalla de ULTRON está a la vista */
-    var appVisible = false
+    // ===== Audio propio para verificar la voz (solo en memoria) =====
+    @Volatile private var grabando = false
+    private var grabador: Thread? = null
+    private val audio = ShortArray(MiVoz.RATE * 12)
+    @Volatile private var nAudio = 0
+    @Volatile private var hablaDetectada = false
+    @Volatile private var ultimoAudio: Pair<ShortArray, Int>? = null
+    private var conAudioPropio = false
+    private var fallasAudioPropio = 0
 
-    /** Paquete de una app instalada por su nombre ("Netflix", "calculadora"). null si no está. */
-    fun appPorNombre(ctx: Context, nombre: String): String? {
-        val n = normalizar(nombre).removePrefix("la ").removePrefix("el ").trim()
-        if (n.isEmpty()) return null
-        val pm = ctx.packageManager
-        val apps = pm.queryIntentActivities(android.content.Intent(android.content.Intent.ACTION_MAIN)
-            .addCategory(android.content.Intent.CATEGORY_LAUNCHER), 0)
-            .map { it.activityInfo.packageName to normalizar(it.loadLabel(pm).toString()) }
-            .filter { it.first != ctx.packageName }
-        return (apps.firstOrNull { it.second == n } ?: apps.firstOrNull { Contactos.nivel(n, it.second) >= 2 }
-            ?: apps.firstOrNull { n.length >= 4 && it.second.contains(n) })?.first
+    /** ¿Verificar la voz en esta sesión? */
+    private fun verificarVoz() = Ajustes.soloYo && MiVoz.entrenada() && Build.VERSION.SDK_INT >= 33 && !Ajustes.audioPropioNoJala
+
+    // ================= Ciclo de vida =================
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        Ajustes.init(this)
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
+        nm.deleteNotificationChannel("escucha")
     }
 
-    fun canales(ctx: Context) {
-        val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CANAL_AVISOS, "Avisos de ULTRON", NotificationManager.IMPORTANCE_HIGH))
-        val alarmas = NotificationChannel(CANAL_ALARMAS, "Alarmas y timers de ULTRON", NotificationManager.IMPORTANCE_HIGH)
-        alarmas.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
-        alarmas.enableVibration(true)
-        nm.createNotificationChannel(alarmas)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACCION_APAGAR) {
+            Ajustes.segundoPlano = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 30) startForeground(NOTI_ID, notificacion(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
+            else startForeground(NOTI_ID, notificacion())
+        } catch (e: Exception) {
+            // Android 14+: iniciado desde atrás sin tocar nada. Pide un toque en la notificación.
+            pedirToque(this)
+            stopSelf(); return START_NOT_STICKY
+        }
+        getSystemService(NotificationManager::class.java).cancel(8)
+        if (!vivo) {
+            vivo = true
+            instancia = this
+            Voz.oyente(oyenteVoz)
+            if (Ajustes.escuchaActiva) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
+            reiniciar(1200)
+        }
+        return START_STICKY
     }
 
-    /** Notificación de aviso. Devuelve su id. */
-    fun notificar(ctx: Context, titulo: String, texto: String, toque: PendingIntent? = null,
-                  id: Int = siguienteId++, canal: String = CANAL_AVISOS, insistente: Boolean = false,
-                  acciones: List<Notification.Action> = emptyList()): Int {
-        canales(ctx)
-        val b = Notification.Builder(ctx, canal)
+    override fun onDestroy() {
+        vivo = false
+        Voz.quitarOyente(oyenteVoz)
+        h.removeCallbacksAndMessages(null)
+        sr?.destroy(); sr = null
+        if (instancia === this) instancia = null
+        super.onDestroy()
+    }
+
+    private fun notificacion(): Notification {
+        val abrir = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val apagar = PendingIntent.getService(this, 1, Intent(this, EscuchaService::class.java).setAction(ACCION_APAGAR),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val despierto = Ajustes.escuchaActiva
+        @Suppress("DEPRECATION")
+        return Notification.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(titulo)
-            .setContentText(texto)
-            .setStyle(Notification.BigTextStyle().bigText(texto))
-            .setAutoCancel(true)
-        if (toque != null) b.setContentIntent(toque)
-        if (canal == CANAL_ALARMAS) b.setCategory(Notification.CATEGORY_ALARM)
-        for (a in acciones) b.addAction(a)
-        val n = b.build()
-        if (insistente) n.flags = n.flags or Notification.FLAG_INSISTENT   // suena hasta que la quites
-        try { ctx.getSystemService(NotificationManager::class.java).notify(id, n) } catch (_: Exception) { }
-        return id
+            .setContentTitle(if (despierto) "🟢 ULTRON escuchando \"${Ajustes.palabraClave}\"" else "ULTRON dormido")
+            .setContentText(if (despierto) (if (verificarVoz()) "Solo te hace caso a ti" else "Di \"${Ajustes.palabraClave}\" y tu comando")
+                else "Di \"${Ajustes.palabraClave}, despierta\"")
+            .setOngoing(true)
+            .setContentIntent(abrir)
+            .addAction(Notification.Action.Builder(null, "APAGAR", apagar).build())
+            .build()
+    }
+
+    /** "duérmete" / "despierta": cambia el texto de la notificación */
+    fun actualizarEscucha() {
+        getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
+        reiniciar(500)
+    }
+
+    /** El micrófono del chat o la grabación de voz lo piden prestado */
+    fun pausar() { pausado = true; detenerMic() }
+    fun reanudar() { pausado = false; reiniciar(500) }
+
+    /** ¿Empezaste a hablar y todavía no llega el resultado? (para no cortar la confirmación) */
+    fun oyendoAlgo() = usuarioHablando
+
+    // ================= Escuchar =================
+    private fun puedeEscuchar() = vivo && !pausado && !Voz.hablando
+
+    private fun detenerMic() {
+        h.removeCallbacks(escucharR)
+        usuarioHablando = false
+        grabando = false
+        sr?.cancel()
+    }
+
+    private fun reiniciar(ms: Long) {
+        h.removeCallbacks(escucharR)
+        if (puedeEscuchar()) h.postDelayed(escucharR, ms)
+    }
+
+    private fun escuchar() {
+        if (!puedeEscuchar()) return
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { reiniciar(5000); return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { reiniciar(10000); return }
+        val rec = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { nuevo ->
+            nuevo.setRecognitionListener(object : RecognitionListener {
+                override fun onReadyForSpeech(p: Bundle?) {}
+                override fun onBeginningOfSpeech() { usuarioHablando = true }
+                override fun onRmsChanged(r: Float) {}
+                override fun onBufferReceived(b: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onPartialResults(r: Bundle?) {}
+                override fun onEvent(t: Int, p: Bundle?) {}
+                override fun onError(e: Int) {
+                    usuarioHablando = false
+                    grabando = false
+                    if (conAudioPropio) revisarAudioPropio(e)
+                    val espera = when (e) {
+                        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> { sr?.destroy(); sr = null; 1000L }
+                        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> 5000L
+                        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> 3000L
+                        else -> 250L
+                    }
+                    reiniciar(espera)
+                }
+                override fun onResults(r: Bundle?) {
+                    usuarioHablando = false
+                    grabando = false
+                    if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
+                    val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    if (!lista.isNullOrEmpty()) procesar(lista)
+                    reiniciar(200)
+                }
+            })
+            sr = nuevo
+        }
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        conAudioPropio = verificarVoz()
+        ultimoAudio = null
+        if (conAudioPropio && Build.VERSION.SDK_INT >= 33) {
+            // ULTRON graba y le pasa el audio al reconocedor por un tubo; así también puede medir tu voz
+            val tubo = try { ParcelFileDescriptor.createPipe() } catch (_: Exception) { null }
+            if (tubo != null) {
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, tubo[0])
+                    .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                    .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                    .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, MiVoz.RATE)
+                try { rec.startListening(i) } catch (e: Exception) { tubo[1].close(); tubo[0].close(); reiniciar(1000); return }
+                try { tubo[0].close() } catch (_: Exception) { }
+                grabar(tubo[1])
+                return
+            }
+            conAudioPropio = false
+        }
+        try { rec.startListening(i) } catch (e: Exception) { reiniciar(1000) }
     }
 
     /**
-     * Abre otra app. Solo se llama cuando tú lo pediste ("abre…") o dijiste que sí.
-     * Con ULTRON en segundo plano Android bloquea abrir apps, salvo con "Mostrar sobre otras apps".
-     * Sin ese permiso deja una notificación para que la toques.
+     * Graba del micrófono y lo manda al reconocedor. Termina solo: 1.2 s de silencio después de hablar,
+     * 8 s sin que nadie hable, o 12 s en total. El audio queda en memoria para medir la voz y luego se tira.
      */
-    fun abrir(ctx: Context, intent: Intent, nombre: String) {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
-        if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
-            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
+    @SuppressLint("MissingPermission")
+    private fun grabar(salida: ParcelFileDescriptor) {
+        grabando = true
+        nAudio = 0
+        hablaDetectada = false
+        grabador = Thread {
+            val min = AudioRecord.getMinBufferSize(MiVoz.RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            var ar: AudioRecord? = null
+            val out = ParcelFileDescriptor.AutoCloseOutputStream(salida)
+            try {
+                ar = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, MiVoz.RATE, AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 8192))
+                ar.startRecording()
+                val buf = ShortArray(512)
+                val bytes = ByteArray(1024)
+                var piso = 300.0
+                var silencio = 0
+                var sinVoz = 0
+                var total = 0
+                val trozoMs = 512 * 1000 / MiVoz.RATE
+                while (grabando) {
+                    val r = ar.read(buf, 0, buf.size)
+                    if (r <= 0) break
+                    for (k in 0 until r) { bytes[2 * k] = (buf[k].toInt() and 0xff).toByte(); bytes[2 * k + 1] = (buf[k].toInt() shr 8).toByte() }
+                    out.write(bytes, 0, 2 * r)
+                    val cabe = minOf(r, audio.size - nAudio)
+                    if (cabe > 0) { System.arraycopy(buf, 0, audio, nAudio, cabe); nAudio += cabe }
+                    // Detector de voz por volumen
+                    var s = 0.0
+                    for (k in 0 until r) { val v = buf[k].toDouble(); s += v * v }
+                    val rms = Math.sqrt(s / r)
+                    val voz = rms > maxOf(piso * 3, 400.0)
+                    if (!voz) piso = piso * 0.95 + rms * 0.05
+                    total += trozoMs
+                    if (voz) { hablaDetectada = true; silencio = 0; sinVoz = 0 }
+                    else if (hablaDetectada) silencio += trozoMs else sinVoz += trozoMs
+                    if ((hablaDetectada && silencio > 1200) || (!hablaDetectada && sinVoz > 8000) || total > 12000) break
+                }
+            } catch (e: Exception) { Log.e("ULTRON", "grabar", e) }
+            finally {
+                try { ar?.stop() } catch (_: Exception) { }
+                ar?.release()
+                try { out.close() } catch (_: Exception) { }   // fin del audio: el reconocedor ya contesta
+                val n = nAudio
+                if (n > 0) ultimoAudio = audio.copyOf(n) to n
+            }
+        }.also { it.start() }
+    }
+
+    /** Si este cel no acepta el audio de ULTRON, se regresa al modo normal y lo avisa en Ajustes */
+    private fun revisarAudioPropio(e: Int) {
+        val raro = e == SpeechRecognizer.ERROR_CLIENT || e == SpeechRecognizer.ERROR_AUDIO || e == SpeechRecognizer.ERROR_SERVER ||
+            (Build.VERSION.SDK_INT >= 31 && (e == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e == SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT))
+        if (raro && hablaDetectada) fallasAudioPropio++ else if (!raro) fallasAudioPropio = 0
+        if (fallasAudioPropio >= 3) {
+            Log.w("ULTRON", "El reconocedor no acepta audio propio (error $e): sin verificación de voz")
+            Ajustes.audioPropioNoJala = true
+            fallasAudioPropio = 0
+            actualizarEscucha()
+        }
+    }
+
+    private fun procesar(alternativas: List<String>) {
+        // El audio de esta frase se mide (si toca) y se tira
+        val pcm = ultimoAudio
+        ultimoAudio = null
+        val verificar = conAudioPropio
+        /** ¿Es la voz del dueño? Si no se puede verificar en este cel, deja pasar (modo palabra clave). */
+        fun esElJefe(): Boolean {
+            if (!verificar) return true
+            val h = pcm?.let { MiVoz.huella(it.first, it.second) } ?: return false   // no se oyó bien la voz: no se arriesga
+            val p = MiVoz.parecido(h)
+            Log.d("ULTRON", "Parecido de voz: ${(p * 100).toInt()}%")
+            if (p < MiVoz.UMBRAL) Historial.agregar("assistant", "Parecido de voz: ${(p * 100).toInt()}% (pide 75%). Si eres tú, vuelve a entrenar tu voz en Ajustes.", local = true)
+            return p >= MiVoz.UMBRAL
+        }
+        fun rechazar() {
+            val nombre = Ajustes.miNombre
+            Comandos.responder(if (nombre.isNotEmpty()) "No eres $nombre, no te hago caso." else "Esa no es la voz de mi jefe, no te hago caso.")
+        }
+
+        // 1) ¿Esperaba un "sí" o "no", o el comando después de "Oye ULTRON"? Va sin la palabra clave.
+        if (Comandos.esperandoRespuesta()) {
+            val alt = alternativas.firstOrNull { WakeWord.comando(normalizar(it)) == null } ?: alternativas[0]
+            val cmd = WakeWord.comando(normalizar(alt))
+            val texto = if (cmd == null) alt else WakeWord.comandoOriginal(alt, cmd).ifEmpty { alt }
+            if (!esElJefe()) { if (cmd != null) rechazar(); return }   // alguien más contestó: se ignora
+            Comandos.procesar(this, texto, porVoz = true)
             return
         }
-        if (Settings.canDrawOverlays(ctx)) {
-            // Android 15 pide una ventana visible: un punto transparente de 1 pixel por un segundo
-            val wm = ctx.getSystemService(WindowManager::class.java)
-            val v = View(ctx)
-            val ok = try {
-                wm.addView(v, WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
-                    PixelFormat.TRANSPARENT)); true
-            } catch (_: Exception) { false }
-            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
-            if (ok) h.postDelayed({ try { wm.removeView(v) } catch (_: Exception) { } }, 1200)
+        // 2) Solo reacciona a la palabra clave
+        for (alt in alternativas) {
+            val comando = WakeWord.comando(normalizar(alt)) ?: continue
+            if (!esElJefe()) { rechazar(); return }
+            if (!Ajustes.escuchaActiva) {
+                // Dormido: solo "Oye ULTRON, despierta"
+                if (Regex("^(despierta|despiertate|enciendete|prendete|activate)\\b.*").matches(comando))
+                    Comandos.procesar(this, comando, porVoz = true)
+                return
+            }
+            if (comando.isEmpty()) Comandos.esperarComando()
+            else Comandos.procesar(this, WakeWord.comandoOriginal(alt, comando), porVoz = true)
             return
         }
-        val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
-        Comandos.responder("Toca la notificación para abrir $nombre.")
+        // 3) Lo demás se ignora: no se procesa ni se manda a ningún lado
     }
-
-    // ================= Linterna =================
-    private var linternaPrendida = false
-    private var oyendoLinterna = false
-
-    private fun camaraConFlash(cm: CameraManager): String? = cm.cameraIdList.firstOrNull {
-        cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
-    }
-
-    /** prender = null cambia al contrario. Devuelve el estado nuevo, o null si no hay flash. */
-    fun linterna(ctx: Context, prender: Boolean?): Boolean? {
-        val cm = ctx.getSystemService(CameraManager::class.java)
-        if (!oyendoLinterna) {
-            oyendoLinterna = true
-            cm.registerTorchCallback(object : CameraManager.TorchCallback() {
-                override fun onTorchModeChanged(id: String, on: Boolean) { linternaPrendida = on }
-            }, h)
-        }
-        val id = try { camaraConFlash(cm) } catch (_: Exception) { null } ?: return null
-        val nuevo = prender ?: !linternaPrendida
-        return try { cm.setTorchMode(id, nuevo); linternaPrendida = nuevo; nuevo } catch (_: Exception) { null }
-    }
-
-    // ================= Permisos especiales =================
-    fun alarmasExactas(ctx: Context): Boolean =
-        Build.VERSION.SDK_INT < 31 || ctx.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
-
-    fun bateriaLibre(ctx: Context): Boolean =
-        ctx.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(ctx.packageName)
-
-    fun pantallaAlarmasExactas(ctx: Context) =
-        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${ctx.packageName}"))
-
-    @Suppress("BatteryLife")
-    fun pantallaBateria(ctx: Context) =
-        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${ctx.packageName}"))
-
-    fun pantallaSobreApps(ctx: Context) =
-        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
 }
 
 ==================================================================
-== app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+== app/src/main/java/mx/ultron/voz/MiVoz.kt
 ==================================================================
 package mx.ultron.voz
 
-import android.accessibilityservice.AccessibilityService
-import android.accessibilityservice.GestureDescription
-import android.content.ComponentName
-import android.content.Context
-import android.content.Intent
-import android.graphics.Color
-import android.graphics.Path
-import android.graphics.PixelFormat
-import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
-import android.os.Bundle
-import android.provider.Settings
-import android.view.Gravity
-import android.view.WindowManager
-import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
-import android.widget.TextView
+import android.annotation.SuppressLint
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.ln
+import kotlin.math.log10
+import kotlin.math.sqrt
 
 /**
- * "Ver y usar el cel": lee el texto de la pantalla y pica, escribe, hace scroll o se regresa
- * SOLO cuando tú lo pides por voz, y SOLO con el switch "Ver mi pantalla" prendido.
- * Todo es local: no toma screenshots, no manda nada a internet, no guarda nada, nunca lee contraseñas.
- * Mientras está activo se ve el aviso "● ULTRON está viendo".
+ * Huella de voz simple y 100% local: tono (pitch) + timbre (energía por bandas de frecuencia).
+ * No usa modelos ni internet. Solo se guardan 13 números en el cel, nunca el audio.
+ * No es tan segura como la de un banco: distingue bien voces distintas (hombre/mujer/niño, tono),
+ * pero alguien con voz muy parecida podría pasar.
  */
-class UltronAccessibilityService : AccessibilityService() {
-    companion object {
-        @Volatile var instancia: UltronAccessibilityService? = null
-            private set
-        /** Lo último que leyó (solo en memoria, se pierde al cerrar) */
-        var ultimaPantallaLeida: String = ""
-            private set
+object MiVoz {
+    const val RATE = 16000
+    const val UMBRAL = 0.75
+    private const val FRAME = 512
+    private const val HOP = 256
+    private const val BANDAS = 12
 
-        fun activo(ctx: Context): Boolean {
-            val activos = Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-            val yo = ComponentName(ctx, UltronAccessibilityService::class.java)
-            return activos.split(':').any { ComponentName.unflattenFromString(it) == yo }
+    class Huella(val f0: Double, val bandas: DoubleArray) {
+        fun json() = JSONObject().put("f0", f0).put("b", JSONArray(bandas.toList()))
+        companion object {
+            fun de(j: JSONObject) = Huella(j.getDouble("f0"), DoubleArray(BANDAS) { j.getJSONArray("b").getDouble(it) })
         }
-
-        /** Pantalla de Android donde se prende "ULTRON" (Android no deja prenderlo solo) */
-        fun intentAjustes(ctx: Context) = Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
-            .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(ctx, UltronAccessibilityService::class.java).flattenToString())
     }
 
-    private var aviso: TextView? = null
+    // ================= Lo guardado =================
+    fun entrenada() = Ajustes.huellaVoz.isNotEmpty()
 
-    override fun onServiceConnected() {
-        Ajustes.init(this)
-        // Switch apagado: no se queda prendido
-        if (!Ajustes.verPantalla) { disableSelf(); return }
-        instancia = this
-        actualizarAviso()
+    private fun guardada(): Pair<Huella, Double>? = try {
+        val j = JSONObject(Ajustes.huellaVoz)
+        Huella.de(j.getJSONObject("ref")) to j.getDouble("propio")
+    } catch (_: Exception) { null }
+
+    fun borrar() { Ajustes.huellaVoz = "" }
+
+    /** Con las 3 tomas de "Oye ULTRON": guarda el promedio. Devuelve qué tanto te pareces a ti mismo (0..1). */
+    fun guardar(tomas: List<Huella>): Double {
+        val f0 = exp(tomas.map { ln(it.f0) }.average())
+        val b = DoubleArray(BANDAS) { i -> tomas.map { it.bandas[i] }.average() }
+        val ref = Huella(f0, b)
+        val propio = tomas.map { crudo(it, ref) }.average().coerceIn(0.35, 0.9)   // tope 90%: deja margen para cuando hablas distinto
+        Ajustes.huellaVoz = JSONObject().put("ref", ref.json()).put("propio", propio).toString()
+        return propio
     }
-    override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
-    override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
 
-    // Ignora todo: solo actúa cuando tú lo pides
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
-    override fun onInterrupt() {}
+    /** 0..1: qué tanto se parece esta voz a la del dueño (1 = igual que cuando entrenaste) */
+    fun parecido(h: Huella): Double {
+        val (ref, propio) = guardada() ?: return 0.0
+        return (crudo(h, ref) / propio).coerceIn(0.0, 1.0)
+    }
 
-    /** Switch apagado en Ajustes → se apaga el servicio */
-    fun apagar() { quitarAviso(); instancia = null; disableSelf() }
+    /** Tono y timbre pesan igual */
+    private fun crudo(a: Huella, b: Huella): Double {
+        val d = abs(ln(a.f0 / b.f0))
+        val tono = exp(-(d / 0.28) * (d / 0.28))
+        var s = 0.0
+        for (i in 0 until BANDAS) { val x = a.bandas[i] - b.bandas[i]; s += x * x }
+        val rmse = sqrt(s / BANDAS)
+        val timbre = exp(-(rmse / 0.35) * (rmse / 0.35))
+        return 0.5 * tono + 0.5 * timbre
+    }
 
-    // ================= Aviso "ULTRON está viendo" =================
-    fun actualizarAviso() { if (Ajustes.verPantalla) ponerAviso() else quitarAviso() }
-
-    private fun ponerAviso() {
-        if (aviso != null) return
-        val dp = resources.displayMetrics.density
-        val v = TextView(this).apply {
-            text = "● ULTRON está viendo"
-            setTextColor(Color.WHITE)
-            textSize = 10f
-            setPadding((8 * dp).toInt(), (2 * dp).toInt(), (8 * dp).toInt(), (2 * dp).toInt())
-            background = GradientDrawable().apply { cornerRadius = 20 * dp; setColor(Color.argb(170, 170, 0, 0)) }
+    // ================= Sacar la huella de un audio =================
+    /** PCM 16 kHz mono. null si casi no hubo voz (muy corto o puro ruido). */
+    fun huella(pcm: ShortArray, n: Int): Huella? {
+        if (n < FRAME * 4) return null
+        val frames = (n - FRAME) / HOP + 1
+        val rms = DoubleArray(frames) { f ->
+            var s = 0.0
+            for (i in 0 until FRAME) { val v = pcm[f * HOP + i].toDouble(); s += v * v }
+            sqrt(s / FRAME)
         }
-        val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.END; x = (8 * dp).toInt(); y = (36 * dp).toInt() }
-        try { getSystemService(WindowManager::class.java).addView(v, lp); aviso = v } catch (_: Exception) { }
-    }
-
-    private fun quitarAviso() {
-        val v = aviso ?: return
-        aviso = null
-        try { getSystemService(WindowManager::class.java).removeView(v) } catch (_: Exception) { }
-    }
-
-    // ================= Ventana: la app de hasta arriba que no sea ULTRON =================
-    private fun raiz(): AccessibilityNodeInfo? = try {
-        windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-            .mapNotNull { it.root }
-            .firstOrNull { it.packageName?.toString() != packageName }
-    } catch (_: Exception) { null } ?: rootInActiveWindow?.takeIf { it.packageName?.toString() != packageName }
-
-    private fun nombreApp(pkg: String) =
-        try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
-
-    private fun recorrer(n: AccessibilityNodeInfo?, prof: Int = 0, f: (AccessibilityNodeInfo) -> Unit) {
-        if (n == null || prof > 45) return
-        f(n)
-        for (i in 0 until n.childCount) recorrer(n.getChild(i), prof + 1, f)
-    }
-
-    // ================= Ver =================
-    /** (app, texto en pantalla). null si no hay nada que leer. */
-    fun leer(): Pair<String, String>? {
-        val r = raiz() ?: return null
-        val partes = ArrayList<String>()
-        var total = 0
-        recorrer(r) { n ->
-            if (total > 6000 || n.isPassword || !n.isVisibleToUser) return@recorrer   // contraseñas nunca
-            val t = (n.text ?: n.contentDescription)?.toString()?.trim()
-            if (!t.isNullOrEmpty() && (partes.isEmpty() || partes.last() != t)) { partes.add(t); total += t.length }
-        }
-        val texto = partes.joinToString("\n").trim()
-        ultimaPantallaLeida = texto
-        return if (texto.isEmpty()) null else nombreApp(r.packageName?.toString().orEmpty()) to texto
-    }
-
-    // ================= Usar =================
-    /** "Pícale a Enviar": busca un botón o texto con ese nombre y le pica. */
-    fun clickPorTexto(texto: String): Boolean {
-        val r = raiz() ?: return false
-        val buscado = normalizar(texto)
-        if (buscado.isEmpty()) return false
-        var exacto: AccessibilityNodeInfo? = null
-        var parecido: AccessibilityNodeInfo? = null
-        recorrer(r) { n ->
-            if (!n.isVisibleToUser) return@recorrer
-            val t = normalizar((n.text ?: "").toString())
-            val d = normalizar((n.contentDescription ?: "").toString())
-            if (exacto == null && (t == buscado || d == buscado)) exacto = n
-            else if (parecido == null && buscado.length >= 3 && (t.contains(buscado) || d.contains(buscado))) parecido = n
-        }
-        val nodo = exacto ?: parecido ?: return false
-        var c: AccessibilityNodeInfo? = nodo
-        while (c != null && !c.isClickable) c = c.parent
-        if (c != null && c.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
-        // Nadie "clickable": toque en el centro del texto
-        val b = Rect().also { nodo.getBoundsInScreen(it) }
-        return tocar(b.exactCenterX(), b.exactCenterY())
-    }
-
-    /** "Escribe hola": en el campo donde está el teclado (o el primer campo de texto) */
-    fun escribir(texto: String): Boolean {
-        val r = raiz() ?: return false
-        var campo = r.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }
-        if (campo == null) recorrer(r) { n -> if (campo == null && n.isEditable && n.isVisibleToUser && !n.isPassword) campo = n }
-        val f = campo ?: return false
-        if (f.isPassword) return false
-        val actual = if (f.text != null && f.text.toString() != (f.hintText?.toString() ?: "")) f.text.toString() else ""
-        val nuevo = if (actual.isBlank()) texto else "$actual $texto"
-        val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, nuevo) }
-        return f.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
-    }
-
-    fun scrollAbajo() = scroll(true)
-    fun scrollArriba() = scroll(false)
-
-    private fun scroll(abajo: Boolean): Boolean {
-        val r = raiz()
-        var mejor: AccessibilityNodeInfo? = null
-        var area = 0
-        recorrer(r) { n ->
-            if (n.isScrollable && n.isVisibleToUser) {
-                val b = Rect().also { n.getBoundsInScreen(it) }
-                if (b.width() * b.height() > area) { area = b.width() * b.height(); mejor = n }
+        val piso = rms.sorted()[frames / 5].coerceAtLeast(30.0)
+        val umbral = maxOf(piso * 2.5, 250.0)
+        val f0s = ArrayList<Double>()
+        val suma = DoubleArray(BANDAS)
+        var cuantos = 0
+        val re = DoubleArray(FRAME); val im = DoubleArray(FRAME)
+        val hann = DoubleArray(FRAME) { 0.5 - 0.5 * kotlin.math.cos(2 * Math.PI * it / (FRAME - 1)) }
+        // Bandas logarítmicas de 100 Hz a 5 kHz
+        val bordes = IntArray(BANDAS + 1) { i -> (100.0 * Math.pow(50.0, i / BANDAS.toDouble()) * FRAME / RATE).toInt().coerceAtLeast(1) }
+        for (f in 0 until frames) {
+            if (rms[f] < umbral) continue
+            val o = f * HOP
+            pitch(pcm, o, n)?.let { f0s.add(it) }
+            for (i in 0 until FRAME) { re[i] = pcm[o + i] * hann[i]; im[i] = 0.0 }
+            fft(re, im)
+            for (b in 0 until BANDAS) {
+                var e = 1e-3
+                for (k in bordes[b] until maxOf(bordes[b + 1], bordes[b] + 1)) e += re[k] * re[k] + im[k] * im[k]
+                suma[b] += log10(e)
             }
+            cuantos++
         }
-        val accion = if (abajo) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
-        if (mejor?.performAction(accion) == true) return true
-        // Sin lista que se deje: desliza el dedo a media pantalla
-        val m = resources.displayMetrics
-        val x = m.widthPixels / 2f
-        val (y1, y2) = if (abajo) m.heightPixels * 0.7f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.7f
-        return gesto(Path().apply { moveTo(x, y1); lineTo(x, y2) }, 350)
+        if (cuantos < 12 || f0s.size < 8) return null
+        val prom = DoubleArray(BANDAS) { suma[it] / cuantos }
+        val media = prom.average()
+        f0s.sort()
+        return Huella(f0s[f0s.size / 2], DoubleArray(BANDAS) { prom[it] - media })
     }
 
-    fun presionarAtras() = performGlobalAction(GLOBAL_ACTION_BACK)
-
-    /** Abre cualquier app instalada por su nombre ("Netflix", "Calculadora") */
-    fun abrirApp(nombre: String): Boolean {
-        val pkg = Sistema.appPorNombre(this, nombre) ?: return false
-        val i = packageManager.getLaunchIntentForPackage(pkg) ?: return false
-        startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        return true
+    /** Tono por autocorrelación normalizada (ventana 40 ms, 70 a 400 Hz). null si ese pedazo no tiene tono. */
+    private fun pitch(pcm: ShortArray, o: Int, n: Int): Double? {
+        val minLag = RATE / 400; val maxLag = RATE / 70; val w = 640
+        if (o + w + maxLag > n) return null
+        val r = DoubleArray(maxLag + 1)
+        var e0 = 0.0
+        for (i in 0 until w) { val v = pcm[o + i].toDouble(); e0 += v * v }
+        if (e0 <= 0) return null
+        var max = 0.0
+        for (l in minLag..maxLag) {
+            var s = 0.0; var e1 = 0.0
+            for (i in 0 until w) { val a = pcm[o + i].toDouble(); val b = pcm[o + i + l].toDouble(); s += a * b; e1 += b * b }
+            r[l] = s / sqrt(e0 * e1 + 1e-9)
+            if (r[l] > max) max = r[l]
+        }
+        if (max < 0.6) return null
+        // El primer pico casi tan alto como el mayor (evita irse a la octava de abajo)
+        for (l in minLag + 1 until maxLag) if (r[l] >= 0.9 * max && r[l] >= r[l - 1] && r[l] >= r[l + 1]) {
+            val d = (r[l - 1] - r[l + 1]) / (2 * (r[l - 1] - 2 * r[l] + r[l + 1]) - 1e-12)
+            return RATE / (l + d.coerceIn(-0.5, 0.5))
+        }
+        return null
     }
 
-    private fun tocar(x: Float, y: Float) = gesto(Path().apply { moveTo(x, y) }, 60)
+    private fun fft(re: DoubleArray, im: DoubleArray) {
+        val n = re.size
+        var j = 0
+        for (i in 1 until n) {
+            var bit = n shr 1
+            while (j and bit != 0) { j = j xor bit; bit = bit shr 1 }
+            j = j xor bit
+            if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t }
+        }
+        var len = 2
+        while (len <= n) {
+            val ang = -2 * Math.PI / len
+            for (i in 0 until n step len) for (k in 0 until len / 2) {
+                val c = kotlin.math.cos(ang * k); val s = kotlin.math.sin(ang * k)
+                val a = i + k; val b = i + k + len / 2
+                val tr = re[b] * c - im[b] * s; val ti = re[b] * s + im[b] * c
+                re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti
+            }
+            len = len shl 1
+        }
+    }
 
-    private fun gesto(p: Path, ms: Long): Boolean = try {
-        dispatchGesture(GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(p, 0, ms)).build(), null, null)
-    } catch (_: Exception) { false }
+    // ================= Grabar una toma para entrenar (solo en memoria) =================
+    /** Graba hasta [ms] milisegundos y devuelve el audio. Llamar desde un hilo de fondo. */
+    @SuppressLint("MissingPermission")
+    fun grabar(ms: Int): Pair<ShortArray, Int> {
+        val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val ar = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE, AudioFormat.CHANNEL_IN_MONO,
+            AudioFormat.ENCODING_PCM_16BIT, maxOf(min, FRAME * 8))
+        val total = RATE * ms / 1000
+        val buf = ShortArray(total)
+        var n = 0
+        try {
+            ar.startRecording()
+            while (n < total) { val r = ar.read(buf, n, minOf(1024, total - n)); if (r <= 0) break; n += r }
+        } finally { try { ar.stop() } catch (_: Exception) { }; ar.release() }
+        return buf to n
+    }
+}
+
+==================================================================
+== app/src/main/java/mx/ultron/voz/WakeWord.kt
+==================================================================
+package mx.ultron.voz
+
+/**
+ * Palabra para llamar a ULTRON ("Oye ULTRON" por default, se cambia en Ajustes).
+ * Si lo que oyó no trae esa frase, se ignora: no se procesa ni se manda a ningún lado.
+ * Acepta como suena al reconocedor: "oye/hey/ey ultron/ultra/altron…".
+ */
+object WakeWord {
+    const val DEFAULT = "Oye ULTRON"
+    /** Segundos que espera el comando después de "Oye ULTRON" a secas */
+    const val VENTANA_MS = 10_000L
+
+    private val VARIANTES = mapOf(
+        "ultron" to "(ultron|ultra|ultro|altron|hultron|ultrón|ultran)",
+        "oye" to "(oye|oie|olle|hey|ey|ei|hei|oyes)",
+        "hey" to "(oye|oie|olle|hey|ey|ei|hei|oyes)"
+    )
+
+    private var frase = ""
+    private var regex = Regex("$^")
+
+    private fun regex(): Regex {
+        val f = Ajustes.palabraClave
+        if (f != frase) {
+            frase = f
+            val palabras = normalizar(f).split(" ").filter { it.isNotEmpty() }
+            val patron = palabras.joinToString("\\s+") { VARIANTES[it] ?: Regex.escape(it) }
+            regex = Regex("(^|\\b)$patron\\b\\s*(.*)$")
+        }
+        return regex
+    }
+
+    /**
+     * Busca la frase en lo que oyó (ya normalizado). null = no la dijo.
+     * Si la dijo, devuelve el comando que va después ("" si solo dijo "Oye ULTRON").
+     */
+    fun comando(normal: String): String? = regex().find(normal)?.groupValues?.last()?.trim()
+
+    /** El comando con acentos tal como lo dijo, sin la frase: "Oye ULTRON, ábrelo" → "ábrelo" */
+    fun comandoOriginal(original: String, comandoNormal: String): String {
+        if (comandoNormal.isEmpty()) return ""
+        val n = comandoNormal.split(" ").size
+        val orig = original.trim().split(Regex("\\s+"))
+        return if (orig.size >= n) orig.takeLast(n).joinToString(" ") else comandoNormal
+    }
 }
 
 ==================================================================
@@ -1858,6 +2018,37 @@ class UltronAccessibilityService : AccessibilityService() {
                 android:text="Iniciar al prender el celular" />
         </LinearLayout>
 
+        <!-- ===== MI VOZ: palabra clave y solo responderme a mí ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="MI VOZ" />
+            <TextView style="@style/Etiqueta" android:text="Palabra para llamarme" />
+            <EditText
+                android:id="@+id/palabraClave"
+                style="@style/Caja"
+                android:hint="Oye ULTRON"
+                android:inputType="text|textNoSuggestions" />
+            <TextView style="@style/Etiqueta" android:text="Tu nombre (para decir &quot;No eres …&quot;)" />
+            <EditText
+                android:id="@+id/miNombre"
+                style="@style/Caja"
+                android:hint="Sergio"
+                android:inputType="textPersonName" />
+            <Button android:id="@+id/btnGuardarPalabra" style="@style/BotonSec" android:text="Guardar palabra y nombre" />
+            <Switch
+                android:id="@+id/swSoloYo"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Solo responderme a mí" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Compara tu voz (tono y timbre) cada que dicen la palabra clave. Todo en el cel: no graba conversaciones, no guarda audio, no sube nada. Apagado = modo fiesta, le hace caso a cualquiera."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <TextView android:id="@+id/estadoMiVoz" style="@style/Etiqueta" android:text="Voz: sin entrenar" />
+            <Button android:id="@+id/btnEntrenarVoz" style="@style/BotonPrin" android:text="Entrenar mi voz" />
+        </LinearLayout>
+
         <!-- ===== SPOTIFY ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="SPOTIFY" />
@@ -1939,30 +2130,3 @@ class UltronAccessibilityService : AccessibilityService() {
         <Button android:id="@+id/btnBorrarChat" style="@style/BotonSec" android:text="Borrar historial del chat" />
     </LinearLayout>
 </ScrollView>
-
-==================================================================
-== app/src/main/res/values/strings.xml
-==================================================================
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">ULTRON</string>
-    <string name="notis_nombre">ULTRON notificaciones</string>
-    <string name="enviar_nombre">ULTRON auto-enviar WhatsApp</string>
-    <string name="enviar_desc">Se usa solo cuando tú lo pides: en WhatsApp le da enviar (\"mándale a…\") y en Instagram solo deja el mensaje escrito, sin enviarlo (\"mándale por Instagram a…\"). No lee ni toca nada más.</string>
-    <string name="pantalla_nombre">ULTRON ver y usar el cel</string>
-    <string name="pantalla_desc">Solo cuando tú lo pides por voz: lee lo que tienes en pantalla (\"¿qué dice aquí?\") y pica, escribe, hace scroll o se regresa (\"pícale a Enviar\", \"escribe hola\", \"bájale\", \"regrésate\"). Todo en el cel: no toma screenshots, no manda nada a internet, no guarda nada y nunca lee contraseñas. Mientras está activo ves \"● ULTRON está viendo\". Se apaga con el switch \"Ver mi pantalla\" en Ajustes.</string>
-</resources>
-
-==================================================================
-== app/src/main/res/xml/accessibility_service_config.xml
-==================================================================
-<?xml version="1.0" encoding="utf-8"?>
-<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. No reacciona a eventos. -->
-<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-    android:description="@string/pantalla_desc"
-    android:accessibilityEventTypes="typeWindowStateChanged"
-    android:accessibilityFeedbackType="feedbackGeneric"
-    android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
-    android:canRetrieveWindowContent="true"
-    android:canPerformGestures="true"
-    android:notificationTimeout="1000" />

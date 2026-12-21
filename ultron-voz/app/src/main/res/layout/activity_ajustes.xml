@@ -91,6 +91,37 @@
                 android:text="Iniciar al prender el celular" />
         </LinearLayout>
 
+        <!-- ===== MI VOZ: palabra clave y solo responderme a mí ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="MI VOZ" />
+            <TextView style="@style/Etiqueta" android:text="Palabra para llamarme" />
+            <EditText
+                android:id="@+id/palabraClave"
+                style="@style/Caja"
+                android:hint="Oye ULTRON"
+                android:inputType="text|textNoSuggestions" />
+            <TextView style="@style/Etiqueta" android:text="Tu nombre (para decir &quot;No eres …&quot;)" />
+            <EditText
+                android:id="@+id/miNombre"
+                style="@style/Caja"
+                android:hint="Sergio"
+                android:inputType="textPersonName" />
+            <Button android:id="@+id/btnGuardarPalabra" style="@style/BotonSec" android:text="Guardar palabra y nombre" />
+            <Switch
+                android:id="@+id/swSoloYo"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Solo responderme a mí" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Compara tu voz (tono y timbre) cada que dicen la palabra clave. Todo en el cel: no graba conversaciones, no guarda audio, no sube nada. Apagado = modo fiesta, le hace caso a cualquiera."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <TextView android:id="@+id/estadoMiVoz" style="@style/Etiqueta" android:text="Voz: sin entrenar" />
+            <Button android:id="@+id/btnEntrenarVoz" style="@style/BotonPrin" android:text="Entrenar mi voz" />
+        </LinearLayout>
+
         <!-- ===== SPOTIFY ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="SPOTIFY" />

@@ -90,6 +90,28 @@ object Ajustes {
         get() = s("redes")
         set(v) = put("redes", v)
 
+    // ===== Solo mi voz =====
+    /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
+    var soloYo: Boolean
+        get() = p.getBoolean("solo_yo", true)
+        set(v) = p.edit().putBoolean("solo_yo", v).apply()
+    /** Palabra para llamarlo */
+    var palabraClave: String
+        get() = s("palabra_clave").trim().ifEmpty { WakeWord.DEFAULT }
+        set(v) = put("palabra_clave", v.trim())
+    /** Tu nombre, para "No eres Sergio" */
+    var miNombre: String
+        get() = s("mi_nombre").trim()
+        set(v) = put("mi_nombre", v.trim())
+    /** Huella de voz: 13 números en JSON (nunca el audio) */
+    var huellaVoz: String
+        get() = s("huella_voz")
+        set(v) = put("huella_voz", v)
+    /** El reconocedor de este cel no acepta el audio de ULTRON (no se puede verificar la voz) */
+    var audioPropioNoJala: Boolean
+        get() = p.getBoolean("audio_propio_no", false)
+        set(v) = p.edit().putBoolean("audio_propio_no", v).apply()
+
     /** "Ver mi pantalla": APAGADO por default */
     var verPantalla: Boolean
         get() = p.getBoolean("ver_pantalla", false)

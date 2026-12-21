@@ -18,11 +18,20 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.annotation.SuppressLint
+import android.media.AudioFormat
+import android.media.AudioRecord
+import android.media.MediaRecorder
+import android.os.ParcelFileDescriptor
+import android.util.Log
 
 /**
  * Modo segundo plano: escucha permanente con la notificación chiquita "ULTRON activo".
  * Sigue con la pantalla apagada o la app cerrada.
- * Solo reacciona a "Ultron". Lo demás se ignora: no se guarda ni se manda a ninguna API.
+ * Solo reacciona a la palabra clave ("Oye ULTRON"). Lo demás se ignora: no se guarda ni se manda a ninguna API.
+ *
+ * "Solo responderme a mí" (Android 13+): ULTRON graba el micrófono él mismo, en memoria, y se lo pasa al
+ * reconocedor. Con ese mismo audio compara tu huella de voz (MiVoz), todo en el cel. El audio se tira al terminar.
  */
 class EscuchaService : Service() {
 
@@ -32,8 +41,6 @@ class EscuchaService : Service() {
         private const val CANAL = "activo"
         private const val NOTI_ID = 7
         private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
-        private val DESPERTAR = Regex("\\b(ultron|ultra|ultro|altron|hultron)\\b[\\s,.:]*(.*)")
-        private val DESPERTAR_ORIGINAL = Regex("(?i)^.*?\\b(ultr[oó]n|ultra|ultro|altr[oó]n|hultr[oó]n)\\b[\\s,.:]*")
 
         /**
          * Desde la app visible siempre funciona. Desde atrás (al prender el cel) Android 14+ no deja
@@ -61,6 +68,19 @@ class EscuchaService : Service() {
     private var usuarioHablando = false
     private val escucharR = Runnable { escuchar() }
     private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
+
+    // ===== Audio propio para verificar la voz (solo en memoria) =====
+    @Volatile private var grabando = false
+    private var grabador: Thread? = null
+    private val audio = ShortArray(MiVoz.RATE * 12)
+    @Volatile private var nAudio = 0
+    @Volatile private var hablaDetectada = false
+    @Volatile private var ultimoAudio: Pair<ShortArray, Int>? = null
+    private var conAudioPropio = false
+    private var fallasAudioPropio = 0
+
+    /** ¿Verificar la voz en esta sesión? */
+    private fun verificarVoz() = Ajustes.soloYo && MiVoz.entrenada() && Build.VERSION.SDK_INT >= 33 && !Ajustes.audioPropioNoJala
 
     // ================= Ciclo de vida =================
     override fun onBind(intent: Intent?): IBinder? = null
@@ -116,8 +136,9 @@ class EscuchaService : Service() {
         @Suppress("DEPRECATION")
         return Notification.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (despierto) "ULTRON activo" else "ULTRON dormido")
-            .setContentText(if (despierto) "Di \"Ultron\" y tu comando" else "Di \"Ultron, despierta\"")
+            .setContentTitle(if (despierto) "🟢 ULTRON escuchando \"${Ajustes.palabraClave}\"" else "ULTRON dormido")
+            .setContentText(if (despierto) (if (verificarVoz()) "Solo te hace caso a ti" else "Di \"${Ajustes.palabraClave}\" y tu comando")
+                else "Di \"${Ajustes.palabraClave}, despierta\"")
             .setOngoing(true)
             .setContentIntent(abrir)
             .addAction(Notification.Action.Builder(null, "APAGAR", apagar).build())
@@ -143,6 +164,7 @@ class EscuchaService : Service() {
     private fun detenerMic() {
         h.removeCallbacks(escucharR)
         usuarioHablando = false
+        grabando = false
         sr?.cancel()
     }
 
@@ -166,6 +188,8 @@ class EscuchaService : Service() {
                 override fun onEvent(t: Int, p: Bundle?) {}
                 override fun onError(e: Int) {
                     usuarioHablando = false
+                    grabando = false
+                    if (conAudioPropio) revisarAudioPropio(e)
                     val espera = when (e) {
                         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> { sr?.destroy(); sr = null; 1000L }
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> 5000L
@@ -176,6 +200,8 @@ class EscuchaService : Service() {
                 }
                 override fun onResults(r: Bundle?) {
                     usuarioHablando = false
+                    grabando = false
+                    if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     if (!lista.isNullOrEmpty()) procesar(lista)
                     reiniciar(200)
@@ -188,30 +214,134 @@ class EscuchaService : Service() {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        conAudioPropio = verificarVoz()
+        ultimoAudio = null
+        if (conAudioPropio && Build.VERSION.SDK_INT >= 33) {
+            // ULTRON graba y le pasa el audio al reconocedor por un tubo; así también puede medir tu voz
+            val tubo = try { ParcelFileDescriptor.createPipe() } catch (_: Exception) { null }
+            if (tubo != null) {
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, tubo[0])
+                    .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1)
+                    .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, AudioFormat.ENCODING_PCM_16BIT)
+                    .putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, MiVoz.RATE)
+                try { rec.startListening(i) } catch (e: Exception) { tubo[1].close(); tubo[0].close(); reiniciar(1000); return }
+                try { tubo[0].close() } catch (_: Exception) { }
+                grabar(tubo[1])
+                return
+            }
+            conAudioPropio = false
+        }
         try { rec.startListening(i) } catch (e: Exception) { reiniciar(1000) }
     }
 
+    /**
+     * Graba del micrófono y lo manda al reconocedor. Termina solo: 1.2 s de silencio después de hablar,
+     * 8 s sin que nadie hable, o 12 s en total. El audio queda en memoria para medir la voz y luego se tira.
+     */
+    @SuppressLint("MissingPermission")
+    private fun grabar(salida: ParcelFileDescriptor) {
+        grabando = true
+        nAudio = 0
+        hablaDetectada = false
+        grabador = Thread {
+            val min = AudioRecord.getMinBufferSize(MiVoz.RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            var ar: AudioRecord? = null
+            val out = ParcelFileDescriptor.AutoCloseOutputStream(salida)
+            try {
+                ar = AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, MiVoz.RATE, AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT, maxOf(min, 8192))
+                ar.startRecording()
+                val buf = ShortArray(512)
+                val bytes = ByteArray(1024)
+                var piso = 300.0
+                var silencio = 0
+                var sinVoz = 0
+                var total = 0
+                val trozoMs = 512 * 1000 / MiVoz.RATE
+                while (grabando) {
+                    val r = ar.read(buf, 0, buf.size)
+                    if (r <= 0) break
+                    for (k in 0 until r) { bytes[2 * k] = (buf[k].toInt() and 0xff).toByte(); bytes[2 * k + 1] = (buf[k].toInt() shr 8).toByte() }
+                    out.write(bytes, 0, 2 * r)
+                    val cabe = minOf(r, audio.size - nAudio)
+                    if (cabe > 0) { System.arraycopy(buf, 0, audio, nAudio, cabe); nAudio += cabe }
+                    // Detector de voz por volumen
+                    var s = 0.0
+                    for (k in 0 until r) { val v = buf[k].toDouble(); s += v * v }
+                    val rms = Math.sqrt(s / r)
+                    val voz = rms > maxOf(piso * 3, 400.0)
+                    if (!voz) piso = piso * 0.95 + rms * 0.05
+                    total += trozoMs
+                    if (voz) { hablaDetectada = true; silencio = 0; sinVoz = 0 }
+                    else if (hablaDetectada) silencio += trozoMs else sinVoz += trozoMs
+                    if ((hablaDetectada && silencio > 1200) || (!hablaDetectada && sinVoz > 8000) || total > 12000) break
+                }
+            } catch (e: Exception) { Log.e("ULTRON", "grabar", e) }
+            finally {
+                try { ar?.stop() } catch (_: Exception) { }
+                ar?.release()
+                try { out.close() } catch (_: Exception) { }   // fin del audio: el reconocedor ya contesta
+                val n = nAudio
+                if (n > 0) ultimoAudio = audio.copyOf(n) to n
+            }
+        }.also { it.start() }
+    }
+
+    /** Si este cel no acepta el audio de ULTRON, se regresa al modo normal y lo avisa en Ajustes */
+    private fun revisarAudioPropio(e: Int) {
+        val raro = e == SpeechRecognizer.ERROR_CLIENT || e == SpeechRecognizer.ERROR_AUDIO || e == SpeechRecognizer.ERROR_SERVER ||
+            (Build.VERSION.SDK_INT >= 31 && (e == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e == SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT))
+        if (raro && hablaDetectada) fallasAudioPropio++ else if (!raro) fallasAudioPropio = 0
+        if (fallasAudioPropio >= 3) {
+            Log.w("ULTRON", "El reconocedor no acepta audio propio (error $e): sin verificación de voz")
+            Ajustes.audioPropioNoJala = true
+            fallasAudioPropio = 0
+            actualizarEscucha()
+        }
+    }
+
     private fun procesar(alternativas: List<String>) {
-        // 1) ¿Esperaba un "sí" o "no", o el comando después de "A sus órdenes"? Va sin la palabra Ultron.
+        // El audio de esta frase se mide (si toca) y se tira
+        val pcm = ultimoAudio
+        ultimoAudio = null
+        val verificar = conAudioPropio
+        /** ¿Es la voz del dueño? Si no se puede verificar en este cel, deja pasar (modo palabra clave). */
+        fun esElJefe(): Boolean {
+            if (!verificar) return true
+            val h = pcm?.let { MiVoz.huella(it.first, it.second) } ?: return false   // no se oyó bien la voz: no se arriesga
+            val p = MiVoz.parecido(h)
+            Log.d("ULTRON", "Parecido de voz: ${(p * 100).toInt()}%")
+            if (p < MiVoz.UMBRAL) Historial.agregar("assistant", "Parecido de voz: ${(p * 100).toInt()}% (pide 75%). Si eres tú, vuelve a entrenar tu voz en Ajustes.", local = true)
+            return p >= MiVoz.UMBRAL
+        }
+        fun rechazar() {
+            val nombre = Ajustes.miNombre
+            Comandos.responder(if (nombre.isNotEmpty()) "No eres $nombre, no te hago caso." else "Esa no es la voz de mi jefe, no te hago caso.")
+        }
+
+        // 1) ¿Esperaba un "sí" o "no", o el comando después de "Oye ULTRON"? Va sin la palabra clave.
         if (Comandos.esperandoRespuesta()) {
-            val alt = alternativas.firstOrNull { DESPERTAR.find(normalizar(it)) == null } ?: alternativas[0]
-            Comandos.procesar(this, alt.replaceFirst(DESPERTAR_ORIGINAL, "").trim().ifEmpty { alt }, porVoz = true)
+            val alt = alternativas.firstOrNull { WakeWord.comando(normalizar(it)) == null } ?: alternativas[0]
+            val cmd = WakeWord.comando(normalizar(alt))
+            val texto = if (cmd == null) alt else WakeWord.comandoOriginal(alt, cmd).ifEmpty { alt }
+            if (!esElJefe()) { if (cmd != null) rechazar(); return }   // alguien más contestó: se ignora
+            Comandos.procesar(this, texto, porVoz = true)
             return
         }
-        // 2) Solo reacciona a "Ultron"
+        // 2) Solo reacciona a la palabra clave
         for (alt in alternativas) {
-            val m = DESPERTAR.find(normalizar(alt)) ?: continue
-            val comando = m.groupValues[2].trim()
+            val comando = WakeWord.comando(normalizar(alt)) ?: continue
+            if (!esElJefe()) { rechazar(); return }
             if (!Ajustes.escuchaActiva) {
-                // Dormido: solo "Ultron, despierta"
+                // Dormido: solo "Oye ULTRON, despierta"
                 if (Regex("^(despierta|despiertate|enciendete|prendete|activate)\\b.*").matches(comando))
                     Comandos.procesar(this, comando, porVoz = true)
                 return
             }
             if (comando.isEmpty()) Comandos.esperarComando()
-            else Comandos.procesar(this, alt.replaceFirst(DESPERTAR_ORIGINAL, "").trim(), porVoz = true)
+            else Comandos.procesar(this, WakeWord.comandoOriginal(alt, comando), porVoz = true)
             return
         }
-        // 3) Lo demás se ignora
+        // 3) Lo demás se ignora: no se procesa ni se manda a ningún lado
     }
 }
