@@ -71,6 +71,14 @@ object Comandos {
     private var limiteComando = Long.MAX_VALUE
     private var confirmar: (() -> Unit)? = null
     private var limiteConfirmar = Long.MAX_VALUE
+    /** Solo en "¿Se lo mando a X?": si contestas otro nombre, cambia el destinatario y vuelve a preguntar */
+    private var corregir: ((String) -> Unit)? = null
+    private var preguntaActual = ""
+    private var siNoActual = ""
+    private val SI = Regex("^(si|claro|dale|va|sale|simon|andale|orale|ok|okey|okay|correcto|exacto|mandalo|mandaselo|enviar|envialo|enviaselo|hazlo|llamale|abrelo|abre|por favor)\\b.*")
+    private val NO = Regex("^(no|nel|nop|cancela|cancelalo|cancelado|cancelar|olvidalo|dejalo|mejor no|para|detente|ya no)$|^(no|cancela|cancelalo|cancelado|olvidalo|dejalo) (lo |la |le )?(mandes|envies|hagas|abras|llames|gracias|nada|ya|mejor)\\b.*")
+    /** "a Sergio", "no, a Sergio", "no, para Sergio", "mejor a Sergio", "es para Sergio", "Sergio" */
+    private val OTRO_NOMBRE = Regex("^(no\\s+)?(mejor\\s+|es\\s+|era\\s+|no es a\\s+)?(a|para|al|con)?\\s*(.+)$")
 
     fun esperandoRespuesta(): Boolean {
         val ahora = SystemClock.elapsedRealtime()
@@ -90,14 +98,17 @@ object Comandos {
     }
 
     /** Pregunta ("¿Se lo mando a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
-    private fun preguntar(pregunta: String, siNo: String = "No lo mandé.", accion: () -> Unit) {
+    private fun preguntar(pregunta: String, siNo: String = "No lo mandé.", alCorregir: ((String) -> Unit)? = null, accion: () -> Unit) {
         esperandoComando = false
         confirmar = accion
+        corregir = alCorregir
+        preguntaActual = pregunta
+        siNoActual = siNo
         limiteConfirmar = Long.MAX_VALUE
         responder(pregunta) {
             if (confirmar !== accion) return@responder
             limiteConfirmar = SystemClock.elapsedRealtime() + 5000
-            vencer(5000, 0) { if (confirmar === accion) { confirmar = null; responder(siNo) } }
+            vencer(5000, 0) { if (confirmar === accion) { confirmar = null; corregir = null; responder(siNo) } }
         }
     }
 
@@ -124,24 +135,39 @@ object Comandos {
         // ¿Contestando "sí" o "no"?
         val pendiente = confirmar
         if (pendiente != null) {
+            val corr = corregir
             confirmar = null
+            corregir = null
             Historial.agregar("user", t, local = true)
-            if (c.matches(Regex("^(si|sí|claro|dale|mandalo|enviar|envialo|hazlo|ok|okey|correcto|llamale|abrelo|abre|si por favor).*"))) pendiente()
-            else responder("Cancelado.")
+            val nuevo = if (corr != null) nombreCorregido(c) else null
+            when {
+                nuevo != null -> corr!!(nuevo)               // "a Sergio": cambia el destinatario y vuelve a preguntar
+                c.matches(NO) -> responder("Cancelado.")
+                c.matches(SI) -> pendiente()
+                else -> preguntar("No te entendí. $preguntaActual Di sí o no.", siNoActual, corr, pendiente)
+            }
             return
         }
         if (ejecutar(ctx, c, t)) return
         Cerebro.preguntar(t) { resp, error ->
-            if (error) {
-                // En el chat: el error completo. En voz: solo "Groq error 401".
-                Historial.agregar("assistant", resp, local = true)
-                val cortos = Regex("(Groq) (error \\d+|no devolvió texto|respuesta rara)").findAll(resp).map { it.value }.toList()
-                Voz.decir(if (cortos.isNotEmpty()) cortos.joinToString(". ") + "." else resp.substringBefore(":").take(100))
-            } else Voz.decir(limpiarMarkdown(resp))
+            if (error) responder(resp)   // ya viene corto y sin JSON; el error completo está en Log
+            else Voz.decir(limpiarMarkdown(resp))
         }
     }
 
     /** Respuesta de un comando: burbuja en el chat + voz */
+    /** ¿Contestaste otro nombre en vez de sí/no? Devuelve el nombre nuevo o null. */
+    private fun nombreCorregido(c: String): String? {
+        if (c.matches(SI) || c.matches(NO)) return null
+        val m = OTRO_NOMBRE.find(c) ?: return null
+        val nombre = m.groupValues[4].trim()
+        val conMarca = m.groupValues[3].isNotEmpty() || m.groupValues[1].isNotEmpty() || m.groupValues[2].isNotEmpty()
+        if (nombre.isEmpty() || nombre.split(" ").size > 3) return null
+        // Sin "a"/"para"/"no": solo si de verdad es un nombre que conozco
+        if (!conMarca && Ajustes.buscarContacto(nombre) == null && NotisService.instancia?.chatDe(nombre) == null) return null
+        return nombre
+    }
+
     fun responder(t: String, alTerminar: (() -> Unit)? = null) {
         Historial.agregar("assistant", t, local = true)
         Voz.decir(t, alTerminar = alTerminar)
@@ -189,7 +215,7 @@ object Comandos {
             when {
                 n == null -> faltaNotis()
                 w == null -> responder("No tengo un mensaje para contestar.")
-                else -> preguntar("¿Se lo mando a ${w.quien}?") {
+                else -> preguntar("¿Se lo mando a ${w.quien}?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, msg) }) {
                     responder(if (n.contestar(w, msg)) "Mensaje enviado." else "No pude contestar desde la notificación.")
                 }
             }
@@ -306,7 +332,7 @@ object Comandos {
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
             Historial.agregar("assistant", "Buscando $q…", local = true)
             Cerebro.buscar(q) { resp, error ->
-                if (error) { Historial.agregar("assistant", resp, local = true); responder("No pude buscar $q.") }
+                if (error) responder("No pude buscar $q.")   // el error completo está en Log
                 else responder(limpiarMarkdown(resp))
             }
             return true
@@ -374,7 +400,7 @@ object Comandos {
         val n = NotisService.instancia
         val chat = n?.chatDe(nombreDicho)
         if (n != null && chat != null) {
-            preguntar("¿Se lo mando a $nombreDicho?") {
+            preguntar("¿Se lo mando a $nombreDicho?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
                 responder(if (n.contestar(chat, mensaje)) "Ya se lo mandé a $nombreDicho." else "No pude mandarlo desde la notificación.")
             }
             return
@@ -383,7 +409,7 @@ object Comandos {
         if (contacto == null) { responder("No tengo el número de $nombreDicho. Agrégalo en Ajustes."); return }
         val num = contacto.second
         val numero = if (num.length == 10) "52$num" else num
-        preguntar("¿Se lo mando a $nombreDicho?") {
+        preguntar("¿Se lo mando a $nombreDicho?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
             val texto = URLEncoder.encode(mensaje, "UTF-8").replace("+", "%20")
             val wa = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto")).setPackage("com.whatsapp")
             val env = EnviarService.instancia

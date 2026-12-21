@@ -2,6 +2,7 @@ package mx.ultron.voz
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
@@ -11,7 +12,11 @@ object Cerebro {
     const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
         "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis."
     private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-    private const val GROQ_MODELO = "llama-3.3-70b-versatile"
+    /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
+    const val GROQ_MODEL = "openai/gpt-oss-20b"
+    const val GROQ_MODEL_RESPALDO = "openai/gpt-oss-120b"
+    /** Lo único que ve el usuario cuando Groq falla (el error completo va al Log) */
+    const val SE_ME_FUE = "Se me fue el cerebro un momento, dime de nuevo."
     private const val GROQ_BUSQUEDA = "groq/compound"
 
     private val hilo = Executors.newSingleThreadExecutor()
@@ -26,7 +31,8 @@ object Cerebro {
         Historial.pensando = true
         hilo.execute {
             var error = false
-            val resp = try { responder(hist) } catch (e: Exception) { error = true; e.message ?: "Error desconocido." }
+            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
+                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; SE_ME_FUE }
             main.post {
                 Historial.pensando = false
                 if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
@@ -41,16 +47,30 @@ object Cerebro {
         return groq(hist, kg)
     }
 
+    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: solo SE_ME_FUE. */
     private fun groq(hist: List<Mensaje>, key: String): String {
         val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
         for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
-        val body = JSONObject().put("model", GROQ_MODELO).put("messages", msgs).put("temperature", 0.6)
+        return try { groqModelo(GROQ_MODEL, msgs, key) }
+        catch (e: Exception) {
+            Log.e("ULTRON", "Groq $GROQ_MODEL falló: ${e.message}. Reintento con $GROQ_MODEL_RESPALDO")
+            try { groqModelo(GROQ_MODEL_RESPALDO, msgs, key) }
+            catch (e2: Exception) {
+                Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
+                throw Falla(SE_ME_FUE)
+            }
+        }
+    }
+
+    private fun groqModelo(modelo: String, msgs: JSONArray, key: String): String {
+        val body = JSONObject().put("model", modelo).put("messages", msgs).put("temperature", 0.6)
+            .put("reasoning_effort", "low")   // gpt-oss piensa poco: contesta más rápido
         val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
-        if (code !in 200..299) throw Falla("Groq error $code: $txt")
+        if (code !in 200..299) throw Exception("Groq $modelo error $code: $txt")
         val r = try {
             JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
-        } catch (e: Exception) { throw Falla("Groq respuesta rara: $txt") }
-        if (r.isEmpty()) throw Falla("Groq no devolvió texto: $txt")
+        } catch (e: Exception) { throw Exception("Groq $modelo respuesta rara: $txt") }
+        if (r.isEmpty()) throw Exception("Groq $modelo no devolvió texto: $txt")
         return r
     }
 
@@ -65,7 +85,8 @@ object Cerebro {
             }
             if (r == null) r = try { wikipedia(q) } catch (e: Exception) { fallas.add(e.message ?: "Wikipedia falló"); null }
             val res = r
-            main.post { if (res != null) listo(res, false) else listo(fallas.joinToString("\n\n"), true) }
+            if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
+            main.post { if (res != null) listo(res, false) else listo(SE_ME_FUE, true) }
         }
     }
 
