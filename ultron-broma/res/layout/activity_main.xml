@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <!-- Logo ULTRON (texto; cámbialo por un ImageView si tienes imagen) -->
+    <TextView
+        android:id="@+id/logo"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="ULTRON"
+        android:textColor="#FF1A1A"
+        android:textSize="64sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.2"
+        android:shadowColor="#FF0000"
+        android:shadowRadius="25" />
+
+    <TextView
+        android:id="@+id/texto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:gravity="center"
+        android:textColor="#FFFFFF"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:visibility="invisible" />
+
+    <Button
+        android:id="@+id/boton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="48dp"
+        android:backgroundTint="#FF1A1A"
+        android:padding="20dp"
+        android:text="Cerrar"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp" />
+</LinearLayout>
