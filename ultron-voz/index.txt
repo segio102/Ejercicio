@@ -1,412 +1,801 @@
-ULTRON Voz 5.5 - PARCHE DESDE 5.4 (solo cambios, NO archivos completos)
+ULTRON Voz 5.6 - PARCHE DESDE 5.5 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
   Líneas con "+" = AGREGAR      Líneas con "-" = QUITAR
   Líneas sin signo = ya estaban, solo sirven para ubicar dónde va el cambio.
   "@@ ... @@" = en qué parte del archivo va.
-  NotificacionesService.kt es archivo NUEVO (todo con "+"): ahí viven ultimosMensajes en RAM.
-  En NotisService.kt quedan ultimosMensajes, ultimoDe(nombre) y ultimos3().
-  Los comandos van en Comandos.kt (corre ANTES de Groq). En Cerebro.kt solo va la regla de no inventar mensajes.
+  Calendario.kt es archivo NUEVO (todo con "+"): Horas, FechaVoz (entiende "mañana a las 5") y Calendario (CalendarContract).
+  En Comandos.kt se quitaron horaDe/segundosDe de adentro: ahora viven en Horas (Calendario.kt).
 
+diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
+index 5d4a080..2ba9caa 100644
+--- a/ultron-voz/app/src/main/AndroidManifest.xml
++++ b/ultron-voz/app/src/main/AndroidManifest.xml
+@@ -13,6 +13,9 @@
+     <uses-permission android:name="android.permission.CALL_PHONE" />
+     <!-- "Mándale a Pedro…" y "llama a Pedro": busca el número en tus contactos -->
+     <uses-permission android:name="android.permission.READ_CONTACTS" />
++    <!-- Calendario del cel (CalendarContract): poner eventos, "qué tengo hoy". Nada a internet -->
++    <uses-permission android:name="android.permission.READ_CALENDAR" />
++    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+     <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
+     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+     <!-- Que Android no cierre a ULTRON con la pantalla apagada -->
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+index 97ff29d..16e61cf 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+@@ -128,6 +128,10 @@ object Ajustes {
+         get() = p.getBoolean("manual_visto", false)
+         set(v) = p.edit().putBoolean("manual_visto", v).apply()
+ 
++    var calendarioPedido: Boolean
++        get() = p.getBoolean("calendario_pedido", false)
++        set(v) = p.edit().putBoolean("calendario_pedido", v).apply()
++
+     // ===== Solo mi voz =====
+     /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
+     var soloYo: Boolean
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index b0f676a..bedbe8c 100644
+index bedbe8c..7c73c5f 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ -268,8 +268,8 @@ class AjustesActivity : Activity() {
-             "Ya viene incluido. Al prender el cel reprograma tus alarmas y recordatorios. Android 14 o más nuevo no deja prender el micrófono solo: te deja una notificación para tocarla.") {
-             findViewById<Switch>(R.id.swInicio).isChecked = true
+@@ -296,6 +296,14 @@ class AjustesActivity : Activity() {
+             "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
+             pedir(Manifest.permission.CALL_PHONE)
          }
--        fila(caja, "Lectura de notificaciones", NotisService.activo(this),
--            "Para avisarte quién te escribió por WhatsApp, contestar sin abrirlo, leerte tus notificaciones y controlar la música.") {
-+        fila(caja, "Leer notificaciones", NotisService.activo(this),
-+            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides. Solo en tu cel, no se guarda.") {
-             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
-                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
-index 6f2dc9b..71ba2b5 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
-@@ -109,6 +109,7 @@ object AntiRobo {
- 
-     fun bloquear(ctx: Context, motivo: String, alarma: Boolean = false) {
-         Ajustes.bloqueado = true
-+        NotificacionesService.borrar()   // bloqueado: nada de mensajes en memoria
-         Ajustes.motivoBloqueo = motivo
-         Ajustes.brilloMax = alarma
-         AntiRoboService.iniciar(ctx)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
-index 7327f46..031403f 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
-@@ -10,7 +10,8 @@ import java.util.concurrent.Executors
- /** Cerebro: Groq. Búsquedas: Groq con internet (compound) y, si falla, Wikipedia. */
- object Cerebro {
-     const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
--        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis."
-+        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis. " +
-+        "Nunca inventes lo que dice un mensaje de WhatsApp de alguien: tú no ves sus mensajes."
-     private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-     /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
-     const val GROQ_MODEL = "openai/gpt-oss-20b"
++        fila(caja, "Calendario", Calendario.permiso(this),
++            "Para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.") {
++            val p = Manifest.permission.READ_CALENDAR
++            if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
++                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
++            else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 5)
++            Ajustes.calendarioPedido = true
++        }
+         // Anti-Robo
+         fila(caja, "SMS (Anti-Robo)", concedido(Manifest.permission.RECEIVE_SMS) && concedido(Manifest.permission.SEND_SMS),
+             "Para recibir \"ULTRON BLOQUEAR + PIN\" por SMS y mandarle tu ubicación a tu contacto de confianza. Solo lee comandos de ULTRON.") {
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
+new file mode 100644
+index 0000000..2b7adff
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
+@@ -0,0 +1,335 @@
++package mx.ultron.voz
++
++import android.Manifest
++import android.content.ContentUris
++import android.content.ContentValues
++import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.net.Uri
++import android.provider.CalendarContract
++import android.util.Log
++import java.text.Normalizer
++import java.util.Calendar
++import java.util.TimeZone
++
++/** Horas y números dichos ("7 y media de la tarde", "10 minutos"). Sin Android: se prueba en la compu. */
++object Horas {
++    private val NUMEROS = mapOf(
++        "un" to 1, "una" to 1, "uno" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5, "seis" to 6,
++        "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "quince" to 15,
++        "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cuarenta y cinco" to 45, "sesenta" to 60, "noventa" to 90
++    )
++
++    fun numero(s: String): Int? = s.trim().toIntOrNull() ?: NUMEROS[s.trim()]
++
++    /** (hora 0-23, minutos, ¿dijo mañana/tarde/noche/am/pm?) */
++    fun horaConPeriodo(s: String): Triple<Int, Int, Boolean>? {
++        val t = s.replace(Regex("\\b(a m|am)\\b"), "de la manana").replace(Regex("\\b(p m|pm)\\b"), "de la tarde")
++        val m = Regex("^(\\d{1,2}|[a-z]+)(?:[: ](\\d{2}))?(?:\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(?:\\s+(?:de la|en la|por la)\\s+(manana|tarde|noche|madrugada))?").find(t)
++            ?: return null
++        var hh = numero(m.groupValues[1]) ?: return null
++        val mm = m.groupValues[2].toIntOrNull() ?: when (val y = m.groupValues[3]) {
++            "" -> 0; "media" -> 30; "cuarto" -> 15; else -> numero(y) ?: 0
++        }
++        if (hh !in 0..23 || mm !in 0..59) return null
++        when (m.groupValues[4]) {
++            "tarde", "noche" -> if (hh in 1..11) hh += 12
++            "manana", "madrugada" -> if (hh == 12) hh = 0
++        }
++        return Triple(hh, mm, m.groupValues[4].isNotEmpty())
++    }
++
++    fun horaDe(s: String): Pair<Int, Int>? = horaConPeriodo(s)?.let { it.first to it.second }
++
++    /** "10 minutos", "una hora", "media hora", "30 segundos", "1 hora y 20 minutos" → segundos */
++    fun segundosDe(s: String): Int? {
++        if (Regex("^media hora").containsMatchIn(s)) return 1800
++        if (Regex("^medio minuto").containsMatchIn(s)) return 30
++        var total = 0
++        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
++        for (m in r.findAll(s)) {
++            val n = numero(m.groupValues[1]) ?: continue
++            total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
++        }
++        return total.takeIf { it > 0 }
++    }
++}
++
++/**
++ * Entiende "tarea de mate mañana a las 5", "dentista el viernes a las 4", "llamar a Pedro en 10 minutos".
++ * Nunca inventa: si no dijiste día u hora, queda en null y ULTRON te pregunta.
++ */
++object FechaVoz {
++    class Plan(val titulo: String, val dia: Calendar?, val hh: Int?, val mm: Int, val exacto: Long?) {
++        val tieneHora get() = exacto != null || hh != null
++        /** Cuándo empieza, o null si falta la hora */
++        fun inicio(ahora: Long = System.currentTimeMillis()): Long? {
++            exacto?.let { return it }
++            val h = hh ?: return null
++            val c = (dia?.clone() as? Calendar) ?: Calendar.getInstance().apply { timeInMillis = ahora; limpiar(this) }
++            c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, mm)
++            if (c.timeInMillis <= ahora) {
++                if (dia == null) c.add(Calendar.DAY_OF_MONTH, 1)          // "a las 5" y ya pasaron: mañana
++                else if (diaSemana) c.add(Calendar.DAY_OF_MONTH, 7)       // "el viernes" que ya pasó hoy: el otro
++            }
++            return c.timeInMillis
++        }
++        var diaSemana = false
++    }
++
++    private val DIAS = mapOf("domingo" to Calendar.SUNDAY, "lunes" to Calendar.MONDAY, "martes" to Calendar.TUESDAY,
++        "miercoles" to Calendar.WEDNESDAY, "jueves" to Calendar.THURSDAY, "viernes" to Calendar.FRIDAY, "sabado" to Calendar.SATURDAY)
++    private val MESES = listOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
++        "septiembre", "octubre", "noviembre", "diciembre")
++    private val DIA_TXT = DIAS.keys.joinToString("|")
++    private val MES_TXT = MESES.joinToString("|")
++
++    private val EN = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|minutos?)(\\s+y\\s+(\\d+|[a-z]+)\\s+minutos?)?|media hora)\\b")
++    private val HORA = Regex("\\b(a las|a la|para las|para la|como a las|como a la|tipo)\\s+((\\d{1,2}|[a-z]+)([: ]\\d{2})?(\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(\\s+(de la|en la|por la)\\s+(manana|tarde|noche|madrugada)|\\s+(am|pm|a m|p m))?)")
++    private val MEDIODIA = Regex("\\b(al|a)\\s+(mediodia|medio dia|medianoche|media noche)\\b")
++    private val DIA = Regex("\\b(pasado manana|hoy|manana|(?:el |este |para el |el proximo |el siguiente )?($DIA_TXT)(?: que viene| proximo)?|(?:el |para el )?(\\d{1,2}) de ($MES_TXT)|el (?:dia )?(\\d{1,2}))\\b")
++
++    fun limpiar(c: Calendar) { c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0) }
++
++    /** Solo el día ("hoy", "mañana", "el viernes", "el 25 de diciembre"); null si el texto no es SOLO un día */
++    fun soloDia(texto: String, ahora: Long = System.currentTimeMillis()): Calendar? {
++        val c = normalizar(texto)
++        val m = DIA.find(c) ?: return null
++        if (m.value != c) return null
++        return dia(m, ahora).first
++    }
++
++    private fun dia(m: MatchResult, ahora: Long): Pair<Calendar, Boolean> {
++        val c = Calendar.getInstance().apply { timeInMillis = ahora; limpiar(this) }
++        val g = m.groupValues
++        var semana = false
++        when {
++            g[1] == "pasado manana" -> c.add(Calendar.DAY_OF_MONTH, 2)
++            g[1] == "hoy" -> {}
++            g[1] == "manana" -> c.add(Calendar.DAY_OF_MONTH, 1)
++            g[2].isNotEmpty() -> {
++                val quiere = DIAS[g[2]]!!
++                var d = (quiere - c.get(Calendar.DAY_OF_WEEK) + 7) % 7
++                if (d == 0 && (g[1].contains("proximo") || g[1].contains("que viene") || g[1].contains("siguiente"))) d = 7
++                c.add(Calendar.DAY_OF_MONTH, d); semana = true
++            }
++            g[3].isNotEmpty() -> {
++                c.set(Calendar.MONTH, MESES.indexOf(g[4])); c.set(Calendar.DAY_OF_MONTH, g[3].toInt().coerceIn(1, 31))
++                if (c.timeInMillis < ahora - 86_400_000L) c.add(Calendar.YEAR, 1)
++            }
++            g[5].isNotEmpty() -> {
++                c.set(Calendar.DAY_OF_MONTH, g[5].toInt().coerceIn(1, 31))
++                if (c.timeInMillis < ahora - 86_400_000L) c.add(Calendar.MONTH, 1)
++            }
++        }
++        return c to semana
++    }
++
++    /** Separa el título del cuándo. Las horas sin "de la tarde" de 1 a 7 son de la tarde ("a las 5" = 17:00). */
++    fun entender(original: String, ahora: Long = System.currentTimeMillis()): Plan {
++        var c = normalizar(original)
++        val quitar = ArrayList<String>()
++        var exacto: Long? = null
++        var hh: Int? = null; var mm = 0
++        EN.find(c)?.let { m -> Horas.segundosDe(m.groupValues[2])?.let { s -> exacto = ahora + s * 1000L; quitar.add(m.value) } }
++        if (exacto == null) {
++            MEDIODIA.find(c)?.let { m -> hh = if (m.groupValues[2].startsWith("medio")) 12 else 0; quitar.add(m.value) }
++            if (hh == null) for (m in HORA.findAll(c)) {
++                val h = Horas.horaConPeriodo(m.groupValues[2]) ?: continue
++                hh = if (!h.third && h.first in 1..7) h.first + 12 else h.first
++                mm = h.second
++                quitar.add(m.value); break
++            }
++        }
++        for (q in quitar) c = c.replace(q, " ")
++        var diaCal: Calendar? = null; var semana = false
++        if (exacto == null) DIA.find(c)?.let { m -> val (d, s) = dia(m, ahora); diaCal = d; semana = s; quitar.add(m.value) }
++        val p = Plan(quitarFrases(original, quitar), diaCal, hh, mm, exacto)
++        p.diaSemana = semana
++        return p
++    }
++
++    /** Quita del texto original (con acentos) las frases de fecha/hora */
++    private fun quitarFrases(t: String, frases: List<String>): String {
++        val palabras = Normalizer.normalize(t.trim(), Normalizer.Form.NFC).split(Regex("\\s+")).filter { it.isNotEmpty() }.toMutableList()
++        for (f in frases) {
++            val fuera = f.trim().split(" ").filter { it.isNotEmpty() }
++            if (fuera.isEmpty()) continue
++            val normales = palabras.map { normalizar(it) }
++            val i = (0..normales.size - fuera.size).firstOrNull { normales.subList(it, it + fuera.size) == fuera } ?: continue
++            repeat(fuera.size) { palabras.removeAt(i) }
++        }
++        val vacias = setOf("que", "de", "para", "el", "la", "", "a", "y", "en")
++        while (palabras.isNotEmpty() && normalizar(palabras.first()) in vacias) palabras.removeAt(0)
++        while (palabras.isNotEmpty() && normalizar(palabras.last()) in vacias) palabras.removeAt(palabras.size - 1)
++        return palabras.joinToString(" ").trim().trimEnd('.', ',', '?', '!')
++    }
++
++    // ================= Cómo se dice / cómo se ve =================
++    private fun hoyMas(dias: Int, ahora: Long) = Calendar.getInstance().apply { timeInMillis = ahora; limpiar(this); add(Calendar.DAY_OF_MONTH, dias) }.timeInMillis
++
++    private val NOMBRE_DIA = arrayOf("", "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado")
++    private val CORTO_DIA = arrayOf("", "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb")
++    private val CORTO_MES = arrayOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
++
++    /** "hoy", "mañana", "el viernes", "el 25 de diciembre" */
++    fun decirDia(ms: Long, ahora: Long = System.currentTimeMillis()): String {
++        val c = Calendar.getInstance().apply { timeInMillis = ms }
++        return when {
++            ms < hoyMas(0, ahora) -> "el ${c.get(Calendar.DAY_OF_MONTH)} de ${MESES[c.get(Calendar.MONTH)]}"
++            ms < hoyMas(1, ahora) -> "hoy"
++            ms < hoyMas(2, ahora) -> "mañana"
++            ms < hoyMas(7, ahora) -> "el " + NOMBRE_DIA[c.get(Calendar.DAY_OF_WEEK)]
++            else -> "el ${c.get(Calendar.DAY_OF_MONTH)} de ${MESES[c.get(Calendar.MONTH)]}"
++        }
++    }
++
++    /** "5", "5:30", "8 de la mañana", "9 de la noche" */
++    fun decirHora(ms: Long): String {
++        val c = Calendar.getInstance().apply { timeInMillis = ms }
++        val h = c.get(Calendar.HOUR_OF_DAY); val m = c.get(Calendar.MINUTE)
++        val h12 = if (h % 12 == 0) 12 else h % 12
++        val base = if (m == 0) "$h12" else "$h12:${"%02d".format(m)}"
++        return base + when { h == 12 && m == 0 -> " del mediodía"; h <= 7 -> " de la mañana"; h >= 20 -> " de la noche"; else -> "" }
++    }
++
++    fun decirCuando(ms: Long, ahora: Long = System.currentTimeMillis()) = decirDia(ms, ahora) + " a las " + decirHora(ms)
++
++    /** Para la burbuja: "Mañana 5:00 PM" */
++    fun corto(ms: Long, todoElDia: Boolean = false, ahora: Long = System.currentTimeMillis()): String {
++        val c = Calendar.getInstance().apply { timeInMillis = ms }
++        val dia = when {
++            ms >= hoyMas(0, ahora) && ms < hoyMas(1, ahora) -> "Hoy"
++            ms >= hoyMas(1, ahora) && ms < hoyMas(2, ahora) -> "Mañana"
++            else -> "${CORTO_DIA[c.get(Calendar.DAY_OF_WEEK)]} ${c.get(Calendar.DAY_OF_MONTH)} ${CORTO_MES[c.get(Calendar.MONTH)]}"
++        }
++        if (todoElDia) return "$dia (todo el día)"
++        val h = c.get(Calendar.HOUR_OF_DAY)
++        return "$dia ${if (h % 12 == 0) 12 else h % 12}:${"%02d".format(c.get(Calendar.MINUTE))} ${if (h < 12) "AM" else "PM"}"
++    }
++}
++
++/**
++ * Calendario del cel con CalendarContract (oficial de Android). Nada de Google Calendar API,
++ * nada de cuenta ni internet: ULTRON solo escribe/lee en el calendario que ya tienes en el cel.
++ */
++object Calendario {
++    class Evento(val id: Long, val titulo: String, val inicio: Long, val fin: Long, val descripcion: String,
++                 val ubicacion: String, val todoElDia: Boolean = false)
++
++    const val SIN_PERMISO = "Prende Calendario en Ajustes para que te ponga eventos."
++    const val SIN_CALENDARIO = "No tienes calendario en tu cel."
++    private val ctx get() = Ajustes.ctx
++
++    fun permiso(c: Context = ctx) =
++        c.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED &&
++        c.checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
++
++    /** El calendario principal; si no hay, el primero donde se pueda escribir. null = no hay ninguno. */
++    private fun calendarioId(): Long? {
++        if (!permiso()) return null
++        return try {
++            ctx.contentResolver.query(CalendarContract.Calendars.CONTENT_URI,
++                arrayOf(CalendarContract.Calendars._ID, CalendarContract.Calendars.IS_PRIMARY, CalendarContract.Calendars.VISIBLE),
++                "${CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL} >= ?", arrayOf(CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR.toString()), null
++            )?.use { cur ->
++                var primero: Long? = null; var visible: Long? = null
++                while (cur.moveToNext()) {
++                    val id = cur.getLong(0)
++                    if (cur.getInt(1) == 1) return id
++                    if (primero == null) primero = id
++                    if (visible == null && cur.getInt(2) == 1) visible = id
++                }
++                visible ?: primero
++            }
++        } catch (e: Exception) { Log.e("ULTRON", "calendario", e); null }
++    }
++
++    /** Crea el evento. recordatorioMin < 0 = sin aviso del calendario. Devuelve el id o null. */
++    fun agregarEvento(titulo: String, inicio: Long, fin: Long, descripcion: String = "", recordatorioMin: Int = 15): Long? {
++        val cal = calendarioId() ?: return null
++        return try {
++            val v = ContentValues().apply {
++                put(CalendarContract.Events.CALENDAR_ID, cal)
++                put(CalendarContract.Events.TITLE, titulo)
++                put(CalendarContract.Events.DESCRIPTION, descripcion)
++                put(CalendarContract.Events.DTSTART, inicio)
++                put(CalendarContract.Events.DTEND, fin)
++                put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
++                put(CalendarContract.Events.HAS_ALARM, if (recordatorioMin >= 0) 1 else 0)
++            }
++            val id = ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, v)?.let { ContentUris.parseId(it) } ?: return null
++            if (recordatorioMin >= 0) ctx.contentResolver.insert(CalendarContract.Reminders.CONTENT_URI, ContentValues().apply {
++                put(CalendarContract.Reminders.EVENT_ID, id)
++                put(CalendarContract.Reminders.MINUTES, recordatorioMin)
++                put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
++            })
++            id
++        } catch (e: Exception) { Log.e("ULTRON", "agregar evento", e); null }
++    }
++
++    /** Eventos (incluye los que se repiten) entre dos horas, ordenados */
++    fun entre(desde: Long, hasta: Long): List<Evento> {
++        if (!permiso()) return emptyList()
++        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
++            ContentUris.appendId(it, desde); ContentUris.appendId(it, hasta)
++        }.build()
++        val out = ArrayList<Evento>()
++        try {
++            ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE,
++                CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.DESCRIPTION,
++                CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY),
++                null, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
++                while (c.moveToNext()) {
++                    val todo = c.getInt(6) == 1
++                    var ini = c.getLong(2); var fin = c.getLong(3)
++                    if (todo) { // los de todo el día vienen en UTC: pásalos a tu día
++                        val off = TimeZone.getDefault().getOffset(ini)
++                        ini -= off; fin -= off
++                    }
++                    out.add(Evento(c.getLong(0), c.getString(1) ?: "(sin título)", ini, fin, c.getString(4) ?: "", c.getString(5) ?: "", todo))
++                }
++            }
++        } catch (e: Exception) { Log.e("ULTRON", "leer calendario", e) }
++        return out.filter { it.fin > desde || it.inicio >= desde }.sortedBy { it.inicio }
++    }
++
++    fun eventosDe(fecha: Long): List<Evento> {
++        val c = Calendar.getInstance().apply { timeInMillis = fecha; FechaVoz.limpiar(this) }
++        val ini = c.timeInMillis
++        c.add(Calendar.DAY_OF_MONTH, 1)
++        return entre(ini, c.timeInMillis - 1).filter { it.inicio < c.timeInMillis }
++    }
++    fun eventosDeHoy() = eventosDe(System.currentTimeMillis())
++    fun eventosDeManana() = eventosDe(System.currentTimeMillis() + 86_400_000L)
++
++    /** Por título ("dentista" encuentra "Cita con el dentista"), de hace 12 h a un año */
++    fun buscarEvento(nombre: String): List<Evento> {
++        val n = normalizar(nombre)
++        if (n.isEmpty()) return emptyList()
++        val ahora = System.currentTimeMillis()
++        return entre(ahora - 12 * 3_600_000L, ahora + 366 * 86_400_000L).filter { normalizar(it.titulo).contains(n) }
++    }
++
++    /** El que sigue (o el de hoy que todavía no termina) */
++    fun proximoEvento(): Evento? {
++        val ahora = System.currentTimeMillis()
++        return entre(ahora, ahora + 366 * 86_400_000L).firstOrNull { it.inicio >= ahora || it.fin > ahora }
++    }
++
++    /** Solo se llama después de que dijiste "sí" */
++    fun borrarEvento(id: Long): Boolean = try {
++        permiso() && ctx.contentResolver.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), null, null) > 0
++    } catch (e: Exception) { Log.e("ULTRON", "borrar evento", e); false }
++
++    /** Abre la app de Calendario del cel en esa fecha */
++    fun abrirEn(c: Context, ms: Long) {
++        val i = Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").also { ContentUris.appendId(it, ms) }.build())
++            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++        try { c.startActivity(i) } catch (_: Exception) {
++            try { c.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
++            catch (_: Exception) { Comandos.responder("No encontré la app de Calendario.") }
++        }
++    }
++}
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index 91b1566..cab9406 100644
+index cab9406..86c6bbf 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ -275,17 +275,7 @@ object Comandos {
-             usuario(); mandarWhatsApp(ctx, nombre, mensajeOriginal(original, msg))
+@@ -178,7 +178,7 @@ object Comandos {
+         val c = normalizar(t)
+         esperandoComando = false
+         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
+-        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular protegido por ULTRON."); return }
++        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado, pon tu PIN."); return }
+ 
+         // ¿Contestando "¿Cuál?"?
+         val cual = elegirResp
+@@ -325,11 +325,8 @@ object Comandos {
              return true
          }
--        if (c.matches(Regex("^(leelo|leemelo|lee el mensaje|leeme el mensaje|que dice el mensaje|que me dijo)$"))) {
--            usuario()
--            val n = NotisService.instancia
--            val w = n?.ultimoWhats
--            when {
--                n == null -> faltaNotis()
--                w == null -> responder("No tengo mensajes nuevos.")
--                else -> responder("${w.quien} dice: ${w.texto}")
--            }
--            return true
--        }
-+        if (mensajes(ctx, c, usuario)) return true
-         DILE_A.find(c)?.let { m ->
-             val nombre = m.groupValues[2]
-             // Solo si es alguien real (Contactos, Mis redes o un chat de WhatsApp). Si no, es plática normal.
-@@ -597,7 +587,68 @@ object Comandos {
+         RECUERDAME.find(c)?.let { m ->
+-            val r = recordatorio(mensajeOriginal(original, m.groupValues[2]))
+             usuario()
+-            if (r == null) { responder("¿A qué hora? Di por ejemplo: recuérdame tomar agua en 20 minutos."); return true }
+-            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", r.first, r.second),
+-                "Te recuerdo ${r.second} a las ${Tareas.decirHora(r.first)}.")
++            recordar(ctx, tramo(original, c, m.groups[2]!!.range))
+             return true
+         }
+         if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|temporizadores|pendientes) (tengo|hay)$"))) {
+@@ -350,6 +347,9 @@ object Comandos {
+             return true
+         }
+ 
++        // ----- Calendario -----
++        if (calendario(ctx, c, original, usuario)) return true
++
+         // ----- Linterna, WiFi, Bluetooth -----
+         LINTERNA.find(c)?.let { m ->
+             usuario()
+@@ -587,6 +587,181 @@ object Comandos {
          return NotisService.instancia?.chatDe(nombre) != null
      }
  
--    private fun faltaNotis() = responder("Activa la lectura de notificaciones de ULTRON en Ajustes.")
-+    private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")
-+    private fun faltaNotisMensajes() = responder("No tengo mensajes nuevos guardados, prende Lectura de notificaciones en Ajustes para que te lea los mensajes.")
++    // ================= Calendario (CalendarContract del cel; nunca Groq, nunca inventa) =================
++    private const val CAL = "(calendario|agenda)"
++    private val CAL_PON1 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda|agenda|agendame)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\s+(.+)$")
++    private val CAL_PON2 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda)\\s+(.+?)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\b\\s*(.*)$")
++    private val CAL_AGENDA = Regex("^(agenda|agendame)\\s+(.+)$")
++    private val CAL_QUE = Regex("^(y )?(que|q) (tengo que hacer|tengo pendiente|tengo agendado|tengo|hay)\\b\\s*(.*)$")
++    private val CAL_MI_AGENDA = Regex("^(mi|ver mi|lee mi|leeme mi|dime mi) $CAL( de| para)?\\s*(.*)$")
++    private val CAL_PROXIMO = Regex("^(cual es |que es |dime )?(mi )?(proximo|siguiente) (evento|pendiente|cita|compromiso)( en mi $CAL)?$")
++    private val CAL_CUANDO = Regex("^(cuando|a que hora|que dia) (tengo|es|son|me toca|toca) (el |la |los |las |mi |mis )?(.+?)( en mi $CAL)?$")
++    private val CAL_BORRA1 = Regex("^(borra|borrame|elimina|quita|quitame|cancela)\\s+(el evento |la cita |el |la |mi )?(.+?)\\s+(de|del)\\s+(mi |el |la )?$CAL$")
++    private val CAL_BORRA2 = Regex("^(borra|borrame|elimina|quita|cancela)\\s+(el evento |la cita |el |la |mi )?(.+)$")
++    private val ALARMA_PARA = Regex("^(pon(me)?\\s+)?(una\\s+)?alarma\\s+(para|de)\\s+(el |la |mi )?(.+)$")
 +
-+    // ================= Leer mensajes de WhatsApp (solo cuando tú lo pides, nunca inventa) =================
-+    private val LEER_ULTIMO = Regex("^(leelo|leemelo|lee el mensaje|leeme el mensaje|que dice el mensaje|que me dijo|que me dijeron)$")
-+    private val LEER_MENSAJES = Regex("^(lee|leeme|leer|dime|lee me)( todos)? (mis |los |mis ultimos |los ultimos )?(mensajes|whats|whatsapps|wasaps|mensajes de whatsapp)( nuevos)?$")
-+    private val TENGO_MENSAJES = Regex("^(tengo|hay|me llegaron|me llego) (algun |algunos )?(mensajes?|whats|whatsapps?|wasaps?)( nuevos?)?$|^(me escribio|me escribieron) (alguien|algo)$|^quien me escribio$")
-+    private val QUE_DIJO = Regex("^(que|q) (me )?(dijo|escribio|mando|puso|contesto|respondio) (.+)$|^(lee|leeme|lee me) (el mensaje|los mensajes|lo que me (dijo|mando|escribio)) de (.+)$")
-+
-+    private fun mensajes(ctx: Context, c: String, usuario: () -> Unit): Boolean {
-+        val lista: (List<NotificacionesService.Msg>) -> String = { l ->
-+            l.forEach { it.leido = true }
-+            l.joinToString(". ") { it.decir().trimEnd('.') } + "."
-+        }
-+        when {
-+            c.matches(LEER_ULTIMO) -> {
-+                usuario()
-+                if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
-+                val m = NotificacionesService.noLeidos().lastOrNull() ?: NotificacionesService.ultimo()
-+                if (m == null) responder("No tienes mensajes nuevos.") else { m.leido = true; responder(m.decir()) }
-+                return true
-+            }
-+            c.matches(LEER_MENSAJES) -> {
-+                usuario()
-+                if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
-+                val l = NotificacionesService.noLeidos().takeLast(3)
-+                responder(if (l.isEmpty()) "No tienes mensajes nuevos." else lista(l))
-+                return true
-+            }
-+            c.matches(TENGO_MENSAJES) -> {
-+                usuario()
-+                if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
-+                val todos = NotificacionesService.noLeidos()
-+                val l = todos.takeLast(3)
-+                responder(when {
-+                    todos.isEmpty() -> "No tienes mensajes nuevos."
-+                    todos.size == 1 -> "Sí, tienes 1: " + lista(l)
-+                    else -> "Sí, tienes ${todos.size}: " + l.dropLast(1).also { it.forEach { m -> m.leido = true } }
-+                        .joinToString(", ") { it.decir().trimEnd('.') } + " y " + lista(listOf(l.last())) +
-+                        (if (todos.size > 3) " Los demás, ábrelos en WhatsApp." else "")
-+                })
-+                return true
-+            }
-+        }
-+        val m = QUE_DIJO.find(c) ?: return false
-+        val nombre = (m.groupValues[4].ifEmpty { m.groupValues[8] }).replace(Regex("\\s+(en|por) (el )?(whats|whatsapp|wasap)$"), "").trim()
-+        if (nombre.isEmpty() || nombre.split(" ").size > 4) return false
-+        val conMe = m.groupValues[2].isNotEmpty() || m.groupValues[5].isNotEmpty()
-+        val msg = if (NotisService.activo(ctx)) NotificacionesService.ultimoDe(nombre) else null
-+        // "¿Qué dijo Einstein…?" es plática para Groq; solo si es alguien tuyo o dijiste "me"
-+        if (msg == null && !conMe && !destinatarioReal(nombre)) return false
-+        usuario()
-+        when {
-+            !NotisService.activo(ctx) -> faltaNotisMensajes()
-+            msg != null -> { msg.leido = true; responder(msg.decir()) }
-+            else -> preguntar("No veo ningún mensaje nuevo de $nombre, ¿quieres que abra WhatsApp?", siNo = "Va, no lo abro.") {
-+                val i = ctx.packageManager.getLaunchIntentForPackage("com.whatsapp")
-+                if (i == null) responder("No tienes WhatsApp.") else { Sistema.abrir(ctx, i, "WhatsApp"); responder("Abriendo WhatsApp.") }
-+            }
-+        }
-+        return true
++    /** Texto original (con acentos) de un pedazo del texto normalizado */
++    private fun tramo(original: String, c: String, r: IntRange): String {
++        if (r.isEmpty()) return ""
++        val toks = Normalizer.normalize(original.trim(), Normalizer.Form.NFC).split(Regex("\\s+")).filter { normalizar(it).isNotEmpty() }
++        if (toks.joinToString(" ") { normalizar(it) } != c) return c.substring(r).trim()
++        val antes = c.substring(0, r.first).split(" ").count { it.isNotEmpty() }
++        val n = c.substring(r).split(" ").count { it.isNotEmpty() }
++        return toks.drop(antes).take(n).joinToString(" ").trim('¿', '?', '¡', '!', '.', ',')
 +    }
++
++    /** Respuesta que NO se guarda en el historial (solo burbuja local + voz) */
++    private fun responderLocal(t: String, alTerminar: (() -> Unit)? = null) {
++        Historial.agregarEfimero("assistant", t)
++        Voz.decir(t, alTerminar = alTerminar)
++    }
++
++    private fun burbujaEvento(e: Calendario.Evento) =
++        Historial.agregarEvento("📅 ${e.titulo} - ${FechaVoz.corto(e.inicio, e.todoElDia)}", e.id, e.inicio)
++
++    private fun decirEvento(e: Calendario.Evento) =
++        if (e.todoElDia) "${FechaVoz.decirDia(e.inicio)} todo el día ${e.titulo}" else "${FechaVoz.decirCuando(e.inicio)} ${e.titulo}"
++
++    private fun calendario(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
++        // ----- Agregar -----
++        val pon = CAL_PON1.find(c)?.let { tramo(original, c, it.groups[5]!!.range) }
++            ?: CAL_PON2.find(c)?.let { m -> (tramo(original, c, m.groups[2]!!.range) + " " + (m.groups[6]?.let { tramo(original, c, it.range) } ?: "")).trim() }
++            ?: CAL_AGENDA.find(c)?.let { m -> val p = FechaVoz.entender(m.groupValues[2]); if (p.tieneHora || p.dia != null) tramo(original, c, m.groups[2]!!.range) else null }
++        if (pon != null) {
++            usuario()
++            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
++            agregarAlCalendario(ctx, FechaVoz.entender(pon), alarma = false)
++            return true
++        }
++        // ----- Alarma para un evento -----
++        ALARMA_PARA.find(c)?.let { m ->
++            val que = tramo(original, c, m.groups[6]!!.range)
++            val plan = FechaVoz.entender(que)
++            val ev = if (Calendario.permiso(ctx)) Calendario.buscarEvento(plan.titulo).firstOrNull { it.inicio > System.currentTimeMillis() } else null
++            usuario()
++            when {
++                ev != null -> {
++                    avisoExacta(ctx, Tareas.programar(ctx, "alarma", ev.inicio, ev.titulo),
++                        "Listo, alarma para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.")
++                    burbujaEvento(ev)
++                }
++                !Calendario.permiso(ctx) && !plan.tieneHora -> responder(Calendario.SIN_PERMISO)
++                else -> agregarAlCalendario(ctx, plan, alarma = true)
++            }
++            return true
++        }
++        // ----- ¿Qué tengo hoy / mañana / el viernes? -----
++        val diaPedido: Pair<Long, String>? = run {
++            val rest = CAL_QUE.find(c)?.groupValues?.get(4) ?: CAL_MI_AGENDA.find(c)?.groupValues?.get(4) ?: return@run null
++            val enCal = Regex("\\b(en )?(mi |el |la )?$CAL\\b").containsMatchIn(rest) || CAL_MI_AGENDA.matches(c)
++            val r = rest.replace(Regex("\\b(en |de )?(mi |el |la )?$CAL\\b"), " ").replace(Regex("^\\s*(para|en|de)\\s+"), " ").trim()
++            if (r.isEmpty()) return@run if (enCal) System.currentTimeMillis() to "hoy" else null
++            val d = FechaVoz.soloDia(r) ?: return@run null
++            d.timeInMillis to FechaVoz.decirDia(d.timeInMillis)
++        }
++        if (diaPedido != null) {
++            usuario()
++            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
++            val (ms, cuando) = diaPedido
++            val l = Calendario.eventosDe(ms)
++            val Cuando = cuando.replaceFirstChar { it.uppercase() }
++            if (l.isEmpty()) responderLocal(if (cuando == "hoy") "Hoy no tienes nada en tu calendario, día libre." else "$Cuando no tienes nada en tu calendario.")
++            else {
++                val partes = l.map { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" }
++                val lista = if (partes.size == 1) partes[0] else partes.dropLast(1).joinToString(", ") + " y " + partes.last()
++                responderLocal("$Cuando tienes ${l.size}: $lista.")
++                l.forEach { burbujaEvento(it) }
++            }
++            return true
++        }
++        if (c.matches(CAL_PROXIMO)) {
++            usuario()
++            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
++            val e = Calendario.proximoEvento()
++            if (e == null) responderLocal("No tienes nada próximo en tu calendario.") else { responderLocal("Lo que sigue: ${decirEvento(e)}."); burbujaEvento(e) }
++            return true
++        }
++        // ----- ¿Cuándo tengo dentista? -----
++        CAL_CUANDO.find(c)?.let { m ->
++            val que = m.groupValues[4]
++            val conTengo = m.groupValues[2] == "tengo" || m.groupValues[2] == "me toca" || m.groupValues[5].isNotEmpty()
++            if (!Calendario.permiso(ctx)) { if (!conTengo) return@let; usuario(); responder(Calendario.SIN_PERMISO); return true }
++            val e = Calendario.buscarEvento(que).firstOrNull { it.fin > System.currentTimeMillis() }
++            if (e == null && !conTengo) return@let          // "¿cuándo es navidad?" es plática
++            usuario()
++            if (e == null) responderLocal("No encontré $que en tu calendario.")
++            else { responderLocal("Tienes ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) + " todo el día" else FechaVoz.decirCuando(e.inicio)}."); burbujaEvento(e) }
++            return true
++        }
++        // ----- Borrar (siempre pregunta) -----
++        val borrar = CAL_BORRA1.find(c)?.let { it.groupValues[3] to true } ?: CAL_BORRA2.find(c)?.let { it.groupValues[3] to false }
++        if (borrar != null) {
++            val (que, dijoCal) = borrar
++            if (!Calendario.permiso(ctx)) { if (!dijoCal) return false; usuario(); responder(Calendario.SIN_PERMISO); return true }
++            val ahora = System.currentTimeMillis()
++            val l = Calendario.buscarEvento(que)
++            val e = l.firstOrNull { it.fin > ahora } ?: l.lastOrNull()
++            if (e == null) { if (!dijoCal) return false; usuario(); responderLocal("No encontré $que en tu calendario."); return true }
++            usuario()
++            preguntarBorrar(e)
++            return true
++        }
++        return false
++    }
++
++    /** "Recuérdame llamar a Pedro en 10 minutos": alarma propia (AlarmaReceiver) + evento en el calendario si hay permiso */
++    private fun recordar(ctx: Context, que: String) {
++        val plan = FechaVoz.entender(que)
++        val titulo = plan.titulo.ifEmpty { "lo que me pediste" }
++        if (!plan.tieneHora) {
++            preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no te lo recuerdo.") { c2, o ->
++                val extra = if (Regex("^(a las|a la|en |al |dentro de|manana|hoy|el |pasado)").containsMatchIn(c2)) o else "a las $o"
++                if (!FechaVoz.entender(extra).tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: en 10 minutos o a las 5."); return@preguntarCual }
++                recordar(ctx, "$que $extra")
++            }
++            return
++        }
++        val cuando = plan.inicio() ?: return
++        val exacta = Tareas.programar(ctx, "recordatorio", cuando, titulo)
++        val texto = "Listo, te recuerdo $titulo ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}."
++        if (exacta) responderLocal(texto) else responderLocal("$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
++        if (Calendario.permiso(ctx)) Calendario.agregarEvento(titulo, cuando, cuando + 30 * 60_000L, "Recordatorio de ULTRON", -1)?.let { id ->
++            burbujaEvento(Calendario.Evento(id, titulo, cuando, cuando + 30 * 60_000L, "", ""))
++        }
++    }
++
++    private fun preguntarBorrar(e: Calendario.Evento) {
++        preguntar("¿Borro ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")}?", siNo = "No lo borré.") {
++            if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo}.") }
++            else responderLocal("No pude borrarlo.")
++        }
++    }
++
++    /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
++    private fun agregarAlCalendario(ctx: Context, plan: FechaVoz.Plan, alarma: Boolean) {
++        val titulo = plan.titulo.ifEmpty { "Evento" }
++        if (!plan.tieneHora) {
++            if (plan.dia == null) preguntarCual("¿Para cuándo lo pongo? ¿Hoy, mañana o qué día?", siNo = "Va, no lo puse.") { _, o ->
++                val p = FechaVoz.entender(o)
++                if (!p.tieneHora && p.dia == null) { responderLocal("No te entendí la fecha. Di por ejemplo: mañana a las 5."); return@preguntarCual }
++                agregarAlCalendario(ctx, FechaVoz.Plan(titulo, p.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = p.diaSemana }, alarma)
++            } else preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no lo puse.") { c2, o ->
++                val p = FechaVoz.entender(if (Regex("^(a las|a la|en |al |para las)").containsMatchIn(c2)) o else "a las $o")
++                if (!p.tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: a las 5."); return@preguntarCual }
++                agregarAlCalendario(ctx, FechaVoz.Plan(titulo, plan.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = plan.diaSemana }, alarma)
++            }
++            return
++        }
++        if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return }
++        val inicio = plan.inicio() ?: return
++        val id = Calendario.agregarEvento(titulo, inicio, inicio + 3_600_000L, "Lo puso ULTRON", if (alarma) -1 else 15)
++        if (id == null) { responderLocal(Calendario.SIN_CALENDARIO); return }
++        val cuando = FechaVoz.decirCuando(inicio)
++        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Listo, ya te puse $titulo $cuando en tu calendario con alarma.")
++        else responderLocal("Listo, ya te puse $titulo $cuando en tu calendario, te aviso 15 minutos antes.")
++        burbujaEvento(Calendario.Evento(id, titulo, inicio, inicio + 3_600_000L, "", ""))
++    }
++
+     private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")
+     private fun faltaNotisMensajes() = responder("No tengo mensajes nuevos guardados, prende Lectura de notificaciones en Ajustes para que te lea los mensajes.")
  
-     private fun avisoExacta(ctx: Context, exacta: Boolean, texto: String) {
-         responder(if (exacta) texto else "$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
+@@ -859,44 +1034,9 @@ object Comandos {
+         return cuando to palabras.joinToString(" ").trim().ifEmpty { "lo que me pediste" }
+     }
+ 
+-    // ================= Horas y números =================
+-    private val NUMEROS = mapOf(
+-        "un" to 1, "una" to 1, "uno" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5, "seis" to 6,
+-        "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "quince" to 15,
+-        "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cuarenta y cinco" to 45, "sesenta" to 60, "noventa" to 90
+-    )
+-
+-    private fun numero(s: String): Int? = s.trim().toIntOrNull() ?: NUMEROS[s.trim()]
+-
+-    /** "7", "7:30", "7 y media", "siete y cuarto de la tarde", "7 30 pm" → (hora 0-23, minutos) */
+-    fun horaDe(s: String): Pair<Int, Int>? {
+-        val t = s.replace(Regex("\\b(a m|am)\\b"), "de la manana").replace(Regex("\\b(p m|pm)\\b"), "de la tarde")
+-        val m = Regex("^(\\d{1,2}|[a-z]+)(?:[: ](\\d{2}))?(?:\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(?:\\s+(?:de la|en la|por la)\\s+(manana|tarde|noche|madrugada))?").find(t)
+-            ?: return null
+-        var hh = numero(m.groupValues[1]) ?: return null
+-        var mm = m.groupValues[2].toIntOrNull() ?: when (val y = m.groupValues[3]) {
+-            "" -> 0; "media" -> 30; "cuarto" -> 15; else -> numero(y) ?: 0
+-        }
+-        if (hh !in 0..23 || mm !in 0..59) return null
+-        when (m.groupValues[4]) {
+-            "tarde", "noche" -> if (hh in 1..11) hh += 12
+-            "manana", "madrugada" -> if (hh == 12) hh = 0
+-        }
+-        return hh to mm
+-    }
+-
+-    /** "10 minutos", "una hora", "media hora", "30 segundos", "1 hora y 20 minutos" → segundos */
+-    fun segundosDe(s: String): Int? {
+-        if (Regex("^media hora").containsMatchIn(s)) return 1800
+-        if (Regex("^medio minuto").containsMatchIn(s)) return 30
+-        var total = 0
+-        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
+-        for (m in r.findAll(s)) {
+-            val n = numero(m.groupValues[1]) ?: continue
+-            total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
+-        }
+-        return total.takeIf { it > 0 }
+-    }
++    // ================= Horas y números (viven en Horas, Calendario.kt) =================
++    fun horaDe(s: String) = Horas.horaDe(s)
++    fun segundosDe(s: String) = Horas.segundosDe(s)
+ 
+     private fun duracion(seg: Int): String {
+         val h = seg / 3600; val m = seg % 3600 / 60; val s = seg % 60
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
-index 5859e75..452a332 100644
+index 452a332..9b64b81 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
-@@ -4,7 +4,7 @@ import org.json.JSONArray
+@@ -4,7 +4,8 @@ import org.json.JSONArray
  import org.json.JSONObject
  
  /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
--data class Mensaje(val rol: String, val texto: String, val local: Boolean = false)
-+data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "")
+-data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "")
++data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "",
++                   val eventoId: Long = 0L, val eventoInicio: Long = 0L)
  
  /** Historial del chat. Úsalo solo desde el hilo principal. */
  object Historial {
-@@ -30,6 +30,17 @@ object Historial {
+@@ -38,9 +39,21 @@ object Historial {
+     /** Quita las burbujas 📩 de antes de [limite] (30 min) */
+     fun quitarEfimeros(limite: Long) {
+         cargar()
+-        if (lista.removeAll { it.efimero && it.hora < limite }) avisar()
++        if (lista.removeAll { it.rol == "whats" && it.hora < limite }) avisar()
+     }
  
-     fun borrar() { cargar(); lista.clear(); guardar(); avisar() }
- 
-+    /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
-+    fun agregarWhats(texto: String, paraLeer: String) {
-+        cargar(); lista.add(Mensaje("whats", texto, local = true, efimero = true, hora = System.currentTimeMillis(), leer = paraLeer)); avisar()
++    /** Burbuja que se ve en el chat pero NO se guarda (respuestas del calendario) */
++    fun agregarEfimero(rol: String, texto: String) {
++        cargar(); lista.add(Mensaje(rol, texto, local = true, efimero = true, hora = System.currentTimeMillis())); avisar()
 +    }
 +
-+    /** Quita las burbujas 📩 de antes de [limite] (30 min) */
-+    fun quitarEfimeros(limite: Long) {
-+        cargar()
-+        if (lista.removeAll { it.efimero && it.hora < limite }) avisar()
++    /** Burbuja 📅 con botones "Ver en Calendario" y "Borrar" (no se guarda) */
++    fun agregarEvento(texto: String, id: Long, inicio: Long) {
++        cargar(); lista.add(Mensaje("evento", texto, local = true, efimero = true, hora = System.currentTimeMillis(), eventoId = id, eventoInicio = inicio)); avisar()
 +    }
++
++    fun quitarEvento(id: Long) { cargar(); if (lista.removeAll { it.rol == "evento" && it.eventoId == id }) avisar() }
 +
      fun oyente(f: () -> Unit) { oyentes.add(f) }
      fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }
      private fun avisar() { for (f in oyentes.toList()) f() }
-@@ -48,7 +59,7 @@ object Historial {
- 
-     private fun guardar() {
-         val a = JSONArray()
--        for (m in lista) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
-+        for (m in lista) if (!m.efimero) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
-         Ajustes.historialJson = a.toString()
-     }
- }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-index 06761f2..a7cb7a8 100644
+index a7cb7a8..9900406 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-@@ -110,6 +110,7 @@ class MainActivity : Activity() {
+@@ -19,6 +19,7 @@ import android.widget.EditText
+ import android.widget.LinearLayout
+ import android.widget.ScrollView
+ import android.widget.TextView
++import android.widget.Toast
  
-     override fun onDestroy() {
-         sr?.destroy()
-+        if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: los mensajes se borran de la RAM
-         super.onDestroy()
-     }
- 
-@@ -138,7 +139,17 @@ class MainActivity : Activity() {
-         mensajes.removeAllViews()
-         val lista = Historial.todos()
+ /** Chat tipo ChatGPT: burbujas, caja de texto y micrófono. */
+ class MainActivity : Activity() {
+@@ -141,6 +142,7 @@ class MainActivity : Activity() {
          if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
--        for (m in lista) burbuja(m.texto, m.rol == "user")
-+        for (m in lista) {
-+            burbuja(m.texto, m.rol == "user")
-+            // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
-+            if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
-+                text = "🔊 Leer en voz alta"
-+                setTextColor(Color.WHITE)
-+                textSize = 13f
-+                backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
-+                setOnClickListener { Voz.decir(m.leer) }
-+            }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
-+        }
-         if (Historial.pensando) burbuja("Pensando…", false)
+         for (m in lista) {
+             burbuja(m.texto, m.rol == "user")
++            if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
+             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
+             if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
+                 text = "🔊 Leer en voz alta"
+@@ -154,6 +156,28 @@ class MainActivity : Activity() {
          scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
      }
+ 
++    /** 📅 "Ver en Calendario" y "Borrar" (pregunta antes de borrar) */
++    private fun botonesEvento(m: Mensaje) {
++        val dp = resources.displayMetrics.density
++        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
++        fun b(t: String, click: () -> Unit) = fila.addView(Button(this).apply {
++            text = t; setTextColor(Color.WHITE); textSize = 13f
++            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
++            setOnClickListener { click() }
++        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
++        b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
++        b("Borrar") {
++            android.app.AlertDialog.Builder(this)
++                .setMessage("¿Borro ${m.texto.removePrefix("📅 ")} de tu calendario?")
++                .setPositiveButton("Sí, bórralo") { _, _ ->
++                    if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
++                    else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
++                }
++                .setNegativeButton("No", null).show()
++        }
++        mensajes.addView(fila)
++    }
++
+     private fun burbuja(texto: String, mio: Boolean) {
+         val dp = resources.displayMetrics.density
+         val tv = TextView(this).apply {
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-index f4f25e8..a1dd927 100644
+index a1dd927..c2b6ed4 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-@@ -33,6 +33,8 @@ class ManualActivity : Activity() {
-             "Oye ULTRON, ¿qué dice aquí?" to "lee tu pantalla",
-             "Oye ULTRON, pícale a Enviar" to "pica el botón",
+@@ -35,6 +35,9 @@ class ManualActivity : Activity() {
              "Oye ULTRON, ¿qué hora es?" to "dice la hora sin internet",
-+            "Oye ULTRON, léeme mis mensajes" to "te lee los últimos 3 con texto completo",
-+            "Oye ULTRON, ¿qué me dijo Pedro?" to "te lee lo que te dijo Pedro",
+             "Oye ULTRON, léeme mis mensajes" to "te lee los últimos 3 con texto completo",
+             "Oye ULTRON, ¿qué me dijo Pedro?" to "te lee lo que te dijo Pedro",
++            "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
++            "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
++            "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
          )
      }
  
-@@ -88,11 +90,14 @@ class ManualActivity : Activity() {
-         when (paso) {
-             0 -> {
-                 txt("1. PERMISOS", 20f, negrita = true)
--                txt("Ajustes > Apps > ULTRON > Permisos. Prende Micrófono, Notificaciones y Teléfono. Si no, no te escucho.")
-+                txt("Ajustes > Apps > ULTRON > Permisos. Prende Micrófono, Notificaciones, Teléfono y Lectura de notificaciones para que te lea lo que dice el mensaje, no solo quién te escribió. Si no, no te escucho.")
+@@ -94,10 +97,13 @@ class ManualActivity : Activity() {
                  val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
                  txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" +
--                    estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)), 15f, "#CCCCCC")
-+                    estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)) + "\n" +
-+                    estado("Leer notificaciones", NotisService.activo(this)), 15f, "#CCCCCC")
+                     estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)) + "\n" +
+-                    estado("Leer notificaciones", NotisService.activo(this)), 15f, "#CCCCCC")
++                    estado("Leer notificaciones", NotisService.activo(this)) + "\n" +
++                    estado("Calendario", Calendario.permiso(this)), 15f, "#CCCCCC")
                  boton("ABRIR PERMISOS") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
-+                txt("Leer notificaciones: para que pueda leerte lo que dice el mensaje, no solo quién te escribió. Solo lo lee cuando tú le dices 'léeme mis mensajes'.", 14f, "#AAAAAA")
-+                boton("ACTIVAR LEER NOTIFICACIONES") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                 txt("Leer notificaciones: para que pueda leerte lo que dice el mensaje, no solo quién te escribió. Solo lo lee cuando tú le dices 'léeme mis mensajes'.", 14f, "#AAAAAA")
+                 boton("ACTIVAR LEER NOTIFICACIONES") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
++                txt("Calendario: para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.", 14f, "#AAAAAA")
++                boton("ACTIVAR CALENDARIO") { pedirCalendario() }
              }
              1 -> {
                  txt("2. VER Y USAR EL CEL", 20f, negrita = true)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/NotificacionesService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/NotificacionesService.kt
-new file mode 100644
-index 0000000..9cf6226
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/NotificacionesService.kt
-@@ -0,0 +1,88 @@
-+package mx.ultron.voz
-+
-+import android.app.Notification
-+import android.os.Handler
-+import android.os.Looper
-+import android.os.Parcelable
-+import android.service.notification.StatusBarNotification
-+
-+/**
-+ * Mensajes de WhatsApp completos, SOLO en RAM (últimos 20, máximo 30 minutos).
-+ * Nunca se guardan en archivo ni se mandan a internet. Los llena NotisService
-+ * (el NotificationListenerService oficial que ya tienes prendido como "Leer notificaciones").
-+ * ULTRON solo los lee cuando tú se lo pides.
-+ */
-+object NotificacionesService {
-+    class Msg(val quien: String, val texto: String, val hora: Long, val oculto: Boolean) {
-+        var leido = false
-+        /** Lo que se dice en voz: nunca inventa texto */
-+        fun decir() = if (oculto) "$quien te mandó mensaje pero WhatsApp lo tiene oculto, abre WhatsApp para verlo."
-+            else "$quien dice: $texto"
-+    }
-+
-+    private const val MAX = 20
-+    const val VIDA_MS = 30 * 60_000L
-+    private val lista = ArrayDeque<Msg>()
-+    private val h = Handler(Looper.getMainLooper())
-+
-+    /** Textos de WhatsApp que no traen el mensaje ("2 mensajes nuevos", "Mensaje nuevo", contenido oculto) */
-+    private val SIN_TEXTO = Regex("^(\\d+ )?(mensajes? nuevos?|new messages?|nuevo mensaje|tienes mensajes nuevos|contenido oculto|mensaje oculto)$|^\\d+ (mensajes?|new messages?) (nuevos? )?(de|from) .+$")
-+
-+    @Synchronized fun agregar(quien: String, texto: String) {
-+        purgar()
-+        val oculto = texto.isBlank() || SIN_TEXTO.matches(normalizar(texto))
-+        // WhatsApp repite la misma notificación al actualizarla
-+        if (lista.any { it.quien == quien && it.texto == texto }) return
-+        lista.addLast(Msg(quien, texto, System.currentTimeMillis(), oculto))
-+        while (lista.size > MAX) lista.removeFirst()
-+        h.postDelayed({ purgar() }, VIDA_MS + 1000)
-+    }
-+
-+    /** Quita lo de más de 30 minutos (también las burbujas 📩 del chat) */
-+    @Synchronized fun purgar() {
-+        val limite = System.currentTimeMillis() - VIDA_MS
-+        lista.removeAll { it.hora < limite }
-+        h.post { Historial.quitarEfimeros(limite) }
-+    }
-+
-+    @Synchronized fun borrar() { lista.clear(); h.post { Historial.quitarEfimeros(Long.MAX_VALUE) } }
-+
-+    @Synchronized fun noLeidos(): List<Msg> { purgar(); return lista.filter { !it.leido } }
-+
-+    /** Último mensaje de esa persona ("pedro" encuentra "Pedro García", "mama" encuentra "Mamá ❤️") */
-+    @Synchronized fun ultimoDe(nombre: String): Msg? {
-+        purgar()
-+        val n = normalizar(nombre).replace(Regex("^(a |mi |el |la )+"), "").replace(Regex("[^a-z0-9 ]"), "").trim()
-+        if (n.isEmpty()) return null
-+        return lista.lastOrNull { m ->
-+            val k = normalizar(m.quien).replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
-+            k == n || k.startsWith("$n ") || k.split(" ").contains(n) || k.contains(n)
-+        }
-+    }
-+
-+    @Synchronized fun todos(): List<Msg> { purgar(); return lista.toList() }
-+
-+    @Synchronized fun ultimo(): Msg? { purgar(); return lista.lastOrNull() }
-+
-+    /** "Pedro" o "Grupo: Pedro" y el texto real de la notificación (MessagingStyle primero) */
-+    fun leer(sbn: StatusBarNotification): Pair<String, String>? {
-+        val ex = sbn.notification.extras
-+        var quien = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return null
-+        var texto = ""
-+        try {
-+            @Suppress("DEPRECATION")
-+            val msgs: Array<Parcelable>? = ex.getParcelableArray(Notification.EXTRA_MESSAGES)
-+            val ultimo = msgs?.lastOrNull() as? android.os.Bundle
-+            if (ultimo != null) {
-+                texto = ultimo.getCharSequence("text")?.toString()?.trim() ?: ""
-+                val grupo = ex.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()?.trim()
-+                val de = ultimo.getCharSequence("sender")?.toString()?.trim()
-+                if (!grupo.isNullOrEmpty() && !de.isNullOrEmpty()) quien = "$de en $grupo"
-+            }
-+        } catch (_: Exception) { }
-+        if (texto.isEmpty()) texto = (ex.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: ex.getCharSequence(Notification.EXTRA_TEXT))
-+            ?.toString()?.trim() ?: ""
-+        quien = quien.replace(Regex("\\s*\\(\\d+ mensajes?\\)$"), "")
-+        return quien to texto
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-index 0660815..469143e 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-@@ -16,7 +16,7 @@ import android.service.notification.NotificationListenerService
- import android.service.notification.StatusBarNotification
- 
- /**
-- * Lectura de notificaciones: avisa quién te escribió por WhatsApp (sin leerlo),
-+ * Leer notificaciones: avisa quién te escribió por WhatsApp (el texto solo te lo lee si se lo pides),
-  * lee tus últimas notificaciones, contesta desde la notificación y controla la música.
-  */
- class NotisService : NotificationListenerService() {
-@@ -70,14 +70,19 @@ class NotisService : NotificationListenerService() {
-         if (sbn.packageName != WHATSAPP) return
-         val n = sbn.notification
-         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return
--        val quien = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
--        val texto = (n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: n.extras.getCharSequence(Notification.EXTRA_TEXT))
--            ?.toString()?.trim() ?: return
-+        val quienTitulo = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
-+        val (quien, texto) = NotificacionesService.leer(sbn) ?: return
-         val clave = "$quien|$texto"
-         if (clave == ultimaClave) return     // WhatsApp repite la misma notificación
-         ultimaClave = clave
--        ultimoWhats = Whats(quien, texto, sbn)
--        chats[normalizar(quien)] = ultimoWhats!!
-+        ultimoWhats = Whats(quienTitulo, texto, sbn)
-+        chats[normalizar(quienTitulo)] = ultimoWhats!!
-+        // Mensaje completo SOLO en RAM (20 máx, 30 min). Se lee cuando tú lo pides.
-+        NotificacionesService.agregar(quien, texto)
-+        val m = NotificacionesService.ultimo()
-+        if (m != null && m.quien == quien) h.post {
-+            Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 $quien: $texto", m.decir())
-+        }
-         // Avisa quién es, sin leer el mensaje hasta que digas "léelo"
-         h.post {
-             if (Ajustes.escuchaActiva && EscuchaService.instancia != null && !Voz.hablando)
-@@ -85,6 +90,12 @@ class NotisService : NotificationListenerService() {
-         }
+@@ -151,6 +157,21 @@ class ManualActivity : Activity() {
+         if (paso > 0) boton("Atrás") { paso--; pintar() }
      }
  
-+    /** Mensajes de WhatsApp completos en RAM (máx 20, 30 min; nunca en archivo ni internet). Viven en NotificacionesService. */
-+    val ultimosMensajes: List<NotificacionesService.Msg> get() = NotificacionesService.todos()
-+    /** Último mensaje de esa persona, o null (nunca inventa) */
-+    fun ultimoDe(nombre: String): String? = NotificacionesService.ultimoDe(nombre)?.let { if (it.oculto) null else it.texto }
-+    fun ultimos3(): List<NotificacionesService.Msg> = NotificacionesService.todos().takeLast(3)
++    /** Pide Calendario; si ya dijiste "no" dos veces, Android solo deja prenderlo en Ajustes de la app */
++    private fun pedirCalendario() {
++        if (Calendario.permiso(this)) return
++        val p = Manifest.permission.READ_CALENDAR
++        if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
++            abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
++        else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 9)
++        Ajustes.calendarioPedido = true
++    }
 +
-     /** Últimas N notificaciones: "App: título" */
-     fun ultimas(n: Int): List<String> {
-         val pm = packageManager
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt
-index 91cd496..a9c33db 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt
-@@ -87,7 +87,7 @@ object Redes {
-     private fun sesionYouTube(ctx: Context) = NotisService.sesiones(ctx).firstOrNull { it.packageName == YOUTUBE }
++    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
++        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
++        pintar()
++    }
++
+     private fun estado(que: String, listo: Boolean) = (if (listo) "✓ " else "✗ ") + que
  
-     fun pausarYouTube(ctx: Context) {
--        if (!NotisService.activo(ctx)) { Comandos.responder("Activa la lectura de notificaciones de ULTRON en Ajustes."); return }
-+        if (!NotisService.activo(ctx)) { Comandos.responder("Prende Leer notificaciones en Ajustes."); return }
-         val s = sesionYouTube(ctx)
-         if (s == null || s.playbackState?.state != PlaybackState.STATE_PLAYING) { Comandos.responder("YouTube no está sonando."); return }
-         s.transportControls.pause()
-@@ -95,7 +95,7 @@ object Redes {
-     }
- 
-     fun siguienteYouTube(ctx: Context) {
--        if (!NotisService.activo(ctx)) { Comandos.responder("Activa la lectura de notificaciones de ULTRON en Ajustes."); return }
-+        if (!NotisService.activo(ctx)) { Comandos.responder("Prende Leer notificaciones en Ajustes."); return }
-         val s = sesionYouTube(ctx) ?: run { Comandos.responder("YouTube no está abierto."); return }
-         if ((s.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SKIP_TO_NEXT == 0L) {
-             Comandos.responder("YouTube no deja pasar al siguiente en este video."); return
+     private fun abrir(i: Intent, avisar: Boolean = true): Boolean = try { startActivity(i); true } catch (_: Exception) {
