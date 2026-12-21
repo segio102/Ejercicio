@@ -55,6 +55,26 @@ object Comandos {
     private val CONTESTAR = Regex("^(contestale|respondele|contesta que|responde que|dile que)\\s+(que\\s+)?(.+)$")
     private val LLAMAR = Regex("^(llama|llamale|marca|marcale|haz una llamada)\\s+(a\\s+)?(.+)$")
     private val LLEVAME = Regex("^(llevame|como llego|ruta|navega|vamos)\\s+(a|al|hacia|hasta)\\s+(.+)$")
+    // ----- YouTube, Instagram y TikTok -----
+    private const val YT = "(youtube|you tube|yutub|yutu)"
+    private const val IG = "(instagram|insta|ig)"
+    private const val TT = "(tiktok|tik tok|tic toc|tic tok|tik toc|tictoc)"
+    private val YT_PON = Regex("^(pon|ponme|reproduce|pon me)\\s+en\\s+$YT\\s+(a\\s+|el\\s+|la\\s+)?(.+)$")
+    private val YT_BUSCA = Regex("^(busca|buscame|abre)\\s+en\\s+$YT\\s+(a\\s+)?(.+)$")
+    private val YT_PAUSA = Regex("^(pausa|pausala|pausar|para|deten|detén)\\s+(el\\s+)?(video|youtube|you tube|el video de youtube)$")
+    private val YT_SIGUE = Regex("^(siguiente video|el siguiente video|otro video|siguiente en youtube|pasale al siguiente video|pon el siguiente video)$")
+    private val IG_DM = Regex("^(mandale|manda|enviale|envia|escribele)\\s+(un\\s+)?(mensaje\\s+|dm\\s+|md\\s+)?(por|en)\\s+$IG\\s+a\\s+(.+?)(\\s+(que diga|que dice|diciendo|que)\\s+(.+))?$")
+    private val IG_DM2 = Regex("^(mandale|manda|enviale|envia|escribele)\\s+(un\\s+)?(mensaje\\s+|dm\\s+|md\\s+)?a\\s+(.+?)\\s+(por|en)\\s+$IG(\\s+(que diga|que dice|diciendo|que)\\s+(.+))?$")
+    private val IG_DMS = Regex("^(abre|abreme|ve a|entra a|ensename|revisa)\\s+(mis\\s+|los\\s+)?(mensajes|dms|md|directos|bandeja|inbox)\\s+(de|del|en)\\s+$IG$")
+    private val IG_REELS = Regex("^(abre|abreme|pon|ponme|ve a|entra a|ver|quiero ver)\\s+(los\\s+|unos\\s+)?(reels|reel|rils)(\\s+(de|en)\\s+$IG)?$")
+    private val IG_PERFIL = Regex("^(abre|abreme|ve a|entra a|ensename|busca)\\s+(el\\s+)?$IG\\s+de\\s+(.+)$")
+    private val IG_ABRE = Regex("^(abre|abreme|entra a)\\s+(el\\s+)?$IG$")
+    private val TT_BUSCA = Regex("^(busca|buscame|pon|ponme)\\s+en\\s+$TT\\s+(.+)$")
+    private val TT_BUSCA2 = Regex("^(busca|buscame)\\s+(.+?)\\s+en\\s+$TT$")
+    private val TT_INBOX = Regex("^(abre|abreme|ve a|entra a|revisa)\\s+(mis\\s+|los\\s+|el\\s+)?(mensajes|inbox|bandeja|dms|md)\\s+(de|del|en)\\s+$TT$")
+    private val TT_PERFIL = Regex("^(abre|abreme|ve a|entra a|ensename)\\s+(el\\s+)?$TT\\s+de\\s+(.+)$")
+    private val TT_ABRE = Regex("^(abre|abreme|entra a|pon)\\s+(el\\s+)?$TT$")
+    private val TT_DM = Regex("^(mandale|manda|enviale|envia|escribele)\\s+.*\\b(por|en)\\s+$TT\\b.*$")
     private val YOUTUBE = Regex("^(busca|buscame|pon|ponme|reproduce)\\s+(.+?)\\s+en\\s+(youtube|you tube|yutub)$")
     private val INTERNET = Regex("^(busca|buscame|investiga|googlea)\\s+(en internet\\s+|en google\\s+)?(.+?)(\\s+en internet|\\s+en google)?$")
     /** "pon mi playlist de gym", "ponme la lista gym", "reproduce la playlist que se llama x" */
@@ -121,7 +141,7 @@ object Comandos {
     }
 
     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
-    private fun preguntarCual(pregunta: String, alContestar: (String, String) -> Unit) {
+    private fun preguntarCual(pregunta: String, siNo: String = "No lo mandé.", alContestar: (String, String) -> Unit) {
         esperandoComando = false
         confirmar = null; corregir = null
         elegirResp = alContestar
@@ -129,7 +149,7 @@ object Comandos {
         responder(pregunta) {
             if (elegirResp !== alContestar) return@responder
             limiteElegir = SystemClock.elapsedRealtime() + 6000
-            vencer(6000, 0) { if (elegirResp === alContestar) { elegirResp = null; responder("No lo mandé.") } }
+            vencer(6000, 0) { if (elegirResp === alContestar) { elegirResp = null; responder(siNo) } }
         }
     }
 
@@ -220,6 +240,9 @@ object Comandos {
             responder("Escucha activada.")
             return true
         }
+
+        // ----- YouTube, Instagram y TikTok (antes que WhatsApp: "mándale a Pedro por Instagram") -----
+        if (redes(ctx, c, original, usuario)) return true
 
         // ----- WhatsApp -----
         MANDAR.find(c)?.let { m ->
@@ -372,12 +395,10 @@ object Comandos {
 
         // ----- Buscar -----
         YOUTUBE.find(c)?.let { m ->
+            // "pon Peso Pluma en YouTube" / "busca Peso Pluma en YouTube": ya lo pediste, se abre directo
             usuario()
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+(youtube|you tube|yutub)\\s*$"), ""), m.groupValues[2])
-            preguntar("Esto ocupa abrir YouTube, ¿lo abro?", "Cancelado.") {
-                Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)))
-                    .setPackage("com.google.android.youtube"), "YouTube")
-            }
+            if (m.groupValues[1].startsWith("busca")) Redes.buscarYouTube(ctx, q) else Redes.ponerYouTube(ctx, q)
             return true
         }
         INTERNET.find(c)?.let { m ->
@@ -431,6 +452,60 @@ object Comandos {
             val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
             responder("En $app dice: " + corto.replace("\n", ". "))
         }
+    }
+
+    // ================= YouTube, Instagram y TikTok =================
+    private fun redes(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+        YT_PON.find(c)?.let { m -> usuario(); Redes.ponerYouTube(ctx, mensajeOriginal(original, m.groupValues[4])); return true }
+        YT_BUSCA.find(c)?.let { m -> usuario(); Redes.buscarYouTube(ctx, mensajeOriginal(original, m.groupValues[4])); return true }
+        if (c.matches(YT_PAUSA)) { usuario(); Redes.pausarYouTube(ctx); return true }
+        if (c.matches(YT_SIGUE)) { usuario(); Redes.siguienteYouTube(ctx); return true }
+
+        (IG_DM.find(c)?.let { m -> m.groupValues[6] to m.groupValues[9] }
+            ?: IG_DM2.find(c)?.let { m -> m.groupValues[4] to m.groupValues[9] })?.let { (nombre, msg) ->
+            usuario()
+            val mensaje = if (msg.isEmpty()) "" else mensajeOriginal(original, msg)
+            conArroba(nombre, Redes.RED_IG) { u, quien -> Redes.abrirDMInstagram(ctx, u, mensaje, quien) }
+            return true
+        }
+        if (c.matches(IG_DMS)) { usuario(); Redes.abrirDMsInstagram(ctx); return true }
+        if (c.matches(IG_REELS)) { usuario(); Redes.abrirReels(ctx); return true }
+        IG_PERFIL.find(c)?.let { m ->
+            usuario(); conArroba(m.groupValues[4], Redes.RED_IG) { u, _ -> Redes.abrirInstagram(ctx, u) }; return true
+        }
+        if (c.matches(IG_ABRE)) { usuario(); Redes.abrirInstagram(ctx, null); return true }
+
+        if (c.matches(TT_DM)) {
+            usuario(); responder("TikTok no deja que otras apps manden mensajes. Te abro tu bandeja de TikTok.")
+            Redes.abrirInboxTikTok(ctx); return true
+        }
+        (TT_BUSCA.find(c)?.groupValues?.get(3) ?: TT_BUSCA2.find(c)?.groupValues?.get(2))?.let { q ->
+            usuario(); Redes.buscarTikTok(ctx, mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+tik\\s*t[oa][kc]\\s*$"), ""), q)); return true
+        }
+        if (c.matches(TT_INBOX)) { usuario(); Redes.abrirInboxTikTok(ctx); return true }
+        TT_PERFIL.find(c)?.let { m ->
+            usuario(); conArroba(m.groupValues[4], Redes.RED_TT) { u, _ -> Redes.abrirPerfilTikTok(ctx, u) }; return true
+        }
+        if (c.matches(TT_ABRE)) { usuario(); Redes.abrirTikTok(ctx); return true }
+        return false
+    }
+
+    /**
+     * Saca el @ de esa persona: guardado en Mis redes, o lo que dijiste si ya es un @ ("arroba pedro punto g").
+     * Si no lo sabe pregunta "¿Cuál es el @ de Pedro en Instagram?" y lo guarda para la próxima.
+     */
+    private fun conArroba(dicho: String, red: String, usar: (usuario: String, quien: String) -> Unit) {
+        Redes.yaEsUsuario(dicho)?.let { usar(it, it); return }
+        val quien = Redes.quien(dicho)
+        (Redes.arroba(quien, red) ?: Redes.arroba(dicho, red))?.let { usar(it, quien); return }
+        fun preguntarArroba(p: String) {
+            preguntarCual(p, "Cancelado.") { c, _ ->
+                val u = Redes.limpiarUsuario(c)
+                if (u == null) preguntarArroba("Ese @ no se oye bien. ¿Cuál es el @ de $quien en $red? Puedes decir punto y guion bajo.")
+                else { Redes.guardar(quien, red, u); usar(u, quien) }
+            }
+        }
+        preguntarArroba("¿Cuál es el @ de $quien en $red?")
     }
 
     private fun faltaNotis() = responder("Activa la lectura de notificaciones de ULTRON en Ajustes.")

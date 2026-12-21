@@ -85,6 +85,11 @@ object Ajustes {
         get() = s("spotify_estado")
         set(v) = put("spotify_estado", v)
 
+    /** Mis redes: "pedro garcia: ig=pedro.garcia tt=pedrog", una por línea */
+    var redesTexto: String
+        get() = s("redes")
+        set(v) = put("redes", v)
+
     /** "Ver mi pantalla": APAGADO por default */
     var verPantalla: Boolean
         get() = p.getBoolean("ver_pantalla", false)

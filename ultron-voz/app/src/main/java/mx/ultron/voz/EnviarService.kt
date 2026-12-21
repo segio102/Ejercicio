@@ -20,9 +20,14 @@ class EnviarService : AccessibilityService() {
         var instancia: EnviarService? = null
             private set
 
-        fun activo(ctx: Context): Boolean =
-            (Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "")
-                .contains("${ctx.packageName}/")
+        private const val INSTAGRAM = "com.instagram.android"
+
+        /** Solo ESTA Accesibilidad (no la de "Ver mi pantalla") */
+        fun activo(ctx: Context): Boolean {
+            val yo = android.content.ComponentName(ctx, EnviarService::class.java)
+            return (Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "")
+                .split(':').any { android.content.ComponentName.unflattenFromString(it) == yo }
+        }
     }
 
     private val h = Handler(Looper.getMainLooper())
@@ -35,7 +40,41 @@ class EnviarService : AccessibilityService() {
     override fun onInterrupt() {}
     override fun onUnbind(intent: android.content.Intent?): Boolean { apagar(); return super.onUnbind(intent) }
     override fun onDestroy() { apagar(); super.onDestroy() }
-    private fun apagar() { pedido = null; h.removeCallbacksAndMessages(null); if (instancia === this) instancia = null }
+    private fun apagar() { pedido = null; escritoIg = null; h.removeCallbacksAndMessages(null); if (instancia === this) instancia = null }
+
+    // ================= Instagram: SOLO escribe el mensaje, NUNCA le da enviar =================
+    private var escritoIg: Pedido? = null
+
+    /** Lo llama Redes justo después de abrir el chat de Instagram */
+    fun escribirInstagram(mensaje: String) {
+        escritoIg = Pedido("", mensaje, System.currentTimeMillis() + 10000)
+        h.postDelayed(intentoIg, 1200)
+    }
+
+    private val intentoIg: Runnable = object : Runnable {
+        override fun run() {
+            val p = escritoIg ?: return
+            val raiz = rootInActiveWindow
+            if (raiz != null && raiz.packageName?.toString() == INSTAGRAM) {
+                val campo = buscar(raiz) { it.isEditable && it.className?.toString()?.endsWith("EditText") == true }
+                if (campo != null) {
+                    if (campo.text.isNullOrBlank() || campo.text.toString() != p.mensaje) {
+                        val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, p.mensaje) }
+                        campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+                    }
+                    escritoIg = null
+                    Comandos.responder("Te dejé el mensaje listo para enviar.")
+                    return
+                }
+            }
+            if (System.currentTimeMillis() > p.limite) {
+                escritoIg = null
+                Comandos.responder("No encontré dónde escribir en Instagram. El mensaje está copiado: pégalo y dale enviar.")
+                return
+            }
+            h.postDelayed(this, 400)
+        }
+    }
 
     /** Lo llama Comandos justo después de abrir el chat con wa.me (ya con el mensaje escrito). */
     fun enviar(nombre: String, mensaje: String) {

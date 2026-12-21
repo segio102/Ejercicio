@@ -110,6 +110,25 @@
             <Button android:id="@+id/btnDesconectarSpotify" style="@style/BotonSec" android:text="Desconectar Spotify" />
         </LinearLayout>
 
+        <!-- ===== MIS REDES: @ de Instagram y TikTok por contacto ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="MIS REDES" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="El @ de Instagram (ig) y TikTok (tt) de cada persona, uno por línea:\npedro: ig=pedro.garcia tt=pedrog\nSi no lo sabe, ULTRON te pregunta y lo guarda aquí."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <EditText
+                android:id="@+id/redes"
+                style="@style/Caja"
+                android:gravity="top"
+                android:hint="pedro: ig=pedro.garcia tt=pedrog"
+                android:inputType="textMultiLine|textNoSuggestions"
+                android:minLines="3" />
+            <Button android:id="@+id/btnGuardarRedes" style="@style/BotonSec" android:text="Guardar mis redes" />
+        </LinearLayout>
+
         <!-- ===== VER MI PANTALLA (apagado por default) ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="VER MI PANTALLA" />

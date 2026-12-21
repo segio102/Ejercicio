@@ -100,6 +100,13 @@ class AjustesActivity : Activity() {
             pintarPermisos()
         }
 
+        // ===== MIS REDES =====
+        val redes = findViewById<EditText>(R.id.redes)
+        findViewById<Button>(R.id.btnGuardarRedes).setOnClickListener {
+            Ajustes.redesTexto = redes.text.toString()
+            Toast.makeText(this, "Redes guardadas", Toast.LENGTH_SHORT).show()
+        }
+
         // ===== SPOTIFY =====
         val clientId = findViewById<EditText>(R.id.spotifyClientId)
         clientId.setText(Ajustes.spotifyClientId)
@@ -129,6 +136,7 @@ class AjustesActivity : Activity() {
         Sistema.appVisible = true
         pintarPermisos()
         pintarSpotify()
+        findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
     }
 
     private fun pintarSpotify() {
@@ -180,7 +188,7 @@ class AjustesActivity : Activity() {
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         fila(caja, "Accesibilidad (auto-enviar WhatsApp)", EnviarService.activo(this),
-            "Se usa solo para darle enviar a WhatsApp cuando tú lo pides. No lee ni toca nada más.") {
+            "Se usa solo cuando tú lo pides: le da enviar a WhatsApp y en Instagram solo deja el mensaje escrito, sin enviarlo. No lee ni toca nada más.") {
             abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
                 .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, EnviarService::class.java).flattenToString()),
                 Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))

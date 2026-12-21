@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo WhatsApp, solo para darle enviar cuando tú dices "mándale" -->
+<!-- WhatsApp: darle enviar cuando tú dices "mándale". Instagram: solo escribir el mensaje, nunca enviarlo. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/enviar_desc"
-    android:packageNames="com.whatsapp"
+    android:packageNames="com.whatsapp,com.instagram.android"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagReportViewIds"
