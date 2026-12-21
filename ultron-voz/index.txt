@@ -1,4 +1,4 @@
-ULTRON Voz 5.6 - PARCHE DESDE 5.5 (solo cambios, NO archivos completos)
+ULTRON Voz 5.6.1 - PARCHE DESDE 5.5 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
   Líneas con "+" = AGREGAR      Líneas con "-" = QUITAR
@@ -6,6 +6,7 @@ Cómo leerlo:
   "@@ ... @@" = en qué parte del archivo va.
   Calendario.kt es archivo NUEVO (todo con "+"): Horas, FechaVoz (entiende "mañana a las 5") y Calendario (CalendarContract).
   En Comandos.kt se quitaron horaDe/segundosDe de adentro: ahora viven en Horas (Calendario.kt).
+  5.6.1: ULTRON solo pregunta "sí/no" para LLAMAR y WHATSAPP. Lo demás lo hace solo.
 
 diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
 index 5d4a080..2ba9caa 100644
@@ -37,7 +38,7 @@ index 97ff29d..16e61cf 100644
      /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
      var soloYo: Boolean
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index bedbe8c..7c73c5f 100644
+index bedbe8c..6b74286 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 @@ -296,6 +296,14 @@ class AjustesActivity : Activity() {
@@ -45,7 +46,7 @@ index bedbe8c..7c73c5f 100644
              pedir(Manifest.permission.CALL_PHONE)
          }
 +        fila(caja, "Calendario", Calendario.permiso(this),
-+            "Para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.") {
++            "Para ponerte eventos y decirte qué tienes hoy. Solo en tu cel") {
 +            val p = Manifest.permission.READ_CALENDAR
 +            if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
 +                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
@@ -397,7 +398,7 @@ index 0000000..2b7adff
 +    }
 +}
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index cab9406..86c6bbf 100644
+index cab9406..e8709f5 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
 @@ -178,7 +178,7 @@ object Comandos {
@@ -432,7 +433,37 @@ index cab9406..86c6bbf 100644
          // ----- Linterna, WiFi, Bluetooth -----
          LINTERNA.find(c)?.let { m ->
              usuario()
-@@ -587,6 +587,181 @@ object Comandos {
+@@ -364,10 +364,10 @@ object Comandos {
+             val wifi = m.groupValues[3].startsWith("wi")
+             val nombre = if (wifi) "WiFi" else "Bluetooth"
+             // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
+-            preguntar("Android no me deja cambiar el $nombre solo. Esto ocupa abrir el panel de $nombre, ¿lo abro?", "Cancelado.") {
+-                val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+-                Sistema.abrir(ctx, i, "el panel de $nombre")
+-            }
++            // Sin preguntar (solo llamadas y WhatsApp piden "sí")
++            responder("Android no me deja cambiar el $nombre solo. Te abro el panel de $nombre.")
++            val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
++            Sistema.abrir(ctx, i, "el panel de $nombre")
+             return true
+         }
+ 
+@@ -376,11 +376,9 @@ object Comandos {
+         LLEVAME.find(c)?.let { m ->
+             usuario()
+             val lugar = mensajeOriginal(original, m.groupValues[3])
+-            preguntar("Esto ocupa abrir Maps, ¿lo abro?", "Cancelado.") {
+-                Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
+-                    .setPackage("com.google.android.apps.maps"), "Maps")
+-                responder("Ruta a $lugar.")
+-            }
++            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
++                .setPackage("com.google.android.apps.maps"), "Maps")
++            responder("Ruta a $lugar.")
+             return true
+         }
+ 
+@@ -587,6 +585,181 @@ object Comandos {
          return NotisService.instancia?.chatDe(nombre) != null
      }
  
@@ -552,7 +583,7 @@ index cab9406..86c6bbf 100644
 +            val e = l.firstOrNull { it.fin > ahora } ?: l.lastOrNull()
 +            if (e == null) { if (!dijoCal) return false; usuario(); responderLocal("No encontré $que en tu calendario."); return true }
 +            usuario()
-+            preguntarBorrar(e)
++            borrarDelCalendario(e)
 +            return true
 +        }
 +        return false
@@ -579,11 +610,11 @@ index cab9406..86c6bbf 100644
 +        }
 +    }
 +
-+    private fun preguntarBorrar(e: Calendario.Evento) {
-+        preguntar("¿Borro ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")}?", siNo = "No lo borré.") {
-+            if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo}.") }
-+            else responderLocal("No pude borrarlo.")
-+        }
++    private fun borrarDelCalendario(e: Calendario.Evento) {
++        // Sin preguntar (solo llamadas y WhatsApp piden "sí"): lo borra y te dice cuál fue
++        val cuando = if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")
++        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo} $cuando.") }
++        else responderLocal("No pude borrarlo.")
 +    }
 +
 +    /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
@@ -614,7 +645,33 @@ index cab9406..86c6bbf 100644
      private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")
      private fun faltaNotisMensajes() = responder("No tengo mensajes nuevos guardados, prende Lectura de notificaciones en Ajustes para que te lea los mensajes.")
  
-@@ -859,44 +1034,9 @@ object Comandos {
+@@ -768,10 +941,8 @@ object Comandos {
+             responder("Poniendo $q.")
+             return
+         }
+-        preguntar("Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
+-            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
+-            responder("Buscando $q en Spotify.")
+-        }
++        Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
++        responder("Buscando $q en Spotify.")
+     }
+ 
+     /**
+@@ -780,10 +951,10 @@ object Comandos {
+     private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
+         if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
+         else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
+-        else preguntar("Spotify no está abierto. Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
++        else {
+             val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
+             if (i == null) responder("No tienes la app de Spotify.")
+-            else { responder("Abriendo Spotify."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
++            else { responder("Spotify no estaba abierto, lo abro."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
+         }
+     }
+ 
+@@ -859,44 +1030,9 @@ object Comandos {
          return cuando to palabras.joinToString(" ").trim().ifEmpty { "lo que me pediste" }
      }
  
@@ -700,7 +757,7 @@ index 452a332..9b64b81 100644
      fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }
      private fun avisar() { for (f in oyentes.toList()) f() }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-index a7cb7a8..9900406 100644
+index a7cb7a8..84b620c 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
 @@ -19,6 +19,7 @@ import android.widget.EditText
@@ -719,7 +776,7 @@ index a7cb7a8..9900406 100644
              // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
              if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
                  text = "🔊 Leer en voz alta"
-@@ -154,6 +156,28 @@ class MainActivity : Activity() {
+@@ -154,6 +156,23 @@ class MainActivity : Activity() {
          scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
      }
  
@@ -733,14 +790,9 @@ index a7cb7a8..9900406 100644
 +            setOnClickListener { click() }
 +        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
 +        b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
-+        b("Borrar") {
-+            android.app.AlertDialog.Builder(this)
-+                .setMessage("¿Borro ${m.texto.removePrefix("📅 ")} de tu calendario?")
-+                .setPositiveButton("Sí, bórralo") { _, _ ->
-+                    if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
-+                    else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
-+                }
-+                .setNegativeButton("No", null).show()
++        b("Borrar") {   // sin preguntar: solo llamadas y WhatsApp piden "sí"
++            if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
++            else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
 +        }
 +        mensajes.addView(fila)
 +    }
