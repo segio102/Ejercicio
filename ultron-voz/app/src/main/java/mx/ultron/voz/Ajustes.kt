@@ -65,6 +65,10 @@ object Ajustes {
     var autoEnviar: Boolean
         get() = p.getBoolean("auto_enviar", true)
         set(v) = p.edit().putBoolean("auto_enviar", v).apply()
+    /** El permiso de contactos se pide una sola vez al abrir la app */
+    var contactosPedidos: Boolean
+        get() = p.getBoolean("contactos_pedidos", false)
+        set(v) = p.edit().putBoolean("contactos_pedidos", v).apply()
     var permisosPedidos: Boolean
         get() = p.getBoolean("permisos_pedidos", false)
         set(v) = p.edit().putBoolean("permisos_pedidos", v).apply()

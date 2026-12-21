@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- "llama a [nombre]" marca directo -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- "Mándale a Pedro…" y "llama a Pedro": busca el número en tus contactos -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <!-- Que Android no cierre a ULTRON con la pantalla apagada -->

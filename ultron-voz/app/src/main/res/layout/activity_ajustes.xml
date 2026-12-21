@@ -104,7 +104,7 @@
         <!-- ===== CONTACTOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="CONTACTOS (WHATSAPP Y LLAMADAS)" />
-            <TextView style="@style/Etiqueta" android:text="Uno por línea: nombre=5512345678" />
+            <TextView style="@style/Etiqueta" android:text="Opcional: ya busca en los contactos del cel. Aquí van los que quieras forzar, uno por línea: nombre=5512345678" />
             <EditText
                 android:id="@+id/contactos"
                 style="@style/Caja"

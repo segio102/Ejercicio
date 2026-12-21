@@ -157,6 +157,10 @@ class AjustesActivity : Activity() {
             "Solo para abrir la app que pediste (o a la que dijiste que sí) mientras ULTRON está en segundo plano. Sin esto te deja una notificación para tocarla.") {
             abrirPantalla(Sistema.pantallaSobreApps(this), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
+        fila(caja, "Contactos", concedido(Manifest.permission.READ_CONTACTS),
+            "Para \"mándale a Pedro…\" y \"llama a Pedro\": busca el número en tus contactos. Sin esto solo usa la lista de CONTACTOS de abajo.") {
+            pedir(Manifest.permission.READ_CONTACTS)
+        }
         fila(caja, "Llamadas", concedido(Manifest.permission.CALL_PHONE),
             "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
             pedir(Manifest.permission.CALL_PHONE)

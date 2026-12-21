@@ -50,6 +50,8 @@ object Comandos {
     }
 
     private val MANDAR = Regex("^(mandale|manda|mandar|enviale|envia|enviar|escribele)\\s+(un\\s+)?(mensaje|whatsapp|wasap|msj)?\\s*(de whatsapp\\s+|por whatsapp\\s+)?a\\s+(.+?)\\s+(que diga|que dice|diciendo|que)\\s+(.+)$")
+    /** "Mándale a Pedro hola" (sin "que"): el nombre se saca buscando en tus contactos */
+    private val MANDAR_SIN_QUE = Regex("^(mandale|manda|mandar|enviale|envia|enviar|escribele)\\s+(un\\s+)?(mensaje|whatsapp|wasap|msj)?\\s*(de whatsapp\\s+|por whatsapp\\s+)?a\\s+(.+)$")
     private val CONTESTAR = Regex("^(contestale|respondele|contesta que|responde que|dile que)\\s+(que\\s+)?(.+)$")
     private val LLAMAR = Regex("^(llama|llamale|marca|marcale|haz una llamada)\\s+(a\\s+)?(.+)$")
     private val LLEVAME = Regex("^(llevame|como llego|ruta|navega|vamos)\\s+(a|al|hacia|hasta)\\s+(.+)$")
@@ -73,6 +75,9 @@ object Comandos {
     private var limiteConfirmar = Long.MAX_VALUE
     /** Solo en "¿Se lo mando a X?": si contestas otro nombre, cambia el destinatario y vuelve a preguntar */
     private var corregir: ((String) -> Unit)? = null
+    /** "¿Cuál? ¿Pedro García o Pedro López?": recibe lo que contestas */
+    private var elegirResp: ((String, String) -> Unit)? = null
+    private var limiteElegir = Long.MAX_VALUE
     private var preguntaActual = ""
     private var siNoActual = ""
     private val SI = Regex("^(si|claro|dale|va|sale|simon|andale|orale|ok|okey|okay|correcto|exacto|mandalo|mandaselo|enviar|envialo|enviaselo|hazlo|llamale|abrelo|abre|por favor)\\b.*")
@@ -82,7 +87,8 @@ object Comandos {
 
     fun esperandoRespuesta(): Boolean {
         val ahora = SystemClock.elapsedRealtime()
-        return (confirmar != null && ahora < limiteConfirmar) || (esperandoComando && ahora < limiteComando)
+        return (confirmar != null && ahora < limiteConfirmar) || (esperandoComando && ahora < limiteComando) ||
+            (elegirResp != null && ahora < limiteElegir)
     }
 
     /** Solo dijiste "Ultron": contesta y espera el comando 6 segundos (contados al terminar de hablar) */
@@ -112,6 +118,19 @@ object Comandos {
         }
     }
 
+    /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
+    private fun preguntarCual(pregunta: String, alContestar: (String, String) -> Unit) {
+        esperandoComando = false
+        confirmar = null; corregir = null
+        elegirResp = alContestar
+        limiteElegir = Long.MAX_VALUE
+        responder(pregunta) {
+            if (elegirResp !== alContestar) return@responder
+            limiteElegir = SystemClock.elapsedRealtime() + 6000
+            vencer(6000, 0) { if (elegirResp === alContestar) { elegirResp = null; responder("No lo mandé.") } }
+        }
+    }
+
     /** Al vencer el tiempo: si estás hablando justo en ese momento, espera un poco más (una vez) */
     private fun vencer(ms: Long, intento: Int, alVencer: () -> Unit) {
         h.postDelayed({
@@ -119,6 +138,7 @@ object Comandos {
                 val nuevo = SystemClock.elapsedRealtime() + 2500
                 if (esperandoComando) limiteComando = nuevo
                 if (confirmar != null) limiteConfirmar = nuevo
+                if (elegirResp != null) limiteElegir = nuevo
                 vencer(2500, 1, alVencer)
             } else alVencer()
         }, ms)
@@ -132,6 +152,14 @@ object Comandos {
         val c = normalizar(t)
         esperandoComando = false
 
+        // ¿Contestando "¿Cuál?"?
+        val cual = elegirResp
+        if (cual != null) {
+            elegirResp = null
+            Historial.agregar("user", t, local = true)
+            if (c.matches(NO)) responder("Cancelado.") else cual(c, t)
+            return
+        }
         // ¿Contestando "sí" o "no"?
         val pendiente = confirmar
         if (pendiente != null) {
@@ -164,7 +192,7 @@ object Comandos {
         val conMarca = m.groupValues[3].isNotEmpty() || m.groupValues[1].isNotEmpty() || m.groupValues[2].isNotEmpty()
         if (nombre.isEmpty() || nombre.split(" ").size > 3) return null
         // Sin "a"/"para"/"no": solo si de verdad es un nombre que conozco
-        if (!conMarca && Ajustes.buscarContacto(nombre) == null && NotisService.instancia?.chatDe(nombre) == null) return null
+        if (!conMarca && Contactos.buscar(nombre).isEmpty() && NotisService.instancia?.chatDe(nombre) == null) return null
         return nombre
     }
 
@@ -194,6 +222,19 @@ object Comandos {
         // ----- WhatsApp -----
         MANDAR.find(c)?.let { m ->
             usuario(); mandarWhatsApp(ctx, m.groupValues[5], mensajeOriginal(original, m.groupValues[7]))
+            return true
+        }
+        MANDAR_SIN_QUE.find(c)?.let { m ->
+            // "mándale a pedro hola": prueba 3, 2 y 1 palabras como nombre hasta encontrarlo en tus contactos
+            val palabras = m.groupValues[5].split(" ")
+            if (palabras.size < 2) return@let
+            val k = (minOf(3, palabras.size - 1) downTo 1).firstOrNull { k ->
+                val nombre = palabras.take(k).joinToString(" ")
+                Contactos.buscar(nombre).isNotEmpty() || NotisService.instancia?.chatDe(nombre) != null
+            } ?: 1
+            val nombre = palabras.take(k).joinToString(" ")
+            val msg = palabras.drop(k).joinToString(" ")
+            usuario(); mandarWhatsApp(ctx, nombre, mensajeOriginal(original, msg))
             return true
         }
         if (c.matches(Regex("^(leelo|leemelo|lee el mensaje|leeme el mensaje|que dice el mensaje|que me dijo)$"))) {
@@ -405,17 +446,42 @@ object Comandos {
             }
             return
         }
-        val contacto = Ajustes.buscarContacto(nombreDicho)
-        if (contacto == null) { responder("No tengo el número de $nombreDicho. Agrégalo en Ajustes."); return }
-        val num = contacto.second
-        val numero = if (num.length == 10) "52$num" else num
-        preguntar("¿Se lo mando a $nombreDicho?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
+        // Busca en tus contactos: 1 = directo, 2 o más = "¿Cuál?", 0 = no lo tengo (nunca inventa número)
+        conContacto(nombreDicho) { contacto -> confirmarWhatsApp(ctx, contacto, mensaje) }
+    }
+
+    /** Encuentra al contacto: si hay varios pregunta "¿Cuál? ¿Pedro García o Pedro López?" */
+    private fun conContacto(nombreDicho: String, usar: (Contactos.Contacto) -> Unit) {
+        val lista = Contactos.buscar(nombreDicho)
+        when {
+            lista.isEmpty() ->
+                responder(if (Contactos.permiso()) "No tengo a ese contacto." else "No tengo a ese contacto. Dame permiso de contactos en Ajustes.")
+            lista.size == 1 -> usar(lista[0])
+            else -> {
+                val opciones = lista.take(4)
+                val nombres = opciones.map { it.nombre }
+                val pregunta = "¿Cuál? ¿" + nombres.dropLast(1).joinToString(", ") + " o " + nombres.last() + "?"
+                fun preguntarOtraVez(p: String) {
+                    preguntarCual(p) { c, _ ->
+                        val elegido = Contactos.elegir(c, opciones)
+                        if (elegido != null) usar(elegido) else preguntarOtraVez("No te entendí. $pregunta")
+                    }
+                }
+                preguntarOtraVez(pregunta)
+            }
+        }
+    }
+
+    private fun confirmarWhatsApp(ctx: Context, contacto: Contactos.Contacto, mensaje: String) {
+        val quien = contacto.nombre
+        val numero = contacto.numero
+        preguntar("¿Se lo mando a $quien?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
             val texto = URLEncoder.encode(mensaje, "UTF-8").replace("+", "%20")
             val wa = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto")).setPackage("com.whatsapp")
             val env = EnviarService.instancia
             if (Ajustes.autoEnviar && env != null) {
                 Sistema.abrir(ctx, wa, "WhatsApp")
-                env.enviar(nombreDicho, mensaje)
+                env.enviar(quien, mensaje)
             } else {
                 Sistema.abrir(ctx, wa, "WhatsApp")
                 responder("Te dejé el mensaje escrito. Prende el auto-enviar en Ajustes.")
@@ -425,9 +491,11 @@ object Comandos {
 
     private fun llamar(ctx: Context, dicho: String) {
         val digitos = dicho.filter { it.isDigit() }
-        val num = if (digitos.length >= 10) digitos
-            else Ajustes.buscarContacto(dicho)?.second
-                ?: run { responder("No tengo el número de $dicho. Agrégalo en Ajustes."); return }
+        if (digitos.length >= 10) { marcar(ctx, dicho, digitos); return }
+        conContacto(dicho) { c -> marcar(ctx, c.nombre, if (c.numero.length > 10) "+" + c.numero else c.numero) }
+    }
+
+    private fun marcar(ctx: Context, dicho: String, num: String) {
         preguntar("Esto ocupa abrir el teléfono. ¿Le llamo a $dicho?", "Cancelado.") {
             val directo = ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
             val i = Intent(if (directo) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))

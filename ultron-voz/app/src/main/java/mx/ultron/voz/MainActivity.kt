@@ -70,10 +70,14 @@ class MainActivity : Activity() {
         val faltan = arrayListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CALL_PHONE)
         if (Build.VERSION.SDK_INT >= 33) faltan.add(Manifest.permission.POST_NOTIFICATIONS)
         faltan.removeAll { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-        if (faltan.isEmpty()) return
         // Después de la primera vez, solo insiste con el micrófono
         if (Ajustes.permisosPedidos) faltan.retainAll(listOf(Manifest.permission.RECORD_AUDIO))
         Ajustes.permisosPedidos = true
+        // Contactos: una sola vez. Si dices que no, ULTRON sigue jalando con la lista de Ajustes.
+        if (!Ajustes.contactosPedidos && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
+            faltan.add(Manifest.permission.READ_CONTACTS)
+        Ajustes.contactosPedidos = true
+        if (faltan.isEmpty()) return
         if (faltan.isNotEmpty()) requestPermissions(faltan.toTypedArray(), 1)
     }
 
