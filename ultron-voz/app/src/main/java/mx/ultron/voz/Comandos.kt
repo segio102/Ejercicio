@@ -203,6 +203,12 @@ object Comandos {
             return
         }
         if (ejecutar(ctx, c, t)) return
+        // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
+        if (!hayInternet(ctx)) {
+            Historial.agregar("user", t, local = true)
+            responder(SIN_INTERNET)
+            return
+        }
         Cerebro.preguntar(t) { resp, error ->
             if (error) responder(resp)   // ya viene corto y sin JSON; el error completo está en Log
             else Voz.decir(limpiarMarkdown(resp))
@@ -418,6 +424,7 @@ object Comandos {
             usuario()
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
             Historial.agregar("assistant", "Buscando $q…", local = true)
+            if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
             Cerebro.buscar(q) { resp, error ->
                 if (error) responder(if (resp == SIN_INTERNET) resp else "No pude buscar $q.")   // el error completo está en Log
                 else responder(limpiarMarkdown(resp))

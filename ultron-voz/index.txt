@@ -1,161 +1,158 @@
-ULTRON Voz 4.8 - archivos que cambiaron (desde la 4.7)
-Fish sin internet · 'dile que' ya no manda · YouTube Shorts
+ULTRON Voz 4.9 - archivos que cambiaron (desde la 4.8)
+Modo sin internet ligero (sin IA local)
 
 Lista:
-  app/src/main/java/mx/ultron/voz/Cerebro.kt
+  app/src/main/AndroidManifest.xml
   app/src/main/java/mx/ultron/voz/Comandos.kt
   app/src/main/java/mx/ultron/voz/Redes.kt
   app/src/main/java/mx/ultron/voz/Util.kt
   app/src/main/java/mx/ultron/voz/Voz.kt
 
 ==================================================================
-== app/src/main/java/mx/ultron/voz/Cerebro.kt
+== app/src/main/AndroidManifest.xml
 ==================================================================
-package mx.ultron.voz
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-import android.os.Handler
-import android.os.Looper
-import android.util.Log
-import org.json.JSONArray
-import org.json.JSONObject
-import java.util.concurrent.Executors
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Saber si hay internet: sin internet no se espera a Groq ni a Fish -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Escucha permanente -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- "llama a [nombre]" marca directo -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- "Mándale a Pedro…" y "llama a Pedro": busca el número en tus contactos -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Que Android no cierre a ULTRON con la pantalla apagada -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Al prender el cel: reprogramar recordatorios y prender ULTRON -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Abrir la app que pediste mientras ULTRON está en segundo plano -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-/** Cerebro: Groq. Búsquedas: Groq con internet (compound) y, si falla, Wikipedia. */
-object Cerebro {
-    const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
-        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis."
-    private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-    /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
-    const val GROQ_MODEL = "openai/gpt-oss-20b"
-    const val GROQ_MODEL_RESPALDO = "openai/gpt-oss-120b"
-    /** Lo único que ve el usuario cuando Groq falla (el error completo va al Log) */
-    const val SE_ME_FUE = "Se me fue el cerebro un momento, dime de nuevo."
-    private const val GROQ_BUSQUEDA = "groq/compound"
+    <!-- Android 11+: para ver las apps que Ultron abre y los servicios de voz -->
+    <queries>
+        <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.google.android.youtube" />
+        <package android:name="com.spotify.music" />
+        <package android:name="com.canva.editor" />
+        <package android:name="com.duolingo" />
+        <package android:name="com.anthropic.claude" />
+        <package android:name="com.samsung.android.app.notes" />
+        <package android:name="com.sec.android.app.clockpackage" />
+        <package android:name="com.activision.callofduty.shooter" />
+        <package android:name="com.sec.android.app.camera" />
+        <package android:name="com.google.android.apps.maps" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.zhiliaoapp.musically" />
+        <package android:name="com.ss.android.ugc.trill" />
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent><action android:name="android.intent.action.DIAL" /></intent>
+    </queries>
 
-    private val hilo = Executors.newSingleThreadExecutor()
-    private val main = Handler(Looper.getMainLooper())
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.Material.NoActionBar">
 
-    private class Falla(msg: String) : Exception(msg)
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
-    /** Agrega la pregunta al historial, manda TODO el historial y responde en el hilo principal. */
-    fun preguntar(texto: String, listo: (respuesta: String, error: Boolean) -> Unit) {
-        Historial.agregar("user", texto)
-        val hist = Historial.paraCerebro()
-        Historial.pensando = true
-        hilo.execute {
-            var error = false
-            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
-                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
-            main.post {
-                Historial.pensando = false
-                if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
-                listo(resp, error)
-            }
-        }
-    }
+        <activity
+            android:name=".AjustesActivity"
+            android:exported="false"
+            android:label="Ajustes"
+            android:screenOrientation="portrait" />
 
-    private fun responder(hist: List<Mensaje>): String {
-        val kg = Ajustes.keyGroq
-        if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes > KEYS.")
-        return groq(hist, kg)
-    }
 
-    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: solo SE_ME_FUE. */
-    private fun groq(hist: List<Mensaje>, key: String): String {
-        val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
-        for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
-        return conRespaldo(msgs, key)
-    }
+        <!-- Spotify regresa aquí después de "Conectar Spotify" -->
+        <activity
+            android:name=".SpotifyActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ultronvoz" android:host="spotify" />
+            </intent-filter>
+        </activity>
 
-    /** "¿Qué estoy viendo?": resume el texto de la pantalla. No se guarda en el historial. */
-    fun resumirPantalla(app: String, texto: String, listo: (respuesta: String, error: Boolean) -> Unit) {
-        hilo.execute {
-            var error = false
-            val r = try {
-                val kg = Ajustes.keyGroq
-                if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes > KEYS.")
-                val msgs = JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", PERSONALIDAD +
-                        " Te paso el texto que el usuario tiene en pantalla. Dile en 2 o 3 frases qué está viendo. No inventes nada que no esté en el texto."))
-                    .put(JSONObject().put("role", "user").put("content", "App: $app\n\n${texto.take(5000)}"))
-                conRespaldo(msgs, kg)
-            } catch (e: Falla) { error = true; e.message ?: SE_ME_FUE }
-              catch (e: Exception) { Log.e("ULTRON", "resumirPantalla", e); error = true; if (sinInternet(e)) SIN_INTERNET else SE_ME_FUE }
-            main.post { listo(r, error) }
-        }
-    }
+        <!-- Modo segundo plano: notificación chiquita "ULTRON activo" -->
+        <service
+            android:name=".EscuchaService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
-    private fun conRespaldo(msgs: JSONArray, key: String): String {
-        return try { groqModelo(GROQ_MODEL, msgs, key) }
-        catch (e: Exception) {
-            Log.e("ULTRON", "Groq $GROQ_MODEL falló: ${e.message}. Reintento con $GROQ_MODEL_RESPALDO")
-            try { groqModelo(GROQ_MODEL_RESPALDO, msgs, key) }
-            catch (e2: Exception) {
-                Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
-                // Sin internet: lo dice tal cual. Nunca inventa respuesta.
-                throw Falla(if (sinInternet(e) || sinInternet(e2)) SIN_INTERNET else SE_ME_FUE)
-            }
-        }
-    }
+        <!-- Lectura de notificaciones: WhatsApp, "qué notificaciones tengo", "contéstale", música -->
+        <service
+            android:name=".NotisService"
+            android:exported="true"
+            android:label="@string/notis_nombre"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
-    private fun groqModelo(modelo: String, msgs: JSONArray, key: String): String {
-        val body = JSONObject().put("model", modelo).put("messages", msgs).put("temperature", 0.6)
-            .put("reasoning_effort", "low")   // gpt-oss piensa poco: contesta más rápido
-        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
-        if (code !in 200..299) throw Exception("Groq $modelo error $code: $txt")
-        val r = try {
-            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
-        } catch (e: Exception) { throw Exception("Groq $modelo respuesta rara: $txt") }
-        if (r.isEmpty()) throw Exception("Groq $modelo no devolvió texto: $txt")
-        return r
-    }
+        <!-- Accesibilidad solo para darle enviar a WhatsApp cuando tú lo pides -->
+        <service
+            android:name=".EnviarService"
+            android:exported="true"
+            android:label="@string/enviar_nombre"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/enviar_whatsapp" />
+        </service>
 
-    // ================= Buscar en internet =================
-    /** Groq con internet; si falla, Wikipedia. Responde en el hilo principal. */
-    fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
-        hilo.execute {
-            val fallas = ArrayList<String>()
-            var red = false
-            var r: String? = null
-            if (Ajustes.keyGroq.isNotEmpty()) {
-                r = try { groqBusqueda(q, Ajustes.keyGroq) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Búsqueda Groq falló"); null }
-            }
-            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Wikipedia falló"); null }
-            val res = r
-            if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
-            main.post { if (res != null) listo(res, false) else listo(if (red) SIN_INTERNET else SE_ME_FUE, true) }
-        }
-    }
+        <!-- "Ver mi pantalla": lee el texto de la app abierta solo cuando tú lo pides (switch apagado por default) -->
+        <service
+            android:name=".PantallaService"
+            android:exported="true"
+            android:label="@string/pantalla_nombre"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/ver_pantalla" />
+        </service>
 
-    private fun groqBusqueda(q: String, key: String): String {
-        val msgs = JSONArray()
-            .put(JSONObject().put("role", "system").put("content", PERSONALIDAD + " Busca en internet y contesta en 2 o 3 frases."))
-            .put(JSONObject().put("role", "user").put("content", q))
-        val body = JSONObject().put("model", GROQ_BUSQUEDA).put("messages", msgs)
-        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
-        if (code !in 200..299) throw Falla("Búsqueda Groq error $code: $txt")
-        val r = try {
-            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
-        } catch (e: Exception) { throw Falla("Búsqueda Groq respuesta rara: $txt") }
-        return r.ifEmpty { throw Falla("Búsqueda Groq no devolvió texto: $txt") }
-    }
+        <!-- Suena alarmas, timers y recordatorios -->
+        <receiver android:name=".AlarmaReceiver" android:exported="false" />
 
-    private fun wikipedia(q: String): String {
-        val enc = java.net.URLEncoder.encode(q, "UTF-8")
-        val (c1, t1) = Red.get("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=$enc",
-            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
-        if (c1 !in 200..299) throw Falla("Wikipedia error $c1: $t1")
-        val titulo = JSONObject(t1).getJSONObject("query").getJSONArray("search").optJSONObject(0)?.getString("title")
-            ?: throw Falla("No encontré nada sobre $q.")
-        val (c2, t2) = Red.get("https://es.wikipedia.org/api/rest_v1/page/summary/" + java.net.URLEncoder.encode(titulo.replace(' ', '_'), "UTF-8"),
-            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
-        if (c2 !in 200..299) throw Falla("Wikipedia error $c2: $t2")
-        val ext = JSONObject(t2).optString("extract").trim()
-        if (ext.isEmpty()) throw Falla("Wikipedia no tiene resumen de $titulo.")
-        // Solo las primeras 3 frases para leerlas en voz alta
-        return Regex("(?<=[.!?])\\s+").split(ext).take(3).joinToString(" ")
-    }
-}
+        <!-- Al prender el celular -->
+        <receiver android:name=".InicioReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
 
 ==================================================================
 == app/src/main/java/mx/ultron/voz/Comandos.kt
@@ -365,6 +362,12 @@ object Comandos {
             return
         }
         if (ejecutar(ctx, c, t)) return
+        // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
+        if (!hayInternet(ctx)) {
+            Historial.agregar("user", t, local = true)
+            responder(SIN_INTERNET)
+            return
+        }
         Cerebro.preguntar(t) { resp, error ->
             if (error) responder(resp)   // ya viene corto y sin JSON; el error completo está en Log
             else Voz.decir(limpiarMarkdown(resp))
@@ -580,6 +583,7 @@ object Comandos {
             usuario()
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
             Historial.agregar("assistant", "Buscando $q…", local = true)
+            if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
             Cerebro.buscar(q) { resp, error ->
                 if (error) responder(if (resp == SIN_INTERNET) resp else "No pude buscar $q.")   // el error completo está en Log
                 else responder(limpiarMarkdown(resp))
@@ -1025,6 +1029,11 @@ object Redes {
 
     /** Busca y pone el primer resultado. Si no lo encuentra, deja abierta la búsqueda (y lo dice). */
     fun ponerYouTube(ctx: Context, texto: String) {
+        if (!hayInternet(ctx)) {
+            abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
+            Comandos.responder("Sin internet no puedo poner el video, pero te abrí YouTube con $texto.")
+            return
+        }
         hilo.execute {
             val id = try {
                 val (c, html) = Red.get("https://www.youtube.com/results?search_query=" + q(texto),
@@ -1231,8 +1240,16 @@ fun normalizar(s: String): String =
         .trim()
 
 /** Lo que se dice cuando no hay internet (Groq o Fish) */
-const val SIN_INTERNET = "No tengo internet ahorita, no pude contestarte."
+const val SIN_INTERNET = "Te escuché, pero sin internet solo puedo hacer lo básico. ¿Le mando a alguien o pongo música?"
 const val SIN_INTERNET_VOZ = "No tengo internet ahorita, no pude hablar, pero aquí está escrito."
+
+/** ¿Hay internet ahorita? (WiFi o datos con salida a internet) */
+fun hayInternet(ctx: android.content.Context = Ajustes.ctx): Boolean = try {
+    val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+    caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+} catch (_: Exception) { true }   // si no se puede saber, lo intenta
 
 /** ¿Falló por falta de internet? (UnknownHost, conexión abortada, timeout, sin ruta…) */
 fun sinInternet(e: Throwable?): Boolean {
@@ -1361,6 +1378,8 @@ object Voz {
     private var tts: TextToSpeech? = null
     private var ttsListo = false
     private var avisoSinKey = false
+    /** "No tengo internet… aquí está escrito" sale una sola vez hasta que regrese el internet */
+    private var avisoSinRed = false
     private val fin = HashMap<String, () -> Unit>()
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
@@ -1398,6 +1417,11 @@ object Voz {
             if (!avisoSinKey) { avisoSinKey = true; error("Voz Fish: no hay key de Fish Audio. Uso la voz del celular. Ponla en Ajustes > KEYS.") }
             sistema(t, g, alTerminar); return
         }
+        // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
+        if (!hayInternet()) {
+            if (!avisoSinRed) { avisoSinRed = true; if (t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ) }
+            sistema(t, g, alTerminar); return
+        }
         val codigo = Ajustes.codigoFish
         val fija = esFija(t)
         Log.d("ULTRON", "Hablando: $t")
@@ -1408,6 +1432,7 @@ object Voz {
             while (true) {
                 try {
                     val mp3 = audioFish(t, codigo, key, fija)
+                    avisoSinRed = false
                     main.post {
                         if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
                         else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
@@ -1421,7 +1446,7 @@ object Voz {
                     main.post {
                         if (g != gen) return@post
                         // El texto ya está en el chat; nunca se queda callado: voz del celular
-                        if (red) { if (!t.startsWith("No tengo internet")) error(SIN_INTERNET_VOZ) }
+                        if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
                         else error(e.message ?: "Voz Fish: error desconocido.")
                         sistema(t, g, alTerminar)
                     }

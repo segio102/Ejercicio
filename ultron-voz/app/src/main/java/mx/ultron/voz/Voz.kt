@@ -32,6 +32,8 @@ object Voz {
     private var tts: TextToSpeech? = null
     private var ttsListo = false
     private var avisoSinKey = false
+    /** "No tengo internet… aquí está escrito" sale una sola vez hasta que regrese el internet */
+    private var avisoSinRed = false
     private val fin = HashMap<String, () -> Unit>()
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
@@ -69,6 +71,11 @@ object Voz {
             if (!avisoSinKey) { avisoSinKey = true; error("Voz Fish: no hay key de Fish Audio. Uso la voz del celular. Ponla en Ajustes > KEYS.") }
             sistema(t, g, alTerminar); return
         }
+        // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
+        if (!hayInternet()) {
+            if (!avisoSinRed) { avisoSinRed = true; if (t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ) }
+            sistema(t, g, alTerminar); return
+        }
         val codigo = Ajustes.codigoFish
         val fija = esFija(t)
         Log.d("ULTRON", "Hablando: $t")
@@ -79,6 +86,7 @@ object Voz {
             while (true) {
                 try {
                     val mp3 = audioFish(t, codigo, key, fija)
+                    avisoSinRed = false
                     main.post {
                         if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
                         else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
@@ -92,7 +100,7 @@ object Voz {
                     main.post {
                         if (g != gen) return@post
                         // El texto ya está en el chat; nunca se queda callado: voz del celular
-                        if (red) { if (!t.startsWith("No tengo internet")) error(SIN_INTERNET_VOZ) }
+                        if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
                         else error(e.message ?: "Voz Fish: error desconocido.")
                         sistema(t, g, alTerminar)
                     }

@@ -14,8 +14,16 @@ fun normalizar(s: String): String =
         .trim()
 
 /** Lo que se dice cuando no hay internet (Groq o Fish) */
-const val SIN_INTERNET = "No tengo internet ahorita, no pude contestarte."
+const val SIN_INTERNET = "Te escuché, pero sin internet solo puedo hacer lo básico. ¿Le mando a alguien o pongo música?"
 const val SIN_INTERNET_VOZ = "No tengo internet ahorita, no pude hablar, pero aquí está escrito."
+
+/** ¿Hay internet ahorita? (WiFi o datos con salida a internet) */
+fun hayInternet(ctx: android.content.Context = Ajustes.ctx): Boolean = try {
+    val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+    val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+    caps != null && caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+        caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+} catch (_: Exception) { true }   // si no se puede saber, lo intenta
 
 /** ¿Falló por falta de internet? (UnknownHost, conexión abortada, timeout, sin ruta…) */
 fun sinInternet(e: Throwable?): Boolean {

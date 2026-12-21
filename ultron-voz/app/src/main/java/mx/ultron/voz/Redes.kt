@@ -49,6 +49,11 @@ object Redes {
 
     /** Busca y pone el primer resultado. Si no lo encuentra, deja abierta la búsqueda (y lo dice). */
     fun ponerYouTube(ctx: Context, texto: String) {
+        if (!hayInternet(ctx)) {
+            abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
+            Comandos.responder("Sin internet no puedo poner el video, pero te abrí YouTube con $texto.")
+            return
+        }
         hilo.execute {
             val id = try {
                 val (c, html) = Red.get("https://www.youtube.com/results?search_query=" + q(texto),
