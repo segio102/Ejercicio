@@ -117,7 +117,7 @@ object Voz {
             fish = false
         }
         if (!fish && keyG.isEmpty()) {
-            error("Voz: no hay key de Gemini. Ponla en Ajustes > KEYS."); alTerminar?.invoke(); return
+            sinVoz("Voz: no hay key de Gemini. Ponla en Ajustes > KEYS.", texto); alTerminar?.invoke(); return
         }
         val codigo = Ajustes.codigoFish
         val vozG = Ajustes.voz
@@ -142,7 +142,7 @@ object Voz {
                 if (g == gen) reproducir(pcm, rate, g, alTerminar)
             } catch (e: Exception) {
                 main.post {
-                    if (g == gen) { estado(false); error(e.message ?: "Voz: error desconocido."); alTerminar?.invoke() }
+                    if (g == gen) { estado(false); sinVoz(e.message ?: "Voz: error desconocido.", texto); alTerminar?.invoke() }
                 }
             }
         }
@@ -157,6 +157,12 @@ object Voz {
     }
 
     private fun error(msg: String) = Historial.agregar("assistant", msg, local = true)
+
+    /** No pudo hablar: error al chat y, si la app no está a la vista, lo que iba a decir como notificación */
+    private fun sinVoz(msg: String, texto: String) {
+        error(msg)
+        if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)
+    }
 
     // ================= Caché =================
     private fun sha(t: String): String =

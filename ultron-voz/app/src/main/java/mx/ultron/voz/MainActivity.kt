@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -53,9 +52,10 @@ class MainActivity : Activity() {
         btnEscucha.setOnClickListener {
             // ON = escucha permanente con notificación. OFF = apagada del todo.
             if (EscuchaService.instancia != null && Ajustes.escuchaActiva) {
-                Ajustes.escuchaActiva = false
+                Ajustes.segundoPlano = false
                 EscuchaService.detener(this)
             } else {
+                Ajustes.segundoPlano = true
                 Ajustes.escuchaActiva = true
                 val e = EscuchaService.instancia
                 if (e != null) e.actualizarEscucha() else EscuchaService.iniciar(this)
@@ -79,21 +79,23 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (Ajustes.escuchaActiva) EscuchaService.iniciar(this)
+        if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
         btnEscucha.postDelayed({ pintarEstado() }, 400)
     }
 
     override fun onResume() {
         super.onResume()
+        Sistema.appVisible = true
         Historial.oyente(alCambiar)
         pintar()
-        // Prende la escucha permanente (si no la apagaste tú)
-        if (Ajustes.escuchaActiva && EscuchaService.instancia == null) EscuchaService.iniciar(this)
+        // Prende el modo segundo plano (si no lo apagaste tú)
+        if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
         pintarEstado()
         btnEscucha.postDelayed({ pintarEstado() }, 600)
     }
 
     override fun onPause() {
+        Sistema.appVisible = false
         Historial.quitarOyente(alCambiar)
         super.onPause()
     }
@@ -143,18 +145,13 @@ class MainActivity : Activity() {
     }
 
     private fun pintarEstado() {
-        val falta = !servicioActivo() || !NotisService.activo(this)
+        val falta = !NotisService.activo(this) || !Sistema.alarmasExactas(this) || !Sistema.bateriaLibre(this)
         aviso.visibility = if (falta) View.VISIBLE else View.GONE
         btnEscucha.text = when {
             EscuchaService.instancia == null -> "👂 OFF"
             Ajustes.escuchaActiva -> "👂 ON"
             else -> "💤"
         }
-    }
-
-    private fun servicioActivo(): Boolean {
-        val activos = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
-        return activos != null && activos.contains("$packageName/")
     }
 
     // ================= Micrófono del chat =================

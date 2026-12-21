@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ULTRON</string>
-    <string name="servicio_nombre">ULTRON Voz</string>
-    <string name="servicio_desc">Solo cuando tú se lo pides: pica el botón Enviar de WhatsApp o el botón que nombres, escribe, lee la pantalla o va atrás. Nunca pica solo. No guarda ni envía lo que hay en tu pantalla.</string>
     <string name="notis_nombre">ULTRON notificaciones</string>
 </resources>

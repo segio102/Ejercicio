@@ -78,12 +78,35 @@
             <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
         </LinearLayout>
 
+        <!-- ===== SEGUNDO PLANO ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="SEGUNDO PLANO" />
+            <Switch
+                android:id="@+id/swSegundoPlano"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Modo segundo plano (ULTRON activo)" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Escucha &quot;Ultron&quot; con la pantalla apagada o la app cerrada. Hace las tareas sin abrir apps y te avisa con voz o notificación."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <Switch
+                android:id="@+id/swInicio"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Iniciar al prender el celular" />
+        </LinearLayout>
+
         <!-- ===== PERMISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERMISOS" />
-            <TextView android:id="@+id/estadoPermisos" style="@style/Etiqueta" android:text="" />
-            <Button android:id="@+id/btnAccesibilidad" style="@style/BotonSec" android:text="Activar Accesibilidad" />
-            <Button android:id="@+id/btnNotis" style="@style/BotonSec" android:text="Activar lectura de notificaciones" />
+            <LinearLayout
+                android:id="@+id/listaPermisos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
         </LinearLayout>
 
         <!-- ===== CONTACTOS ===== -->

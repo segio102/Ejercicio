@@ -1,8 +1,14 @@
 package mx.ultron.voz
 
+import android.Manifest
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -10,11 +16,13 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** Ajustes: KEYS, VOZ DE ULTRON (Gojo con Fish o Gemini), PERMISOS y contactos. Todo en SharedPreferences. */
+/** Ajustes: KEYS, VOZ DE ULTRON (Gojo con Fish o Gemini), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
 class AjustesActivity : Activity() {
 
     private val generos = listOf("m" to "Masculino", "f" to "Femenino")
@@ -85,17 +93,16 @@ class AjustesActivity : Activity() {
             Toast.makeText(this, if (nuevo == FISH_CODIGO_DEFAULT) "Voz Fish: Gojo" else "Código de voz guardado", Toast.LENGTH_SHORT).show()
         }
 
-        // ===== PERMISOS =====
-        findViewById<Button>(R.id.btnAccesibilidad).setOnClickListener {
-            abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
-                .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, UltronService::class.java).flattenToString()),
-                Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        // ===== SEGUNDO PLANO =====
+        val swSegundo = findViewById<Switch>(R.id.swSegundoPlano)
+        val swInicio = findViewById<Switch>(R.id.swInicio)
+        swSegundo.isChecked = Ajustes.segundoPlano
+        swInicio.isChecked = Ajustes.inicioAlPrender
+        swSegundo.setOnCheckedChangeListener { _, on ->
+            Ajustes.segundoPlano = on
+            if (on) { Ajustes.escuchaActiva = true; EscuchaService.iniciar(this) } else EscuchaService.detener(this)
         }
-        findViewById<Button>(R.id.btnNotis).setOnClickListener {
-            abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
-                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
-                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        }
+        swInicio.setOnCheckedChangeListener { _, on -> Ajustes.inicioAlPrender = on }
 
         // ===== CONTACTOS =====
         val contactos = findViewById<EditText>(R.id.contactos)
@@ -111,7 +118,13 @@ class AjustesActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        Sistema.appVisible = true
         pintarPermisos()
+    }
+
+    override fun onPause() {
+        Sistema.appVisible = false
+        super.onPause()
     }
 
     // ================= Selector de voz =================
@@ -136,12 +149,74 @@ class AjustesActivity : Activity() {
     }
 
     // ================= Permisos =================
+    /** Cada permiso con para qué es, si está activo y un botón para activarlo */
     private fun pintarPermisos() {
-        val acc = (Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "")
-            .contains("$packageName/")
-        val notis = NotisService.activo(this)
-        findViewById<TextView>(R.id.estadoPermisos).text =
-            "Accesibilidad: ${if (acc) "✓ activa" else "✗ apagada"}\nLectura de notificaciones: ${if (notis) "✓ activa" else "✗ apagada"}"
+        val caja = findViewById<LinearLayout>(R.id.listaPermisos)
+        caja.removeAllViews()
+        fun concedido(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+        fun pedir(p: String) {
+            if (concedido(p)) return
+            if (shouldShowRequestPermissionRationale(p) || !Ajustes.permisosPedidos) requestPermissions(arrayOf(p), 5)
+            else startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        val notisOk = Build.VERSION.SDK_INT < 33 || concedido(Manifest.permission.POST_NOTIFICATIONS)
+        fila(caja, "Micrófono en segundo plano", concedido(Manifest.permission.RECORD_AUDIO),
+            "Para oír \"Ultron\". Con el modo segundo plano sigue oyendo con la pantalla apagada; Android lo permite por la notificación \"ULTRON activo\". Sin ese modo no se usa el micrófono.") {
+            pedir(Manifest.permission.RECORD_AUDIO)
+        }
+        fila(caja, "Notificaciones", notisOk,
+            "Para la notificación \"ULTRON activo\", las alarmas, los recordatorios y los avisos cuando no puede hablar.") {
+            if (Build.VERSION.SDK_INT >= 33) pedir(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        fila(caja, "Alarmas exactas", Sistema.alarmasExactas(this),
+            "Para que alarmas, timers y recordatorios suenen al minuto exacto, aunque el cel esté dormido.") {
+            abrirPantalla(Sistema.pantallaAlarmasExactas(this), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        fila(caja, "Batería sin restricciones", Sistema.bateriaLibre(this),
+            "Para que Android no cierre a ULTRON cuando apagas la pantalla.") {
+            abrirPantalla(Sistema.pantallaBateria(this), Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+        fila(caja, "Inicio al prender el celular", Ajustes.inicioAlPrender,
+            "Ya viene incluido. Al prender el cel reprograma tus alarmas y recordatorios. Android 14 o más nuevo no deja prender el micrófono solo: te deja una notificación para tocarla.") {
+            findViewById<Switch>(R.id.swInicio).isChecked = true
+        }
+        fila(caja, "Lectura de notificaciones", NotisService.activo(this),
+            "Para avisarte quién te escribió por WhatsApp, contestar sin abrirlo, leerte tus notificaciones y controlar la música.") {
+            abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
+                Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        }
+        fila(caja, "Mostrar sobre otras apps", Settings.canDrawOverlays(this),
+            "Solo para abrir la app que pediste (o a la que dijiste que sí) mientras ULTRON está en segundo plano. Sin esto te deja una notificación para tocarla.") {
+            abrirPantalla(Sistema.pantallaSobreApps(this), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+        fila(caja, "Llamadas", concedido(Manifest.permission.CALL_PHONE),
+            "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
+            pedir(Manifest.permission.CALL_PHONE)
+        }
+    }
+
+    private fun fila(caja: LinearLayout, titulo: String, ok: Boolean, para: String, activar: () -> Unit) {
+        val dp = resources.displayMetrics.density
+        caja.addView(TextView(this).apply {
+            text = "${if (ok) "✓" else "✗"} $titulo"
+            setTextColor(if (ok) Color.parseColor("#66DD66") else Color.parseColor("#FF5555"))
+            textSize = 16f
+            setPadding(0, (14 * dp).toInt(), 0, 0)
+        })
+        caja.addView(TextView(this).apply { text = para; setTextColor(Color.parseColor("#AAAAAA")); textSize = 14f })
+        if (!ok) caja.addView(Button(this).apply {
+            text = "Activar"
+            setTextColor(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
+            setOnClickListener { activar() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (52 * dp).toInt()))
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        pintarPermisos()
+        if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
     }
 
     private fun abrirPantalla(exacta: Intent, general: Intent) {

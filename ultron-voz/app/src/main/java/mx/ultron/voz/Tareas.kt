@@ -1,0 +1,152 @@
+package mx.ultron.voz
+
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.Calendar
+
+/** tipo: "alarma", "timer" o "recordatorio". cuando: hora en milisegundos. */
+data class Tarea(val id: Int, val tipo: String, val cuando: Long, val texto: String)
+
+/**
+ * Alarmas, timers y recordatorios propios de ULTRON, sin abrir el Reloj.
+ * Se guardan en el celular y se vuelven a programar al prenderlo (InicioReceiver).
+ * Se usa AlarmManager exacto: WorkManager no es puntual al minuto.
+ */
+object Tareas {
+    private const val PREF = "tareas"
+
+    fun lista(): List<Tarea> {
+        val out = ArrayList<Tarea>()
+        try {
+            val a = JSONArray(Ajustes.ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE).getString(PREF, "[]"))
+            for (i in 0 until a.length()) {
+                val o = a.getJSONObject(i)
+                out.add(Tarea(o.getInt("id"), o.getString("tipo"), o.getLong("cuando"), o.optString("texto")))
+            }
+        } catch (_: Exception) { }
+        return out.sortedBy { it.cuando }
+    }
+
+    private fun guardar(l: List<Tarea>) {
+        val a = JSONArray()
+        for (t in l) a.put(JSONObject().put("id", t.id).put("tipo", t.tipo).put("cuando", t.cuando).put("texto", t.texto))
+        Ajustes.ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE).edit().putString(PREF, a.toString()).apply()
+    }
+
+    /** Programa y devuelve true si quedó exacta (con el permiso de Alarmas exactas) */
+    fun programar(ctx: Context, tipo: String, cuando: Long, texto: String): Boolean {
+        val t = Tarea((System.currentTimeMillis() % 1_000_000_000).toInt(), tipo, cuando, texto)
+        guardar(lista() + t)
+        return agendar(ctx, t)
+    }
+
+    private fun pi(ctx: Context, id: Int) = PendingIntent.getBroadcast(ctx, id,
+        Intent(ctx, AlarmaReceiver::class.java).setAction(AlarmaReceiver.SONAR).putExtra("id", id),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    private fun agendar(ctx: Context, t: Tarea): Boolean {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val exacta = Sistema.alarmasExactas(ctx)
+        try {
+            if (exacta && t.tipo == "alarma") {
+                val ver = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+                am.setAlarmClock(AlarmManager.AlarmClockInfo(t.cuando, ver), pi(ctx, t.id))
+            } else if (exacta) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.cuando, pi(ctx, t.id))
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.cuando, pi(ctx, t.id))
+        } catch (_: SecurityException) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.cuando, pi(ctx, t.id)); return false
+        }
+        return exacta
+    }
+
+    /** Borra las de ese tipo (o todas). Devuelve cuántas. */
+    fun cancelar(ctx: Context, tipo: String?): Int {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val (fuera, quedan) = lista().partition { tipo == null || it.tipo == tipo }
+        for (t in fuera) am.cancel(pi(ctx, t.id))
+        guardar(quedan)
+        return fuera.size
+    }
+
+    /** Al prender el cel: vuelve a programar. Las que pasaron con el cel apagado avisan ya. */
+    fun reprogramar(ctx: Context) {
+        for (t in lista()) {
+            if (t.cuando < System.currentTimeMillis() - 60_000) disparar(ctx, t.id, atrasada = true)
+            else agendar(ctx, t)
+        }
+    }
+
+    fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
+        val t = lista().firstOrNull { it.id == id } ?: return
+        guardar(lista().filter { it.id != id })
+        val abrir = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val detener = PendingIntent.getBroadcast(ctx, id,
+            Intent(ctx, AlarmaReceiver::class.java).setAction(AlarmaReceiver.DETENER).putExtra("id", id),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val accion = Notification.Action.Builder(null, "DETENER", detener).build()
+        val extra = if (atrasada) " (con el cel apagado)" else ""
+        val (titulo, texto, voz) = when (t.tipo) {
+            "alarma" -> Triple("⏰ Alarma$extra", t.texto.ifEmpty { "Es hora." }, "Es hora. " + t.texto)
+            "timer" -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
+            else -> Triple("🔔 Recordatorio$extra", t.texto, "Recordatorio: ${t.texto}")
+        }
+        val sonar = t.tipo != "recordatorio" && !atrasada
+        Sistema.notificar(ctx, titulo, texto, abrir, id = id,
+            canal = if (sonar) Sistema.CANAL_ALARMAS else Sistema.CANAL_AVISOS,
+            insistente = sonar, acciones = if (sonar) listOf(accion) else emptyList())
+        if (!atrasada) {
+            Historial.agregar("assistant", "$titulo: $texto", local = true)
+            Voz.decir(voz.trim())
+        }
+    }
+
+    // ================= Texto =================
+    /** "a las 7 y media de la tarde" → próxima vez que sea esa hora */
+    fun proxima(hh: Int, mm: Int, manana: Boolean = false): Long {
+        val c = Calendar.getInstance()
+        c.set(Calendar.HOUR_OF_DAY, hh); c.set(Calendar.MINUTE, mm); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
+        if (manana || c.timeInMillis <= System.currentTimeMillis()) c.add(Calendar.DAY_OF_MONTH, 1)
+        return c.timeInMillis
+    }
+
+    fun decirHora(ms: Long): String {
+        val c = Calendar.getInstance().apply { timeInMillis = ms }
+        val hoy = Calendar.getInstance()
+        val dia = if (c.get(Calendar.DAY_OF_YEAR) != hoy.get(Calendar.DAY_OF_YEAR)) " de mañana" else ""
+        return "${c.get(Calendar.HOUR_OF_DAY)}:${"%02d".format(c.get(Calendar.MINUTE))}$dia"
+    }
+}
+
+/** Suena una tarea programada, o la detiene desde la notificación */
+class AlarmaReceiver : BroadcastReceiver() {
+    companion object {
+        const val SONAR = "mx.ultron.voz.SONAR"
+        const val DETENER = "mx.ultron.voz.DETENER"
+    }
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        Ajustes.init(ctx)
+        val id = intent.getIntExtra("id", -1)
+        when (intent.action) {
+            SONAR -> Tareas.disparar(ctx, id)
+            DETENER -> ctx.getSystemService(NotificationManager::class.java).cancel(id)
+        }
+    }
+}
+
+/** Al prender el cel: reprograma tareas y prende ULTRON si así lo quieres */
+class InicioReceiver : BroadcastReceiver() {
+    override fun onReceive(ctx: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        Ajustes.init(ctx)
+        Tareas.reprogramar(ctx)
+        if (Ajustes.inicioAlPrender && Ajustes.segundoPlano) EscuchaService.iniciar(ctx, desdeAtras = true)
+    }
+}

@@ -20,7 +20,8 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 
 /**
- * Escucha permanente con notificación fija "ULTRON escuchando".
+ * Modo segundo plano: escucha permanente con la notificación chiquita "ULTRON activo".
+ * Sigue con la pantalla apagada o la app cerrada.
  * Solo reacciona a "Ultron". Lo demás se ignora: no se guarda ni se manda a ninguna API.
  */
 class EscuchaService : Service() {
@@ -28,16 +29,26 @@ class EscuchaService : Service() {
     companion object {
         var instancia: EscuchaService? = null
             private set
-        private const val CANAL = "escucha"
+        private const val CANAL = "activo"
         private const val NOTI_ID = 7
         private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
         private val DESPERTAR = Regex("\\b(ultron|ultra|ultro|altron|hultron)\\b[\\s,.:]*(.*)")
         private val DESPERTAR_ORIGINAL = Regex("(?i)^.*?\\b(ultr[oó]n|ultra|ultro|altr[oó]n|hultr[oó]n)\\b[\\s,.:]*")
 
-        /** Desde una Activity visible (Android 14 no deja prender el micrófono desde atrás) */
-        fun iniciar(ctx: Context) {
+        /**
+         * Desde la app visible siempre funciona. Desde atrás (al prender el cel) Android 14+ no deja
+         * prender el micrófono: entonces deja una notificación para tocarla y activarlo.
+         */
+        fun iniciar(ctx: Context, desdeAtras: Boolean = false) {
             if (ctx.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
-            try { ctx.startForegroundService(Intent(ctx, EscuchaService::class.java)) } catch (_: Exception) { }
+            try { ctx.startForegroundService(Intent(ctx, EscuchaService::class.java)) }
+            catch (_: Exception) { if (desdeAtras) pedirToque(ctx) }
+        }
+
+        fun pedirToque(ctx: Context) {
+            val pi = PendingIntent.getForegroundService(ctx, 3, Intent(ctx, EscuchaService::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8)
         }
 
         fun detener(ctx: Context) { ctx.stopService(Intent(ctx, EscuchaService::class.java)) }
@@ -58,12 +69,13 @@ class EscuchaService : Service() {
         super.onCreate()
         Ajustes.init(this)
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CANAL, "Escucha de ULTRON", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
+        nm.deleteNotificationChannel("escucha")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACCION_APAGAR) {
-            Ajustes.escuchaActiva = false
+            Ajustes.segundoPlano = false
             stopSelf()
             return START_NOT_STICKY
         }
@@ -71,9 +83,11 @@ class EscuchaService : Service() {
             if (Build.VERSION.SDK_INT >= 30) startForeground(NOTI_ID, notificacion(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             else startForeground(NOTI_ID, notificacion())
         } catch (e: Exception) {
-            // Android 14: sin permiso de micrófono o iniciado desde atrás
+            // Android 14+: iniciado desde atrás sin tocar nada. Pide un toque en la notificación.
+            pedirToque(this)
             stopSelf(); return START_NOT_STICKY
         }
+        getSystemService(NotificationManager::class.java).cancel(8)
         if (!vivo) {
             vivo = true
             instancia = this
@@ -102,7 +116,7 @@ class EscuchaService : Service() {
         @Suppress("DEPRECATION")
         return Notification.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (despierto) "ULTRON escuchando" else "ULTRON dormido")
+            .setContentTitle(if (despierto) "ULTRON activo" else "ULTRON dormido")
             .setContentText(if (despierto) "Di \"Ultron\" y tu comando" else "Di \"Ultron, despierta\"")
             .setOngoing(true)
             .setContentIntent(abrir)

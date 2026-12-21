@@ -67,6 +67,13 @@ object Ajustes {
     var escuchaActiva: Boolean
         get() = p.getBoolean("escucha", true)
         set(v) = p.edit().putBoolean("escucha", v).apply()
+    /** Modo segundo plano: servicio "ULTRON activo" prendido (se apaga desde 👂, Ajustes o la notificación) */
+    var segundoPlano: Boolean
+        get() = p.getBoolean("segundo_plano", true)
+        set(v) = p.edit().putBoolean("segundo_plano", v).apply()
+    var inicioAlPrender: Boolean
+        get() = p.getBoolean("inicio_al_prender", true)
+        set(v) = p.edit().putBoolean("inicio_al_prender", v).apply()
     var permisosPedidos: Boolean
         get() = p.getBoolean("permisos_pedidos", false)
         set(v) = p.edit().putBoolean("permisos_pedidos", v).apply()

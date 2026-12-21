@@ -9,8 +9,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- "llama a [nombre]" marca directo -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
-    <!-- "alarma a las 7", "temporizador 10 minutos" -->
-    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Que Android no cierre a ULTRON con la pantalla apagada -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Al prender el cel: reprogramar recordatorios y prender ULTRON -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Abrir la app que pediste mientras ULTRON está en segundo plano -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Android 11+: para ver las apps que Ultron abre y los servicios de voz -->
     <queries>
@@ -52,20 +58,8 @@
             android:label="Ajustes"
             android:screenOrientation="portrait" />
 
-        <service
-            android:name=".UltronService"
-            android:exported="true"
-            android:label="@string/servicio_nombre"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
 
-        <!-- Escucha permanente con notificación fija "ULTRON escuchando" -->
+        <!-- Modo segundo plano: notificación chiquita "ULTRON activo" -->
         <service
             android:name=".EscuchaService"
             android:exported="false"
@@ -81,5 +75,15 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+
+        <!-- Suena alarmas, timers y recordatorios -->
+        <receiver android:name=".AlarmaReceiver" android:exported="false" />
+
+        <!-- Al prender el celular -->
+        <receiver android:name=".InicioReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

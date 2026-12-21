@@ -21,7 +21,7 @@ description: ULTRON escucha siempre y usa las apps solo con voz
 1. Abrir por paquete: WhatsApp, YouTube, Spotify, Canva, Duolingo, Claude,
    Notas, Reloj, Call of Duty, Cámara, Maps, Teléfono.
 2. Links directos:
-   - WhatsApp: wa.me/NUMERO?text=MENSAJE, luego Accessibility pica Enviar
+   - WhatsApp: contestar desde la notificación; si no, preguntar y abrir wa.me
    - Spotify: spotify:search:ARTISTA, y "pon música" abre y da play
    - YouTube: búsqueda con el texto que diga
    - Maps: "llévame a [lugar]" abre la ruta
@@ -34,17 +34,14 @@ description: ULTRON escucha siempre y usa las apps solo con voz
    - Cuando llegue un WhatsApp, me avisa por voz quién es, sin leerlo
      hasta que yo diga "léelo"
    - "contéstale que [mensaje]": responde desde la notificación
-5. AccessibilityService solo para picar Enviar y botones que yo nombre:
-   "pica [botón]". Nada de picar solo sin que yo lo pida.
+5. Sin AccessibilityService (ver skill ultron-segundo-plano).
 
 ## Confirmación por voz
 Antes de mandar un mensaje o llamar, pregunta "¿Se lo mando a mamá?"
 y espera mi "sí" o "no". Si no contesto en 5 segundos, no lo manda.
 
 ## Permisos que activo yo a mano
-Pon en Ajustes dos botones que abran la pantalla exacta:
-- "Activar Accesibilidad" para ULTRON
-- "Activar lectura de notificaciones" para ULTRON
+En Ajustes > PERMISOS, cada permiso con su botón (ver skill ultron-segundo-plano).
 Si falta alguno y lo necesito, ULTRON me lo dice por voz.
 
 ## Voz

@@ -48,7 +48,7 @@
         android:background="#550000"
         android:gravity="center"
         android:padding="12dp"
-        android:text="Falta activar Accesibilidad o lectura de notificaciones. Toca aquí."
+        android:text="Faltan permisos para el modo segundo plano. Toca aquí."
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:visibility="gone" />

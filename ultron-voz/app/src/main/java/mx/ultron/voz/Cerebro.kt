@@ -88,4 +88,52 @@ object Cerebro {
         if (r.isEmpty()) throw Falla("Gemini no devolvió texto: $txt")
         return r
     }
+
+    // ================= Buscar en internet =================
+    /** Gemini con Google Search; si falla, Wikipedia. Responde en el hilo principal. */
+    fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
+        hilo.execute {
+            val fallas = ArrayList<String>()
+            var r: String? = null
+            if (Ajustes.keyGemini.isNotEmpty()) {
+                r = try { geminiBusqueda(q, Ajustes.keyGemini) } catch (e: Exception) { fallas.add(e.message ?: "Gemini falló"); null }
+            }
+            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { fallas.add(e.message ?: "Wikipedia falló"); null }
+            val res = r
+            main.post { if (res != null) listo(res, false) else listo(fallas.joinToString("\n\n"), true) }
+        }
+    }
+
+    private fun geminiBusqueda(q: String, key: String): String {
+        val body = JSONObject()
+            .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text",
+                PERSONALIDAD + " Busca en internet y contesta en 2 o 3 frases."))))
+            .put("contents", JSONArray().put(JSONObject().put("role", "user")
+                .put("parts", JSONArray().put(JSONObject().put("text", q)))))
+            .put("tools", JSONArray().put(JSONObject().put("google_search", JSONObject())))
+        val (code, txt) = Red.post(GEMINI_URL, mapOf("x-goog-api-key" to key), body.toString())
+        if (code !in 200..299) throw Falla("Búsqueda Gemini error $code: $txt")
+        val parts = try {
+            JSONObject(txt).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+        } catch (e: Exception) { throw Falla("Búsqueda Gemini respuesta rara: $txt") }
+        val sb = StringBuilder()
+        for (i in 0 until parts.length()) sb.append(parts.getJSONObject(i).optString("text"))
+        return sb.toString().trim().ifEmpty { throw Falla("Búsqueda Gemini no devolvió texto: $txt") }
+    }
+
+    private fun wikipedia(q: String): String {
+        val enc = java.net.URLEncoder.encode(q, "UTF-8")
+        val (c1, t1) = Red.get("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=$enc",
+            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
+        if (c1 !in 200..299) throw Falla("Wikipedia error $c1: $t1")
+        val titulo = JSONObject(t1).getJSONObject("query").getJSONArray("search").optJSONObject(0)?.getString("title")
+            ?: throw Falla("No encontré nada sobre $q.")
+        val (c2, t2) = Red.get("https://es.wikipedia.org/api/rest_v1/page/summary/" + java.net.URLEncoder.encode(titulo.replace(' ', '_'), "UTF-8"),
+            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
+        if (c2 !in 200..299) throw Falla("Wikipedia error $c2: $t2")
+        val ext = JSONObject(t2).optString("extract").trim()
+        if (ext.isEmpty()) throw Falla("Wikipedia no tiene resumen de $titulo.")
+        // Solo las primeras 3 frases para leerlas en voz alta
+        return Regex("(?<=[.!?])\\s+").split(ext).take(3).joinToString(" ")
+    }
 }

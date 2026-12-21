@@ -48,6 +48,14 @@ object Red {
         } finally { c.disconnect() }
     }
 
+    fun get(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, String> {
+        val c = abrir(url, "GET", headers)
+        try {
+            val (code, b) = leer(c)
+            return Pair(code, String(b, Charsets.UTF_8))
+        } finally { c.disconnect() }
+    }
+
     /** POST JSON. Devuelve código HTTP y cuerpo. */
     fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
         val (code, b) = postBytes(url, headers, json)

@@ -6,21 +6,27 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.MediaMetadata
+import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.AlarmClock
+import android.provider.Settings
 import android.view.KeyEvent
 import java.net.URLEncoder
 import java.text.Normalizer
 import java.util.Calendar
 
-/** Decide si lo que dijiste es un comando (abrir app, WhatsApp, música…) o va al cerebro. */
+/**
+ * Decide si lo que dijiste es un comando o va al cerebro.
+ * Regla: todo en segundo plano (servicio, API o intent). Nada de Accesibilidad ni tocar otras apps.
+ * Si una tarea ocupa abrir otra app, primero pregunta "Esto ocupa abrir X, ¿lo abro?".
+ */
 object Comandos {
     private val APPS = LinkedHashMap<String, String>()
     private val NOMBRES = HashMap<String, String>()
     private const val TELEFONO = "tel"
+    private const val ULTRON = "ultron"
 
     init {
         app("WhatsApp", "com.whatsapp", "whatsapp", "whats", "wasap", "guasap")
@@ -35,6 +41,7 @@ object Comandos {
         app("Cámara", "com.sec.android.app.camera", "camara", "la camara")
         app("Maps", "com.google.android.apps.maps", "maps", "mapas", "google maps")
         app("Teléfono", TELEFONO, "telefono", "marcador")
+        app("ULTRON", ULTRON, "ultron", "la app", "tu app")
     }
 
     private fun app(nombre: String, paquete: String, vararg dichos: String) {
@@ -47,11 +54,14 @@ object Comandos {
     private val LLAMAR = Regex("^(llama|llamale|marca|marcale|haz una llamada)\\s+(a\\s+)?(.+)$")
     private val LLEVAME = Regex("^(llevame|como llego|ruta|navega|vamos)\\s+(a|al|hacia|hasta)\\s+(.+)$")
     private val YOUTUBE = Regex("^(busca|buscame|pon|ponme|reproduce)\\s+(.+?)\\s+en\\s+(youtube|you tube|yutub)$")
+    private val INTERNET = Regex("^(busca|buscame|investiga|googlea)\\s+(en internet\\s+|en google\\s+)?(.+?)(\\s+en internet|\\s+en google)?$")
     private val SPOTIFY = Regex("^(pon|ponme|reproduce|toca)\\s+(.+?)(\\s+en\\s+spotify)?$")
-    private val ALARMA = Regex("^(pon(me)?\\s+)?(una\\s+)?(alarma|despiertame)\\s+(a las|para las|a la|para la|en la|en las)\\s+(.+)$")
+    private val ALARMA = Regex("^(pon(me)?\\s+)?(una\\s+)?(alarma|despiertame)\\s+(para\\s+)?(manana\\s+)?(a las|para las|a la|para la|en la|en las)\\s+(.+)$")
     private val TEMPORIZADOR = Regex("^(pon(me)?\\s+)?(un\\s+)?(temporizador|timer|cronometro)\\s+(de\\s+|por\\s+)?(.+)$")
-    private val ABRIR = Regex("^(abre|abrir|abreme|inicia|lanza|pon|ponme|entra a|entra en)\\s+(.+)")
-    private val PICAR = Regex("^(pica|picale|toca|tocale|presiona|oprime|aprieta|dale clic a|dale click a|da clic en|clic en|click en)\\s+(a\\s+|en\\s+|el\\s+|la\\s+|los\\s+|las\\s+)?(.+)")
+    private val RECUERDAME = Regex("^(recuerdame|recordarme|ponme un recordatorio|pon un recordatorio|recordatorio)\\s+(.+)$")
+    private val ABRIR = Regex("^(abre|abrir|abreme|inicia|lanza|entra a|entra en)\\s+(.+)")
+    private val LINTERNA = Regex("^(prende|prendeme|enciende|apaga|apagame|pon|quita)?\\s*(la\\s+)?(linterna|lampara|flash)$")
+    private val WIFI_BT = Regex("^(prende|enciende|activa|apaga|desactiva|quita|pon)\\s+(el\\s+)?(wifi|wi fi|bluetooth|blutu|bluetu)$")
 
     private val h = Handler(Looper.getMainLooper())
 
@@ -79,15 +89,15 @@ object Comandos {
         }
     }
 
-    /** Pregunta "¿Se lo mando a mamá?" y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
-    private fun preguntar(pregunta: String, accion: () -> Unit) {
+    /** Pregunta ("¿Se lo mando a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
+    private fun preguntar(pregunta: String, siNo: String = "No lo mandé.", accion: () -> Unit) {
         esperandoComando = false
         confirmar = accion
         limiteConfirmar = Long.MAX_VALUE
         responder(pregunta) {
             if (confirmar !== accion) return@responder
             limiteConfirmar = SystemClock.elapsedRealtime() + 5000
-            vencer(5000, 0) { if (confirmar === accion) { confirmar = null; responder("No lo mandé.") } }
+            vencer(5000, 0) { if (confirmar === accion) { confirmar = null; responder(siNo) } }
         }
     }
 
@@ -116,7 +126,7 @@ object Comandos {
         if (pendiente != null) {
             confirmar = null
             Historial.agregar("user", t, local = true)
-            if (c.matches(Regex("^(si|sí|claro|dale|mandalo|enviar|envialo|hazlo|ok|okey|correcto|llamale|si por favor).*"))) pendiente()
+            if (c.matches(Regex("^(si|sí|claro|dale|mandalo|enviar|envialo|hazlo|ok|okey|correcto|llamale|abrelo|abre|si por favor).*"))) pendiente()
             else responder("Cancelado.")
             return
         }
@@ -139,7 +149,6 @@ object Comandos {
 
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
-        val acc = UltronService.instancia
 
         // ----- Dormir / despertar -----
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
@@ -149,7 +158,7 @@ object Comandos {
             return true
         }
         if (c.matches(Regex("^(despierta|despiertate|enciendete|prendete|activate)\\b.*"))) {
-            usuario(); Ajustes.escuchaActiva = true
+            usuario(); Ajustes.escuchaActiva = true; Ajustes.segundoPlano = true
             val e = EscuchaService.instancia
             if (e != null) e.actualizarEscucha() else EscuchaService.iniciar(ctx)
             responder("Escucha activada.")
@@ -173,15 +182,15 @@ object Comandos {
             return true
         }
         CONTESTAR.find(c)?.let { m ->
+            usuario()
             val n = NotisService.instancia
             val w = n?.ultimoWhats
-            usuario()
             val msg = mensajeOriginal(original, m.groupValues[3])
             when {
                 n == null -> faltaNotis()
                 w == null -> responder("No tengo un mensaje para contestar.")
                 else -> preguntar("¿Se lo mando a ${w.quien}?") {
-                    responder(if (n.contestar(msg)) "Mensaje enviado." else "No pude contestar desde la notificación.")
+                    responder(if (n.contestar(w, msg)) "Mensaje enviado." else "No pude contestar desde la notificación.")
                 }
             }
             return true
@@ -196,129 +205,155 @@ object Comandos {
             return true
         }
 
-        // ----- Llamar, ruta, alarma, temporizador -----
-        LLAMAR.find(c)?.let { m -> usuario(); llamar(ctx, m.groupValues[3]); return true }
-        LLEVAME.find(c)?.let { m ->
-            usuario()
-            val lugar = mensajeOriginal(original, m.groupValues[3])
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
-                .setPackage("com.google.android.apps.maps").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { ctx.startActivity(i); responder("Ruta a $lugar.") } catch (_: Exception) { responder("No tienes esa app.") }
-            return true
-        }
+        // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
         ALARMA.find(c)?.let { m ->
-            val hm = horaDe(m.groupValues[6]) ?: return@let
+            val hm = horaDe(m.groupValues[8]) ?: return@let
             usuario()
-            val i = Intent(AlarmClock.ACTION_SET_ALARM)
-                .putExtra(AlarmClock.EXTRA_HOUR, hm.first).putExtra(AlarmClock.EXTRA_MINUTES, hm.second)
-                .putExtra(AlarmClock.EXTRA_MESSAGE, "ULTRON").putExtra(AlarmClock.EXTRA_SKIP_UI, true)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { ctx.startActivity(i); responder("Alarma a las ${hm.first}:${"%02d".format(hm.second)}.") }
-            catch (_: Exception) { responder("No pude poner la alarma.") }
+            val cuando = Tareas.proxima(hm.first, hm.second, manana = m.groupValues[6].isNotEmpty())
+            avisoExacta(ctx, Tareas.programar(ctx, "alarma", cuando, ""), "Alarma a las ${Tareas.decirHora(cuando)}.")
             return true
         }
         TEMPORIZADOR.find(c)?.let { m ->
             val seg = segundosDe(m.groupValues[6]) ?: return@let
             usuario()
-            val i = Intent(AlarmClock.ACTION_SET_TIMER)
-                .putExtra(AlarmClock.EXTRA_LENGTH, seg).putExtra(AlarmClock.EXTRA_MESSAGE, "ULTRON")
-                .putExtra(AlarmClock.EXTRA_SKIP_UI, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { ctx.startActivity(i); responder("Temporizador de ${duracion(seg)}.") }
-            catch (_: Exception) { responder("No pude poner el temporizador.") }
+            avisoExacta(ctx, Tareas.programar(ctx, "timer", System.currentTimeMillis() + seg * 1000L, duracion(seg)),
+                "Temporizador de ${duracion(seg)}.")
+            return true
+        }
+        RECUERDAME.find(c)?.let { m ->
+            val r = recordatorio(mensajeOriginal(original, m.groupValues[2]))
+            usuario()
+            if (r == null) { responder("¿A qué hora? Di por ejemplo: recuérdame tomar agua en 20 minutos."); return true }
+            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", r.first, r.second),
+                "Te recuerdo ${r.second} a las ${Tareas.decirHora(r.first)}.")
+            return true
+        }
+        if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|temporizadores|pendientes) (tengo|hay)$"))) {
+            usuario()
+            val l = Tareas.lista()
+            responder(if (l.isEmpty()) "No tienes alarmas ni recordatorios." else l.joinToString(". ") { t ->
+                when (t.tipo) { "alarma" -> "Alarma"; "timer" -> "Temporizador"; else -> "Recordatorio ${t.texto}" } +
+                    " a las ${Tareas.decirHora(t.cuando)}"
+            } + ".")
+            return true
+        }
+        Regex("^(cancela|borra|quita)\\s+(la |las |el |los |mis |todas las |todos los )?(alarmas?|recordatorios?|temporizador(es)?|timers?|pendientes)$").find(c)?.let { m ->
+            usuario()
+            val tipo = when { m.groupValues[3].startsWith("alarma") -> "alarma"; m.groupValues[3].startsWith("record") -> "recordatorio"
+                m.groupValues[3].startsWith("pend") -> null; else -> "timer" }
+            val n = Tareas.cancelar(ctx, tipo)
+            responder(if (n == 0) "No había nada que cancelar." else "Listo, cancelé $n.")
+            return true
+        }
+
+        // ----- Linterna, WiFi, Bluetooth -----
+        LINTERNA.find(c)?.let { m ->
+            usuario()
+            val v = m.groupValues[1]
+            val prender = when { v.startsWith("apag") || v == "quita" -> false; v.isEmpty() -> null; else -> true }
+            val r = Sistema.linterna(ctx, prender)
+            responder(when (r) { null -> "No pude usar la linterna."; true -> "Linterna prendida."; false -> "Linterna apagada." })
+            return true
+        }
+        WIFI_BT.find(c)?.let { m ->
+            usuario()
+            val wifi = m.groupValues[3].startsWith("wi")
+            val nombre = if (wifi) "WiFi" else "Bluetooth"
+            // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
+            preguntar("Android no me deja cambiar el $nombre solo. Esto ocupa abrir el panel de $nombre, ¿lo abro?", "Cancelado.") {
+                val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+                Sistema.abrir(ctx, i, "el panel de $nombre")
+            }
+            return true
+        }
+
+        // ----- Llamar y rutas: ocupan abrir otra app -----
+        LLAMAR.find(c)?.let { m -> usuario(); llamar(ctx, m.groupValues[3]); return true }
+        LLEVAME.find(c)?.let { m ->
+            usuario()
+            val lugar = mensajeOriginal(original, m.groupValues[3])
+            preguntar("Esto ocupa abrir Maps, ¿lo abro?", "Cancelado.") {
+                Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
+                    .setPackage("com.google.android.apps.maps"), "Maps")
+                responder("Ruta a $lugar.")
+            }
             return true
         }
 
         // ----- Música sin abrir la app -----
         val musica = when {
             c.matches(Regex("^(pausa|pausala|pausar|pausa la musica|para la musica|deten la musica|quita la musica)$")) -> "pausa"
-            c.matches(Regex("^(sigue|siguele|continua|reanuda|play|dale play|quita la pausa)$")) -> "play"
+            c.matches(Regex("^(sigue|siguele|continua|reanuda|play|dale play|quita la pausa|pon musica|ponme musica|pon algo de musica)$")) -> "play"
             c.matches(Regex("^(siguiente|siguiente cancion|la que sigue|otra cancion|cambia la cancion|salta(la)?)$")) -> "siguiente"
             c.matches(Regex("^(anterior|cancion anterior|la anterior|regresa la cancion)$")) -> "anterior"
             c.matches(Regex("^(que cancion es|que cancion es esta|como se llama (esta|la) cancion|que suena|que esta sonando)$")) -> "cual"
             else -> null
         }
         if (musica != null) { usuario(); controlarMusica(ctx, musica); return true }
-        if (c.matches(Regex("^(pon|ponme|reproduce|toca)\\s+(musica|algo de musica|una cancion)$"))) {
-            usuario()
-            val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
-            if (i == null) { responder("No tienes esa app."); return true }
-            ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            responder("Poniendo música.")
-            h.postDelayed({ teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PLAY) }, 3000)
-            return true
-        }
 
-        // ----- YouTube / Spotify con búsqueda -----
+        // ----- Buscar -----
         YOUTUBE.find(c)?.let { m ->
             usuario()
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+(youtube|you tube|yutub)\\s*$"), ""), m.groupValues[2])
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)))
-                .setPackage("com.google.android.youtube").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { ctx.startActivity(i); responder("Buscando $q en YouTube.") } catch (_: Exception) { responder("No tienes esa app.") }
+            preguntar("Esto ocupa abrir YouTube, ¿lo abro?", "Cancelado.") {
+                Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q)))
+                    .setPackage("com.google.android.youtube"), "YouTube")
+            }
             return true
         }
+        INTERNET.find(c)?.let { m ->
+            usuario()
+            val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
+            Historial.agregar("assistant", "Buscando $q…", local = true)
+            Cerebro.buscar(q) { resp, error ->
+                if (error) { Historial.agregar("assistant", resp, local = true); responder("No pude buscar $q.") }
+                else responder(limpiarMarkdown(resp))
+            }
+            return true
+        }
+
+        // ----- Abrir apps: solo cuando tú dices "abre…" -----
         ABRIR.find(c)?.let { m ->
             val pkg = buscarApp(m.groupValues[2]) ?: return@let
             usuario(); abrirApp(ctx, pkg); return true
         }
-        if (!c.contains(Regex("\\b(alarma|temporizador|timer)\\b"))) SPOTIFY.find(c)?.let { m ->
+        if (!c.contains(Regex("\\b(alarma|temporizador|timer|linterna)\\b"))) SPOTIFY.find(c)?.let { m ->
             usuario()
             val artista = m.groupValues[2].replace(Regex("^(musica|canciones|algo) de\\s+"), "")
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+spotify\\s*$"), ""), artista)
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q)))
-                .setPackage("com.spotify.music").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { ctx.startActivity(i); responder("Buscando $q en Spotify.") } catch (_: Exception) { responder("No tienes esa app.") }
+            ponerEnSpotify(ctx, q)
             return true
         }
 
-        // ----- Accesibilidad: solo cuando tú lo pides -----
-        PICAR.find(c)?.let { m ->
-            usuario()
-            if (acc == null) faltaAccesibilidad() else acc.picar(m.groupValues[3])
-            return true
-        }
-        if (c.matches(Regex("^(escribe|escribir|escribeme)\\s+.+"))) {
-            usuario()
-            val txt = original.replaceFirst(Regex("(?i)^\\s*escrib\\S*\\s+"), "")
-            if (acc == null) faltaAccesibilidad() else acc.escribir(txt)
-            return true
-        }
-        val accion = when {
-            c.matches(Regex(".*\\b(lee|leeme)\\b.*\\bpantalla\\b.*|^(que dice|que hay en) la pantalla.*")) -> "leer"
-            c.matches(Regex("^(atras|regresa|regresar|vuelve)\\b.*")) -> "atras"
-            c.matches(Regex("^(inicio|home|pantalla de inicio|pantalla principal|sal|salir)$")) -> "inicio"
-            c.matches(Regex("^(recientes|apps abiertas)$")) -> "recientes"
-            c.matches(Regex("^(abre|baja) (las )?notificaciones$")) -> "notificaciones"
-            c.matches(Regex("^(baja|bajale|desliza abajo|scroll abajo|mas abajo)$")) -> "baja"
-            c.matches(Regex("^(sube|subele|desliza arriba|scroll arriba|mas arriba)$")) -> "sube"
-            else -> null
-        }
-        if (accion != null) {
-            usuario()
-            if (acc == null) faltaAccesibilidad() else acc.accion(accion)
-            return true
-        }
         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
         if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Voz.parar(); return true }
-        // "Ultron WhatsApp" sin verbo (solo frases cortas)
-        if (c.split(" ").size <= 3) buscarApp(c)?.let { usuario(); abrirApp(ctx, it); return true }
+        // "Ultron WhatsApp" sin verbo (solo frases cortas): eso es pedir abrirla
+        if (c.split(" ").size <= 3) buscarApp(c)?.takeIf { it != ULTRON }?.let { usuario(); abrirApp(ctx, it); return true }
         return false
     }
 
-    private fun faltaAccesibilidad() = responder("Activa la Accesibilidad de ULTRON en Ajustes.")
     private fun faltaNotis() = responder("Activa la lectura de notificaciones de ULTRON en Ajustes.")
+
+    private fun avisoExacta(ctx: Context, exacta: Boolean, texto: String) {
+        responder(if (exacta) texto else "$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
+    }
 
     private fun buscarApp(nombre: String): String? {
         for ((dicho, pkg) in APPS) if (Regex(".*\\b" + Regex.escape(dicho) + "\\b.*").matches(nombre)) return pkg
         return null
     }
 
+    /** Dijiste "abre X": la abre (eso ya es pedirlo) */
     private fun abrirApp(ctx: Context, pkg: String) {
-        val i = if (pkg == TELEFONO) Intent(Intent.ACTION_DIAL) else ctx.packageManager.getLaunchIntentForPackage(pkg)
+        val i = when (pkg) {
+            ULTRON -> Intent(ctx, MainActivity::class.java)
+            TELEFONO -> Intent(Intent.ACTION_DIAL)
+            else -> ctx.packageManager.getLaunchIntentForPackage(pkg)
+        }
         if (i == null) { responder("No tienes esa app."); return }
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-        try { ctx.startActivity(i) } catch (_: Exception) { responder("No tienes esa app."); return }
+        i.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
         responder("Abriendo ${NOMBRES[pkg]}.")
+        Sistema.abrir(ctx, i, NOMBRES[pkg] ?: "la app")
     }
 
     /** El texto con acentos tal como lo dijiste */
@@ -329,39 +364,57 @@ object Comandos {
         return if (orig.size >= palabras) orig.takeLast(palabras).joinToString(" ") else normal
     }
 
+    /**
+     * Si esa persona te escribió (hay notificación), le contesta desde ahí sin abrir WhatsApp.
+     * Si no, Android no deja mandarlo en segundo plano: pregunta si abre WhatsApp con el mensaje listo.
+     */
     private fun mandarWhatsApp(ctx: Context, nombreDicho: String, mensaje: String) {
+        val n = NotisService.instancia
+        val chat = n?.chatDe(nombreDicho)
+        if (n != null && chat != null) {
+            preguntar("¿Se lo mando a $nombreDicho?") {
+                responder(if (n.contestar(chat, mensaje)) "Mensaje enviado a $nombreDicho." else "No pude mandarlo desde la notificación.")
+            }
+            return
+        }
         val contacto = Ajustes.buscarContacto(nombreDicho)
         if (contacto == null) { responder("No tengo el número de $nombreDicho. Agrégalo en Ajustes."); return }
         val num = contacto.second
         val numero = if (num.length == 10) "52$num" else num
-        preguntar("¿Se lo mando a $nombreDicho?") {
+        preguntar("Esto ocupa abrir WhatsApp, ¿lo abro?", "No lo mandé.") {
             val texto = URLEncoder.encode(mensaje, "UTF-8").replace("+", "%20")
-            val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto"))
-                .setPackage("com.whatsapp")
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            try { ctx.startActivity(i) } catch (e: Exception) { responder("No tienes esa app."); return@preguntar }
-            val acc = UltronService.instancia
-            if (acc == null) responder("Revísalo y pica enviar.")
-            else acc.picarEnviarWhatsApp()
+            responder("Ahí está el mensaje para $nombreDicho. Pica enviar.")
+            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto")).setPackage("com.whatsapp"), "WhatsApp")
         }
     }
 
     private fun llamar(ctx: Context, dicho: String) {
         val digitos = dicho.filter { it.isDigit() }
-        val (nombre, num) = if (digitos.length >= 10) dicho to digitos
-            else Ajustes.buscarContacto(dicho)?.let { dicho to it.second }
+        val num = if (digitos.length >= 10) digitos
+            else Ajustes.buscarContacto(dicho)?.second
                 ?: run { responder("No tengo el número de $dicho. Agrégalo en Ajustes."); return }
-        preguntar("¿Le llamo a $nombre?") {
+        preguntar("Esto ocupa abrir el teléfono. ¿Le llamo a $dicho?", "Cancelado.") {
             val directo = ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
             val i = Intent(if (directo) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            responder("Llamando.") {
-                try { ctx.startActivity(i) } catch (_: Exception) { responder("No pude llamar.") }
-            }
+            responder("Llamando.") { Sistema.abrir(ctx, i, "el teléfono") }
         }
     }
 
     // ================= Música =================
+    /** Spotify: si ya tiene sesión, pide la canción sin abrirlo. Si no, pregunta si lo abre. */
+    private fun ponerEnSpotify(ctx: Context, q: String) {
+        val sp = NotisService.sesiones(ctx).firstOrNull { it.packageName == "com.spotify.music" }
+        if (sp != null && (sp.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {
+            sp.transportControls.playFromSearch(q, null)
+            responder("Poniendo $q.")
+            return
+        }
+        preguntar("Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
+            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
+            responder("Buscando $q en Spotify.")
+        }
+    }
+
     private fun controlarMusica(ctx: Context, accion: String) {
         val mc = NotisService.reproductor(ctx)
         if (accion == "cual") {
@@ -378,21 +431,45 @@ object Comandos {
         }
         val tc = mc?.transportControls
         when (accion) {
-            "pausa" -> { if (tc != null) tc.pause() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PAUSE); responder("Pausado.") }
-            "play" -> { if (tc != null) tc.play() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PLAY) }
-            "siguiente" -> { if (tc != null) tc.skipToNext() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_NEXT) }
-            "anterior" -> { if (tc != null) tc.skipToPrevious() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
+            "pausa" -> if (tc != null) tc.pause() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PAUSE)
+            "play" -> if (tc != null) tc.play() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PLAY)
+            "siguiente" -> if (tc != null) tc.skipToNext() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_NEXT)
+            "anterior" -> if (tc != null) tc.skipToPrevious() else teclaMusica(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
         }
-        // "play", "siguiente" y "anterior" no hablan para no tapar la música
-        if (accion != "pausa") Historial.agregar("assistant", when (accion) {
-            "play" -> "Reproduciendo."; "siguiente" -> "Siguiente canción."; else -> "Canción anterior."
-        }, local = true)
+        // Siempre avisa lo que hizo
+        responder(when (accion) { "pausa" -> "Pausado."; "play" -> "Reproduciendo."; "siguiente" -> "Siguiente canción."; else -> "Canción anterior." })
     }
 
     private fun teclaMusica(ctx: Context, code: Int) {
         val am = ctx.getSystemService(AudioManager::class.java)
         am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
         am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+    }
+
+    /** "tomar agua en 20 minutos", "a las 5 sacar la basura", "mañana a las 8 que llame al doctor" → (cuándo, qué) */
+    fun recordatorio(t: String): Pair<Long, String>? {
+        val c = normalizar(t)
+        val en = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|minutos?|segundos?)(\\s+y\\s+(\\d+|[a-z]+)\\s+minutos?)?|media hora)").find(c)
+        val alas = Regex("\\b(manana\\s+)?(a las|a la)\\s+((\\d{1,2}|[a-z]+)([: ]\\d{2})?(\\s+y\\s+(media|cuarto|\\d{1,2}))?(\\s+de la\\s+(manana|tarde|noche))?)").find(c)
+        val (cuando, quitar) = when {
+            en != null -> {
+                val seg = segundosDe(en.groupValues[2]) ?: return null
+                (System.currentTimeMillis() + seg * 1000L) to en.value
+            }
+            alas != null -> {
+                val hm = horaDe(alas.groupValues[3]) ?: return null
+                Tareas.proxima(hm.first, hm.second, manana = alas.groupValues[1].isNotEmpty()) to alas.value
+            }
+            else -> return null
+        }
+        // Quita la parte de la hora de lo que dijiste, conservando los acentos
+        val palabras = Normalizer.normalize(t.trim(), Normalizer.Form.NFC).split(Regex("\\s+")).toMutableList()
+        val normales = palabras.map { normalizar(it) }
+        val fuera = quitar.trim().split(" ")
+        val i = (0..normales.size - fuera.size).firstOrNull { normales.subList(it, it + fuera.size) == fuera }
+        if (i != null) repeat(fuera.size) { palabras.removeAt(i) }
+        while (palabras.isNotEmpty() && normalizar(palabras[0]) in setOf("que", "de", "")) palabras.removeAt(0)
+        return cuando to palabras.joinToString(" ").trim().ifEmpty { "lo que me pediste" }
     }
 
     // ================= Horas y números =================
