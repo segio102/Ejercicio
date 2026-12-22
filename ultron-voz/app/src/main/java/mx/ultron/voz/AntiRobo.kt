@@ -151,12 +151,12 @@ object AntiRobo {
         private set
 
     /** "ULTRON PROBAR BLOQUEO": 10 segundos y se quita solo */
-    fun probarBloqueo(ctx: Context) {
-        bloquear(ctx, "Prueba de bloqueo: se quita solo en 10 segundos.")
+    fun probarBloqueo(ctx: Context, seg: Int = 10) {
+        bloquear(ctx, "Prueba de bloqueo: se quita solo en $seg segundos.")
         prueba = true
-        registrar("Prueba de bloqueo (10 s)")
+        registrar("Prueba de bloqueo ($seg s)")
         val c = ctx.applicationContext
-        h.postDelayed({ if (prueba && Ajustes.bloqueado) { prueba = false; desbloquear(c) } }, 10_000)
+        h.postDelayed({ if (prueba && Ajustes.bloqueado) { prueba = false; desbloquear(c) } }, seg * 1000L)
     }
 
     // ================= Tu alarma =================

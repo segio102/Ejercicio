@@ -29,6 +29,10 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.text.InputFilter
 import android.text.InputType
+import android.hardware.biometrics.BiometricManager
+import android.hardware.biometrics.BiometricPrompt
+import android.os.CancellationSignal
+import android.content.Context
 import java.lang.ref.WeakReference
 
 /**
@@ -40,6 +44,12 @@ class BloqueoActivity : Activity() {
         @Volatile var visible = false
         private var actual: WeakReference<BloqueoActivity>? = null
         fun cerrar() { actual?.get()?.let { a -> a.runOnUiThread { a.finish() } } }
+
+        /** ¿El cel tiene cara o huella registrada (segura, clase fuerte)? Usa la biometría de Android: ULTRON no guarda tu cara. */
+        fun puedeCara(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 30 && try {
+            ctx.getSystemService(BiometricManager::class.java)
+                .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
+        } catch (_: Exception) { false }
     }
 
     private val h = Handler(Looper.getMainLooper())
@@ -53,6 +63,12 @@ class BloqueoActivity : Activity() {
     private lateinit var campo: EditText
     private lateinit var btnCambiar: Button
     private var btnOk: Button? = null
+    // Cara / huella
+    private var btnCara: Button? = null
+    private var escaneando = false
+    private var cancelarCara: CancellationSignal? = null
+    private var caraFallos = 0
+    private var caraBloqueadaHasta = 0L
     private val dp by lazy { resources.displayMetrics.density }
 
     // Colores ULTRON
@@ -80,7 +96,8 @@ class BloqueoActivity : Activity() {
         val m = resources.displayMetrics
         val altoDp = m.heightPixels / dp
         // Teclas de 72dp; en pantallas chicas se achican para que TODO entre sin scroll
-        val altoTecla = (((altoDp - 330) / 4 - 12).coerceIn(48f, 72f) * dp).toInt()
+        val conCara = puedeCara(this)
+        val altoTecla = (((altoDp - (if (conCara) 396 else 330)) / 4 - 12).coerceIn(48f, 72f) * dp).toInt()
 
         // Fondo: negro al centro, rojo oscuro en las orillas
         val raiz = FrameLayout(this).apply {
@@ -171,6 +188,21 @@ class BloqueoActivity : Activity() {
             val mg = (16 * dp).toInt(); setMargins(mg, mg, mg, mg)
         })
 
+        // Cara / huella: solo si el cel tiene una registrada; si no, solo PIN
+        if (conCara) {
+            btnCara = Button(this).apply {
+                text = TXT_CARA; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE)
+                setTypeface(Typeface.DEFAULT_BOLD)
+                background = fondoCara(false); stateListAnimator = null
+                setPadding((8 * dp).toInt(), 0, (8 * dp).toInt(), 0)
+                maxLines = 1
+                setOnClickListener { escanearCara() }
+            }
+            col.addView(btnCara, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (54 * dp).toInt()).apply {
+                val mg = (16 * dp).toInt(); setMargins(mg, (10 * dp).toInt(), mg, 0)
+            })
+        }
+
         btnCambiar = Button(this).apply {
             text = "Escribir mi código con teclado"; isAllCaps = false; textSize = 14f
             setTextColor(Color.parseColor("#FF8A80")); setBackgroundColor(Color.TRANSPARENT)
@@ -184,6 +216,85 @@ class BloqueoActivity : Activity() {
     }
 
     private fun fondoTecla(color: Int) = GradientDrawable().apply { cornerRadius = 16 * dp; setColor(color) }
+
+    // ================= Cara / huella (BiometricPrompt de Android) =================
+    private val TXT_CARA = "😀 Desbloquear con mi cara / huella"
+
+    /** Negro con borde rojo; rojo completo mientras escanea */
+    private fun fondoCara(activo: Boolean) = GradientDrawable().apply {
+        cornerRadius = 16 * dp
+        setColor(if (activo) ROJO else NEGRO)
+        setStroke((2 * dp).toInt(), ROJO)
+    }
+
+    private fun estiloCara(activo: Boolean) { btnCara?.background = fondoCara(activo) }
+
+    private fun escanearCara() {
+        if (ocupado || escaneando || esperaMs() > 0 || Build.VERSION.SDK_INT < 30) return
+        if (System.currentTimeMillis() < caraBloqueadaHasta) { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "Cara no reconocida, pon tu PIN"; return }
+        escaneando = true
+        estiloCara(true); vibrar()
+        val cs = CancellationSignal()
+        cancelarCara = cs
+        val prompt = BiometricPrompt.Builder(this)
+            .setTitle("ULTRON")
+            .setSubtitle("Desbloquea con tu cara o tu huella")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .setConfirmationRequired(false)
+            .setNegativeButton("Usar mi PIN", mainExecutor) { _, _ -> finEscaneo() }
+            .build()
+        try {
+            prompt.authenticate(cs, mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult?) {
+                    finEscaneo(); caraFallos = 0
+                    // Igual que el PIN correcto: para la alarma, desbloquea y entra a ULTRON
+                    AntiRobo.registrar("Desbloqueo con cara / huella")
+                    AntiRobo.desbloquear(this@BloqueoActivity)
+                }
+                override fun onAuthenticationFailed() {
+                    vibrar()
+                    if (++caraFallos >= 3) { cs.cancel(); bloquearCara() }
+                }
+                override fun onAuthenticationError(code: Int, msg: CharSequence?) {
+                    finEscaneo()
+                    when (code) {
+                        BiometricPrompt.BIOMETRIC_ERROR_CANCELED, BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED,
+                        BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON -> { }
+                        BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT, BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT -> bloquearCara()
+                        else -> { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "${msg ?: "No se pudo usar la cara"}. Pon tu PIN." }
+                    }
+                }
+            })
+        } catch (_: Exception) {
+            finEscaneo(); estado.text = "No se pudo usar la cara. Pon tu PIN."
+        }
+    }
+
+    private fun finEscaneo() { escaneando = false; cancelarCara = null; estiloCara(false) }
+
+    /** 3 fallos: cara bloqueada 30 s, PIN sí o sí */
+    private fun bloquearCara() {
+        if (System.currentTimeMillis() < caraBloqueadaHasta) return
+        finEscaneo()
+        caraFallos = 0
+        caraBloqueadaHasta = System.currentTimeMillis() + 30_000
+        AntiRobo.registrar("Cara no reconocida 3 veces")
+        estado.setTextColor(Color.parseColor("#FF5252"))
+        estado.text = "Cara no reconocida, pon tu PIN"
+        ticCara()
+    }
+
+    private val ticCaraRun = Runnable { ticCara() }
+    private fun ticCara() {
+        h.removeCallbacks(ticCaraRun)
+        val b = btnCara ?: return
+        val ms = caraBloqueadaHasta - System.currentTimeMillis()
+        if (ms > 0) {
+            b.isEnabled = false; b.alpha = 0.45f
+            b.text = "😀 Cara bloqueada: pon tu PIN (${(ms + 999) / 1000} s)"
+            h.postDelayed(ticCaraRun, 1000)
+        } else { b.isEnabled = true; b.alpha = 1f; b.text = TXT_CARA }
+    }
 
     /** Teclado grande ↔ teclado del sistema */
     private fun cambiarModo() {
@@ -244,17 +355,17 @@ class BloqueoActivity : Activity() {
     }
     override fun onStop() {
         super.onStop()
-        if (Ajustes.bloqueado && !isFinishing) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 500)
+        if (Ajustes.bloqueado && !isFinishing && !escaneando) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 500)
     }
 
     // La barra de notificaciones: si la bajan, se cierra
     override fun onWindowFocusChanged(conFoco: Boolean) {
         super.onWindowFocusChanged(conFoco)
-        if (!conFoco && Ajustes.bloqueado) UltronAccessibilityService.instancia?.let {
+        if (!conFoco && Ajustes.bloqueado && !escaneando) UltronAccessibilityService.instancia?.let {
             if (Build.VERSION.SDK_INT >= 31) it.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
         }
     }
-    override fun onDestroy() { h.removeCallbacksAndMessages(null); visible = false; super.onDestroy() }
+    override fun onDestroy() { cancelarCara?.cancel(); h.removeCallbacksAndMessages(null); visible = false; super.onDestroy() }
 
     @Deprecated("Bloqueado: atrás no hace nada")
     override fun onBackPressed() { }

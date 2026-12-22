@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 5.9.1
+# Resumen ULTRON Voz: de la 4.5 a la 5.10
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 5.9.1 (versionCode 25)
+- **Versión actual:** 5.10 (versionCode 26)
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -30,6 +30,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 5.8 | **Anti-Robo con tus frases** (solo desde tu número de confianza), **tu propia alarma** en bucle (o sirena de ULTRON), aviso 🚨 con ubicación, aviso tras 3 PIN malos y **no poder salir del bloqueo** con Inicio, Recientes o la barra. "Probar alarma" y "probar bloqueo". |
 | 5.9 | **Apagado programado**: abre el menú de encendido y le pica "Apagar", con aviso 5 min antes. Puede ser hoy, todos los días o de lunes a viernes. |
 | 5.9.1 | **Pantalla de bloqueo nueva**: fondo negro con rojo, "ULTRON" transparente atrás, OK completo (antes salía cortado), teclas que se prenden en rojo y vibran, y botón "Escribir mi código con teclado". |
+| 5.10 | **Desbloquear con tu cara o huella** en la pantalla de bloqueo (la biometría de Android, ULTRON no guarda tu cara). Solo sale si el cel tiene una registrada. 3 fallos = cara bloqueada 30 s y PIN sí o sí. "Probar cara". |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -48,7 +49,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Escuela:** "hazme un cuestionario de historia"
 - **Despertador:** "despiértame mañana a las 6 con mi resumen"
 - **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"
-- **Anti-Robo:** "probar alarma", "probar bloqueo", "cambiar frase", "cambiar alarma", "me robaron"
+- **Anti-Robo:** "probar alarma", "probar bloqueo", "probar cara", "cambiar frase", "cambiar alarma", "me robaron"
 
 ---
 

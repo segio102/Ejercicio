@@ -809,6 +809,13 @@ object Comandos {
                 responder("Bloqueo de prueba. Intenta salir con Inicio; en 10 segundos se quita solo.")
                 AntiRobo.probarBloqueo(ctx)
             }
+            t.matches(Regex("^(probar|prueba|prueba la|probar la|probar mi) (cara|huella|desbloqueo facial)$")) -> {
+                usuario()
+                if (!AntiRobo.hayPin()) { responder("Primero crea tu PIN en Ajustes, Anti-Robo."); abrirAntiRobo(ctx); return true }
+                if (BloqueoActivity.puedeCara(ctx)) responder("Bloqueo de prueba con cara. Pícale al botón de tu cara o huella; en 20 segundos se quita solo.")
+                else responder("Tu cel no tiene cara ni huella segura registrada, así que solo sale el PIN. Regístrala en Ajustes del cel, Seguridad. En 20 segundos se quita solo.")
+                AntiRobo.probarBloqueo(ctx, 20)
+            }
             t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase de desbloqueo$")) -> {
                 usuario(); cambiarFrase(desbloqueo = true)
             }
