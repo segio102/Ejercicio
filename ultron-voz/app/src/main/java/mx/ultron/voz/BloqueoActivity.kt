@@ -43,7 +43,8 @@ class BloqueoActivity : Activity() {
     companion object {
         @Volatile var visible = false
         private var actual: WeakReference<BloqueoActivity>? = null
-        fun cerrar() { actual?.get()?.let { a -> a.runOnUiThread { a.finish() } } }
+        /** Ya está desbloqueado: el ojo late 2 veces rápido, se apaga y se quita la pantalla */
+        fun cerrar() { actual?.get()?.let { a -> a.runOnUiThread { a.despedida() } } }
 
         /** ¿El cel tiene cara o huella registrada (segura, clase fuerte)? Usa la biometría de Android: ULTRON no guarda tu cara. */
         fun puedeCara(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 30 && try {
@@ -63,6 +64,8 @@ class BloqueoActivity : Activity() {
     private lateinit var campo: EditText
     private lateinit var btnCambiar: Button
     private var btnOk: Button? = null
+    private var ojo: OjoView? = null
+    private var despidiendo = false
     // Cara / huella
     private var btnCara: Button? = null
     private var escaneando = false
@@ -105,7 +108,7 @@ class BloqueoActivity : Activity() {
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding((16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt(), (12 * dp).toInt())
+            setPadding((16 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt(), (12 * dp).toInt())
         }
         raiz.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
@@ -115,7 +118,10 @@ class BloqueoActivity : Activity() {
             setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt())
         }.also { col.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)) }
 
-        txt("🔒", 40f)
+        // El ojo de ULTRON que late (OjoView) ocupa todo el espacio libre de arriba:
+        // empuja el teclado hacia abajo, nunca lo corta y no queda detrás de las teclas
+        ojo = OjoView(this)
+        col.addView(ojo, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         txt("Celular protegido por ULTRON", 22f, negrita = true)
         txt("Pon tu PIN", 17f)
         if (Ajustes.motivoBloqueo.isNotEmpty()) txt(Ajustes.motivoBloqueo, 14f, Color.parseColor("#FF5252"))
@@ -129,16 +135,6 @@ class BloqueoActivity : Activity() {
         }
         col.addView(filaPuntos, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (40 * dp).toInt()))
         estado = txt("", 14f, Color.parseColor("#FF5252"))
-
-        // Espacio flexible con ULTRON transparente gigante (res/drawable/ultron_logo_transparente.xml):
-        // empuja el teclado hacia abajo, nunca lo corta y el logo no queda detrás de las teclas
-        col.addView(android.widget.ImageView(this).apply {
-            setImageResource(R.drawable.ultron_logo_transparente)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
-            val mg = (8 * dp).toInt(); setMargins(0, mg, 0, mg)
-        })
 
         // Teclado: 3 columnas a lo ancho (sin ancho fijo), OK siempre completo
         teclado = GridLayout(this).apply { columnCount = 3; useDefaultMargins = false }
@@ -227,7 +223,7 @@ class BloqueoActivity : Activity() {
     private fun estiloCara(activo: Boolean) { btnCara?.background = fondoCara(activo) }
 
     private fun escanearCara() {
-        if (ocupado || escaneando || esperaMs() > 0 || Build.VERSION.SDK_INT < 30) return
+        if (ocupado || despidiendo || escaneando || esperaMs() > 0 || Build.VERSION.SDK_INT < 30) return
         if (System.currentTimeMillis() < caraBloqueadaHasta) { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "Cara no reconocida, pon tu PIN"; return }
         escaneando = true
         estiloCara(true); vibrar()
@@ -305,7 +301,7 @@ class BloqueoActivity : Activity() {
     }
 
     private fun desbloquearEscrito() {
-        if (ocupado || esperaMs() > 0) return
+        if (ocupado || despidiendo || esperaMs() > 0) return
         pin = campo.text.toString().filter { it.isDigit() }.take(6)
         campo.setText("")
         pintar()
@@ -319,6 +315,33 @@ class BloqueoActivity : Activity() {
                 else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
             v.vibrate(VibrationEffect.createOneShot(30, VibrationEffect.DEFAULT_AMPLITUDE))
         } catch (_: Exception) { }
+    }
+
+    /** PIN malo: vibra 3 veces junto con los 3 latidos fuertes del ojo */
+    private fun vibrarError() {
+        try {
+            val v = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
+                else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+            v.vibrate(VibrationEffect.createWaveform(OjoView.VIBRACION_ERROR, -1))
+        } catch (_: Exception) { }
+    }
+
+    // ================= Despedida: 2 latidos rápidos, se apaga y se cierra =================
+    private val finDespedida = Runnable { terminarDespedida() }
+    private fun despedida() {
+        if (despidiendo || isFinishing) return
+        val o = ojo
+        if (o == null || !visible) { finish(); return }
+        despidiendo = true
+        h.postDelayed(finDespedida, 2000)   // por si la animación se corta: la pantalla se quita sí o sí
+        o.apagar { terminarDespedida() }
+    }
+
+    private fun terminarDespedida() {
+        if (!despidiendo) return
+        despidiendo = false
+        h.removeCallbacks(finDespedida)
+        if (Ajustes.bloqueado) ojo?.latir() else finish()   // si lo volvieron a bloquear en ese segundo, no se quita
     }
 
     private fun click() {
@@ -343,7 +366,7 @@ class BloqueoActivity : Activity() {
     }
 
     override fun onResume() { super.onResume(); visible = true; tic() }
-    override fun onPause() { super.onPause(); visible = false }
+    override fun onPause() { super.onPause(); visible = false; terminarDespedida() }
 
     // Si sales con Inicio o Recientes, la pantalla de PIN regresa (con la Accesibilidad de ULTRON es al instante)
     override fun onUserLeaveHint() {
@@ -392,7 +415,7 @@ class BloqueoActivity : Activity() {
     private fun pintar() { puntos.forEachIndexed { i, v -> v.background = punto(i < pin.length) } }
 
     private fun tecla(t: String, b: Button) {
-        if (ocupado || esperaMs() > 0) return
+        if (ocupado || despidiendo || esperaMs() > 0) return
         vibrar(); click()
         when (t) {
             "⌫" -> { destello(b); pin = pin.dropLast(1) }
@@ -416,6 +439,7 @@ class BloqueoActivity : Activity() {
             h.postDelayed({ AntiRobo.desbloquear(this) }, 200); return   // sin voz entrenada no se puede revisar: el PIN basta
         }
         ocupado = true
+        ojo?.acelerar()   // PIN bueno: 2 latidos rápidos. Se apaga hasta que tu voz también pase.
         estado.setTextColor(Color.WHITE)
         estado.text = "🎙️ Di: \"Oye ULTRON, soy yo\" (3 segundos)"
         Thread {
@@ -433,6 +457,7 @@ class BloqueoActivity : Activity() {
 
     private fun fallo(que: String) {
         val espera = AntiRobo.intentoFallido(this, que)
+        ojo?.error(); vibrarError()
         estado.setTextColor(Color.parseColor("#FF5252"))
         estado.text = "$que. Intento fallido registrado."
         if (espera > 0) tic()

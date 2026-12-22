@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 5.11
+# Resumen ULTRON Voz: de la 4.5 a la 5.12
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 5.11 (versionCode 27)
+- **Versión actual:** 5.12 (versionCode 28)
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -32,6 +32,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 5.9.1 | **Pantalla de bloqueo nueva**: fondo negro con rojo, "ULTRON" transparente atrás, OK completo (antes salía cortado), teclas que se prenden en rojo y vibran, y botón "Escribir mi código con teclado". |
 | 5.10 | **Desbloquear con tu cara o huella** en la pantalla de bloqueo (la biometría de Android, ULTRON no guarda tu cara). Solo sale si el cel tiene una registrada. 3 fallos = cara bloqueada 30 s y PIN sí o sí. "Probar cara". |
 | 5.11 | **Gráficos de ULTRON** en vector (`res/drawable/`, y en SVG en `ultron-voz/graficos/`): logo con ojos de robot, logo transparente, fondo negro con rojo, teclas con borde rojo, icono de cara + huella e **icono nuevo de la app** (cara de robot roja). |
+| 5.12 | **El ojo de ULTRON late como corazón** (`OjoView.kt`, ObjectAnimator + AnimatorSet) en la pantalla principal, en Ajustes y en la de bloqueo, donde cambia al candado. Bum-bum… pausa, en bucle. PIN malo: 3 latidos en rojo fuerte y vibra. Al desbloquear: 2 latidos rápidos y se apaga. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 

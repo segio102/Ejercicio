@@ -63,6 +63,11 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
+    <!-- El ojo de ULTRON, latiendo siempre arriba del chat -->
+    <mx.ultron.voz.OjoView
+        android:layout_width="match_parent"
+        android:layout_height="130dp" />
+
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
