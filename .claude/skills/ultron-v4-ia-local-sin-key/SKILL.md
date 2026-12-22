@@ -137,7 +137,7 @@ Dime paso a paso:
 
 ## CÓMO QUEDÓ HECHO EN LA 6.0 (no cambiar sin razón)
 - Motor: LiteRT-LM (`com.google.ai.edge.litertlm`), el reemplazo de Google para MediaPipe `tasks-genai`. Solo CPU. Pide Kotlin 2.4 y D8: con dx no compila.
-- Modelos: LISTO = Gemma 4 E2B (2.5 GB), LIGERO = LFM2.5 1.2B (1.2 GB). Gemma 2B y Llama 3.2 piden cuenta y token de Hugging Face para bajarse, por eso no. Los links van fijos a un commit y se revisa la huella sha256 (`ModeloCerebro.kt`).
+- Modelos: LISTO = Gemma 4 E2B (2.5 GB), LIGERO = LFM2.5 1.2B (1.2 GB). LISTO es el recomendado aunque pese más: su pico de RAM medido fue 1.3 GB contra 2.5 GB de LIGERO. LIGERO es solo para cuando falta espacio. Gemma 2B y Llama 3.2 piden cuenta y token de Hugging Face para bajarse, por eso no. Los links van fijos a un commit y se revisa la huella sha256 (`ModeloCerebro.kt`).
 - El motor SOLO abre archivos que terminan en `.litertlm`. El archivo se llama `modelo_ultron.bin` y `UltronBrainLocal.puente` hace un acceso directo con el otro nombre. Si lo quitas, no prende.
 - `UltronBrainLocal.kt`: un solo hilo, la plática sigue viva entre preguntas, se duerme a los 10 min o si falta memoria y despierta solo. Si el cel mata a ULTRON 2 veces prendiéndolo, ya no insiste.
 - `DescargaCerebro.kt`: DownloadManager de Android, solo WiFi, sigue aunque cierres ULTRON.

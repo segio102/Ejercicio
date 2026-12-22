@@ -73,7 +73,7 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
 
     private fun opcion(x: ModeloCerebro) {
         val si = x == elegido
-        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  el bueno para tu cel" else ""
+        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  el bueno para ti" else ""
         caja.addView(TextView(a).apply {
             text = "${if (si) "◉" else "○"}  ${x.nombre} · ${x.pesa}$nota\n${x.para}\nEs ${x.quien}. Necesita ${ModeloCerebro.decirPeso(x.espacio)} libres."
             textSize = 15f; setTextColor(Color.parseColor(if (si) "#FFFFFF" else "#BBBBBB"))

@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.os.StatFs
 import android.util.Log
 import java.io.File
 import java.security.MessageDigest
@@ -28,12 +27,10 @@ object DescargaCerebro {
     private fun modelo() = ModeloCerebro.values().firstOrNull { it.name == Ajustes.descargaModelo }
     fun activa() = Ajustes.descargaId >= 0
 
-    private fun libre(ctx: Context) = try { StatFs(ModeloCerebro.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
-
     /** null = ya empezó. Si no, por qué no se puede. */
     fun empezar(ctx: Context, m: ModeloCerebro): String? {
         cancelar(ctx)
-        val hay = libre(ctx)
+        val hay = ModeloCerebro.libre(ctx)
         if (hay < m.espacio) return "No cabe. Necesita ${ModeloCerebro.decirPeso(m.espacio)} libres y tienes ${ModeloCerebro.decirPeso(hay)}."
         return try {
             val r = DownloadManager.Request(Uri.parse(m.url))

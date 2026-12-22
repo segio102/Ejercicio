@@ -70,7 +70,7 @@ object UltronBrainLocal {
         }
     }
 
-    const val NO_ALCANZA = "A tu cel no le alcanzó la memoria para este cerebro. En Ajustes borra el cerebro y descarga el LIGERO."
+    const val NO_ALCANZA = "A tu cel no le alcanzó la memoria para prender mi cerebro. Cierra otras apps e intenta otra vez."
 
     /** El motor solo abre archivos que terminan en .litertlm: un acceso directo con ese nombre a modelo_ultron.bin (no ocupa espacio) */
     private fun puente(c: Context): File {

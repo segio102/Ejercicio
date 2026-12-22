@@ -819,10 +819,10 @@ index dbcd63b..9676565 100644
          val letra = p[4].uppercase().firstOrNull { it in "ABC" } ?: return@mapNotNull null
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/DescargaCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/DescargaCerebro.kt
 new file mode 100644
-index 0000000..72272ea
+index 0000000..377c79d
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/DescargaCerebro.kt
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,112 @@
 +package mx.ultron.voz
 +
 +import android.app.DownloadManager
@@ -830,7 +830,6 @@ index 0000000..72272ea
 +import android.net.Uri
 +import android.os.Handler
 +import android.os.Looper
-+import android.os.StatFs
 +import android.util.Log
 +import java.io.File
 +import java.security.MessageDigest
@@ -853,12 +852,10 @@ index 0000000..72272ea
 +    private fun modelo() = ModeloCerebro.values().firstOrNull { it.name == Ajustes.descargaModelo }
 +    fun activa() = Ajustes.descargaId >= 0
 +
-+    private fun libre(ctx: Context) = try { StatFs(ModeloCerebro.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
-+
 +    /** null = ya empezó. Si no, por qué no se puede. */
 +    fun empezar(ctx: Context, m: ModeloCerebro): String? {
 +        cancelar(ctx)
-+        val hay = libre(ctx)
++        val hay = ModeloCerebro.libre(ctx)
 +        if (hay < m.espacio) return "No cabe. Necesita ${ModeloCerebro.decirPeso(m.espacio)} libres y tienes ${ModeloCerebro.decirPeso(hay)}."
 +        return try {
 +            val r = DownloadManager.Request(Uri.parse(m.url))
@@ -1128,15 +1125,15 @@ index f351485..fca9caa 100644
                  txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt
 new file mode 100644
-index 0000000..44a06f2
+index 0000000..4574798
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt
 @@ -0,0 +1,49 @@
 +package mx.ultron.voz
 +
-+import android.app.ActivityManager
 +import android.content.Context
 +import android.os.Build
++import android.os.StatFs
 +import java.io.File
 +
 +/**
@@ -1149,11 +1146,11 @@ index 0000000..44a06f2
 +    LISTO("LISTO", "Gemma 4 E2B, de Google",
 +        "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm",
 +        2_481_831_936L, "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415", 800_000_000L,
-+        "Más inteligente y chistoso. Para cel de 6 GB de RAM o más."),
++        "El más inteligente, y el que menos memoria (RAM) gasta."),
 +    LIGERO("LIGERO", "LFM2.5 1.2B, de Liquid AI",
 +        "https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct/resolve/c223e2e7893b9ff418d5bc01a6804379f2e4bc44/LFM2.5-1.2B-Instruct_int8_v0200.litertlm",
 +        1_248_985_088L, "1daff49ce91983f18e7f55eaa55e61e370ca960435d390dad2d962fb75bc8f30", 10_000_000L,
-+        "Pesa la mitad y corre en casi cualquier cel, pero se equivoca más.");
++        "Solo si no te cabe el otro: se equivoca más y gasta más RAM.");
 +
 +    /** Espacio libre que ocupa para descargarse y funcionar */
 +    val espacio get() = bytes + extra + 300_000_000L
@@ -1172,10 +1169,10 @@ index 0000000..44a06f2
 +        /** El que está descargado y completo, o null */
 +        fun instalado(ctx: Context): ModeloCerebro? { val n = archivo(ctx).length(); return values().firstOrNull { it.bytes == n } }
 +
-+        fun ram(ctx: Context): Long = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem
++        fun libre(ctx: Context) = try { StatFs(carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
 +
-+        /** Un cel "de 6 GB" le dice a las apps que tiene como 5.5 */
-+        fun recomendado(ctx: Context) = if (ram(ctx) >= 5_200_000_000L) LISTO else LIGERO
++        /** Medido: LISTO llega a 1.3 GB de RAM y casi todo lo puede soltar Android; LIGERO llega a 2.5 GB y la mitad no. LISTO siempre que quepa. */
++        fun recomendado(ctx: Context) = if (libre(ctx) >= LISTO.espacio) LISTO else LIGERO
 +
 +        /** El motor de Google solo existe para procesadores de 64 bits */
 +        fun sePuede() = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
@@ -1295,7 +1292,7 @@ index 0000000..bec7a1d
 +}
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/PantallaCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/PantallaCerebro.kt
 new file mode 100644
-index 0000000..e22c7ca
+index 0000000..3634a29
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/PantallaCerebro.kt
 @@ -0,0 +1,90 @@
@@ -1374,7 +1371,7 @@ index 0000000..e22c7ca
 +
 +    private fun opcion(x: ModeloCerebro) {
 +        val si = x == elegido
-+        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  el bueno para tu cel" else ""
++        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  el bueno para ti" else ""
 +        caja.addView(TextView(a).apply {
 +            text = "${if (si) "◉" else "○"}  ${x.nombre} · ${x.pesa}$nota\n${x.para}\nEs ${x.quien}. Necesita ${ModeloCerebro.decirPeso(x.espacio)} libres."
 +            textSize = 15f; setTextColor(Color.parseColor(if (si) "#FFFFFF" else "#BBBBBB"))
@@ -1536,7 +1533,7 @@ index 9860c09..c4669c0 100644
      }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt
 new file mode 100644
-index 0000000..cd6f0ff
+index 0000000..516a66f
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt
 @@ -0,0 +1,243 @@
@@ -1612,7 +1609,7 @@ index 0000000..cd6f0ff
 +        }
 +    }
 +
-+    const val NO_ALCANZA = "A tu cel no le alcanzó la memoria para este cerebro. En Ajustes borra el cerebro y descarga el LIGERO."
++    const val NO_ALCANZA = "A tu cel no le alcanzó la memoria para prender mi cerebro. Cierra otras apps e intenta otra vez."
 +
 +    /** El motor solo abre archivos que terminan en .litertlm: un acceso directo con ese nombre a modelo_ultron.bin (no ocupa espacio) */
 +    private fun puente(c: Context): File {
