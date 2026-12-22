@@ -1,618 +1,400 @@
-ULTRON Voz 5.8 - PARCHE DESDE 5.7 (solo cambios, NO archivos completos)
+ULTRON Voz 5.9 - PARCHE DESDE 5.8 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
   Líneas con "+" = AGREGAR      Líneas con "-" = QUITAR
   Líneas sin signo = ya estaban, solo sirven para ubicar dónde va el cambio.
   "@@ ... @@" = en qué parte del archivo va.
-  Anti-Robo: AntiRobo.kt (frases, alarma propia, sirena, alerta), AntiRoboAjustes.kt (Ajustes),
-  BloqueoActivity.kt + UltronAccessibilityService.kt (no salir del bloqueo), Comandos.kt (comandos por voz).
+  Archivos NUEVOS (todo con "+"): Apagado.kt (programar, aviso, menú de apagar), ApagadoAjustes.kt (Ajustes)
+  Usa las alarmas que ya existían (Tareas.kt / AlarmaReceiver): tipos "apagado_aviso" y "apagado".
 
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-index 4b6443b..36cc607 100644
+index 36cc607..48b153c 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-@@ -119,6 +119,17 @@ object Ajustes {
-     var esperaHasta: Long
-         get() = p.getLong("espera_hasta", 0L)
-         set(v) = p.edit().putLong("espera_hasta", v).commit().let { }
-+    /** Tus frases (MAYÚSCULAS, sin acentos). Solo desde tu número de confianza. */
-+    var fraseBloqueo: String
-+        get() = s("frase_bloqueo").ifEmpty { AntiRobo.FRASE_BLOQUEO }
-+        set(v) = put("frase_bloqueo", v)
-+    var fraseDesbloqueo: String
-+        get() = s("frase_desbloqueo").ifEmpty { AntiRobo.FRASE_DESBLOQUEO }
-+        set(v) = put("frase_desbloqueo", v)
-+    /** La alarma dice "Este celular es de ULTRON" */
-+    var alarmaConVoz: Boolean
-+        get() = p.getBoolean("alarma_con_voz", false)
-+        set(v) = p.edit().putBoolean("alarma_con_voz", v).apply()
-     var intentosLog: String
-         get() = s("intentos_log", "[]")
-         set(v) = put("intentos_log", v)
+@@ -146,6 +146,18 @@ object Ajustes {
+         get() = p.getLong("foco_hasta", 0L)
+         set(v) = p.edit().putLong("foco_hasta", v).apply()
+ 
++    // ===== Apagado programado =====
++    var apagadoHora: String
++        get() = s("apagado_hora", "23:00")
++        set(v) = put("apagado_hora", v)
++    var apagadoActivo: Boolean
++        get() = p.getBoolean("apagado_activo", false)
++        set(v) = p.edit().putBoolean("apagado_activo", v).apply()
++    /** "hoy", "diario" o "lunvie" */
++    var apagadoRepetir: String
++        get() = s("apagado_repetir", "hoy")
++        set(v) = put("apagado_repetir", v)
++
+     var calendarioPedido: Boolean
+         get() = p.getBoolean("calendario_pedido", false)
+         set(v) = p.edit().putBoolean("calendario_pedido", v).apply()
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index 22f685e..47cea04 100644
+index 47cea04..156e91f 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ -176,7 +176,14 @@ class AjustesActivity : Activity() {
-     }
+@@ -111,6 +111,7 @@ class AjustesActivity : Activity() {
  
-     /** Desde el Manual: "IR A KEYS" / "IR A ANTI-ROBO" baja directo a esa tarjeta */
-+    @Deprecated("Activity result")
-+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-+        super.onActivityResult(requestCode, resultCode, data)
-+        if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
+         // ===== ANTI-ROBO =====
+         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
++        apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
+ 
+         // ===== MI VOZ =====
+         val palabra = findViewById<EditText>(R.id.palabraClave)
+@@ -170,6 +171,7 @@ class AjustesActivity : Activity() {
+         pintarPermisos()
+         pintarSpotify()
+         antiRobo?.pintar()
++        apagado?.pintar()
+         pintarFoco()
+         irASeccion()
+         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+@@ -202,6 +204,7 @@ class AjustesActivity : Activity() {
+ 
+     private var entrenando = false
+     private var antiRobo: AntiRoboAjustes? = null
++    private var apagado: ApagadoAjustes? = null
+ 
+     private fun pintarMiVoz(extra: String = "") {
+         val t = findViewById<TextView>(R.id.estadoMiVoz)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt
+new file mode 100644
+index 0000000..3b3007b
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt
+@@ -0,0 +1,123 @@
++package mx.ultron.voz
++
++import android.accessibilityservice.AccessibilityService
++import android.app.NotificationManager
++import android.content.Context
++import android.os.Handler
++import android.os.Looper
++import android.view.accessibility.AccessibilityNodeInfo
++import java.util.Calendar
++
++/**
++ * Apagado programado de TU cel. Android no deja a ninguna app apagar el cel sola, así que a la hora:
++ * con la Accesibilidad de ULTRON abre el menú de encendido y le pica "Apagar".
++ * Si Android pide confirmar, la deja en pantalla para que TÚ le des el último toque.
++ * Usa las alarmas propias de ULTRON (Tareas / AlarmaReceiver): aviso 5 min antes y apagado a la hora.
++ */
++object Apagado {
++    const val HOY = "hoy"; const val DIARIO = "diario"; const val LUNVIE = "lunvie"
++    private val h = Handler(Looper.getMainLooper())
++    private val TEXTOS = listOf("apagar", "apagar el telefono", "apagar telefono", "apagar dispositivo", "apagado", "power off", "turn off", "shut down")
++
++    fun hhmm(hh: Int, mm: Int) = "%02d:%02d".format(hh, mm)
++    fun horaDe(s: String): Pair<Int, Int>? = s.split(":").takeIf { it.size == 2 }?.let { (a, b) -> a.toIntOrNull()?.let { x -> b.toIntOrNull()?.let { y -> x to y } } }
++
++    /** "11:00 pm" */
++    fun bonita(hh: Int, mm: Int) = "${if (hh % 12 == 0) 12 else hh % 12}:${"%02d".format(mm)} ${if (hh < 12) "am" else "pm"}"
++
++    fun repetirTexto(r: String) = when (r) { DIARIO -> "todos los días"; LUNVIE -> "de lunes a viernes"; else -> "hoy" }
++
++    /** La próxima vez que toca (respeta lunes a viernes) */
++    fun proxima(hh: Int, mm: Int, repetir: String, ahora: Long = System.currentTimeMillis()): Long {
++        val c = Calendar.getInstance().apply { timeInMillis = ahora; set(Calendar.HOUR_OF_DAY, hh); set(Calendar.MINUTE, mm); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
++        if (c.timeInMillis <= ahora) c.add(Calendar.DAY_OF_MONTH, 1)
++        if (repetir == LUNVIE) while (c.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || c.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY) c.add(Calendar.DAY_OF_MONTH, 1)
++        return c.timeInMillis
 +    }
 +
-     private fun irASeccion() {
-+        if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
-         val seccion = intent.getStringExtra("ir") ?: return
-         intent.removeExtra("ir")
-         val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.keyGroq)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
-index 71ba2b5..11d22cd 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
-@@ -107,14 +107,88 @@ object AntiRobo {
-         AntiRoboService.detener(ctx)
-     }
- 
-+    /** alarma = suena TU alarma en bucle hasta que pongas tu PIN o mandes tu frase de desbloqueo */
-     fun bloquear(ctx: Context, motivo: String, alarma: Boolean = false) {
-+        prueba = false
-         Ajustes.bloqueado = true
-         NotificacionesService.borrar()   // bloqueado: nada de mensajes en memoria
-         Ajustes.motivoBloqueo = motivo
-         Ajustes.brilloMax = alarma
-         AntiRoboService.iniciar(ctx)
-         mostrarBloqueo(ctx)
--        if (alarma) sonar(ctx, 60)
-+        if (alarma) sonar(ctx, 0)
++    /** Guarda y programa (aviso 5 min antes + apagado). Devuelve cuándo. */
++    fun programar(ctx: Context, hh: Int, mm: Int, repetir: String): Long {
++        cancelarAlarmas(ctx)
++        Ajustes.apagadoHora = hhmm(hh, mm)
++        Ajustes.apagadoRepetir = repetir
++        Ajustes.apagadoActivo = true
++        val cuando = proxima(hh, mm, repetir)
++        if (cuando - 5 * 60_000L > System.currentTimeMillis()) Tareas.programar(ctx, "apagado_aviso", cuando - 5 * 60_000L, "")
++        Tareas.programar(ctx, "apagado", cuando, "")
++        return cuando
 +    }
 +
-+    // ================= Frases propias (solo desde tu número de confianza) =================
-+    const val FRASE_BLOQUEO = "ULTRON BLOQUEAR"
-+    const val FRASE_DESBLOQUEO = "ULTRON DESBLOQUEAR"
++    fun cancelar(ctx: Context) { cancelarAlarmas(ctx); Ajustes.apagadoActivo = false }
 +
-+    /** "Bloquea mi cel" → "BLOQUEA MI CEL" (mayúsculas, sin acentos ni signos) */
-+    fun limpiarFrase(t: String) = normalizar(t).uppercase(Locale.ROOT)
++    private fun cancelarAlarmas(ctx: Context) { Tareas.cancelar(ctx, "apagado"); Tareas.cancelar(ctx, "apagado_aviso") }
 +
-+    fun fraseValida(f: String) = f.length in 6..40 && f.contains(Regex("[A-Z]"))
++    /** "Tienes apagado a las 11:00 pm todos los días" o null */
++    fun descripcion(): String? {
++        if (!Ajustes.apagadoActivo) return null
++        val (hh, mm) = horaDe(Ajustes.apagadoHora) ?: return null
++        return "a las ${bonita(hh, mm)} ${repetirTexto(Ajustes.apagadoRepetir)}"
++    }
 +
-+    /** ¿Lo mandó tu número de confianza? SMS: por número. WhatsApp: por el nombre con que lo tienes guardado. */
-+    fun esConfianza(numero: String?, nombreWhats: String?): Boolean {
-+        val conf = Contactos.numeroWhats(Ajustes.contactoConfianza).takeLast(10)
-+        if (conf.length < 10) return false
-+        if (numero != null) return Contactos.numeroWhats(numero).takeLast(10) == conf
-+        if (nombreWhats != null) return try { Contactos.buscar(nombreWhats).any { Contactos.numeroWhats(it.numero).takeLast(10) == conf } } catch (_: Exception) { false }
++    // ================= A la hora =================
++    fun avisoAntes(ctx: Context) {
++        val t = "En 5 minutos apago tu cel. Di: Ultron, cancela apagado, si no quieres."
++        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu cel en 5 min", "Di \"Ultron, cancela apagado\" si no quieres.")
++        Historial.agregarEfimero("assistant", t); Voz.decir(t)
++    }
++
++    /** A la hora: abre el menú de apagar y le pica Apagar. Luego, si es "hoy", se borra; si se repite, se reprograma. */
++    fun ejecutar(ctx: Context) {
++        val repetir = Ajustes.apagadoRepetir
++        if (repetir == HOY) Ajustes.apagadoActivo = false
++        else horaDe(Ajustes.apagadoHora)?.let { (hh, mm) -> programar(ctx, hh, mm, repetir) }
++        abrirMenuYApagar(ctx, picar = true)
++    }
++
++    /** picar = false: solo abre el menú (botón "Probar ahora") */
++    fun abrirMenuYApagar(ctx: Context, picar: Boolean) {
++        val s = UltronAccessibilityService.instancia
++        if (s == null || !UltronAccessibilityService.activo(ctx)) { planB(ctx, picar); return }
++        s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
++        if (!picar) return
++        h.postDelayed({
++            val ok = picarApagar(s)
++            val t = if (ok) "Ya le piqué Apagar. Si tu cel pide confirmar, dale tú el último toque."
++                else "Te abrí el menú de apagar, pero no encontré el botón. Dale tú a Apagar."
++            Sistema.notificar(ctx, "⏻ Apagado programado", t)
++            Historial.agregarEfimero("assistant", t)
++        }, 1500)
++    }
++
++    /** Busca en las ventanas de la pantalla un botón que diga Apagar y lo pica */
++    private fun picarApagar(s: UltronAccessibilityService): Boolean {
++        val raices = try { s.windows.mapNotNull { it.root } } catch (_: Exception) { emptyList() } + listOfNotNull(s.rootInActiveWindow)
++        for (r in raices) buscar(r)?.let { n ->
++            var x: AccessibilityNodeInfo? = n
++            while (x != null && !x.isClickable) x = x.parent
++            if (x?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return true
++        }
 +        return false
 +    }
 +
-+    /** Aviso a tu número de confianza cuando se bloquea */
-+    fun alerta(ctx: Context, frase: String) {
-+        ubicacion(ctx) { loc ->
-+            val hora = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("es", "MX")).format(Date())
-+            val maps = if (loc == null) "no disponible (GPS apagado o sin permiso)" else "https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
-+            sms(ctx, Ajustes.contactoConfianza, "🚨 ALERTA ULTRON - ANTI ROBO\nSe activó el bloqueo con tu frase: $frase\n📍 Última ubicación de tu equipo: $maps\n🕐 Hora: $hora\nPara desbloquear manda: ${Ajustes.fraseDesbloqueo}")
-+        }
++    private fun buscar(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
++        if (n == null) return null
++        val t = normalizar((n.text ?: n.contentDescription ?: "").toString())
++        if (t in TEXTOS) return n
++        for (i in 0 until n.childCount) buscar(n.getChild(i))?.let { return it }
++        return null
 +    }
 +
-+    // ================= Pruebas =================
-+    @Volatile var prueba = false
-+        private set
-+
-+    /** "ULTRON PROBAR BLOQUEO": 10 segundos y se quita solo */
-+    fun probarBloqueo(ctx: Context) {
-+        bloquear(ctx, "Prueba de bloqueo: se quita solo en 10 segundos.")
-+        prueba = true
-+        registrar("Prueba de bloqueo (10 s)")
-+        val c = ctx.applicationContext
-+        h.postDelayed({ if (prueba && Ajustes.bloqueado) { prueba = false; desbloquear(c) } }, 10_000)
++    /** Sin la Accesibilidad no se puede abrir el menú, ni bloquear, ni modo avión: solo No molestar (si diste permiso) */
++    private fun planB(ctx: Context, picar: Boolean) {
++        var dnd = false
++        if (picar) {
++            val nm = ctx.getSystemService(NotificationManager::class.java)
++            if (nm.isNotificationPolicyAccessGranted) dnd = try { nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); true } catch (_: Exception) { false }
++        }
++        val t = "No pude abrir el menú de apagar porque no tienes prendido ULTRON ver y usar el cel en Accesibilidad." +
++            if (picar) (if (dnd) " Te puse No molestar." else "") + " Bloquearlo y modo avión Android no me deja sin esa Accesibilidad." else ""
++        Sistema.notificar(ctx, "⏻ Apagado programado", t)
++        Historial.agregarEfimero("assistant", t)
++        Voz.decir(t)
 +    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ApagadoAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ApagadoAjustes.kt
+new file mode 100644
+index 0000000..45cc9ca
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ApagadoAjustes.kt
+@@ -0,0 +1,73 @@
++package mx.ultron.voz
 +
-+    // ================= Tu alarma =================
-+    /** Tu audio (Ajustes > Elegir mi alarma) o la sirena de ULTRON */
-+    fun archivoAlarma(ctx: Context): java.io.File {
-+        val propia = java.io.File(ctx.filesDir, "alarma_personalizada.mp3")
-+        if (propia.length() > 0) return propia
-+        val sirena = java.io.File(ctx.filesDir, "alarma-ultron.wav")
-+        if (sirena.length() == 0L) crearSirena(sirena)
-+        return sirena
-+    }
++import android.app.Activity
++import android.app.TimePickerDialog
++import android.content.res.ColorStateList
++import android.graphics.Color
++import android.widget.Button
++import android.widget.LinearLayout
++import android.widget.RadioButton
++import android.widget.RadioGroup
++import android.widget.Switch
++import android.widget.TextView
++import android.widget.Toast
 +
-+    fun tieneAlarmaPropia(ctx: Context) = java.io.File(ctx.filesDir, "alarma_personalizada.mp3").length() > 0
++/** Ajustes > APAGADO PROGRAMADO */
++class ApagadoAjustes(private val a: Activity, private val caja: LinearLayout) {
++    private val dp = a.resources.displayMetrics.density
 +
-+    /** Sirena de ULTRON (sube y baja de tono), hecha en el cel: no hace falta descargar nada */
-+    private fun crearSirena(f: java.io.File) {
-+        val rate = 22050; val seg = 2; val n = rate * seg
-+        val pcm = java.nio.ByteBuffer.allocate(n * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-+        var fase = 0.0
-+        for (i in 0 until n) {
-+            val t = i.toDouble() / n
-+            val frec = 650 + 900 * (if (t < 0.5) t * 2 else (1 - t) * 2)
-+            fase += 2 * Math.PI * frec / rate
-+            val v = Math.sin(fase) + 0.3 * Math.sin(3 * fase)
-+            pcm.putShort((v / 1.3 * 32000).toInt().toShort())
-+        }
-+        val datos = pcm.array()
-+        val head = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
-+        head.put("RIFF".toByteArray()).putInt(36 + datos.size).put("WAVE".toByteArray()).put("fmt ".toByteArray())
-+            .putInt(16).putShort(1).putShort(1).putInt(rate).putInt(rate * 2).putShort(2).putShort(16)
-+            .put("data".toByteArray()).putInt(datos.size)
-+        f.outputStream().use { it.write(head.array()); it.write(datos) }
-     }
- 
-     /** Pantalla de bloqueo encima de todo (con notificación visible de respaldo) */
-@@ -160,8 +234,8 @@ object AntiRobo {
-         registrar("Intento fallido #$n: $que")
-         val espera = when {
-             n >= 10 -> { sonar(ctx, 60); 60 * 60_000L }
--            n >= 6 -> { if (n == 6) avisarConfianza(ctx, "ULTRON: van 6 intentos fallidos para desbloquear tu celular.", conUbicacion = true); 5 * 60_000L }
--            n >= 3 -> 30_000L
-+            n >= 6 -> 5 * 60_000L
-+            n >= 3 -> { if (n == 3) avisarConfianza(ctx, "🚨 ULTRON: pusieron mal el PIN 3 veces en tu celular.", conUbicacion = true); 30_000L }
-             else -> 0L
-         }
-         if (espera > 0) Ajustes.esperaHasta = System.currentTimeMillis() + espera
-@@ -182,35 +256,71 @@ object AntiRobo {
-     private var mp: MediaPlayer? = null
-     private var volumenAntes = -1
-     private var paro: Runnable? = null
-+    private var musicaAntes = -1
-+    private var filtroAntes = -1
- 
-+    /** segundos <= 0 = en bucle hasta tu PIN o tu frase de desbloqueo */
-     fun sonar(ctx: Context, segundos: Int) {
-         pararAlarma(ctx)
-         val am = ctx.getSystemService(AudioManager::class.java)
-         volumenAntes = am.getStreamVolume(AudioManager.STREAM_ALARM)
-+        musicaAntes = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-         try { am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) } catch (_: Exception) { }
--        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-+        try { am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0) } catch (_: Exception) { }
-+        // Modo Protegido: quita No molestar mientras suena (si diste el permiso de No molestar)
-+        val nm = ctx.getSystemService(NotificationManager::class.java)
-+        if (nm.isNotificationPolicyAccessGranted) try {
-+            filtroAntes = nm.currentInterruptionFilter
-+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-+        } catch (_: Exception) { }
-+        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-         try {
-             mp = MediaPlayer().apply {
--                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
--                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
--                setDataSource(ctx, uri)
-+                setAudioAttributes(attrs)
-+                setDataSource(archivoAlarma(ctx).absolutePath)
-                 isLooping = true
-                 prepare(); start()
-             }
--        } catch (e: Exception) { Log.e("ULTRON", "alarma", e) }
-+        } catch (e: Exception) {
-+            Log.e("ULTRON", "alarma propia falló, uso la del cel", e)
-+            try {
-+                val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-+                mp = MediaPlayer().apply { setAudioAttributes(attrs); setDataSource(ctx, uri); isLooping = true; prepare(); start() }
-+            } catch (e2: Exception) { Log.e("ULTRON", "alarma", e2) }
-+        }
-+        if (Ajustes.alarmaConVoz) hablarAlarma(ctx.applicationContext)
-         // Aviso visible
-         canal(ctx)
-         val parar = PendingIntent.getBroadcast(ctx, 41, Intent(ctx, PararAlarmaReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
-         val b = Notification.Builder(ctx, CANAL)
-             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-             .setContentTitle("🔊 ULTRON está sonando la alarma")
--            .setContentText("Alarma de ULTRON Anti-Robo (${segundos} s).")
-+            .setContentText(if (segundos > 0) "Alarma de ULTRON Anti-Robo (${segundos} s)." else "Suena hasta que pongas tu PIN o mandes tu frase de desbloqueo.")
-             .setOngoing(true)
-         // Bloqueado: no se puede parar desde la notificación (solo con PIN + voz)
-         if (!Ajustes.bloqueado) b.addAction(Notification.Action.Builder(null, "PARAR", parar).build())
-         try { ctx.getSystemService(NotificationManager::class.java).notify(NOTI_ALARMA, b.build()) } catch (_: Exception) { }
-         val c = ctx.applicationContext
--        paro = Runnable { pararAlarma(c) }.also { h.postDelayed(it, segundos * 1000L) }
-+        if (segundos > 0) paro = Runnable { pararAlarma(c) }.also { h.postDelayed(it, segundos * 1000L) }
-+    }
++    fun pintar() {
++        caja.removeAllViews()
++        val (hh, mm) = Apagado.horaDe(Ajustes.apagadoHora) ?: (23 to 0)
++        fun txt(t: String, color: String = "#AAAAAA", tam: Float = 14f) = TextView(a).apply {
++            text = t; setTextColor(Color.parseColor(color)); textSize = tam; setPadding(0, (8 * dp).toInt(), 0, 0)
++        }.also { caja.addView(it) }
++        fun boton(t: String, click: () -> Unit) = Button(a).apply {
++            text = t; setTextColor(Color.WHITE)
++            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
++            setOnClickListener { click() }
++        }.also { caja.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (56 * dp).toInt())) }
 +
-+    /** Opcional: "Este celular es de ULTRON" cada 8 segundos mientras suena */
-+    private var tts: android.speech.tts.TextToSpeech? = null
-+    private val voz = object : Runnable {
-+        override fun run() {
-+            if (mp == null) return
-+            tts?.speak("Este celular es de ULTRON, este celular es de ULTRON", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "ultron_alarma")
-+            h.postDelayed(this, 8_000)
-+        }
-+    }
-+    private fun hablarAlarma(ctx: Context) {
-+        if (tts == null) tts = android.speech.tts.TextToSpeech(ctx) { ok ->
-+            if (ok == android.speech.tts.TextToSpeech.SUCCESS) {
-+                tts?.language = Locale("es", "MX")
-+                tts?.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
-+                h.post(voz)
-+            }
-+        } else h.post(voz)
-     }
- 
-     fun pararAlarma(ctx: Context) {
-@@ -221,7 +331,14 @@ object AntiRobo {
-             try { ctx.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, volumenAntes, 0) } catch (_: Exception) { }
-             volumenAntes = -1
-         }
--        ctx.getSystemService(NotificationManager::class.java).cancel(NOTI_ALARMA)
-+        if (musicaAntes >= 0) {
-+            try { ctx.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, musicaAntes, 0) } catch (_: Exception) { }
-+            musicaAntes = -1
-+        }
-+        h.removeCallbacks(voz); tts?.stop()
-+        val nm = ctx.getSystemService(NotificationManager::class.java)
-+        if (filtroAntes > 0) { try { if (nm.isNotificationPolicyAccessGranted) nm.setInterruptionFilter(filtroAntes) } catch (_: Exception) { }; filtroAntes = -1 }
-+        nm.cancel(NOTI_ALARMA)
-     }
- 
-     // ================= Ubicación y SMS =================
-@@ -269,15 +386,29 @@ object AntiRobo {
-     private val COMANDO = Regex("^ultron\\s+(bloquear|bloquea|ubicacion|donde estas|sonar|suena|desbloquear|desbloquea|borrar|borra)\\s+(\\d{4,6})$")
- 
-     /** ¿Ese texto es un comando de Anti-Robo (con o sin PIN bueno)? Para esconder la notificación. */
--    fun pareceComando(texto: String) = Regex("^ultron\\s+(bloquear|bloquea|ubicacion|donde estas|sonar|suena|desbloquear|desbloquea|borrar|borra)\\b")
-+    fun pareceComando(texto: String) = limpiarFrase(texto).let { it == Ajustes.fraseBloqueo || it == Ajustes.fraseDesbloqueo } || Regex("^ultron\\s+(bloquear|bloquea|ubicacion|donde estas|sonar|suena|desbloquear|desbloquea|borrar|borra)\\b")
-         .containsMatchIn(normalizar(texto))
- 
-     /**
-      * "ULTRON BLOQUEAR 4829" por SMS o WhatsApp. Sin PIN correcto: se ignora y no contesta nada.
-      * remitente: número que lo mandó (SMS) para confirmarle; null si vino de WhatsApp.
-      */
--    fun comandoRemoto(ctx: Context, texto: String, remitente: String?): Boolean {
-+    fun comandoRemoto(ctx: Context, texto: String, remitente: String?, nombreWhats: String? = null): Boolean {
-         if (!Ajustes.antiRobo || !hayPin()) return false
-+        // Tu frase EXACTA, solo desde tu número de confianza
-+        val frase = limpiarFrase(texto)
-+        if (frase == Ajustes.fraseBloqueo || frase == Ajustes.fraseDesbloqueo) {
-+            if (!esConfianza(remitente, nombreWhats)) { registrar("Frase de Anti-Robo desde un número que no es el de confianza (ignorada)"); return false }
-+            if (frase == Ajustes.fraseBloqueo) {
-+                registrar("BLOQUEO con tu frase")
-+                bloquear(ctx, "Bloqueado con tu frase.", alarma = true)
-+                alerta(ctx, frase)
-+            } else {
-+                desbloquear(ctx)
-+                sms(ctx, Ajustes.contactoConfianza, "ULTRON: tu celular quedó desbloqueado y la alarma parada.")
-+            }
-+            return true
-+        }
-         val m = COMANDO.find(normalizar(texto)) ?: return false
-         if (!pinCorrecto(m.groupValues[2])) { registrar("Comando remoto con PIN incorrecto (ignorado)"); return false }
-         val responder = { t: String ->
-@@ -289,7 +420,7 @@ object AntiRobo {
-             "bloquear", "bloquea" -> {
-                 registrar("BLOQUEAR por comando remoto")
-                 bloquear(ctx, "Bloqueado a distancia por el dueño.", alarma = true)
--                responder("ULTRON: tu celular quedó bloqueado y sonando.")
-+                alerta(ctx, "ULTRON BLOQUEAR + PIN")
-             }
-             "ubicacion", "donde estas" -> {
-                 registrar("UBICACION por comando remoto")
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt
-index 3c8bcb6..8fa846a 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt
-@@ -19,6 +19,7 @@ import android.widget.Toast
- 
- /** Sección ANTI-ROBO de Ajustes (todo visible: PIN, voz, contacto de confianza, alarma de prueba, registro). */
- class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
-+    companion object { const val PEDIR_AUDIO = 77 }
-     private val dp = a.resources.displayMetrics.density
-     private var ocupado = false
-     private lateinit var estado: TextView
-@@ -75,11 +76,44 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
-             if (n.length < 10) { aviso("Pon un número de 10 dígitos."); return@boton }
-             Ajustes.contactoConfianza = n; aviso("Contacto guardado"); pintar()
-         }
-+        // ----- Tus frases -----
-+        caja.addView(txt("Tu frase de BLOQUEO (solo jala si la mandas desde tu número de confianza):", "#FFFFFF", 15f))
-+        val fb = EditText(a).apply { setText(Ajustes.fraseBloqueo); setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS }
-+        caja.addView(fb)
-+        caja.addView(txt("Tu frase de DESBLOQUEO:", "#FFFFFF", 15f))
-+        val fd = EditText(a).apply { setText(Ajustes.fraseDesbloqueo); setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS }
-+        caja.addView(fd)
-+        boton("Guardar mis frases") {
-+            val b = AntiRobo.limpiarFrase(fb.text.toString()); val d = AntiRobo.limpiarFrase(fd.text.toString())
-+            when {
-+                !AntiRobo.fraseValida(b) || !AntiRobo.fraseValida(d) -> aviso("Cada frase debe tener de 6 a 40 letras.")
-+                b == d -> aviso("La de bloqueo y la de desbloqueo tienen que ser diferentes.")
-+                else -> { Ajustes.fraseBloqueo = b; Ajustes.fraseDesbloqueo = d; AntiRobo.registrar("Frases cambiadas"); aviso("Frases guardadas: $b / $d"); pintar() }
-+            }
-+        }
-+
-+        // ----- Tu alarma -----
-+        caja.addView(txt("Alarma: " + if (AntiRobo.tieneAlarmaPropia(a)) "🎵 tu audio" else "🚨 sirena de ULTRON", "#FFFFFF", 15f))
-+        boton("Elegir mi alarma (mi voz, sirena o la que quiera)") { elegirAlarma() }
-+        if (AntiRobo.tieneAlarmaPropia(a)) boton("Usar la sirena de ULTRON") {
-+            java.io.File(a.filesDir, "alarma_personalizada.mp3").delete(); aviso("Listo, vuelve la sirena de ULTRON"); pintar()
-+        }
 +        caja.addView(Switch(a).apply {
-+            text = "Que la alarma diga \"Este celular es de ULTRON\""; setTextColor(Color.WHITE); textSize = 15f
-+            minHeight = (48 * dp).toInt(); isChecked = Ajustes.alarmaConVoz
-+            setOnCheckedChangeListener { _, on -> Ajustes.alarmaConVoz = on }
-+        })
-         boton("Probar alarma (5 s)") { AntiRobo.sonar(a, 5) }
-+        boton("Probar bloqueo (10 s)") {
-+            if (!AntiRobo.hayPin()) { aviso("Primero crea tu PIN."); return@boton }
-+            AntiRobo.probarBloqueo(a)
-+        }
-+        caja.addView(txt((if (UltronAccessibilityService.activo(a)) "✓" else "✗") +
-+            " Para que no se pueda salir del bloqueo con Inicio, Recientes o la barra, prende \"ULTRON ver y usar el cel\" en Accesibilidad (PERMISOS). Sin eso, la pantalla de PIN regresa en 2 segundos.", "#CCCCCC"))
-         boton("Encontrar mi dispositivo (Google)") {
-             try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AntiRobo.ENCONTRAR))) } catch (_: Exception) { aviso("No encontré navegador.") }
-         }
--        caja.addView(txt("Si te roban, manda \"ULTRON BLOQUEAR\" + tu PIN desde otro cel (SMS o WhatsApp). También: ULTRON UBICACION, ULTRON SONAR, ULTRON DESBLOQUEAR + PIN. Sin el PIN correcto no contesta nada."))
-+        caja.addView(txt("Si te roban, desde tu número de confianza manda \"${Ajustes.fraseBloqueo}\" (SMS o WhatsApp): se bloquea, suena tu alarma sin parar y te llega la ubicación. Para quitarlo manda \"${Ajustes.fraseDesbloqueo}\". Desde cualquier otro cel: ULTRON BLOQUEAR + tu PIN (también ULTRON UBICACION, ULTRON SONAR, ULTRON DESBLOQUEAR + PIN). Sin tu número o sin el PIN correcto no hace nada."))
-         caja.addView(txt("Si cambian la SIM se bloquea solo. Al prender el cel pide el PIN de ULTRON. No toma fotos, no borra nada y no impide apagar."))
-         caja.addView(txt("Esta protección es para tu propio celular. Usa Encontrar mi dispositivo de Google como respaldo (ahí se borra el cel si hace falta).", "#FFB74D"))
- 
-@@ -88,6 +122,30 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
-         caja.addView(txt(if (reg.isEmpty()) "Sin intentos." else reg.joinToString("\n")))
-     }
- 
-+    // ================= Tu audio de alarma =================
-+    fun elegirAlarma() {
-+        try {
-+            a.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"), PEDIR_AUDIO)
-+        } catch (_: Exception) { aviso("No encontré dónde elegir audios.") }
-+    }
-+
-+    /** Copia el audio que elegiste a la memoria de ULTRON (alarma_personalizada.mp3). Máx 15 MB. */
-+    fun audioElegido(uri: Uri) {
-+        try {
-+            val dest = java.io.File(a.filesDir, "alarma_personalizada.mp3")
-+            var total = 0L
-+            a.contentResolver.openInputStream(uri)?.use { inp ->
-+                dest.outputStream().use { out ->
-+                    val buf = ByteArray(64 * 1024)
-+                    while (true) { val n = inp.read(buf); if (n <= 0) break; total += n; if (total > 15_000_000) break; out.write(buf, 0, n) }
-+                }
++            text = "Apagado programado"; setTextColor(Color.WHITE); textSize = 16f
++            minHeight = (48 * dp).toInt(); isChecked = Ajustes.apagadoActivo
++            setOnCheckedChangeListener { _, on ->
++                if (on) { val c = Apagado.programar(a, hh, mm, Ajustes.apagadoRepetir); aviso("Te apago el cel ${FechaVoz.decirCuando(c)}.") }
++                else Apagado.cancelar(a)
++                pintar()
 +            }
-+            if (total > 15_000_000 || total == 0L) { dest.delete(); aviso("Ese audio está muy grande o vacío (máximo 15 MB).") }
-+            else { AntiRobo.registrar("Alarma cambiada"); aviso("Listo, esa es tu alarma. Pícale Probar alarma.") }
-+        } catch (_: Exception) { aviso("No pude usar ese audio.") }
-+        pintar()
-+    }
++        })
++        txt(Apagado.descripcion()?.let { "⏻ Activo: $it." } ?: "Apagado.", "#FFFFFF", 15f)
 +
-     private fun pedirPermisos() {
-         val faltan = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS,
-             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.RECORD_AUDIO)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
-index 1037b37..4ca6a0f 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
-@@ -5,6 +5,7 @@ import android.app.Activity
- import android.content.pm.PackageManager
- import android.graphics.Color
- import android.graphics.Typeface
-+import android.os.Build
- import android.os.Bundle
- import android.os.Handler
- import android.os.Looper
-@@ -54,6 +55,9 @@ class BloqueoActivity : Activity() {
-             text = t; textSize = tam; setTextColor(Color.parseColor(color)); gravity = Gravity.CENTER
-             setPadding(0, 12, 0, 12)
-         }
-+        // Pantalla completa: sin barra de estado ni botones mientras esté bloqueado
-+        window.decorView.systemUiVisibility = (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-+            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
-         raiz.addView(txt("🔒", 48f))
-         raiz.addView(txt("Celular protegido por ULTRON", 24f).apply { setTypeface(null, Typeface.BOLD) })
-         raiz.addView(txt("Pon tu PIN", 18f, "#9FB3C8"))
-@@ -75,13 +79,31 @@ class BloqueoActivity : Activity() {
-             })
-         }
-         raiz.addView(grid)
--        raiz.addView(txt("Si eres el dueño: pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
-+        raiz.addView(txt("Si eres el dueño pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
-         setContentView(raiz)
-         pintar()
-     }
- 
-     override fun onResume() { super.onResume(); visible = true; tic() }
-     override fun onPause() { super.onPause(); visible = false }
-+
-+    // Si sales con Inicio o Recientes, la pantalla de PIN regresa (con la Accesibilidad de ULTRON es al instante)
-+    override fun onUserLeaveHint() {
-+        super.onUserLeaveHint()
-+        if (Ajustes.bloqueado) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 300)
-+    }
-+    override fun onStop() {
-+        super.onStop()
-+        if (Ajustes.bloqueado && !isFinishing) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 500)
-+    }
-+
-+    // La barra de notificaciones: si la bajan, se cierra
-+    override fun onWindowFocusChanged(conFoco: Boolean) {
-+        super.onWindowFocusChanged(conFoco)
-+        if (!conFoco && Ajustes.bloqueado) UltronAccessibilityService.instancia?.let {
-+            if (Build.VERSION.SDK_INT >= 31) it.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
++        boton("Hora: ${Apagado.bonita(hh, mm)}") {
++            TimePickerDialog(a, { _, h, m ->
++                Ajustes.apagadoHora = Apagado.hhmm(h, m)
++                if (Ajustes.apagadoActivo) Apagado.programar(a, h, m, Ajustes.apagadoRepetir)
++                pintar()
++            }, hh, mm, false).show()
 +        }
++
++        txt("Repetir:", "#FFFFFF", 15f)
++        val grupo = RadioGroup(a)
++        listOf(Apagado.HOY to "Hoy", Apagado.DIARIO to "Todos los días", Apagado.LUNVIE to "Lun-Vie").forEachIndexed { i, (clave, nombre) ->
++            grupo.addView(RadioButton(a).apply {
++                id = 9100 + i; text = nombre; setTextColor(Color.WHITE)
++                buttonTintList = ColorStateList.valueOf(Color.parseColor("#FF5555"))
++                isChecked = Ajustes.apagadoRepetir == clave
++                setOnClickListener {
++                    Ajustes.apagadoRepetir = clave
++                    if (Ajustes.apagadoActivo) Apagado.programar(a, hh, mm, clave)
++                    pintar()
++                }
++            })
++        }
++        caja.addView(grupo)
++
++        boton("Probar ahora (abre el menú de apagar)") { Apagado.abrirMenuYApagar(a, picar = false) }
++        txt((if (UltronAccessibilityService.activo(a)) "✓ " else "✗ ") +
++            "Para que ULTRON pueda picarle a Apagar solo, prende ULTRON ver y usar el cel en Accesibilidad.", "#CCCCCC")
++        txt("5 minutos antes te aviso. Si tu cel pide confirmar, te dejo el botón para que tú le des el último toque.")
 +    }
-     override fun onDestroy() { h.removeCallbacksAndMessages(null); visible = false; super.onDestroy() }
- 
-     @Deprecated("Bloqueado: atrás no hace nada")
++
++    private fun aviso(t: String) = Toast.makeText(a, t, Toast.LENGTH_LONG).show()
++}
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index 77ef17b..b2ec15f 100644
+index b2ec15f..0abd414 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ -316,6 +316,7 @@ object Comandos {
-         }
+@@ -317,6 +317,7 @@ object Comandos {
  
          // ----- 5.7: notas, foco, lugares, cuestionario, despertador con resumen -----
-+        if (antiRoboVoz(ctx, c, usuario)) return true
+         if (antiRoboVoz(ctx, c, usuario)) return true
++        if (apagadoVoz(ctx, c, usuario)) return true
          if (nuevos57(ctx, c, original, usuario)) return true
  
          // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
-@@ -783,6 +784,77 @@ object Comandos {
-     private val QUIZ_FIN = Regex("^(ya no|ya|para|parale|termina|cancela|basta|deja el|sal del) ?(el )?(cuestionario|examen|quiz)?$")
-     private val DESPIERTA_RESUMEN = Regex("^(despiertame|levantame|ponme el despertador|pon el despertador)\\s+(manana\\s+)?(a las|a la|para las)\\s+(.+?)\\s+con (mi |el |un )?resumen$")
+@@ -838,6 +839,50 @@ object Comandos {
+         return true
+     }
  
-+    // ================= Anti-Robo por voz (tu propio cel) =================
-+    private fun faltaAntiRobo(): String? {
-+        val f = ArrayList<String>()
-+        if (!AntiRobo.hayPin()) f.add("tu PIN")
-+        if (!MiVoz.entrenada()) f.add("entrenar tu voz")
-+        if (Ajustes.contactoConfianza.isBlank()) f.add("tu número de confianza")
-+        return if (f.isEmpty()) null else f.joinToString(", ").replace(Regex(", ([^,]+)$"), " y $1")
-+    }
++    // ================= Apagado programado (tu cel) =================
++    private val APAGA = Regex("^(apaga|apagame|apagar|apagues) (mi |el )?(cel|celular|telefono)\\s*(.*?)\\s*(a las|a la|para las|como a las)\\s+(.+)$")
++    private val PROGRAMA_APAGADO = Regex("^(programa|programame|pon|ponme|agenda) (un |el )?apagado( programado)?\\s*(.*?)\\s*(a las|a la|para las)\\s+(.+)$")
++    private val QUIERO_APAGADO = Regex("^quiero que (se apague|apagues|me apagues)( mi| el)?( cel| celular| telefono)?\\s*(.*?)\\s*(a las|a la)\\s+(.+)$")
 +
-+    private fun abrirAntiRobo(ctx: Context, elegirAlarma: Boolean = false) =
-+        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).putExtra("ir", "antirobo").putExtra("elegirAlarma", elegirAlarma), "Ajustes")
-+
-+    private fun antiRoboVoz(ctx: Context, c: String, usuario: () -> Unit): Boolean {
++    private fun apagadoVoz(ctx: Context, c: String, usuario: () -> Unit): Boolean {
 +        val t = c.removePrefix("ultron ").trim()
-+        when {
-+            t.matches(Regex("^(probar|prueba|prueba la|probar la) alarma( del anti ?robo)?$")) -> {
-+                usuario(); responder("Ahí va tu alarma, 5 segundos."); AntiRobo.sonar(ctx, 5)
-+            }
-+            t.matches(Regex("^(probar|prueba|prueba el|probar el) bloqueo$")) -> {
-+                usuario()
-+                if (!AntiRobo.hayPin()) { responder("Primero crea tu PIN en Ajustes, Anti-Robo."); abrirAntiRobo(ctx); return true }
-+                responder("Bloqueo de prueba. Intenta salir con Inicio; en 10 segundos se quita solo.")
-+                AntiRobo.probarBloqueo(ctx)
-+            }
-+            t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase de desbloqueo$")) -> {
-+                usuario(); cambiarFrase(desbloqueo = true)
-+            }
-+            t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase( de bloqueo)?$")) -> {
-+                usuario(); cambiarFrase(desbloqueo = false)
-+            }
-+            t.matches(Regex("^(cambiar|cambiame) (mi |la )?alarma( del anti ?robo)?$|^cambia (mi |la )?alarma del anti ?robo$")) -> {
-+                usuario(); responder("Elige tu audio: tu voz, una sirena o el que quieras."); abrirAntiRobo(ctx, elegirAlarma = true)
-+            }
-+            t.matches(Regex("^(activa|activar|prende|prender|enciende) (el |mi )?anti ?robo$")) -> {
-+                usuario()
-+                val falta = faltaAntiRobo()
-+                if (falta != null) { responder("Para prender el Anti-Robo me falta $falta. Te abro Ajustes."); abrirAntiRobo(ctx) }
-+                else { AntiRobo.activar(ctx); responder("Listo, Anti-Robo prendido. Si te roban, manda ${Ajustes.fraseBloqueo} desde tu número de confianza.") }
-+            }
-+            t.matches(Regex("^(configura|configurar|configurame) (el |mi )?anti ?robo$")) -> {
-+                usuario()
-+                val falta = faltaAntiRobo()
-+                responder(if (falta == null) "Ya está todo. Ahí puedes cambiar tus frases y tu alarma." else "Te falta $falta. También puedes cambiar tus frases y tu alarma.")
-+                abrirAntiRobo(ctx)
-+            }
-+            t.matches(Regex("^(me robaron|me lo robaron|me robaron el cel|me robaron el celular|me robaron mi cel|me robaron mi celular)$")) -> {
-+                usuario()
-+                responder("Desde tu número de confianza manda ${Ajustes.fraseBloqueo} por SMS o WhatsApp: se bloquea, suena tu alarma y te llega la ubicación. Desde otro cel: ULTRON BLOQUEAR y tu PIN. Y entra a Encontrar mi dispositivo de Google.")
-+            }
-+            else -> return false
++        if (t.matches(Regex("^(cancela|cancelar|quita|quitame|borra|desactiva) (el |mi )?apagado( programado)?$"))) {
++            usuario()
++            val habia = Ajustes.apagadoActivo
++            Apagado.cancelar(ctx)
++            responder(if (habia) "Listo, ya no te apago el cel." else "No tenías apagado programado.")
++            return true
++        }
++        if (t.matches(Regex("^(que|cuales) apagados? (tengo|hay)( programados?)?$|^(tengo|hay) (algun )?apagado( programado)?$"))) {
++            usuario()
++            responder(Apagado.descripcion()?.let { "Tienes apagado programado $it." } ?: "No tienes apagados programados.")
++            return true
++        }
++        val m = APAGA.find(t) ?: PROGRAMA_APAGADO.find(t) ?: QUIERO_APAGADO.find(t) ?: return false
++        val todo = (m.groupValues[4] + " " + m.groupValues[6]).trim()
++        val repetir = when {
++            Regex("\\b(todos los dias|diario|cada dia|siempre|diariamente)\\b").containsMatchIn(todo) -> Apagado.DIARIO
++            Regex("\\b(entre semana|de lunes a viernes|lunes a viernes|dias de escuela)\\b").containsMatchIn(todo) -> Apagado.LUNVIE
++            else -> Apagado.HOY
++        }
++        val horaTxt = m.groupValues[6].replace(Regex("\\b(todos los dias|diario|cada dia|siempre|diariamente|entre semana|de lunes a viernes|lunes a viernes|dias de escuela|hoy)\\b"), " ").trim()
++        val h = Horas.horaConPeriodo(horaTxt) ?: return false
++        // Sin "de la noche/am/pm": para apagar el cel se toma de la noche/tarde (se confirma antes)
++        val hh = if (!h.third && h.first in 1..11) h.first + 12 else h.first
++        val mm = h.second
++        usuario()
++        val dia = if (repetir == Apagado.HOY) {
++            val cuando = Apagado.proxima(hh, mm, Apagado.HOY)
++            if (FechaVoz.decirDia(cuando) == "hoy") "hoy" else "mañana"
++        } else Apagado.repetirTexto(repetir)
++        preguntar("¿Te apago tu cel $dia a las ${Apagado.bonita(hh, mm)}?", "Va, no lo programé.") {
++            Apagado.programar(ctx, hh, mm, repetir)
++            val extra = if (!UltronAccessibilityService.activo(ctx)) " Prende ULTRON ver y usar el cel en Accesibilidad para que le pueda picar a Apagar." else ""
++            responder("Listo, te apago el cel $dia a las ${Apagado.bonita(hh, mm)}. 5 minutos antes te aviso.$extra")
 +        }
 +        return true
 +    }
 +
-+    private fun cambiarFrase(desbloqueo: Boolean) {
-+        val cual = if (desbloqueo) "desbloqueo" else "bloqueo"
-+        preguntarCual("¿Cuál es tu nueva frase de $cual?", "Va, la dejo igual.") { _, o ->
-+            val f = AntiRobo.limpiarFrase(o)
-+            val otra = if (desbloqueo) Ajustes.fraseBloqueo else Ajustes.fraseDesbloqueo
-+            when {
-+                !AntiRobo.fraseValida(f) -> responder("Esa frase está muy corta o muy larga. Usa de 6 a 40 letras.")
-+                f == otra -> responder("No puede ser igual a tu frase de ${if (desbloqueo) "bloqueo" else "desbloqueo"}.")
-+                else -> {
-+                    if (desbloqueo) Ajustes.fraseDesbloqueo = f else Ajustes.fraseBloqueo = f
-+                    AntiRobo.registrar("Frase de $cual cambiada")
-+                    responder("Listo, tu frase de $cual es $f. Solo jala si la mandas desde tu número de confianza.")
-+                }
-+            }
-+        }
-+    }
-+
-     private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
-         // ----- Notas -----
-         if (!Regex("\\b(calendario|agenda)\\b").containsMatchIn(c)) NOTA_PON.find(c)?.let { m ->
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-index feb43f4..7a793ca 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-@@ -62,7 +62,8 @@ class NotisService : NotificationListenerService() {
-         if (Ajustes.antiRobo && (sbn.packageName == WHATSAPP || sbn.packageName == android.provider.Telephony.Sms.getDefaultSmsPackage(this))) {
-             val txt = (sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT) ?: "").toString().trim()
-             if (AntiRobo.pareceComando(txt)) {
--                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null)
-+                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null,
-+                    sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
-                 try { cancelNotification(sbn.key) } catch (_: Exception) { }
-                 return
-             }
+     private fun cambiarFrase(desbloqueo: Boolean) {
+         val cual = if (desbloqueo) "desbloqueo" else "bloqueo"
+         preguntarCual("¿Cuál es tu nueva frase de $cual?", "Va, la dejo igual.") { _, o ->
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
+index dd49a9b..9860c09 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
+@@ -42,7 +42,10 @@ object Tareas {
+ 
+     /** Programa y devuelve true si quedó exacta (con el permiso de Alarmas exactas) */
+     fun programar(ctx: Context, tipo: String, cuando: Long, texto: String): Boolean {
+-        val t = Tarea((System.currentTimeMillis() % 1_000_000_000).toInt(), tipo, cuando, texto)
++        val usados = lista().map { it.id }.toSet()
++        var id = (System.currentTimeMillis() % 1_000_000_000).toInt()
++        while (id in usados) id++   // dos tareas en el mismo milisegundo (aviso + apagado)
++        val t = Tarea(id, tipo, cuando, texto)
+         guardar(lista() + t)
+         return agendar(ctx, t)
+     }
+@@ -86,6 +89,9 @@ object Tareas {
+     fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
+         val t = lista().firstOrNull { it.id == id } ?: return
+         guardar(lista().filter { it.id != id })
++        // Apagado programado
++        if (t.tipo == "apagado_aviso") { if (!atrasada) Apagado.avisoAntes(ctx); return }
++        if (t.tipo == "apagado") { if (!atrasada) Apagado.ejecutar(ctx) else if (Ajustes.apagadoRepetir != Apagado.HOY) Apagado.horaDe(Ajustes.apagadoHora)?.let { (hh, mm) -> Apagado.programar(ctx, hh, mm, Ajustes.apagadoRepetir) } else Ajustes.apagadoActivo = false; return }
+         // Modo foco: se acabó el tiempo
+         if (t.tipo == "foco") {
+             Foco.desactivar(ctx)
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
-index 0388394..c667ce7 100644
+index c667ce7..6d9fa2b 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
-@@ -48,20 +48,41 @@ class UltronAccessibilityService : AccessibilityService() {
- 
+@@ -49,7 +49,7 @@ class UltronAccessibilityService : AccessibilityService() {
      override fun onServiceConnected() {
          Ajustes.init(this)
--        // Switch apagado: no se queda prendido
--        if (!Ajustes.verPantalla) { disableSelf(); return }
-+        // Switch apagado y sin Anti-Robo: no se queda prendido
-+        if (!Ajustes.verPantalla && !Ajustes.antiRobo) { disableSelf(); return }
+         // Switch apagado y sin Anti-Robo: no se queda prendido
+-        if (!Ajustes.verPantalla && !Ajustes.antiRobo) { disableSelf(); return }
++        if (!Ajustes.verPantalla && !Ajustes.antiRobo && !Ajustes.apagadoActivo) { disableSelf(); return }
          instancia = this
          actualizarAviso()
      }
-     override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
-     override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
- 
--    // Ignora todo: solo actúa cuando tú lo pides
--    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
-+    /**
-+     * Normalmente ignora todo (solo actúa cuando tú lo pides).
-+     * Única excepción: Anti-Robo con el cel BLOQUEADO. Si alguien sale con Inicio/Recientes o baja la barra,
-+     * cierra la barra y vuelve a poner la pantalla de PIN. No lee nada y no impide apagar el cel.
-+     */
-+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-+        if (!Ajustes.bloqueado || !Ajustes.antiRobo) return
-+        val pkg = event?.packageName?.toString() ?: return
-+        if (pkg == packageName) return
-+        if (pkg == "com.android.systemui") {
-+            if (android.os.Build.VERSION.SDK_INT >= 31) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
-+            else performGlobalAction(GLOBAL_ACTION_BACK)
-+        }
-+        val ahora = System.currentTimeMillis()
-+        if (ahora - ultimoRegreso < 400) return
-+        ultimoRegreso = ahora
-+        AntiRobo.mostrarBloqueo(this)
-+    }
-+    private var ultimoRegreso = 0L
-     override fun onInterrupt() {}
- 
+@@ -80,7 +80,7 @@ class UltronAccessibilityService : AccessibilityService() {
      /** Switch apagado en Ajustes → se apaga el servicio */
--    fun apagar() { quitarAviso(); instancia = null; disableSelf() }
-+    fun apagar() {
-+        quitarAviso()
-+        if (Ajustes.antiRobo) return   // Anti-Robo lo sigue usando para que no se pueda salir del bloqueo
-+        instancia = null; disableSelf()
-+    }
+     fun apagar() {
+         quitarAviso()
+-        if (Ajustes.antiRobo) return   // Anti-Robo lo sigue usando para que no se pueda salir del bloqueo
++        if (Ajustes.antiRobo || Ajustes.apagadoActivo) return   // Anti-Robo y el apagado programado lo siguen usando
+         instancia = null; disableSelf()
+     }
  
-     // ================= Aviso "ULTRON está viendo" =================
-     fun actualizarAviso() { if (Ajustes.verPantalla) ponerAviso() else quitarAviso() }
-diff --git a/ultron-voz/app/src/main/res/values/strings.xml b/ultron-voz/app/src/main/res/values/strings.xml
-index 1ad43d6..ee81e84 100644
---- a/ultron-voz/app/src/main/res/values/strings.xml
-+++ b/ultron-voz/app/src/main/res/values/strings.xml
-@@ -5,5 +5,5 @@
-     <string name="enviar_nombre">ULTRON auto-enviar WhatsApp</string>
-     <string name="enviar_desc">Se usa solo cuando tú lo pides: en WhatsApp le da enviar (\"mándale a…\") y en Instagram solo deja el mensaje escrito, sin enviarlo (\"mándale por Instagram a…\"). No lee ni toca nada más.</string>
-     <string name="pantalla_nombre">ULTRON ver y usar el cel</string>
--    <string name="pantalla_desc">Solo cuando tú lo pides por voz: lee lo que tienes en pantalla (\"¿qué dice aquí?\") y pica, escribe, hace scroll o se regresa (\"pícale a Enviar\", \"escribe hola\", \"bájale\", \"regrésate\"). Todo en el cel: no toma screenshots, no manda nada a internet, no guarda nada y nunca lee contraseñas. Mientras está activo ves \"● ULTRON está viendo\". Se apaga con el switch \"Ver mi pantalla\" en Ajustes.</string>
-+    <string name="pantalla_desc">Solo cuando tú lo pides por voz: lee lo que tienes en pantalla (\"¿qué dice aquí?\") y pica, escribe, hace scroll o se regresa (\"pícale a Enviar\", \"escribe hola\", \"bájale\", \"regrésate\"). Todo en el cel: no toma screenshots, no manda nada a internet, no guarda nada y nunca lee contraseñas. Mientras está activo ves \"● ULTRON está viendo\". Se apaga con el switch \"Ver mi pantalla\" en Ajustes. Anti-Robo: solo con tu cel BLOQUEADO, si alguien sale de la pantalla de PIN o baja la barra, la vuelve a poner (no lee nada y no impide apagar).</string>
- </resources>
-diff --git a/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml b/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml
-index 95eadca..c26ef25 100644
---- a/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml
-+++ b/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml
-@@ -1,5 +1,5 @@
- <?xml version="1.0" encoding="utf-8"?>
--<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. No reacciona a eventos. -->
-+<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. Único evento que usa: con el Anti-Robo BLOQUEADO regresa la pantalla de PIN. -->
- <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
-     android:description="@string/pantalla_desc"
-     android:accessibilityEventTypes="typeWindowStateChanged"
-@@ -7,4 +7,4 @@
-     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
-     android:canRetrieveWindowContent="true"
-     android:canPerformGestures="true"
--    android:notificationTimeout="1000" />
-+    android:notificationTimeout="100" />
+diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
+index a9960f7..54faa48 100644
+--- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
++++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
+@@ -192,6 +192,16 @@
+                 android:textSize="14sp" />
+         </LinearLayout>
+ 
++        <!-- ===== APAGADO PROGRAMADO (tu cel) ===== -->
++        <LinearLayout style="@style/Tarjeta">
++            <TextView style="@style/Titulo" android:text="APAGADO PROGRAMADO" />
++            <LinearLayout
++                android:id="@+id/cajaApagado"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical" />
++        </LinearLayout>
++
+         <!-- ===== ANTI-ROBO (para tu propio celular) ===== -->
+         <LinearLayout style="@style/Tarjeta">
+             <TextView style="@style/Titulo" android:text="ANTI-ROBO" />
