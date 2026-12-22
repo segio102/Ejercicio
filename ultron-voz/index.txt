@@ -1,1638 +1,618 @@
-ULTRON Voz 5.7 - PARCHE DESDE 5.5 (solo cambios, NO archivos completos)
-(Incluye 5.6 calendario y 5.6.1 "solo pregunta para llamar y WhatsApp", porque el parche es desde 5.5)
+ULTRON Voz 5.8 - PARCHE DESDE 5.7 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
   Líneas con "+" = AGREGAR      Líneas con "-" = QUITAR
   Líneas sin signo = ya estaban, solo sirven para ubicar dónde va el cambio.
   "@@ ... @@" = en qué parte del archivo va.
-  Archivos NUEVOS (todo con "+"): Calendario.kt, Notas.kt, Foco.kt, Lugares.kt, Cuestionario.kt
-  El despertador con resumen está en Tareas.kt (objeto Resumen) y usa el AlarmaReceiver que ya existía.
-  El ahorro de batería está en EscuchaService.kt.
+  Anti-Robo: AntiRobo.kt (frases, alarma propia, sirena, alerta), AntiRoboAjustes.kt (Ajustes),
+  BloqueoActivity.kt + UltronAccessibilityService.kt (no salir del bloqueo), Comandos.kt (comandos por voz).
 
-diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
-index 5d4a080..fa454d5 100644
---- a/ultron-voz/app/src/main/AndroidManifest.xml
-+++ b/ultron-voz/app/src/main/AndroidManifest.xml
-@@ -13,6 +13,11 @@
-     <uses-permission android:name="android.permission.CALL_PHONE" />
-     <!-- "Mándale a Pedro…" y "llama a Pedro": busca el número en tus contactos -->
-     <uses-permission android:name="android.permission.READ_CONTACTS" />
-+    <!-- Calendario del cel (CalendarContract): poner eventos, "qué tengo hoy". Nada a internet -->
-+    <uses-permission android:name="android.permission.READ_CALENDAR" />
-+    <!-- Modo foco: poner No molestar -->
-+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
-     <!-- Alarmas, timers y recordatorios propios, al minuto exacto -->
-     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
-     <!-- Que Android no cierre a ULTRON con la pantalla apagada -->
-@@ -180,6 +185,8 @@
-             </intent-filter>
-         </receiver>
-         <receiver android:name=".PararAlarmaReceiver" android:exported="false" />
-+        <!-- Recordatorio por lugar: Android avisa al entrar/salir del radio (GPS del cel) -->
-+        <receiver android:name=".LugarReceiver" android:exported="false" />
- 
-         <!-- Suena alarmas, timers y recordatorios -->
-         <receiver android:name=".AlarmaReceiver" android:exported="false" />
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-index 97ff29d..4b6443b 100644
+index 4b6443b..36cc607 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-@@ -128,6 +128,17 @@ object Ajustes {
-         get() = p.getBoolean("manual_visto", false)
-         set(v) = p.edit().putBoolean("manual_visto", v).apply()
- 
-+    var focoActivo: Boolean
-+        get() = p.getBoolean("foco_activo", false)
-+        set(v) = p.edit().putBoolean("foco_activo", v).apply()
-+    var focoHasta: Long
-+        get() = p.getLong("foco_hasta", 0L)
-+        set(v) = p.edit().putLong("foco_hasta", v).apply()
-+
-+    var calendarioPedido: Boolean
-+        get() = p.getBoolean("calendario_pedido", false)
-+        set(v) = p.edit().putBoolean("calendario_pedido", v).apply()
-+
-     // ===== Solo mi voz =====
-     /** "Solo responderme a mí": prendido por default (si apagas = modo fiesta, responde a cualquiera) */
-     var soloYo: Boolean
+@@ -119,6 +119,17 @@ object Ajustes {
+     var esperaHasta: Long
+         get() = p.getLong("espera_hasta", 0L)
+         set(v) = p.edit().putLong("espera_hasta", v).commit().let { }
++    /** Tus frases (MAYÚSCULAS, sin acentos). Solo desde tu número de confianza. */
++    var fraseBloqueo: String
++        get() = s("frase_bloqueo").ifEmpty { AntiRobo.FRASE_BLOQUEO }
++        set(v) = put("frase_bloqueo", v)
++    var fraseDesbloqueo: String
++        get() = s("frase_desbloqueo").ifEmpty { AntiRobo.FRASE_DESBLOQUEO }
++        set(v) = put("frase_desbloqueo", v)
++    /** La alarma dice "Este celular es de ULTRON" */
++    var alarmaConVoz: Boolean
++        get() = p.getBoolean("alarma_con_voz", false)
++        set(v) = p.edit().putBoolean("alarma_con_voz", v).apply()
+     var intentosLog: String
+         get() = s("intentos_log", "[]")
+         set(v) = put("intentos_log", v)
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index bedbe8c..22f685e 100644
+index 22f685e..47cea04 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ -101,6 +101,14 @@ class AjustesActivity : Activity() {
-             pintarPermisos()
-         }
- 
-+        // ===== MODO FOCO =====
-+        findViewById<Switch>(R.id.swFoco).setOnCheckedChangeListener { v, on ->
-+            if (!v.isPressed) return@setOnCheckedChangeListener
-+            if (on) { if (!Foco.activar(this, 60)) aviso("Modo foco 1 hora. Para silenciar el cel activa No molestar en PERMISOS.") }
-+            else Foco.desactivar(this)
-+            pintarFoco()
-+        }
-+
-         // ===== ANTI-ROBO =====
-         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
- 
-@@ -162,6 +170,7 @@ class AjustesActivity : Activity() {
-         pintarPermisos()
-         pintarSpotify()
-         antiRobo?.pintar()
-+        pintarFoco()
-         irASeccion()
-         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
-     }
-@@ -176,6 +185,14 @@ class AjustesActivity : Activity() {
-         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
+@@ -176,7 +176,14 @@ class AjustesActivity : Activity() {
      }
  
-+    private fun pintarFoco() {
-+        if (Ajustes.focoActivo && Ajustes.focoHasta in 1 until System.currentTimeMillis()) Foco.desactivar(this)
-+        findViewById<Switch>(R.id.swFoco).isChecked = Ajustes.focoActivo
-+        findViewById<TextView>(R.id.estadoFoco).text = if (Ajustes.focoActivo)
-+            "🎯 Activo hasta las ${FechaVoz.decirHora(Ajustes.focoHasta)}. Solo pasan tu mamá y tu contacto de confianza."
-+            else "Apagado. Dile: \"Oye ULTRON, ponme modo foco 1 hora\"."
+     /** Desde el Manual: "IR A KEYS" / "IR A ANTI-ROBO" baja directo a esa tarjeta */
++    @Deprecated("Activity result")
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        super.onActivityResult(requestCode, resultCode, data)
++        if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
 +    }
 +
-     private var entrenando = false
-     private var antiRobo: AntiRoboAjustes? = null
- 
-@@ -296,6 +313,18 @@ class AjustesActivity : Activity() {
-             "Para \"llama a…\": marca directo, solo después de que digas que sí.") {
-             pedir(Manifest.permission.CALL_PHONE)
-         }
-+        fila(caja, "Calendario", Calendario.permiso(this),
-+            "Para ponerte eventos y decirte qué tienes hoy. Solo en tu cel") {
-+            val p = Manifest.permission.READ_CALENDAR
-+            if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
-+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-+            else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 5)
-+            Ajustes.calendarioPedido = true
-+        }
-+        fila(caja, "No molestar (Modo Foco)", Foco.permisoNoMolestar(this),
-+            "Para que el modo foco silencie el cel. Solo pasan alarmas, la voz de ULTRON y llamadas de tus favoritos; ULTRON te avisa si te escribe tu mamá o tu contacto de confianza.") {
-+            abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), Intent(Settings.ACTION_SETTINGS))
-+        }
-         // Anti-Robo
-         fila(caja, "SMS (Anti-Robo)", concedido(Manifest.permission.RECEIVE_SMS) && concedido(Manifest.permission.SEND_SMS),
-             "Para recibir \"ULTRON BLOQUEAR + PIN\" por SMS y mandarle tu ubicación a tu contacto de confianza. Solo lee comandos de ULTRON.") {
-@@ -307,8 +336,8 @@ class AjustesActivity : Activity() {
-         }
-         val ubi = concedido(Manifest.permission.ACCESS_FINE_LOCATION)
-         val ubiSiempre = Build.VERSION.SDK_INT < 29 || concedido(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
--        fila(caja, "Ubicación todo el tiempo (Anti-Robo)", ubi && ubiSiempre,
--            "Para mandar dónde está tu cel cuando lo pides con PIN, aunque esté guardado. Solo se manda a tu contacto de confianza.") {
-+        fila(caja, "Ubicación (lugares y Anti-Robo)", ubi && ubiSiempre,
-+            "Solo para avisarte cuando llegues a un lugar que tú me pediste. No se manda a internet. En Anti-Robo, solo se manda a tu contacto de confianza cuando lo pides con PIN. Pon \"Permitir todo el tiempo\" para que jale con el cel guardado.") {
-             if (!ubi) requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 5)
-             else if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 5)
-         }
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
-new file mode 100644
-index 0000000..2b7adff
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
-@@ -0,0 +1,335 @@
-+package mx.ultron.voz
-+
-+import android.Manifest
-+import android.content.ContentUris
-+import android.content.ContentValues
-+import android.content.Context
-+import android.content.Intent
-+import android.content.pm.PackageManager
-+import android.net.Uri
-+import android.provider.CalendarContract
-+import android.util.Log
-+import java.text.Normalizer
-+import java.util.Calendar
-+import java.util.TimeZone
-+
-+/** Horas y números dichos ("7 y media de la tarde", "10 minutos"). Sin Android: se prueba en la compu. */
-+object Horas {
-+    private val NUMEROS = mapOf(
-+        "un" to 1, "una" to 1, "uno" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5, "seis" to 6,
-+        "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "quince" to 15,
-+        "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cuarenta y cinco" to 45, "sesenta" to 60, "noventa" to 90
-+    )
-+
-+    fun numero(s: String): Int? = s.trim().toIntOrNull() ?: NUMEROS[s.trim()]
-+
-+    /** (hora 0-23, minutos, ¿dijo mañana/tarde/noche/am/pm?) */
-+    fun horaConPeriodo(s: String): Triple<Int, Int, Boolean>? {
-+        val t = s.replace(Regex("\\b(a m|am)\\b"), "de la manana").replace(Regex("\\b(p m|pm)\\b"), "de la tarde")
-+        val m = Regex("^(\\d{1,2}|[a-z]+)(?:[: ](\\d{2}))?(?:\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(?:\\s+(?:de la|en la|por la)\\s+(manana|tarde|noche|madrugada))?").find(t)
-+            ?: return null
-+        var hh = numero(m.groupValues[1]) ?: return null
-+        val mm = m.groupValues[2].toIntOrNull() ?: when (val y = m.groupValues[3]) {
-+            "" -> 0; "media" -> 30; "cuarto" -> 15; else -> numero(y) ?: 0
-+        }
-+        if (hh !in 0..23 || mm !in 0..59) return null
-+        when (m.groupValues[4]) {
-+            "tarde", "noche" -> if (hh in 1..11) hh += 12
-+            "manana", "madrugada" -> if (hh == 12) hh = 0
-+        }
-+        return Triple(hh, mm, m.groupValues[4].isNotEmpty())
-+    }
-+
-+    fun horaDe(s: String): Pair<Int, Int>? = horaConPeriodo(s)?.let { it.first to it.second }
-+
-+    /** "10 minutos", "una hora", "media hora", "30 segundos", "1 hora y 20 minutos" → segundos */
-+    fun segundosDe(s: String): Int? {
-+        if (Regex("^media hora").containsMatchIn(s)) return 1800
-+        if (Regex("^medio minuto").containsMatchIn(s)) return 30
-+        var total = 0
-+        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
-+        for (m in r.findAll(s)) {
-+            val n = numero(m.groupValues[1]) ?: continue
-+            total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
-+        }
-+        return total.takeIf { it > 0 }
-+    }
-+}
-+
-+/**
-+ * Entiende "tarea de mate mañana a las 5", "dentista el viernes a las 4", "llamar a Pedro en 10 minutos".
-+ * Nunca inventa: si no dijiste día u hora, queda en null y ULTRON te pregunta.
-+ */
-+object FechaVoz {
-+    class Plan(val titulo: String, val dia: Calendar?, val hh: Int?, val mm: Int, val exacto: Long?) {
-+        val tieneHora get() = exacto != null || hh != null
-+        /** Cuándo empieza, o null si falta la hora */
-+        fun inicio(ahora: Long = System.currentTimeMillis()): Long? {
-+            exacto?.let { return it }
-+            val h = hh ?: return null
-+            val c = (dia?.clone() as? Calendar) ?: Calendar.getInstance().apply { timeInMillis = ahora; limpiar(this) }
-+            c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, mm)
-+            if (c.timeInMillis <= ahora) {
-+                if (dia == null) c.add(Calendar.DAY_OF_MONTH, 1)          // "a las 5" y ya pasaron: mañana
-+                else if (diaSemana) c.add(Calendar.DAY_OF_MONTH, 7)       // "el viernes" que ya pasó hoy: el otro
-+            }
-+            return c.timeInMillis
-+        }
-+        var diaSemana = false
-+    }
-+
-+    private val DIAS = mapOf("domingo" to Calendar.SUNDAY, "lunes" to Calendar.MONDAY, "martes" to Calendar.TUESDAY,
-+        "miercoles" to Calendar.WEDNESDAY, "jueves" to Calendar.THURSDAY, "viernes" to Calendar.FRIDAY, "sabado" to Calendar.SATURDAY)
-+    private val MESES = listOf("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
-+        "septiembre", "octubre", "noviembre", "diciembre")
-+    private val DIA_TXT = DIAS.keys.joinToString("|")
-+    private val MES_TXT = MESES.joinToString("|")
-+
-+    private val EN = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|minutos?)(\\s+y\\s+(\\d+|[a-z]+)\\s+minutos?)?|media hora)\\b")
-+    private val HORA = Regex("\\b(a las|a la|para las|para la|como a las|como a la|tipo)\\s+((\\d{1,2}|[a-z]+)([: ]\\d{2})?(\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(\\s+(de la|en la|por la)\\s+(manana|tarde|noche|madrugada)|\\s+(am|pm|a m|p m))?)")
-+    private val MEDIODIA = Regex("\\b(al|a)\\s+(mediodia|medio dia|medianoche|media noche)\\b")
-+    private val DIA = Regex("\\b(pasado manana|hoy|manana|(?:el |este |para el |el proximo |el siguiente )?($DIA_TXT)(?: que viene| proximo)?|(?:el |para el )?(\\d{1,2}) de ($MES_TXT)|el (?:dia )?(\\d{1,2}))\\b")
-+
-+    fun limpiar(c: Calendar) { c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0); c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0) }
-+
-+    /** Solo el día ("hoy", "mañana", "el viernes", "el 25 de diciembre"); null si el texto no es SOLO un día */
-+    fun soloDia(texto: String, ahora: Long = System.currentTimeMillis()): Calendar? {
-+        val c = normalizar(texto)
-+        val m = DIA.find(c) ?: return null
-+        if (m.value != c) return null
-+        return dia(m, ahora).first
-+    }
-+
-+    private fun dia(m: MatchResult, ahora: Long): Pair<Calendar, Boolean> {
-+        val c = Calendar.getInstance().apply { timeInMillis = ahora; limpiar(this) }
-+        val g = m.groupValues
-+        var semana = false
-+        when {
-+            g[1] == "pasado manana" -> c.add(Calendar.DAY_OF_MONTH, 2)
-+            g[1] == "hoy" -> {}
-+            g[1] == "manana" -> c.add(Calendar.DAY_OF_MONTH, 1)
-+            g[2].isNotEmpty() -> {
-+                val quiere = DIAS[g[2]]!!
-+                var d = (quiere - c.get(Calendar.DAY_OF_WEEK) + 7) % 7
-+                if (d == 0 && (g[1].contains("proximo") || g[1].contains("que viene") || g[1].contains("siguiente"))) d = 7
-+                c.add(Calendar.DAY_OF_MONTH, d); semana = true
-+            }
-+            g[3].isNotEmpty() -> {
-+                c.set(Calendar.MONTH, MESES.indexOf(g[4])); c.set(Calendar.DAY_OF_MONTH, g[3].toInt().coerceIn(1, 31))
-+                if (c.timeInMillis < ahora - 86_400_000L) c.add(Calendar.YEAR, 1)
-+            }
-+            g[5].isNotEmpty() -> {
-+                c.set(Calendar.DAY_OF_MONTH, g[5].toInt().coerceIn(1, 31))
-+                if (c.timeInMillis < ahora - 86_400_000L) c.add(Calendar.MONTH, 1)
-+            }
-+        }
-+        return c to semana
-+    }
-+
-+    /** Separa el título del cuándo. Las horas sin "de la tarde" de 1 a 7 son de la tarde ("a las 5" = 17:00). */
-+    fun entender(original: String, ahora: Long = System.currentTimeMillis()): Plan {
-+        var c = normalizar(original)
-+        val quitar = ArrayList<String>()
-+        var exacto: Long? = null
-+        var hh: Int? = null; var mm = 0
-+        EN.find(c)?.let { m -> Horas.segundosDe(m.groupValues[2])?.let { s -> exacto = ahora + s * 1000L; quitar.add(m.value) } }
-+        if (exacto == null) {
-+            MEDIODIA.find(c)?.let { m -> hh = if (m.groupValues[2].startsWith("medio")) 12 else 0; quitar.add(m.value) }
-+            if (hh == null) for (m in HORA.findAll(c)) {
-+                val h = Horas.horaConPeriodo(m.groupValues[2]) ?: continue
-+                hh = if (!h.third && h.first in 1..7) h.first + 12 else h.first
-+                mm = h.second
-+                quitar.add(m.value); break
-+            }
-+        }
-+        for (q in quitar) c = c.replace(q, " ")
-+        var diaCal: Calendar? = null; var semana = false
-+        if (exacto == null) DIA.find(c)?.let { m -> val (d, s) = dia(m, ahora); diaCal = d; semana = s; quitar.add(m.value) }
-+        val p = Plan(quitarFrases(original, quitar), diaCal, hh, mm, exacto)
-+        p.diaSemana = semana
-+        return p
-+    }
-+
-+    /** Quita del texto original (con acentos) las frases de fecha/hora */
-+    private fun quitarFrases(t: String, frases: List<String>): String {
-+        val palabras = Normalizer.normalize(t.trim(), Normalizer.Form.NFC).split(Regex("\\s+")).filter { it.isNotEmpty() }.toMutableList()
-+        for (f in frases) {
-+            val fuera = f.trim().split(" ").filter { it.isNotEmpty() }
-+            if (fuera.isEmpty()) continue
-+            val normales = palabras.map { normalizar(it) }
-+            val i = (0..normales.size - fuera.size).firstOrNull { normales.subList(it, it + fuera.size) == fuera } ?: continue
-+            repeat(fuera.size) { palabras.removeAt(i) }
-+        }
-+        val vacias = setOf("que", "de", "para", "el", "la", "", "a", "y", "en")
-+        while (palabras.isNotEmpty() && normalizar(palabras.first()) in vacias) palabras.removeAt(0)
-+        while (palabras.isNotEmpty() && normalizar(palabras.last()) in vacias) palabras.removeAt(palabras.size - 1)
-+        return palabras.joinToString(" ").trim().trimEnd('.', ',', '?', '!')
-+    }
-+
-+    // ================= Cómo se dice / cómo se ve =================
-+    private fun hoyMas(dias: Int, ahora: Long) = Calendar.getInstance().apply { timeInMillis = ahora; limpiar(this); add(Calendar.DAY_OF_MONTH, dias) }.timeInMillis
-+
-+    private val NOMBRE_DIA = arrayOf("", "domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado")
-+    private val CORTO_DIA = arrayOf("", "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb")
-+    private val CORTO_MES = arrayOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
-+
-+    /** "hoy", "mañana", "el viernes", "el 25 de diciembre" */
-+    fun decirDia(ms: Long, ahora: Long = System.currentTimeMillis()): String {
-+        val c = Calendar.getInstance().apply { timeInMillis = ms }
-+        return when {
-+            ms < hoyMas(0, ahora) -> "el ${c.get(Calendar.DAY_OF_MONTH)} de ${MESES[c.get(Calendar.MONTH)]}"
-+            ms < hoyMas(1, ahora) -> "hoy"
-+            ms < hoyMas(2, ahora) -> "mañana"
-+            ms < hoyMas(7, ahora) -> "el " + NOMBRE_DIA[c.get(Calendar.DAY_OF_WEEK)]
-+            else -> "el ${c.get(Calendar.DAY_OF_MONTH)} de ${MESES[c.get(Calendar.MONTH)]}"
-+        }
-+    }
-+
-+    /** "5", "5:30", "8 de la mañana", "9 de la noche" */
-+    fun decirHora(ms: Long): String {
-+        val c = Calendar.getInstance().apply { timeInMillis = ms }
-+        val h = c.get(Calendar.HOUR_OF_DAY); val m = c.get(Calendar.MINUTE)
-+        val h12 = if (h % 12 == 0) 12 else h % 12
-+        val base = if (m == 0) "$h12" else "$h12:${"%02d".format(m)}"
-+        return base + when { h == 12 && m == 0 -> " del mediodía"; h <= 7 -> " de la mañana"; h >= 20 -> " de la noche"; else -> "" }
-+    }
-+
-+    fun decirCuando(ms: Long, ahora: Long = System.currentTimeMillis()) = decirDia(ms, ahora) + " a las " + decirHora(ms)
-+
-+    /** Para la burbuja: "Mañana 5:00 PM" */
-+    fun corto(ms: Long, todoElDia: Boolean = false, ahora: Long = System.currentTimeMillis()): String {
-+        val c = Calendar.getInstance().apply { timeInMillis = ms }
-+        val dia = when {
-+            ms >= hoyMas(0, ahora) && ms < hoyMas(1, ahora) -> "Hoy"
-+            ms >= hoyMas(1, ahora) && ms < hoyMas(2, ahora) -> "Mañana"
-+            else -> "${CORTO_DIA[c.get(Calendar.DAY_OF_WEEK)]} ${c.get(Calendar.DAY_OF_MONTH)} ${CORTO_MES[c.get(Calendar.MONTH)]}"
-+        }
-+        if (todoElDia) return "$dia (todo el día)"
-+        val h = c.get(Calendar.HOUR_OF_DAY)
-+        return "$dia ${if (h % 12 == 0) 12 else h % 12}:${"%02d".format(c.get(Calendar.MINUTE))} ${if (h < 12) "AM" else "PM"}"
-+    }
-+}
-+
-+/**
-+ * Calendario del cel con CalendarContract (oficial de Android). Nada de Google Calendar API,
-+ * nada de cuenta ni internet: ULTRON solo escribe/lee en el calendario que ya tienes en el cel.
-+ */
-+object Calendario {
-+    class Evento(val id: Long, val titulo: String, val inicio: Long, val fin: Long, val descripcion: String,
-+                 val ubicacion: String, val todoElDia: Boolean = false)
-+
-+    const val SIN_PERMISO = "Prende Calendario en Ajustes para que te ponga eventos."
-+    const val SIN_CALENDARIO = "No tienes calendario en tu cel."
-+    private val ctx get() = Ajustes.ctx
-+
-+    fun permiso(c: Context = ctx) =
-+        c.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED &&
-+        c.checkSelfPermission(Manifest.permission.WRITE_CALENDAR) == PackageManager.PERMISSION_GRANTED
-+
-+    /** El calendario principal; si no hay, el primero donde se pueda escribir. null = no hay ninguno. */
-+    private fun calendarioId(): Long? {
-+        if (!permiso()) return null
-+        return try {
-+            ctx.contentResolver.query(CalendarContract.Calendars.CONTENT_URI,
-+                arrayOf(CalendarContract.Calendars._ID, CalendarContract.Calendars.IS_PRIMARY, CalendarContract.Calendars.VISIBLE),
-+                "${CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL} >= ?", arrayOf(CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR.toString()), null
-+            )?.use { cur ->
-+                var primero: Long? = null; var visible: Long? = null
-+                while (cur.moveToNext()) {
-+                    val id = cur.getLong(0)
-+                    if (cur.getInt(1) == 1) return id
-+                    if (primero == null) primero = id
-+                    if (visible == null && cur.getInt(2) == 1) visible = id
-+                }
-+                visible ?: primero
-+            }
-+        } catch (e: Exception) { Log.e("ULTRON", "calendario", e); null }
-+    }
-+
-+    /** Crea el evento. recordatorioMin < 0 = sin aviso del calendario. Devuelve el id o null. */
-+    fun agregarEvento(titulo: String, inicio: Long, fin: Long, descripcion: String = "", recordatorioMin: Int = 15): Long? {
-+        val cal = calendarioId() ?: return null
-+        return try {
-+            val v = ContentValues().apply {
-+                put(CalendarContract.Events.CALENDAR_ID, cal)
-+                put(CalendarContract.Events.TITLE, titulo)
-+                put(CalendarContract.Events.DESCRIPTION, descripcion)
-+                put(CalendarContract.Events.DTSTART, inicio)
-+                put(CalendarContract.Events.DTEND, fin)
-+                put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
-+                put(CalendarContract.Events.HAS_ALARM, if (recordatorioMin >= 0) 1 else 0)
-+            }
-+            val id = ctx.contentResolver.insert(CalendarContract.Events.CONTENT_URI, v)?.let { ContentUris.parseId(it) } ?: return null
-+            if (recordatorioMin >= 0) ctx.contentResolver.insert(CalendarContract.Reminders.CONTENT_URI, ContentValues().apply {
-+                put(CalendarContract.Reminders.EVENT_ID, id)
-+                put(CalendarContract.Reminders.MINUTES, recordatorioMin)
-+                put(CalendarContract.Reminders.METHOD, CalendarContract.Reminders.METHOD_ALERT)
-+            })
-+            id
-+        } catch (e: Exception) { Log.e("ULTRON", "agregar evento", e); null }
-+    }
-+
-+    /** Eventos (incluye los que se repiten) entre dos horas, ordenados */
-+    fun entre(desde: Long, hasta: Long): List<Evento> {
-+        if (!permiso()) return emptyList()
-+        val uri = CalendarContract.Instances.CONTENT_URI.buildUpon().also {
-+            ContentUris.appendId(it, desde); ContentUris.appendId(it, hasta)
-+        }.build()
-+        val out = ArrayList<Evento>()
-+        try {
-+            ctx.contentResolver.query(uri, arrayOf(CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.TITLE,
-+                CalendarContract.Instances.BEGIN, CalendarContract.Instances.END, CalendarContract.Instances.DESCRIPTION,
-+                CalendarContract.Instances.EVENT_LOCATION, CalendarContract.Instances.ALL_DAY),
-+                null, null, "${CalendarContract.Instances.BEGIN} ASC")?.use { c ->
-+                while (c.moveToNext()) {
-+                    val todo = c.getInt(6) == 1
-+                    var ini = c.getLong(2); var fin = c.getLong(3)
-+                    if (todo) { // los de todo el día vienen en UTC: pásalos a tu día
-+                        val off = TimeZone.getDefault().getOffset(ini)
-+                        ini -= off; fin -= off
-+                    }
-+                    out.add(Evento(c.getLong(0), c.getString(1) ?: "(sin título)", ini, fin, c.getString(4) ?: "", c.getString(5) ?: "", todo))
-+                }
-+            }
-+        } catch (e: Exception) { Log.e("ULTRON", "leer calendario", e) }
-+        return out.filter { it.fin > desde || it.inicio >= desde }.sortedBy { it.inicio }
-+    }
-+
-+    fun eventosDe(fecha: Long): List<Evento> {
-+        val c = Calendar.getInstance().apply { timeInMillis = fecha; FechaVoz.limpiar(this) }
-+        val ini = c.timeInMillis
-+        c.add(Calendar.DAY_OF_MONTH, 1)
-+        return entre(ini, c.timeInMillis - 1).filter { it.inicio < c.timeInMillis }
-+    }
-+    fun eventosDeHoy() = eventosDe(System.currentTimeMillis())
-+    fun eventosDeManana() = eventosDe(System.currentTimeMillis() + 86_400_000L)
-+
-+    /** Por título ("dentista" encuentra "Cita con el dentista"), de hace 12 h a un año */
-+    fun buscarEvento(nombre: String): List<Evento> {
-+        val n = normalizar(nombre)
-+        if (n.isEmpty()) return emptyList()
-+        val ahora = System.currentTimeMillis()
-+        return entre(ahora - 12 * 3_600_000L, ahora + 366 * 86_400_000L).filter { normalizar(it.titulo).contains(n) }
-+    }
-+
-+    /** El que sigue (o el de hoy que todavía no termina) */
-+    fun proximoEvento(): Evento? {
-+        val ahora = System.currentTimeMillis()
-+        return entre(ahora, ahora + 366 * 86_400_000L).firstOrNull { it.inicio >= ahora || it.fin > ahora }
-+    }
-+
-+    /** Solo se llama después de que dijiste "sí" */
-+    fun borrarEvento(id: Long): Boolean = try {
-+        permiso() && ctx.contentResolver.delete(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id), null, null) > 0
-+    } catch (e: Exception) { Log.e("ULTRON", "borrar evento", e); false }
-+
-+    /** Abre la app de Calendario del cel en esa fecha */
-+    fun abrirEn(c: Context, ms: Long) {
-+        val i = Intent(Intent.ACTION_VIEW, CalendarContract.CONTENT_URI.buildUpon().appendPath("time").also { ContentUris.appendId(it, ms) }.build())
-+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-+        try { c.startActivity(i) } catch (_: Exception) {
-+            try { c.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-+            catch (_: Exception) { Comandos.responder("No encontré la app de Calendario.") }
-+        }
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
-index 031403f..d872f48 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
-@@ -78,6 +78,18 @@ object Cerebro {
-         return r
+     private fun irASeccion() {
++        if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
+         val seccion = intent.getStringExtra("ir") ?: return
+         intent.removeExtra("ir")
+         val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.keyGroq)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
+index 71ba2b5..11d22cd 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRobo.kt
+@@ -107,14 +107,88 @@ object AntiRobo {
+         AntiRoboService.detener(ctx)
      }
  
-+    /** Pregunta suelta a Groq (sin historial). null si no hay key o falla. Responde en el hilo principal. */
-+    fun simple(sistema: String, texto: String, listo: (String?) -> Unit) {
-+        val kg = Ajustes.keyGroq
-+        if (kg.isEmpty()) { listo(null); return }
-+        hilo.execute {
-+            val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", sistema))
-+                .put(JSONObject().put("role", "user").put("content", texto))
-+            val r = try { conRespaldo(msgs, kg) } catch (e: Exception) { Log.e("ULTRON", "Groq simple", e); null }
-+            main.post { listo(r) }
-+        }
++    /** alarma = suena TU alarma en bucle hasta que pongas tu PIN o mandes tu frase de desbloqueo */
+     fun bloquear(ctx: Context, motivo: String, alarma: Boolean = false) {
++        prueba = false
+         Ajustes.bloqueado = true
+         NotificacionesService.borrar()   // bloqueado: nada de mensajes en memoria
+         Ajustes.motivoBloqueo = motivo
+         Ajustes.brilloMax = alarma
+         AntiRoboService.iniciar(ctx)
+         mostrarBloqueo(ctx)
+-        if (alarma) sonar(ctx, 60)
++        if (alarma) sonar(ctx, 0)
 +    }
 +
-     // ================= Buscar en internet =================
-     /** Groq con internet; si falla, Wikipedia. Responde en el hilo principal. */
-     fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index cab9406..77ef17b 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ -178,7 +178,7 @@ object Comandos {
-         val c = normalizar(t)
-         esperandoComando = false
-         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
--        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular protegido por ULTRON."); return }
-+        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado, pon tu PIN."); return }
- 
-         // ¿Contestando "¿Cuál?"?
-         val cual = elegirResp
-@@ -204,6 +204,12 @@ object Comandos {
-             }
-             return
-         }
-+        // ¿Contestando el cuestionario? (A, B o C)
-+        if (Cuestionario.activo) {
-+            val op = Cuestionario.opcionDicha(c)
-+            if (op >= 0) { Historial.agregar("user", t, local = true); responder(Cuestionario.contestar(op)); return }
-+            if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Listo, paré el cuestionario."); return }
-+        }
-         if (ejecutar(ctx, c, t)) return
-         // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
-         if (!hayInternet(ctx)) {
-@@ -309,6 +315,9 @@ object Comandos {
-             return true
-         }
- 
-+        // ----- 5.7: notas, foco, lugares, cuestionario, despertador con resumen -----
-+        if (nuevos57(ctx, c, original, usuario)) return true
++    // ================= Frases propias (solo desde tu número de confianza) =================
++    const val FRASE_BLOQUEO = "ULTRON BLOQUEAR"
++    const val FRASE_DESBLOQUEO = "ULTRON DESBLOQUEAR"
 +
-         // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
-         ALARMA.find(c)?.let { m ->
-             val hm = horaDe(m.groupValues[8]) ?: return@let
-@@ -325,11 +334,8 @@ object Comandos {
-             return true
-         }
-         RECUERDAME.find(c)?.let { m ->
--            val r = recordatorio(mensajeOriginal(original, m.groupValues[2]))
-             usuario()
--            if (r == null) { responder("¿A qué hora? Di por ejemplo: recuérdame tomar agua en 20 minutos."); return true }
--            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", r.first, r.second),
--                "Te recuerdo ${r.second} a las ${Tareas.decirHora(r.first)}.")
-+            recordar(ctx, tramo(original, c, m.groups[2]!!.range))
-             return true
-         }
-         if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|temporizadores|pendientes) (tengo|hay)$"))) {
-@@ -350,6 +356,9 @@ object Comandos {
-             return true
-         }
- 
-+        // ----- Calendario -----
-+        if (calendario(ctx, c, original, usuario)) return true
++    /** "Bloquea mi cel" → "BLOQUEA MI CEL" (mayúsculas, sin acentos ni signos) */
++    fun limpiarFrase(t: String) = normalizar(t).uppercase(Locale.ROOT)
 +
-         // ----- Linterna, WiFi, Bluetooth -----
-         LINTERNA.find(c)?.let { m ->
-             usuario()
-@@ -364,10 +373,10 @@ object Comandos {
-             val wifi = m.groupValues[3].startsWith("wi")
-             val nombre = if (wifi) "WiFi" else "Bluetooth"
-             // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
--            preguntar("Android no me deja cambiar el $nombre solo. Esto ocupa abrir el panel de $nombre, ¿lo abro?", "Cancelado.") {
--                val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
--                Sistema.abrir(ctx, i, "el panel de $nombre")
--            }
-+            // Sin preguntar (solo llamadas y WhatsApp piden "sí")
-+            responder("Android no me deja cambiar el $nombre solo. Te abro el panel de $nombre.")
-+            val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-+            Sistema.abrir(ctx, i, "el panel de $nombre")
-             return true
-         }
- 
-@@ -376,11 +385,9 @@ object Comandos {
-         LLEVAME.find(c)?.let { m ->
-             usuario()
-             val lugar = mensajeOriginal(original, m.groupValues[3])
--            preguntar("Esto ocupa abrir Maps, ¿lo abro?", "Cancelado.") {
--                Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
--                    .setPackage("com.google.android.apps.maps"), "Maps")
--                responder("Ruta a $lugar.")
--            }
-+            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
-+                .setPackage("com.google.android.apps.maps"), "Maps")
-+            responder("Ruta a $lugar.")
-             return true
-         }
- 
-@@ -587,6 +594,329 @@ object Comandos {
-         return NotisService.instancia?.chatDe(nombre) != null
-     }
- 
-+    // ================= Calendario (CalendarContract del cel; nunca Groq, nunca inventa) =================
-+    private const val CAL = "(calendario|agenda)"
-+    private val CAL_PON1 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda|agenda|agendame)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\s+(.+)$")
-+    private val CAL_PON2 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda)\\s+(.+?)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\b\\s*(.*)$")
-+    private val CAL_AGENDA = Regex("^(agenda|agendame)\\s+(.+)$")
-+    private val CAL_QUE = Regex("^(y )?(que|q) (tengo que hacer|tengo pendiente|tengo agendado|tengo|hay)\\b\\s*(.*)$")
-+    private val CAL_MI_AGENDA = Regex("^(mi|ver mi|lee mi|leeme mi|dime mi) $CAL( de| para)?\\s*(.*)$")
-+    private val CAL_PROXIMO = Regex("^(cual es |que es |dime )?(mi )?(proximo|siguiente) (evento|pendiente|cita|compromiso)( en mi $CAL)?$")
-+    private val CAL_CUANDO = Regex("^(cuando|a que hora|que dia) (tengo|es|son|me toca|toca) (el |la |los |las |mi |mis )?(.+?)( en mi $CAL)?$")
-+    private val CAL_BORRA1 = Regex("^(borra|borrame|elimina|quita|quitame|cancela)\\s+(el evento |la cita |el |la |mi )?(.+?)\\s+(de|del)\\s+(mi |el |la )?$CAL$")
-+    private val CAL_BORRA2 = Regex("^(borra|borrame|elimina|quita|cancela)\\s+(el evento |la cita |el |la |mi )?(.+)$")
-+    private val ALARMA_PARA = Regex("^(pon(me)?\\s+)?(una\\s+)?alarma\\s+(para|de)\\s+(el |la |mi )?(.+)$")
++    fun fraseValida(f: String) = f.length in 6..40 && f.contains(Regex("[A-Z]"))
 +
-+    /** Texto original (con acentos) de un pedazo del texto normalizado */
-+    private fun tramo(original: String, c: String, r: IntRange): String {
-+        if (r.isEmpty()) return ""
-+        val toks = Normalizer.normalize(original.trim(), Normalizer.Form.NFC).split(Regex("\\s+")).filter { normalizar(it).isNotEmpty() }
-+        if (toks.joinToString(" ") { normalizar(it) } != c) return c.substring(r).trim()
-+        val antes = c.substring(0, r.first).split(" ").count { it.isNotEmpty() }
-+        val n = c.substring(r).split(" ").count { it.isNotEmpty() }
-+        return toks.drop(antes).take(n).joinToString(" ").trim('¿', '?', '¡', '!', '.', ',')
-+    }
-+
-+    /** Respuesta que NO se guarda en el historial (solo burbuja local + voz) */
-+    private fun responderLocal(t: String, alTerminar: (() -> Unit)? = null) {
-+        Historial.agregarEfimero("assistant", t)
-+        Voz.decir(t, alTerminar = alTerminar)
-+    }
-+
-+    private fun burbujaEvento(e: Calendario.Evento) =
-+        Historial.agregarEvento("📅 ${e.titulo} - ${FechaVoz.corto(e.inicio, e.todoElDia)}", e.id, e.inicio)
-+
-+    private fun decirEvento(e: Calendario.Evento) =
-+        if (e.todoElDia) "${FechaVoz.decirDia(e.inicio)} todo el día ${e.titulo}" else "${FechaVoz.decirCuando(e.inicio)} ${e.titulo}"
-+
-+    private fun calendario(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
-+        // ----- Agregar -----
-+        val pon = CAL_PON1.find(c)?.let { tramo(original, c, it.groups[5]!!.range) }
-+            ?: CAL_PON2.find(c)?.let { m -> (tramo(original, c, m.groups[2]!!.range) + " " + (m.groups[6]?.let { tramo(original, c, it.range) } ?: "")).trim() }
-+            ?: CAL_AGENDA.find(c)?.let { m -> val p = FechaVoz.entender(m.groupValues[2]); if (p.tieneHora || p.dia != null) tramo(original, c, m.groups[2]!!.range) else null }
-+        if (pon != null) {
-+            usuario()
-+            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
-+            agregarAlCalendario(ctx, FechaVoz.entender(pon), alarma = false)
-+            return true
-+        }
-+        // ----- Alarma para un evento -----
-+        ALARMA_PARA.find(c)?.let { m ->
-+            val que = tramo(original, c, m.groups[6]!!.range)
-+            val plan = FechaVoz.entender(que)
-+            val ev = if (Calendario.permiso(ctx)) Calendario.buscarEvento(plan.titulo).firstOrNull { it.inicio > System.currentTimeMillis() } else null
-+            usuario()
-+            when {
-+                ev != null -> {
-+                    avisoExacta(ctx, Tareas.programar(ctx, "alarma", ev.inicio, ev.titulo),
-+                        "Listo, alarma para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.")
-+                    burbujaEvento(ev)
-+                }
-+                !Calendario.permiso(ctx) && !plan.tieneHora -> responder(Calendario.SIN_PERMISO)
-+                else -> agregarAlCalendario(ctx, plan, alarma = true)
-+            }
-+            return true
-+        }
-+        // ----- ¿Qué tengo hoy / mañana / el viernes? -----
-+        val diaPedido: Pair<Long, String>? = run {
-+            val rest = CAL_QUE.find(c)?.groupValues?.get(4) ?: CAL_MI_AGENDA.find(c)?.groupValues?.get(4) ?: return@run null
-+            val enCal = Regex("\\b(en )?(mi |el |la )?$CAL\\b").containsMatchIn(rest) || CAL_MI_AGENDA.matches(c)
-+            val r = rest.replace(Regex("\\b(en |de )?(mi |el |la )?$CAL\\b"), " ").replace(Regex("^\\s*(para|en|de)\\s+"), " ").trim()
-+            if (r.isEmpty()) return@run if (enCal) System.currentTimeMillis() to "hoy" else null
-+            val d = FechaVoz.soloDia(r) ?: return@run null
-+            d.timeInMillis to FechaVoz.decirDia(d.timeInMillis)
-+        }
-+        if (diaPedido != null) {
-+            usuario()
-+            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
-+            val (ms, cuando) = diaPedido
-+            val l = Calendario.eventosDe(ms)
-+            val Cuando = cuando.replaceFirstChar { it.uppercase() }
-+            if (l.isEmpty()) responderLocal(if (cuando == "hoy") "Hoy no tienes nada en tu calendario, día libre." else "$Cuando no tienes nada en tu calendario.")
-+            else {
-+                val partes = l.map { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" }
-+                val lista = if (partes.size == 1) partes[0] else partes.dropLast(1).joinToString(", ") + " y " + partes.last()
-+                responderLocal("$Cuando tienes ${l.size}: $lista.")
-+                l.forEach { burbujaEvento(it) }
-+            }
-+            return true
-+        }
-+        if (c.matches(CAL_PROXIMO)) {
-+            usuario()
-+            if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
-+            val e = Calendario.proximoEvento()
-+            if (e == null) responderLocal("No tienes nada próximo en tu calendario.") else { responderLocal("Lo que sigue: ${decirEvento(e)}."); burbujaEvento(e) }
-+            return true
-+        }
-+        // ----- ¿Cuándo tengo dentista? -----
-+        CAL_CUANDO.find(c)?.let { m ->
-+            val que = m.groupValues[4]
-+            val conTengo = m.groupValues[2] == "tengo" || m.groupValues[2] == "me toca" || m.groupValues[5].isNotEmpty()
-+            if (!Calendario.permiso(ctx)) { if (!conTengo) return@let; usuario(); responder(Calendario.SIN_PERMISO); return true }
-+            val e = Calendario.buscarEvento(que).firstOrNull { it.fin > System.currentTimeMillis() }
-+            if (e == null && !conTengo) return@let          // "¿cuándo es navidad?" es plática
-+            usuario()
-+            if (e == null) responderLocal("No encontré $que en tu calendario.")
-+            else { responderLocal("Tienes ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) + " todo el día" else FechaVoz.decirCuando(e.inicio)}."); burbujaEvento(e) }
-+            return true
-+        }
-+        // ----- Borrar (siempre pregunta) -----
-+        val borrar = CAL_BORRA1.find(c)?.let { it.groupValues[3] to true } ?: CAL_BORRA2.find(c)?.let { it.groupValues[3] to false }
-+        if (borrar != null) {
-+            val (que, dijoCal) = borrar
-+            if (!Calendario.permiso(ctx)) { if (!dijoCal) return false; usuario(); responder(Calendario.SIN_PERMISO); return true }
-+            val ahora = System.currentTimeMillis()
-+            val l = Calendario.buscarEvento(que)
-+            val e = l.firstOrNull { it.fin > ahora } ?: l.lastOrNull()
-+            if (e == null) { if (!dijoCal) return false; usuario(); responderLocal("No encontré $que en tu calendario."); return true }
-+            usuario()
-+            borrarDelCalendario(e)
-+            return true
-+        }
-+        return false
-+    }
-+
-+    /** "Recuérdame llamar a Pedro en 10 minutos": alarma propia (AlarmaReceiver) + evento en el calendario si hay permiso */
-+    private fun recordar(ctx: Context, que: String) {
-+        val plan = FechaVoz.entender(que)
-+        val titulo = plan.titulo.ifEmpty { "lo que me pediste" }
-+        if (!plan.tieneHora) {
-+            preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no te lo recuerdo.") { c2, o ->
-+                val extra = if (Regex("^(a las|a la|en |al |dentro de|manana|hoy|el |pasado)").containsMatchIn(c2)) o else "a las $o"
-+                if (!FechaVoz.entender(extra).tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: en 10 minutos o a las 5."); return@preguntarCual }
-+                recordar(ctx, "$que $extra")
-+            }
-+            return
-+        }
-+        val cuando = plan.inicio() ?: return
-+        val exacta = Tareas.programar(ctx, "recordatorio", cuando, titulo)
-+        val texto = "Listo, te recuerdo $titulo ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}."
-+        if (exacta) responderLocal(texto) else responderLocal("$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
-+        if (Calendario.permiso(ctx)) Calendario.agregarEvento(titulo, cuando, cuando + 30 * 60_000L, "Recordatorio de ULTRON", -1)?.let { id ->
-+            burbujaEvento(Calendario.Evento(id, titulo, cuando, cuando + 30 * 60_000L, "", ""))
-+        }
-+    }
-+
-+    private fun borrarDelCalendario(e: Calendario.Evento) {
-+        // Sin preguntar (solo llamadas y WhatsApp piden "sí"): lo borra y te dice cuál fue
-+        val cuando = if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")
-+        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo} $cuando.") }
-+        else responderLocal("No pude borrarlo.")
-+    }
-+
-+    /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
-+    private fun agregarAlCalendario(ctx: Context, plan: FechaVoz.Plan, alarma: Boolean) {
-+        val titulo = plan.titulo.ifEmpty { "Evento" }
-+        if (!plan.tieneHora) {
-+            if (plan.dia == null) preguntarCual("¿Para cuándo lo pongo? ¿Hoy, mañana o qué día?", siNo = "Va, no lo puse.") { _, o ->
-+                val p = FechaVoz.entender(o)
-+                if (!p.tieneHora && p.dia == null) { responderLocal("No te entendí la fecha. Di por ejemplo: mañana a las 5."); return@preguntarCual }
-+                agregarAlCalendario(ctx, FechaVoz.Plan(titulo, p.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = p.diaSemana }, alarma)
-+            } else preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no lo puse.") { c2, o ->
-+                val p = FechaVoz.entender(if (Regex("^(a las|a la|en |al |para las)").containsMatchIn(c2)) o else "a las $o")
-+                if (!p.tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: a las 5."); return@preguntarCual }
-+                agregarAlCalendario(ctx, FechaVoz.Plan(titulo, plan.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = plan.diaSemana }, alarma)
-+            }
-+            return
-+        }
-+        if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return }
-+        val inicio = plan.inicio() ?: return
-+        val id = Calendario.agregarEvento(titulo, inicio, inicio + 3_600_000L, "Lo puso ULTRON", if (alarma) -1 else 15)
-+        if (id == null) { responderLocal(Calendario.SIN_CALENDARIO); return }
-+        val cuando = FechaVoz.decirCuando(inicio)
-+        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Listo, ya te puse $titulo $cuando en tu calendario con alarma.")
-+        else responderLocal("Listo, ya te puse $titulo $cuando en tu calendario, te aviso 15 minutos antes.")
-+        burbujaEvento(Calendario.Evento(id, titulo, inicio, inicio + 3_600_000L, "", ""))
-+    }
-+
-+    // ================= 5.7: Notas, Modo foco, Lugares, Cuestionario, Despertador con resumen, Batería =================
-+    private val NOTA_PON = Regex("^(apuntame|apunta|anota|anotame|apunta que|anota que|guarda una nota|toma nota|haz una nota)\\s+(que\\s+)?(.+)$")
-+    private val NOTA_LEE = Regex("^(que me apuntaste|que tengo apuntado|que me anotaste|que tengo anotado|leeme mis notas|lee mis notas|mis notas|que notas tengo|dime mis notas|cuales son mis notas)$")
-+    private val NOTA_BORRA_TODAS = Regex("^(borra|borrame|elimina|quita) (todas )?(mis |las )?notas$")
-+    private val NOTA_BORRA = Regex("^(borra|borrame|elimina|quita) (la |mi )?nota (de |que dice |que )?(.+)$")
-+    private val FOCO_ON = Regex("^(ponme|pon|activa|prende|entra a|entra en|inicia)\\s+(el )?modo (foco|escuela|estudio|concentracion|tarea)\\s*(por |de |durante )?(.*)$")
-+    private val FOCO_OFF = Regex("^(quitame|quita|desactiva|apaga|termina|sal del|salte del|sal de) (el )?modo (foco|escuela|estudio|concentracion|tarea)$")
-+    private val LUGAR = Regex("^cuando (llegue|este|entre|salga|me vaya) (a|al|en|de|del) (la |el |mi |los |las )?(.+?),? (recuerdame|avisame|dime|que me recuerdes|me recuerdas) (que |de )?(.+)$")
-+    private val LUGAR_AL_REVES = Regex("^(.+?) cuando (llegue|este|entre|salga|me vaya) (a|al|en|de|del) (la |el |mi |los |las )?(.+)$")
-+    private val LUGAR_AQUI = Regex("^(este lugar es|aqui es|guarda este lugar como|guarda aqui como|este es|estoy en) (la |el |mi )?(casa|escuela|trabajo|chamba|metro|gym|gimnasio|oficina|.+)$")
-+    private val QUIZ = Regex("^(hazme|haz|dame|ponme) (un |una )?(cuestionario|examen|quiz|prueba|preguntas) (de|sobre|del) (.+)$|^preguntame (de|sobre|del) (.+)$")
-+    private val QUIZ_FIN = Regex("^(ya no|ya|para|parale|termina|cancela|basta|deja el|sal del) ?(el )?(cuestionario|examen|quiz)?$")
-+    private val DESPIERTA_RESUMEN = Regex("^(despiertame|levantame|ponme el despertador|pon el despertador)\\s+(manana\\s+)?(a las|a la|para las)\\s+(.+?)\\s+con (mi |el |un )?resumen$")
-+
-+    private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
-+        // ----- Notas -----
-+        if (!Regex("\\b(calendario|agenda)\\b").containsMatchIn(c)) NOTA_PON.find(c)?.let { m ->
-+            val txt = tramo(original, c, m.groups[3]!!.range)
-+            if (txt.isBlank()) return@let
-+            usuario(); Notas.agregar(txt)
-+            responder("Listo, ya te apunté: $txt.")
-+            return true
-+        }
-+        if (c.matches(NOTA_LEE)) {
-+            usuario()
-+            val l = Notas.todas()
-+            responder(if (l.isEmpty()) "No tienes notas apuntadas."
-+                else "Tienes ${l.size} ${if (l.size == 1) "nota" else "notas"}: " + l.mapIndexed { i, n -> "${i + 1}. ${n.texto}" }.joinToString(", ") + ".")
-+            return true
-+        }
-+        if (c.matches(NOTA_BORRA_TODAS)) {
-+            usuario()
-+            val n = Notas.todas().size
-+            if (n == 0) responder("No tienes notas apuntadas.")
-+            else preguntar("¿Borro todas tus notas? Son $n.", "No las borré.") { Notas.borrarTodas(); responder("Listo, borré todas tus notas.") }
-+            return true
-+        }
-+        NOTA_BORRA.find(c)?.let { m ->
-+            usuario()
-+            val que = m.groupValues[4]
-+            val nota = Notas.buscar(que).firstOrNull()
-+            if (nota == null) responder("No tienes ninguna nota de $que.")
-+            else preguntar("¿Borro la nota ${nota.texto}?", "No la borré.") { Notas.borrar(nota.id); responder("Listo, borré la nota.") }
-+            return true
-+        }
-+        // ----- Modo foco -----
-+        FOCO_ON.find(c)?.let { m ->
-+            val resto = m.groupValues[5].trim()
-+            val seg = if (resto.isEmpty()) 3600 else Horas.segundosDe(resto) ?: return@let
-+            val min = (seg / 60).coerceAtLeast(1)
-+            usuario()
-+            val dnd = Foco.activar(ctx, min)
-+            val tiempo = if (min % 60 == 0) (if (min == 60) "1 hora" else "${min / 60} horas") else "$min minutos"
-+            if (dnd) responder("Listo, modo foco por $tiempo. Solo te aviso si te escribe tu mamá o tu contacto de confianza.")
-+            else {
-+                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar, te lo abro.")
-+                try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
-+            }
-+            return true
-+        }
-+        if (c.matches(FOCO_OFF)) {
-+            usuario(); Foco.desactivar(ctx); responder("Listo, ya quité modo foco.")
-+            return true
-+        }
-+        // ----- Recordatorio por lugar -----
-+        LUGAR_AQUI.find(c)?.let { m ->
-+            if (m.groupValues[1] == "estoy en" || m.groupValues[1] == "este es") return@let   // muy común en plática
-+            usuario()
-+            val nombre = tramo(original, c, m.groups[3]!!.range)
-+            if (!Lugares.permiso(ctx)) { responder("Prende Ubicación en Ajustes para guardar lugares."); return true }
-+            Lugares.guardarAqui(ctx, nombre) { ok ->
-+                responder(if (ok) "Listo, ya sé dónde es $nombre." else "No pude saber dónde estás. Prende el GPS e intenta otra vez.")
-+            }
-+            return true
-+        }
-+        val lugar = LUGAR.find(c)?.let { m -> Triple(m.groupValues[3] + tramo(original, c, m.groups[4]!!.range), tramo(original, c, m.groups[7]!!.range), m.groupValues[1].startsWith("salg") || m.groupValues[1] == "me vaya") }
-+            ?: if (RECUERDAME.containsMatchIn(c)) RECUERDAME.find(c)?.let { r ->
-+                LUGAR_AL_REVES.find(r.groupValues[2])?.let { m ->
-+                    val off = r.groups[2]!!.range.first
-+                    Triple(m.groupValues[4] + tramo(original, c, (m.groups[5]!!.range.first + off)..(m.groups[5]!!.range.last + off)),
-+                        tramo(original, c, (m.groups[1]!!.range.first + off)..(m.groups[1]!!.range.last + off)),
-+                        m.groupValues[2].startsWith("salg") || m.groupValues[2] == "me vaya")
-+                }
-+            } else null
-+        if (lugar != null) {
-+            usuario()
-+            val (donde, que, salir) = lugar
-+            recordarEnLugar(ctx, donde, que, salir)
-+            return true
-+        }
-+        if (c.matches(Regex("^(cancela|borra|quita) (los |mis )?recordatorios (por|de) lugar(es)?$"))) {
-+            usuario(); val n = Lugares.cancelarTodos(ctx)
-+            responder(if (n == 0) "No tenías recordatorios por lugar." else "Listo, quité $n.")
-+            return true
-+        }
-+        // ----- Cuestionario -----
-+        QUIZ.find(c)?.let { m ->
-+            val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
-+            usuario()
-+            if (!hayInternet(ctx)) { responder("Para el cuestionario necesito internet."); return true }
-+            if (Ajustes.keyGroq.isEmpty()) { responder("Para el cuestionario ponme tu key de Groq en Ajustes."); return true }
-+            responder("Va, te hago 5 preguntas de $tema.")
-+            Cuestionario.generarCuestionario(tema) { primera ->
-+                if (primera == null) responder("No pude armar el cuestionario. Intenta otra vez.")
-+                else responder("$primera Contesta A, B o C.")
-+            }
-+            return true
-+        }
-+        // ----- Despertador con resumen -----
-+        DESPIERTA_RESUMEN.find(c)?.let { m ->
-+            val hm = Horas.horaDe(m.groupValues[4]) ?: return@let
-+            usuario()
-+            val cuando = Tareas.proxima(hm.first, hm.second, manana = m.groupValues[2].isNotEmpty())
-+            avisoExacta(ctx, Tareas.programar(ctx, "resumen", cuando, ""),
-+                "Listo, te despierto ${FechaVoz.decirCuando(cuando)} con tu resumen: calendario, notas y mensajes.")
-+            return true
-+        }
-+        return false
-+    }
-+
-+    private fun recordarEnLugar(ctx: Context, donde: String, que: String, salir: Boolean) {
-+        if (!Lugares.permiso(ctx)) { responder("Prende Ubicación en Ajustes para recordarte cosas por lugar."); return }
-+        val aviso = { if (!Lugares.permisoSiempre(ctx)) " Ojo: prende Ubicación todo el tiempo en Ajustes para que jale con el cel guardado." else "" }
-+        val listo = { lat: Double, lon: Double ->
-+            Lugares.agregar(ctx, que, donde, lat, lon, salir)
-+            responder("Listo, cuando ${if (salir) "salgas de" else "llegues a"} $donde te recuerdo $que." + aviso())
-+        }
-+        Lugares.lugarGuardado(donde)?.let { (lat, lon) -> listo(lat, lon); return }
-+        val pedirDireccion = {
-+            preguntarCual("¿Qué lugar es? Dime la dirección. O cuando estés ahí dime: este lugar es $donde.", "Va, no lo puse.") { _, dir ->
-+                Lugares.buscarDireccion(ctx, dir) { r -> if (r == null) responder("No encontré esa dirección.") else listo(r.first, r.second) }
-+            }
-+        }
-+        // Solo busca en el mapa si parece dirección (trae número o coma); "la escuela" sola no se adivina
-+        if (Regex("\\d|,").containsMatchIn(donde) || donde.trim().split(" ").size >= 3)
-+            Lugares.buscarDireccion(ctx, donde) { r -> if (r == null) pedirDireccion() else listo(r.first, r.second) }
-+        else pedirDireccion()
-+    }
-+
-+    /** EscuchaService: batería baja. Pregunta y SOLO apaga la escucha si dices "sí". */
-+    fun preguntarBateria(ctx: Context, pct: Int) {
-+        preguntar("Te queda $pct% de batería, ¿apago la escucha para que te dure? Dime sí o no.", "Va, sigo escuchando.") {
-+            Ajustes.segundoPlano = false
-+            EscuchaService.detener(ctx)
-+            responder("Listo, apagué la escucha. Las alarmas y el Anti-Robo siguen.")
-+        }
-+    }
-+
-     private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")
-     private fun faltaNotisMensajes() = responder("No tengo mensajes nuevos guardados, prende Lectura de notificaciones en Ajustes para que te lea los mensajes.")
- 
-@@ -768,10 +1098,8 @@ object Comandos {
-             responder("Poniendo $q.")
-             return
-         }
--        preguntar("Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
--            Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
--            responder("Buscando $q en Spotify.")
--        }
-+        Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
-+        responder("Buscando $q en Spotify.")
-     }
- 
-     /**
-@@ -780,10 +1108,10 @@ object Comandos {
-     private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
-         if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
-         else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
--        else preguntar("Spotify no está abierto. Esto ocupa abrir Spotify, ¿lo abro?", "Cancelado.") {
-+        else {
-             val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
-             if (i == null) responder("No tienes la app de Spotify.")
--            else { responder("Abriendo Spotify."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
-+            else { responder("Spotify no estaba abierto, lo abro."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
-         }
-     }
- 
-@@ -859,44 +1187,9 @@ object Comandos {
-         return cuando to palabras.joinToString(" ").trim().ifEmpty { "lo que me pediste" }
-     }
- 
--    // ================= Horas y números =================
--    private val NUMEROS = mapOf(
--        "un" to 1, "una" to 1, "uno" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5, "seis" to 6,
--        "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "quince" to 15,
--        "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cuarenta y cinco" to 45, "sesenta" to 60, "noventa" to 90
--    )
--
--    private fun numero(s: String): Int? = s.trim().toIntOrNull() ?: NUMEROS[s.trim()]
--
--    /** "7", "7:30", "7 y media", "siete y cuarto de la tarde", "7 30 pm" → (hora 0-23, minutos) */
--    fun horaDe(s: String): Pair<Int, Int>? {
--        val t = s.replace(Regex("\\b(a m|am)\\b"), "de la manana").replace(Regex("\\b(p m|pm)\\b"), "de la tarde")
--        val m = Regex("^(\\d{1,2}|[a-z]+)(?:[: ](\\d{2}))?(?:\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(?:\\s+(?:de la|en la|por la)\\s+(manana|tarde|noche|madrugada))?").find(t)
--            ?: return null
--        var hh = numero(m.groupValues[1]) ?: return null
--        var mm = m.groupValues[2].toIntOrNull() ?: when (val y = m.groupValues[3]) {
--            "" -> 0; "media" -> 30; "cuarto" -> 15; else -> numero(y) ?: 0
--        }
--        if (hh !in 0..23 || mm !in 0..59) return null
--        when (m.groupValues[4]) {
--            "tarde", "noche" -> if (hh in 1..11) hh += 12
--            "manana", "madrugada" -> if (hh == 12) hh = 0
--        }
--        return hh to mm
--    }
--
--    /** "10 minutos", "una hora", "media hora", "30 segundos", "1 hora y 20 minutos" → segundos */
--    fun segundosDe(s: String): Int? {
--        if (Regex("^media hora").containsMatchIn(s)) return 1800
--        if (Regex("^medio minuto").containsMatchIn(s)) return 30
--        var total = 0
--        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
--        for (m in r.findAll(s)) {
--            val n = numero(m.groupValues[1]) ?: continue
--            total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
--        }
--        return total.takeIf { it > 0 }
--    }
-+    // ================= Horas y números (viven en Horas, Calendario.kt) =================
-+    fun horaDe(s: String) = Horas.horaDe(s)
-+    fun segundosDe(s: String) = Horas.segundosDe(s)
- 
-     private fun duracion(seg: Int): String {
-         val h = seg / 3600; val m = seg % 3600 / 60; val s = seg % 60
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt
-new file mode 100644
-index 0000000..dbcd63b
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt
-@@ -0,0 +1,72 @@
-+package mx.ultron.voz
-+
-+/** Cuestionario de 5 preguntas con Groq (el mismo cerebro). Todo en RAM. */
-+object Cuestionario {
-+    class Pregunta(val texto: String, val opciones: List<String>, val correcta: Int)
-+
-+    var preguntas: List<Pregunta> = emptyList(); private set
-+    var actual = 0; private set
-+    var aciertos = 0; private set
-+    var tema = ""; private set
-+    val activo get() = preguntas.isNotEmpty() && actual < preguntas.size
-+
-+    private val LETRAS = listOf("A", "B", "C")
-+
-+    fun generarCuestionario(t: String, listo: (String?) -> Unit) {
-+        tema = t
-+        val sistema = "Eres un maestro de secundaria en México. Escribe EXACTAMENTE 5 preguntas de opción múltiple sobre el tema que te den, " +
-+            "en español, fáciles de leer en voz alta. Una por línea, con este formato y nada más: " +
-+            "PREGUNTA|opcion A|opcion B|opcion C|letra correcta (A, B o C). Sin numeración, sin markdown, sin texto extra."
-+        Cerebro.simple(sistema, "Tema: $t") { r ->
-+            val l = r?.let { leer(it) } ?: emptyList()
-+            if (l.size < 3) { preguntas = emptyList(); listo(null); return@simple }
-+            preguntas = l.take(5); actual = 0; aciertos = 0
-+            listo(decirActual())
-+        }
-+    }
-+
-+    private fun leer(txt: String): List<Pregunta> = txt.lines().mapNotNull { linea ->
-+        val p = linea.trim().trimStart('-', '*', ' ').replace(Regex("^\\d+[.)]\\s*"), "").split("|").map { it.trim() }
-+        if (p.size < 5) return@mapNotNull null
-+        val ops = p.subList(1, 4).map { it.replace(Regex("^[ABCabc][).:-]\\s*"), "") }
-+        val letra = p[4].uppercase().firstOrNull { it in "ABC" } ?: return@mapNotNull null
-+        Pregunta(p[0], ops, "ABC".indexOf(letra))
-+    }
-+
-+    fun decirActual(): String {
-+        val p = preguntas[actual]
-+        return "Pregunta ${actual + 1} de ${preguntas.size}: ${p.texto} " + p.opciones.mapIndexed { i, o -> "${LETRAS[i]}) $o" }.joinToString(". ") + "."
-+    }
-+
-+    /** ¿Lo que dijiste es una respuesta? A/B/C ("la a", "be", "ce") o el texto de la opción. -1 = no es respuesta. */
-+    fun opcionDicha(c: String): Int {
-+        val t = c.replace(Regex("^(es |creo que |la |el |opcion |inciso |respuesta )+"), "").trim()
-+        when (t) {
-+            "a" -> return 0
-+            "b", "be", "ve", "be grande", "b grande" -> return 1
-+            "c", "ce", "se" -> return 2
-+        }
-+        if (activo) preguntas[actual].opciones.forEachIndexed { i, o -> if (normalizar(o) == t) return i }
-+        return -1
-+    }
-+
-+    /** Califica y regresa lo que se dice (incluye la siguiente pregunta o el resultado) */
-+    fun contestar(i: Int): String {
-+        val p = preguntas[actual]
-+        val bien = i == p.correcta
-+        if (bien) aciertos++
-+        actual++
-+        val r = if (bien) "Bien." else "Mal, la correcta es la ${LETRAS[p.correcta]}: ${p.opciones[p.correcta]}."
-+        if (actual < preguntas.size) return "$r ${decirActual()}"
-+        val total = preguntas.size
-+        val fin = "$r Terminaste, sacaste $aciertos de $total" + when {
-+            aciertos == total -> ", perfecto."
-+            aciertos * 2 > total -> ", bien hecho."
-+            else -> ". Échale otra repasada a $tema."
-+        }
-+        preguntas = emptyList()
-+        return fin
-+    }
-+
-+    fun cancelar() { preguntas = emptyList() }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-index 42a131c..1ceb882 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-@@ -91,6 +91,25 @@ class EscuchaService : Service() {
-         val nm = getSystemService(NotificationManager::class.java)
-         nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
-         nm.deleteNotificationChannel("escucha")
-+        registerReceiver(bateria, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-+    }
-+
-+    // ===== Ahorro de batería: pregunta en 15%, 10% y 5%. Nunca apaga sin tu "sí". =====
-+    private var ultimoAviso = 101
-+    private val bateria = object : android.content.BroadcastReceiver() {
-+        override fun onReceive(c: Context, i: Intent) {
-+            val nivel = i.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1)
-+            val escala = i.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100)
-+            val cargando = i.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0
-+            if (nivel < 0 || escala <= 0) return
-+            val pct = nivel * 100 / escala
-+            if (cargando || pct > 20) { ultimoAviso = 101; return }
-+            val umbral = listOf(15, 10, 5).firstOrNull { pct <= it && it < ultimoAviso } ?: return
-+            if (pct > umbral) return
-+            ultimoAviso = listOf(15, 10, 5).filter { pct <= it }.minOrNull() ?: umbral
-+            Sistema.notificar(c, "🔋 Te queda $pct% de batería", "Dile a ULTRON \"sí\" para apagar la escucha y que te dure (alarmas y Anti-Robo siguen).")
-+            Comandos.preguntarBateria(c, pct)
-+        }
-     }
- 
-     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-@@ -119,6 +138,7 @@ class EscuchaService : Service() {
-     }
- 
-     override fun onDestroy() {
-+        try { unregisterReceiver(bateria) } catch (_: Exception) { }
-         vivo = false
-         Voz.quitarOyente(oyenteVoz)
-         h.removeCallbacksAndMessages(null)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Foco.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Foco.kt
-new file mode 100644
-index 0000000..ba3cb9c
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Foco.kt
-@@ -0,0 +1,52 @@
-+package mx.ultron.voz
-+
-+import android.app.NotificationManager
-+import android.content.Context
-+
-+/**
-+ * Modo Foco / Escuela: pone No molestar (solo alarmas, música/voz de ULTRON y llamadas de favoritos)
-+ * y ULTRON solo te avisa de WhatsApp de tu mamá o tu contacto de confianza.
-+ */
-+object Foco {
-+    private val nm get() = Ajustes.ctx.getSystemService(NotificationManager::class.java)
-+
-+    fun permisoNoMolestar(ctx: Context = Ajustes.ctx) = ctx.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
-+
-+    /** true si sí pudo poner No molestar (si no hay permiso, igual ULTRON filtra los WhatsApp) */
-+    fun activar(ctx: Context, minutos: Int): Boolean {
-+        Tareas.cancelar(ctx, "foco")
-+        Ajustes.focoActivo = true
-+        Ajustes.focoHasta = System.currentTimeMillis() + minutos * 60_000L
-+        Tareas.programar(ctx, "foco", Ajustes.focoHasta, "Se acabó el modo foco")
-+        if (!permisoNoMolestar(ctx)) return false
-+        return try {
-+            nm.notificationPolicy = NotificationManager.Policy(
-+                NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS or NotificationManager.Policy.PRIORITY_CATEGORY_MEDIA or
-+                    NotificationManager.Policy.PRIORITY_CATEGORY_CALLS or NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS,
-+                NotificationManager.Policy.PRIORITY_SENDERS_STARRED, NotificationManager.Policy.PRIORITY_SENDERS_STARRED)
-+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
-+            true
-+        } catch (_: Exception) { false }
-+    }
-+
-+    fun desactivar(ctx: Context) {
-+        val estaba = Ajustes.focoActivo
-+        Ajustes.focoActivo = false
-+        Ajustes.focoHasta = 0L
-+        Tareas.cancelar(ctx, "foco")
-+        if (estaba && permisoNoMolestar(ctx)) try { nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL) } catch (_: Exception) { }
-+    }
-+
-+    /** ¿Este que escribió pasa el modo foco? Mamá (como esté guardada) o tu contacto de confianza. */
-+    fun puedePasar(quien: String): Boolean {
-+        val q = normalizar(quien).replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
-+        if (Regex("^(mi )?(mama|mami|mamita|ma|madre|jefa)\\b").containsMatchIn(q)) return true
++    /** ¿Lo mandó tu número de confianza? SMS: por número. WhatsApp: por el nombre con que lo tienes guardado. */
++    fun esConfianza(numero: String?, nombreWhats: String?): Boolean {
 +        val conf = Contactos.numeroWhats(Ajustes.contactoConfianza).takeLast(10)
 +        if (conf.length < 10) return false
-+        return try { Contactos.buscar(quien).any { Contactos.numeroWhats(it.numero).takeLast(10) == conf } } catch (_: Exception) { false }
++        if (numero != null) return Contactos.numeroWhats(numero).takeLast(10) == conf
++        if (nombreWhats != null) return try { Contactos.buscar(nombreWhats).any { Contactos.numeroWhats(it.numero).takeLast(10) == conf } } catch (_: Exception) { false }
++        return false
 +    }
 +
-+    /** "Tu mamá" para que suene natural */
-+    fun nombreBonito(quien: String) =
-+        if (Regex("^(mi )?(mama|mami|mamita|madre)\\b").containsMatchIn(normalizar(quien))) "Tu mamá" else quien
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
-index 452a332..9b64b81 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
-@@ -4,7 +4,8 @@ import org.json.JSONArray
- import org.json.JSONObject
- 
- /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
--data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "")
-+data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "",
-+                   val eventoId: Long = 0L, val eventoInicio: Long = 0L)
- 
- /** Historial del chat. Úsalo solo desde el hilo principal. */
- object Historial {
-@@ -38,9 +39,21 @@ object Historial {
-     /** Quita las burbujas 📩 de antes de [limite] (30 min) */
-     fun quitarEfimeros(limite: Long) {
-         cargar()
--        if (lista.removeAll { it.efimero && it.hora < limite }) avisar()
-+        if (lista.removeAll { it.rol == "whats" && it.hora < limite }) avisar()
-     }
- 
-+    /** Burbuja que se ve en el chat pero NO se guarda (respuestas del calendario) */
-+    fun agregarEfimero(rol: String, texto: String) {
-+        cargar(); lista.add(Mensaje(rol, texto, local = true, efimero = true, hora = System.currentTimeMillis())); avisar()
-+    }
-+
-+    /** Burbuja 📅 con botones "Ver en Calendario" y "Borrar" (no se guarda) */
-+    fun agregarEvento(texto: String, id: Long, inicio: Long) {
-+        cargar(); lista.add(Mensaje("evento", texto, local = true, efimero = true, hora = System.currentTimeMillis(), eventoId = id, eventoInicio = inicio)); avisar()
-+    }
-+
-+    fun quitarEvento(id: Long) { cargar(); if (lista.removeAll { it.rol == "evento" && it.eventoId == id }) avisar() }
-+
-     fun oyente(f: () -> Unit) { oyentes.add(f) }
-     fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }
-     private fun avisar() { for (f in oyentes.toList()) f() }
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Lugares.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Lugares.kt
-new file mode 100644
-index 0000000..9b25434
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Lugares.kt
-@@ -0,0 +1,153 @@
-+package mx.ultron.voz
-+
-+import android.Manifest
-+import android.annotation.SuppressLint
-+import android.app.Notification
-+import android.app.NotificationChannel
-+import android.app.NotificationManager
-+import android.app.PendingIntent
-+import android.content.BroadcastReceiver
-+import android.content.Context
-+import android.content.Intent
-+import android.content.pm.PackageManager
-+import android.location.Geocoder
-+import android.location.LocationManager
-+import android.os.Build
-+import android.os.Handler
-+import android.os.Looper
-+import org.json.JSONArray
-+import org.json.JSONObject
-+import java.util.Locale
-+
-+/**
-+ * Recordatorio por lugar: "cuando llegue a la escuela recuérdame comprar cartulina".
-+ * Usa las alertas de proximidad de Android (LocationManager, GPS del cel). La ubicación nunca sale del cel.
-+ * Lugares guardados: "este lugar es la escuela" guarda dónde estás parado.
-+ * Mientras haya recordatorios se ve la notificación "📍 ULTRON: recordatorios por lugar".
-+ */
-+object Lugares {
-+    data class RecordatorioLugar(val id: Int, val texto: String, val lat: Double, val lon: Double,
-+                                 val radioMetros: Float = 200f, val nombreLugar: String, val alSalir: Boolean = false,
-+                                 val dentro: Boolean = false)
-+
-+    private const val NOTI = 50
-+    private const val CANAL = "lugares"
-+    private val prefs get() = Ajustes.ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
-+    private val main = Handler(Looper.getMainLooper())
-+
-+    fun permiso(ctx: Context) = ctx.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-+    fun permisoSiempre(ctx: Context) = Build.VERSION.SDK_INT < 29 || ctx.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
-+
-+    // ----- Guardado (en el cel) -----
-+    fun lista(): List<RecordatorioLugar> = try {
-+        val a = JSONArray(prefs.getString("lugares_rec", "[]"))
-+        List(a.length()) { i -> a.getJSONObject(i).let {
-+            RecordatorioLugar(it.getInt("id"), it.getString("texto"), it.getDouble("lat"), it.getDouble("lon"),
-+                it.optDouble("radio", 200.0).toFloat(), it.getString("lugar"), it.optBoolean("salir"), it.optBoolean("dentro"))
-+        } }
-+    } catch (_: Exception) { emptyList() }
-+
-+    private fun guardar(l: List<RecordatorioLugar>) {
-+        val a = JSONArray()
-+        l.forEach { a.put(JSONObject().put("id", it.id).put("texto", it.texto).put("lat", it.lat).put("lon", it.lon)
-+            .put("radio", it.radioMetros.toDouble()).put("lugar", it.nombreLugar).put("salir", it.alSalir).put("dentro", it.dentro)) }
-+        prefs.edit().putString("lugares_rec", a.toString()).apply()
-+    }
-+
-+    /** Lugares con nombre: "escuela" → (lat, lon) */
-+    private fun guardados(): JSONObject = try { JSONObject(prefs.getString("lugares_nombres", "{}")) } catch (_: Exception) { JSONObject() }
-+    fun clave(nombre: String) = normalizar(nombre).replace(Regex("^(la |el |mi |los |las |al |a la |a )+"), "").trim()
-+    fun lugarGuardado(nombre: String): Pair<Double, Double>? = guardados().optJSONArray(clave(nombre))?.let { it.getDouble(0) to it.getDouble(1) }
-+
-+    /** "Este lugar es la escuela": guarda donde estás (GPS). listo(true) si se pudo. */
-+    fun guardarAqui(ctx: Context, nombre: String, listo: (Boolean) -> Unit) {
-+        AntiRobo.ubicacion(ctx) { loc ->
-+            if (loc == null) { listo(false); return@ubicacion }
-+            val g = guardados().put(clave(nombre), JSONArray().put(loc.latitude).put(loc.longitude))
-+            prefs.edit().putString("lugares_nombres", g.toString()).apply()
-+            listo(true)
++    /** Aviso a tu número de confianza cuando se bloquea */
++    fun alerta(ctx: Context, frase: String) {
++        ubicacion(ctx) { loc ->
++            val hora = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale("es", "MX")).format(Date())
++            val maps = if (loc == null) "no disponible (GPS apagado o sin permiso)" else "https://maps.google.com/?q=${loc.latitude},${loc.longitude}"
++            sms(ctx, Ajustes.contactoConfianza, "🚨 ALERTA ULTRON - ANTI ROBO\nSe activó el bloqueo con tu frase: $frase\n📍 Última ubicación de tu equipo: $maps\n🕐 Hora: $hora\nPara desbloquear manda: ${Ajustes.fraseDesbloqueo}")
 +        }
 +    }
 +
-+    /** Busca una dirección con el Geocoder de Android. Responde en el hilo principal. */
-+    fun buscarDireccion(ctx: Context, direccion: String, listo: (Pair<Double, Double>?) -> Unit) {
-+        if (!Geocoder.isPresent()) { listo(null); return }
-+        Thread {
-+            val r = try {
-+                @Suppress("DEPRECATION")
-+                Geocoder(ctx, Locale("es", "MX")).getFromLocationName(direccion, 1)?.firstOrNull()?.let { it.latitude to it.longitude }
-+            } catch (_: Exception) { null }
-+            main.post { listo(r) }
-+        }.start()
++    // ================= Pruebas =================
++    @Volatile var prueba = false
++        private set
++
++    /** "ULTRON PROBAR BLOQUEO": 10 segundos y se quita solo */
++    fun probarBloqueo(ctx: Context) {
++        bloquear(ctx, "Prueba de bloqueo: se quita solo en 10 segundos.")
++        prueba = true
++        registrar("Prueba de bloqueo (10 s)")
++        val c = ctx.applicationContext
++        h.postDelayed({ if (prueba && Ajustes.bloqueado) { prueba = false; desbloquear(c) } }, 10_000)
 +    }
 +
-+    fun agregar(ctx: Context, texto: String, nombreLugar: String, lat: Double, lon: Double, alSalir: Boolean): RecordatorioLugar {
-+        val r = RecordatorioLugar((System.currentTimeMillis() % 1_000_000).toInt() + 5_000_000, texto, lat, lon, 200f, nombreLugar, alSalir)
-+        guardar(lista() + r)
-+        vigilar(ctx, r)
-+        notificacion(ctx)
-+        return r
++    // ================= Tu alarma =================
++    /** Tu audio (Ajustes > Elegir mi alarma) o la sirena de ULTRON */
++    fun archivoAlarma(ctx: Context): java.io.File {
++        val propia = java.io.File(ctx.filesDir, "alarma_personalizada.mp3")
++        if (propia.length() > 0) return propia
++        val sirena = java.io.File(ctx.filesDir, "alarma-ultron.wav")
++        if (sirena.length() == 0L) crearSirena(sirena)
++        return sirena
 +    }
 +
-+    fun cancelarTodos(ctx: Context): Int {
-+        val l = lista()
-+        val lm = ctx.getSystemService(LocationManager::class.java)
-+        l.forEach { try { lm.removeProximityAlert(pi(ctx, it.id)) } catch (_: Exception) { } }
-+        guardar(emptyList())
-+        notificacion(ctx)
-+        return l.size
-+    }
++    fun tieneAlarmaPropia(ctx: Context) = java.io.File(ctx.filesDir, "alarma_personalizada.mp3").length() > 0
 +
-+    private fun pi(ctx: Context, id: Int) = PendingIntent.getBroadcast(ctx, id,
-+        Intent(ctx, LugarReceiver::class.java).putExtra("id", id),
-+        PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0))
-+
-+    @SuppressLint("MissingPermission")
-+    private fun vigilar(ctx: Context, r: RecordatorioLugar) {
-+        if (!permiso(ctx)) return
-+        try { ctx.getSystemService(LocationManager::class.java).addProximityAlert(r.lat, r.lon, r.radioMetros, -1, pi(ctx, r.id)) }
-+        catch (_: Exception) { }
-+    }
-+
-+    /** Al prender el cel: vuelve a vigilar */
-+    fun reprogramar(ctx: Context) { lista().forEach { vigilar(ctx, it) }; notificacion(ctx) }
-+
-+    /** Android avisa que entraste/saliste del radio (GPS). Nunca se inventa. */
-+    fun cruzo(ctx: Context, id: Int, entrando: Boolean) {
-+        val l = lista()
-+        val r = l.firstOrNull { it.id == id } ?: return
-+        if (entrando && !r.alSalir || !entrando && r.alSalir && r.dentro) {
-+            guardar(l.filter { it.id != id })
-+            try { ctx.getSystemService(LocationManager::class.java).removeProximityAlert(pi(ctx, id)) } catch (_: Exception) { }
-+            val titulo = if (r.alSalir) "Saliste de ${r.nombreLugar}" else "Llegaste a ${r.nombreLugar}"
-+            Sistema.notificar(ctx, "📍 $titulo", r.texto)
-+            val voz = "$titulo: ${r.texto}"
-+            main.post {
-+                if (!Ajustes.bloqueado) { Historial.agregarEfimero("assistant", "📍 $voz"); Voz.decir(voz) }
-+            }
-+            notificacion(ctx)
-+        } else guardar(l.map { if (it.id == id) it.copy(dentro = entrando) else it })
-+    }
-+
-+    /** Aviso visible mientras haya recordatorios por lugar */
-+    private fun notificacion(ctx: Context) {
++    /** Sirena de ULTRON (sube y baja de tono), hecha en el cel: no hace falta descargar nada */
++    private fun crearSirena(f: java.io.File) {
++        val rate = 22050; val seg = 2; val n = rate * seg
++        val pcm = java.nio.ByteBuffer.allocate(n * 2).order(java.nio.ByteOrder.LITTLE_ENDIAN)
++        var fase = 0.0
++        for (i in 0 until n) {
++            val t = i.toDouble() / n
++            val frec = 650 + 900 * (if (t < 0.5) t * 2 else (1 - t) * 2)
++            fase += 2 * Math.PI * frec / rate
++            val v = Math.sin(fase) + 0.3 * Math.sin(3 * fase)
++            pcm.putShort((v / 1.3 * 32000).toInt().toShort())
++        }
++        val datos = pcm.array()
++        val head = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
++        head.put("RIFF".toByteArray()).putInt(36 + datos.size).put("WAVE".toByteArray()).put("fmt ".toByteArray())
++            .putInt(16).putShort(1).putShort(1).putInt(rate).putInt(rate * 2).putShort(2).putShort(16)
++            .put("data".toByteArray()).putInt(datos.size)
++        f.outputStream().use { it.write(head.array()); it.write(datos) }
+     }
+ 
+     /** Pantalla de bloqueo encima de todo (con notificación visible de respaldo) */
+@@ -160,8 +234,8 @@ object AntiRobo {
+         registrar("Intento fallido #$n: $que")
+         val espera = when {
+             n >= 10 -> { sonar(ctx, 60); 60 * 60_000L }
+-            n >= 6 -> { if (n == 6) avisarConfianza(ctx, "ULTRON: van 6 intentos fallidos para desbloquear tu celular.", conUbicacion = true); 5 * 60_000L }
+-            n >= 3 -> 30_000L
++            n >= 6 -> 5 * 60_000L
++            n >= 3 -> { if (n == 3) avisarConfianza(ctx, "🚨 ULTRON: pusieron mal el PIN 3 veces en tu celular.", conUbicacion = true); 30_000L }
+             else -> 0L
+         }
+         if (espera > 0) Ajustes.esperaHasta = System.currentTimeMillis() + espera
+@@ -182,35 +256,71 @@ object AntiRobo {
+     private var mp: MediaPlayer? = null
+     private var volumenAntes = -1
+     private var paro: Runnable? = null
++    private var musicaAntes = -1
++    private var filtroAntes = -1
+ 
++    /** segundos <= 0 = en bucle hasta tu PIN o tu frase de desbloqueo */
+     fun sonar(ctx: Context, segundos: Int) {
+         pararAlarma(ctx)
+         val am = ctx.getSystemService(AudioManager::class.java)
+         volumenAntes = am.getStreamVolume(AudioManager.STREAM_ALARM)
++        musicaAntes = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+         try { am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) } catch (_: Exception) { }
+-        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
++        try { am.setStreamVolume(AudioManager.STREAM_MUSIC, am.getStreamMaxVolume(AudioManager.STREAM_MUSIC), 0) } catch (_: Exception) { }
++        // Modo Protegido: quita No molestar mientras suena (si diste el permiso de No molestar)
 +        val nm = ctx.getSystemService(NotificationManager::class.java)
-+        val l = lista()
-+        if (l.isEmpty()) { nm.cancel(NOTI); return }
-+        nm.createNotificationChannel(NotificationChannel(CANAL, "Recordatorios por lugar", NotificationManager.IMPORTANCE_LOW))
-+        val abrir = PendingIntent.getActivity(ctx, NOTI, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-+        nm.notify(NOTI, Notification.Builder(ctx, CANAL)
-+            .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-+            .setContentTitle("📍 ULTRON: ${l.size} recordatorio${if (l.size == 1) "" else "s"} por lugar")
-+            .setContentText(l.joinToString(" · ") { (if (it.alSalir) "Al salir de " else "Al llegar a ") + it.nombreLugar + ": " + it.texto })
-+            .setOngoing(true).setContentIntent(abrir).build())
-+    }
-+}
-+
-+class LugarReceiver : BroadcastReceiver() {
-+    override fun onReceive(ctx: Context, intent: Intent) {
-+        Ajustes.init(ctx)
-+        if (!intent.hasExtra(LocationManager.KEY_PROXIMITY_ENTERING)) return
-+        Lugares.cruzo(ctx, intent.getIntExtra("id", -1), intent.getBooleanExtra(LocationManager.KEY_PROXIMITY_ENTERING, false))
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-index a7cb7a8..84b620c 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-@@ -19,6 +19,7 @@ import android.widget.EditText
- import android.widget.LinearLayout
- import android.widget.ScrollView
- import android.widget.TextView
-+import android.widget.Toast
- 
- /** Chat tipo ChatGPT: burbujas, caja de texto y micrófono. */
- class MainActivity : Activity() {
-@@ -141,6 +142,7 @@ class MainActivity : Activity() {
-         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
-         for (m in lista) {
-             burbuja(m.texto, m.rol == "user")
-+            if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
-             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
-             if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
-                 text = "🔊 Leer en voz alta"
-@@ -154,6 +156,23 @@ class MainActivity : Activity() {
-         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-     }
- 
-+    /** 📅 "Ver en Calendario" y "Borrar" (pregunta antes de borrar) */
-+    private fun botonesEvento(m: Mensaje) {
-+        val dp = resources.displayMetrics.density
-+        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-+        fun b(t: String, click: () -> Unit) = fila.addView(Button(this).apply {
-+            text = t; setTextColor(Color.WHITE); textSize = 13f
-+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
-+            setOnClickListener { click() }
-+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()).apply { marginEnd = (8 * dp).toInt() })
-+        b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
-+        b("Borrar") {   // sin preguntar: solo llamadas y WhatsApp piden "sí"
-+            if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
-+            else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
-+        }
-+        mensajes.addView(fila)
-+    }
-+
-     private fun burbuja(texto: String, mio: Boolean) {
-         val dp = resources.displayMetrics.density
-         val tv = TextView(this).apply {
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-index a1dd927..f351485 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-@@ -35,6 +35,11 @@ class ManualActivity : Activity() {
-             "Oye ULTRON, ¿qué hora es?" to "dice la hora sin internet",
-             "Oye ULTRON, léeme mis mensajes" to "te lee los últimos 3 con texto completo",
-             "Oye ULTRON, ¿qué me dijo Pedro?" to "te lee lo que te dijo Pedro",
-+            "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
-+            "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
-+            "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
-+            "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
-+            "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
-         )
-     }
- 
-@@ -94,10 +99,13 @@ class ManualActivity : Activity() {
-                 val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
-                 txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" +
-                     estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)) + "\n" +
--                    estado("Leer notificaciones", NotisService.activo(this)), 15f, "#CCCCCC")
-+                    estado("Leer notificaciones", NotisService.activo(this)) + "\n" +
-+                    estado("Calendario", Calendario.permiso(this)), 15f, "#CCCCCC")
-                 boton("ABRIR PERMISOS") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
-                 txt("Leer notificaciones: para que pueda leerte lo que dice el mensaje, no solo quién te escribió. Solo lo lee cuando tú le dices 'léeme mis mensajes'.", 14f, "#AAAAAA")
-                 boton("ACTIVAR LEER NOTIFICACIONES") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-+                txt("Calendario: para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.", 14f, "#AAAAAA")
-+                boton("ACTIVAR CALENDARIO") { pedirCalendario() }
++        if (nm.isNotificationPolicyAccessGranted) try {
++            filtroAntes = nm.currentInterruptionFilter
++            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
++        } catch (_: Exception) { }
++        val attrs = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+         try {
+             mp = MediaPlayer().apply {
+-                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+-                setDataSource(ctx, uri)
++                setAudioAttributes(attrs)
++                setDataSource(archivoAlarma(ctx).absolutePath)
+                 isLooping = true
+                 prepare(); start()
              }
-             1 -> {
-                 txt("2. VER Y USAR EL CEL", 20f, negrita = true)
-@@ -151,6 +159,21 @@ class ManualActivity : Activity() {
-         if (paso > 0) boton("Atrás") { paso--; pintar() }
-     }
- 
-+    /** Pide Calendario; si ya dijiste "no" dos veces, Android solo deja prenderlo en Ajustes de la app */
-+    private fun pedirCalendario() {
-+        if (Calendario.permiso(this)) return
-+        val p = Manifest.permission.READ_CALENDAR
-+        if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
-+            abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-+        else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 9)
-+        Ajustes.calendarioPedido = true
+-        } catch (e: Exception) { Log.e("ULTRON", "alarma", e) }
++        } catch (e: Exception) {
++            Log.e("ULTRON", "alarma propia falló, uso la del cel", e)
++            try {
++                val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
++                mp = MediaPlayer().apply { setAudioAttributes(attrs); setDataSource(ctx, uri); isLooping = true; prepare(); start() }
++            } catch (e2: Exception) { Log.e("ULTRON", "alarma", e2) }
++        }
++        if (Ajustes.alarmaConVoz) hablarAlarma(ctx.applicationContext)
+         // Aviso visible
+         canal(ctx)
+         val parar = PendingIntent.getBroadcast(ctx, 41, Intent(ctx, PararAlarmaReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
+         val b = Notification.Builder(ctx, CANAL)
+             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+             .setContentTitle("🔊 ULTRON está sonando la alarma")
+-            .setContentText("Alarma de ULTRON Anti-Robo (${segundos} s).")
++            .setContentText(if (segundos > 0) "Alarma de ULTRON Anti-Robo (${segundos} s)." else "Suena hasta que pongas tu PIN o mandes tu frase de desbloqueo.")
+             .setOngoing(true)
+         // Bloqueado: no se puede parar desde la notificación (solo con PIN + voz)
+         if (!Ajustes.bloqueado) b.addAction(Notification.Action.Builder(null, "PARAR", parar).build())
+         try { ctx.getSystemService(NotificationManager::class.java).notify(NOTI_ALARMA, b.build()) } catch (_: Exception) { }
+         val c = ctx.applicationContext
+-        paro = Runnable { pararAlarma(c) }.also { h.postDelayed(it, segundos * 1000L) }
++        if (segundos > 0) paro = Runnable { pararAlarma(c) }.also { h.postDelayed(it, segundos * 1000L) }
 +    }
 +
-+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
++    /** Opcional: "Este celular es de ULTRON" cada 8 segundos mientras suena */
++    private var tts: android.speech.tts.TextToSpeech? = null
++    private val voz = object : Runnable {
++        override fun run() {
++            if (mp == null) return
++            tts?.speak("Este celular es de ULTRON, este celular es de ULTRON", android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "ultron_alarma")
++            h.postDelayed(this, 8_000)
++        }
++    }
++    private fun hablarAlarma(ctx: Context) {
++        if (tts == null) tts = android.speech.tts.TextToSpeech(ctx) { ok ->
++            if (ok == android.speech.tts.TextToSpeech.SUCCESS) {
++                tts?.language = Locale("es", "MX")
++                tts?.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
++                h.post(voz)
++            }
++        } else h.post(voz)
+     }
+ 
+     fun pararAlarma(ctx: Context) {
+@@ -221,7 +331,14 @@ object AntiRobo {
+             try { ctx.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_ALARM, volumenAntes, 0) } catch (_: Exception) { }
+             volumenAntes = -1
+         }
+-        ctx.getSystemService(NotificationManager::class.java).cancel(NOTI_ALARMA)
++        if (musicaAntes >= 0) {
++            try { ctx.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, musicaAntes, 0) } catch (_: Exception) { }
++            musicaAntes = -1
++        }
++        h.removeCallbacks(voz); tts?.stop()
++        val nm = ctx.getSystemService(NotificationManager::class.java)
++        if (filtroAntes > 0) { try { if (nm.isNotificationPolicyAccessGranted) nm.setInterruptionFilter(filtroAntes) } catch (_: Exception) { }; filtroAntes = -1 }
++        nm.cancel(NOTI_ALARMA)
+     }
+ 
+     // ================= Ubicación y SMS =================
+@@ -269,15 +386,29 @@ object AntiRobo {
+     private val COMANDO = Regex("^ultron\\s+(bloquear|bloquea|ubicacion|donde estas|sonar|suena|desbloquear|desbloquea|borrar|borra)\\s+(\\d{4,6})$")
+ 
+     /** ¿Ese texto es un comando de Anti-Robo (con o sin PIN bueno)? Para esconder la notificación. */
+-    fun pareceComando(texto: String) = Regex("^ultron\\s+(bloquear|bloquea|ubicacion|donde estas|sonar|suena|desbloquear|desbloquea|borrar|borra)\\b")
++    fun pareceComando(texto: String) = limpiarFrase(texto).let { it == Ajustes.fraseBloqueo || it == Ajustes.fraseDesbloqueo } || Regex("^ultron\\s+(bloquear|bloquea|ubicacion|donde estas|sonar|suena|desbloquear|desbloquea|borrar|borra)\\b")
+         .containsMatchIn(normalizar(texto))
+ 
+     /**
+      * "ULTRON BLOQUEAR 4829" por SMS o WhatsApp. Sin PIN correcto: se ignora y no contesta nada.
+      * remitente: número que lo mandó (SMS) para confirmarle; null si vino de WhatsApp.
+      */
+-    fun comandoRemoto(ctx: Context, texto: String, remitente: String?): Boolean {
++    fun comandoRemoto(ctx: Context, texto: String, remitente: String?, nombreWhats: String? = null): Boolean {
+         if (!Ajustes.antiRobo || !hayPin()) return false
++        // Tu frase EXACTA, solo desde tu número de confianza
++        val frase = limpiarFrase(texto)
++        if (frase == Ajustes.fraseBloqueo || frase == Ajustes.fraseDesbloqueo) {
++            if (!esConfianza(remitente, nombreWhats)) { registrar("Frase de Anti-Robo desde un número que no es el de confianza (ignorada)"); return false }
++            if (frase == Ajustes.fraseBloqueo) {
++                registrar("BLOQUEO con tu frase")
++                bloquear(ctx, "Bloqueado con tu frase.", alarma = true)
++                alerta(ctx, frase)
++            } else {
++                desbloquear(ctx)
++                sms(ctx, Ajustes.contactoConfianza, "ULTRON: tu celular quedó desbloqueado y la alarma parada.")
++            }
++            return true
++        }
+         val m = COMANDO.find(normalizar(texto)) ?: return false
+         if (!pinCorrecto(m.groupValues[2])) { registrar("Comando remoto con PIN incorrecto (ignorado)"); return false }
+         val responder = { t: String ->
+@@ -289,7 +420,7 @@ object AntiRobo {
+             "bloquear", "bloquea" -> {
+                 registrar("BLOQUEAR por comando remoto")
+                 bloquear(ctx, "Bloqueado a distancia por el dueño.", alarma = true)
+-                responder("ULTRON: tu celular quedó bloqueado y sonando.")
++                alerta(ctx, "ULTRON BLOQUEAR + PIN")
+             }
+             "ubicacion", "donde estas" -> {
+                 registrar("UBICACION por comando remoto")
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt
+index 3c8bcb6..8fa846a 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AntiRoboAjustes.kt
+@@ -19,6 +19,7 @@ import android.widget.Toast
+ 
+ /** Sección ANTI-ROBO de Ajustes (todo visible: PIN, voz, contacto de confianza, alarma de prueba, registro). */
+ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
++    companion object { const val PEDIR_AUDIO = 77 }
+     private val dp = a.resources.displayMetrics.density
+     private var ocupado = false
+     private lateinit var estado: TextView
+@@ -75,11 +76,44 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
+             if (n.length < 10) { aviso("Pon un número de 10 dígitos."); return@boton }
+             Ajustes.contactoConfianza = n; aviso("Contacto guardado"); pintar()
+         }
++        // ----- Tus frases -----
++        caja.addView(txt("Tu frase de BLOQUEO (solo jala si la mandas desde tu número de confianza):", "#FFFFFF", 15f))
++        val fb = EditText(a).apply { setText(Ajustes.fraseBloqueo); setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS }
++        caja.addView(fb)
++        caja.addView(txt("Tu frase de DESBLOQUEO:", "#FFFFFF", 15f))
++        val fd = EditText(a).apply { setText(Ajustes.fraseDesbloqueo); setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS }
++        caja.addView(fd)
++        boton("Guardar mis frases") {
++            val b = AntiRobo.limpiarFrase(fb.text.toString()); val d = AntiRobo.limpiarFrase(fd.text.toString())
++            when {
++                !AntiRobo.fraseValida(b) || !AntiRobo.fraseValida(d) -> aviso("Cada frase debe tener de 6 a 40 letras.")
++                b == d -> aviso("La de bloqueo y la de desbloqueo tienen que ser diferentes.")
++                else -> { Ajustes.fraseBloqueo = b; Ajustes.fraseDesbloqueo = d; AntiRobo.registrar("Frases cambiadas"); aviso("Frases guardadas: $b / $d"); pintar() }
++            }
++        }
++
++        // ----- Tu alarma -----
++        caja.addView(txt("Alarma: " + if (AntiRobo.tieneAlarmaPropia(a)) "🎵 tu audio" else "🚨 sirena de ULTRON", "#FFFFFF", 15f))
++        boton("Elegir mi alarma (mi voz, sirena o la que quiera)") { elegirAlarma() }
++        if (AntiRobo.tieneAlarmaPropia(a)) boton("Usar la sirena de ULTRON") {
++            java.io.File(a.filesDir, "alarma_personalizada.mp3").delete(); aviso("Listo, vuelve la sirena de ULTRON"); pintar()
++        }
++        caja.addView(Switch(a).apply {
++            text = "Que la alarma diga \"Este celular es de ULTRON\""; setTextColor(Color.WHITE); textSize = 15f
++            minHeight = (48 * dp).toInt(); isChecked = Ajustes.alarmaConVoz
++            setOnCheckedChangeListener { _, on -> Ajustes.alarmaConVoz = on }
++        })
+         boton("Probar alarma (5 s)") { AntiRobo.sonar(a, 5) }
++        boton("Probar bloqueo (10 s)") {
++            if (!AntiRobo.hayPin()) { aviso("Primero crea tu PIN."); return@boton }
++            AntiRobo.probarBloqueo(a)
++        }
++        caja.addView(txt((if (UltronAccessibilityService.activo(a)) "✓" else "✗") +
++            " Para que no se pueda salir del bloqueo con Inicio, Recientes o la barra, prende \"ULTRON ver y usar el cel\" en Accesibilidad (PERMISOS). Sin eso, la pantalla de PIN regresa en 2 segundos.", "#CCCCCC"))
+         boton("Encontrar mi dispositivo (Google)") {
+             try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AntiRobo.ENCONTRAR))) } catch (_: Exception) { aviso("No encontré navegador.") }
+         }
+-        caja.addView(txt("Si te roban, manda \"ULTRON BLOQUEAR\" + tu PIN desde otro cel (SMS o WhatsApp). También: ULTRON UBICACION, ULTRON SONAR, ULTRON DESBLOQUEAR + PIN. Sin el PIN correcto no contesta nada."))
++        caja.addView(txt("Si te roban, desde tu número de confianza manda \"${Ajustes.fraseBloqueo}\" (SMS o WhatsApp): se bloquea, suena tu alarma sin parar y te llega la ubicación. Para quitarlo manda \"${Ajustes.fraseDesbloqueo}\". Desde cualquier otro cel: ULTRON BLOQUEAR + tu PIN (también ULTRON UBICACION, ULTRON SONAR, ULTRON DESBLOQUEAR + PIN). Sin tu número o sin el PIN correcto no hace nada."))
+         caja.addView(txt("Si cambian la SIM se bloquea solo. Al prender el cel pide el PIN de ULTRON. No toma fotos, no borra nada y no impide apagar."))
+         caja.addView(txt("Esta protección es para tu propio celular. Usa Encontrar mi dispositivo de Google como respaldo (ahí se borra el cel si hace falta).", "#FFB74D"))
+ 
+@@ -88,6 +122,30 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
+         caja.addView(txt(if (reg.isEmpty()) "Sin intentos." else reg.joinToString("\n")))
+     }
+ 
++    // ================= Tu audio de alarma =================
++    fun elegirAlarma() {
++        try {
++            a.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"), PEDIR_AUDIO)
++        } catch (_: Exception) { aviso("No encontré dónde elegir audios.") }
++    }
++
++    /** Copia el audio que elegiste a la memoria de ULTRON (alarma_personalizada.mp3). Máx 15 MB. */
++    fun audioElegido(uri: Uri) {
++        try {
++            val dest = java.io.File(a.filesDir, "alarma_personalizada.mp3")
++            var total = 0L
++            a.contentResolver.openInputStream(uri)?.use { inp ->
++                dest.outputStream().use { out ->
++                    val buf = ByteArray(64 * 1024)
++                    while (true) { val n = inp.read(buf); if (n <= 0) break; total += n; if (total > 15_000_000) break; out.write(buf, 0, n) }
++                }
++            }
++            if (total > 15_000_000 || total == 0L) { dest.delete(); aviso("Ese audio está muy grande o vacío (máximo 15 MB).") }
++            else { AntiRobo.registrar("Alarma cambiada"); aviso("Listo, esa es tu alarma. Pícale Probar alarma.") }
++        } catch (_: Exception) { aviso("No pude usar ese audio.") }
 +        pintar()
 +    }
 +
-     private fun estado(que: String, listo: Boolean) = (if (listo) "✓ " else "✗ ") + que
- 
-     private fun abrir(i: Intent, avisar: Boolean = true): Boolean = try { startActivity(i); true } catch (_: Exception) {
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Notas.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Notas.kt
-new file mode 100644
-index 0000000..82cb5ad
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Notas.kt
-@@ -0,0 +1,42 @@
-+package mx.ultron.voz
-+
-+import android.content.Context
-+import org.json.JSONArray
-+import org.json.JSONObject
-+
-+/** Notas por voz: SharedPreferences "ultron_notas", solo en el cel, nunca a internet. */
-+object Notas {
-+    data class Nota(val id: Long, val texto: String, val fecha: Long)
-+
-+    private val prefs get() = Ajustes.ctx.getSharedPreferences("ultron_notas", Context.MODE_PRIVATE)
-+
-+    private fun leer(): MutableList<Nota> = try {
-+        val a = JSONArray(prefs.getString("notas", "[]"))
-+        MutableList(a.length()) { i -> a.getJSONObject(i).let { Nota(it.getLong("id"), it.getString("texto"), it.getLong("fecha")) } }
-+    } catch (_: Exception) { mutableListOf() }
-+
-+    private fun guardar(l: List<Nota>) {
-+        val a = JSONArray()
-+        l.forEach { a.put(JSONObject().put("id", it.id).put("texto", it.texto).put("fecha", it.fecha)) }
-+        prefs.edit().putString("notas", a.toString()).apply()
-+    }
-+
-+    fun agregar(texto: String): Nota {
-+        val n = Nota(System.currentTimeMillis(), texto.trim(), System.currentTimeMillis())
-+        guardar(leer() + n)
-+        return n
-+    }
-+
-+    /** Las nuevas primero */
-+    fun todas(): List<Nota> = leer().sortedByDescending { it.fecha }
-+
-+    /** Solo se llama después de que dijiste "sí" */
-+    fun borrar(id: Long) = guardar(leer().filter { it.id != id })
-+    fun borrarTodas() = guardar(emptyList())
-+
-+    fun buscar(palabra: String): List<Nota> {
-+        val p = normalizar(palabra)
-+        if (p.isEmpty()) return emptyList()
-+        return todas().filter { normalizar(it.texto).contains(p) }
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-index 469143e..feb43f4 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
-@@ -80,9 +80,22 @@ class NotisService : NotificationListenerService() {
-         // Mensaje completo SOLO en RAM (20 máx, 30 min). Se lee cuando tú lo pides.
-         NotificacionesService.agregar(quien, texto)
-         val m = NotificacionesService.ultimo()
--        if (m != null && m.quien == quien) h.post {
-+        if (m != null && m.quien == quien && !Ajustes.focoActivo) h.post {
-             Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 $quien: $texto", m.decir())
+     private fun pedirPermisos() {
+         val faltan = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS,
+             Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.RECORD_AUDIO)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
+index 1037b37..4ca6a0f 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
+@@ -5,6 +5,7 @@ import android.app.Activity
+ import android.content.pm.PackageManager
+ import android.graphics.Color
+ import android.graphics.Typeface
++import android.os.Build
+ import android.os.Bundle
+ import android.os.Handler
+ import android.os.Looper
+@@ -54,6 +55,9 @@ class BloqueoActivity : Activity() {
+             text = t; textSize = tam; setTextColor(Color.parseColor(color)); gravity = Gravity.CENTER
+             setPadding(0, 12, 0, 12)
          }
-+        // Modo foco: solo mamá y tu contacto de confianza pasan (con su mensaje). Los demás: burbuja callada.
-+        if (Ajustes.focoActivo) {
-+            val pasa = Foco.puedePasar(quienTitulo)
-+            h.post {
-+                if (!pasa) Historial.agregarEfimero("assistant", "📩 $quienTitulo te escribió, estás en modo foco")
-+                else if (!Ajustes.bloqueado) {
-+                    val dice = if (m != null && !m.oculto) "${Foco.nombreBonito(quienTitulo)} dice: $texto" else "${Foco.nombreBonito(quienTitulo)} te escribió."
-+                    m?.leido = true
-+                    Historial.agregarEfimero("assistant", dice); Voz.decir(dice)
++        // Pantalla completa: sin barra de estado ni botones mientras esté bloqueado
++        window.decorView.systemUiVisibility = (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
++            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+         raiz.addView(txt("🔒", 48f))
+         raiz.addView(txt("Celular protegido por ULTRON", 24f).apply { setTypeface(null, Typeface.BOLD) })
+         raiz.addView(txt("Pon tu PIN", 18f, "#9FB3C8"))
+@@ -75,13 +79,31 @@ class BloqueoActivity : Activity() {
+             })
+         }
+         raiz.addView(grid)
+-        raiz.addView(txt("Si eres el dueño: pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
++        raiz.addView(txt("Si eres el dueño pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
+         setContentView(raiz)
+         pintar()
+     }
+ 
+     override fun onResume() { super.onResume(); visible = true; tic() }
+     override fun onPause() { super.onPause(); visible = false }
++
++    // Si sales con Inicio o Recientes, la pantalla de PIN regresa (con la Accesibilidad de ULTRON es al instante)
++    override fun onUserLeaveHint() {
++        super.onUserLeaveHint()
++        if (Ajustes.bloqueado) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 300)
++    }
++    override fun onStop() {
++        super.onStop()
++        if (Ajustes.bloqueado && !isFinishing) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 500)
++    }
++
++    // La barra de notificaciones: si la bajan, se cierra
++    override fun onWindowFocusChanged(conFoco: Boolean) {
++        super.onWindowFocusChanged(conFoco)
++        if (!conFoco && Ajustes.bloqueado) UltronAccessibilityService.instancia?.let {
++            if (Build.VERSION.SDK_INT >= 31) it.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
++        }
++    }
+     override fun onDestroy() { h.removeCallbacksAndMessages(null); visible = false; super.onDestroy() }
+ 
+     @Deprecated("Bloqueado: atrás no hace nada")
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+index 77ef17b..b2ec15f 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ -316,6 +316,7 @@ object Comandos {
+         }
+ 
+         // ----- 5.7: notas, foco, lugares, cuestionario, despertador con resumen -----
++        if (antiRoboVoz(ctx, c, usuario)) return true
+         if (nuevos57(ctx, c, original, usuario)) return true
+ 
+         // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
+@@ -783,6 +784,77 @@ object Comandos {
+     private val QUIZ_FIN = Regex("^(ya no|ya|para|parale|termina|cancela|basta|deja el|sal del) ?(el )?(cuestionario|examen|quiz)?$")
+     private val DESPIERTA_RESUMEN = Regex("^(despiertame|levantame|ponme el despertador|pon el despertador)\\s+(manana\\s+)?(a las|a la|para las)\\s+(.+?)\\s+con (mi |el |un )?resumen$")
+ 
++    // ================= Anti-Robo por voz (tu propio cel) =================
++    private fun faltaAntiRobo(): String? {
++        val f = ArrayList<String>()
++        if (!AntiRobo.hayPin()) f.add("tu PIN")
++        if (!MiVoz.entrenada()) f.add("entrenar tu voz")
++        if (Ajustes.contactoConfianza.isBlank()) f.add("tu número de confianza")
++        return if (f.isEmpty()) null else f.joinToString(", ").replace(Regex(", ([^,]+)$"), " y $1")
++    }
++
++    private fun abrirAntiRobo(ctx: Context, elegirAlarma: Boolean = false) =
++        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).putExtra("ir", "antirobo").putExtra("elegirAlarma", elegirAlarma), "Ajustes")
++
++    private fun antiRoboVoz(ctx: Context, c: String, usuario: () -> Unit): Boolean {
++        val t = c.removePrefix("ultron ").trim()
++        when {
++            t.matches(Regex("^(probar|prueba|prueba la|probar la) alarma( del anti ?robo)?$")) -> {
++                usuario(); responder("Ahí va tu alarma, 5 segundos."); AntiRobo.sonar(ctx, 5)
++            }
++            t.matches(Regex("^(probar|prueba|prueba el|probar el) bloqueo$")) -> {
++                usuario()
++                if (!AntiRobo.hayPin()) { responder("Primero crea tu PIN en Ajustes, Anti-Robo."); abrirAntiRobo(ctx); return true }
++                responder("Bloqueo de prueba. Intenta salir con Inicio; en 10 segundos se quita solo.")
++                AntiRobo.probarBloqueo(ctx)
++            }
++            t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase de desbloqueo$")) -> {
++                usuario(); cambiarFrase(desbloqueo = true)
++            }
++            t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase( de bloqueo)?$")) -> {
++                usuario(); cambiarFrase(desbloqueo = false)
++            }
++            t.matches(Regex("^(cambiar|cambiame) (mi |la )?alarma( del anti ?robo)?$|^cambia (mi |la )?alarma del anti ?robo$")) -> {
++                usuario(); responder("Elige tu audio: tu voz, una sirena o el que quieras."); abrirAntiRobo(ctx, elegirAlarma = true)
++            }
++            t.matches(Regex("^(activa|activar|prende|prender|enciende) (el |mi )?anti ?robo$")) -> {
++                usuario()
++                val falta = faltaAntiRobo()
++                if (falta != null) { responder("Para prender el Anti-Robo me falta $falta. Te abro Ajustes."); abrirAntiRobo(ctx) }
++                else { AntiRobo.activar(ctx); responder("Listo, Anti-Robo prendido. Si te roban, manda ${Ajustes.fraseBloqueo} desde tu número de confianza.") }
++            }
++            t.matches(Regex("^(configura|configurar|configurame) (el |mi )?anti ?robo$")) -> {
++                usuario()
++                val falta = faltaAntiRobo()
++                responder(if (falta == null) "Ya está todo. Ahí puedes cambiar tus frases y tu alarma." else "Te falta $falta. También puedes cambiar tus frases y tu alarma.")
++                abrirAntiRobo(ctx)
++            }
++            t.matches(Regex("^(me robaron|me lo robaron|me robaron el cel|me robaron el celular|me robaron mi cel|me robaron mi celular)$")) -> {
++                usuario()
++                responder("Desde tu número de confianza manda ${Ajustes.fraseBloqueo} por SMS o WhatsApp: se bloquea, suena tu alarma y te llega la ubicación. Desde otro cel: ULTRON BLOQUEAR y tu PIN. Y entra a Encontrar mi dispositivo de Google.")
++            }
++            else -> return false
++        }
++        return true
++    }
++
++    private fun cambiarFrase(desbloqueo: Boolean) {
++        val cual = if (desbloqueo) "desbloqueo" else "bloqueo"
++        preguntarCual("¿Cuál es tu nueva frase de $cual?", "Va, la dejo igual.") { _, o ->
++            val f = AntiRobo.limpiarFrase(o)
++            val otra = if (desbloqueo) Ajustes.fraseBloqueo else Ajustes.fraseDesbloqueo
++            when {
++                !AntiRobo.fraseValida(f) -> responder("Esa frase está muy corta o muy larga. Usa de 6 a 40 letras.")
++                f == otra -> responder("No puede ser igual a tu frase de ${if (desbloqueo) "bloqueo" else "desbloqueo"}.")
++                else -> {
++                    if (desbloqueo) Ajustes.fraseDesbloqueo = f else Ajustes.fraseBloqueo = f
++                    AntiRobo.registrar("Frase de $cual cambiada")
++                    responder("Listo, tu frase de $cual es $f. Solo jala si la mandas desde tu número de confianza.")
 +                }
 +            }
-+            return
 +        }
-         // Avisa quién es, sin leer el mensaje hasta que digas "léelo"
-         h.post {
-             if (Ajustes.escuchaActiva && EscuchaService.instancia != null && !Voz.hablando)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
-index b1f1d6c..dd49a9b 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
-@@ -55,7 +55,7 @@ object Tareas {
-         val am = ctx.getSystemService(AlarmManager::class.java)
-         val exacta = Sistema.alarmasExactas(ctx)
-         try {
--            if (exacta && t.tipo == "alarma") {
-+            if (exacta && (t.tipo == "alarma" || t.tipo == "resumen")) {
-                 val ver = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-                 am.setAlarmClock(AlarmManager.AlarmClockInfo(t.cuando, ver), pi(ctx, t.id))
-             } else if (exacta) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.cuando, pi(ctx, t.id))
-@@ -86,6 +86,13 @@ object Tareas {
-     fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
-         val t = lista().firstOrNull { it.id == id } ?: return
-         guardar(lista().filter { it.id != id })
-+        // Modo foco: se acabó el tiempo
-+        if (t.tipo == "foco") {
-+            Foco.desactivar(ctx)
-+            Sistema.notificar(ctx, "🎯 Se acabó el modo foco", "Ya te llegan tus notificaciones normal.")
-+            if (!atrasada) { Historial.agregarEfimero("assistant", "Se acabó el modo foco."); Voz.decir("Se acabó el modo foco.") }
-+            return
-+        }
-         val abrir = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-         val detener = PendingIntent.getBroadcast(ctx, id,
-             Intent(ctx, AlarmaReceiver::class.java).setAction(AlarmaReceiver.DETENER).putExtra("id", id),
-@@ -94,6 +101,8 @@ object Tareas {
-         val extra = if (atrasada) " (con el cel apagado)" else ""
-         val (titulo, texto, voz) = when (t.tipo) {
-             "alarma" -> Triple("⏰ Alarma$extra", t.texto.ifEmpty { "Es hora." }, "Es hora. " + t.texto)
-+            // Despertador con resumen: calendario + notas + mensajes de verdad, nunca inventados
-+            "resumen" -> Triple("⏰ Buenos días$extra", "Tu resumen de hoy", Resumen.texto(ctx))
-             "timer" -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
-             else -> Triple("🔔 Recordatorio$extra", t.texto, "Recordatorio: ${t.texto}")
-         }
-@@ -102,7 +111,7 @@ object Tareas {
-             canal = if (sonar) Sistema.CANAL_ALARMAS else Sistema.CANAL_AVISOS,
-             insistente = sonar, acciones = if (sonar) listOf(accion) else emptyList())
-         if (!atrasada) {
--            Historial.agregar("assistant", "$titulo: $texto", local = true)
-+            if (t.tipo == "resumen") Historial.agregarEfimero("assistant", voz) else Historial.agregar("assistant", "$titulo: $texto", local = true)
-             Voz.decir(voz.trim())
-         }
-     }
-@@ -124,6 +133,27 @@ object Tareas {
-     }
- }
- 
-+/** Lo que dice el despertador con resumen. Solo lo que de verdad hay. */
-+object Resumen {
-+    fun texto(ctx: Context): String {
-+        val ahora = Calendar.getInstance()
-+        val p = StringBuilder("Ya son las ${FechaVoz.decirHora(ahora.timeInMillis)}, buenos días.")
-+        if (Calendario.permiso(ctx)) {
-+            val ev = Calendario.eventosDeHoy()
-+            if (ev.isEmpty()) p.append(" Hoy no tienes nada en tu calendario.")
-+            else p.append(" Hoy tienes ${ev.size} ${if (ev.size == 1) "cosa" else "cosas"} en tu calendario: " +
-+                ev.joinToString(", ") { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" } + ".")
-+        }
-+        val notas = Notas.todas()
-+        if (notas.isEmpty()) p.append(" No tienes notas apuntadas.")
-+        else p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota apuntada" else "notas apuntadas"}: " +
-+            notas.take(5).mapIndexed { i, n -> "${i + 1}, ${n.texto}" }.joinToString(". ") + ".")
-+        val msgs = NotificacionesService.noLeidos().size
-+        p.append(if (msgs == 0) " No tienes mensajes sin leer." else " Tienes $msgs ${if (msgs == 1) "mensaje" else "mensajes"} sin leer.")
-+        return p.toString()
 +    }
-+}
 +
- /** Suena una tarea programada, o la detiene desde la notificación */
- class AlarmaReceiver : BroadcastReceiver() {
-     companion object {
-@@ -147,6 +177,7 @@ class InicioReceiver : BroadcastReceiver() {
-         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
-         Ajustes.init(ctx)
-         Tareas.reprogramar(ctx)
-+        Lugares.reprogramar(ctx)
-         if (Ajustes.inicioAlPrender && Ajustes.segundoPlano) EscuchaService.iniciar(ctx, desdeAtras = true)
-         // Anti-Robo: al volver a prender pide el PIN de ULTRON si estaba bloqueado, y revisa la SIM
-         if (Ajustes.antiRobo) {
-diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-index 7258fb0..a9960f7 100644
---- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-+++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-@@ -176,6 +176,22 @@
-                 android:textSize="14sp" />
-         </LinearLayout>
+     private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+         // ----- Notas -----
+         if (!Regex("\\b(calendario|agenda)\\b").containsMatchIn(c)) NOTA_PON.find(c)?.let { m ->
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
+index feb43f4..7a793ca 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/NotisService.kt
+@@ -62,7 +62,8 @@ class NotisService : NotificationListenerService() {
+         if (Ajustes.antiRobo && (sbn.packageName == WHATSAPP || sbn.packageName == android.provider.Telephony.Sms.getDefaultSmsPackage(this))) {
+             val txt = (sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT) ?: "").toString().trim()
+             if (AntiRobo.pareceComando(txt)) {
+-                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null)
++                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null,
++                    sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+                 try { cancelNotification(sbn.key) } catch (_: Exception) { }
+                 return
+             }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+index 0388394..c667ce7 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+@@ -48,20 +48,41 @@ class UltronAccessibilityService : AccessibilityService() {
  
-+        <!-- ===== MODO FOCO ===== -->
-+        <LinearLayout style="@style/Tarjeta">
-+            <TextView style="@style/Titulo" android:text="MODO FOCO" />
-+            <Switch
-+                android:id="@+id/swFoco"
-+                style="@style/Etiqueta"
-+                android:minHeight="48dp"
-+                android:text="Modo Foco (1 hora)" />
-+            <TextView
-+                android:id="@+id/estadoFoco"
-+                style="@style/Etiqueta"
-+                android:layout_marginTop="4dp"
-+                android:textColor="#AAAAAA"
-+                android:textSize="14sp" />
-+        </LinearLayout>
-+
-         <!-- ===== ANTI-ROBO (para tu propio celular) ===== -->
-         <LinearLayout style="@style/Tarjeta">
-             <TextView style="@style/Titulo" android:text="ANTI-ROBO" />
+     override fun onServiceConnected() {
+         Ajustes.init(this)
+-        // Switch apagado: no se queda prendido
+-        if (!Ajustes.verPantalla) { disableSelf(); return }
++        // Switch apagado y sin Anti-Robo: no se queda prendido
++        if (!Ajustes.verPantalla && !Ajustes.antiRobo) { disableSelf(); return }
+         instancia = this
+         actualizarAviso()
+     }
+     override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
+     override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
+ 
+-    // Ignora todo: solo actúa cuando tú lo pides
+-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
++    /**
++     * Normalmente ignora todo (solo actúa cuando tú lo pides).
++     * Única excepción: Anti-Robo con el cel BLOQUEADO. Si alguien sale con Inicio/Recientes o baja la barra,
++     * cierra la barra y vuelve a poner la pantalla de PIN. No lee nada y no impide apagar el cel.
++     */
++    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
++        if (!Ajustes.bloqueado || !Ajustes.antiRobo) return
++        val pkg = event?.packageName?.toString() ?: return
++        if (pkg == packageName) return
++        if (pkg == "com.android.systemui") {
++            if (android.os.Build.VERSION.SDK_INT >= 31) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
++            else performGlobalAction(GLOBAL_ACTION_BACK)
++        }
++        val ahora = System.currentTimeMillis()
++        if (ahora - ultimoRegreso < 400) return
++        ultimoRegreso = ahora
++        AntiRobo.mostrarBloqueo(this)
++    }
++    private var ultimoRegreso = 0L
+     override fun onInterrupt() {}
+ 
+     /** Switch apagado en Ajustes → se apaga el servicio */
+-    fun apagar() { quitarAviso(); instancia = null; disableSelf() }
++    fun apagar() {
++        quitarAviso()
++        if (Ajustes.antiRobo) return   // Anti-Robo lo sigue usando para que no se pueda salir del bloqueo
++        instancia = null; disableSelf()
++    }
+ 
+     // ================= Aviso "ULTRON está viendo" =================
+     fun actualizarAviso() { if (Ajustes.verPantalla) ponerAviso() else quitarAviso() }
+diff --git a/ultron-voz/app/src/main/res/values/strings.xml b/ultron-voz/app/src/main/res/values/strings.xml
+index 1ad43d6..ee81e84 100644
+--- a/ultron-voz/app/src/main/res/values/strings.xml
++++ b/ultron-voz/app/src/main/res/values/strings.xml
+@@ -5,5 +5,5 @@
+     <string name="enviar_nombre">ULTRON auto-enviar WhatsApp</string>
+     <string name="enviar_desc">Se usa solo cuando tú lo pides: en WhatsApp le da enviar (\"mándale a…\") y en Instagram solo deja el mensaje escrito, sin enviarlo (\"mándale por Instagram a…\"). No lee ni toca nada más.</string>
+     <string name="pantalla_nombre">ULTRON ver y usar el cel</string>
+-    <string name="pantalla_desc">Solo cuando tú lo pides por voz: lee lo que tienes en pantalla (\"¿qué dice aquí?\") y pica, escribe, hace scroll o se regresa (\"pícale a Enviar\", \"escribe hola\", \"bájale\", \"regrésate\"). Todo en el cel: no toma screenshots, no manda nada a internet, no guarda nada y nunca lee contraseñas. Mientras está activo ves \"● ULTRON está viendo\". Se apaga con el switch \"Ver mi pantalla\" en Ajustes.</string>
++    <string name="pantalla_desc">Solo cuando tú lo pides por voz: lee lo que tienes en pantalla (\"¿qué dice aquí?\") y pica, escribe, hace scroll o se regresa (\"pícale a Enviar\", \"escribe hola\", \"bájale\", \"regrésate\"). Todo en el cel: no toma screenshots, no manda nada a internet, no guarda nada y nunca lee contraseñas. Mientras está activo ves \"● ULTRON está viendo\". Se apaga con el switch \"Ver mi pantalla\" en Ajustes. Anti-Robo: solo con tu cel BLOQUEADO, si alguien sale de la pantalla de PIN o baja la barra, la vuelve a poner (no lee nada y no impide apagar).</string>
+ </resources>
+diff --git a/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml b/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml
+index 95eadca..c26ef25 100644
+--- a/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml
++++ b/ultron-voz/app/src/main/res/xml/accessibility_service_config.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. No reacciona a eventos. -->
++<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. Único evento que usa: con el Anti-Robo BLOQUEADO regresa la pantalla de PIN. -->
+ <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+     android:description="@string/pantalla_desc"
+     android:accessibilityEventTypes="typeWindowStateChanged"
+@@ -7,4 +7,4 @@
+     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
+     android:canRetrieveWindowContent="true"
+     android:canPerformGestures="true"
+-    android:notificationTimeout="1000" />
++    android:notificationTimeout="100" />
