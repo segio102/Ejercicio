@@ -41,6 +41,8 @@ class EscuchaService : Service() {
         private const val CANAL = "activo"
         private const val NOTI_ID = 7
         private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
+        /** Picaste el widget del reactor cuando estaba muerto */
+        const val ACCION_DESPERTAR = "mx.ultron.voz.DESPERTAR"
 
         /**
          * Desde la app visible siempre funciona. Desde atrás (al prender el cel) Android 14+ no deja
@@ -91,6 +93,7 @@ class EscuchaService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
         nm.deleteNotificationChannel("escucha")
+        Reactor.iniciar(this)
         registerReceiver(bateria, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
     }
 
@@ -127,11 +130,19 @@ class EscuchaService : Service() {
             stopSelf(); return START_NOT_STICKY
         }
         getSystemService(NotificationManager::class.java).cancel(8)
+        val despertar = intent?.action == ACCION_DESPERTAR && !Ajustes.bloqueado
+        if (despertar) {
+            Ajustes.segundoPlano = true
+            Ajustes.escuchaActiva = true
+            getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
+            Reactor.despertar()
+            h.postDelayed({ Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }, Reactor.DESPERTANDO_MS)
+        }
         if (!vivo) {
             vivo = true
             instancia = this
             Voz.oyente(oyenteVoz)
-            if (Ajustes.escuchaActiva) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
+            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
             reiniciar(1200)
         }
         return START_STICKY
@@ -144,6 +155,7 @@ class EscuchaService : Service() {
         h.removeCallbacksAndMessages(null)
         sr?.destroy(); sr = null
         if (instancia === this) instancia = null
+        Reactor.apagar()
         super.onDestroy()
     }
 
@@ -185,6 +197,7 @@ class EscuchaService : Service() {
         h.removeCallbacks(escucharR)
         usuarioHablando = false
         grabando = false
+        Reactor.silencio()
         sr?.cancel()
     }
 
@@ -200,14 +213,15 @@ class EscuchaService : Service() {
         val rec = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { nuevo ->
             nuevo.setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(p: Bundle?) {}
-                override fun onBeginningOfSpeech() { usuarioHablando = true }
-                override fun onRmsChanged(r: Float) {}
+                override fun onBeginningOfSpeech() { usuarioHablando = true; Reactor.voz() }
+                override fun onRmsChanged(r: Float) { if (!conAudioPropio) Reactor.volumen((r + 2f) / 12f) }   // Android da de -2 a 10 dB
                 override fun onBufferReceived(b: ByteArray?) {}
-                override fun onEndOfSpeech() {}
+                override fun onEndOfSpeech() { Reactor.silencio() }
                 override fun onPartialResults(r: Bundle?) {}
                 override fun onEvent(t: Int, p: Bundle?) {}
                 override fun onError(e: Int) {
                     usuarioHablando = false
+                    Reactor.silencio()
                     grabando = false
                     if (conAudioPropio) revisarAudioPropio(e)
                     val espera = when (e) {
@@ -220,6 +234,7 @@ class EscuchaService : Service() {
                 }
                 override fun onResults(r: Bundle?) {
                     usuarioHablando = false
+                    Reactor.silencio()
                     grabando = false
                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -292,6 +307,10 @@ class EscuchaService : Service() {
                     val voz = rms > maxOf(piso * 3, 400.0)
                     if (!voz) piso = piso * 0.95 + rms * 0.05
                     total += trozoMs
+                    // El widget del reactor brilla con tu volumen (de 45 a 80 dB)
+                    val fuerza = ((20 * Math.log10(rms + 1) - 45) / 35).toFloat()
+                    if (voz && silencio == 0 && !hablaDetectada) h.post { if (grabando) Reactor.voz() }
+                    h.post { if (grabando) Reactor.volumen(fuerza) }
                     if (voz) { hablaDetectada = true; silencio = 0; sinVoz = 0 }
                     else if (hablaDetectada) silencio += trozoMs else sinVoz += trozoMs
                     if ((hablaDetectada && silencio > 1200) || (!hablaDetectada && sinVoz > 8000) || total > 12000) break

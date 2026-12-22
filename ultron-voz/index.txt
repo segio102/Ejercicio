@@ -1,4 +1,4 @@
-ULTRON Voz 5.12 - PARCHE DESDE 5.11 (solo cambios, NO archivos completos)
+ULTRON Voz 5.13 - PARCHE DESDE 5.12 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
   Líneas con "+" = AGREGAR      Líneas con "-" = QUITAR
@@ -6,363 +6,554 @@ Cómo leerlo:
   "@@ ... @@" = en qué parte del archivo va.
   "new file" = archivo NUEVO: copia completo lo que tiene "+".
 
-El ojo de ULTRON late como corazón (ObjectAnimator + AnimatorSet, sin GIF):
-  OjoView.kt                              NUEVO: el ojo y sus latidos
-  res/drawable-nodpi/ultron_ojo.webp      NUEVO: tu imagen sin el marco (binario, cópialo del repo)
-  BloqueoActivity.kt                      El ojo en lugar del candado; PIN malo = 3 latidos fuertes + vibra; al desbloquear = 2 rápidos y se apaga
-  activity_main.xml, activity_ajustes.xml El ojo arriba del chat y arriba de Ajustes
+Widget 2x2 del reactor (vive con tu voz, se muere con el silencio):
+  Reactor.kt, ReactorWidget.kt            NUEVOS: los 5 estados, el dibujo y el widget
+  EscuchaService.kt                       Le avisa al reactor lo que oye (mismo micrófono, no hay otro)
+  AndroidManifest.xml                     Registra el widget
+  widget_reactor.xml, fondo_widget.xml, widget_reactor_info.xml   NUEVOS: cómo se ve y su tamaño
+  res/drawable-nodpi/reactor_*.webp       NUEVOS: tus 3 imágenes ya alineadas (binarios, cópialos del repo)
 
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
-index a359f0b..f64fa72 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/BloqueoActivity.kt
-@@ -43,7 +43,8 @@ class BloqueoActivity : Activity() {
-     companion object {
-         @Volatile var visible = false
-         private var actual: WeakReference<BloqueoActivity>? = null
--        fun cerrar() { actual?.get()?.let { a -> a.runOnUiThread { a.finish() } } }
-+        /** Ya está desbloqueado: el ojo late 2 veces rápido, se apaga y se quita la pantalla */
-+        fun cerrar() { actual?.get()?.let { a -> a.runOnUiThread { a.despedida() } } }
+diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
+index 0419a87..85b2f6e 100644
+--- a/ultron-voz/app/src/main/AndroidManifest.xml
++++ b/ultron-voz/app/src/main/AndroidManifest.xml
+@@ -192,6 +192,19 @@
+         <!-- Recordatorio por lugar: Android avisa al entrar/salir del radio (GPS del cel) -->
+         <receiver android:name=".LugarReceiver" android:exported="false" />
  
-         /** ¿El cel tiene cara o huella registrada (segura, clase fuerte)? Usa la biometría de Android: ULTRON no guarda tu cara. */
-         fun puedeCara(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 30 && try {
-@@ -63,6 +64,8 @@ class BloqueoActivity : Activity() {
-     private lateinit var campo: EditText
-     private lateinit var btnCambiar: Button
-     private var btnOk: Button? = null
-+    private var ojo: OjoView? = null
-+    private var despidiendo = false
-     // Cara / huella
-     private var btnCara: Button? = null
-     private var escaneando = false
-@@ -105,7 +108,7 @@ class BloqueoActivity : Activity() {
-         val col = LinearLayout(this).apply {
-             orientation = LinearLayout.VERTICAL
-             gravity = Gravity.CENTER_HORIZONTAL
--            setPadding((16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt(), (12 * dp).toInt())
-+            setPadding((16 * dp).toInt(), (20 * dp).toInt(), (16 * dp).toInt(), (12 * dp).toInt())
++        <!-- Widget del reactor: se enciende con tu voz y se muere con el silencio -->
++        <receiver
++            android:name=".ReactorWidget"
++            android:exported="true"
++            android:label="Reactor ULTRON">
++            <intent-filter>
++                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
++            </intent-filter>
++            <meta-data
++                android:name="android.appwidget.provider"
++                android:resource="@xml/widget_reactor_info" />
++        </receiver>
++
+         <!-- Suena alarmas, timers y recordatorios -->
+         <receiver android:name=".AlarmaReceiver" android:exported="false" />
+ 
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
+index 1ceb882..31e98c8 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
+@@ -41,6 +41,8 @@ class EscuchaService : Service() {
+         private const val CANAL = "activo"
+         private const val NOTI_ID = 7
+         private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
++        /** Picaste el widget del reactor cuando estaba muerto */
++        const val ACCION_DESPERTAR = "mx.ultron.voz.DESPERTAR"
+ 
+         /**
+          * Desde la app visible siempre funciona. Desde atrás (al prender el cel) Android 14+ no deja
+@@ -91,6 +93,7 @@ class EscuchaService : Service() {
+         val nm = getSystemService(NotificationManager::class.java)
+         nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
+         nm.deleteNotificationChannel("escucha")
++        Reactor.iniciar(this)
+         registerReceiver(bateria, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+     }
+ 
+@@ -127,11 +130,19 @@ class EscuchaService : Service() {
+             stopSelf(); return START_NOT_STICKY
          }
-         raiz.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
- 
-@@ -115,7 +118,10 @@ class BloqueoActivity : Activity() {
-             setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt())
-         }.also { col.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)) }
- 
--        txt("🔒", 40f)
-+        // El ojo de ULTRON que late (OjoView) ocupa todo el espacio libre de arriba:
-+        // empuja el teclado hacia abajo, nunca lo corta y no queda detrás de las teclas
-+        ojo = OjoView(this)
-+        col.addView(ojo, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-         txt("Celular protegido por ULTRON", 22f, negrita = true)
-         txt("Pon tu PIN", 17f)
-         if (Ajustes.motivoBloqueo.isNotEmpty()) txt(Ajustes.motivoBloqueo, 14f, Color.parseColor("#FF5252"))
-@@ -130,16 +136,6 @@ class BloqueoActivity : Activity() {
-         col.addView(filaPuntos, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (40 * dp).toInt()))
-         estado = txt("", 14f, Color.parseColor("#FF5252"))
- 
--        // Espacio flexible con ULTRON transparente gigante (res/drawable/ultron_logo_transparente.xml):
--        // empuja el teclado hacia abajo, nunca lo corta y el logo no queda detrás de las teclas
--        col.addView(android.widget.ImageView(this).apply {
--            setImageResource(R.drawable.ultron_logo_transparente)
--            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
--            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
--        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
--            val mg = (8 * dp).toInt(); setMargins(0, mg, 0, mg)
--        })
--
-         // Teclado: 3 columnas a lo ancho (sin ancho fijo), OK siempre completo
-         teclado = GridLayout(this).apply { columnCount = 3; useDefaultMargins = false }
-         for ((i, t) in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK").withIndex()) {
-@@ -227,7 +223,7 @@ class BloqueoActivity : Activity() {
-     private fun estiloCara(activo: Boolean) { btnCara?.background = fondoCara(activo) }
- 
-     private fun escanearCara() {
--        if (ocupado || escaneando || esperaMs() > 0 || Build.VERSION.SDK_INT < 30) return
-+        if (ocupado || despidiendo || escaneando || esperaMs() > 0 || Build.VERSION.SDK_INT < 30) return
-         if (System.currentTimeMillis() < caraBloqueadaHasta) { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "Cara no reconocida, pon tu PIN"; return }
-         escaneando = true
-         estiloCara(true); vibrar()
-@@ -305,7 +301,7 @@ class BloqueoActivity : Activity() {
-     }
- 
-     private fun desbloquearEscrito() {
--        if (ocupado || esperaMs() > 0) return
-+        if (ocupado || despidiendo || esperaMs() > 0) return
-         pin = campo.text.toString().filter { it.isDigit() }.take(6)
-         campo.setText("")
-         pintar()
-@@ -321,6 +317,33 @@ class BloqueoActivity : Activity() {
-         } catch (_: Exception) { }
-     }
- 
-+    /** PIN malo: vibra 3 veces junto con los 3 latidos fuertes del ojo */
-+    private fun vibrarError() {
-+        try {
-+            val v = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
-+                else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
-+            v.vibrate(VibrationEffect.createWaveform(OjoView.VIBRACION_ERROR, -1))
-+        } catch (_: Exception) { }
-+    }
-+
-+    // ================= Despedida: 2 latidos rápidos, se apaga y se cierra =================
-+    private val finDespedida = Runnable { terminarDespedida() }
-+    private fun despedida() {
-+        if (despidiendo || isFinishing) return
-+        val o = ojo
-+        if (o == null || !visible) { finish(); return }
-+        despidiendo = true
-+        h.postDelayed(finDespedida, 2000)   // por si la animación se corta: la pantalla se quita sí o sí
-+        o.apagar { terminarDespedida() }
-+    }
-+
-+    private fun terminarDespedida() {
-+        if (!despidiendo) return
-+        despidiendo = false
-+        h.removeCallbacks(finDespedida)
-+        if (Ajustes.bloqueado) ojo?.latir() else finish()   // si lo volvieron a bloquear en ese segundo, no se quita
-+    }
-+
-     private fun click() {
-         val am = getSystemService(AudioManager::class.java)
-         if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL) am.playSoundEffect(AudioManager.FX_KEY_CLICK, 0.3f)
-@@ -343,7 +366,7 @@ class BloqueoActivity : Activity() {
-     }
- 
-     override fun onResume() { super.onResume(); visible = true; tic() }
--    override fun onPause() { super.onPause(); visible = false }
-+    override fun onPause() { super.onPause(); visible = false; terminarDespedida() }
- 
-     // Si sales con Inicio o Recientes, la pantalla de PIN regresa (con la Accesibilidad de ULTRON es al instante)
-     override fun onUserLeaveHint() {
-@@ -392,7 +415,7 @@ class BloqueoActivity : Activity() {
-     private fun pintar() { puntos.forEachIndexed { i, v -> v.background = punto(i < pin.length) } }
- 
-     private fun tecla(t: String, b: Button) {
--        if (ocupado || esperaMs() > 0) return
-+        if (ocupado || despidiendo || esperaMs() > 0) return
-         vibrar(); click()
-         when (t) {
-             "⌫" -> { destello(b); pin = pin.dropLast(1) }
-@@ -416,6 +439,7 @@ class BloqueoActivity : Activity() {
-             h.postDelayed({ AntiRobo.desbloquear(this) }, 200); return   // sin voz entrenada no se puede revisar: el PIN basta
+         getSystemService(NotificationManager::class.java).cancel(8)
++        val despertar = intent?.action == ACCION_DESPERTAR && !Ajustes.bloqueado
++        if (despertar) {
++            Ajustes.segundoPlano = true
++            Ajustes.escuchaActiva = true
++            getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
++            Reactor.despertar()
++            h.postDelayed({ Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }, Reactor.DESPERTANDO_MS)
++        }
+         if (!vivo) {
+             vivo = true
+             instancia = this
+             Voz.oyente(oyenteVoz)
+-            if (Ajustes.escuchaActiva) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
++            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
+             reiniciar(1200)
          }
-         ocupado = true
-+        ojo?.acelerar()   // PIN bueno: 2 latidos rápidos. Se apaga hasta que tu voz también pase.
-         estado.setTextColor(Color.WHITE)
-         estado.text = "🎙️ Di: \"Oye ULTRON, soy yo\" (3 segundos)"
-         Thread {
-@@ -433,6 +457,7 @@ class BloqueoActivity : Activity() {
+         return START_STICKY
+@@ -144,6 +155,7 @@ class EscuchaService : Service() {
+         h.removeCallbacksAndMessages(null)
+         sr?.destroy(); sr = null
+         if (instancia === this) instancia = null
++        Reactor.apagar()
+         super.onDestroy()
+     }
  
-     private fun fallo(que: String) {
-         val espera = AntiRobo.intentoFallido(this, que)
-+        ojo?.error(); vibrarError()
-         estado.setTextColor(Color.parseColor("#FF5252"))
-         estado.text = "$que. Intento fallido registrado."
-         if (espera > 0) tic()
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/OjoView.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/OjoView.kt
+@@ -185,6 +197,7 @@ class EscuchaService : Service() {
+         h.removeCallbacks(escucharR)
+         usuarioHablando = false
+         grabando = false
++        Reactor.silencio()
+         sr?.cancel()
+     }
+ 
+@@ -200,14 +213,15 @@ class EscuchaService : Service() {
+         val rec = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { nuevo ->
+             nuevo.setRecognitionListener(object : RecognitionListener {
+                 override fun onReadyForSpeech(p: Bundle?) {}
+-                override fun onBeginningOfSpeech() { usuarioHablando = true }
+-                override fun onRmsChanged(r: Float) {}
++                override fun onBeginningOfSpeech() { usuarioHablando = true; Reactor.voz() }
++                override fun onRmsChanged(r: Float) { if (!conAudioPropio) Reactor.volumen((r + 2f) / 12f) }   // Android da de -2 a 10 dB
+                 override fun onBufferReceived(b: ByteArray?) {}
+-                override fun onEndOfSpeech() {}
++                override fun onEndOfSpeech() { Reactor.silencio() }
+                 override fun onPartialResults(r: Bundle?) {}
+                 override fun onEvent(t: Int, p: Bundle?) {}
+                 override fun onError(e: Int) {
+                     usuarioHablando = false
++                    Reactor.silencio()
+                     grabando = false
+                     if (conAudioPropio) revisarAudioPropio(e)
+                     val espera = when (e) {
+@@ -220,6 +234,7 @@ class EscuchaService : Service() {
+                 }
+                 override fun onResults(r: Bundle?) {
+                     usuarioHablando = false
++                    Reactor.silencio()
+                     grabando = false
+                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
+                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+@@ -292,6 +307,10 @@ class EscuchaService : Service() {
+                     val voz = rms > maxOf(piso * 3, 400.0)
+                     if (!voz) piso = piso * 0.95 + rms * 0.05
+                     total += trozoMs
++                    // El widget del reactor brilla con tu volumen (de 45 a 80 dB)
++                    val fuerza = ((20 * Math.log10(rms + 1) - 45) / 35).toFloat()
++                    if (voz && silencio == 0 && !hablaDetectada) h.post { if (grabando) Reactor.voz() }
++                    h.post { if (grabando) Reactor.volumen(fuerza) }
+                     if (voz) { hablaDetectada = true; silencio = 0; sinVoz = 0 }
+                     else if (hablaDetectada) silencio += trozoMs else sinVoz += trozoMs
+                     if ((hablaDetectada && silencio > 1200) || (!hablaDetectada && sinVoz > 8000) || total > 12000) break
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
 new file mode 100644
-index 0000000..e1f1b53
+index 0000000..17e41f5
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/OjoView.kt
-@@ -0,0 +1,152 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
+@@ -0,0 +1,308 @@
 +package mx.ultron.voz
 +
-+import android.animation.Animator
-+import android.animation.AnimatorListenerAdapter
-+import android.animation.AnimatorSet
-+import android.animation.Keyframe
-+import android.animation.ObjectAnimator
-+import android.animation.PropertyValuesHolder
-+import android.animation.ValueAnimator
++import android.app.PendingIntent
++import android.appwidget.AppWidgetManager
++import android.content.ComponentName
 +import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.Manifest
++import android.graphics.Bitmap
++import android.graphics.BitmapFactory
++import android.graphics.Canvas
++import android.graphics.Color
 +import android.graphics.ColorMatrix
 +import android.graphics.ColorMatrixColorFilter
-+import android.util.AttributeSet
-+import android.view.View
-+import android.view.animation.AccelerateDecelerateInterpolator
-+import android.view.animation.LinearInterpolator
-+import android.widget.FrameLayout
-+import android.widget.ImageView
++import android.graphics.Paint
++import android.graphics.Path
++import android.graphics.Rect
++import android.graphics.RectF
++import android.os.Handler
++import android.os.Looper
++import android.os.PowerManager
++import android.os.SystemClock
++import android.widget.RemoteViews
 +
 +/**
-+ * El ojo de ULTRON (res/drawable-nodpi/ultron_ojo.webp) que late como corazón:
-+ * bum-bum... pausa... bum-bum... Late solo mientras se ve; si la pantalla se apaga o cambias de app, descansa.
++ * El reactor del widget: vive cuando hay voz y se muere cuando no.
++ * No abre el micrófono: EscuchaService le avisa lo que oye (voz, volumen, silencio) y Voz cuándo habla ULTRON.
++ * Todo corre en el hilo principal. Android no deja usar ObjectAnimator en un widget, así que se dibuja cuadro por cuadro.
 + */
-+class OjoView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : FrameLayout(ctx, attrs) {
-+    companion object {
-+        const val APAGADO = 0.7f      // brillo del ojo en reposo
-+        const val PRENDIDO = 1f       // brillo en cada "bum"
-+        /** Vibración del PIN malo, al ritmo de los 3 latidos fuertes (espera, vibra, espera, vibra...) */
-+        val VIBRACION_ERROR = longArrayOf(0, 180, 140, 180, 140, 180)
-+    }
++object Reactor {
++    enum class Estado { IDLE_OFF, WAKEUP, LISTENING, SPEAKING, DYING }
 +
-+    /** Un punto del latido: a los [ms], qué tamaño, qué brillo y cuánto rojo fuerte */
-+    private class Punto(val ms: Long, val escala: Float, val brillo: Float, val fuerte: Float = 0f)
++    const val DESPERTANDO_MS = 800L    // pálido antes de encender
++    const val PALIDO_MS = 5_000L       // sin voz: ya está pálido
++    const val MUERTE_MS = 15_000L      // sin voz: se apaga
++    const val APAGON_MS = 500L         // el brillo baja a 0
++    private const val ADIOS_MS = 2_000L      // cuánto se queda "SE DURMIÓ..." antes de "DORMIDO"
++    private const val CUADRO_MS = 80L
++    private const val TAPADO_MS = 1_000L   // si no se ve, no dibuja: solo cuenta
++    private const val LADO = 360
 +
-+    // bum (150 ms arriba, 100 abajo) - bum (150 arriba, 100 abajo) - pausa de 800 ms
-+    private val LATIDO = listOf(
-+        Punto(0, 1f, APAGADO), Punto(150, 1.08f, PRENDIDO), Punto(250, 1f, APAGADO),
-+        Punto(400, 1.06f, PRENDIDO), Punto(500, 1f, APAGADO), Punto(1300, 1f, APAGADO))
++    var estado = Estado.IDLE_OFF
++        private set
++    /** DYING ya en su apagón final */
++    private var apagonDesde = 0L
++    private var desde = 0L
++    private var ultimaVoz = 0L
++    private var oyendo = false
++    private var volumen = 0f          // 0 = susurro, 1 = fuerte
++    private var volumenSuave = 0f
++    private var nivel = 0f            // 0 = apagado, 1 = pálido, 2 = encendido
++    private var fase = 0.0            // en qué parte del latido va (0..1)
++    private var ultimoTic = 0L
++    private var ctx: Context? = null
++    private var ids = IntArray(0)
++    private val h = Handler(Looper.getMainLooper())
++    private val ticR = Runnable { tic() }
 +
-+    // PIN bueno: el mismo bum-bum al doble de rápido y casi sin pausa
-+    private val RAPIDO = listOf(
-+        Punto(0, 1f, APAGADO), Punto(75, 1.08f, PRENDIDO), Punto(125, 1f, APAGADO),
-+        Punto(200, 1.06f, PRENDIDO), Punto(250, 1f, APAGADO), Punto(350, 1f, APAGADO))
++    private fun ahora() = SystemClock.uptimeMillis()
 +
-+    // PIN malo: un golpe grande en rojo fuerte
-+    private val FUERTE = listOf(
-+        Punto(0, 1f, PRENDIDO), Punto(120, 1.18f, PRENDIDO, 1f), Punto(180, 1.18f, PRENDIDO, 1f), Punto(320, 1f, PRENDIDO))
-+
-+    private val rojoFuerte: ImageView
-+    private var anim: AnimatorSet? = null
-+    private var seVe = false
-+    private var apagado = false
-+
-+    init {
-+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-+        fun capa() = ImageView(ctx).apply { setImageResource(R.drawable.ultron_ojo); scaleType = ImageView.ScaleType.FIT_CENTER }
-+        addView(capa(), LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-+        // El mismo dibujo con el rojo a tope: solo se ve con el PIN malo
-+        rojoFuerte = capa().apply {
-+            alpha = 0f
-+            colorFilter = ColorMatrixColorFilter(ColorMatrix(floatArrayOf(
-+                2.0f, 1.0f, 1.0f, 0f, 30f,
-+                0f, 0.6f, 0f, 0f, 0f,
-+                0f, 0f, 0.6f, 0f, 0f,
-+                0f, 0f, 0f, 1f, 0f)))
++    // ================= Avisos de afuera =================
++    /** Se puede llamar muchas veces */
++    fun iniciar(c: Context) {
++        if (ctx == null) {
++            ctx = c.applicationContext
++            Voz.oyente { habla -> if (habla) empezoAHablar() else terminoDeHablar() }
 +        }
-+        addView(rojoFuerte, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-+        alpha = APAGADO
++        buscarWidgets()
++        dibujar()
++        programar(0)
 +    }
 +
-+    // ================= Lo que puede hacer =================
-+    /** Latido normal en bucle infinito */
-+    fun latir() {
-+        apagado = false
-+        parar()
-+        if (seVe) tocar(LATIDO, ValueAnimator.INFINITE, null)
++    /** Pusieron o quitaron un widget */
++    fun buscarWidgets() {
++        val c = ctx ?: return
++        ids = AppWidgetManager.getInstance(c)?.getAppWidgetIds(ComponentName(c, ReactorWidget::class.java)) ?: IntArray(0)
 +    }
 +
-+    /** 2 latidos rápidos y sigue latiendo normal (PIN bueno, falta la voz) */
-+    fun acelerar() { if (seVe && !apagado) tocar(RAPIDO, 1) { latir() } }
-+
-+    /** PIN malo: 3 latidos en rojo fuerte y sigue latiendo normal */
-+    fun error() { if (seVe && !apagado) tocar(FUERTE, 2) { latir() } }
-+
-+    /** Desbloqueado: 2 latidos rápidos y se apaga. [alTerminar] se llama siempre una vez, salvo que se cancele. */
-+    fun apagar(alTerminar: () -> Unit) {
-+        apagado = true
-+        if (!seVe) { parar(); alpha = 0f; alTerminar(); return }
-+        tocar(RAPIDO, 1) {
-+            val a = AnimatorSet().apply {
-+                playTogether(
-+                    ObjectAnimator.ofFloat(this@OjoView, View.ALPHA, APAGADO, 0f),
-+                    ObjectAnimator.ofFloat(this@OjoView, View.SCALE_X, 1f, 0.9f),
-+                    ObjectAnimator.ofFloat(this@OjoView, View.SCALE_Y, 1f, 0.9f))
-+                duration = 300
-+            }
-+            arrancar(a, alTerminar)
++    /** Se oyó voz: revive al instante si se estaba muriendo */
++    fun voz() {
++        if (!Ajustes.escuchaActiva) return   // le dijiste "duérmete": sigue dormido hasta "despierta"
++        oyendo = true
++        ultimaVoz = ahora()
++        when (estado) {
++            Estado.IDLE_OFF -> cambiar(Estado.WAKEUP)
++            Estado.DYING -> if (apagonDesde > 0) cambiar(Estado.WAKEUP) else { nivel = 2f; cambiar(Estado.LISTENING) }
++            else -> { }
 +        }
 +    }
 +
-+    // ================= Motor =================
-+    /** [repetir] = cuántas veces MÁS se repite (como repeatCount) */
-+    private fun tocar(puntos: List<Punto>, repetir: Int, alTerminar: (() -> Unit)?) {
-+        val total = puntos.last().ms
-+        fun pista(quien: View, prop: android.util.Property<View, Float>, valor: (Punto) -> Float): ObjectAnimator {
-+            val kf = puntos.map { p ->
-+                Keyframe.ofFloat(p.ms / total.toFloat(), valor(p)).apply { interpolator = AccelerateDecelerateInterpolator() }
++    /** Volumen de la voz, de 0 a 1 */
++    fun volumen(v: Float) { volumen = v.coerceIn(0f, 1f) }
++
++    /** Dejaste de hablar: empieza la cuenta de la muerte */
++    fun silencio() {
++        volumen = 0f
++        if (!oyendo) return
++        oyendo = false
++        ultimaVoz = ahora()
++    }
++
++    /** Picaste el widget muerto */
++    fun despertar() {
++        ultimaVoz = ahora()
++        cambiar(Estado.WAKEUP)
++    }
++
++    /** Se apagó la escucha: apagado de una vez */
++    fun apagar() {
++        oyendo = false; volumen = 0f
++        if (Voz.hablando) return   // se apaga cuando termine de hablar
++        cambiar(Estado.IDLE_OFF)
++    }
++
++    private fun empezoAHablar() { oyendo = false; volumen = 0f; cambiar(Estado.SPEAKING) }
++
++    private fun terminoDeHablar() {
++        if (estado != Estado.SPEAKING) return
++        ultimaVoz = ahora()
++        // Sin micrófono prendido no puede decir "ESCUCHANDO": se apaga
++        if (EscuchaService.instancia != null && Ajustes.escuchaActiva) cambiar(Estado.LISTENING)
++        else { cambiar(Estado.DYING); apagonDesde = ahora() }
++    }
++
++    // ================= Estados =================
++    private fun cambiar(e: Estado) {
++        if (e == estado && e != Estado.WAKEUP) return
++        estado = e
++        desde = ahora()
++        apagonDesde = 0L
++        if (e == Estado.IDLE_OFF) { h.removeCallbacks(ticR); nivel = 0f; dibujar() }   // quieto: no gasta nada
++        else programar(0)
++    }
++
++    /** Lo que cambia solo con el tiempo */
++    private fun avanzar(t: Long) {
++        val sinVoz = if (oyendo) 0L else t - ultimaVoz
++        when (estado) {
++            Estado.WAKEUP -> if (t - desde >= DESPERTANDO_MS) cambiar(if (oyendo) Estado.LISTENING else Estado.DYING)
++            Estado.LISTENING -> if (sinVoz >= PALIDO_MS) { nivel = 1f; cambiar(Estado.DYING) }   // ya se veía pálido: sin brinco
++            Estado.DYING ->
++                if (apagonDesde > 0) { if (t - apagonDesde >= ADIOS_MS) cambiar(Estado.IDLE_OFF) }
++                else if (sinVoz >= MUERTE_MS) apagonDesde = t
++            else -> { }
++        }
++    }
++
++    private fun programar(ms: Long) {
++        h.removeCallbacks(ticR)
++        if (ids.isNotEmpty() && estado != Estado.IDLE_OFF) h.postDelayed(ticR, ms)
++    }
++
++    private fun tic() {
++        val c = ctx ?: return
++        val t = ahora()
++        avanzar(t)
++        if (estado == Estado.IDLE_OFF) return
++        val prendida = c.getSystemService(PowerManager::class.java)?.isInteractive != false
++        val seVe = prendida && !Sistema.appVisible   // con ULTRON abierto el widget queda tapado
++        if (seVe) { mover(t); dibujar() }
++        ultimoTic = t
++        programar(if (seVe) CUADRO_MS else TAPADO_MS)
++    }
++
++    // ================= Cómo se ve =================
++    /** Un cuadro ya calculado */
++    private class Cuadro(val palido: Float, val encendido: Float, val brillo: Float, val escala: Float, val sacudida: Boolean, val ondas: Boolean)
++
++    private fun mover(t: Long) {
++        val dt = (t - ultimoTic).coerceIn(0, 200)
++        volumenSuave += (volumen - volumenSuave) * (if (volumen > volumenSuave) 0.7f else 0.25f)
++        // Muriendo late cada vez más lento: de cada 1.2 s a cada 3 s
++        val periodo = if (estado == Estado.DYING)
++            1200 + 1800 * ((t - ultimaVoz - PALIDO_MS).toFloat() / (MUERTE_MS - PALIDO_MS)).coerceIn(0f, 1f) else 1200f
++        fase = (fase + dt / periodo) % 1.0
++        periodoActual = periodo
++        val meta = when (estado) {
++            Estado.IDLE_OFF -> 0f
++            Estado.WAKEUP -> 1f
++            Estado.LISTENING, Estado.SPEAKING -> 2f
++            Estado.DYING -> 1f
++        }
++        val paso = dt / 300f   // cambia de imagen en 0.3 s
++        nivel = if (nivel < meta) minOf(meta, nivel + paso) else maxOf(meta, nivel - paso)
++    }
++    private var periodoActual = 1200f
++
++    /** bum-bum: dos golpes de 0.24 s al principio de cada latido */
++    private fun latido(): Float {
++        val ms = (fase * periodoActual).toFloat()
++        fun golpe(en: Float, fuerza: Float) = if (ms < en || ms > en + 240) 0f else fuerza * Math.sin(Math.PI * (ms - en) / 240).toFloat()
++        return golpe(0f, 1f) + golpe(260f, 0.7f)
++    }
++
++    private fun cuadro(t: Long): Cuadro {
++        val p = nivel.coerceIn(0f, 1f)
++        val e = (nivel - 1f).coerceIn(0f, 1f)
++        val b = latido()
++        return when (estado) {
++            Estado.IDLE_OFF -> Cuadro(0f, 0f, 1f, 1f, false, false)
++            Estado.WAKEUP -> Cuadro(p, e, 1f, 1f, false, false)
++            Estado.LISTENING -> {
++                // Fuerte = más brillo, susurro = menos. Sin voz se va apagando hasta quedar pálido a los 5 s.
++                val seVa = if (oyendo) 0f else ((t - ultimaVoz).toFloat() / PALIDO_MS).coerceIn(0f, 1f)
++                val brillo = (0.7f + 0.65f * volumenSuave + 0.12f * b) * (1f - 0.55f * seVa)
++                // el último medio segundo ya se cruza con la imagen pálida
++                Cuadro(p, e * (1f - ((seVa - 0.9f) / 0.1f).coerceIn(0f, 1f)), brillo, 1f + 0.08f * b, false, false)
 +            }
-+            return ObjectAnimator.ofPropertyValuesHolder(quien, PropertyValuesHolder.ofKeyframe(prop, *kf.toTypedArray())).apply {
-+                duration = total
-+                interpolator = LinearInterpolator()   // los tiempos exactos los ponen los puntos
-+                repeatCount = repetir
++            Estado.SPEAKING -> Cuadro(p, e, 1.5f, 1.02f, true, true)
++            Estado.DYING -> {
++                val queda = if (apagonDesde == 0L) 1f else 1f - ((t - apagonDesde).toFloat() / APAGON_MS).coerceIn(0f, 1f)
++                Cuadro(p * queda, e * queda, (0.85f + 0.35f * b) * queda, 1f + 0.05f * b * queda, false, false)
 +            }
 +        }
-+        arrancar(AnimatorSet().apply {
-+            playTogether(
-+                pista(this@OjoView, View.SCALE_X) { it.escala },
-+                pista(this@OjoView, View.SCALE_Y) { it.escala },
-+                pista(this@OjoView, View.ALPHA) { it.brillo },
-+                pista(rojoFuerte, View.ALPHA) { it.fuerte })
-+        }, alTerminar)
 +    }
 +
-+    private fun arrancar(a: AnimatorSet, alTerminar: (() -> Unit)?) {
-+        parar()
-+        anim = a
-+        a.addListener(object : AnimatorListenerAdapter() {
-+            override fun onAnimationEnd(x: Animator) {
-+                if (anim !== a) return   // la cancelamos nosotros: no sigue la cadena
-+                anim = null
-+                alTerminar?.invoke()
++    private fun textoYColor(): Pair<String, Int> = when (estado) {
++        Estado.IDLE_OFF -> "ULTRON DORMIDO" to Color.parseColor("#888888")
++        Estado.WAKEUP -> "DESPERTANDO..." to Color.parseColor("#CC5A5A")
++        Estado.LISTENING -> "ESCUCHANDO..." to Color.parseColor("#FF3B3B")
++        Estado.SPEAKING -> "ULTRON HABLA..." to Color.WHITE
++        Estado.DYING -> if (apagonDesde > 0) "ULTRON SE DURMIÓ..." to Color.parseColor("#888888")
++            else "MURIENDO..." to Color.parseColor("#A05050")
++    }
++
++    // ================= Dibujo =================
++    private var imgApagado: Bitmap? = null
++    private var imgPalido: Bitmap? = null
++    private var imgEncendido: Bitmap? = null
++    private var lienzo: Bitmap? = null
++    private val pincel = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
++    private val linea = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#FF2020") }
++
++    private fun imagen(c: Context, id: Int) = BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false })
++
++    private fun pintarImagen(cv: Canvas, b: Bitmap, alfa: Float, brillo: Float, donde: RectF) {
++        if (alfa <= 0.01f) return
++        pincel.alpha = (alfa * 255).toInt().coerceIn(0, 255)
++        pincel.colorFilter = if (brillo == 1f) null else ColorMatrixColorFilter(ColorMatrix().apply { setScale(brillo, brillo, brillo, 1f) })
++        cv.drawBitmap(b, null as Rect?, donde, pincel)
++    }
++
++    private fun bitmap(c: Context, t: Long): Bitmap {
++        val a = imgApagado ?: imagen(c, R.drawable.reactor_apagado).also { imgApagado = it }
++        val p = imgPalido ?: imagen(c, R.drawable.reactor_palido).also { imgPalido = it }
++        val e = imgEncendido ?: imagen(c, R.drawable.reactor_encendido).also { imgEncendido = it }
++        val b = lienzo ?: Bitmap.createBitmap(LADO, LADO, Bitmap.Config.ARGB_8888).also { lienzo = it }
++        val q = cuadro(t)
++        val cv = Canvas(b)
++        b.eraseColor(Color.TRANSPARENT)
++        val centro = LADO / 2f
++        val r = centro * q.escala
++        val dx = if (q.sacudida) (Math.random() * 10 - 5).toFloat() else 0f
++        val dy = if (q.sacudida) (Math.random() * 10 - 5).toFloat() else 0f
++        val donde = RectF(centro - r + dx, centro - r + dy, centro + r + dx, centro + r + dy)
++        if (q.palido < 1f) pintarImagen(cv, a, 1f, 1f, donde)
++        // El pálido viene muy oscuro para un widget chiquito: se sube para que se note
++        val brilloPalido = if (estado == Estado.LISTENING) 0.85f else q.brillo.coerceAtMost(1.2f)   // al cruzarse entra con su brillo de reposo
++        if (q.encendido < 1f) pintarImagen(cv, p, q.palido, 1.9f * brilloPalido, donde)
++        pintarImagen(cv, e, q.encendido, q.brillo, donde)
++        if (q.ondas) ondas(cv, centro, t)
++        return b
++    }
++
++    /** Ondas de voz rojas que salen del reactor */
++    private fun ondas(cv: Canvas, centro: Float, t: Long) {
++        for (k in 0..2) {
++            val av = ((t / 900f) + k / 3f) % 1f
++            val radio = centro * (0.72f + 0.24f * av)
++            linea.alpha = (230 * (1 - av)).toInt()
++            linea.strokeWidth = 5f - 3f * av
++            val pasos = 90
++            val camino = Path()
++            for (i in 0..pasos) {
++                val g = 2 * Math.PI * i / pasos
++                val rr = radio + 5f * Math.sin(g * 12 + t / 60.0 + k * 2).toFloat()
++                val x = centro + rr * Math.cos(g).toFloat(); val y = centro + rr * Math.sin(g).toFloat()
++                if (i == 0) camino.moveTo(x, y) else camino.lineTo(x, y)
 +            }
-+        })
-+        a.start()
++            camino.close()
++            cv.drawPath(camino, linea)
++        }
 +    }
 +
-+    private fun parar() {
-+        val a = anim
-+        anim = null
-+        a?.cancel()
-+        scaleX = 1f; scaleY = 1f; rojoFuerte.alpha = 0f
-+        if (!apagado) alpha = APAGADO
++    fun dibujar() {
++        val c = ctx ?: return
++        if (ids.isEmpty()) return
++        val (texto, color) = textoYColor()
++        val rv = RemoteViews(c.packageName, R.layout.widget_reactor)
++        rv.setImageViewBitmap(R.id.reactorImagen, bitmap(c, ahora()))
++        rv.setTextViewText(R.id.reactorTexto, texto)
++        rv.setTextColor(R.id.reactorTexto, color)
++        rv.setOnClickPendingIntent(R.id.reactorFondo, alPicar(c))
++        try { AppWidgetManager.getInstance(c).updateAppWidget(ids, rv) } catch (_: Exception) { }
 +    }
 +
-+    // Solo late mientras se ve en pantalla (no gasta pila atrás)
-+    override fun onVisibilityAggregated(isVisible: Boolean) {
-+        super.onVisibilityAggregated(isVisible)
-+        if (isVisible == seVe) return
-+        seVe = isVisible
-+        if (isVisible) { if (!apagado) latir() } else parar()
++    /** Muerto = lo despierta. Encendido = abre la app. */
++    private fun alPicar(c: Context): PendingIntent {
++        val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
++        val muerto = estado == Estado.IDLE_OFF || apagonDesde > 0
++        // Sin permiso de micrófono no se puede despertar desde aquí: la app lo pide
++        val puede = c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
++        return if (muerto && puede && !Ajustes.bloqueado)
++            PendingIntent.getForegroundService(c, 50, Intent(c, EscuchaService::class.java).setAction(EscuchaService.ACCION_DESPERTAR), f)
++        else PendingIntent.getActivity(c, 51, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), f)
 +    }
 +}
-diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/ultron_ojo.webp b/ultron-voz/app/src/main/res/drawable-nodpi/ultron_ojo.webp
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorWidget.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorWidget.kt
 new file mode 100644
-index 0000000..1f7c1bc
-Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/ultron_ojo.webp differ
-diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-index 54faa48..83c6fbb 100644
---- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-+++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-@@ -10,6 +10,11 @@
-         android:orientation="vertical"
-         android:padding="16dp">
- 
-+        <!-- El ojo de ULTRON latiendo -->
-+        <mx.ultron.voz.OjoView
-+            android:layout_width="match_parent"
-+            android:layout_height="150dp" />
+index 0000000..fb03b6a
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorWidget.kt
+@@ -0,0 +1,12 @@
++package mx.ultron.voz
 +
-         <TextView
-             android:layout_width="match_parent"
-             android:layout_height="wrap_content"
-diff --git a/ultron-voz/app/src/main/res/layout/activity_main.xml b/ultron-voz/app/src/main/res/layout/activity_main.xml
-index 5ea883b..57192d2 100644
---- a/ultron-voz/app/src/main/res/layout/activity_main.xml
-+++ b/ultron-voz/app/src/main/res/layout/activity_main.xml
-@@ -63,6 +63,11 @@
-         android:textSize="16sp"
-         android:visibility="gone" />
- 
-+    <!-- El ojo de ULTRON, latiendo siempre arriba del chat -->
-+    <mx.ultron.voz.OjoView
++import android.appwidget.AppWidgetManager
++import android.appwidget.AppWidgetProvider
++import android.content.Context
++
++/** Widget 2x2 del reactor. Aquí solo se entera de que lo pusieron o quitaron; lo demás está en Reactor. */
++class ReactorWidget : AppWidgetProvider() {
++    // También cada 30 min: si Android mató a ULTRON, el widget no se queda "encendido" de mentiras
++    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) { Ajustes.init(c); Reactor.iniciar(c) }
++    override fun onDeleted(c: Context, ids: IntArray) { Reactor.buscarWidgets() }
++}
+diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp
+new file mode 100644
+index 0000000..25ad8e3
+Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp differ
+diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp
+new file mode 100644
+index 0000000..968cbca
+Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp differ
+diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp
+new file mode 100644
+index 0000000..49c9e9c
+Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp differ
+diff --git a/ultron-voz/app/src/main/res/drawable/fondo_widget.xml b/ultron-voz/app/src/main/res/drawable/fondo_widget.xml
+new file mode 100644
+index 0000000..0474c09
+--- /dev/null
++++ b/ultron-voz/app/src/main/res/drawable/fondo_widget.xml
+@@ -0,0 +1,6 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Fondo del widget del reactor: negro con esquinas redondas -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="#000000" />
++    <corners android:radius="22dp" />
++</shape>
+diff --git a/ultron-voz/app/src/main/res/layout/widget_reactor.xml b/ultron-voz/app/src/main/res/layout/widget_reactor.xml
+new file mode 100644
+index 0000000..bc57f61
+--- /dev/null
++++ b/ultron-voz/app/src/main/res/layout/widget_reactor.xml
+@@ -0,0 +1,31 @@
++<?xml version="1.0" encoding="utf-8"?>
++<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:id="@+id/reactorFondo"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent"
++    android:background="@drawable/fondo_widget"
++    android:gravity="center_horizontal"
++    android:orientation="vertical"
++    android:paddingBottom="8dp">
++
++    <ImageView
++        android:id="@+id/reactorImagen"
 +        android:layout_width="match_parent"
-+        android:layout_height="130dp" />
++        android:layout_height="0dp"
++        android:layout_weight="1"
++        android:contentDescription="Reactor de ULTRON"
++        android:scaleType="fitCenter"
++        android:src="@drawable/reactor_apagado" />
 +
-     <ScrollView
-         android:id="@+id/scroll"
-         android:layout_width="match_parent"
++    <TextView
++        android:id="@+id/reactorTexto"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center"
++        android:letterSpacing="0.08"
++        android:maxLines="1"
++        android:text="ULTRON DORMIDO"
++        android:textColor="#888888"
++        android:textSize="11sp"
++        android:textStyle="bold" />
++</LinearLayout>
+diff --git a/ultron-voz/app/src/main/res/xml/widget_reactor_info.xml b/ultron-voz/app/src/main/res/xml/widget_reactor_info.xml
+new file mode 100644
+index 0000000..92fc590
+--- /dev/null
++++ b/ultron-voz/app/src/main/res/xml/widget_reactor_info.xml
+@@ -0,0 +1,12 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- Widget del reactor: 2x2 -->
++<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
++    android:initialLayout="@layout/widget_reactor"
++    android:minHeight="110dp"
++    android:minWidth="110dp"
++    android:previewImage="@drawable/reactor_encendido"
++    android:resizeMode="horizontal|vertical"
++    android:targetCellHeight="2"
++    android:targetCellWidth="2"
++    android:updatePeriodMillis="1800000"
++    android:widgetCategory="home_screen" />
 diff --git a/ultron-voz/build-local.sh b/ultron-voz/build-local.sh
-index 271d20d..bec9516 100755
+index bec9516..0f224ec 100755
 --- a/ultron-voz/build-local.sh
 +++ b/ultron-voz/build-local.sh
 @@ -13,7 +13,7 @@ im=Image.open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
  for d,n in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144)]:
      os.makedirs(f'build/res/mipmap-{d}',exist_ok=True); im.resize((n,n),Image.LANCZOS).save(f'build/res/mipmap-{d}/ic_launcher.png')
  PY
--sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="27" android:versionName="5.11">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="28" android:versionName="5.12">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="28" android:versionName="5.12">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="29" android:versionName="5.13">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
  javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
  "$KOTLINC/bin/kotlinc" -nowarn -jvm-target 1.8 -Xlambdas=class -Xsam-conversions=class -Xno-call-assertions -Xno-param-assertions \
