@@ -25,6 +25,8 @@ import android.view.WindowManager
 object Sistema {
     const val CANAL_AVISOS = "avisos"
     const val CANAL_ALARMAS = "alarmas_v1"
+    /** Sin sonido propio: lo que suena es la voz de ULTRON */
+    const val CANAL_CON_VOZ = "avisos_con_voz"
     private val h = Handler(Looper.getMainLooper())
     private var siguienteId = 1000
 
@@ -53,6 +55,8 @@ object Sistema {
     fun canales(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL_AVISOS, "Avisos de ULTRON", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CANAL_CON_VOZ, "Avisos con la voz de ULTRON", NotificationManager.IMPORTANCE_HIGH)
+            .apply { setSound(null, null); enableVibration(true) })
         val alarmas = NotificationChannel(CANAL_ALARMAS, "Alarmas y timers de ULTRON", NotificationManager.IMPORTANCE_HIGH)
         alarmas.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
@@ -60,10 +64,14 @@ object Sistema {
         nm.createNotificationChannel(alarmas)
     }
 
-    /** Notificación de aviso. Devuelve su id. */
+    /**
+     * Notificación de aviso. Devuelve su id. Si apagaste "ULTRON puede mandarme notificaciones" no sale,
+     * salvo alarmas/timers y las que son [siempre] necesarias (abrir algo que pediste, el cel se va a apagar).
+     */
     fun notificar(ctx: Context, titulo: String, texto: String, toque: PendingIntent? = null,
                   id: Int = siguienteId++, canal: String = CANAL_AVISOS, insistente: Boolean = false,
-                  acciones: List<Notification.Action> = emptyList()): Int {
+                  acciones: List<Notification.Action> = emptyList(), siempre: Boolean = false): Int {
+        if (!siempre && canal != CANAL_ALARMAS && !Ajustes.notificaciones) return id
         canales(ctx)
         val b = Notification.Builder(ctx, canal)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
@@ -113,7 +121,7 @@ object Sistema {
         }
         val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
+        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi, siempre = true)
         Comandos.responder("Toca la notificación para abrir $nombre.")
         return CON_TOQUE
     }
@@ -122,7 +130,7 @@ object Sistema {
     fun ofrecerAjustes(ctx: Context, intent: Intent, nombre: String) {
         val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
+        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi, siempre = true)
     }
 
     // ================= Linterna =================

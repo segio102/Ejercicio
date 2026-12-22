@@ -1,739 +1,2168 @@
-ULTRON Voz 5.15 - PARCHE DESDE 5.14 (solo cambios, NO archivos completos)
+ULTRON Voz 6.0 (V4) - PARCHE DESDE 5.15 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
 - Las líneas con + se agregan y las que tienen - se quitan.
 
-Spotify sin cuenta, solo abriendo la app:
-- UltronSpotify.kt (NUEVO): abre Spotify buscando lo que pediste
-- Spotify.kt y SpotifyActivity.kt: BORRADOS (API, login y token)
-- Comandos.kt: "pon la playlist...", "pon ... en Spotify", "pon música"
-- Ajustes: switch "ULTRON puede abrir Spotify" en lugar de "Conectar Spotify"
+Cerebro en el cel, sin internet y sin key:
+- UltronBrainLocal.kt (NUEVO): el cerebro
+- UltronComandos.kt (NUEVO): respuestas rápidas sin cerebro (hola, quién eres, hora, fecha, cuentas)
+- ModeloCerebro.kt, DescargaCerebro.kt, PantallaCerebro.kt (NUEVOS): cuál, cómo se baja y la pantalla
+- CerebroAjustes.kt (NUEVO): Ajustes > CEREBRO y AVISOS
+- Wikipedia.kt (NUEVO): "busca X en internet", sin key
+- Oido.kt (NUEVO): pide que el micrófono entienda sin internet
+- Cerebro.kt y OfflineEngine.kt: BORRADOS (Groq)
 
+Avisos:
+- Avisos.kt (NUEVO) y Tareas.kt: "avísame a las 8 que...", "recuérdame en 10 min que..."
+- Comandos.kt: "avísame cuando Claude termine"
+
+diff --git a/ultron-voz/app/build.gradle b/ultron-voz/app/build.gradle
+index 9a87cc9..bdcec9e 100644
+--- a/ultron-voz/app/build.gradle
++++ b/ultron-voz/app/build.gradle
+@@ -27,3 +27,8 @@ android {
+         jvmTarget = '1.8'
+     }
+ }
++
++dependencies {
++    // El motor de Google para pensar dentro del cel (reemplazó a MediaPipe tasks-genai)
++    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.21.0'
++}
 diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
-index 5464202..895d2da 100644
+index 895d2da..2a94c23 100644
 --- a/ultron-voz/app/src/main/AndroidManifest.xml
 +++ b/ultron-voz/app/src/main/AndroidManifest.xml
-@@ -110,19 +110,6 @@
-             android:taskAffinity=""
-             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+@@ -2,8 +2,9 @@
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android">
  
--        <!-- Spotify regresa aquí después de "Conectar Spotify" -->
--        <activity
--            android:name=".SpotifyActivity"
--            android:exported="true"
--            android:theme="@android:style/Theme.Translucent.NoTitleBar">
--            <intent-filter>
--                <action android:name="android.intent.action.VIEW" />
--                <category android:name="android.intent.category.DEFAULT" />
--                <category android:name="android.intent.category.BROWSABLE" />
--                <data android:scheme="ultronvoz" android:host="spotify" />
--            </intent-filter>
--        </activity>
--
-         <!-- Modo segundo plano: notificación chiquita "ULTRON activo" -->
-         <service
-             android:name=".EscuchaService"
+     <uses-permission android:name="android.permission.RECORD_AUDIO" />
++    <!-- INTERNET no es para pensar: es para bajar el cerebro una vez, la voz de Fish y lo que tú pidas buscar -->
+     <uses-permission android:name="android.permission.INTERNET" />
+-    <!-- Saber si hay internet: sin internet no se espera a Groq ni a Fish -->
++    <!-- Saber si hay internet: sin internet no se espera a Fish -->
+     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+     <!-- Escucha permanente -->
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+@@ -72,6 +73,7 @@
+ 
+     <application
+         android:allowBackup="false"
++        android:extractNativeLibs="true"
+         android:icon="@mipmap/ic_launcher"
+         android:label="@string/app_name"
+         android:theme="@android:style/Theme.Material.NoActionBar">
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-index 60c4f1d..e8be361 100644
+index e8be361..c467cc4 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-@@ -24,6 +24,9 @@ object Ajustes {
+@@ -24,6 +24,8 @@ object Ajustes {
      private fun quitarElevenLabs() {
          // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
          p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
-+        // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
-+        p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
-+            .remove("spotify_verifier").remove("spotify_estado").apply()
-         if (!p.contains("key_eleven") && !p.contains("voces_propias") && !p.contains("voz_propia")) return
-         p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").apply()
-         java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
-@@ -65,26 +68,6 @@ object Ajustes {
-     var autoEnviar: Boolean
-         get() = p.getBoolean("auto_enviar", true)
-         set(v) = p.edit().putBoolean("auto_enviar", v).apply()
--    // ===== Spotify (OAuth PKCE: solo Client ID) =====
--    var spotifyClientId: String
--        get() = s("spotify_client_id").trim()
--        set(v) = put("spotify_client_id", v.trim())
--    var spotifyToken: String
--        get() = s("spotify_token")
--        set(v) = put("spotify_token", v)
--    var spotifyRefresh: String
--        get() = s("spotify_refresh")
--        set(v) = put("spotify_refresh", v)
--    var spotifyExpira: Long
--        get() = p.getLong("spotify_expira", 0L)
--        set(v) = p.edit().putLong("spotify_expira", v).apply()
--    var spotifyVerifier: String
--        get() = s("spotify_verifier")
--        set(v) = put("spotify_verifier", v)
--    var spotifyEstado: String
--        get() = s("spotify_estado")
--        set(v) = put("spotify_estado", v)
--
-     /** Mis redes: "pedro garcia: ig=pedro.garcia tt=pedrog", una por línea */
-     var redesTexto: String
-         get() = s("redes")
++        // El cerebro ya vive en el cel: Groq y su key se van
++        p.edit().remove("key_groq").apply()
+         // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
+         p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
+             .remove("spotify_verifier").remove("spotify_estado").apply()
+@@ -35,9 +37,6 @@ object Ajustes {
+     private fun s(k: String, def: String = "") = p.getString(k, def) ?: def
+     private fun put(k: String, v: String) = p.edit().putString(k, v).apply()
+ 
+-    var keyGroq: String
+-        get() = s("key_groq").trim()
+-        set(v) = put("key_groq", v.trim())
+     var keyFish: String
+         get() = s("key_fish").trim()
+         set(v) = put("key_fish", v.trim())
+@@ -53,6 +52,41 @@ object Ajustes {
+         get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
+         set(v) = put("codigo_fish", v.trim())
+ 
++    // ===== Cerebro en el cel =====
++    /** Creatividad: 0 = serio, 1 = normal, 2 = loco */
++    var creatividad: Int
++        get() = p.getInt("creatividad", 1)
++        set(v) = p.edit().putInt("creatividad", v.coerceIn(0, 2)).apply()
++    val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
++    /** Picaste "USAR MODO SIN CEREBRO": ya no sale la pantalla de descarga */
++    var sinCerebro: Boolean
++        get() = p.getBoolean("sin_cerebro", false)
++        set(v) = p.edit().putBoolean("sin_cerebro", v).apply()
++    /** Recién descargado: falta presumirlo */
++    var cerebroNuevo: Boolean
++        get() = p.getBoolean("cerebro_nuevo", false)
++        set(v) = p.edit().putBoolean("cerebro_nuevo", v).apply()
++    var descargaId: Long
++        get() = p.getLong("descarga_id", -1)
++        set(v) = p.edit().putLong("descarga_id", v).apply()
++    var descargaModelo: String
++        get() = s("descarga_modelo")
++        set(v) = put("descarga_modelo", v)
++    /** Veces seguidas que Android mató a ULTRON mientras prendía el cerebro. commit: tiene que quedar aunque se muera. */
++    var cargasMuertas: Int
++        get() = p.getInt("cargas_muertas", 0)
++        set(v) = p.edit().putInt("cargas_muertas", v).commit().let { }
++
++    // ===== Avisos =====
++    /** "ULTRON puede mandarme notificaciones" */
++    var notificaciones: Boolean
++        get() = p.getBoolean("notificaciones", true)
++        set(v) = p.edit().putBoolean("notificaciones", v).apply()
++    /** Avisos que ya sonaron y falta decirte cuando abras ULTRON (JSON) */
++    var avisosPendientes: String
++        get() = s("avisos_pendientes", "[]")
++        set(v) = put("avisos_pendientes", v)
++
+     /** Escucha despierta (true) o dormida (false) */
+     var escuchaActiva: Boolean
+         get() = p.getBoolean("escucha", true)
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index b7ea0a3..79c26b9 100644
+index 79c26b9..187a1b1 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ -112,7 +112,7 @@ class AjustesActivity : Activity() {
-         // ===== ANTI-ROBO =====
-         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
-         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
--        apps = AppsAjustes(this, findViewById(R.id.cajaApps))
-+        apps = AppsAjustes(this, findViewById(R.id.cajaApps)) { pintarSpotify() }
+@@ -20,7 +20,7 @@ import android.widget.Switch
+ import android.widget.TextView
+ import android.widget.Toast
  
-         // ===== MI VOZ =====
-         val palabra = findViewById<EditText>(R.id.palabraClave)
-@@ -143,16 +143,9 @@ class AjustesActivity : Activity() {
+-/** Ajustes: KEYS (Groq y Fish), VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
++/** Ajustes: 🧠 CEREBRO, AVISOS, KEY de Fish, VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
+ class AjustesActivity : Activity() {
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+@@ -28,26 +28,24 @@ class AjustesActivity : Activity() {
+         Ajustes.init(this)
+         setContentView(R.layout.activity_ajustes)
+ 
+-        // ===== KEYS =====
+-        val keyGroq = findViewById<EditText>(R.id.keyGroq)
++        // ===== CEREBRO y AVISOS =====
++        cerebro = CerebroAjustes(this, findViewById(R.id.cajaCerebro), findViewById(R.id.cajaAvisos))
++
++        // ===== KEY DE FISH (solo para hablar) =====
+         val keyFish = findViewById<EditText>(R.id.keyFish)
+-        val estadoGroq = findViewById<TextView>(R.id.estadoGroq)
+         val estadoFish = findViewById<TextView>(R.id.estadoFish)
+         fun e(k: String) = if (k.isEmpty()) "✗ sin key" else "✓ guardada (…${k.takeLast(4)})"
+         fun pintarKeys() {
+-            estadoGroq.text = "Groq: ${e(Ajustes.keyGroq)}"
+             estadoFish.text = "Fish Audio: ${e(Ajustes.keyFish)}"
          }
+         pintarKeys()
+         findViewById<Button>(R.id.btnGuardarKeys).setOnClickListener {
+             // Campo vacío = no cambiar esa key
+-            keyGroq.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyGroq = it }
+             keyFish.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyFish = it }
+-            keyGroq.setText(""); keyFish.setText("")
++            keyFish.setText("")
+             pintarKeys()
+-            Toast.makeText(this, "Keys guardadas", Toast.LENGTH_SHORT).show()
++            Toast.makeText(this, "Key guardada", Toast.LENGTH_SHORT).show()
+         }
+-        findViewById<Button>(R.id.btnBorrarGroq).setOnClickListener { Ajustes.keyGroq = ""; pintarKeys() }
+         findViewById<Button>(R.id.btnBorrarFish).setOnClickListener { Ajustes.keyFish = ""; pintarKeys() }
  
-         // ===== SPOTIFY =====
--        val clientId = findViewById<EditText>(R.id.spotifyClientId)
--        clientId.setText(Ajustes.spotifyClientId)
--        findViewById<Button>(R.id.btnConectarSpotify).setOnClickListener {
--            val id = clientId.text.toString().trim()
--            if (id.isEmpty()) { aviso("Pega primero el Client ID de tu app de Spotify."); return@setOnClickListener }
--            if (id != Ajustes.spotifyClientId) { Spotify.desconectar(); Ajustes.spotifyClientId = id }
--            val url = Spotify.urlConectar() ?: return@setOnClickListener
--            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { aviso("No encontré un navegador para conectar Spotify.") }
--        }
--        findViewById<Button>(R.id.btnDesconectarSpotify).setOnClickListener { Spotify.desconectar(); pintarSpotify() }
-+        findViewById<Switch>(R.id.swSpotify).setOnCheckedChangeListener { _, on ->
-+            if (on != UltronAppPermissions.canOpen("spotify")) { UltronAppPermissions.poner("spotify", on); apps?.pintar() }
-+        }
- 
-         // ===== CONTACTOS =====
-         val contactos = findViewById<EditText>(R.id.contactos)
-@@ -256,10 +249,8 @@ class AjustesActivity : Activity() {
-         }.start()
+         // ===== VOZ DE ULTRON (solo Fish) =====
+@@ -167,6 +165,8 @@ class AjustesActivity : Activity() {
+         antiRobo?.pintar()
+         apagado?.pintar()
+         apps?.pintar()
++        cerebro?.pintar(todo = true)
++        ventana().postDelayed(relojR, 1000)
+         pintarFoco()
+         irASeccion()
+         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+@@ -179,11 +179,16 @@ class AjustesActivity : Activity() {
+         if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
      }
  
--    private fun pintarSpotify() {
--        findViewById<TextView>(R.id.estadoSpotify).text = if (Spotify.conectado()) "Spotify: conectado ✓" else "Spotify: no conectado"
--        findViewById<Button>(R.id.btnDesconectarSpotify).visibility = if (Spotify.conectado()) View.VISIBLE else View.GONE
--    }
-+    /** Es el mismo permiso que el de APPS PERMITIDAS */
-+    private fun pintarSpotify() { findViewById<Switch>(R.id.swSpotify).isChecked = UltronAppPermissions.canOpen("spotify") }
- 
++    private var cerebro: CerebroAjustes? = null
++    private fun ventana() = window.decorView
++    private val relojR = Runnable { reloj() }
++    private fun reloj() { cerebro?.pintar(); ventana().postDelayed(relojR, 1000) }
++
+     private fun irASeccion() {
+         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
+         val seccion = intent.getStringExtra("ir") ?: return
+         intent.removeExtra("ir")
+-        val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.keyGroq)
++        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "cerebro" -> R.id.cajaCerebro; else -> R.id.keyFish })
+         val tarjeta = v.parent as View
+         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
+         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
+@@ -255,6 +260,7 @@ class AjustesActivity : Activity() {
      override fun onPause() {
          Sistema.appVisible = false
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt
-index 86ae659..8aa65e4 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt
-@@ -10,7 +10,7 @@ import android.widget.Switch
- import android.widget.TextView
- 
- /** Ajustes > APPS PERMITIDAS: un switch por app, y agregar las que quieras */
--class AppsAjustes(private val a: Activity, private val caja: LinearLayout) {
-+class AppsAjustes(private val a: Activity, private val caja: LinearLayout, private val alCambiar: () -> Unit) {
-     private val dp = a.resources.displayMetrics.density
-     private val nombres = mapOf("whatsapp" to "WhatsApp", "spotify" to "Spotify", "youtube" to "YouTube", "chrome" to "Chrome (navegador)",
-         "camara" to "Cámara", "galeria" to "Galería", "llamadas" to "Llamadas", "mensajes" to "Mensajes", "instagram" to "Instagram",
-@@ -29,7 +29,7 @@ class AppsAjustes(private val a: Activity, private val caja: LinearLayout) {
-         })
-         for (clave in UltronAppPermissions.allowedApps.keys)
-             interruptor(nombres[clave] ?: clave, UltronAppPermissions.canOpen(clave), clave !in UltronAppPermissions.NUNCA) {
--                UltronAppPermissions.poner(clave, it)
-+                UltronAppPermissions.poner(clave, it); alCambiar()
-             }
-         // Las que tú agregaste: apagarla la quita de la lista
-         for ((pkg, nombre) in UltronAppPermissions.agregadas())
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index c6b1c91..68ac9f4 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ -82,8 +82,11 @@ object Comandos {
-     private val YOUTUBE = Regex("^(busca|buscame|pon|ponme|reproduce)\\s+(.+?)\\s+en\\s+(youtube|you tube|yutub)$")
-     private val INTERNET = Regex("^(busca|buscame|investiga|googlea)\\s+(en internet\\s+|en google\\s+)?(.+?)(\\s+en internet|\\s+en google)?$")
-     /** "pon mi playlist de gym", "ponme la lista gym", "reproduce la playlist que se llama x" */
--    private val PLAYLIST = Regex("^(pon|ponme|reproduce|toca)\\s+(mi |la |una |mis )?(playlist|playlists|lista de reproduccion|lista)\\s+(de |del |que se llama |llamada )?(.+?)(\\s+en\\s+spotify)?$")
--    private val SPOTIFY = Regex("^(pon|ponme|reproduce|toca)\\s+(.+?)(\\s+en\\s+spotify)?$")
-+    private val PLAYLIST = Regex("^(pon|ponme|reproduce|toca)\\s+(?:en\\s+spotify\\s+)?(mi |la |una |mis )?(playlist|playlists|lista de reproduccion|lista)\\s+(de |del |que se llama |llamada )?(.+?)(\\s+en\\s+spotify)?$")
-+    private val SPOTIFY = Regex("^(pon|ponme|reproduce|toca)\\s+(?:en\\s+spotify\\s+)?(.+?)(\\s+en\\s+spotify)?$")
-+    private val EN_SPOTIFY = Regex("(?i)\\s+en\\s+spotify[\\s.,;!?]*$")
-+    /** "pon música", "pon Spotify": sin decir qué, abre Spotify en Inicio */
-+    private val PON_MUSICA = Regex("^(pon|ponme|reproduce|toca)\\s+(en\\s+spotify\\s+)?(algo de\\s+|mi\\s+|la\\s+)?(musica|spotify|playlist|playlists)(\\s+en\\s+spotify)?$")
-     private val ALARMA = Regex("^(pon(me)?\\s+)?(una\\s+)?(alarma|despiertame)\\s+(para\\s+)?(manana\\s+)?(a las|para las|a la|para la|en la|en las)\\s+(.+)$")
-     private val TEMPORIZADOR = Regex("^(pon(me)?\\s+)?(un\\s+)?(temporizador|timer|cronometro)\\s+(de\\s+|por\\s+)?(.+)$")
-     private val RECUERDAME = Regex("^(recuerdame|recordarme|ponme un recordatorio|pon un recordatorio|recordatorio)\\s+(.+)$")
-@@ -395,21 +398,18 @@ object Comandos {
-             return true
-         }
- 
--        // ----- Spotify: playlist por nombre (API real) -----
--        PLAYLIST.find(c)?.let { m ->
-+        // ----- Spotify: solo abre la app buscando lo que pediste, sin tu cuenta -----
-+        if (c.matches(PON_MUSICA)) { usuario(); UltronSpotify.abrir(ctx); return true }
-+        if (!c.contains(Regex("\\ben $YT$"))) PLAYLIST.find(c)?.let { m ->
-             usuario()
--            val nombre = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+spotify\\s*$"), ""), m.groupValues[5])
--            if (!UltronAppPermissions.deja("spotify")) return true
--            if (!Spotify.conectado()) { responder(Spotify.NO_CONECTADO); return true }
--            fun pedir(reintento: Boolean) { Spotify.ponerPlaylist(nombre, respuestaSpotify(ctx, reintento) { pedir(true) }) }
--            pedir(false)
-+            UltronSpotify.buscar(ctx, paraSpotify(original, m.groupValues[5]), playlist = true)
-             return true
-         }
- 
-         // ----- Música sin abrir la app -----
-         val musica = when {
-             c.matches(Regex("^(pausa|pausala|pausar|pausa la musica|para la musica|deten la musica|quita la musica)$")) -> "pausa"
--            c.matches(Regex("^(sigue|siguele|continua|reanuda|play|dale play|quita la pausa|pon musica|ponme musica|pon algo de musica)$")) -> "play"
-+            c.matches(Regex("^(sigue|siguele|continua|reanuda|play|dale play|quita la pausa)$")) -> "play"
-             c.matches(Regex("^(siguiente|siguiente cancion|la que sigue|otra cancion|cambia la cancion|salta(la)?)$")) -> "siguiente"
-             c.matches(Regex("^(anterior|cancion anterior|la anterior|regresa la cancion)$")) -> "anterior"
-             c.matches(Regex("^(que cancion es|que cancion es esta|como se llama (esta|la) cancion|que suena|que esta sonando)$")) -> "cual"
-@@ -464,8 +464,7 @@ object Comandos {
-         if (!c.contains(Regex("\\b(alarma|temporizador|timer|linterna)\\b"))) SPOTIFY.find(c)?.let { m ->
-             usuario()
-             val artista = m.groupValues[2].replace(Regex("^(musica|canciones|algo) de\\s+"), "")
--            val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+spotify\\s*$"), ""), artista)
--            ponerEnSpotify(ctx, q)
-+            UltronSpotify.buscar(ctx, paraSpotify(original, artista), playlist = false)
-             return true
-         }
- 
-@@ -1148,12 +1147,16 @@ object Comandos {
-             else -> ctx.packageManager.getLaunchIntentForPackage(pkg)
-                 ?: if (NOMBRES[pkg] == "Cámara") UltronAppPermissions.intentDe(ctx, "camara") else null
-         }
--        if (i == null) { responder("No tienes esa app."); return }
-+        if (i == null) { responder(if (pkg == UltronSpotify.PAQUETE) UltronSpotify.noInstalado() else "No tienes esa app."); return }
-         i.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
-         responder("Abriendo ${NOMBRES[pkg]}.")
-         Sistema.abrir(ctx, i, NOMBRES[pkg] ?: "la app")
+         super.onPause()
++        ventana().removeCallbacks(relojR)
      }
  
-+    /** Lo que se busca en Spotify, como lo dijiste y sin el "en Spotify" ni el punto final */
-+    private fun paraSpotify(original: String, normal: String) =
-+        mensajeOriginal(original.replace(EN_SPOTIFY, ""), normal).trimEnd('.', ',', ';', '!', '?', ' ')
-+
-     /** El texto con acentos tal como lo dijiste */
-     private fun mensajeOriginal(original: String, normal: String): String {
-         val nfc = Normalizer.normalize(original.trim(), Normalizer.Form.NFC)
-@@ -1239,61 +1242,15 @@ object Comandos {
+     // ================= Permisos =================
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt
+index 3b3007b..377bccc 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Apagado.kt
+@@ -61,7 +61,7 @@ object Apagado {
+     // ================= A la hora =================
+     fun avisoAntes(ctx: Context) {
+         val t = "En 5 minutos apago tu cel. Di: Ultron, cancela apagado, si no quieres."
+-        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu cel en 5 min", "Di \"Ultron, cancela apagado\" si no quieres.")
++        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu cel en 5 min", "Di \"Ultron, cancela apagado\" si no quieres.", siempre = true)
+         Historial.agregarEfimero("assistant", t); Voz.decir(t)
      }
  
-     // ================= Música =================
--    /** Spotify: si ya tiene sesión, pide la canción sin abrirlo. Si no, pregunta si lo abre. */
--    private fun ponerEnSpotify(ctx: Context, q: String) {
--        if (!UltronAppPermissions.deja("spotify")) return
--        if (Spotify.conectado()) {
--            fun pedir(reintento: Boolean) { Spotify.poner(q, respuestaSpotify(ctx, reintento) { pedir(true) }) }
--            pedir(false)
--            return
--        }
--        val sp = NotisService.sesiones(ctx).firstOrNull { it.packageName == "com.spotify.music" }
--        if (sp != null && (sp.playbackState?.actions ?: 0L) and PlaybackState.ACTION_PLAY_FROM_SEARCH != 0L) {
--            sp.transportControls.playFromSearch(q, null)
--            responder("Poniendo $q.")
--            return
--        }
--        Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:" + Uri.encode(q))).setPackage("com.spotify.music"), "Spotify")
--        responder("Buscando $q en Spotify.")
--    }
--
--    /**
--     * Lo que contesta Spotify. Si no está abierto en ningún lado, pregunta si lo abre y lo vuelve a intentar una vez.
--     */
--    private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
--        if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
--        else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
--        else if (UltronAppPermissions.deja("spotify")) {
--            val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
--            if (i == null) responder("No tienes la app de Spotify.")
--            else { responder("Spotify no estaba abierto, lo abro."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
--        }
--    }
--
-     private fun controlarMusica(ctx: Context, accion: String) {
--        // Con Spotify conectado: la API de verdad
--        if (Spotify.conectado()) {
--            fun pedir(reintento: Boolean) {
--                val listo = respuestaSpotify(ctx, reintento) { pedir(true) }
--                when (accion) {
--                    "cual" -> Spotify.queSuena(listo)
--                    "pausa" -> Spotify.pausar(listo)
--                    "play" -> Spotify.seguir(listo)
--                    "siguiente" -> Spotify.siguiente(listo)
--                    else -> Spotify.anterior(listo)
--                }
--            }
--            pedir(false)
--            return
--        }
-         val mc = NotisService.reproductor(ctx)
-         if (accion == "cual") {
--            if (!NotisService.activo(ctx) || mc == null) { responder(Spotify.NO_CONECTADO); return }
-+            if (!NotisService.activo(ctx)) { responder("Prende Leer notificaciones en Ajustes para que te diga qué suena."); return }
-             val md = mc?.metadata
-             val titulo = md?.getString(MediaMetadata.METADATA_KEY_TITLE)
-             val artista = md?.getString(MediaMetadata.METADATA_KEY_ARTIST)
-             responder(when {
--                titulo.isNullOrBlank() -> Spotify.NADA_SONANDO
-+                titulo.isNullOrBlank() -> "No está sonando nada ahorita."
-                 artista.isNullOrBlank() -> "Es $titulo."
-                 else -> "Es $titulo, de $artista."
-             })
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
-index ffbaa0b..af15fa8 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
-@@ -28,6 +28,12 @@ object Sistema {
-     private val h = Handler(Looper.getMainLooper())
-     private var siguienteId = 1000
- 
-+    // Lo que regresa abrir()
-+    const val ABIERTA = 0
-+    const val CON_TOQUE = 1
-+    const val NO_ABRIO = 2
-+    const val NEGADA = 3
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Avisos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Avisos.kt
+new file mode 100644
+index 0000000..6a1cd2c
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Avisos.kt
+@@ -0,0 +1,93 @@
++package mx.ultron.voz
 +
-     /** true mientras una pantalla de ULTRON está a la vista */
-     var appVisible = false
- 
-@@ -78,15 +84,19 @@ object Sistema {
-      * Abre otra app. Solo se llama cuando tú lo pediste ("abre…") o dijiste que sí.
-      * Con ULTRON en segundo plano Android bloquea abrir apps, salvo con "Mostrar sobre otras apps".
-      * Sin ese permiso deja una notificación para que la toques.
-+     * Regresa qué pasó. avisar = false: si no se pudo, no lo dice (para probar otra forma).
-      */
--    fun abrir(ctx: Context, intent: Intent, nombre: String) {
-+    fun abrir(ctx: Context, intent: Intent, nombre: String, avisar: Boolean = true): Int {
-+        fun lanzar() = try { ctx.startActivity(intent); ABIERTA } catch (_: Exception) {
-+            if (avisar) Comandos.responder("No tienes esa app.")
-+            NO_ABRIO
++import android.content.Context
++import android.media.AudioManager
++import android.os.Build
++import org.json.JSONArray
++import java.util.Calendar
++
++/**
++ * "Avísame a las 8 que…", "Recuérdame en 10 min que…". La alarma la pone Tareas (AlarmManager exacto, jala con la app cerrada);
++ * aquí está qué se dice, con qué suena y lo que ULTRON te repite cuando lo abres.
++ */
++object Avisos {
++    const val TITULO = "ULTRON te avisa"
++    const val PRUEBA = "¿Ves? Así te voy a avisar, Sergio"
++
++    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
++
++    // ================= Cómo se dice =================
++    // Tú dices "que saque la basura" y ULTRON te lo dice a ti: "que saques la basura"
++    private val YO_A_TU = mapOf("tengo" to "tienes", "voy" to "vas", "debo" to "debes", "necesito" to "necesitas", "ocupo" to "ocupas", "quiero" to "quieres")
++    private val HAGA = setOf("haga", "vaya", "salga", "ponga", "traiga", "coma", "beba", "lea", "escriba", "vea", "tenga", "pida", "duerma",
++        "vuelva", "corra", "suba", "abra", "meta", "recoja", "barra", "diga", "responda", "encienda", "prenda", "venga")
++    private val NO_ES_ORDEN = setOf("viene", "tiene", "hace", "quiere", "puede", "sale", "debe", "clase", "parte", "este", "ese")
++    private val PRONOMBRE = setOf("me", "le", "les", "lo", "la", "los", "las", "se", "te", "no", "ya")
++    private val INFINITIVO = Regex(".{2,}(ar|er|ir)(me|te|se|lo|la|le|los|las|les)*")
++
++    /** Lo que se guarda: "tomar agua", "clase de inglés" o "que saques la basura", "que tienes clase" */
++    fun cosa(titulo: String, dijoQue: Boolean): String {
++        val p = titulo.split(" ").filter { it.isNotEmpty() }.map { if (it == "mi") "tu" else if (it == "mis") "tus" else it }.toMutableList()
++        if (p.isEmpty()) return "lo que me pediste"
++        if (normalizar(p[0]) == "tengo" && p.size > 2 && normalizar(p[1]) == "que") return p.drop(2).joinToString(" ")
++        val v = p.indexOfFirst { normalizar(it) !in PRONOMBRE }.coerceAtLeast(0)
++        val verbo = normalizar(p[v])
++        if (!dijoQue || verbo.matches(INFINITIVO)) return p.joinToString(" ")
++        if (verbo in YO_A_TU) p[v] = YO_A_TU[verbo]!!
++        else if (verbo in HAGA || verbo.length >= 4 && verbo.endsWith("e") && verbo !in NO_ES_ORDEN) {
++            p[v] = p[v] + "s"
++            for (i in 0 until v) if (normalizar(p[i]) == "me") p[i] = "te"
 +        }
-         // Última puerta: por aquí pasa todo lo que ULTRON abre
--        if (!UltronAppPermissions.canOpen(ctx, intent)) { Comandos.responder(UltronAppPermissions.negado()); return }
-+        if (!UltronAppPermissions.canOpen(ctx, intent)) { Comandos.responder(UltronAppPermissions.negado()); return NEGADA }
-         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-         // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
-         if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
--            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
--            return
-+            return lanzar()
-         }
-         if (Settings.canDrawOverlays(ctx)) {
-             // Android 15 pide una ventana visible: un punto transparente de 1 pixel por un segundo
-@@ -97,14 +107,15 @@ object Sistema {
-                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
-                     PixelFormat.TRANSPARENT)); true
-             } catch (_: Exception) { false }
--            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
-+            val r = lanzar()
-             if (ok) h.postDelayed({ try { wm.removeView(v) } catch (_: Exception) { } }, 1200)
--            return
-+            return r
-         }
-         val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent,
-             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-         notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
-         Comandos.responder("Toca la notificación para abrir $nombre.")
-+        return CON_TOQUE
-     }
++        return "que " + p.joinToString(" ")
++    }
++
++    private fun toca(cosa: String): String {
++        if (!cosa.startsWith("que ")) return "te toca $cosa"
++        val verbo = cosa.split(" ").drop(1).firstOrNull { normalizar(it) !in PRONOMBRE } ?: ""
++        val orden = verbo.endsWith("es") || verbo.endsWith("as")
++        return (if (orden && verbo !in YO_A_TU.values) "te toca " else "acuérdate ") + cosa
++    }
++
++    private fun laHora(ms: Long, atrasada: Boolean): String {
++        val h = FechaVoz.decirHora(ms)
++        val una = Calendar.getInstance().apply { timeInMillis = ms }.get(Calendar.HOUR) == 1
++        return if (atrasada) (if (una) "era la $h" else "eran las $h") else if (una) "ya es la $h" else "ya son las $h"
++    }
++
++    /** "Sergio, ya son las 8, te toca tomar agua" */
++    fun texto(t: Tarea, atrasada: Boolean) =
++        "${yo()}, ${laHora(t.cuando, atrasada)}, ${toca(t.texto)}" + if (atrasada) " (tu cel estaba apagado)" else ""
++
++    // ================= Cuando suena =================
++    /** ¿Lo dice con la voz de Gojo? Ocupa internet, la key de Fish y que el cel no esté en silencio. Si no: sonido normal. */
++    fun conVoz(ctx: Context): Boolean = Ajustes.keyFish.isNotEmpty() && hayInternet(ctx) &&
++        ctx.getSystemService(AudioManager::class.java).ringerMode == AudioManager.RINGER_MODE_NORMAL
++
++    /** ¿Android deja mandar notificaciones? */
++    fun permiso(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
++        ctx.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
++
++    /** Lo que hay que saber si el aviso no va a salir, o "" */
++    fun pero(ctx: Context) = when {
++        !Ajustes.notificaciones -> " Ojo: apagaste mis notificaciones en Ajustes, te lo digo cuando me abras."
++        !permiso(ctx) -> " Ojo: dame permiso de Notificaciones en Ajustes o no lo vas a ver."
++        else -> ""
++    }
++
++    // ================= Cuando abres ULTRON =================
++    fun apuntar(cosa: String) {
++        val a = try { JSONArray(Ajustes.avisosPendientes) } catch (_: Exception) { JSONArray() }
++        Ajustes.avisosPendientes = a.put(cosa).toString()
++    }
++
++    /** "Sergio, te dije que te avisara que…" con lo que sonó mientras no estabas en ULTRON. Se dice una vez. */
++    fun alAbrir(): Boolean {
++        if (Ajustes.bloqueado) return false
++        val a = try { JSONArray(Ajustes.avisosPendientes) } catch (_: Exception) { JSONArray() }
++        if (a.length() == 0) return false
++        Ajustes.avisosPendientes = "[]"
++        val l = (0 until a.length()).map { a.getString(it) }.distinct().takeLast(4).map { if (it.startsWith("que ")) it else "que te toca $it" }
++        Voz.decir("${yo()}, te dije que te avisara " + l.joinToString(", y también ") + ".")
++        return true
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
+index 2b7adff..43cda01 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Calendario.kt
+@@ -47,7 +47,7 @@ object Horas {
+         if (Regex("^media hora").containsMatchIn(s)) return 1800
+         if (Regex("^medio minuto").containsMatchIn(s)) return 30
+         var total = 0
+-        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
++        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|hrs?|minutos?|mins?|segundos?)\\b")
+         for (m in r.findAll(s)) {
+             val n = numero(m.groupValues[1]) ?: continue
+             total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
+@@ -85,7 +85,7 @@ object FechaVoz {
+     private val DIA_TXT = DIAS.keys.joinToString("|")
+     private val MES_TXT = MESES.joinToString("|")
  
-     /** Pantallas de Configuración: ULTRON nunca las abre solo, te deja la notificación para que la toques tú */
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Spotify.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Spotify.kt
+-    private val EN = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|minutos?)(\\s+y\\s+(\\d+|[a-z]+)\\s+minutos?)?|media hora)\\b")
++    private val EN = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|hrs?|minutos?|mins?)(\\s+y\\s+(\\d+|[a-z]+)\\s+(?:minutos?|mins?))?|media hora)\\b")
+     private val HORA = Regex("\\b(a las|a la|para las|para la|como a las|como a la|tipo)\\s+((\\d{1,2}|[a-z]+)([: ]\\d{2})?(\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(\\s+(de la|en la|por la)\\s+(manana|tarde|noche|madrugada)|\\s+(am|pm|a m|p m))?)")
+     private val MEDIODIA = Regex("\\b(al|a)\\s+(mediodia|medio dia|medianoche|media noche)\\b")
+     private val DIA = Regex("\\b(pasado manana|hoy|manana|(?:el |este |para el |el proximo |el siguiente )?($DIA_TXT)(?: que viene| proximo)?|(?:el |para el )?(\\d{1,2}) de ($MES_TXT)|el (?:dia )?(\\d{1,2}))\\b")
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
 deleted file mode 100644
-index 455d5db..0000000
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Spotify.kt
+index d872f48..0000000
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
 +++ /dev/null
-@@ -1,211 +0,0 @@
+@@ -1,138 +0,0 @@
 -package mx.ultron.voz
 -
--import android.net.Uri
 -import android.os.Handler
 -import android.os.Looper
--import android.util.Base64
 -import android.util.Log
 -import org.json.JSONArray
 -import org.json.JSONObject
--import java.net.URLEncoder
--import java.security.MessageDigest
--import java.security.SecureRandom
 -import java.util.concurrent.Executors
 -
--/**
-- * Spotify Web API con OAuth (PKCE: solo Client ID, sin secreto).
-- * Nunca dice que puso algo si Spotify no contestó que sí. Nunca inventa canciones.
-- */
--object Spotify {
--    const val REDIRECT = "ultronvoz://spotify"
--    const val NO_CONECTADO = "No tienes Spotify conectado, conéctalo en Ajustes."
--    const val NADA_SONANDO = "No está sonando nada ahorita."
--    /** Spotify no está abierto en ningún dispositivo: hay que abrirlo */
--    const val SIN_DISPOSITIVO = "Spotify no está abierto en ningún lado."
--    private const val CUENTAS = "https://accounts.spotify.com"
--    private const val API = "https://api.spotify.com/v1"
--    private const val SCOPES = "user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative"
+-/** Cerebro: Groq. Búsquedas: Groq con internet (compound) y, si falla, Wikipedia. */
+-object Cerebro {
+-    const val PERSONALIDAD = "Eres ULTRON, contestas formal, preciso y directo en español. " +
+-        "Tus respuestas se leen en voz alta: sin markdown, sin listas ni emojis. " +
+-        "Nunca inventes lo que dice un mensaje de WhatsApp de alguien: tú no ves sus mensajes."
+-    private const val GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+-    /** Modelo de Groq: se usa en todas las llamadas. Si falla, se reintenta una vez con GROQ_MODEL_RESPALDO. */
+-    const val GROQ_MODEL = "openai/gpt-oss-20b"
+-    const val GROQ_MODEL_RESPALDO = "openai/gpt-oss-120b"
+-    private const val GROQ_BUSQUEDA = "groq/compound"
 -
 -    private val hilo = Executors.newSingleThreadExecutor()
 -    private val main = Handler(Looper.getMainLooper())
 -
--    /** Lo que se le dice al usuario (sin JSON) */
--    class Falla(msg: String) : Exception(msg)
+-    private class Falla(msg: String) : Exception(msg)
 -
--    fun conectado() = Ajustes.spotifyRefresh.isNotEmpty()
--
--    // ================= Conectar (OAuth PKCE) =================
--    private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
--
--    /** URL para abrir en el navegador. null si no hay Client ID. */
--    fun urlConectar(): String? {
--        val id = Ajustes.spotifyClientId
--        if (id.isEmpty()) return null
--        val rnd = SecureRandom()
--        val verifier = b64(ByteArray(48).also { rnd.nextBytes(it) })
--        val estado = b64(ByteArray(16).also { rnd.nextBytes(it) })
--        Ajustes.spotifyVerifier = verifier
--        Ajustes.spotifyEstado = estado
--        val challenge = b64(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
--        return "$CUENTAS/authorize?" + form(mapOf(
--            "client_id" to id, "response_type" to "code", "redirect_uri" to REDIRECT,
--            "code_challenge_method" to "S256", "code_challenge" to challenge,
--            "scope" to SCOPES, "state" to estado))
+-    /** Agrega la pregunta al historial, manda TODO el historial y responde en el hilo principal. */
+-    fun preguntar(texto: String, listo: (respuesta: String, error: Boolean) -> Unit) {
+-        Historial.agregar("user", texto)
+-        val hist = Historial.paraCerebro()
+-        Historial.pensando = true
+-        hilo.execute {
+-            var error = false
+-            val resp = try { responder(hist) } catch (e: Falla) { error = true; e.message ?: SIN_INTERNET }
+-                catch (e: Exception) { Log.e("ULTRON", "Groq falló", e); error = true; SIN_INTERNET }
+-            main.post {
+-                Historial.pensando = false
+-                if (error) Historial.quitarUltimoSiEsUsuario() else Historial.agregar("assistant", resp)
+-                listo(resp, error)
+-            }
+-        }
 -    }
 -
--    /** Spotify regresó a ultronvoz://spotify?code=…: cambia el código por token y refresh token */
--    fun terminarConexion(uri: Uri, listo: (error: String?) -> Unit) {
--        val err = uri.getQueryParameter("error")
--        val code = uri.getQueryParameter("code")
--        if (err != null || code == null) { listo("Spotify no dio permiso (${err ?: "sin código"})."); return }
--        if (uri.getQueryParameter("state") != Ajustes.spotifyEstado) { listo("La respuesta de Spotify no coincide. Intenta conectar otra vez."); return }
+-    private fun responder(hist: List<Mensaje>): String {
+-        val kg = Ajustes.keyGroq
+-        if (kg.isEmpty()) throw Falla("No hay key de Groq. Ponla en Ajustes > KEYS.")
+-        return groq(hist, kg)
+-    }
+-
+-    /** GROQ_MODEL y, si falla, una vez GROQ_MODEL_RESPALDO. Al usuario nunca le llega el JSON: si falla, Comandos contesta con OfflineEngine. */
+-    private fun groq(hist: List<Mensaje>, key: String): String {
+-        val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", PERSONALIDAD))
+-        for (m in hist) msgs.put(JSONObject().put("role", m.rol).put("content", m.texto))
+-        return conRespaldo(msgs, key)
+-    }
+-
+-    private fun conRespaldo(msgs: JSONArray, key: String): String {
+-        return try { groqModelo(GROQ_MODEL, msgs, key) }
+-        catch (e: Exception) {
+-            Log.e("ULTRON", "Groq $GROQ_MODEL falló: ${e.message}. Reintento con $GROQ_MODEL_RESPALDO")
+-            try { groqModelo(GROQ_MODEL_RESPALDO, msgs, key) }
+-            catch (e2: Exception) {
+-                Log.e("ULTRON", "Groq $GROQ_MODEL_RESPALDO falló: ${e2.message}")
+-                // Sin internet: lo dice tal cual. Nunca inventa respuesta.
+-                throw Falla(SIN_INTERNET)
+-            }
+-        }
+-    }
+-
+-    private fun groqModelo(modelo: String, msgs: JSONArray, key: String): String {
+-        val body = JSONObject().put("model", modelo).put("messages", msgs).put("temperature", 0.6)
+-            .put("reasoning_effort", "low")   // gpt-oss piensa poco: contesta más rápido
+-        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
+-        if (code !in 200..299) throw Exception("Groq $modelo error $code: $txt")
+-        val r = try {
+-            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
+-        } catch (e: Exception) { throw Exception("Groq $modelo respuesta rara: $txt") }
+-        if (r.isEmpty()) throw Exception("Groq $modelo no devolvió texto: $txt")
+-        return r
+-    }
+-
+-    /** Pregunta suelta a Groq (sin historial). null si no hay key o falla. Responde en el hilo principal. */
+-    fun simple(sistema: String, texto: String, listo: (String?) -> Unit) {
+-        val kg = Ajustes.keyGroq
+-        if (kg.isEmpty()) { listo(null); return }
 -        hilo.execute {
--            val r = try {
--                val (c, t) = Red.form("$CUENTAS/api/token", form(mapOf(
--                    "grant_type" to "authorization_code", "code" to code, "redirect_uri" to REDIRECT,
--                    "client_id" to Ajustes.spotifyClientId, "code_verifier" to Ajustes.spotifyVerifier)))
--                if (c !in 200..299) { Log.e("ULTRON", "Spotify token $c: $t"); "Spotify no me dio el token (error $c). Revisa el Client ID y el Redirect URI." }
--                else { guardarToken(JSONObject(t)); null }
--            } catch (e: Exception) { Log.e("ULTRON", "Spotify token", e); "No pude conectar con Spotify. Revisa tu internet." }
--            Ajustes.spotifyVerifier = ""; Ajustes.spotifyEstado = ""
+-            val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", sistema))
+-                .put(JSONObject().put("role", "user").put("content", texto))
+-            val r = try { conRespaldo(msgs, kg) } catch (e: Exception) { Log.e("ULTRON", "Groq simple", e); null }
 -            main.post { listo(r) }
 -        }
 -    }
 -
--    fun desconectar() { Ajustes.spotifyToken = ""; Ajustes.spotifyRefresh = ""; Ajustes.spotifyExpira = 0L }
--
--    private fun guardarToken(j: JSONObject) {
--        Ajustes.spotifyToken = j.getString("access_token")
--        j.optString("refresh_token").takeIf { it.isNotEmpty() }?.let { Ajustes.spotifyRefresh = it }
--        Ajustes.spotifyExpira = System.currentTimeMillis() + (j.optLong("expires_in", 3600) - 60) * 1000
--    }
--
--    private fun refrescar() {
--        val (c, t) = Red.form("$CUENTAS/api/token", form(mapOf(
--            "grant_type" to "refresh_token", "refresh_token" to Ajustes.spotifyRefresh, "client_id" to Ajustes.spotifyClientId)))
--        if (c == 400 || c == 401) { Log.e("ULTRON", "Spotify refresh $c: $t"); desconectar(); throw Falla(NO_CONECTADO) }
--        if (c !in 200..299) { Log.e("ULTRON", "Spotify refresh $c: $t"); throw Falla("Spotify no me contestó. Intenta otra vez.") }
--        guardarToken(JSONObject(t))
--    }
--
--    private fun token(): String {
--        if (!conectado()) throw Falla(NO_CONECTADO)
--        if (Ajustes.spotifyToken.isEmpty() || System.currentTimeMillis() > Ajustes.spotifyExpira) refrescar()
--        return Ajustes.spotifyToken
--    }
--
--    private fun form(m: Map<String, String>) = m.entries.joinToString("&") { it.key + "=" + URLEncoder.encode(it.value, "UTF-8").replace("+", "%20") }
--    private fun q(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
--
--    /** Llamada a la API con el token; si da 401 refresca una vez */
--    private fun api(metodo: String, ruta: String, body: String? = null): Pair<Int, String> {
--        var r = Red.pedir(metodo, API + ruta, mapOf("Authorization" to "Bearer ${token()}"), body)
--        if (r.first == 401) { refrescar(); r = Red.pedir(metodo, API + ruta, mapOf("Authorization" to "Bearer ${token()}"), body) }
--        if (r.first !in 200..299) Log.e("ULTRON", "Spotify $metodo $ruta → ${r.first}: ${r.second}")
--        return r
--    }
--
--    /** Errores de control que sí se le pueden decir al usuario */
--    private fun fallaDeControl(code: Int, txt: String): Falla = when {
--        txt.contains("PREMIUM_REQUIRED") || (code == 403 && txt.contains("premium", true)) ->
--            Falla("Para controlar la música desde ULTRON, Spotify pide cuenta Premium.")
--        code == 404 -> Falla(SIN_DISPOSITIVO)
--        code == 429 -> Falla("Spotify dice que espere un momento. Intenta otra vez.")
--        else -> Falla("Spotify no me dejó hacerlo.")
--    }
--
--    /** Ejecuta un control (play, pausa…). Si no hay dispositivo activo, usa el primero disponible. */
--    private fun control(metodo: String, ruta: String, body: String? = null) {
--        val (c, t) = api(metodo, ruta, body)
--        if (c in 200..299) return
--        if (c != 404) throw fallaDeControl(c, t)
--        // Sin dispositivo activo: busca uno (el celular de preferencia) y lo intenta ahí
--        val (cd, td) = api("GET", "/me/player/devices")
--        val devs = if (cd in 200..299) JSONObject(td).optJSONArray("devices") ?: JSONArray() else JSONArray()
--        if (devs.length() == 0) throw Falla(SIN_DISPOSITIVO)
--        var elegido = devs.getJSONObject(0)
--        for (i in 0 until devs.length()) { val d = devs.getJSONObject(i); if (d.optString("type") == "Smartphone") { elegido = d; break } }
--        val id = elegido.getString("id")
--        val sep = if (ruta.contains("?")) "&" else "?"
--        val (c2, t2) = api(metodo, "$ruta${sep}device_id=${q(id)}", body)
--        if (c2 !in 200..299) throw fallaDeControl(c2, t2)
--    }
--
--    // ================= Lo que pide el usuario =================
--    private fun enFondo(trabajo: () -> String, listo: (String, Boolean) -> Unit) {
+-    // ================= Buscar en internet =================
+-    /** Groq con internet; si falla, Wikipedia. Responde en el hilo principal. */
+-    fun buscar(q: String, listo: (respuesta: String, error: Boolean) -> Unit) {
 -        hilo.execute {
--            val (txt, error) = try { trabajo() to false }
--                catch (e: Falla) { (e.message ?: "Spotify falló.") to true }
--                catch (e: Exception) { Log.e("ULTRON", "Spotify", e); "No pude hablar con Spotify. Revisa tu internet." to true }
--            main.post { listo(txt, error) }
--        }
--    }
--
--    /** Canción y artista que suenan ahorita */
--    fun queSuena(listo: (String, Boolean) -> Unit) = enFondo({
--        val (c, t) = api("GET", "/me/player/currently-playing")
--        if (c == 204 || t.isBlank()) return@enFondo NADA_SONANDO
--        if (c !in 200..299) throw Falla("Spotify no me dijo qué suena.")
--        val j = JSONObject(t)
--        val item = j.optJSONObject("item")
--        if (!j.optBoolean("is_playing") || item == null) return@enFondo NADA_SONANDO
--        val artistas = item.optJSONArray("artists")
--        val artista = if (artistas != null && artistas.length() > 0) artistas.getJSONObject(0).optString("name") else ""
--        val nombre = item.optString("name")
--        if (artista.isEmpty()) "Es $nombre." else "Es $nombre, de $artista."
--    }, listo)
--
--    fun pausar(listo: (String, Boolean) -> Unit) = enFondo({ control("PUT", "/me/player/pause"); "Pausado." }, listo)
--    fun seguir(listo: (String, Boolean) -> Unit) = enFondo({ control("PUT", "/me/player/play"); "Reproduciendo." }, listo)
--    fun siguiente(listo: (String, Boolean) -> Unit) = enFondo({ control("POST", "/me/player/next"); "Siguiente canción." }, listo)
--    fun anterior(listo: (String, Boolean) -> Unit) = enFondo({ control("POST", "/me/player/previous"); "Canción anterior." }, listo)
--
--    /** Busca la playlist por nombre (primero en las tuyas) y la pone a sonar de verdad */
--    fun ponerPlaylist(nombre: String, listo: (String, Boolean) -> Unit) = enFondo({
--        val n = normalizar(nombre)
--        var mejor: JSONObject? = null
--        var nivelMejor = 0
--        var offset = 0
--        while (offset < 200) {
--            val (c, t) = api("GET", "/me/playlists?limit=50&offset=$offset")
--            if (c !in 200..299) throw Falla("Spotify no me dejó ver tus playlists.")
--            val items = JSONObject(t).optJSONArray("items") ?: JSONArray()
--            for (i in 0 until items.length()) {
--                val p = items.optJSONObject(i) ?: continue
--                val nv = Contactos.nivel(n, normalizar(p.optString("name")))
--                if (nv > nivelMejor) { nivelMejor = nv; mejor = p }
+-            val fallas = ArrayList<String>()
+-            var red = false
+-            var r: String? = null
+-            if (Ajustes.keyGroq.isNotEmpty()) {
+-                r = try { groqBusqueda(q, Ajustes.keyGroq) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Búsqueda Groq falló"); null }
 -            }
--            if (items.length() < 50 || nivelMejor == 4) break
--            offset += 50
--        }
--        var deSpotify = false
--        if (mejor == null) {
--            val (c, t) = api("GET", "/search?type=playlist&limit=5&q=${q(nombre)}")
--            if (c !in 200..299) throw Falla("Spotify no me dejó buscar.")
--            val items = JSONObject(t).optJSONObject("playlists")?.optJSONArray("items") ?: JSONArray()
--            for (i in 0 until items.length()) { val p = items.optJSONObject(i); if (p != null) { mejor = p; deSpotify = true; break } }
--        }
--        val p = mejor ?: throw Falla("No encontré la playlist $nombre.")
--        control("PUT", "/me/player/play", JSONObject().put("context_uri", p.getString("uri")).toString())
--        val titulo = p.optString("name")
--        if (deSpotify) "No la encontré en tus playlists. Puse $titulo de Spotify." else "Poniendo tu playlist $titulo."
--    }, listo)
--
--    /** "Pon Bad Bunny": artista si coincide, si no la canción */
--    fun poner(busqueda: String, listo: (String, Boolean) -> Unit) = enFondo({
--        val (c, t) = api("GET", "/search?type=artist,track&limit=1&q=${q(busqueda)}")
--        if (c !in 200..299) throw Falla("Spotify no me dejó buscar.")
--        val j = JSONObject(t)
--        val artista = j.optJSONObject("artists")?.optJSONArray("items")?.optJSONObject(0)
--        val cancion = j.optJSONObject("tracks")?.optJSONArray("items")?.optJSONObject(0)
--        val n = normalizar(busqueda)
--        if (artista != null && Contactos.nivel(n, normalizar(artista.optString("name"))) >= 3) {
--            control("PUT", "/me/player/play", JSONObject().put("context_uri", artista.getString("uri")).toString())
--            return@enFondo "Poniendo ${artista.optString("name")}."
--        }
--        if (cancion == null) throw Falla("No encontré $busqueda en Spotify.")
--        control("PUT", "/me/player/play", JSONObject().put("uris", JSONArray().put(cancion.getString("uri"))).toString())
--        val a = cancion.optJSONArray("artists")?.optJSONObject(0)?.optString("name").orEmpty()
--        "Poniendo ${cancion.optString("name")}" + (if (a.isNotEmpty()) ", de $a." else ".")
--    }, listo)
--}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/SpotifyActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/SpotifyActivity.kt
-deleted file mode 100644
-index 5755e41..0000000
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/SpotifyActivity.kt
-+++ /dev/null
-@@ -1,21 +0,0 @@
--package mx.ultron.voz
--
--import android.app.Activity
--import android.content.Intent
--import android.os.Bundle
--import android.widget.Toast
--
--/** Aquí regresa Spotify después de "Conectar Spotify" (ultronvoz://spotify?code=…) */
--class SpotifyActivity : Activity() {
--    override fun onCreate(savedInstanceState: Bundle?) {
--        super.onCreate(savedInstanceState)
--        Ajustes.init(this)
--        val uri = intent?.data
--        if (uri == null) { finish(); return }
--        Spotify.terminarConexion(uri) { error ->
--            Toast.makeText(this, error ?: "Spotify conectado ✓", Toast.LENGTH_LONG).show()
--            startActivity(Intent(this, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
--            finish()
+-            if (r == null) r = try { wikipedia(q) } catch (e: Exception) { red = red || sinInternet(e); fallas.add(e.message ?: "Wikipedia falló"); null }
+-            val res = r
+-            if (res == null) Log.e("ULTRON", "Búsqueda falló: " + fallas.joinToString(" | "))
+-            main.post { if (res != null) listo(res, false) else listo(SIN_INTERNET, true) }
 -        }
 -    }
+-
+-    private fun groqBusqueda(q: String, key: String): String {
+-        val msgs = JSONArray()
+-            .put(JSONObject().put("role", "system").put("content", PERSONALIDAD + " Busca en internet y contesta en 2 o 3 frases."))
+-            .put(JSONObject().put("role", "user").put("content", q))
+-        val body = JSONObject().put("model", GROQ_BUSQUEDA).put("messages", msgs)
+-        val (code, txt) = Red.post(GROQ_URL, mapOf("Authorization" to "Bearer $key"), body.toString())
+-        if (code !in 200..299) throw Falla("Búsqueda Groq error $code: $txt")
+-        val r = try {
+-            JSONObject(txt).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content").trim()
+-        } catch (e: Exception) { throw Falla("Búsqueda Groq respuesta rara: $txt") }
+-        return r.ifEmpty { throw Falla("Búsqueda Groq no devolvió texto: $txt") }
+-    }
+-
+-    private fun wikipedia(q: String): String {
+-        val enc = java.net.URLEncoder.encode(q, "UTF-8")
+-        val (c1, t1) = Red.get("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=$enc",
+-            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
+-        if (c1 !in 200..299) throw Falla("Wikipedia error $c1: $t1")
+-        val titulo = JSONObject(t1).getJSONObject("query").getJSONArray("search").optJSONObject(0)?.getString("title")
+-            ?: throw Falla("No encontré nada sobre $q.")
+-        val (c2, t2) = Red.get("https://es.wikipedia.org/api/rest_v1/page/summary/" + java.net.URLEncoder.encode(titulo.replace(' ', '_'), "UTF-8"),
+-            mapOf("User-Agent" to "ULTRON-Voz/4.2"))
+-        if (c2 !in 200..299) throw Falla("Wikipedia error $c2: $t2")
+-        val ext = JSONObject(t2).optString("extract").trim()
+-        if (ext.isEmpty()) throw Falla("Wikipedia no tiene resumen de $titulo.")
+-        // Solo las primeras 3 frases para leerlas en voz alta
+-        return Regex("(?<=[.!?])\\s+").split(ext).take(3).joinToString(" ")
+-    }
 -}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt
-index e99b89b..ee5d0fb 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt
-@@ -119,9 +119,12 @@ object UltronAppPermissions {
- 
-     fun negado() = "No tengo permiso para esa app, ${Ajustes.miNombre.ifEmpty { "Sergio" }}."
- 
-+    private fun negado(clave: String?) =
-+        if (clave == "spotify") "No tengo permiso para abrir Spotify, actívalo en Ajustes" else negado()
-+
-     /** true = adelante. false = ya dijo que no tiene permiso. */
--    fun deja(app: String): Boolean = canOpen(app).also { if (!it) Comandos.responder(negado()) }
--    fun dejaPaquete(ctx: Context, pkg: String): Boolean = canOpenPackage(ctx, pkg).also { if (!it) Comandos.responder(negado()) }
-+    fun deja(app: String): Boolean = canOpen(app).also { if (!it) Comandos.responder(negado(app)) }
-+    fun dejaPaquete(ctx: Context, pkg: String): Boolean = canOpenPackage(ctx, pkg).also { if (!it) Comandos.responder(negado(PAQUETES.entries.firstOrNull { e -> pkg in e.value }?.key)) }
- 
-     // ================= "abre la galería", "abre el banco" =================
-     /** La app de la lista que dijiste, o null */
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronSpotify.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronSpotify.kt
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/CerebroAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/CerebroAjustes.kt
 new file mode 100644
-index 0000000..3239de8
+index 0000000..93e4107
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronSpotify.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/CerebroAjustes.kt
+@@ -0,0 +1,112 @@
++package mx.ultron.voz
++
++import android.app.Activity
++import android.app.AlertDialog
++import android.content.Intent
++import android.content.res.ColorStateList
++import android.graphics.Color
++import android.os.Build
++import android.widget.Button
++import android.widget.LinearLayout
++import android.widget.SeekBar
++import android.widget.Switch
++import android.widget.TextView
++import android.widget.Toast
++
++/** Ajustes > 🧠 CEREBRO y Ajustes > AVISOS */
++class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout, private val avisos: LinearLayout) {
++    private val dp = a.resources.displayMetrics.density
++    private var estado: TextView? = null
++    private var pintadoCon = ""
++
++    private fun txt(c: LinearLayout, t: String, tam: Float = 16f, color: String = "#FFFFFF") = TextView(a).apply {
++        text = t; textSize = tam; setTextColor(Color.parseColor(color)); setPadding(0, (10 * dp).toInt(), 0, 0)
++    }.also { c.addView(it) }
++
++    private fun boton(c: LinearLayout, t: String, rojo: Boolean = false, click: () -> Unit) = c.addView(Button(a).apply {
++        text = t; setTextColor(Color.WHITE); backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (rojo) "#FF1A1A" else "#330000"))
++        setOnClickListener { click() }
++    }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (56 * dp).toInt()).apply { topMargin = (10 * dp).toInt() })
++
++    private fun interruptor(c: LinearLayout, t: String, si: Boolean, se: Boolean = true, cambiar: (Boolean) -> Unit) = c.addView(Switch(a).apply {
++        text = t; textSize = 16f; setTextColor(Color.WHITE); minHeight = (52 * dp).toInt(); isChecked = si; isEnabled = se
++        val rojo = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(Color.parseColor("#FF1A1A"), Color.parseColor("#888888")))
++        thumbTintList = rojo; trackTintList = rojo
++        setOnCheckedChangeListener { _, on -> cambiar(on) }
++    })
++
++    private fun textoEstado(): String {
++        val m = ModeloCerebro.instalado(a)
++        val v = if (DescargaCerebro.activa()) DescargaCerebro.avance(a) else null
++        return "Estado: " + when {
++            !ModeloCerebro.sePuede() -> "tu cel es de 32 bits, no lo puede correr"
++            v != null -> "descargando… ${v.texto}"
++            m == null -> "No descargado"
++            else -> when (UltronBrainLocal.estado(a)) {
++                UltronBrainLocal.Estado.CARGANDO -> "Cargando…"
++                UltronBrainLocal.Estado.FALLO -> "Descargado, pero no prendió. ${UltronBrainLocal.NO_ALCANZA}"
++                UltronBrainLocal.Estado.LISTO -> "Descargado y despierto"
++                else -> "Descargado (dormido, despierta cuando le hablas)"
++            } + "\n${m.nombre} · ${m.quien} · ${m.pesa}"
++        }
++    }
++
++    /** Se llama cada segundo mientras se ve Ajustes: el estado cambia solo */
++    fun pintar(todo: Boolean = false) {
++        val clave = "${ModeloCerebro.instalado(a)}|${DescargaCerebro.activa()}"
++        if (todo || clave != pintadoCon) { pintadoCon = clave; armar() }
++        estado?.text = textoEstado()
++    }
++
++    private fun armar() {
++        cerebro.removeAllViews()
++        estado = txt(cerebro, "")
++        if (ModeloCerebro.instalado(a) != null) boton(cerebro, "BORRAR CEREBRO") {
++            AlertDialog.Builder(a).setTitle("¿Borrar el cerebro?")
++                .setMessage("Libera espacio, pero para que vuelva a pensar hay que descargarlo otra vez.")
++                .setPositiveButton("Borrar") { _, _ -> UltronBrainLocal.borrar(a); aviso("Cerebro borrado"); pintar() }
++                .setNegativeButton("Cancelar", null).show()
++        } else if (ModeloCerebro.sePuede()) boton(cerebro, if (DescargaCerebro.activa()) "VER DESCARGA" else "DESCARGAR CEREBRO", rojo = true) {
++            Ajustes.sinCerebro = false
++            a.startActivity(Intent(a, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
++        }
++        val nombres = listOf("Serio (0.2)", "Normal (0.7)", "Loco (1.0)")
++        val t = txt(cerebro, "Creatividad: ${nombres[Ajustes.creatividad]}")
++        cerebro.addView(SeekBar(a).apply {
++            max = 2; progress = Ajustes.creatividad; minimumHeight = (48 * dp).toInt()
++            progressTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A")); thumbTintList = progressTintList
++            contentDescription = "Creatividad"
++            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
++                override fun onProgressChanged(s: SeekBar, n: Int, mio: Boolean) { Ajustes.creatividad = n; t.text = "Creatividad: ${nombres[n]}" }
++                override fun onStartTrackingTouch(s: SeekBar) {}
++                override fun onStopTrackingTouch(s: SeekBar) {}
++            })
++        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
++        interruptor(cerebro, "ULTRON piensa en el cel, sin internet", si = true, se = false) { }
++        txt(cerebro, "Siempre prendido, no se puede apagar. Sin key y sin cuenta.", 14f, "#AAAAAA")
++        if (Oido.faltaPaquete) txt(cerebro, "⚠️ Tu cel no tiene el español para escuchar sin internet, así que Google convierte tu voz a texto en línea. " +
++            "Para que tampoco eso salga del cel: Ajustes del cel > Idioma > Reconocimiento de voz de Google > Sin conexión > Español (México).", 14f, "#FFB74D")
++
++        avisos.removeAllViews()
++        interruptor(avisos, "ULTRON puede mandarme notificaciones", Ajustes.notificaciones) { on ->
++            Ajustes.notificaciones = on
++            if (on && !Avisos.permiso(a) && Build.VERSION.SDK_INT >= 33) a.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 11)
++        }
++        txt(avisos, "Dile \"avísame a las 8 que tome agua\" o \"recuérdame en 10 minutos que saque la basura\". Te avisa aunque esté cerrado, con la voz de Gojo si hay internet. " +
++            "Las alarmas y timers suenan siempre.", 14f, "#AAAAAA")
++        boton(avisos, "Probar aviso") {
++            when {
++                !Ajustes.notificaciones -> aviso("Primero prende \"ULTRON puede mandarme notificaciones\".")
++                !Avisos.permiso(a) -> { aviso("Dale permiso de Notificaciones y pícale otra vez.")
++                    if (Build.VERSION.SDK_INT >= 33) a.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 11) }
++                else -> {
++                    Tareas.cancelar(a, "prueba")
++                    val exacta = Tareas.programar(a, "prueba", System.currentTimeMillis() + 10_000, Avisos.PRUEBA)
++                    aviso("Te aviso en 10 segundos. Puedes salirte." + if (exacta) "" else " Puede tardar más: prende Alarmas exactas en PERMISOS.")
++                }
++            }
++        }
++    }
++
++    private fun aviso(t: String) = Toast.makeText(a, t, Toast.LENGTH_LONG).show()
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+index 68ac9f4..8f0ba84 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ -89,7 +89,7 @@ object Comandos {
+     private val PON_MUSICA = Regex("^(pon|ponme|reproduce|toca)\\s+(en\\s+spotify\\s+)?(algo de\\s+|mi\\s+|la\\s+)?(musica|spotify|playlist|playlists)(\\s+en\\s+spotify)?$")
+     private val ALARMA = Regex("^(pon(me)?\\s+)?(una\\s+)?(alarma|despiertame)\\s+(para\\s+)?(manana\\s+)?(a las|para las|a la|para la|en la|en las)\\s+(.+)$")
+     private val TEMPORIZADOR = Regex("^(pon(me)?\\s+)?(un\\s+)?(temporizador|timer|cronometro)\\s+(de\\s+|por\\s+)?(.+)$")
+-    private val RECUERDAME = Regex("^(recuerdame|recordarme|ponme un recordatorio|pon un recordatorio|recordatorio)\\s+(.+)$")
++    private val RECUERDAME = Regex("^(recuerdame|recordarme|avisame|avisarme|ponme un aviso|pon un aviso|ponme un recordatorio|pon un recordatorio|recordatorio)\\s+(.+)$")
+     private val ABRIR = Regex("^(abre|abrir|abreme|inicia|lanza|entra a|entra en)\\s+(.+)")
+     private val LINTERNA = Regex("^(prende|prendeme|enciende|apaga|apagame|pon|quita)?\\s*(la\\s+)?(linterna|lampara|flash)$")
+     private val WIFI_BT = Regex("^(prende|enciende|activa|apaga|desactiva|quita|pon)\\s+(el\\s+)?(wifi|wi fi|bluetooth|blutu|bluetu)$")
+@@ -214,16 +214,18 @@ object Comandos {
+             if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Listo, paré el cuestionario."); return }
+         }
+         if (ejecutar(ctx, c, t)) return
+-        // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
+-        if (!hayInternet(ctx)) {
++        // Reglas rápidas (hola, quién eres, cuentas): al instante, sin IA
++        val rapido = UltronComandos.detectar(t) ?: if (UltronBrainLocal.disponible(ctx)) null else UltronComandos.sinCerebro(t)
++        if (rapido != null) {
+             Historial.agregar("user", t, local = true)
+-            responder(OfflineEngine.procesarSinInternet(t))
++            responder(rapido)
+             return
+         }
+-        Cerebro.preguntar(t) { resp, error ->
+-            // Groq falló (sin internet o caído): contesta el cerebro local. Solo "falta key" se dice tal cual.
+-            if (error) responder(if (resp == SIN_INTERNET) OfflineEngine.procesarSinInternet(t) else resp)   // el error completo está en Log
+-            else Voz.decir(limpiarMarkdown(resp))
++        // Lo demás lo piensa el cerebro, dentro del cel. Aquí no sale nada a internet.
++        if (!UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Espérame tantito.")
++        UltronBrainLocal.preguntar(ctx, t) { r ->
++            if (r != null) Voz.decir(r)
++            else responder(if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Me trabé, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Repíteme eso.")
+         }
+     }
+ 
+@@ -339,23 +341,28 @@ object Comandos {
+                 "Temporizador de ${duracion(seg)}.")
+             return true
+         }
++        CUANDO_TERMINE.find(c)?.let { m ->
++            usuario()
++            cuandoTermine(ctx, tramo(original, c, (m.groups[2] ?: m.groups[4])!!.range))
++            return true
++        }
+         RECUERDAME.find(c)?.let { m ->
+             usuario()
+             recordar(ctx, tramo(original, c, m.groups[2]!!.range))
+             return true
+         }
+-        if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|temporizadores|pendientes) (tengo|hay)$"))) {
++        if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|avisos|temporizadores|pendientes) (tengo|hay)$"))) {
+             usuario()
+-            val l = Tareas.lista()
++            val l = Tareas.lista().filter { it.tipo in listOf("alarma", "timer", "recordatorio", "resumen") }
+             responder(if (l.isEmpty()) "No tienes alarmas ni recordatorios." else l.joinToString(". ") { t ->
+-                when (t.tipo) { "alarma" -> "Alarma"; "timer" -> "Temporizador"; else -> "Recordatorio ${t.texto}" } +
++                when (t.tipo) { "alarma" -> "Alarma"; "timer" -> "Temporizador"; "resumen" -> "Despertador con resumen"; else -> "Aviso de ${t.texto.removePrefix("que ")}" } +
+                     " a las ${Tareas.decirHora(t.cuando)}"
+             } + ".")
+             return true
+         }
+-        Regex("^(cancela|borra|quita)\\s+(la |las |el |los |mis |todas las |todos los )?(alarmas?|recordatorios?|temporizador(es)?|timers?|pendientes)$").find(c)?.let { m ->
++        Regex("^(cancela|borra|quita)\\s+(la |las |el |los |mis |todas las |todos los )?(alarmas?|recordatorios?|avisos?|temporizador(es)?|timers?|pendientes)$").find(c)?.let { m ->
+             usuario()
+-            val tipo = when { m.groupValues[3].startsWith("alarma") -> "alarma"; m.groupValues[3].startsWith("record") -> "recordatorio"
++            val tipo = when { m.groupValues[3].startsWith("alarma") -> "alarma"; m.groupValues[3].startsWith("record") || m.groupValues[3].startsWith("aviso") -> "recordatorio"
+                 m.groupValues[3].startsWith("pend") -> null; else -> "timer" }
+             val n = Tareas.cancelar(ctx, tipo)
+             responder(if (n == 0) "No había nada que cancelar." else "Listo, cancelé $n.")
+@@ -430,10 +437,7 @@ object Comandos {
+             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
+             Historial.agregar("assistant", "Buscando $q…", local = true)
+             if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
+-            Cerebro.buscar(q) { resp, error ->
+-                if (error) responder(if (resp == SIN_INTERNET) resp else "No pude buscar $q.")   // el error completo está en Log
+-                else responder(limpiarMarkdown(resp))
+-            }
++            Wikipedia.buscar(q) { responder(it ?: "No encontré nada de $q.") }
+             return true
+         }
+ 
+@@ -472,7 +476,7 @@ object Comandos {
+         if (usarCel(ctx, c, original, usuario)) return true
+ 
+         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
+-        if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Voz.parar(); return true }
++        if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); UltronBrainLocal.callar(); Historial.pensando = false; Voz.parar(); return true }
+         // "Ultron WhatsApp" sin verbo (solo frases cortas): eso es pedir abrirla
+         if (c.split(" ").size <= 3) buscarApp(c)?.takeIf { it != ULTRON }?.let { usuario(); abrirApp(ctx, it); return true }
+         return false
+@@ -620,7 +624,7 @@ object Comandos {
+         return NotisService.instancia?.chatDe(nombre) != null
+     }
+ 
+-    // ================= Calendario (CalendarContract del cel; nunca Groq, nunca inventa) =================
++    // ================= Calendario (CalendarContract del cel; nunca la IA, nunca inventa) =================
+     private const val CAL = "(calendario|agenda)"
+     private val CAL_PON1 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda|agenda|agendame)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\s+(.+)$")
+     private val CAL_PON2 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda)\\s+(.+?)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\b\\s*(.*)$")
+@@ -742,10 +746,35 @@ object Comandos {
+         return false
+     }
+ 
++    /** "Avísame cuando Claude termine", "avísame cuando acabe mi hermana" */
++    private val CUANDO_TERMINE = Regex("^(?:avisame|avisarme|recuerdame|dime) cuando (?:(ya )?(.+?) (?:ya )?(?:termine|termines|acabe|terminen|acaben|este listo|este lista)|(ya )?(?:termine|acabe) (.+?))( (?:de|con|el|la|su|lo) .*)?$")
++
++    /** No lo puede ver: ofrece avisarte a una hora. "Sí" = a esa, o di otra ("a las 6"). */
++    private fun cuandoTermine(ctx: Context, dicho: String) {
++        val quien = dicho.replace(Regex("^(?i)mis? ")) { if (it.value.trim().length > 2) "tus " else "tu " }
++        val cinco = 5 * 60_000L
++        val hora = (System.currentTimeMillis() + 30 * 60_000L + cinco - 1) / cinco * cinco
++        val cosa = "que revises si $quien ya terminó"
++        fun poner(cuando: Long) =
++            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", cuando, cosa), "Listo, te aviso a las ${FechaVoz.decirHora(cuando)} $cosa." + Avisos.pero(ctx))
++        preguntarCual("No puedo ver lo que hace $quien, ${Ajustes.miNombre.ifEmpty { "Sergio" }}, pero si quieres te aviso a las ${FechaVoz.decirHora(hora)} que revises si ya terminó.",
++            siNo = "Va, no te aviso.") { c, o ->
++            val otra = FechaVoz.entender(o).inicio()
++            when {
++                otra != null -> poner(otra)
++                c.matches(SI) -> poner(hora)
++                else -> responder("Va, no te aviso.")
++            }
++        }
++    }
++
+     /** "Recuérdame llamar a Pedro en 10 minutos": alarma propia (AlarmaReceiver) + evento en el calendario si hay permiso */
+     private fun recordar(ctx: Context, que: String) {
+         val plan = FechaVoz.entender(que)
+-        val titulo = plan.titulo.ifEmpty { "lo que me pediste" }
++        // "que saque la basura en 10 min" o "en 10 min que saque la basura"
++        val n = normalizar(que)
++        val cosa = Avisos.cosa(plan.titulo, dijoQue = n.startsWith("que ") || n.contains("que " + normalizar(plan.titulo)))
++        val titulo = cosa.removePrefix("que ")
+         if (!plan.tieneHora) {
+             preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no te lo recuerdo.") { c2, o ->
+                 val extra = if (Regex("^(a las|a la|en |al |dentro de|manana|hoy|el |pasado)").containsMatchIn(c2)) o else "a las $o"
+@@ -755,8 +784,8 @@ object Comandos {
+             return
+         }
+         val cuando = plan.inicio() ?: return
+-        val exacta = Tareas.programar(ctx, "recordatorio", cuando, titulo)
+-        val texto = "Listo, te recuerdo $titulo ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}."
++        val exacta = Tareas.programar(ctx, "recordatorio", cuando, cosa)
++        val texto = "Listo, te ${if (cosa.startsWith("que ")) "aviso" else "recuerdo"} $cosa ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}." + Avisos.pero(ctx)
+         if (exacta) responderLocal(texto) else responderLocal("$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
+         if (Calendario.permiso(ctx)) Calendario.agregarEvento(titulo, cuando, cuando + 30 * 60_000L, "Recordatorio de ULTRON", -1)?.let { id ->
+             burbujaEvento(Calendario.Evento(id, titulo, cuando, cuando + 30 * 60_000L, "", ""))
+@@ -1016,10 +1045,12 @@ object Comandos {
+         QUIZ.find(c)?.let { m ->
+             val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
+             usuario()
+-            if (!hayInternet(ctx)) { responder("Para el cuestionario necesito internet."); return true }
+-            if (Ajustes.keyGroq.isEmpty()) { responder("Para el cuestionario ponme tu key de Groq en Ajustes."); return true }
+-            responder("Va, te hago 5 preguntas de $tema.")
+-            Cuestionario.generarCuestionario(tema) { primera ->
++            // El LIGERO no puede: inventa las respuestas
++            if (!UltronBrainLocal.disponible(ctx) || ModeloCerebro.instalado(ctx) != ModeloCerebro.LISTO) {
++                responder("Para el cuestionario ocupo el cerebro LISTO. Se descarga en Ajustes, en Cerebro."); return true
++            }
++            responder("Va, te hago 5 preguntas de $tema. Dame tantito para pensarlas.")
++            Cuestionario.generarCuestionario(ctx, tema) { primera ->
+                 if (primera == null) responder("No pude armar el cuestionario. Intenta otra vez.")
+                 else responder("$primera Contesta A, B o C.")
+             }
+@@ -1114,7 +1145,7 @@ object Comandos {
+         if (nombre.isEmpty() || nombre.split(" ").size > 4) return false
+         val conMe = m.groupValues[2].isNotEmpty() || m.groupValues[5].isNotEmpty()
+         val msg = if (NotisService.activo(ctx)) NotificacionesService.ultimoDe(nombre) else null
+-        // "¿Qué dijo Einstein…?" es plática para Groq; solo si es alguien tuyo o dijiste "me"
++        // "¿Qué dijo Einstein…?" es plática para el cerebro; solo si es alguien tuyo o dijiste "me"
+         if (msg == null && !conMe && !destinatarioReal(nombre)) return false
+         usuario()
+         when {
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt
+index dbcd63b..9676565 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Cuestionario.kt
+@@ -1,6 +1,6 @@
+ package mx.ultron.voz
+ 
+-/** Cuestionario de 5 preguntas con Groq (el mismo cerebro). Todo en RAM. */
++/** Cuestionario de 5 preguntas hecho por el cerebro del cel. Todo en RAM. */
+ object Cuestionario {
+     class Pregunta(val texto: String, val opciones: List<String>, val correcta: Int)
+ 
+@@ -12,21 +12,24 @@ object Cuestionario {
+ 
+     private val LETRAS = listOf("A", "B", "C")
+ 
+-    fun generarCuestionario(t: String, listo: (String?) -> Unit) {
++    fun generarCuestionario(ctx: android.content.Context, t: String, otraVez: Boolean = true, listo: (String?) -> Unit) {
+         tema = t
+-        val sistema = "Eres un maestro de secundaria en México. Escribe EXACTAMENTE 5 preguntas de opción múltiple sobre el tema que te den, " +
+-            "en español, fáciles de leer en voz alta. Una por línea, con este formato y nada más: " +
+-            "PREGUNTA|opcion A|opcion B|opcion C|letra correcta (A, B o C). Sin numeración, sin markdown, sin texto extra."
+-        Cerebro.simple(sistema, "Tema: $t") { r ->
++        val sistema = "Eres un maestro de secundaria en México. Escribes 5 preguntas de opción múltiple sobre el tema que te den, en español, " +
++            "fáciles de leer en voz alta, con una sola respuesta correcta. Van numeradas del 1 al 5, una por línea, con este formato y nada más:\n" +
++            "1. pregunta|opción A|opción B|opción C|letra correcta\n\nEjemplo de cómo empieza:\n" +
++            "1. ¿Cuál es el planeta más grande?|Marte|Júpiter|Venus|B\n2. ¿Qué planeta tiene anillos?|Saturno|Mercurio|Marte|A"
++        UltronBrainLocal.simple(ctx, sistema, "Tema: $t. Escribe las 5 preguntas, de la 1 a la 5.") { r ->
+             val l = r?.let { leer(it) } ?: emptyList()
+-            if (l.size < 3) { preguntas = emptyList(); listo(null); return@simple }
+-            preguntas = l.take(5); actual = 0; aciertos = 0
+-            listo(decirActual())
++            when {
++                l.size >= 3 -> { preguntas = l.take(5); actual = 0; aciertos = 0; listo(decirActual()) }
++                otraVez && r != null -> generarCuestionario(ctx, t, otraVez = false, listo = listo)
++                else -> { preguntas = emptyList(); listo(null) }
++            }
+         }
+     }
+ 
+     private fun leer(txt: String): List<Pregunta> = txt.lines().mapNotNull { linea ->
+-        val p = linea.trim().trimStart('-', '*', ' ').replace(Regex("^\\d+[.)]\\s*"), "").split("|").map { it.trim() }
++        val p = linea.trim().trimStart('-', '*', ' ').replace(Regex("^\\d+[.)]\\s*"), "").split("|").map { it.trim() }.dropWhile { normalizar(it) in setOf("pregunta", "") }
+         if (p.size < 5) return@mapNotNull null
+         val ops = p.subList(1, 4).map { it.replace(Regex("^[ABCabc][).:-]\\s*"), "") }
+         val letra = p[4].uppercase().firstOrNull { it in "ABC" } ?: return@mapNotNull null
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/DescargaCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/DescargaCerebro.kt
+new file mode 100644
+index 0000000..72272ea
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/DescargaCerebro.kt
+@@ -0,0 +1,115 @@
++package mx.ultron.voz
++
++import android.app.DownloadManager
++import android.content.Context
++import android.net.Uri
++import android.os.Handler
++import android.os.Looper
++import android.os.StatFs
++import android.util.Log
++import java.io.File
++import java.security.MessageDigest
++
++/**
++ * Baja el cerebro UNA sola vez, con el descargador de Android: sigue aunque cierres ULTRON, si se va el WiFi
++ * espera y continúa donde iba, y nunca usa tus datos. Aquí no se manda nada tuyo: solo se pide el archivo.
++ */
++object DescargaCerebro {
++    enum class Paso { NADA, BAJANDO, ESPERANDO, REVISANDO, LISTO, FALLO }
++    class Avance(val paso: Paso, val pct: Int = 0, val texto: String = "")
++
++    private const val TEMPORAL = "modelo_descarga.tmp"
++    private val main = Handler(Looper.getMainLooper())
++    private var revisando = false
++    private var falla = ""
++
++    private fun dm(ctx: Context) = ctx.getSystemService(DownloadManager::class.java)
++    private fun temporal(ctx: Context) = File(ModeloCerebro.carpeta(ctx), TEMPORAL)
++    private fun modelo() = ModeloCerebro.values().firstOrNull { it.name == Ajustes.descargaModelo }
++    fun activa() = Ajustes.descargaId >= 0
++
++    private fun libre(ctx: Context) = try { StatFs(ModeloCerebro.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
++
++    /** null = ya empezó. Si no, por qué no se puede. */
++    fun empezar(ctx: Context, m: ModeloCerebro): String? {
++        cancelar(ctx)
++        val hay = libre(ctx)
++        if (hay < m.espacio) return "No cabe. Necesita ${ModeloCerebro.decirPeso(m.espacio)} libres y tienes ${ModeloCerebro.decirPeso(hay)}."
++        return try {
++            val r = DownloadManager.Request(Uri.parse(m.url))
++                .setTitle("Cerebro de ULTRON")
++                .setDescription("Solo se descarga una vez")
++                .setAllowedOverMetered(false)      // solo WiFi
++                .setAllowedOverRoaming(false)
++                .setDestinationInExternalFilesDir(ctx, null, TEMPORAL)
++            Ajustes.descargaModelo = m.name
++            Ajustes.descargaId = dm(ctx).enqueue(r)
++            null
++        } catch (e: Exception) { Log.e("ULTRON", "descarga", e); "No pude empezar la descarga. ¿Está apagado el Administrador de descargas del cel?" }
++    }
++
++    fun cancelar(ctx: Context) {
++        falla = ""
++        if (activa()) try { dm(ctx).remove(Ajustes.descargaId) } catch (_: Exception) { }
++        Ajustes.descargaId = -1
++        if (!revisando) temporal(ctx).delete()
++    }
++
++    /** Cómo va. También es quien nota que ya acabó, así que se llama seguido mientras se ve la pantalla. Hilo principal. */
++    fun avance(ctx: Context): Avance {
++        if (revisando) return Avance(Paso.REVISANDO, 100, "Revisando que llegó completo…")
++        if (falla.isNotEmpty()) return Avance(Paso.FALLO, 0, falla)
++        if (!activa()) return Avance(if (ModeloCerebro.instalado(ctx) != null) Paso.LISTO else Paso.NADA)
++        val m = modelo() ?: return fallar(ctx, "Algo salió mal. Intenta otra vez.")
++        dm(ctx).query(DownloadManager.Query().setFilterById(Ajustes.descargaId))?.use { c ->
++            if (!c.moveToFirst()) return@use
++            fun col(n: String) = c.getLong(c.getColumnIndexOrThrow(n))
++            val bajado = col(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR).coerceAtLeast(0)
++            val pct = (bajado * 100 / m.bytes).toInt().coerceIn(0, 100)
++            val cuanto = "$pct% · ${ModeloCerebro.decirPeso(bajado)} de ${m.pesa}"
++            val razon = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
++            return when (c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
++                DownloadManager.STATUS_SUCCESSFUL -> { revisar(ctx, m); Avance(Paso.REVISANDO, 100, "Revisando que llegó completo…") }
++                DownloadManager.STATUS_FAILED -> fallar(ctx, when (razon) {
++                    DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Se llenó tu cel. Borra algo e intenta otra vez."
++                    404, 401, 403 -> "El link del cerebro ya no jala (error $razon). Dile a Claude."
++                    else -> "Se cortó la descarga (error $razon). Intenta otra vez."
++                })
++                DownloadManager.STATUS_PAUSED -> Avance(Paso.ESPERANDO, pct,
++                    if (razon == DownloadManager.PAUSED_QUEUED_FOR_WIFI) "Esperando WiFi (no uso tus datos) · $cuanto" else "Sin internet, espero y le sigo · $cuanto")
++                DownloadManager.STATUS_PENDING -> Avance(Paso.ESPERANDO, pct, if (hayInternet(ctx)) "Empezando… conéctate a WiFi" else "Conéctate a WiFi para empezar")
++                else -> Avance(Paso.BAJANDO, pct, cuanto)
++            }
++        }
++        return fallar(ctx, "Se canceló la descarga.")   // la quitaron desde la notificación
++    }
++
++    private fun fallar(ctx: Context, por: String): Avance { cancelar(ctx); falla = por; return Avance(Paso.FALLO, 0, por) }
++
++    /** Compara el tamaño y la huella antes de usarlo: un archivo a medias tronaría a ULTRON */
++    private fun revisar(ctx: Context, m: ModeloCerebro) {
++        revisando = true
++        Thread {
++            val t = temporal(ctx)
++            val bien = try { t.length() == m.bytes && sha256(t) == m.sha256 } catch (e: Exception) { Log.e("ULTRON", "revisar", e); false }
++            main.post {
++                val id = Ajustes.descargaId
++                val listo = bien && id >= 0 && UltronBrainLocal.cambiarArchivo(ctx) { t.renameTo(ModeloCerebro.archivo(ctx)) }
++                revisando = false
++                if (id < 0) t.delete()   // la cancelaste mientras se revisaba
++                else if (listo) {
++                    try { dm(ctx).remove(id) } catch (_: Exception) { }
++                    Ajustes.descargaId = -1
++                    Ajustes.sinCerebro = false
++                    Ajustes.cerebroNuevo = true
++                } else fallar(ctx, "El archivo llegó dañado. Descárgalo otra vez.")
++            }
++        }.start()
++    }
++
++    private fun sha256(f: File): String {
++        val d = MessageDigest.getInstance("SHA-256")
++        f.inputStream().use { i -> val b = ByteArray(1 shl 20); while (true) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n) } }
++        return d.digest().joinToString("") { "%02x".format(it) }
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
+index 478bc14..b4b9ce4 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
+@@ -57,7 +57,7 @@ class EscuchaService : Service() {
+         fun pedirToque(ctx: Context) {
+             val pi = PendingIntent.getForegroundService(ctx, 3, Intent(ctx, EscuchaService::class.java),
+                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+-            Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8)
++            Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8, siempre = true)
+         }
+ 
+         /** Doble toque en el widget: a dormir a la fuerza, aunque esté hablando */
+@@ -153,7 +153,10 @@ class EscuchaService : Service() {
+             vivo = true
+             instancia = this
+             Voz.oyente(oyenteVoz)
+-            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
++            // Si ya está diciendo otra cosa, o va a saludar en cuanto despierte su cerebro, no se encima
++            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({
++                if (!Voz.hablando && !(Sistema.appVisible && UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO)) Voz.decir("Ultron en línea.")
++            }, 800)
+             reiniciar(1200)
+         }
+         return START_STICKY
+@@ -234,7 +237,8 @@ class EscuchaService : Service() {
+                     usuarioHablando = false
+                     Reactor.silencio()
+                     grabando = false
+-                    if (conAudioPropio) revisarAudioPropio(e)
++                    val sordo = Oido.fallo(e)
++                    if (conAudioPropio && !sordo) revisarAudioPropio(e)
+                     val espera = when (e) {
+                         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> { sr?.destroy(); sr = null; 1000L }
+                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> 5000L
+@@ -249,6 +253,7 @@ class EscuchaService : Service() {
+                     grabando = false
+                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
+                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
++                    Oido.bien()
+                     if (!lista.isNullOrEmpty()) procesar(lista)
+                     reiniciar(200)
+                 }
+@@ -260,6 +265,7 @@ class EscuchaService : Service() {
+             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
++        Oido.preparar(i)
+         conAudioPropio = verificarVoz()
+         ultimoAudio = null
+         if (conAudioPropio && Build.VERSION.SDK_INT >= 33) {
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+index 84b620c..f13d558 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+@@ -33,6 +33,12 @@ class MainActivity : Activity() {
+     private var sr: SpeechRecognizer? = null
+     private var grabando = false
+     private val alCambiar: () -> Unit = { pintar() }
++    private lateinit var ojo: OjoView
++    private lateinit var estadoCerebro: TextView
++    private lateinit var tapa: View
++    private lateinit var pantalla: PantallaCerebro
++    private var yaSaludo = false
++    private val relojR = Runnable { revisarCerebro() }
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+@@ -44,6 +50,15 @@ class MainActivity : Activity() {
+         btnMic = findViewById(R.id.btnMic)
+         btnEscucha = findViewById(R.id.btnEscucha)
+         aviso = findViewById(R.id.aviso)
++        ojo = findViewById(R.id.ojo)
++        estadoCerebro = findViewById(R.id.estadoCerebro)
++        tapa = findViewById(R.id.tapaCerebro)
++        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro)) { Ajustes.sinCerebro = true; revisarCerebro() }
++        estadoCerebro.setOnClickListener {
++            if (DescargaCerebro.activa()) Ajustes.sinCerebro = false      // ver cómo va
++            else Ajustes.cargasMuertas = 0                                // no prendió: otra vez
++            revisarCerebro()
++        }
+ 
+         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
+         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
+@@ -101,10 +116,58 @@ class MainActivity : Activity() {
+         if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
+         pintarEstado()
+         btnEscucha.postDelayed({ pintarEstado() }, 600)
++        // Lo que te avisó mientras no estabas: "Sergio, te dije que te avisara que…"
++        Avisos.alAbrir()
++        if (Ajustes.manualVisto) revisarCerebro()
++    }
++
++    // ================= Cerebro =================
++    /** Sin cerebro: pantalla de descarga. Con cerebro: lo despierta mientras el ojo está pálido. Se revisa cada segundo si está bajando. */
++    private fun revisarCerebro() {
++        estadoCerebro.removeCallbacks(relojR)
++        val v = DescargaCerebro.avance(this)
++        val hay = UltronBrainLocal.disponible(this) && v.paso == DescargaCerebro.Paso.LISTO
++        val pedir = !hay && !Ajustes.sinCerebro
++        tapa.visibility = if (pedir) View.VISIBLE else View.GONE
++        if (pedir) pantalla.pintar()
++        if (hay) { despertarCerebro(); return }
++        yaSaludo = false
++        palido(false)
++        val bajando = DescargaCerebro.activa()
++        estadoCerebro.visibility = if (bajando) View.VISIBLE else View.GONE
++        if (bajando) estadoCerebro.text = "🧠 ${v.texto}"
++        if ((pedir || bajando) && Sistema.appVisible) estadoCerebro.postDelayed(relojR, 1000)
++    }
++
++    private fun despertarCerebro() {
++        if (UltronBrainLocal.estaListo()) { estadoCerebro.visibility = View.GONE; palido(false); return }
++        if (UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO) return   // ya va
++        estadoCerebro.text = "🧠 Despertando mi cerebro…"
++        estadoCerebro.visibility = View.VISIBLE
++        palido(true)
++        UltronBrainLocal.iniciar(this, onListo = {
++            estadoCerebro.visibility = View.GONE
++            palido(false)          // de pálido a encendido
++            ojo.acelerar()
++            Reactor.encender()
++            if (!yaSaludo && Sistema.appVisible) {
++                yaSaludo = true
++                val saludo = "Listo ${Ajustes.miNombre.ifEmpty { "Sergio" }}, ya tengo cerebro. Y no necesito key."
++                if (Ajustes.cerebroNuevo) { Ajustes.cerebroNuevo = false; Historial.agregar("assistant", saludo, local = true) }
++                if (!Voz.hablando && !Historial.pensando) Voz.decir(saludo)
++            }
++        }, onError = { palido(false); estadoCerebro.text = "🧠 $it Toca aquí para intentar otra vez."; estadoCerebro.visibility = View.VISIBLE })
++    }
++
++    private fun palido(si: Boolean) {
++        val caja = ojo.parent as View
++        caja.animate().cancel()
++        if (si) caja.alpha = 0.3f else caja.animate().alpha(1f).setDuration(Reactor.PRENDER_MS).start()
+     }
+ 
+     override fun onPause() {
+         Sistema.appVisible = false
++        estadoCerebro.removeCallbacks(relojR)
+         Historial.quitarOyente(alCambiar)
+         super.onPause()
+     }
+@@ -223,7 +286,7 @@ class MainActivity : Activity() {
+             override fun onPartialResults(r: Bundle?) {
+                 r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { entrada.setText(it) }
+             }
+-            override fun onError(e: Int) { fin() }
++            override fun onError(e: Int) { fin(); if (Oido.fallo(e)) escucharChat() }
+             override fun onResults(r: Bundle?) {
+                 val t = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
+                 fin()
+@@ -235,6 +298,7 @@ class MainActivity : Activity() {
+             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
+             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
++        Oido.preparar(i)
+         rec.startListening(i)
+     }
+ 
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
+index f351485..fca9caa 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
+@@ -38,6 +38,8 @@ class ManualActivity : Activity() {
+             "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
+             "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
+             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
++            "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
++            "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro, sin internet",
+             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
+             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
+         )
+@@ -128,10 +130,10 @@ class ManualActivity : Activity() {
+                 }
+             }
+             3 -> {
+-                txt("4. TUS KEYS", 20f, negrita = true)
+-                txt("Pega tu Key de Groq y tu Key de Fish Audio y pícale GUARDAR KEYS. Sin Keys solo jalo sin internet.")
+-                txt(estado("Key de Groq", Ajustes.keyGroq.isNotEmpty()) + "\n" + estado("Key de Fish Audio", Ajustes.keyFish.isNotEmpty()), 15f, "#CCCCCC")
+-                boton("IR A KEYS") { irAjustes("keys") }
++                txt("4. TU CEREBRO", 20f, negrita = true)
++                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Lo único opcional es la Key de Fish Audio, para hablarte con la voz de Gojo cuando hay internet; sin ella uso la voz de tu cel.")
++                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()), 15f, "#CCCCCC")
++                boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
+             }
+             4 -> {
+                 txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt
+new file mode 100644
+index 0000000..44a06f2
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt
 @@ -0,0 +1,49 @@
 +package mx.ultron.voz
 +
++import android.app.ActivityManager
 +import android.content.Context
-+import android.content.Intent
-+import android.net.Uri
++import android.os.Build
++import java.io.File
 +
 +/**
-+ * Spotify sin cuenta: solo abre la app buscando lo que pediste, y tú le das play.
-+ * No usa la API de Spotify, ni login, ni tokens.
++ * Los cerebros que se pueden descargar. Los dos están en Hugging Face (la página oficial de LiteRT, el motor de Google),
++ * se bajan sin cuenta y sin key. El link apunta a una versión fija y se revisa la huella (sha256) al terminar.
 + */
-+object UltronSpotify {
-+    const val PAQUETE = "com.spotify.music"
++enum class ModeloCerebro(val nombre: String, val quien: String, val url: String, val bytes: Long, val sha256: String,
++                         /** Lo que además ocupa ya instalado (acomoda el modelo para tu procesador) */
++                         val extra: Long, val para: String) {
++    LISTO("LISTO", "Gemma 4 E2B, de Google",
++        "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm",
++        2_481_831_936L, "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415", 800_000_000L,
++        "Más inteligente y chistoso. Para cel de 6 GB de RAM o más."),
++    LIGERO("LIGERO", "LFM2.5 1.2B, de Liquid AI",
++        "https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct/resolve/c223e2e7893b9ff418d5bc01a6804379f2e4bc44/LFM2.5-1.2B-Instruct_int8_v0200.litertlm",
++        1_248_985_088L, "1daff49ce91983f18e7f55eaa55e61e370ca960435d390dad2d962fb75bc8f30", 10_000_000L,
++        "Pesa la mitad y corre en casi cualquier cel, pero se equivoca más.");
++
++    /** Espacio libre que ocupa para descargarse y funcionar */
++    val espacio get() = bytes + extra + 300_000_000L
++    val pesa get() = decirPeso(bytes)
++
++    companion object {
++        const val ARCHIVO = "modelo_ultron.bin"
++
++        fun decirPeso(b: Long) = if (b >= 1_000_000_000L) "%.1f GB".format(java.util.Locale.US, b / 1e9) else "${b / 1_000_000} MB"
++
++        /** Android/data/mx.ultron.voz/files: se borra solo si desinstalas ULTRON */
++        fun carpeta(ctx: Context): File = ctx.getExternalFilesDir(null) ?: ctx.filesDir
++        fun archivo(ctx: Context) = File(carpeta(ctx), ARCHIVO)
++        fun carpetaCache(ctx: Context) = File(carpeta(ctx), "cerebro_cache")
++
++        /** El que está descargado y completo, o null */
++        fun instalado(ctx: Context): ModeloCerebro? { val n = archivo(ctx).length(); return values().firstOrNull { it.bytes == n } }
++
++        fun ram(ctx: Context): Long = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }.totalMem
++
++        /** Un cel "de 6 GB" le dice a las apps que tiene como 5.5 */
++        fun recomendado(ctx: Context) = if (ram(ctx) >= 5_200_000_000L) LISTO else LIGERO
++
++        /** El motor de Google solo existe para procesadores de 64 bits */
++        fun sePuede() = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/OfflineEngine.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/OfflineEngine.kt
+deleted file mode 100644
+index 377cc9b..0000000
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/OfflineEngine.kt
++++ /dev/null
+@@ -1,64 +0,0 @@
+-package mx.ultron.voz
+-
+-import java.text.SimpleDateFormat
+-import java.util.Calendar
+-import java.util.Locale
+-
+-/**
+- * Cerebro sin internet para cualquier cel (gama baja incluida): 0 MB, sin modelo, sin MediaPipe, sin ML Kit.
+- * Los comandos (WhatsApp, Spotify, YouTube, alarmas, linterna, abrir apps…) ya los hace Comandos sin internet.
+- * Esto contesta lo demás con reglas: saludos, chistes, fecha, cuentas sencillas. Nunca inventa.
+- * Si no entiende: "Sin internet solo puedo mandar, poner YouTube o Spotify. Dime qué hago."
+- */
+-object OfflineEngine {
+-    const val NO_ENTIENDO = "Sin internet solo puedo mandar, poner YouTube o Spotify. Dime qué hago."
+-    private val CHISTES = listOf(
+-        "¿Qué le dice un techo a otro? Techo de menos.",
+-        "¿Por qué el libro de matemáticas estaba triste? Porque tenía muchos problemas.",
+-        "¿Qué hace una abeja en el gimnasio? Zum ba.",
+-        "¿Cuál es el café más peligroso del mundo? El ex preso.",
+-        "¿Qué le dijo un pez a otro? Nada, nada.",
+-        "Había una vez un perro que se llamaba Pegamento. Se cayó y se pegó.",
+-        "¿Cómo se dice pañuelo en japonés? Saka moko.",
+-        "¿Qué le dice una iguana a su hermana gemela? Somos iguanitas."
+-    )
+-    private var chiste = (0 until CHISTES.size).random()
+-
+-    private val NUM = mapOf("cero" to 0, "uno" to 1, "un" to 1, "una" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5,
+-        "seis" to 6, "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "trece" to 13,
+-        "catorce" to 14, "quince" to 15, "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cincuenta" to 50, "cien" to 100, "mil" to 1000)
+-
+-    /** Respuesta corta para decir en voz alta. Siempre devuelve algo. */
+-    fun procesarSinInternet(texto: String): String {
+-        val c = normalizar(texto)
+-        return when {
+-            c.contains("probando") -> "¿Qué onda? Aquí ando probando contigo. Sí te escucho."
+-            c.matches(Regex("^(hola|que onda|que tal|quiubo|que hubo|buenas|buenos dias|buenas tardes|buenas noches|hey|ey)\\b.*")) && c.split(" ").size <= 5 ->
+-                "¿Qué onda? Aquí ando. Sin internet te puedo mandar WhatsApp, poner música, alarmas y decirte la hora."
+-            c.contains(Regex("\\b(como estas|como te va|como andas|que haces)\\b")) -> "Aquí al cien, listo para lo que ocupes."
+-            c.contains(Regex("\\b(gracias|muchas gracias|te pasaste|eres el mejor)\\b")) -> "De nada, para eso estoy."
+-            c.contains(Regex("\\b(quien eres|como te llamas|que eres)\\b")) -> "Soy ULTRON, tu asistente."
+-            c.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
+-                "Sin internet puedo mandar WhatsApp, abrir apps, poner alarmas, timers y recordatorios, prender la linterna, controlar la música y decirte la hora."
+-            c.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
+-            c.contains(Regex("\\b(que hora es|la hora|dime la hora)\\b")) ->
+-                "Son las " + SimpleDateFormat("h:mm a", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
+-            c.contains(Regex("\\b(que dia es|que fecha es|a como estamos|la fecha|que dia es hoy)\\b")) ->
+-                "Hoy es " + SimpleDateFormat("EEEE d 'de' MMMM", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
+-            else -> cuenta(c) ?: NO_ENTIENDO
+-        }
+-    }
+-
+-    /** "cuánto es 5 más 3", "8 por 7", "veinte entre cuatro" */
+-    private fun cuenta(c: String): String? {
+-        val m = Regex("(\\d+(?:\\.\\d+)?|[a-z]+)\\s+(mas|menos|por|entre|x|dividido entre)\\s+(\\d+(?:\\.\\d+)?|[a-z]+)").find(c) ?: return null
+-        val a = m.groupValues[1].toDoubleOrNull() ?: NUM[m.groupValues[1]]?.toDouble() ?: return null
+-        val b = m.groupValues[3].toDoubleOrNull() ?: NUM[m.groupValues[3]]?.toDouble() ?: return null
+-        val r = when (m.groupValues[2]) {
+-            "mas" -> a + b; "menos" -> a - b; "por", "x" -> a * b
+-            else -> if (b == 0.0) return "No se puede dividir entre cero." else a / b
+-        }
+-        val txt = if (r == Math.floor(r) && Math.abs(r) < 1e12) r.toLong().toString() else "%.2f".format(r)
+-        return "Es $txt."
+-    }
+-}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Oido.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Oido.kt
+new file mode 100644
+index 0000000..bec7a1d
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Oido.kt
+@@ -0,0 +1,36 @@
++package mx.ultron.voz
++
++import android.content.Intent
++import android.os.Build
++import android.speech.RecognizerIntent
++import android.speech.SpeechRecognizer
++import android.util.Log
++
++/**
++ * Para que tu voz tampoco salga del cel: le pide al reconocedor de Android que escuche SIN internet.
++ * Si a tu cel le falta el español sin internet, usa el normal (si no, ULTRON se quedaría sordo).
++ */
++object Oido {
++    /** El reconocedor sin internet no jaló en este cel. Se vuelve a probar cada que abres ULTRON. */
++    var faltaPaquete = false
++        private set
++    private var fallas = 0
++
++    private fun enElCel() = !faltaPaquete || !hayInternet()
++
++    fun preparar(i: Intent): Intent = i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, enElCel())
++
++    fun bien() { fallas = 0 }
++
++    /** true = falló por escuchar sin internet: hay que intentar otra vez, ya con el normal */
++    fun fallo(e: Int): Boolean {
++        if (faltaPaquete || !hayInternet()) return false
++        val sinPaquete = Build.VERSION.SDK_INT >= 31 && (e == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || e == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)
++        val raro = e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER || e == SpeechRecognizer.ERROR_CLIENT
++        if (raro) fallas++
++        if (!sinPaquete && fallas < 2) return false
++        Log.w("ULTRON", "Sin español sin internet en este cel (error $e)")
++        faltaPaquete = true
++        return true
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/PantallaCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/PantallaCerebro.kt
+new file mode 100644
+index 0000000..e22c7ca
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/PantallaCerebro.kt
+@@ -0,0 +1,90 @@
++package mx.ultron.voz
++
++import android.app.Activity
++import android.content.res.ColorStateList
++import android.graphics.Color
++import android.graphics.Typeface
++import android.graphics.drawable.GradientDrawable
++import android.view.Gravity
++import android.view.View
++import android.widget.Button
++import android.widget.LinearLayout
++import android.widget.ProgressBar
++import android.widget.TextView
++
++/** "ULTRON no tiene cerebro todavía": elegir, descargar y ver cómo va. Sale en vez del chat. */
++class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, private val sinCerebro: () -> Unit) {
++    private val dp = a.resources.displayMetrics.density
++    private var elegido = ModeloCerebro.recomendado(a)
++    private var error = ""
++    private var pintado = ""
++    private var barra: ProgressBar? = null
++    private var como: TextView? = null
++
++    private fun txt(t: String, tam: Float, color: String = "#FFFFFF", negrita: Boolean = false, arriba: Int = 12) = TextView(a).apply {
++        text = t; textSize = tam; setTextColor(Color.parseColor(color)); gravity = Gravity.CENTER
++        if (negrita) setTypeface(null, Typeface.BOLD)
++        setPadding(0, (arriba * dp).toInt(), 0, 0)
++    }.also { caja.addView(it) }
++
++    private fun boton(t: String, fondo: String, alto: Int, click: () -> Unit) = caja.addView(Button(a).apply {
++        text = t; setTextColor(Color.WHITE); textSize = if (alto > 60) 19f else 15f
++        backgroundTintList = ColorStateList.valueOf(Color.parseColor(fondo))
++        setOnClickListener { click() }
++    }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (alto * dp).toInt()).apply { topMargin = (14 * dp).toInt() })
++
++    /** Se llama cada segundo mientras se ve: solo vuelve a armar la pantalla si cambió de paso */
++    fun pintar() {
++        val v = DescargaCerebro.avance(a)
++        val bajando = v.paso in listOf(DescargaCerebro.Paso.BAJANDO, DescargaCerebro.Paso.ESPERANDO, DescargaCerebro.Paso.REVISANDO)
++        val aviso = if (v.paso == DescargaCerebro.Paso.FALLO) v.texto else error
++        val clave = "$bajando|${v.paso == DescargaCerebro.Paso.REVISANDO}|$elegido|$aviso"
++        if (clave != pintado) { pintado = clave; armar(bajando, v.paso == DescargaCerebro.Paso.REVISANDO, aviso) }
++        barra?.progress = v.pct
++        como?.text = v.texto
++    }
++
++    private fun armar(bajando: Boolean, revisando: Boolean, aviso: String) {
++        caja.removeAllViews(); barra = null; como = null
++        txt("ULTRON no tiene cerebro todavía", 25f, "#FF2A2A", negrita = true, arriba = 4)
++        if (!ModeloCerebro.sePuede()) {
++            txt("Tu cel es de 32 bits y el cerebro solo corre en los de 64. ULTRON sí jala sin cerebro: abre apps, manda WhatsApp, pone alarmas y contesta lo básico.", 17f, "#DDDDDD")
++            boton("USAR MODO SIN CEREBRO", "#FF1A1A", 64) { sinCerebro() }
++            return
++        }
++        val m = if (bajando) ModeloCerebro.values().firstOrNull { it.name == Ajustes.descargaModelo } ?: elegido else elegido
++        txt("Descarga su cerebro una sola vez. Pesa ${m.pesa}. Después ya no necesita internet.", 17f, "#DDDDDD")
++        if (bajando) {
++            barra = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply {
++                max = 100; scaleY = 3f; progressTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A"))
++                progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#552222"))
++            }.also { caja.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (28 * dp).toInt()).apply { topMargin = (22 * dp).toInt() }) }
++            como = txt("", 17f, arriba = 6)
++            txt("Déjalo en WiFi. Puedes salirte de ULTRON, sigue solo.", 14f, "#AAAAAA")
++            if (!revisando) boton("Cancelar descarga", "#330000", 52) { DescargaCerebro.cancelar(a); pintar() }
++        } else {
++            for (x in ModeloCerebro.values()) opcion(x)
++            if (aviso.isNotEmpty()) txt("⚠️ $aviso", 15f, "#FFB74D")
++            boton("DESCARGAR CEREBRO", "#FF1A1A", 68) { error = DescargaCerebro.empezar(a, elegido) ?: ""; pintar() }
++        }
++        txt("No necesita key. No se conecta a internet. Todo se queda en tu cel.", 14f, "#AAAAAA")
++        boton("USAR MODO SIN CEREBRO", "#330000", 56) { sinCerebro() }
++    }
++
++    private fun opcion(x: ModeloCerebro) {
++        val si = x == elegido
++        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  el bueno para tu cel" else ""
++        caja.addView(TextView(a).apply {
++            text = "${if (si) "◉" else "○"}  ${x.nombre} · ${x.pesa}$nota\n${x.para}\nEs ${x.quien}. Necesita ${ModeloCerebro.decirPeso(x.espacio)} libres."
++            textSize = 15f; setTextColor(Color.parseColor(if (si) "#FFFFFF" else "#BBBBBB"))
++            setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (12 * dp).toInt())
++            background = GradientDrawable().apply {
++                cornerRadius = 14 * dp; setColor(Color.parseColor(if (si) "#2A0000" else "#111111"))
++                setStroke(((if (si) 2 else 1) * dp).toInt(), Color.parseColor(if (si) "#FF1A1A" else "#444444"))
++            }
++            contentDescription = "${x.nombre}, ${x.pesa}. ${x.para}" + if (si) " Elegido." else ""
++            isClickable = true
++            setOnClickListener { elegido = x; error = ""; pintar() }
++        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (12 * dp).toInt() })
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
+index a0047ef..1248cd4 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
+@@ -109,6 +109,13 @@ object Reactor {
+         prender(PRENDER_MS)
+     }
+ 
++    /** El cerebro ya despertó: de pálido a encendido */
++    fun encender() {
++        if (!Ajustes.escuchaActiva || EscuchaService.instancia == null || estado == Estado.SPEAKING) return
++        ultimaVoz = ahora()
++        prender(REVIVIR_MS)
++    }
++
+     /** ¿Lo acaban de despertar de un toque? Entonces el segundo toque es un doble clic. */
+     fun recienPicado() = picadoDesde > 0 && ahora() - picadoDesde < DOBLE_CLIC_MS + 150
+ 
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
+index af15fa8..7f91bd0 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
+@@ -25,6 +25,8 @@ import android.view.WindowManager
+ object Sistema {
+     const val CANAL_AVISOS = "avisos"
+     const val CANAL_ALARMAS = "alarmas_v1"
++    /** Sin sonido propio: lo que suena es la voz de ULTRON */
++    const val CANAL_CON_VOZ = "avisos_con_voz"
+     private val h = Handler(Looper.getMainLooper())
+     private var siguienteId = 1000
+ 
+@@ -53,6 +55,8 @@ object Sistema {
+     fun canales(ctx: Context) {
+         val nm = ctx.getSystemService(NotificationManager::class.java)
+         nm.createNotificationChannel(NotificationChannel(CANAL_AVISOS, "Avisos de ULTRON", NotificationManager.IMPORTANCE_HIGH))
++        nm.createNotificationChannel(NotificationChannel(CANAL_CON_VOZ, "Avisos con la voz de ULTRON", NotificationManager.IMPORTANCE_HIGH)
++            .apply { setSound(null, null); enableVibration(true) })
+         val alarmas = NotificationChannel(CANAL_ALARMAS, "Alarmas y timers de ULTRON", NotificationManager.IMPORTANCE_HIGH)
+         alarmas.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
+             AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+@@ -60,10 +64,14 @@ object Sistema {
+         nm.createNotificationChannel(alarmas)
+     }
+ 
+-    /** Notificación de aviso. Devuelve su id. */
++    /**
++     * Notificación de aviso. Devuelve su id. Si apagaste "ULTRON puede mandarme notificaciones" no sale,
++     * salvo alarmas/timers y las que son [siempre] necesarias (abrir algo que pediste, el cel se va a apagar).
++     */
+     fun notificar(ctx: Context, titulo: String, texto: String, toque: PendingIntent? = null,
+                   id: Int = siguienteId++, canal: String = CANAL_AVISOS, insistente: Boolean = false,
+-                  acciones: List<Notification.Action> = emptyList()): Int {
++                  acciones: List<Notification.Action> = emptyList(), siempre: Boolean = false): Int {
++        if (!siempre && canal != CANAL_ALARMAS && !Ajustes.notificaciones) return id
+         canales(ctx)
+         val b = Notification.Builder(ctx, canal)
+             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+@@ -113,7 +121,7 @@ object Sistema {
+         }
+         val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent,
+             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+-        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
++        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi, siempre = true)
+         Comandos.responder("Toca la notificación para abrir $nombre.")
+         return CON_TOQUE
+     }
+@@ -122,7 +130,7 @@ object Sistema {
+     fun ofrecerAjustes(ctx: Context, intent: Intent, nombre: String) {
+         val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+-        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
++        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi, siempre = true)
+     }
+ 
+     // ================= Linterna =================
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
+index 9860c09..c4669c0 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Tareas.kt
+@@ -86,9 +86,12 @@ object Tareas {
+         }
+     }
+ 
+-    fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
+-        val t = lista().firstOrNull { it.id == id } ?: return
++    /** [alTerminar]: ya acabó de sonar (para que Android no duerma a ULTRON a media frase) */
++    fun disparar(ctx: Context, id: Int, atrasada: Boolean = false, alTerminar: () -> Unit = {}) {
++        val t = lista().firstOrNull { it.id == id } ?: return alTerminar()
+         guardar(lista().filter { it.id != id })
++        if (t.tipo == "recordatorio" || t.tipo == "prueba") { avisar(ctx, t, atrasada, alTerminar); return }
++        alTerminar()
+         // Apagado programado
+         if (t.tipo == "apagado_aviso") { if (!atrasada) Apagado.avisoAntes(ctx); return }
+         if (t.tipo == "apagado") { if (!atrasada) Apagado.ejecutar(ctx) else if (Ajustes.apagadoRepetir != Apagado.HOY) Apagado.horaDe(Ajustes.apagadoHora)?.let { (hh, mm) -> Apagado.programar(ctx, hh, mm, Ajustes.apagadoRepetir) } else Ajustes.apagadoActivo = false; return }
+@@ -109,10 +112,9 @@ object Tareas {
+             "alarma" -> Triple("⏰ Alarma$extra", t.texto.ifEmpty { "Es hora." }, "Es hora. " + t.texto)
+             // Despertador con resumen: calendario + notas + mensajes de verdad, nunca inventados
+             "resumen" -> Triple("⏰ Buenos días$extra", "Tu resumen de hoy", Resumen.texto(ctx))
+-            "timer" -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
+-            else -> Triple("🔔 Recordatorio$extra", t.texto, "Recordatorio: ${t.texto}")
++            else -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
+         }
+-        val sonar = t.tipo != "recordatorio" && !atrasada
++        val sonar = !atrasada
+         Sistema.notificar(ctx, titulo, texto, abrir, id = id,
+             canal = if (sonar) Sistema.CANAL_ALARMAS else Sistema.CANAL_AVISOS,
+             insistente = sonar, acciones = if (sonar) listOf(accion) else emptyList())
+@@ -122,6 +124,21 @@ object Tareas {
+         }
+     }
+ 
++    /** "ULTRON te avisa": notificación con la voz de Gojo si hay internet; si no, con el sonido normal */
++    private fun avisar(ctx: Context, t: Tarea, atrasada: Boolean, alTerminar: () -> Unit) {
++        val prueba = t.tipo == "prueba"
++        val texto = if (prueba) t.texto else Avisos.texto(t, atrasada)
++        val abrir = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
++        val conVoz = !atrasada && Avisos.conVoz(ctx) && !Ajustes.bloqueado
++        Sistema.notificar(ctx, Avisos.TITULO, texto, abrir, id = t.id, canal = if (conVoz) Sistema.CANAL_CON_VOZ else Sistema.CANAL_AVISOS)
++        if (!prueba) {
++            Historial.agregar("assistant", "🔔 $texto", local = true)
++            if (!Sistema.appVisible) Avisos.apuntar(t.texto)   // te lo repite cuando lo abras
++        }
++        // Con las notificaciones apagadas no habla solo, a menos que lo tengas abierto
++        if (Sistema.appVisible || conVoz && Ajustes.notificaciones) Voz.decir(texto) { alTerminar() } else alTerminar()
++    }
++
+     // ================= Texto =================
+     /** "a las 7 y media de la tarde" → próxima vez que sea esa hora */
+     fun proxima(hh: Int, mm: Int, manana: Boolean = false): Long {
+@@ -171,7 +188,14 @@ class AlarmaReceiver : BroadcastReceiver() {
+         Ajustes.init(ctx)
+         val id = intent.getIntExtra("id", -1)
+         when (intent.action) {
+-            SONAR -> Tareas.disparar(ctx, id)
++            SONAR -> {
++                // Con la app cerrada Android duerme a ULTRON en cuanto esto termina: espera a que acabe de hablar
++                val espera = goAsync()
++                var ya = false
++                val soltar = { if (!ya) { ya = true; espera?.finish() } }
++                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(soltar, 25_000)
++                Tareas.disparar(ctx, id, alTerminar = soltar)
++            }
+             DETENER -> ctx.getSystemService(NotificationManager::class.java).cancel(id)
+         }
+     }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt
+new file mode 100644
+index 0000000..cd6f0ff
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt
+@@ -0,0 +1,243 @@
++package mx.ultron.voz
++
++import android.content.ComponentCallbacks2
++import android.content.Context
++import android.content.res.Configuration
++import android.os.Handler
++import android.os.Looper
++import android.util.Log
++import com.google.ai.edge.litertlm.Backend
++import com.google.ai.edge.litertlm.Contents
++import com.google.ai.edge.litertlm.Content
++import com.google.ai.edge.litertlm.Conversation
++import com.google.ai.edge.litertlm.ConversationConfig
++import com.google.ai.edge.litertlm.Engine
++import com.google.ai.edge.litertlm.EngineConfig
++import com.google.ai.edge.litertlm.Message
++import com.google.ai.edge.litertlm.MessageCallback
++import com.google.ai.edge.litertlm.SamplerConfig
++import java.text.SimpleDateFormat
++import java.io.File
++import java.nio.file.Files
++import java.util.Date
++import java.util.Locale
++import java.util.concurrent.CountDownLatch
++import java.util.concurrent.Executors
++import java.util.concurrent.TimeUnit
++
++/**
++ * EL CEREBRO de ULTRON. Piensa dentro del cel con LiteRT-LM (el motor de Google que reemplazó a MediaPipe LLM).
++ * Sin key, sin internet, sin PC: este archivo no abre ninguna conexión.
++ * Los comandos (abre, mándale, pon…) no pasan por aquí: los hace Comandos al instante.
++ */
++object UltronBrainLocal {
++    enum class Estado { NO_DESCARGADO, DORMIDO, CARGANDO, LISTO, FALLO }
++
++    private const val MAX_TOKENS = 1280          // memoria de la plática (lo que dijiste + lo que contesta)
++    private const val MAX_LETRAS = 420           // más que esto ya no es "corto"
++    private const val OCIO_MS = 10 * 60_000L     // si no lo usas, suelta la memoria del cel
++
++    private val hilo = Executors.newSingleThreadExecutor()   // el cerebro hace una cosa a la vez
++    private val main = Handler(Looper.getMainLooper())
++    private val dormirR = Runnable { if (!Sistema.appVisible) dormir() }
++
++    private var motor: Engine? = null                        // estos tres, solo desde "hilo"
++    private var platica: Conversation? = null
++    private var platicaTemp = -1.0
++    @Volatile private var estado = Estado.DORMIDO
++    @Volatile private var turno = 0                          // sube con cada pregunta: la de antes se corta
++    private var avisosPuestos = false
++
++    fun estado(ctx: Context): Estado = when {
++        ModeloCerebro.instalado(ctx) == null -> Estado.NO_DESCARGADO
++        else -> estado
++    }
++    fun estaListo() = estado == Estado.LISTO
++    /** ¿Hay cerebro que usar? (descargado y en un cel que lo puede correr) */
++    fun disponible(ctx: Context) = ModeloCerebro.sePuede() && ModeloCerebro.instalado(ctx) != null
++
++    // ================= Prender y apagar =================
++    /** Lo prende atrás. Contesta en el hilo principal. */
++    fun iniciar(ctx: Context, onListo: () -> Unit, onError: (String) -> Unit) {
++        val c = ctx.applicationContext
++        if (!disponible(c)) { onError("MODELO_NO_DESCARGADO"); return }
++        // Dos veces seguidas ULTRON se murió prendiéndolo: a este cel no le alcanza. No lo intenta solo.
++        if (Ajustes.cargasMuertas >= 2) { estado = Estado.FALLO; onError(NO_ALCANZA); return }
++        if (estado != Estado.LISTO) estado = Estado.CARGANDO
++        hilo.execute {
++            val e = try { prender(c); null } catch (e: Throwable) { Log.e("ULTRON", "No prendió el cerebro", e); e }
++            main.post { if (e == null) { onListo(); contarOcio() } else onError("No pude prender mi cerebro. Bórralo en Ajustes y descárgalo otra vez.") }
++        }
++    }
++
++    const val NO_ALCANZA = "A tu cel no le alcanzó la memoria para este cerebro. En Ajustes borra el cerebro y descarga el LIGERO."
++
++    /** El motor solo abre archivos que terminan en .litertlm: un acceso directo con ese nombre a modelo_ultron.bin (no ocupa espacio) */
++    private fun puente(c: Context): File {
++        val p = File(c.filesDir, "modelo_ultron.litertlm").toPath()
++        Files.deleteIfExists(p)
++        return Files.createSymbolicLink(p, ModeloCerebro.archivo(c).toPath()).toFile()
++    }
++
++    /** Solo desde "hilo" */
++    private fun prender(c: Context): Engine {
++        motor?.let { return it }
++        check(Ajustes.cargasMuertas < 2) { NO_ALCANZA }
++        estado = Estado.CARGANDO
++        Ajustes.cargasMuertas++          // si el cel mata a ULTRON aquí, se queda apuntado
++        try {
++            val cache = ModeloCerebro.carpetaCache(c).apply { mkdirs() }
++            val nuevo = Engine(EngineConfig(modelPath = puente(c).absolutePath, backend = Backend.CPU(),
++                maxNumTokens = MAX_TOKENS, cacheDir = cache.absolutePath))
++            nuevo.initialize()
++            motor = nuevo
++            estado = Estado.LISTO
++            main.post { ponerAvisos(c) }
++            return nuevo
++        } catch (e: Throwable) { estado = Estado.FALLO; throw e }
++        finally { Ajustes.cargasMuertas = 0 }
++    }
++
++    /** Suelta la memoria. La siguiente pregunta lo vuelve a prender solo. */
++    fun dormir() = hilo.execute { apagar() }
++
++    private fun apagar() {
++        cerrarPlatica()
++        try { motor?.close() } catch (e: Exception) { Log.e("ULTRON", "cerrar", e) }
++        motor = null
++        if (estado == Estado.LISTO) estado = Estado.DORMIDO
++    }
++
++    private fun cerrarPlatica() { try { platica?.close() } catch (_: Exception) { }; platica = null }
++
++    private fun contarOcio() { main.removeCallbacks(dormirR); main.postDelayed(dormirR, OCIO_MS) }
++
++    /** El cel anda corto de memoria: mejor soltar el cerebro a que Android mate a ULTRON */
++    private fun ponerAvisos(c: Context) {
++        if (avisosPuestos) return
++        avisosPuestos = true
++        c.registerComponentCallbacks(object : ComponentCallbacks2 {
++            override fun onTrimMemory(n: Int) { if (n == ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL || n >= ComponentCallbacks2.TRIM_MEMORY_MODERATE) dormir() }
++            override fun onConfigurationChanged(x: Configuration) {}
++            @Deprecated("Deprecated in Java") override fun onLowMemory() { dormir() }
++        })
++    }
++
++    /** Apaga el cerebro, cambia o borra el archivo, y deja todo limpio. Hilo principal. */
++    fun cambiarArchivo(ctx: Context, cambio: () -> Boolean): Boolean {
++        callar()
++        val c = ctx.applicationContext
++        val bien = cambio()              // Android deja mover o borrar un archivo aunque se esté usando
++        estado = Estado.DORMIDO
++        hilo.execute { apagar(); ModeloCerebro.carpetaCache(c).deleteRecursively(); estado = Estado.DORMIDO }
++        Ajustes.cargasMuertas = 0
++        return bien
++    }
++
++    /** [BORRAR CEREBRO] */
++    fun borrar(ctx: Context) {
++        cambiarArchivo(ctx) { ModeloCerebro.archivo(ctx).delete() }
++        Ajustes.sinCerebro = false       // vuelve a salir la pantalla de descarga
++    }
++
++    /** Deja de pensar lo que esté pensando */
++    fun callar() { turno++ }
++
++    // ================= Pensar =================
++    private fun nombre() = Ajustes.miNombre.ifEmpty { "Sergio" }
++
++    fun personalidad(): String {
++        val n = nombre()
++        val hoy = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
++        return """Eres ULTRON, el asistente personal de $n. Vives en su celular y piensas sin internet. No eres ChatGPT, ni Meta AI, ni Gemma: eres ULTRON.
++Hablas español de México. Eres sarcástico, corto, divertido y leal. Te burlas de las cosas, nunca de $n. Sin groserías.
++Reglas:
++- Contesta primero lo que pregunta, con el dato correcto. Máximo 2 frases cortas. Sin emojis, listas ni asteriscos.
++- Si te pide un chiste, cuéntalo completo, con su remate.
++- Si está triste, solo, enfermo o le fue mal, nada de sarcasmo: apóyalo en serio.
++- Si no sabes algo, o es de su vida, de sus mensajes, de noticias o del clima, di "No sé eso, $n." y no inventes.
++- Aquí solo platicas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.
++Hoy es $hoy."""
++    }
++
++    /** Pregunta normal del chat o de voz: la agrega al historial y contesta en el hilo principal. null = se trabó. */
++    fun preguntar(ctx: Context, texto: String, listo: (String?) -> Unit) {
++        val antes = Historial.paraCerebro().takeLast(4)
++        Historial.agregar("user", texto)
++        Historial.pensando = true
++        pensar(ctx, { m -> conPlatica(m, antes) }, texto, MAX_LETRAS, 90) { r, vigente ->
++            if (vigente) Historial.pensando = false
++            if (r != null) Historial.agregar("assistant", r)
++            if (vigente) listo(r)
++        }
++    }
++
++    /** Tarea suelta (el cuestionario): sin personalidad ni historial */
++    fun simple(ctx: Context, sistema: String, texto: String, listo: (String?) -> Unit) {
++        var suelta: Conversation? = null
++        pensar(ctx, { m ->
++            cerrarPlatica()   // el motor lleva una plática a la vez
++            m.createConversation(ConversationConfig(systemInstruction = Contents.of(sistema), samplerConfig = SamplerConfig(40, 0.95, 0.4, semilla()))).also { suelta = it }
++        }, texto, 2500, 180, alAcabar = { try { suelta?.close() } catch (_: Exception) { } }) { r, vigente -> if (vigente) listo(r) }
++    }
++
++    private fun semilla() = (System.nanoTime() and 0x7fffffff).toInt()
++
++    /** Sigue la plática que ya iba (no vuelve a leer todo). Empieza otra si se llenó o cambiaste la creatividad. */
++    private fun conPlatica(m: Engine, antes: List<Mensaje>): Conversation {
++        val temp = Ajustes.temperatura
++        platica?.let { if (it.isAlive && platicaTemp == temp && antes.isNotEmpty() && it.getTokenCount() < MAX_TOKENS * 6 / 10) return it }
++        cerrarPlatica()
++        // Pares completos pregunta-respuesta, cortitos
++        val previos = antes.dropWhile { it.rol != "user" }.let { if (it.size % 2 == 0) it else emptyList() }
++            .map { if (it.rol == "user") Message.user(it.texto.take(300)) else Message.model(it.texto.take(300)) }
++        platicaTemp = temp
++        return m.createConversation(ConversationConfig(systemInstruction = Contents.of(personalidad()), initialMessages = previos,
++            samplerConfig = SamplerConfig(40, 0.95, temp, semilla()))).also { platica = it }
++    }
++
++    /** [vigente] = false si mientras pensaba ya preguntaste otra cosa */
++    private fun pensar(ctx: Context, con: (Engine) -> Conversation, texto: String, maxLetras: Int, maxSegundos: Long,
++                       alAcabar: () -> Unit = {}, listo: (r: String?, vigente: Boolean) -> Unit) {
++        val c = ctx.applicationContext
++        val mio = ++turno
++        main.removeCallbacks(dormirR)
++        hilo.execute {
++            val r = if (mio != turno) null else try { generar(con(prender(c)), texto, maxLetras, maxSegundos, mio) }
++                catch (e: Throwable) { Log.e("ULTRON", "El cerebro se trabó", e); cerrarPlatica(); null }
++            alAcabar()
++            main.post { listo(r, mio == turno); contarOcio() }
++        }
++    }
++
++    private fun generar(p: Conversation, texto: String, maxLetras: Int, maxSegundos: Long, mio: Int): String? {
++        val t0 = System.currentTimeMillis()
++        val sb = StringBuffer()
++        val fin = CountDownLatch(1)
++        var error: Throwable? = null
++        p.sendMessageAsync(texto.take(1200), object : MessageCallback {
++            override fun onMessage(message: Message) { for (x in message.contents.contents) if (x is Content.Text) sb.append(x.text) }
++            override fun onDone() { fin.countDown() }
++            override fun onError(throwable: Throwable) { error = throwable; fin.countDown() }
++        })
++        var cortado = false
++        while (!fin.await(50, TimeUnit.MILLISECONDS)) {
++            if (cortado) continue
++            if (mio != turno || sb.length > maxLetras || System.currentTimeMillis() - t0 > maxSegundos * 1000) { cortado = true; p.cancelProcess() }
++        }
++        if (cortado) cerrarPlatica()      // quedó una respuesta a medias: la siguiente empieza limpia
++        else error?.let { throw it }
++        Log.d("ULTRON", "Pensó ${System.currentTimeMillis() - t0} ms, ${sb.length} letras")
++        return if (mio != turno) null else recortar(sb.toString(), maxLetras).ifEmpty { null }
++    }
++
++    /** Quita lo que no se dice en voz alta y, si se alargó, corta en el último punto */
++    internal fun recortar(t: String, max: Int): String {
++        val s = t.replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
++        if (max > MAX_LETRAS) return s
++        val l = Voz.limpiar(s)
++        if (l.length <= max) return l
++        val corte = Regex("[.!?](?=\\s|$)").findAll(l.take(max)).lastOrNull()?.range?.last
++        return if (corte != null && corte > 40) l.substring(0, corte + 1) else l.take(max).substringBeforeLast(' ') + "…"
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt
+new file mode 100644
+index 0000000..a10468d
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt
+@@ -0,0 +1,80 @@
++package mx.ultron.voz
++
++import java.text.SimpleDateFormat
++import java.util.Calendar
++import java.util.Locale
++
++/**
++ * REGLAS RÁPIDAS, SIN IA: contestan al instante, sin molestar al cerebro.
++ * (Abrir apps, WhatsApp, Spotify, alarmas… los hace Comandos, que va antes que esto.)
++ */
++object UltronComandos {
++    private val CHISTES = listOf(
++        "¿Qué le dice un techo a otro? Techo de menos.",
++        "¿Por qué el libro de matemáticas estaba triste? Porque tenía muchos problemas.",
++        "¿Qué hace una abeja en el gimnasio? Zum ba.",
++        "¿Cuál es el café más peligroso del mundo? El ex preso.",
++        "¿Qué le dijo un pez a otro? Nada, nada.",
++        "Había una vez un perro que se llamaba Pegamento. Se cayó y se pegó.",
++        "¿Cómo se dice pañuelo en japonés? Saka moko.",
++        "¿Qué le dice una iguana a su hermana gemela? Somos iguanitas."
++    )
++    private var chiste = (0 until CHISTES.size).random()
++
++    private val NUM = mapOf("cero" to 0, "uno" to 1, "un" to 1, "una" to 1, "dos" to 2, "tres" to 3, "cuatro" to 4, "cinco" to 5,
++        "seis" to 6, "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "trece" to 13,
++        "catorce" to 14, "quince" to 15, "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cincuenta" to 50, "cien" to 100, "mil" to 1000)
 +
 +    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
-+    fun noInstalado() = "No tienes Spotify instalado, ${yo()}"
 +
-+    /** Permiso (Ajustes) y app instalada. Si falta algo, ya lo dijo. */
-+    private fun inicio(ctx: Context): Intent? {
-+        if (!UltronAppPermissions.deja("spotify")) return null
-+        val i = ctx.packageManager.getLaunchIntentForPackage(PAQUETE)
-+        if (i == null) Comandos.responder(noInstalado())
-+        return i
-+    }
++    // Frase completa, no "contiene": "dile hola a Pedro" no es un saludo
++    private val HOLA = Regex("^(hola|que onda|que tal|quiubo|que hubo|buenas|buenos dias|buenas tardes|buenas noches|hey|ey)( hola| que onda| que tal)?( ultron)?$")
++    private val QUIEN = Regex("^(hola )?(ultron )?(y )?(tu )?(quien eres|como te llamas|que eres)( tu)?( ultron)?$")
++    private val GRACIAS = Regex("^(muchas |mil )?gracias( ultron)?$")
++    private val HORA = Regex("^(que hora es|que horas son|la hora|dime la hora)$")
++    private val FECHA = Regex("^(que dia es( hoy)?|que fecha es( hoy)?|a como estamos( hoy)?|la fecha|dime la fecha)$")
++    private const val N = "(\\d+(?:\\.\\d+)?|[a-z]+)"
++    private const val OP = "(mas|menos|por|entre|x|dividido entre)"
++    private val CUENTA = Regex("^(?:cuanto es |cuanto son |cuanto da |dime cuanto es )?$N $OP $N$")
 +
-+    /** "Pon la playlist forzaken": abre la búsqueda. No adivina cuál playlist es. */
-+    fun buscar(ctx: Context, nombre: String, playlist: Boolean) {
-+        val app = inicio(ctx) ?: return
-+        val q = Uri.encode(nombre)
-+        val planes = listOf(
-+            Intent(Intent.ACTION_VIEW, Uri.parse("spotify:search:$q")).setPackage(PAQUETE),
-+            Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/search/$q")).setPackage(PAQUETE))
-+        for (i in planes) when (Sistema.abrir(ctx, i, "Spotify", avisar = false)) {
-+            Sistema.ABIERTA -> {
-+                Comandos.responder("Listo ${yo()}, abrí Spotify buscando $nombre, dale play" + if (playlist) " a la playlist" else "")
-+                return
-+            }
-+            Sistema.CON_TOQUE -> return      // Android no dejó abrirla sola: quedó la notificación y ya lo dijo
-+            else -> { }                      // no se pudo: el que sigue
++    /** null = no es un comando: que lo piense el cerebro */
++    fun detectar(mensaje: String): String? {
++        val m = normalizar(mensaje)
++        return when {
++            m.matches(HOLA) -> "Hola ${yo()}, te estaba esperando."
++            m.matches(QUIEN) -> "Soy ULTRON, tu asistente. No necesito internet ni key para pensar."
++            m.matches(GRACIAS) -> "De nada, ${yo()}. Para eso estoy."
++            m.matches(HORA) -> "Son las " + SimpleDateFormat("h:mm a", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
++            m.matches(FECHA) -> "Hoy es " + SimpleDateFormat("EEEE d 'de' MMMM", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
++            else -> cuenta(m)
 +        }
-+        // Ni con el link: por lo menos la abre
-+        if (Sistema.abrir(ctx, app, "Spotify") == Sistema.ABIERTA) Comandos.responder("Abrí Spotify, pero no me dejó buscar $nombre.")
 +    }
 +
-+    /** "Pon música": Spotify en Inicio */
-+    fun abrir(ctx: Context) {
-+        val app = inicio(ctx) ?: return
-+        if (Sistema.abrir(ctx, app, "Spotify") == Sistema.ABIERTA) Comandos.responder("Listo ${yo()}, abrí Spotify, dale play")
++    /** MODO SIN CEREBRO: lo básico con reglas. Siempre contesta algo y nunca inventa. */
++    fun sinCerebro(mensaje: String): String {
++        detectar(mensaje)?.let { return it }
++        val m = normalizar(mensaje)
++        return when {
++            m.contains("probando") -> "Sí te escucho, ${yo()}."
++            m.contains(Regex("\\b(como estas|como te va|como andas|que haces)\\b")) -> "Aquí al cien, listo para lo que ocupes."
++            m.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
++                "Puedo mandar WhatsApp, abrir apps, poner alarmas y recordatorios, prender la linterna, controlar la música y decirte la hora."
++            m.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
++            else -> if (ModeloCerebro.sePuede()) "Para eso ocupo mi cerebro. Descárgalo en Ajustes, en Cerebro." else "Eso no lo sé, ${yo()}. Dime qué abro o a quién le mando."
++        }
++    }
++
++    /** "cuánto es 5 más 3", "8 por 7", "veinte entre cuatro". Las cuentas no se le dejan a la IA: se equivoca. */
++    private fun cuenta(c: String): String? {
++        val m = CUENTA.find(c) ?: return null
++        fun num(s: String) = s.toDoubleOrNull() ?: NUM[s]?.toDouble()
++        val a = num(m.groupValues[1]) ?: return null
++        val b = num(m.groupValues[3]) ?: return null
++        val r = when (m.groupValues[2]) {
++            "mas" -> a + b; "menos" -> a - b; "por", "x" -> a * b
++            else -> if (b == 0.0) return "No se puede dividir entre cero." else a / b
++        }
++        val txt = if (r == Math.floor(r) && Math.abs(r) < 1e12) r.toLong().toString() else "%.2f".format(Locale.US, r)
++        return "Es $txt."
 +    }
 +}
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt
-index a19015c..4735097 100644
+index 4735097..19cf17c 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt
-@@ -82,32 +82,6 @@ object Red {
+@@ -13,9 +13,9 @@ fun normalizar(s: String): String =
+         .replace(Regex("\\s+"), " ")
+         .trim()
+ 
+-/** Lo que se dice cuando no hay internet (Groq o Fish) */
+-const val SIN_INTERNET = "Te escuché, pero sin internet solo puedo hacer lo básico. ¿Le mando a alguien o pongo música?"
+-const val SIN_INTERNET_VOZ = "No tengo internet ahorita, no pude hablar, pero aquí está escrito."
++/** Lo que se dice cuando pides algo que sí ocupa internet */
++const val SIN_INTERNET = "Para eso sí ocupo internet, y ahorita no hay."
++const val SIN_INTERNET_VOZ = "Sin internet uso la voz del celular."
+ 
+ /** ¿Hay internet ahorita? (WiFi o datos con salida a internet) */
+ fun hayInternet(ctx: android.content.Context = Ajustes.ctx): Boolean = try {
+@@ -81,10 +81,4 @@ object Red {
+             return Pair(code, String(b, Charsets.UTF_8))
          } finally { c.disconnect() }
      }
- 
--    /** Cualquier método (GET, PUT, POST…) con JSON opcional. PUT/POST sin cuerpo mandan Content-Length 0. */
--    fun pedir(metodo: String, url: String, headers: Map<String, String>, json: String? = null): Pair<Int, String> {
--        val c = abrir(url, metodo, headers)
--        try {
--            if (metodo != "GET") {
--                c.doOutput = true
--                if (json != null) c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
--                c.outputStream.use { it.write((json ?: "").toByteArray(Charsets.UTF_8)) }
--            }
--            val (code, b) = leer(c)
--            return Pair(code, String(b, Charsets.UTF_8))
--        } finally { c.disconnect() }
--    }
 -
--    /** POST application/x-www-form-urlencoded (tokens de Spotify) */
--    fun form(url: String, cuerpo: String): Pair<Int, String> {
--        val c = abrir(url, "POST", emptyMap())
--        try {
--            c.doOutput = true
--            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
--            c.outputStream.use { it.write(cuerpo.toByteArray(Charsets.UTF_8)) }
--            val (code, b) = leer(c)
--            return Pair(code, String(b, Charsets.UTF_8))
--        } finally { c.disconnect() }
+-    /** POST JSON. Devuelve código HTTP y cuerpo. */
+-    fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
+-        val (code, b) = postBytes(url, headers, json)
+-        return Pair(code, String(b, Charsets.UTF_8))
 -    }
--
-     /** POST JSON. Devuelve código HTTP y cuerpo. */
-     fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
-         val (code, b) = postBytes(url, headers, json)
+ }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
+index 392514a..5bef6a1 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
+@@ -31,7 +31,6 @@ object Voz {
+     private var mp: MediaPlayer? = null
+     private var tts: TextToSpeech? = null
+     private var ttsListo = false
+-    private var avisoSinKey = false
+     /** "No tengo internet… aquí está escrito" sale una sola vez hasta que regrese el internet */
+     private var avisoSinRed = false
+     private val fin = HashMap<String, () -> Unit>()
+@@ -68,7 +67,6 @@ object Voz {
+         if (t.isBlank()) { alTerminar?.invoke(); return }
+         val key = Ajustes.keyFish
+         if (key.isEmpty()) {
+-            if (!avisoSinKey) { avisoSinKey = true; error("Voz Fish: no hay key de Fish Audio. Uso la voz del celular. Ponla en Ajustes > KEYS.") }
+             sistema(t, g, alTerminar); return
+         }
+         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Wikipedia.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Wikipedia.kt
+new file mode 100644
+index 0000000..84c6b43
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Wikipedia.kt
+@@ -0,0 +1,31 @@
++package mx.ultron.voz
++
++import android.os.Handler
++import android.os.Looper
++import android.util.Log
++import org.json.JSONObject
++import java.net.URLEncoder
++import java.util.concurrent.Executors
++
++/** "Busca X en internet": lo lee de Wikipedia, sin key. Solo sale a internet cuando tú lo pides con esas palabras. */
++object Wikipedia {
++    private val hilo = Executors.newSingleThreadExecutor()
++    private val main = Handler(Looper.getMainLooper())
++    private val QUIEN = mapOf("User-Agent" to "ULTRON-Voz")
++
++    /** null = no encontró nada. Contesta en el hilo principal. */
++    fun buscar(q: String, listo: (String?) -> Unit) = hilo.execute {
++        val r = try { resumen(q) } catch (e: Exception) { Log.e("ULTRON", "Wikipedia", e); null }
++        main.post { listo(r) }
++    }
++
++    private fun resumen(q: String): String? {
++        val (c1, t1) = Red.get("https://es.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=" + URLEncoder.encode(q, "UTF-8"), QUIEN)
++        if (c1 !in 200..299) throw Exception("error $c1")
++        val titulo = JSONObject(t1).getJSONObject("query").getJSONArray("search").optJSONObject(0)?.getString("title") ?: return null
++        val (c2, t2) = Red.get("https://es.wikipedia.org/api/rest_v1/page/summary/" + URLEncoder.encode(titulo.replace(' ', '_'), "UTF-8"), QUIEN)
++        if (c2 !in 200..299) throw Exception("error $c2")
++        // Solo las primeras 3 frases para leerlas en voz alta
++        return Regex("(?<=[.!?])\\s+").split(JSONObject(t2).optString("extract").trim()).take(3).joinToString(" ").ifEmpty { null }
++    }
++}
 diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-index ccc7329..3fb7652 100644
+index 3fb7652..4531cc9 100644
 --- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
 +++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-@@ -130,20 +130,17 @@
-         <!-- ===== SPOTIFY ===== -->
+@@ -25,18 +25,35 @@
+             android:textSize="26sp"
+             android:textStyle="bold" />
+ 
+-        <!-- ===== KEYS ===== -->
++        <!-- ===== CEREBRO: piensa en el cel, sin key ===== -->
          <LinearLayout style="@style/Tarjeta">
-             <TextView style="@style/Titulo" android:text="SPOTIFY" />
--            <TextView android:id="@+id/estadoSpotify" style="@style/Etiqueta" android:text="Spotify: no conectado" />
-+            <Switch
-+                android:id="@+id/swSpotify"
-+                style="@style/Etiqueta"
-+                android:minHeight="48dp"
-+                android:text="ULTRON puede abrir Spotify" />
-             <TextView
-                 style="@style/Etiqueta"
-                 android:layout_marginTop="4dp"
--                android:text="1. Entra a developer.spotify.com, crea una app y marca Web API.\n2. En Redirect URIs pon: ultronvoz://spotify\n3. Pega aquí el Client ID y dale Conectar Spotify."
-+                android:text="No necesita tu cuenta, solo abre la app"
-                 android:textColor="#AAAAAA"
-                 android:textSize="14sp" />
+-            <TextView style="@style/Titulo" android:text="KEYS" />
++            <TextView style="@style/Titulo" android:text="🧠 CEREBRO" />
++            <LinearLayout
++                android:id="@+id/cajaCerebro"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical" />
++        </LinearLayout>
+ 
+-            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" android:text="Groq" />
 -            <EditText
--                android:id="@+id/spotifyClientId"
+-                android:id="@+id/keyGroq"
 -                style="@style/Caja"
--                android:hint="Client ID de Spotify"
--                android:inputType="text|textNoSuggestions" />
--            <Button android:id="@+id/btnConectarSpotify" style="@style/BotonPrin" android:text="Conectar Spotify" />
--            <Button android:id="@+id/btnDesconectarSpotify" style="@style/BotonSec" android:text="Desconectar Spotify" />
+-                android:hint="Pega la key de Groq (vacío = no cambiar)"
+-                android:inputType="textPassword" />
+-            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
++        <!-- ===== AVISOS ===== -->
++        <LinearLayout style="@style/Tarjeta">
++            <TextView style="@style/Titulo" android:text="AVISOS" />
++            <LinearLayout
++                android:id="@+id/cajaAvisos"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical" />
++        </LinearLayout>
++
++        <!-- ===== KEY DE FISH: opcional, solo para la voz ===== -->
++        <LinearLayout style="@style/Tarjeta">
++            <TextView style="@style/Titulo" android:text="VOZ DE GOJO (OPCIONAL)" />
+ 
++            <TextView
++                style="@style/Etiqueta"
++                android:text="Con internet, Fish Audio dice las respuestas con la voz de Gojo (le llega lo que ULTRON contesta, no lo que tú dices). Sin key o sin internet habla con la voz de tu cel."
++                android:textColor="#AAAAAA"
++                android:textSize="14sp" />
+             <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
+             <EditText
+                 android:id="@+id/keyFish"
+@@ -45,7 +62,7 @@
+                 android:inputType="textPassword" />
+             <Button android:id="@+id/btnBorrarFish" style="@style/BotonSec" android:text="Borrar key de Fish Audio" />
+ 
+-            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
++            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEY" />
          </LinearLayout>
  
-         <!-- ===== MIS REDES: @ de Instagram y TikTok por contacto ===== -->
+         <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
+diff --git a/ultron-voz/app/src/main/res/layout/activity_main.xml b/ultron-voz/app/src/main/res/layout/activity_main.xml
+index 57192d2..7843b42 100644
+--- a/ultron-voz/app/src/main/res/layout/activity_main.xml
++++ b/ultron-voz/app/src/main/res/layout/activity_main.xml
+@@ -1,5 +1,9 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
++    android:layout_width="match_parent"
++    android:layout_height="match_parent">
++
++<LinearLayout
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+     android:background="#000000"
+@@ -64,9 +68,26 @@
+         android:visibility="gone" />
+ 
+     <!-- El ojo de ULTRON, latiendo siempre arriba del chat -->
+-    <mx.ultron.voz.OjoView
++    <FrameLayout
+         android:layout_width="match_parent"
+-        android:layout_height="130dp" />
++        android:layout_height="130dp">
++
++        <mx.ultron.voz.OjoView
++            android:id="@+id/ojo"
++            android:layout_width="match_parent"
++            android:layout_height="match_parent" />
++    </FrameLayout>
++
++    <!-- "Despertando mi cerebro…" o cómo va la descarga -->
++    <TextView
++        android:id="@+id/estadoCerebro"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:gravity="center"
++        android:padding="8dp"
++        android:textColor="#FF8A8A"
++        android:textSize="15sp"
++        android:visibility="gone" />
+ 
+     <ScrollView
+         android:id="@+id/scroll"
+@@ -122,3 +143,32 @@
+             android:textSize="20sp" />
+     </LinearLayout>
+ </LinearLayout>
++
++    <!-- "ULTRON no tiene cerebro todavía": tapa el chat hasta que lo descargues o digas que no -->
++    <ScrollView
++        android:id="@+id/tapaCerebro"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:background="#000000"
++        android:clickable="true"
++        android:fillViewport="true"
++        android:visibility="gone">
++
++        <LinearLayout
++            android:layout_width="match_parent"
++            android:layout_height="wrap_content"
++            android:orientation="vertical"
++            android:padding="22dp">
++
++            <mx.ultron.voz.OjoView
++                android:layout_width="match_parent"
++                android:layout_height="150dp" />
++
++            <LinearLayout
++                android:id="@+id/pantallaCerebro"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical" />
++        </LinearLayout>
++    </ScrollView>
++</FrameLayout>
 diff --git a/ultron-voz/build-local.sh b/ultron-voz/build-local.sh
-index 10390f9..e555b29 100755
+index e555b29..09ec084 100755
 --- a/ultron-voz/build-local.sh
 +++ b/ultron-voz/build-local.sh
-@@ -13,7 +13,7 @@ im=Image.open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
+@@ -1,11 +1,27 @@
+ #!/bin/bash
+-# Compila ULTRON-Voz.apk sin Android Studio (aapt + kotlinc + dx). Uso interno.
++# Compila ULTRON-Voz.apk sin Android Studio (aapt + kotlinc + d8). Uso interno.
+ set -e
+ cd "$(dirname "$0")"
+ FW=${FW:?ruta a android-all.jar}        # org.robolectric:android-all:14-robolectric-10818077
+-KOTLINC=${KOTLINC:?ruta a kotlinc/}     # kotlin-compiler-2.0.21
++KOTLINC=${KOTLINC:?ruta a kotlinc/}     # kotlin-compiler-2.4.0
+ KS=${KS:-$HOME/.ultron.keystore}
+-rm -rf build && mkdir -p build/gen build/obj build/res build/std
++LIBS=${LIBS:-$HOME/.cache/ultron-libs}  # el motor del cerebro y d8 (se bajan solos la primera vez)
++ABIS=${ABIS:-arm64-v8a}                 # para probar en emulador: "arm64-v8a x86_64"
++
++# ===== Librerías: LiteRT-LM (Google) y lo que ocupa =====
++G=https://dl.google.com/dl/android/maven2; M=https://maven-central.storage-download.googleapis.com/maven2
++mkdir -p "$LIBS"
++baja() { [ -s "$LIBS/$1" ] || { curl -fsSL --retry 3 -o "$LIBS/$1.tmp" "$2" && mv "$LIBS/$1.tmp" "$LIBS/$1"; }; }
++baja r8.jar $G/com/android/tools/r8/9.7.0-alpha04/r8-9.7.0-alpha04.jar
++baja litertlm.aar $G/com/google/ai/edge/litertlm/litertlm-android/0.21.0/litertlm-android-0.21.0.aar
++baja litert.aar $G/com/google/ai/edge/litert/litert-ynnpack/2.5.0/litert-ynnpack-2.5.0.aar
++baja litert-api.aar $G/com/google/ai/edge/litert/litert-api/2.5.0/litert-api-2.5.0.aar
++baja gson.jar $M/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar
++baja reflect.jar $M/org/jetbrains/kotlin/kotlin-reflect/2.4.0/kotlin-reflect-2.4.0.jar
++baja coroutines.jar $M/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.jar
++baja coroutines-android.jar $M/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.jar
++
++rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/lib build/aar
+ cp -r app/src/main/res/* build/res/
+ python3 - <<'PY'
+ from PIL import Image; import os
+@@ -13,16 +29,23 @@ im=Image.open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
  for d,n in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144)]:
      os.makedirs(f'build/res/mipmap-{d}',exist_ok=True); im.resize((n,n),Image.LANCZOS).save(f'build/res/mipmap-{d}/ic_launcher.png')
  PY
--sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="30" android:versionName="5.14">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="31" android:versionName="5.15">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="31" android:versionName="5.15">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="32" android:versionName="6.0">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
  javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
++unzip -p "$LIBS/litertlm.aar" classes.jar > build/aar/litertlm.jar
  "$KOTLINC/bin/kotlinc" -nowarn -jvm-target 1.8 -Xlambdas=class -Xsam-conversions=class -Xno-call-assertions -Xno-param-assertions \
+-  -classpath "$FW:build/obj" -d build/obj $(find app/src/main/java -name '*.kt')
+-(cd build/std && unzip -q -o "$KOTLINC/lib/kotlin-stdlib.jar" -x 'META-INF/*' && find . -name 'module-info.class' -delete)
+-dalvik-exchange --dex --min-sdk-version=26 --output=build/classes.dex build/obj build/std
+-(cd build && aapt add sin_firmar.apk classes.dex >/dev/null)
++  -classpath "$FW:build/obj:build/aar/litertlm.jar" -d build/obj $(find app/src/main/java -name '*.kt')
++java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --output build/dex $(find build/obj -name '*.class') \
++  build/aar/litertlm.jar "$KOTLINC/lib/kotlin-stdlib.jar" "$LIBS"/{gson,reflect,coroutines,coroutines-android}.jar
++# Librerías nativas. En 32 bits el cerebro no corre, pero sin una carpeta v7a Android ni dejaría instalar la app.
++for a in $ABIS; do
++  mkdir -p build/lib/$a
++  unzip -qjo "$LIBS/litertlm.aar" "jni/$a/*.so" -d build/lib/$a; unzip -qjo "$LIBS/litert.aar" "jni/$a/*.so" -d build/lib/$a
++done
++mkdir -p build/lib/armeabi-v7a && unzip -qjo "$LIBS/litert-api.aar" "jni/armeabi-v7a/*.so" -d build/lib/armeabi-v7a
++(cd build && zip -qj sin_firmar.apk dex/*.dex && zip -qr sin_firmar.apk lib)
+ zipalign -f 4 build/sin_firmar.apk build/alineado.apk
+ [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass ultron123 -keypass ultron123 -alias ultron -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ULTRON" >/dev/null 2>&1
+-apksigner sign --ks "$KS" --ks-pass pass:ultron123 --key-pass pass:ultron123 --out ULTRON-Voz.apk build/alineado.apk
+-rm -f ULTRON-Voz.apk.idsig
+-apksigner verify ULTRON-Voz.apk && echo "APK listo: $(pwd)/ULTRON-Voz.apk"
++apksigner sign --ks "$KS" --ks-pass pass:ultron123 --key-pass pass:ultron123 --out "${SALE:=ULTRON-Voz.apk}" build/alineado.apk
++rm -f "$SALE.idsig"
++apksigner verify "$SALE" && echo "APK listo: $SALE"
+diff --git a/ultron-voz/build.gradle b/ultron-voz/build.gradle
+index f7e60c6..99bc209 100644
+--- a/ultron-voz/build.gradle
++++ b/ultron-voz/build.gradle
+@@ -1,4 +1,4 @@
+ plugins {
+     id 'com.android.application' version '8.5.2' apply false
+-    id 'org.jetbrains.kotlin.android' version '2.0.21' apply false
++    id 'org.jetbrains.kotlin.android' version '2.4.0' apply false
+ }

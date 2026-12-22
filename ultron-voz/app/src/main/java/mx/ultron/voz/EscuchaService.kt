@@ -57,7 +57,7 @@ class EscuchaService : Service() {
         fun pedirToque(ctx: Context) {
             val pi = PendingIntent.getForegroundService(ctx, 3, Intent(ctx, EscuchaService::class.java),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8)
+            Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8, siempre = true)
         }
 
         /** Doble toque en el widget: a dormir a la fuerza, aunque esté hablando */
@@ -153,7 +153,10 @@ class EscuchaService : Service() {
             vivo = true
             instancia = this
             Voz.oyente(oyenteVoz)
-            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
+            // Si ya está diciendo otra cosa, o va a saludar en cuanto despierte su cerebro, no se encima
+            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({
+                if (!Voz.hablando && !(Sistema.appVisible && UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO)) Voz.decir("Ultron en línea.")
+            }, 800)
             reiniciar(1200)
         }
         return START_STICKY
@@ -234,7 +237,8 @@ class EscuchaService : Service() {
                     usuarioHablando = false
                     Reactor.silencio()
                     grabando = false
-                    if (conAudioPropio) revisarAudioPropio(e)
+                    val sordo = Oido.fallo(e)
+                    if (conAudioPropio && !sordo) revisarAudioPropio(e)
                     val espera = when (e) {
                         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> { sr?.destroy(); sr = null; 1000L }
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> 5000L
@@ -249,6 +253,7 @@ class EscuchaService : Service() {
                     grabando = false
                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    Oido.bien()
                     if (!lista.isNullOrEmpty()) procesar(lista)
                     reiniciar(200)
                 }
@@ -260,6 +265,7 @@ class EscuchaService : Service() {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+        Oido.preparar(i)
         conAudioPropio = verificarVoz()
         ultimoAudio = null
         if (conAudioPropio && Build.VERSION.SDK_INT >= 33) {

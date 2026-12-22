@@ -61,7 +61,7 @@ object Apagado {
     // ================= A la hora =================
     fun avisoAntes(ctx: Context) {
         val t = "En 5 minutos apago tu cel. Di: Ultron, cancela apagado, si no quieres."
-        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu cel en 5 min", "Di \"Ultron, cancela apagado\" si no quieres.")
+        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu cel en 5 min", "Di \"Ultron, cancela apagado\" si no quieres.", siempre = true)
         Historial.agregarEfimero("assistant", t); Voz.decir(t)
     }
 

@@ -24,6 +24,8 @@ object Ajustes {
     private fun quitarElevenLabs() {
         // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
+        // El cerebro ya vive en el cel: Groq y su key se van
+        p.edit().remove("key_groq").apply()
         // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
         p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
             .remove("spotify_verifier").remove("spotify_estado").apply()
@@ -35,9 +37,6 @@ object Ajustes {
     private fun s(k: String, def: String = "") = p.getString(k, def) ?: def
     private fun put(k: String, v: String) = p.edit().putString(k, v).apply()
 
-    var keyGroq: String
-        get() = s("key_groq").trim()
-        set(v) = put("key_groq", v.trim())
     var keyFish: String
         get() = s("key_fish").trim()
         set(v) = put("key_fish", v.trim())
@@ -52,6 +51,41 @@ object Ajustes {
     var codigoFish: String
         get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
         set(v) = put("codigo_fish", v.trim())
+
+    // ===== Cerebro en el cel =====
+    /** Creatividad: 0 = serio, 1 = normal, 2 = loco */
+    var creatividad: Int
+        get() = p.getInt("creatividad", 1)
+        set(v) = p.edit().putInt("creatividad", v.coerceIn(0, 2)).apply()
+    val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
+    /** Picaste "USAR MODO SIN CEREBRO": ya no sale la pantalla de descarga */
+    var sinCerebro: Boolean
+        get() = p.getBoolean("sin_cerebro", false)
+        set(v) = p.edit().putBoolean("sin_cerebro", v).apply()
+    /** Recién descargado: falta presumirlo */
+    var cerebroNuevo: Boolean
+        get() = p.getBoolean("cerebro_nuevo", false)
+        set(v) = p.edit().putBoolean("cerebro_nuevo", v).apply()
+    var descargaId: Long
+        get() = p.getLong("descarga_id", -1)
+        set(v) = p.edit().putLong("descarga_id", v).apply()
+    var descargaModelo: String
+        get() = s("descarga_modelo")
+        set(v) = put("descarga_modelo", v)
+    /** Veces seguidas que Android mató a ULTRON mientras prendía el cerebro. commit: tiene que quedar aunque se muera. */
+    var cargasMuertas: Int
+        get() = p.getInt("cargas_muertas", 0)
+        set(v) = p.edit().putInt("cargas_muertas", v).commit().let { }
+
+    // ===== Avisos =====
+    /** "ULTRON puede mandarme notificaciones" */
+    var notificaciones: Boolean
+        get() = p.getBoolean("notificaciones", true)
+        set(v) = p.edit().putBoolean("notificaciones", v).apply()
+    /** Avisos que ya sonaron y falta decirte cuando abras ULTRON (JSON) */
+    var avisosPendientes: String
+        get() = s("avisos_pendientes", "[]")
+        set(v) = put("avisos_pendientes", v)
 
     /** Escucha despierta (true) o dormida (false) */
     var escuchaActiva: Boolean

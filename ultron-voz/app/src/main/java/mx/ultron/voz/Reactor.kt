@@ -109,6 +109,13 @@ object Reactor {
         prender(PRENDER_MS)
     }
 
+    /** El cerebro ya despertó: de pálido a encendido */
+    fun encender() {
+        if (!Ajustes.escuchaActiva || EscuchaService.instancia == null || estado == Estado.SPEAKING) return
+        ultimaVoz = ahora()
+        prender(REVIVIR_MS)
+    }
+
     /** ¿Lo acaban de despertar de un toque? Entonces el segundo toque es un doble clic. */
     fun recienPicado() = picadoDesde > 0 && ahora() - picadoDesde < DOBLE_CLIC_MS + 150
 

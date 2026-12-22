@@ -20,7 +20,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** Ajustes: KEYS (Groq y Fish), VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
+/** Ajustes: 🧠 CEREBRO, AVISOS, KEY de Fish, VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
 class AjustesActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,26 +28,24 @@ class AjustesActivity : Activity() {
         Ajustes.init(this)
         setContentView(R.layout.activity_ajustes)
 
-        // ===== KEYS =====
-        val keyGroq = findViewById<EditText>(R.id.keyGroq)
+        // ===== CEREBRO y AVISOS =====
+        cerebro = CerebroAjustes(this, findViewById(R.id.cajaCerebro), findViewById(R.id.cajaAvisos))
+
+        // ===== KEY DE FISH (solo para hablar) =====
         val keyFish = findViewById<EditText>(R.id.keyFish)
-        val estadoGroq = findViewById<TextView>(R.id.estadoGroq)
         val estadoFish = findViewById<TextView>(R.id.estadoFish)
         fun e(k: String) = if (k.isEmpty()) "✗ sin key" else "✓ guardada (…${k.takeLast(4)})"
         fun pintarKeys() {
-            estadoGroq.text = "Groq: ${e(Ajustes.keyGroq)}"
             estadoFish.text = "Fish Audio: ${e(Ajustes.keyFish)}"
         }
         pintarKeys()
         findViewById<Button>(R.id.btnGuardarKeys).setOnClickListener {
             // Campo vacío = no cambiar esa key
-            keyGroq.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyGroq = it }
             keyFish.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyFish = it }
-            keyGroq.setText(""); keyFish.setText("")
+            keyFish.setText("")
             pintarKeys()
-            Toast.makeText(this, "Keys guardadas", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Key guardada", Toast.LENGTH_SHORT).show()
         }
-        findViewById<Button>(R.id.btnBorrarGroq).setOnClickListener { Ajustes.keyGroq = ""; pintarKeys() }
         findViewById<Button>(R.id.btnBorrarFish).setOnClickListener { Ajustes.keyFish = ""; pintarKeys() }
 
         // ===== VOZ DE ULTRON (solo Fish) =====
@@ -167,6 +165,8 @@ class AjustesActivity : Activity() {
         antiRobo?.pintar()
         apagado?.pintar()
         apps?.pintar()
+        cerebro?.pintar(todo = true)
+        ventana().postDelayed(relojR, 1000)
         pintarFoco()
         irASeccion()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
@@ -179,11 +179,16 @@ class AjustesActivity : Activity() {
         if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
     }
 
+    private var cerebro: CerebroAjustes? = null
+    private fun ventana() = window.decorView
+    private val relojR = Runnable { reloj() }
+    private fun reloj() { cerebro?.pintar(); ventana().postDelayed(relojR, 1000) }
+
     private fun irASeccion() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.keyGroq)
+        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "cerebro" -> R.id.cajaCerebro; else -> R.id.keyFish })
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
@@ -255,6 +260,7 @@ class AjustesActivity : Activity() {
     override fun onPause() {
         Sistema.appVisible = false
         super.onPause()
+        ventana().removeCallbacks(relojR)
     }
 
     // ================= Permisos =================

@@ -47,7 +47,7 @@ object Horas {
         if (Regex("^media hora").containsMatchIn(s)) return 1800
         if (Regex("^medio minuto").containsMatchIn(s)) return 30
         var total = 0
-        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|minutos?|segundos?)")
+        val r = Regex("(\\d+|[a-z]+(?: y cinco)?)\\s+(horas?|hrs?|minutos?|mins?|segundos?)\\b")
         for (m in r.findAll(s)) {
             val n = numero(m.groupValues[1]) ?: continue
             total += n * when { m.groupValues[2].startsWith("h") -> 3600; m.groupValues[2].startsWith("m") -> 60; else -> 1 }
@@ -85,7 +85,7 @@ object FechaVoz {
     private val DIA_TXT = DIAS.keys.joinToString("|")
     private val MES_TXT = MESES.joinToString("|")
 
-    private val EN = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|minutos?)(\\s+y\\s+(\\d+|[a-z]+)\\s+minutos?)?|media hora)\\b")
+    private val EN = Regex("\\b(en|dentro de)\\s+((\\d+|[a-z]+)\\s+(horas?|hrs?|minutos?|mins?)(\\s+y\\s+(\\d+|[a-z]+)\\s+(?:minutos?|mins?))?|media hora)\\b")
     private val HORA = Regex("\\b(a las|a la|para las|para la|como a las|como a la|tipo)\\s+((\\d{1,2}|[a-z]+)([: ]\\d{2})?(\\s+y\\s+(media|cuarto|\\d{1,2}|[a-z]+))?(\\s+(de la|en la|por la)\\s+(manana|tarde|noche|madrugada)|\\s+(am|pm|a m|p m))?)")
     private val MEDIODIA = Regex("\\b(al|a)\\s+(mediodia|medio dia|medianoche|media noche)\\b")
     private val DIA = Regex("\\b(pasado manana|hoy|manana|(?:el |este |para el |el proximo |el siguiente )?($DIA_TXT)(?: que viene| proximo)?|(?:el |para el )?(\\d{1,2}) de ($MES_TXT)|el (?:dia )?(\\d{1,2}))\\b")

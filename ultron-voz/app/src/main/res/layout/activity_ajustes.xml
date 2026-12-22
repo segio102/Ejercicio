@@ -25,18 +25,35 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <!-- ===== KEYS ===== -->
+        <!-- ===== CEREBRO: piensa en el cel, sin key ===== -->
         <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="KEYS" />
+            <TextView style="@style/Titulo" android:text="🧠 CEREBRO" />
+            <LinearLayout
+                android:id="@+id/cajaCerebro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
 
-            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" android:text="Groq" />
-            <EditText
-                android:id="@+id/keyGroq"
-                style="@style/Caja"
-                android:hint="Pega la key de Groq (vacío = no cambiar)"
-                android:inputType="textPassword" />
-            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar key de Groq" />
+        <!-- ===== AVISOS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="AVISOS" />
+            <LinearLayout
+                android:id="@+id/cajaAvisos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
 
+        <!-- ===== KEY DE FISH: opcional, solo para la voz ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="VOZ DE GOJO (OPCIONAL)" />
+
+            <TextView
+                style="@style/Etiqueta"
+                android:text="Con internet, Fish Audio dice las respuestas con la voz de Gojo (le llega lo que ULTRON contesta, no lo que tú dices). Sin key o sin internet habla con la voz de tu cel."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
             <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
             <EditText
                 android:id="@+id/keyFish"
@@ -45,7 +62,7 @@
                 android:inputType="textPassword" />
             <Button android:id="@+id/btnBorrarFish" style="@style/BotonSec" android:text="Borrar key de Fish Audio" />
 
-            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEYS" />
+            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEY" />
         </LinearLayout>
 
         <!-- ===== VOZ DE ULTRON: solo Fish ===== -->

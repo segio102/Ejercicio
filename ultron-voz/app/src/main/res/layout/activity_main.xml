@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#000000"
@@ -64,9 +68,26 @@
         android:visibility="gone" />
 
     <!-- El ojo de ULTRON, latiendo siempre arriba del chat -->
-    <mx.ultron.voz.OjoView
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="130dp" />
+        android:layout_height="130dp">
+
+        <mx.ultron.voz.OjoView
+            android:id="@+id/ojo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+
+    <!-- "Despertando mi cerebro…" o cómo va la descarga -->
+    <TextView
+        android:id="@+id/estadoCerebro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:padding="8dp"
+        android:textColor="#FF8A8A"
+        android:textSize="15sp"
+        android:visibility="gone" />
 
     <ScrollView
         android:id="@+id/scroll"
@@ -122,3 +143,32 @@
             android:textSize="20sp" />
     </LinearLayout>
 </LinearLayout>
+
+    <!-- "ULTRON no tiene cerebro todavía": tapa el chat hasta que lo descargues o digas que no -->
+    <ScrollView
+        android:id="@+id/tapaCerebro"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <mx.ultron.voz.OjoView
+                android:layout_width="match_parent"
+                android:layout_height="150dp" />
+
+            <LinearLayout
+                android:id="@+id/pantallaCerebro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

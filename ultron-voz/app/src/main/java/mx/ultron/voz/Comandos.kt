@@ -89,7 +89,7 @@ object Comandos {
     private val PON_MUSICA = Regex("^(pon|ponme|reproduce|toca)\\s+(en\\s+spotify\\s+)?(algo de\\s+|mi\\s+|la\\s+)?(musica|spotify|playlist|playlists)(\\s+en\\s+spotify)?$")
     private val ALARMA = Regex("^(pon(me)?\\s+)?(una\\s+)?(alarma|despiertame)\\s+(para\\s+)?(manana\\s+)?(a las|para las|a la|para la|en la|en las)\\s+(.+)$")
     private val TEMPORIZADOR = Regex("^(pon(me)?\\s+)?(un\\s+)?(temporizador|timer|cronometro)\\s+(de\\s+|por\\s+)?(.+)$")
-    private val RECUERDAME = Regex("^(recuerdame|recordarme|ponme un recordatorio|pon un recordatorio|recordatorio)\\s+(.+)$")
+    private val RECUERDAME = Regex("^(recuerdame|recordarme|avisame|avisarme|ponme un aviso|pon un aviso|ponme un recordatorio|pon un recordatorio|recordatorio)\\s+(.+)$")
     private val ABRIR = Regex("^(abre|abrir|abreme|inicia|lanza|entra a|entra en)\\s+(.+)")
     private val LINTERNA = Regex("^(prende|prendeme|enciende|apaga|apagame|pon|quita)?\\s*(la\\s+)?(linterna|lampara|flash)$")
     private val WIFI_BT = Regex("^(prende|enciende|activa|apaga|desactiva|quita|pon)\\s+(el\\s+)?(wifi|wi fi|bluetooth|blutu|bluetu)$")
@@ -214,16 +214,18 @@ object Comandos {
             if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Listo, paré el cuestionario."); return }
         }
         if (ejecutar(ctx, c, t)) return
-        // Sin internet: los comandos de arriba sí jalan (WhatsApp, YouTube, Spotify, hora, alarmas…). Groq no.
-        if (!hayInternet(ctx)) {
+        // Reglas rápidas (hola, quién eres, cuentas): al instante, sin IA
+        val rapido = UltronComandos.detectar(t) ?: if (UltronBrainLocal.disponible(ctx)) null else UltronComandos.sinCerebro(t)
+        if (rapido != null) {
             Historial.agregar("user", t, local = true)
-            responder(OfflineEngine.procesarSinInternet(t))
+            responder(rapido)
             return
         }
-        Cerebro.preguntar(t) { resp, error ->
-            // Groq falló (sin internet o caído): contesta el cerebro local. Solo "falta key" se dice tal cual.
-            if (error) responder(if (resp == SIN_INTERNET) OfflineEngine.procesarSinInternet(t) else resp)   // el error completo está en Log
-            else Voz.decir(limpiarMarkdown(resp))
+        // Lo demás lo piensa el cerebro, dentro del cel. Aquí no sale nada a internet.
+        if (!UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Espérame tantito.")
+        UltronBrainLocal.preguntar(ctx, t) { r ->
+            if (r != null) Voz.decir(r)
+            else responder(if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Me trabé, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Repíteme eso.")
         }
     }
 
@@ -339,23 +341,28 @@ object Comandos {
                 "Temporizador de ${duracion(seg)}.")
             return true
         }
+        CUANDO_TERMINE.find(c)?.let { m ->
+            usuario()
+            cuandoTermine(ctx, tramo(original, c, (m.groups[2] ?: m.groups[4])!!.range))
+            return true
+        }
         RECUERDAME.find(c)?.let { m ->
             usuario()
             recordar(ctx, tramo(original, c, m.groups[2]!!.range))
             return true
         }
-        if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|temporizadores|pendientes) (tengo|hay)$"))) {
+        if (c.matches(Regex("^(que|cuales) (alarmas|recordatorios|avisos|temporizadores|pendientes) (tengo|hay)$"))) {
             usuario()
-            val l = Tareas.lista()
+            val l = Tareas.lista().filter { it.tipo in listOf("alarma", "timer", "recordatorio", "resumen") }
             responder(if (l.isEmpty()) "No tienes alarmas ni recordatorios." else l.joinToString(". ") { t ->
-                when (t.tipo) { "alarma" -> "Alarma"; "timer" -> "Temporizador"; else -> "Recordatorio ${t.texto}" } +
+                when (t.tipo) { "alarma" -> "Alarma"; "timer" -> "Temporizador"; "resumen" -> "Despertador con resumen"; else -> "Aviso de ${t.texto.removePrefix("que ")}" } +
                     " a las ${Tareas.decirHora(t.cuando)}"
             } + ".")
             return true
         }
-        Regex("^(cancela|borra|quita)\\s+(la |las |el |los |mis |todas las |todos los )?(alarmas?|recordatorios?|temporizador(es)?|timers?|pendientes)$").find(c)?.let { m ->
+        Regex("^(cancela|borra|quita)\\s+(la |las |el |los |mis |todas las |todos los )?(alarmas?|recordatorios?|avisos?|temporizador(es)?|timers?|pendientes)$").find(c)?.let { m ->
             usuario()
-            val tipo = when { m.groupValues[3].startsWith("alarma") -> "alarma"; m.groupValues[3].startsWith("record") -> "recordatorio"
+            val tipo = when { m.groupValues[3].startsWith("alarma") -> "alarma"; m.groupValues[3].startsWith("record") || m.groupValues[3].startsWith("aviso") -> "recordatorio"
                 m.groupValues[3].startsWith("pend") -> null; else -> "timer" }
             val n = Tareas.cancelar(ctx, tipo)
             responder(if (n == 0) "No había nada que cancelar." else "Listo, cancelé $n.")
@@ -430,10 +437,7 @@ object Comandos {
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
             Historial.agregar("assistant", "Buscando $q…", local = true)
             if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
-            Cerebro.buscar(q) { resp, error ->
-                if (error) responder(if (resp == SIN_INTERNET) resp else "No pude buscar $q.")   // el error completo está en Log
-                else responder(limpiarMarkdown(resp))
-            }
+            Wikipedia.buscar(q) { responder(it ?: "No encontré nada de $q.") }
             return true
         }
 
@@ -472,7 +476,7 @@ object Comandos {
         if (usarCel(ctx, c, original, usuario)) return true
 
         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
-        if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Voz.parar(); return true }
+        if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); UltronBrainLocal.callar(); Historial.pensando = false; Voz.parar(); return true }
         // "Ultron WhatsApp" sin verbo (solo frases cortas): eso es pedir abrirla
         if (c.split(" ").size <= 3) buscarApp(c)?.takeIf { it != ULTRON }?.let { usuario(); abrirApp(ctx, it); return true }
         return false
@@ -620,7 +624,7 @@ object Comandos {
         return NotisService.instancia?.chatDe(nombre) != null
     }
 
-    // ================= Calendario (CalendarContract del cel; nunca Groq, nunca inventa) =================
+    // ================= Calendario (CalendarContract del cel; nunca la IA, nunca inventa) =================
     private const val CAL = "(calendario|agenda)"
     private val CAL_PON1 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda|agenda|agendame)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\s+(.+)$")
     private val CAL_PON2 = Regex("^(pon|ponme|agrega|agregame|anota|anotame|apunta|apuntame|mete|guarda)\\s+(.+?)\\s+(en|a|al)\\s+(mi |el |la )?$CAL\\b\\s*(.*)$")
@@ -742,10 +746,35 @@ object Comandos {
         return false
     }
 
+    /** "Avísame cuando Claude termine", "avísame cuando acabe mi hermana" */
+    private val CUANDO_TERMINE = Regex("^(?:avisame|avisarme|recuerdame|dime) cuando (?:(ya )?(.+?) (?:ya )?(?:termine|termines|acabe|terminen|acaben|este listo|este lista)|(ya )?(?:termine|acabe) (.+?))( (?:de|con|el|la|su|lo) .*)?$")
+
+    /** No lo puede ver: ofrece avisarte a una hora. "Sí" = a esa, o di otra ("a las 6"). */
+    private fun cuandoTermine(ctx: Context, dicho: String) {
+        val quien = dicho.replace(Regex("^(?i)mis? ")) { if (it.value.trim().length > 2) "tus " else "tu " }
+        val cinco = 5 * 60_000L
+        val hora = (System.currentTimeMillis() + 30 * 60_000L + cinco - 1) / cinco * cinco
+        val cosa = "que revises si $quien ya terminó"
+        fun poner(cuando: Long) =
+            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", cuando, cosa), "Listo, te aviso a las ${FechaVoz.decirHora(cuando)} $cosa." + Avisos.pero(ctx))
+        preguntarCual("No puedo ver lo que hace $quien, ${Ajustes.miNombre.ifEmpty { "Sergio" }}, pero si quieres te aviso a las ${FechaVoz.decirHora(hora)} que revises si ya terminó.",
+            siNo = "Va, no te aviso.") { c, o ->
+            val otra = FechaVoz.entender(o).inicio()
+            when {
+                otra != null -> poner(otra)
+                c.matches(SI) -> poner(hora)
+                else -> responder("Va, no te aviso.")
+            }
+        }
+    }
+
     /** "Recuérdame llamar a Pedro en 10 minutos": alarma propia (AlarmaReceiver) + evento en el calendario si hay permiso */
     private fun recordar(ctx: Context, que: String) {
         val plan = FechaVoz.entender(que)
-        val titulo = plan.titulo.ifEmpty { "lo que me pediste" }
+        // "que saque la basura en 10 min" o "en 10 min que saque la basura"
+        val n = normalizar(que)
+        val cosa = Avisos.cosa(plan.titulo, dijoQue = n.startsWith("que ") || n.contains("que " + normalizar(plan.titulo)))
+        val titulo = cosa.removePrefix("que ")
         if (!plan.tieneHora) {
             preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no te lo recuerdo.") { c2, o ->
                 val extra = if (Regex("^(a las|a la|en |al |dentro de|manana|hoy|el |pasado)").containsMatchIn(c2)) o else "a las $o"
@@ -755,8 +784,8 @@ object Comandos {
             return
         }
         val cuando = plan.inicio() ?: return
-        val exacta = Tareas.programar(ctx, "recordatorio", cuando, titulo)
-        val texto = "Listo, te recuerdo $titulo ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}."
+        val exacta = Tareas.programar(ctx, "recordatorio", cuando, cosa)
+        val texto = "Listo, te ${if (cosa.startsWith("que ")) "aviso" else "recuerdo"} $cosa ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}." + Avisos.pero(ctx)
         if (exacta) responderLocal(texto) else responderLocal("$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
         if (Calendario.permiso(ctx)) Calendario.agregarEvento(titulo, cuando, cuando + 30 * 60_000L, "Recordatorio de ULTRON", -1)?.let { id ->
             burbujaEvento(Calendario.Evento(id, titulo, cuando, cuando + 30 * 60_000L, "", ""))
@@ -1016,10 +1045,12 @@ object Comandos {
         QUIZ.find(c)?.let { m ->
             val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
             usuario()
-            if (!hayInternet(ctx)) { responder("Para el cuestionario necesito internet."); return true }
-            if (Ajustes.keyGroq.isEmpty()) { responder("Para el cuestionario ponme tu key de Groq en Ajustes."); return true }
-            responder("Va, te hago 5 preguntas de $tema.")
-            Cuestionario.generarCuestionario(tema) { primera ->
+            // El LIGERO no puede: inventa las respuestas
+            if (!UltronBrainLocal.disponible(ctx) || ModeloCerebro.instalado(ctx) != ModeloCerebro.LISTO) {
+                responder("Para el cuestionario ocupo el cerebro LISTO. Se descarga en Ajustes, en Cerebro."); return true
+            }
+            responder("Va, te hago 5 preguntas de $tema. Dame tantito para pensarlas.")
+            Cuestionario.generarCuestionario(ctx, tema) { primera ->
                 if (primera == null) responder("No pude armar el cuestionario. Intenta otra vez.")
                 else responder("$primera Contesta A, B o C.")
             }
@@ -1114,7 +1145,7 @@ object Comandos {
         if (nombre.isEmpty() || nombre.split(" ").size > 4) return false
         val conMe = m.groupValues[2].isNotEmpty() || m.groupValues[5].isNotEmpty()
         val msg = if (NotisService.activo(ctx)) NotificacionesService.ultimoDe(nombre) else null
-        // "¿Qué dijo Einstein…?" es plática para Groq; solo si es alguien tuyo o dijiste "me"
+        // "¿Qué dijo Einstein…?" es plática para el cerebro; solo si es alguien tuyo o dijiste "me"
         if (msg == null && !conMe && !destinatarioReal(nombre)) return false
         usuario()
         when {

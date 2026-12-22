@@ -86,9 +86,12 @@ object Tareas {
         }
     }
 
-    fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
-        val t = lista().firstOrNull { it.id == id } ?: return
+    /** [alTerminar]: ya acabó de sonar (para que Android no duerma a ULTRON a media frase) */
+    fun disparar(ctx: Context, id: Int, atrasada: Boolean = false, alTerminar: () -> Unit = {}) {
+        val t = lista().firstOrNull { it.id == id } ?: return alTerminar()
         guardar(lista().filter { it.id != id })
+        if (t.tipo == "recordatorio" || t.tipo == "prueba") { avisar(ctx, t, atrasada, alTerminar); return }
+        alTerminar()
         // Apagado programado
         if (t.tipo == "apagado_aviso") { if (!atrasada) Apagado.avisoAntes(ctx); return }
         if (t.tipo == "apagado") { if (!atrasada) Apagado.ejecutar(ctx) else if (Ajustes.apagadoRepetir != Apagado.HOY) Apagado.horaDe(Ajustes.apagadoHora)?.let { (hh, mm) -> Apagado.programar(ctx, hh, mm, Ajustes.apagadoRepetir) } else Ajustes.apagadoActivo = false; return }
@@ -109,10 +112,9 @@ object Tareas {
             "alarma" -> Triple("⏰ Alarma$extra", t.texto.ifEmpty { "Es hora." }, "Es hora. " + t.texto)
             // Despertador con resumen: calendario + notas + mensajes de verdad, nunca inventados
             "resumen" -> Triple("⏰ Buenos días$extra", "Tu resumen de hoy", Resumen.texto(ctx))
-            "timer" -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
-            else -> Triple("🔔 Recordatorio$extra", t.texto, "Recordatorio: ${t.texto}")
+            else -> Triple("⏱ Se acabó el tiempo$extra", t.texto.ifEmpty { "Temporizador terminado." }, "Se acabó el tiempo.")
         }
-        val sonar = t.tipo != "recordatorio" && !atrasada
+        val sonar = !atrasada
         Sistema.notificar(ctx, titulo, texto, abrir, id = id,
             canal = if (sonar) Sistema.CANAL_ALARMAS else Sistema.CANAL_AVISOS,
             insistente = sonar, acciones = if (sonar) listOf(accion) else emptyList())
@@ -120,6 +122,21 @@ object Tareas {
             if (t.tipo == "resumen") Historial.agregarEfimero("assistant", voz) else Historial.agregar("assistant", "$titulo: $texto", local = true)
             Voz.decir(voz.trim())
         }
+    }
+
+    /** "ULTRON te avisa": notificación con la voz de Gojo si hay internet; si no, con el sonido normal */
+    private fun avisar(ctx: Context, t: Tarea, atrasada: Boolean, alTerminar: () -> Unit) {
+        val prueba = t.tipo == "prueba"
+        val texto = if (prueba) t.texto else Avisos.texto(t, atrasada)
+        val abrir = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val conVoz = !atrasada && Avisos.conVoz(ctx) && !Ajustes.bloqueado
+        Sistema.notificar(ctx, Avisos.TITULO, texto, abrir, id = t.id, canal = if (conVoz) Sistema.CANAL_CON_VOZ else Sistema.CANAL_AVISOS)
+        if (!prueba) {
+            Historial.agregar("assistant", "🔔 $texto", local = true)
+            if (!Sistema.appVisible) Avisos.apuntar(t.texto)   // te lo repite cuando lo abras
+        }
+        // Con las notificaciones apagadas no habla solo, a menos que lo tengas abierto
+        if (Sistema.appVisible || conVoz && Ajustes.notificaciones) Voz.decir(texto) { alTerminar() } else alTerminar()
     }
 
     // ================= Texto =================
@@ -171,7 +188,14 @@ class AlarmaReceiver : BroadcastReceiver() {
         Ajustes.init(ctx)
         val id = intent.getIntExtra("id", -1)
         when (intent.action) {
-            SONAR -> Tareas.disparar(ctx, id)
+            SONAR -> {
+                // Con la app cerrada Android duerme a ULTRON en cuanto esto termina: espera a que acabe de hablar
+                val espera = goAsync()
+                var ya = false
+                val soltar = { if (!ya) { ya = true; espera?.finish() } }
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(soltar, 25_000)
+                Tareas.disparar(ctx, id, alTerminar = soltar)
+            }
             DETENER -> ctx.getSystemService(NotificationManager::class.java).cancel(id)
         }
     }

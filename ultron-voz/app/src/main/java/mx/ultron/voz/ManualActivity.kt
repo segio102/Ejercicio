@@ -38,6 +38,8 @@ class ManualActivity : Activity() {
             "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
             "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
+            "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
+            "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro, sin internet",
             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -128,10 +130,10 @@ class ManualActivity : Activity() {
                 }
             }
             3 -> {
-                txt("4. TUS KEYS", 20f, negrita = true)
-                txt("Pega tu Key de Groq y tu Key de Fish Audio y pícale GUARDAR KEYS. Sin Keys solo jalo sin internet.")
-                txt(estado("Key de Groq", Ajustes.keyGroq.isNotEmpty()) + "\n" + estado("Key de Fish Audio", Ajustes.keyFish.isNotEmpty()), 15f, "#CCCCCC")
-                boton("IR A KEYS") { irAjustes("keys") }
+                txt("4. TU CEREBRO", 20f, negrita = true)
+                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Lo único opcional es la Key de Fish Audio, para hablarte con la voz de Gojo cuando hay internet; sin ella uso la voz de tu cel.")
+                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()), 15f, "#CCCCCC")
+                boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
             }
             4 -> {
                 txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)

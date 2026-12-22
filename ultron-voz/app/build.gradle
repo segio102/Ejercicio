@@ -27,3 +27,8 @@ android {
         jvmTarget = '1.8'
     }
 }
+
+dependencies {
+    // El motor de Google para pensar dentro del cel (reemplazó a MediaPipe tasks-genai)
+    implementation 'com.google.ai.edge.litertlm:litertlm-android:0.21.0'
+}

@@ -31,7 +31,6 @@ object Voz {
     private var mp: MediaPlayer? = null
     private var tts: TextToSpeech? = null
     private var ttsListo = false
-    private var avisoSinKey = false
     /** "No tengo internet… aquí está escrito" sale una sola vez hasta que regrese el internet */
     private var avisoSinRed = false
     private val fin = HashMap<String, () -> Unit>()
@@ -68,7 +67,6 @@ object Voz {
         if (t.isBlank()) { alTerminar?.invoke(); return }
         val key = Ajustes.keyFish
         if (key.isEmpty()) {
-            if (!avisoSinKey) { avisoSinKey = true; error("Voz Fish: no hay key de Fish Audio. Uso la voz del celular. Ponla en Ajustes > KEYS.") }
             sistema(t, g, alTerminar); return
         }
         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)

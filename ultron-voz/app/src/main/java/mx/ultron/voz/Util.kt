@@ -13,9 +13,9 @@ fun normalizar(s: String): String =
         .replace(Regex("\\s+"), " ")
         .trim()
 
-/** Lo que se dice cuando no hay internet (Groq o Fish) */
-const val SIN_INTERNET = "Te escuché, pero sin internet solo puedo hacer lo básico. ¿Le mando a alguien o pongo música?"
-const val SIN_INTERNET_VOZ = "No tengo internet ahorita, no pude hablar, pero aquí está escrito."
+/** Lo que se dice cuando pides algo que sí ocupa internet */
+const val SIN_INTERNET = "Para eso sí ocupo internet, y ahorita no hay."
+const val SIN_INTERNET_VOZ = "Sin internet uso la voz del celular."
 
 /** ¿Hay internet ahorita? (WiFi o datos con salida a internet) */
 fun hayInternet(ctx: android.content.Context = Ajustes.ctx): Boolean = try {
@@ -80,11 +80,5 @@ object Red {
             val (code, b) = leer(c)
             return Pair(code, String(b, Charsets.UTF_8))
         } finally { c.disconnect() }
-    }
-
-    /** POST JSON. Devuelve código HTTP y cuerpo. */
-    fun post(url: String, headers: Map<String, String>, json: String): Pair<Int, String> {
-        val (code, b) = postBytes(url, headers, json)
-        return Pair(code, String(b, Charsets.UTF_8))
     }
 }

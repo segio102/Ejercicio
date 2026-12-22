@@ -33,6 +33,12 @@ class MainActivity : Activity() {
     private var sr: SpeechRecognizer? = null
     private var grabando = false
     private val alCambiar: () -> Unit = { pintar() }
+    private lateinit var ojo: OjoView
+    private lateinit var estadoCerebro: TextView
+    private lateinit var tapa: View
+    private lateinit var pantalla: PantallaCerebro
+    private var yaSaludo = false
+    private val relojR = Runnable { revisarCerebro() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +50,15 @@ class MainActivity : Activity() {
         btnMic = findViewById(R.id.btnMic)
         btnEscucha = findViewById(R.id.btnEscucha)
         aviso = findViewById(R.id.aviso)
+        ojo = findViewById(R.id.ojo)
+        estadoCerebro = findViewById(R.id.estadoCerebro)
+        tapa = findViewById(R.id.tapaCerebro)
+        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro)) { Ajustes.sinCerebro = true; revisarCerebro() }
+        estadoCerebro.setOnClickListener {
+            if (DescargaCerebro.activa()) Ajustes.sinCerebro = false      // ver cómo va
+            else Ajustes.cargasMuertas = 0                                // no prendió: otra vez
+            revisarCerebro()
+        }
 
         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
@@ -101,10 +116,58 @@ class MainActivity : Activity() {
         if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
         pintarEstado()
         btnEscucha.postDelayed({ pintarEstado() }, 600)
+        // Lo que te avisó mientras no estabas: "Sergio, te dije que te avisara que…"
+        Avisos.alAbrir()
+        if (Ajustes.manualVisto) revisarCerebro()
+    }
+
+    // ================= Cerebro =================
+    /** Sin cerebro: pantalla de descarga. Con cerebro: lo despierta mientras el ojo está pálido. Se revisa cada segundo si está bajando. */
+    private fun revisarCerebro() {
+        estadoCerebro.removeCallbacks(relojR)
+        val v = DescargaCerebro.avance(this)
+        val hay = UltronBrainLocal.disponible(this) && v.paso == DescargaCerebro.Paso.LISTO
+        val pedir = !hay && !Ajustes.sinCerebro
+        tapa.visibility = if (pedir) View.VISIBLE else View.GONE
+        if (pedir) pantalla.pintar()
+        if (hay) { despertarCerebro(); return }
+        yaSaludo = false
+        palido(false)
+        val bajando = DescargaCerebro.activa()
+        estadoCerebro.visibility = if (bajando) View.VISIBLE else View.GONE
+        if (bajando) estadoCerebro.text = "🧠 ${v.texto}"
+        if ((pedir || bajando) && Sistema.appVisible) estadoCerebro.postDelayed(relojR, 1000)
+    }
+
+    private fun despertarCerebro() {
+        if (UltronBrainLocal.estaListo()) { estadoCerebro.visibility = View.GONE; palido(false); return }
+        if (UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO) return   // ya va
+        estadoCerebro.text = "🧠 Despertando mi cerebro…"
+        estadoCerebro.visibility = View.VISIBLE
+        palido(true)
+        UltronBrainLocal.iniciar(this, onListo = {
+            estadoCerebro.visibility = View.GONE
+            palido(false)          // de pálido a encendido
+            ojo.acelerar()
+            Reactor.encender()
+            if (!yaSaludo && Sistema.appVisible) {
+                yaSaludo = true
+                val saludo = "Listo ${Ajustes.miNombre.ifEmpty { "Sergio" }}, ya tengo cerebro. Y no necesito key."
+                if (Ajustes.cerebroNuevo) { Ajustes.cerebroNuevo = false; Historial.agregar("assistant", saludo, local = true) }
+                if (!Voz.hablando && !Historial.pensando) Voz.decir(saludo)
+            }
+        }, onError = { palido(false); estadoCerebro.text = "🧠 $it Toca aquí para intentar otra vez."; estadoCerebro.visibility = View.VISIBLE })
+    }
+
+    private fun palido(si: Boolean) {
+        val caja = ojo.parent as View
+        caja.animate().cancel()
+        if (si) caja.alpha = 0.3f else caja.animate().alpha(1f).setDuration(Reactor.PRENDER_MS).start()
     }
 
     override fun onPause() {
         Sistema.appVisible = false
+        estadoCerebro.removeCallbacks(relojR)
         Historial.quitarOyente(alCambiar)
         super.onPause()
     }
@@ -223,7 +286,7 @@ class MainActivity : Activity() {
             override fun onPartialResults(r: Bundle?) {
                 r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { entrada.setText(it) }
             }
-            override fun onError(e: Int) { fin() }
+            override fun onError(e: Int) { fin(); if (Oido.fallo(e)) escucharChat() }
             override fun onResults(r: Bundle?) {
                 val t = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
                 fin()
@@ -235,6 +298,7 @@ class MainActivity : Activity() {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+        Oido.preparar(i)
         rec.startListening(i)
     }
 
