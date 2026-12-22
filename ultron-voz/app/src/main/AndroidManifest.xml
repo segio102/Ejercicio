@@ -110,19 +110,6 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Spotify regresa aquí después de "Conectar Spotify" -->
-        <activity
-            android:name=".SpotifyActivity"
-            android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="ultronvoz" android:host="spotify" />
-            </intent-filter>
-        </activity>
-
         <!-- Modo segundo plano: notificación chiquita "ULTRON activo" -->
         <service
             android:name=".EscuchaService"

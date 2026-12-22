@@ -28,6 +28,12 @@ object Sistema {
     private val h = Handler(Looper.getMainLooper())
     private var siguienteId = 1000
 
+    // Lo que regresa abrir()
+    const val ABIERTA = 0
+    const val CON_TOQUE = 1
+    const val NO_ABRIO = 2
+    const val NEGADA = 3
+
     /** true mientras una pantalla de ULTRON está a la vista */
     var appVisible = false
 
@@ -78,15 +84,19 @@ object Sistema {
      * Abre otra app. Solo se llama cuando tú lo pediste ("abre…") o dijiste que sí.
      * Con ULTRON en segundo plano Android bloquea abrir apps, salvo con "Mostrar sobre otras apps".
      * Sin ese permiso deja una notificación para que la toques.
+     * Regresa qué pasó. avisar = false: si no se pudo, no lo dice (para probar otra forma).
      */
-    fun abrir(ctx: Context, intent: Intent, nombre: String) {
+    fun abrir(ctx: Context, intent: Intent, nombre: String, avisar: Boolean = true): Int {
+        fun lanzar() = try { ctx.startActivity(intent); ABIERTA } catch (_: Exception) {
+            if (avisar) Comandos.responder("No tienes esa app.")
+            NO_ABRIO
+        }
         // Última puerta: por aquí pasa todo lo que ULTRON abre
-        if (!UltronAppPermissions.canOpen(ctx, intent)) { Comandos.responder(UltronAppPermissions.negado()); return }
+        if (!UltronAppPermissions.canOpen(ctx, intent)) { Comandos.responder(UltronAppPermissions.negado()); return NEGADA }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
         if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
-            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
-            return
+            return lanzar()
         }
         if (Settings.canDrawOverlays(ctx)) {
             // Android 15 pide una ventana visible: un punto transparente de 1 pixel por un segundo
@@ -97,14 +107,15 @@ object Sistema {
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
                     PixelFormat.TRANSPARENT)); true
             } catch (_: Exception) { false }
-            try { ctx.startActivity(intent) } catch (_: Exception) { Comandos.responder("No tienes esa app.") }
+            val r = lanzar()
             if (ok) h.postDelayed({ try { wm.removeView(v) } catch (_: Exception) { } }, 1200)
-            return
+            return r
         }
         val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
         Comandos.responder("Toca la notificación para abrir $nombre.")
+        return CON_TOQUE
     }
 
     /** Pantallas de Configuración: ULTRON nunca las abre solo, te deja la notificación para que la toques tú */

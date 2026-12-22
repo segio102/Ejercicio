@@ -119,9 +119,12 @@ object UltronAppPermissions {
 
     fun negado() = "No tengo permiso para esa app, ${Ajustes.miNombre.ifEmpty { "Sergio" }}."
 
+    private fun negado(clave: String?) =
+        if (clave == "spotify") "No tengo permiso para abrir Spotify, actívalo en Ajustes" else negado()
+
     /** true = adelante. false = ya dijo que no tiene permiso. */
-    fun deja(app: String): Boolean = canOpen(app).also { if (!it) Comandos.responder(negado()) }
-    fun dejaPaquete(ctx: Context, pkg: String): Boolean = canOpenPackage(ctx, pkg).also { if (!it) Comandos.responder(negado()) }
+    fun deja(app: String): Boolean = canOpen(app).also { if (!it) Comandos.responder(negado(app)) }
+    fun dejaPaquete(ctx: Context, pkg: String): Boolean = canOpenPackage(ctx, pkg).also { if (!it) Comandos.responder(negado(PAQUETES.entries.firstOrNull { e -> pkg in e.value }?.key)) }
 
     // ================= "abre la galería", "abre el banco" =================
     /** La app de la lista que dijiste, o null */

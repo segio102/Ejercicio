@@ -112,7 +112,7 @@ class AjustesActivity : Activity() {
         // ===== ANTI-ROBO =====
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
-        apps = AppsAjustes(this, findViewById(R.id.cajaApps))
+        apps = AppsAjustes(this, findViewById(R.id.cajaApps)) { pintarSpotify() }
 
         // ===== MI VOZ =====
         val palabra = findViewById<EditText>(R.id.palabraClave)
@@ -143,16 +143,9 @@ class AjustesActivity : Activity() {
         }
 
         // ===== SPOTIFY =====
-        val clientId = findViewById<EditText>(R.id.spotifyClientId)
-        clientId.setText(Ajustes.spotifyClientId)
-        findViewById<Button>(R.id.btnConectarSpotify).setOnClickListener {
-            val id = clientId.text.toString().trim()
-            if (id.isEmpty()) { aviso("Pega primero el Client ID de tu app de Spotify."); return@setOnClickListener }
-            if (id != Ajustes.spotifyClientId) { Spotify.desconectar(); Ajustes.spotifyClientId = id }
-            val url = Spotify.urlConectar() ?: return@setOnClickListener
-            try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: Exception) { aviso("No encontré un navegador para conectar Spotify.") }
+        findViewById<Switch>(R.id.swSpotify).setOnCheckedChangeListener { _, on ->
+            if (on != UltronAppPermissions.canOpen("spotify")) { UltronAppPermissions.poner("spotify", on); apps?.pintar() }
         }
-        findViewById<Button>(R.id.btnDesconectarSpotify).setOnClickListener { Spotify.desconectar(); pintarSpotify() }
 
         // ===== CONTACTOS =====
         val contactos = findViewById<EditText>(R.id.contactos)
@@ -256,10 +249,8 @@ class AjustesActivity : Activity() {
         }.start()
     }
 
-    private fun pintarSpotify() {
-        findViewById<TextView>(R.id.estadoSpotify).text = if (Spotify.conectado()) "Spotify: conectado ✓" else "Spotify: no conectado"
-        findViewById<Button>(R.id.btnDesconectarSpotify).visibility = if (Spotify.conectado()) View.VISIBLE else View.GONE
-    }
+    /** Es el mismo permiso que el de APPS PERMITIDAS */
+    private fun pintarSpotify() { findViewById<Switch>(R.id.swSpotify).isChecked = UltronAppPermissions.canOpen("spotify") }
 
     override fun onPause() {
         Sistema.appVisible = false

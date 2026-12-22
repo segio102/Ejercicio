@@ -24,6 +24,9 @@ object Ajustes {
     private fun quitarElevenLabs() {
         // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
+        // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
+        p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
+            .remove("spotify_verifier").remove("spotify_estado").apply()
         if (!p.contains("key_eleven") && !p.contains("voces_propias") && !p.contains("voz_propia")) return
         p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").apply()
         java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
@@ -65,26 +68,6 @@ object Ajustes {
     var autoEnviar: Boolean
         get() = p.getBoolean("auto_enviar", true)
         set(v) = p.edit().putBoolean("auto_enviar", v).apply()
-    // ===== Spotify (OAuth PKCE: solo Client ID) =====
-    var spotifyClientId: String
-        get() = s("spotify_client_id").trim()
-        set(v) = put("spotify_client_id", v.trim())
-    var spotifyToken: String
-        get() = s("spotify_token")
-        set(v) = put("spotify_token", v)
-    var spotifyRefresh: String
-        get() = s("spotify_refresh")
-        set(v) = put("spotify_refresh", v)
-    var spotifyExpira: Long
-        get() = p.getLong("spotify_expira", 0L)
-        set(v) = p.edit().putLong("spotify_expira", v).apply()
-    var spotifyVerifier: String
-        get() = s("spotify_verifier")
-        set(v) = put("spotify_verifier", v)
-    var spotifyEstado: String
-        get() = s("spotify_estado")
-        set(v) = put("spotify_estado", v)
-
     /** Mis redes: "pedro garcia: ig=pedro.garcia tt=pedrog", una por línea */
     var redesTexto: String
         get() = s("redes")

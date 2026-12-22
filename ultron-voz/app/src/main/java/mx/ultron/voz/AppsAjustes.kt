@@ -10,7 +10,7 @@ import android.widget.Switch
 import android.widget.TextView
 
 /** Ajustes > APPS PERMITIDAS: un switch por app, y agregar las que quieras */
-class AppsAjustes(private val a: Activity, private val caja: LinearLayout) {
+class AppsAjustes(private val a: Activity, private val caja: LinearLayout, private val alCambiar: () -> Unit) {
     private val dp = a.resources.displayMetrics.density
     private val nombres = mapOf("whatsapp" to "WhatsApp", "spotify" to "Spotify", "youtube" to "YouTube", "chrome" to "Chrome (navegador)",
         "camara" to "Cámara", "galeria" to "Galería", "llamadas" to "Llamadas", "mensajes" to "Mensajes", "instagram" to "Instagram",
@@ -29,7 +29,7 @@ class AppsAjustes(private val a: Activity, private val caja: LinearLayout) {
         })
         for (clave in UltronAppPermissions.allowedApps.keys)
             interruptor(nombres[clave] ?: clave, UltronAppPermissions.canOpen(clave), clave !in UltronAppPermissions.NUNCA) {
-                UltronAppPermissions.poner(clave, it)
+                UltronAppPermissions.poner(clave, it); alCambiar()
             }
         // Las que tú agregaste: apagarla la quita de la lista
         for ((pkg, nombre) in UltronAppPermissions.agregadas())
