@@ -38,7 +38,7 @@ class MainActivity : Activity() {
     private var sr: SpeechRecognizer? = null
     private var grabando = false
     private val alCambiar: () -> Unit = { pintar() }
-    private lateinit var ojo: OjoView
+    private lateinit var ojo: AvatarView
     private lateinit var estadoCerebro: TextView
     private lateinit var puntito: TextView
     private var cerebroVisto: Cerebro.Cual? = null
@@ -211,6 +211,12 @@ class MainActivity : Activity() {
         sr?.destroy()
         if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: los mensajes se borran de la RAM
         super.onDestroy()
+    }
+
+    /** Android 12+: "atrás" manda ULTRON al fondo, como antes de la entrada. Así al regresar sigue el chat y la entrada no se repite. */
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun onBackPressed() {
+        if (Build.VERSION.SDK_INT >= 31 && isTaskRoot) moveTaskToBack(true) else super.onBackPressed()
     }
 
     override fun onNewIntent(intent: Intent) {

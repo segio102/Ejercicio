@@ -67,7 +67,7 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
-    <!-- El ojo de ULTRON, latiendo siempre arriba del chat -->
+    <!-- La foto de ULTRON arriba del chat: el ojo brilla cuando habla -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="130dp">
@@ -76,7 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <mx.ultron.voz.OjoView
+            <mx.ultron.voz.AvatarView
                 android:id="@+id/ojo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
@@ -178,7 +178,7 @@
             android:orientation="vertical"
             android:padding="22dp">
 
-            <mx.ultron.voz.OjoView
+            <mx.ultron.voz.AvatarView
                 android:layout_width="match_parent"
                 android:layout_height="150dp" />
 

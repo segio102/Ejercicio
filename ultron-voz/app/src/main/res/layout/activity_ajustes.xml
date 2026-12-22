@@ -10,11 +10,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- El ojo de ULTRON latiendo -->
-        <mx.ultron.voz.OjoView
-            android:layout_width="match_parent"
-            android:layout_height="150dp" />
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,6 +19,28 @@
             android:textColor="#FF2A2A"
             android:textSize="26sp"
             android:textStyle="bold" />
+
+        <!-- ===== PERFIL: la foto de ULTRON ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="PERFIL" />
+            <mx.ultron.voz.AvatarView
+                android:id="@+id/avatarPerfil"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="8dp" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:letterSpacing="0.25"
+                android:text="ULTRON"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+            <Button android:id="@+id/btnCambiarFoto" style="@style/BotonPrin" android:text="Cambiar foto" />
+            <Button android:id="@+id/btnFotoOriginal" style="@style/BotonSec" android:text="Volver a la foto original" android:visibility="gone" />
+        </LinearLayout>
 
         <!-- ===== CEREBRO: piensa en el cel, sin key ===== -->
         <LinearLayout style="@style/Tarjeta">

@@ -109,6 +109,7 @@ class AjustesActivity : Activity() {
         }
 
         // ===== ANTI-ROBO =====
+        perfil = PerfilAjustes(this)
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
         apps = AppsAjustes(this, findViewById(R.id.cajaApps)) { pintarSpotify() }
@@ -179,6 +180,7 @@ class AjustesActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
+        if (requestCode == PerfilAjustes.PEDIR_FOTO && resultCode == RESULT_OK) perfil?.escogida(data)
     }
 
     private var cerebro: CerebroAjustes? = null
@@ -207,6 +209,7 @@ class AjustesActivity : Activity() {
 
     private var entrenando = false
     private var antiRobo: AntiRoboAjustes? = null
+    private var perfil: PerfilAjustes? = null
     private var apagado: ApagadoAjustes? = null
     private var apps: AppsAjustes? = null
 
