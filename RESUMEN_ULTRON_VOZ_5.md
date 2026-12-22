@@ -1,0 +1,72 @@
+# Resumen ULTRON Voz: de la 4.5 a la 5.9.1
+
+Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
+
+- **Versión actual:** 5.9.1 (versionCode 25)
+- **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
+- **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
+- **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
+
+---
+
+## Versiones
+
+| Versión | Qué se hizo |
+|---|---|
+| 4.5 | Groq con `openai/gpt-oss-20b` y respaldo `gpt-oss-120b`. Ya no salen errores en JSON. En WhatsApp puedes corregir el nombre ("a Sergio") antes de mandar. |
+| 4.6 | **Contactos reales** del cel (pregunta "¿Cuál?" si hay dos iguales y nunca inventa números). **Spotify** con tu cuenta (qué suena, playlists, pausa, siguiente). **Ver mi pantalla**, apagado por default. |
+| 4.7 | **YouTube, Instagram y TikTok** por voz. "Mis redes" guarda el @ de cada persona. En Instagram solo deja el mensaje escrito, no lo manda. |
+| 4.8 | Sin internet avisa y habla con la voz del cel. "Dile que…" ya no manda solo. YouTube Shorts. |
+| 4.9 | **Modo sin internet** ligero, sin IA local (no se pudo bajar MediaPipe). |
+| 5.0 | **Ver y usar el cel** con Accesibilidad: lee la pantalla, pica, escribe, hace scroll, regresa y abre cualquier app. |
+| 5.1 | **Palabra clave configurable** ("Oye ULTRON"). **Solo mi voz**: tu huella de voz se queda en el cel y no le hace caso a otras voces. |
+| 5.2 | `OfflineEngine` sin internet: saludos, chistes, hora, fecha y cuentas. Se quitó "Se me fue el cerebro" de todos lados. |
+| 5.3 | **Anti-Robo**: PIN guardado cifrado, pantalla de PIN + tu voz, bloqueo si cambian la SIM, "ULTRON BLOQUEAR + PIN" por SMS o WhatsApp, alarma, ubicación a tu contacto de confianza y registro de intentos. Sin internet pregunta "¿A quién?" si no encuentra al contacto. |
+| 5.4 | **Manual de instalación** de 5 pasos la primera vez (no se puede saltar), botón **"?"** y ejemplos con botón "Probar". |
+| 5.5 | **Leer mensajes de WhatsApp completos**: "léeme mis mensajes", "¿qué me dijo Pedro?". Se guardan solo en memoria (20 máx, 30 min) y nunca inventa. Burbuja 📩 con "Leer en voz alta". |
+| 5.6 | **Calendario del cel** (CalendarContract, sin Google ni internet): agregar, "¿qué tengo hoy/mañana/el viernes?", "¿cuándo tengo…?", borrar. "Recuérdame…" usa la alarma de ULTRON y lo pone en el calendario. |
+| 5.6.1 | **Solo pregunta "sí/no" para llamar y WhatsApp**. Lo demás lo hace solo. |
+| 5.7 | **Notas** por voz, **Modo foco** (No molestar, solo pasan tu mamá y tu contacto de confianza), **recordatorio por lugar** (GPS del cel), **cuestionario** de 5 preguntas con Groq, **despertador con resumen** (calendario + notas + mensajes) y **ahorro de batería** (pregunta en 15/10/5%). |
+| 5.8 | **Anti-Robo con tus frases** (solo desde tu número de confianza), **tu propia alarma** en bucle (o sirena de ULTRON), aviso 🚨 con ubicación, aviso tras 3 PIN malos y **no poder salir del bloqueo** con Inicio, Recientes o la barra. "Probar alarma" y "probar bloqueo". |
+| 5.9 | **Apagado programado**: abre el menú de encendido y le pica "Apagar", con aviso 5 min antes. Puede ser hoy, todos los días o de lunes a viernes. |
+| 5.9.1 | **Pantalla de bloqueo nueva**: fondo negro con rojo, "ULTRON" transparente atrás, OK completo (antes salía cortado), teclas que se prenden en rojo y vibran, y botón "Escribir mi código con teclado". |
+
+Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
+
+---
+
+## Comandos de voz principales
+
+- **WhatsApp:** "mándale a Pedro que…", "contéstale…", "léeme mis mensajes", "¿qué me dijo Pedro?"
+- **Llamar:** "llama a mamá"
+- **Música y videos:** "pon mi playlist de gym", "pon en YouTube shorts de gatos", "abre TikTok"
+- **Pantalla:** "¿qué dice aquí?", "pícale a Enviar", "escribe hola", "bájale", "regrésate"
+- **Calendario:** "pon en mi calendario tarea mañana a las 5", "¿qué tengo hoy?", "borra tarea de mate"
+- **Recordatorios:** "recuérdame llamar a Pedro en 10 minutos", "cuando llegue a la escuela recuérdame…"
+- **Notas:** "apúntame…", "¿qué me apuntaste?"
+- **Modos:** "ponme modo foco 1 hora", "quítame modo foco"
+- **Escuela:** "hazme un cuestionario de historia"
+- **Despertador:** "despiértame mañana a las 6 con mi resumen"
+- **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"
+- **Anti-Robo:** "probar alarma", "probar bloqueo", "cambiar frase", "cambiar alarma", "me robaron"
+
+---
+
+## Privacidad y seguridad
+
+- Nada de screenshots. La huella de voz y las notas se quedan en el cel; los mensajes también, y solo en memoria.
+- Nunca inventa contactos, mensajes, eventos ni ubicación.
+- El Anti-Robo es solo para tu cel:
+  - Todo se ve en pantalla.
+  - No toma fotos, no borra datos (para eso está Encontrar mi dispositivo de Google) y no impide apagar.
+
+---
+
+## Lo que no se pudo (y por qué)
+
+- **IA local, ML Kit, FusedLocation y EncryptedSharedPreferences:** se bajan de `dl.google.com`, que está bloqueado aquí. En su lugar se usó lo que ya trae Android: modo sin internet ligero, alertas de proximidad para los lugares y el PIN guardado con PBKDF2.
+- **Bloqueo a prueba de todo:** Android no deja bloquear el botón de apagado ni el modo seguro. El respaldo de verdad es Encontrar mi dispositivo de Google.
+- **Que no se pueda salir del bloqueo y el apagado programado** necesitan que prendas "ULTRON ver y usar el cel" en Accesibilidad.
+- **Plan B del apagado:** sin la Accesibilidad solo puede poner No molestar. Android no deja bloquear la pantalla, poner modo avión ni bajar el brillo.
+- **Modo foco:** las llamadas solo pasan de tus favoritos ⭐. Android no deja escoger personas sueltas.
+- **Recordatorio por lugar:** "la escuela" sola no se puede buscar en el mapa. Hay que decir "este lugar es la escuela" estando ahí, o dar la dirección.
