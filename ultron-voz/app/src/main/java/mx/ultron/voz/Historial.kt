@@ -5,7 +5,8 @@ import org.json.JSONObject
 
 /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
 data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "",
-                   val eventoId: Long = 0L, val eventoInicio: Long = 0L)
+                   val eventoId: Long = 0L, val eventoInicio: Long = 0L,
+                   /** Imagen o video en Skills.carpeta. Los videos terminan en .mp4 */ val media: String = "")
 
 /** Historial del chat. Úsalo solo desde el hilo principal. */
 object Historial {
@@ -13,6 +14,9 @@ object Historial {
     private var cargado = false
     private val oyentes = mutableListOf<() -> Unit>()
     var pensando = false
+        set(v) { field = v; avisar() }
+    /** Lo que está haciendo una skill ("Generando tu video, jefe... 🔥"), o null */
+    var trabajando: String? = null
         set(v) { field = v; avisar() }
 
     fun todos(): List<Mensaje> { cargar(); return lista.toList() }
@@ -24,12 +28,17 @@ object Historial {
         cargar(); lista.add(Mensaje(rol, texto, local)); guardar(); avisar()
     }
 
+    /** Imagen o video en el chat. [texto] = lo que se pidió. Nunca va al cerebro. */
+    fun agregarMedia(rol: String, texto: String, archivo: String) {
+        cargar(); lista.add(Mensaje(rol, texto, local = true, media = archivo)); guardar(); avisar()
+    }
+
     fun quitarUltimoSiEsUsuario() {
         cargar()
         if (lista.isNotEmpty() && lista.last().rol == "user" && !lista.last().local) { lista.removeAt(lista.size - 1); guardar(); avisar() }
     }
 
-    fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); avisar() }
+    fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
 
     /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
     fun agregarWhats(texto: String, paraLeer: String) {
@@ -65,14 +74,14 @@ object Historial {
             val a = JSONArray(Ajustes.historialJson)
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
-                lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local")))
+                lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local"), media = o.optString("media")))
             }
         } catch (_: Exception) { }
     }
 
     private fun guardar() {
         val a = JSONArray()
-        for (m in lista) if (!m.efimero) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
+        for (m in lista) if (!m.efimero) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local).apply { if (m.media.isNotEmpty()) put("media", m.media) })
         Ajustes.historialJson = a.toString()
     }
 }

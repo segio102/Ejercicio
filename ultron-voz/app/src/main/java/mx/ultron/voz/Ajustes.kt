@@ -62,6 +62,17 @@ object Ajustes {
         get() = p.getBoolean("groq_activo", false)
         set(v) = p.edit().putBoolean("groq_activo", v).apply()
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
+    /** Ajustes > Skills. Prendidas de fábrica: solo trabajan cuando les pides algo. */
+    var skillImagen: Boolean
+        get() = p.getBoolean("skill_imagen", true)
+        set(v) = p.edit().putBoolean("skill_imagen", v).apply()
+    var skillVideo: Boolean
+        get() = p.getBoolean("skill_video", true)
+        set(v) = p.edit().putBoolean("skill_video", v).apply()
+    /** El video que ya se pidió y sigue en camino (JSON, sin key). "" = ninguno */
+    var videoPendiente: String
+        get() = s("video_pendiente", "")
+        set(v) = put("video_pendiente", v)
     /** Picaste "USAR MODO SIN CEREBRO": ya no sale la pantalla de descarga */
     var sinCerebro: Boolean
         get() = p.getBoolean("sin_cerebro", false)

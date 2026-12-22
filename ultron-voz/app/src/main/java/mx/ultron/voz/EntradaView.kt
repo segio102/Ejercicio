@@ -1,5 +1,6 @@
 package mx.ultron.voz
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -15,6 +16,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.SweepGradient
 import android.graphics.Typeface
+import android.os.SystemClock
 import android.util.FloatProperty
 import android.view.View
 import java.util.Random
@@ -28,13 +30,15 @@ import kotlin.math.sin
  *   0 a 1 s  anillos dorados que giran y se cierran
  *   1 a 2 s  una llamita que se abre en loto de fuego de 6 pétalos y explota
  *   2 a 3 s  sale ULTRON con el ojo encendido, su nombre, y un flash rojo
+ *
+ * Con [esperando] solo es el loto en llamas, abriendo y cerrando mientras se ve ("Generando tu video, jefe... 🔥").
  */
-class EntradaView(ctx: Context) : View(ctx) {
+class EntradaView(ctx: Context, private val esperando: Boolean = false) : View(ctx) {
     companion object {
         const val DURA = 3f
         val SEGUNDO = object : FloatProperty<EntradaView>("segundo") {
             override fun get(v: EntradaView) = v.t
-            override fun setValue(v: EntradaView, x: Float) { v.t = x; v.invalidate() }
+            override fun setValue(v: EntradaView, x: Float) { v.t = x; v.reloj = x; v.invalidate() }
         }
         private const val ORO = 0xFFFFD700.toInt()
         private const val NARANJA = 0xFFFFA500.toInt()
@@ -43,6 +47,8 @@ class EntradaView(ctx: Context) : View(ctx) {
     }
 
     private var t = 0f
+    /** Lo que mueve las llamas y las chispas. En la entrada es igual a [t]; esperando, sigue corriendo. */
+    private var reloj = 0f
     private var cx = 0f; private var cy = 0f; private var u = 0f
     private val suma = PorterDuffXfermode(PorterDuff.Mode.ADD)
     private val m = Matrix()
@@ -143,7 +149,7 @@ class EntradaView(ctx: Context) : View(ctx) {
         if (a <= 0) return
         val s = u * (1.35f - 0.35f * frena(va(0.25f, 1.2f)) + 0.9f * va(1.9f, 2.3f))
         c.save()
-        c.translate(cx, cy); c.rotate(-35 * t - 40 * t * t); c.scale(s, s)
+        c.translate(cx, cy); c.rotate(if (esperando) -38 * reloj else -35 * t - 40 * t * t); c.scale(s, s)
         for ((i, g) in arcos.withIndex()) {
             c.save(); c.rotate(g)
             val k = 0.86f + 0.14f * (i % 3) / 2f
@@ -194,7 +200,7 @@ class EntradaView(ctx: Context) : View(ctx) {
     private val m2 = Matrix()
 
     private fun pintarPetalo(c: Canvas, giro: Float, largo: Float, ancho: Float, a: Float, i: Int) {
-        val baila = sin(t * 17f + i * 1.9f) * 0.05f
+        val baila = sin(reloj * 17f + i * 1.9f) * 0.05f
         val lado = if (giro < 0) -1f else 1f             // la punta siempre se dobla hacia afuera
         c.save()
         c.translate(cx, cy + u * 0.16f); c.rotate(giro + baila * 40)
@@ -204,7 +210,7 @@ class EntradaView(ctx: Context) : View(ctx) {
         c.scale(0.60f, 0.84f); pDentro.alpha = alfa(a * 0.75f); c.drawPath(hoja, pDentro)
         c.restore()
         // Orilla y venas encendidas, parpadeando como brasa
-        val arde = 0.75f + 0.25f * sin(t * 31f + i * 2.3f)
+        val arde = 0.75f + 0.25f * sin(reloj * 31f + i * 2.3f)
         m2.setScale(1f, largo); orilla.setLocalMatrix(m2); pOrilla.shader = orilla
         hoja.transform(m, trazo)
         pOrilla.alpha = alfa(a * 0.22f); pOrilla.strokeWidth = u * 0.034f; c.drawPath(trazo, pOrilla)
@@ -224,7 +230,7 @@ class EntradaView(ctx: Context) : View(ctx) {
         val abre = suave(va(1.32f, 1.88f))
         val sale = 1 - va(1.96f, 2.18f)
         val explota = va(1.9f, 2.2f)
-        val tiembla = 1 + 0.05f * sin(t * 41f)
+        val tiembla = 1 + 0.05f * sin(reloj * 41f)
 
         // Luz detrás
         mancha(c, pNucleo, cx, cy + u * 0.04f, u * (0.10f + 0.75f * crece) * tiembla, 0.55f * nace * sale)
@@ -241,10 +247,10 @@ class EntradaView(ctx: Context) : View(ctx) {
         c.translate(cx, cy + u * 0.18f)
         for (j in 0..8) {
             val orden = (j - 4) / 4f
-            val vive = 0.5f + 0.5f * sin(t * (13f + j * 1.7f) + j * 2.4f)
+            val vive = 0.5f + 0.5f * sin(reloj * (13f + j * 1.7f) + j * 2.4f)
             val h = largo * (1.10f - 0.42f * orden * orden) * (0.72f + 0.38f * vive)
             c.save()
-            c.rotate(orden * (8f + 66f * abre) + 6f * sin(t * 15f + j * 2.4f))
+            c.rotate(orden * (8f + 66f * abre) + 6f * sin(reloj * 15f + j * 2.4f))
             val lado = if (j % 2 == 0) 1f else -1f
             c.scale(h * lado * (0.34f - 0.10f * kotlin.math.abs(orden)), h)
             pLlama.alpha = alfa(seVe * (0.35f + 0.35f * vive) * (1f - 0.45f * kotlin.math.abs(orden))); c.drawPath(lengua, pLlama)
@@ -270,12 +276,13 @@ class EntradaView(ctx: Context) : View(ctx) {
 
     private fun pintarChispas(c: Canvas) {
         for (s in chispas) {
-            val v = t - s.nace
+            var v = reloj - s.nace
+            if (esperando && v > 0) v %= s.vive + 0.9f          // vuelve a salir
             if (v < 0 || v > s.vive) continue
             val k = v / s.vive
             val x = cx + u * (s.x + s.vx * v + 0.05f * sin(v * 9 + s.fase))
             val y = cy + u * (0.12f - s.vy * v * (1 + 0.5f * k))
-            mancha(c, if (s.nace > 2.05f) pBrasita else pChispa, x, y, u * s.r * (1.2f - 0.7f * k), (1 - k) * minOf(1f, v * 14))
+            mancha(c, if (s.nace > 2.05f && !esperando) pBrasita else pChispa, x, y, u * s.r * (1.2f - 0.7f * k), (1 - k) * minOf(1f, v * 14))
         }
         val e = va(1.93f, 2.6f)
         if (e <= 0f || e >= 1f) return
@@ -308,7 +315,7 @@ class EntradaView(ctx: Context) : View(ctx) {
     }
 
     // ================= 2 a 3 s: ULTRON =================
-    private val ultron = BitmapFactory.decodeResource(resources, R.drawable.ultron_entrada)
+    private val ultron by lazy { BitmapFactory.decodeResource(resources, R.drawable.ultron_entrada) }
     // Se suma a la luz: el negro de la foto no tapa nada y no se ve su orilla
     private val pUltron = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { xfermode = suma }
     private val brillo = BrilloOjo()
@@ -322,7 +329,7 @@ class EntradaView(ctx: Context) : View(ctx) {
         caja.set(cx - w / 2, fotoY - h / 2, cx + w / 2, fotoY + h / 2)
         pUltron.alpha = alfa(a); c.drawBitmap(ultron, null, caja, pUltron)
         // El ojo prende fuerte de golpe y se queda ardiendo
-        val f = va(2.12f, 2.34f) * (1 - 0.32f * va(2.4f, 2.7f)) + 0.12f * sin(t * 26f) * va(2.4f, 2.6f)
+        val f = va(2.12f, 2.34f) * (1 - 0.32f * va(2.4f, 2.7f)) + 0.12f * sin(reloj * 26f) * va(2.4f, 2.6f)
         brillo.pintar(c, caja.left + w * OJO.x, caja.top + h * OJO.y, w * OJO.largo, OJO.angulo, OJO.alto, f)
     }
 
@@ -348,6 +355,11 @@ class EntradaView(ctx: Context) : View(ctx) {
         if (w == 0 || h == 0) return
         u = minOf(w / 2f, h * 0.30f)
         cx = w / 2f; cy = h * 0.42f
+        if (esperando) {
+            u = minOf(w / 2f, h * 0.52f); cy = h * 0.58f
+            pFondo.shader = RadialGradient(cx, cy, w * 0.6f, 0xFF1A0000.toInt(), 0xFF000000.toInt(), Shader.TileMode.CLAMP)
+            return
+        }
         pFondo.shader = RadialGradient(cx, cy, maxOf(w, h) * 0.62f, 0xFF1A0000.toInt(), 0xFF000000.toInt(), Shader.TileMode.CLAMP)
         fotoH = minOf(h * 0.64f, w * 0.94f * ultron.height / ultron.width)
         fotoW = fotoH * ultron.width / ultron.height
@@ -379,5 +391,25 @@ class EntradaView(ctx: Context) : View(ctx) {
         pintarNombre(c)
         val rojo = va(2.8f, 2.92f)
         if (rojo > 0f) c.drawColor(Color.argb(alfa(0.32f * rojo), 230, 0, 0))
+    }
+
+    // ================= Esperando: el loto respira =================
+    private var anim: ValueAnimator? = null
+    private var desde = 0L
+
+    private fun respirar(seg: Float) { reloj = 2f + seg; t = 1.66f - 0.20f * cos(seg * 2.2f); invalidate() }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (!esperando) return
+        anim?.cancel(); anim = null
+        if (!isVisible) return
+        if (desde == 0L) desde = SystemClock.uptimeMillis()
+        respirar(1.2f + (SystemClock.uptimeMillis() - desde) / 1000f)
+        anim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1000; repeatCount = ValueAnimator.INFINITE
+            addUpdateListener { respirar(1.2f + (SystemClock.uptimeMillis() - desde) / 1000f) }
+            start()
+        }
     }
 }

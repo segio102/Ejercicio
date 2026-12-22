@@ -4,16 +4,13 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.ImageDecoder
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import android.media.ExifInterface
 import android.net.Uri
-import android.os.Build
 import android.util.Log
 import java.io.File
 
@@ -45,7 +42,7 @@ object FotoUltron {
 
     /** Copia la foto escogida, cuadrada y chica. Fuera del hilo principal. false = no se pudo leer. */
     fun guardar(ctx: Context, uri: Uri): Boolean = try {
-        val b = leer(ctx, uri)
+        val b = cuadrada(Galeria.leer(ctx, uri, LADO * 2))
         val tmp = File(ctx.filesDir, "foto_ultron.tmp")
         @Suppress("DEPRECATION")
         tmp.outputStream().use { b.compress(Bitmap.CompressFormat.WEBP, 90, it) }
@@ -56,34 +53,11 @@ object FotoUltron {
     fun cambio() { actual = null; version++ }
     fun original(ctx: Context) { archivo(ctx).delete(); cambio() }
 
-    private fun leer(ctx: Context, uri: Uri): Bitmap = if (Build.VERSION.SDK_INT >= 28) leerNuevo(ctx, uri) else leerAndroid8(ctx, uri)
-
-    private fun leerNuevo(ctx: Context, uri: Uri): Bitmap =
-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
-            val w = info.size.width; val h = info.size.height
-            val k = LADO / minOf(w, h).toFloat()
-            val nw = maxOf(LADO, Math.round(w * k)); val nh = maxOf(LADO, Math.round(h * k))
-            d.setTargetSize(nw, nh)
-            val x = (nw - LADO) / 2; val y = (nh - LADO) / 2
-            d.crop = android.graphics.Rect(x, y, x + LADO, y + LADO)
-            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-        }
-
-    /** A mano, y enderezando la foto */
-    private fun leerAndroid8(ctx: Context, uri: Uri): Bitmap {
-        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }
-        o.inJustDecodeBounds = false
-        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, minOf(o.outWidth, o.outHeight) / LADO)))
-        val b = ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }!!
-        val giro = try {
-            ctx.contentResolver.openInputStream(uri)!!.use {
-                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> 0f }
-            }
-        } catch (_: Exception) { 0f }
+    /** Cuadrada, del centro */
+    private fun cuadrada(b: Bitmap): Bitmap {
         val l = minOf(b.width, b.height)
-        val m = Matrix().apply { postScale(LADO / l.toFloat(), LADO / l.toFloat()); postRotate(giro) }
-        return Bitmap.createBitmap(b, (b.width - l) / 2, (b.height - l) / 2, l, l, m, true)
+        val k = LADO / l.toFloat()
+        return Bitmap.createBitmap(b, (b.width - l) / 2, (b.height - l) / 2, l, l, Matrix().apply { setScale(k, k) }, true)
     }
 
     /** Busca lo más rojo y brillante de la foto. null = no hay un ojo rojo claro (entonces brilla el aro) */

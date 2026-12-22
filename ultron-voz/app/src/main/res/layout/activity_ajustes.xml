@@ -112,6 +112,73 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- ===== SKILLS: imagen y video ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="Skills" android:textAllCaps="true" />
+            <Switch
+                android:id="@+id/swSkillImagen"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Imagen" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="0dp"
+                android:text="&quot;Hazme una imagen de un dragón rojo&quot;. Gratis y sin key, con internet. Se guarda en tu Galería, en ULTRON."
+                android:textColor="#AAAAAA"
+                android:textSize="13sp" />
+            <Switch
+                android:id="@+id/swSkillVideo"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Video" />
+            <TextView android:id="@+id/estadoSkillVideo" style="@style/Etiqueta" android:layout_marginTop="0dp" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="&quot;Hazme un video de un dragón volando&quot;. Ocupa tu API Key, y el servicio te cobra cada video."
+                android:textColor="#AAAAAA"
+                android:textSize="13sp" />
+
+            <TextView style="@style/Titulo" android:layout_marginTop="20dp" android:text="API Keys" />
+            <RadioGroup
+                android:id="@+id/cualesSkill"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+            <TextView android:id="@+id/dondeSkill" style="@style/Etiqueta" android:labelFor="@+id/keySkill" android:textColor="#AAAAAA" android:textSize="14sp" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <EditText
+                    android:id="@+id/keySkill"
+                    style="@style/Caja"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:hint="Pega aquí tu key"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
+                <Button
+                    android:id="@+id/btnVerSkill"
+                    android:layout_width="56dp"
+                    android:layout_height="52dp"
+                    android:backgroundTint="#330000"
+                    android:text="👁"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Se guarda cifrada en tu cel y solo se la mando a su servicio. Si me pides animar una foto, esa foto se le manda. La de Pollinations también rehace tus fotos con IA (también se le mandan)."
+                android:textColor="#AAAAAA"
+                android:textSize="13sp" />
+            <Button android:id="@+id/btnGuardarSkill" style="@style/BotonPrin" android:text="Guardar Key" />
+            <Button android:id="@+id/btnBorrarSkill" style="@style/BotonSec" android:text="Borrar Key" />
+        </LinearLayout>
+
         <!-- ===== AVISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="AVISOS" />

@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 6.2
+# Resumen ULTRON Voz: de la 4.5 a la 6.3
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.2 (versionCode 34), la "V4" con cerebro en el cel y Turbo Groq opcional
+- **Versión actual:** 6.3 (versionCode 35), la "V4" con cerebro en el cel, Turbo Groq opcional y skills de imagen y video
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -39,6 +39,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.0 | **Cerebro en el cel** (V4): piensa sin internet, sin key y sin cuenta (`UltronBrainLocal.kt`, motor LiteRT-LM de Google). Se descarga una vez por WiFi: LISTO (Gemma 4 E2B, 2.5 GB, el recomendado) o LIGERO (LFM2.5 1.2B, 1.2 GB, solo si falta espacio: gasta más RAM). Groq y su key, borrados. Fish queda opcional, solo para la voz. Ajustes > 🧠 CEREBRO: estado, borrar y creatividad. **Avisos**: "avísame a las 8 que tome agua" manda la notificación aunque ULTRON esté cerrado y te lo repite al abrirlo. Ajustes > AVISOS: switch y "Probar aviso". |
 | 6.1 | **Cerebro híbrido**: LOCAL de siempre (default) y **Turbo Groq** opcional con tu key. Ajustes > Cerebro Turbo Groq: key con ojito, Guardar, Probar, Borrar e interruptor (apagado de fábrica). La key va cifrada (EncryptedSharedPreferences), nunca en el código ni en el log. Usa `openai/gpt-oss-120b` y luego `gpt-oss-20b`, porque Groq apagó `llama-3.3-70b-versatile` y `llama-3.1-8b-instant` el 16 de agosto de 2026. Si falla, no hay internet o se acaba la cuota, avisa una vez y el local contesta la misma pregunta. Puntito verde TURBO GROQ o azul CEREBRO LOCAL arriba del chat. "Usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?". A Groq solo le llega lo que platicas con el turbo prendido, nunca lo que le dijiste al local. |
 | 6.2 | **Icono, foto y entrada nuevos** con la foto de ULTRON de Sergio. Icono adaptativo sobre negro #000000 (`ic_launcher` e `ic_launcher_round` en todas las densidades; se rehace con `graficos/hacer_icono.py`). En el chat y en Ajustes > Perfil, la foto redonda (`AvatarView`): no se mueve, solo brilla el ojo, y más fuerte cuando habla. [Cambiar foto] abre la galería sin pedir permiso, la foto se queda en el cel y se puede volver a la original. `SplashActivity` + `EntradaView`: 3 s con Canvas, anillos dorados, loto de fuego de 6 pétalos y ULTRON; un toque la salta y no se repite al regresar. El ojo que late sigue igual en la pantalla de bloqueo. |
+| 6.3 | **Skills de imagen y video** (`ultron-voz/skills/imagen/SKILL.md` y `skills/video/SKILL.md` dicen qué hace cada una). **Imagen:** "hazme una imagen de…" con Pollinations gratis y sin key; sale en grande en el chat, se guarda en Galería > ULTRON y pregunta "¿Te la hago otra vez o te la cambio, jefe?". Botón 🖼 para mandar una foto: "hazla estilo ULTRON" se hace en el cel (`EstiloUltron`), o con IA si hay key de Pollinations. **Video:** "hazme un video de…" y "anímame esto" con la key de Pollinations, Runway, Replicate o Pika; 5 s, o 10 si pide más; loto en llamas mientras se hace, Play y Guardar, y se guarda en ULTRON > Videos. Si se cierra la app a la mitad, al abrirla lo sigue esperando y no se paga doble. **Ajustes > Skills:** interruptor para cada una y las API Keys cifradas (`Llaves`). Los servicios no se pudieron probar en vivo desde la compu: solo con servidores de mentiras hechos según su documentación. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -55,6 +56,8 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Notas:** "apúntame…", "¿qué me apuntaste?"
 - **Modos:** "ponme modo foco 1 hora", "quítame modo foco"
 - **Escuela:** "hazme un cuestionario de historia"
+- **Imágenes:** "hazme una imagen de un dragón rojo", "dibújame…", y luego "otra vez" o "ponle lentes"; con una foto del 🖼, "hazla estilo ULTRON"
+- **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
 - **Despertador:** "despiértame mañana a las 6 con mi resumen"
 - **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"
 - **Anti-Robo:** "probar alarma", "probar bloqueo", "probar cara", "cambiar frase", "cambiar alarma", "me robaron"
@@ -65,6 +68,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 
 - Nada de screenshots. La huella de voz y las notas se quedan en el cel; los mensajes también, y solo en memoria.
 - Nunca inventa contactos, mensajes, eventos ni ubicación.
+- Skills: a internet solo sale lo que pides dibujar o animar. Una foto tuya solo sale si pides animarla, o si pides el estilo ULTRON teniendo key de Pollinations (que la sube a un link suyo). Las keys van cifradas y cada una solo a su servicio.
 - El Anti-Robo es solo para tu cel:
   - Todo se ve en pantalla.
   - No toma fotos, no borra datos (para eso está Encontrar mi dispositivo de Google) y no impide apagar.

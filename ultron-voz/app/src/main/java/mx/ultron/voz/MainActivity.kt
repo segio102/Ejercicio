@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private var cerebroVisto: Cerebro.Cual? = null
     private lateinit var tapa: View
     private lateinit var pantalla: PantallaCerebro
+    private val media by lazy { ChatMedia(this) }
     private var yaSaludo = false
     private val relojR = Runnable { revisarCerebro() }
 
@@ -69,6 +70,9 @@ class MainActivity : Activity() {
         }
 
         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
+        findViewById<Button>(R.id.btnFoto).setOnClickListener {
+            if (!Galeria.escoger(this, ChatMedia.PEDIR_FOTO)) Toast.makeText(this, "No encontré tu galería.", Toast.LENGTH_SHORT).show()
+        }
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
@@ -111,6 +115,7 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); return }
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
         btnEscucha.postDelayed({ pintarEstado() }, 400)
     }
@@ -119,6 +124,7 @@ class MainActivity : Activity() {
         super.onResume()
         Sistema.appVisible = true
         Historial.oyente(alCambiar)
+        SkillVideo.retomar(this)      // ¿quedó un video en camino?
         pintar()
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
@@ -232,6 +238,12 @@ class MainActivity : Activity() {
         entrada.postDelayed({ Comandos.procesar(this, t) }, 400)
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == ChatMedia.PEDIR_FOTO && resultCode == RESULT_OK) Skills.fotoElegida(this, data)
+    }
+
     private fun enviar() {
         val t = entrada.text.toString().trim()
         if (t.isEmpty()) return
@@ -246,6 +258,7 @@ class MainActivity : Activity() {
         val lista = Historial.todos()
         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
         for (m in lista) {
+            if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m)); continue }
             burbuja(m.texto, m.rol == "user")
             if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
@@ -258,7 +271,8 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
         if (Historial.pensando) burbuja("Pensando…", false)
-        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        Historial.trabajando?.let { mensajes.addView(media.esperando(it)) }
+        scroll.post { scroll.smoothScrollTo(0, mensajes.height) }      // fullScroll le quitaba el foco a lo que escribes
     }
 
     /** 📅 "Ver en Calendario" y "Borrar" (pregunta antes de borrar) */

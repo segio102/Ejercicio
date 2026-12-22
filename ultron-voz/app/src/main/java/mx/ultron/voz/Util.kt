@@ -91,6 +91,60 @@ object Red {
         } finally { c.disconnect() }
     }
 
+    /**
+     * Baja a un archivo. Si el servicio manda a otra dirección, la key no va con él: solo la ve su dueño.
+     * cuerpo = el tipo de archivo, o lo que dijo el servicio si falló.
+     */
+    fun bajar(url: String, headers: Map<String, String>, destino: java.io.File, maximo: Long, espera: Int): Respuesta {
+        var u = URL(url)
+        var h = headers
+        repeat(5) {
+            if (u.protocol != "https") throw java.io.IOException("Dirección sin candado")
+            val c = abrir(u.toString(), "GET", h)
+            try {
+                c.instanceFollowRedirects = false
+                c.readTimeout = espera
+                val code = c.responseCode
+                val otra = if (code in 300..399) c.getHeaderField("Location") else null
+                if (otra != null) { val n = URL(u, otra); if (n.host != u.host) h = emptyMap(); u = n; return@repeat }
+                if (code !in 200..299) return Respuesta(code, String(leer(c).second, Charsets.UTF_8).take(2000), c.getHeaderField("retry-after")?.toDoubleOrNull()?.toLong())
+                var van = 0L
+                destino.outputStream().use { s ->
+                    c.inputStream.use { e ->
+                        val b = ByteArray(64 * 1024)
+                        while (true) { val n = e.read(b); if (n < 0) break; van += n; if (van > maximo) throw java.io.IOException("Archivo muy grande"); s.write(b, 0, n) }
+                    }
+                }
+                return Respuesta(code, c.getHeaderField("Content-Type") ?: "", null)
+            } finally { c.disconnect() }
+        }
+        throw java.io.IOException("Demasiadas vueltas")
+    }
+
+    /** POST sin seguir redirecciones: la key no va a otro lado. Con [tipo] se mandan archivos. */
+    fun postSkill(url: String, headers: Map<String, String>, cuerpo: ByteArray, tipo: String = "application/json; charset=utf-8", espera: Int = 60000): Respuesta {
+        val c = abrir(url, "POST", headers)
+        try {
+            c.instanceFollowRedirects = false
+            c.readTimeout = espera
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", tipo)
+            c.setFixedLengthStreamingMode(cuerpo.size)
+            c.outputStream.use { it.write(cuerpo) }
+            val (code, b) = leer(c)
+            return Respuesta(code, String(b, Charsets.UTF_8), c.getHeaderField("retry-after")?.toDoubleOrNull()?.toLong())
+        } finally { c.disconnect() }
+    }
+
+    fun getSkill(url: String, headers: Map<String, String>): Respuesta {
+        val c = abrir(url, "GET", headers)
+        try {
+            c.instanceFollowRedirects = false
+            val (code, b) = leer(c)
+            return Respuesta(code, String(b, Charsets.UTF_8), c.getHeaderField("retry-after")?.toDoubleOrNull()?.toLong())
+        } finally { c.disconnect() }
+    }
+
     fun get(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, String> {
         val c = abrir(url, "GET", headers)
         try {

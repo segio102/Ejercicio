@@ -121,12 +121,17 @@ object Comandos {
     }
 
     /** Solo dijiste "Oye ULTRON": contesta y espera el comando 10 segundos (contados al terminar de hablar) */
-    fun esperarComando() {
+    fun esperarComando() = Voz.decir(A_SUS_ORDENES, alTerminar = esperar())
+
+    /** Contesta y te escucha 10 segundos sin que repitas la palabra clave: "¿Te la hago otra vez o te la cambio, jefe?" */
+    fun responderYEsperar(t: String) = responder(t, esperar())
+
+    private fun esperar(): () -> Unit {
         esperandoComando = true
         limiteComando = Long.MAX_VALUE
         val turno = ++turnoComando
-        Voz.decir(A_SUS_ORDENES) {
-            if (turno != turnoComando || !esperandoComando) return@decir
+        return fin@{
+            if (turno != turnoComando || !esperandoComando) return@fin
             limiteComando = SystemClock.elapsedRealtime() + WakeWord.VENTANA_MS
             vencer(WakeWord.VENTANA_MS, 0) { if (turno == turnoComando) esperandoComando = false }   // se vuelve a dormir
         }
@@ -148,7 +153,7 @@ object Comandos {
     }
 
     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
-    private fun preguntarCual(pregunta: String, siNo: String = "No lo mandé.", alContestar: (String, String) -> Unit) {
+    fun preguntarCual(pregunta: String, siNo: String = "No lo mandé.", alContestar: (String, String) -> Unit) {
         esperandoComando = false
         confirmar = null; corregir = null
         elegirResp = alContestar
@@ -248,6 +253,9 @@ object Comandos {
 
         // ----- "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" -----
         Cerebro.comando(ctx, c)?.let { usuario(); responder(it); return true }
+
+        // ----- "hazme una imagen de…", "hazme un video de…", "hazla estilo ULTRON", "anímame esto" -----
+        if (Skills.comando(ctx, original)) return true
 
         // ----- Dormir / despertar -----
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
@@ -1187,7 +1195,7 @@ object Comandos {
         mensajeOriginal(original.replace(EN_SPOTIFY, ""), normal).trimEnd('.', ',', ';', '!', '?', ' ')
 
     /** El texto con acentos tal como lo dijiste */
-    private fun mensajeOriginal(original: String, normal: String): String {
+    fun mensajeOriginal(original: String, normal: String): String {
         val nfc = Normalizer.normalize(original.trim(), Normalizer.Form.NFC)
         val palabras = normal.split(" ").size
         val orig = nfc.split(Regex("\\s+"))

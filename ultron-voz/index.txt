@@ -1,1066 +1,1951 @@
-ULTRON Voz 6.2 - PARCHE DESDE 6.1 (solo cambios, NO archivos completos)
+ULTRON Voz 6.3 - PARCHE DESDE 6.2 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
 - Las líneas con + se agregan y las que tienen - se quitan.
-- Las imágenes no caben en un texto: van en el APK y en el repo (abajo está dónde).
 
-ICONO:
-- mipmap-mdpi, hdpi, xhdpi, xxhdpi y xxxhdpi: ic_launcher.png, ic_launcher_round.png e ic_launcher_foreground.png (NUEVOS, con tu foto)
-- mipmap-anydpi-v26/ic_launcher.xml e ic_launcher_round.xml (NUEVOS): icono adaptativo, fondo negro #000000
-- AndroidManifest.xml: android:icon y android:roundIcon
-- graficos/hacer_icono.py (NUEVO): rehace todo desde graficos/foto_ultron_original.webp
+SKILLS:
+- skills/imagen/SKILL.md y skills/video/SKILL.md (NUEVOS): qué hace cada una
+- Skills.kt (NUEVO): entiende "hazme una imagen de…", "hazme un video de…", "hazla estilo ULTRON", "anímame esto"
+- SkillImagen.kt (NUEVO): Pollinations gratis, sin key. "otra vez" y "ponle lentes" la rehacen
+- EstiloUltron.kt (NUEVO): tu foto en negro y rojo, hecha en el cel
+- SkillVideo.kt (NUEVO): Pollinations, Runway, Replicate o Pika, con tu key
+- Galeria.kt (NUEVO): guarda en Galería > ULTRON y ULTRON > Videos
+- ChatMedia.kt (NUEVO): la imagen en grande, Play, Guardar y el loto mientras se hace
 
-FOTO DE PERFIL:
-- AvatarView.kt (NUEVO): la foto redonda. No se mueve; el ojo brilla suave y más fuerte cuando ULTRON habla
-- FotoUltron.kt (NUEVO): guarda la foto que escojas en tu cel y busca el ojo rojo
-- PerfilAjustes.kt (NUEVO) y activity_ajustes.xml: Ajustes > Perfil con [Cambiar foto] y [Volver a la foto original]
-- activity_main.xml y MainActivity.kt: el avatar donde estaba el ojo
-- drawable-nodpi/foto_ultron.webp (NUEVO)
+AJUSTES > SKILLS:
+- SkillsAjustes.kt (NUEVO) y activity_ajustes.xml: ON/OFF de cada skill y sección API Keys
+- Llaves.kt (NUEVO): las keys cifradas en tu cel
 
-ENTRADA "LOTO EN LLAMAS":
-- SplashActivity.kt (NUEVO): 3 segundos, un toque la salta, no se repite al regresar
-- EntradaView.kt (NUEVO): el dibujo con Canvas, sin video
-- values/styles_entrada.xml y values-v31/styles_entrada.xml (NUEVOS)
-- drawable-nodpi/ultron_entrada.webp (NUEVO)
+CHAT:
+- activity_main.xml y MainActivity.kt: botón 🖼 para mandar una foto
 
-NO cambió nada del cerebro, ni de Groq, ni de la voz.
+NO cambió nada del cerebro, ni de Groq, ni de la voz. Solo se agregó "imágenes y videos" a lo que contesta en "¿qué puedes hacer?" sin cerebro (UltronComandos.kt) y al manual.
 
 diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
-index 8987ee3..566a9d4 100644
+index 566a9d4..355fed3 100644
 --- a/ultron-voz/app/src/main/AndroidManifest.xml
 +++ b/ultron-voz/app/src/main/AndroidManifest.xml
-@@ -76,19 +76,27 @@
-         android:extractNativeLibs="true"
-         android:icon="@mipmap/ic_launcher"
-         android:label="@string/app_name"
-+        android:roundIcon="@mipmap/ic_launcher_round"
-         android:theme="@android:style/Theme.Material.NoActionBar">
+@@ -40,6 +40,8 @@
+     <uses-permission android:name="android.permission.VIBRATE" />
+     <!-- Pantalla de bloqueo: desbloquear con tu cara / huella (la biometría de Android, sin fotos) -->
+     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
++    <!-- Solo Android 8 y 9: guardar en tu Galería lo que hace la skill de imagen y video. Del 10 en adelante no hace falta. -->
++    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
  
-+        <!-- La entrada: 3 segundos y abre el chat -->
-         <activity
--            android:name=".MainActivity"
-+            android:name=".SplashActivity"
-             android:exported="true"
-             android:screenOrientation="portrait"
--            android:windowSoftInputMode="adjustResize">
-+            android:theme="@style/Entrada">
-             <intent-filter>
-                 <action android:name="android.intent.action.MAIN" />
-                 <category android:name="android.intent.category.LAUNCHER" />
-             </intent-filter>
-         </activity>
- 
-+        <activity
-+            android:name=".MainActivity"
-+            android:exported="true"
-+            android:screenOrientation="portrait"
-+            android:windowSoftInputMode="adjustResize" />
-+
-         <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
-         <activity
-             android:name=".ManualActivity"
+     <!-- Android 11+: para ver las apps que Ultron abre y los servicios de voz -->
+     <queries>
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+index 216b51e..78d0c18 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+@@ -62,6 +62,17 @@ object Ajustes {
+         get() = p.getBoolean("groq_activo", false)
+         set(v) = p.edit().putBoolean("groq_activo", v).apply()
+     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
++    /** Ajustes > Skills. Prendidas de fábrica: solo trabajan cuando les pides algo. */
++    var skillImagen: Boolean
++        get() = p.getBoolean("skill_imagen", true)
++        set(v) = p.edit().putBoolean("skill_imagen", v).apply()
++    var skillVideo: Boolean
++        get() = p.getBoolean("skill_video", true)
++        set(v) = p.edit().putBoolean("skill_video", v).apply()
++    /** El video que ya se pidió y sigue en camino (JSON, sin key). "" = ninguno */
++    var videoPendiente: String
++        get() = s("video_pendiente", "")
++        set(v) = put("video_pendiente", v)
+     /** Picaste "USAR MODO SIN CEREBRO": ya no sale la pantalla de descarga */
+     var sinCerebro: Boolean
+         get() = p.getBoolean("sin_cerebro", false)
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index c53692d..bcadd41 100644
+index bcadd41..3f0b7f6 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ -109,6 +109,7 @@ class AjustesActivity : Activity() {
-         }
+@@ -110,6 +110,7 @@ class AjustesActivity : Activity() {
  
          // ===== ANTI-ROBO =====
-+        perfil = PerfilAjustes(this)
+         perfil = PerfilAjustes(this)
++        SkillsAjustes(this)
          antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
          apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
          apps = AppsAjustes(this, findViewById(R.id.cajaApps)) { pintarSpotify() }
-@@ -179,6 +180,7 @@ class AjustesActivity : Activity() {
-     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-         super.onActivityResult(requestCode, resultCode, data)
-         if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
-+        if (requestCode == PerfilAjustes.PEDIR_FOTO && resultCode == RESULT_OK) perfil?.escogida(data)
-     }
- 
-     private var cerebro: CerebroAjustes? = null
-@@ -207,6 +209,7 @@ class AjustesActivity : Activity() {
- 
-     private var entrenando = false
-     private var antiRobo: AntiRoboAjustes? = null
-+    private var perfil: PerfilAjustes? = null
-     private var apagado: ApagadoAjustes? = null
-     private var apps: AppsAjustes? = null
- 
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AvatarView.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AvatarView.kt
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ChatMedia.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ChatMedia.kt
 new file mode 100644
-index 0000000..8038a09
+index 0000000..3eae5d5
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AvatarView.kt
-@@ -0,0 +1,126 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ChatMedia.kt
+@@ -0,0 +1,178 @@
 +package mx.ultron.voz
 +
-+import android.animation.Keyframe
-+import android.animation.ObjectAnimator
-+import android.animation.PropertyValuesHolder
-+import android.animation.ValueAnimator
-+import android.content.Context
-+import android.graphics.BitmapShader
-+import android.graphics.Canvas
++import android.Manifest
++import android.app.Activity
++import android.app.Dialog
++import android.content.res.ColorStateList
++import android.graphics.Bitmap
++import android.graphics.BitmapFactory
 +import android.graphics.Color
-+import android.graphics.Matrix
-+import android.graphics.Paint
-+import android.graphics.Path
-+import android.graphics.Shader
-+import android.util.AttributeSet
-+import android.util.FloatProperty
++import android.graphics.Outline
++import android.media.MediaMetadataRetriever
++import android.os.Build
++import android.util.LruCache
++import android.view.Gravity
 +import android.view.View
-+import android.view.animation.LinearInterpolator
++import android.view.ViewGroup
++import android.view.ViewOutlineProvider
++import android.widget.Button
++import android.widget.FrameLayout
++import android.widget.ImageView
++import android.widget.LinearLayout
++import android.widget.MediaController
++import android.widget.TextView
++import android.widget.Toast
++import android.widget.VideoView
++import java.io.File
 +
-+/**
-+ * El avatar de ULTRON: su foto, redonda. La foto no se mueve ni cambia; lo que brilla es el ojo:
-+ * un latido suave siempre y un parpadeo fuerte mientras habla. Solo se anima mientras se ve.
-+ */
-+class AvatarView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = null) : View(ctx, attrs) {
-+    private val dp = resources.displayMetrics.density
-+    private val pFoto = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-+    private val pAro = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-+    private val luz = BrilloOjo()
-+    private val circulo = Path()
-+    private var foto: FotoUltron.Foto? = null
-+    private var version = -1
-+    private var anim: ObjectAnimator? = null
-+    private var seVe = false
-+
-+    /** Cuánto brilla el ojo ahorita, 0 a 1 */
-+    var brillo = 0f
-+        private set(v) { field = v; invalidate() }
-+    private val BRILLO = object : FloatProperty<AvatarView>("brillo") {
-+        override fun get(v: AvatarView) = v.brillo
-+        override fun setValue(v: AvatarView, x: Float) { v.brillo = x }
++/** Las imágenes y los videos dentro del chat, y el loto mientras se hacen */
++class ChatMedia(private val a: Activity) {
++    companion object {
++        const val PEDIR_FOTO = 42
++        const val PEDIR_ALMACEN = 43
++        private val chicas = LruCache<String, Bitmap>(8)
 +    }
 +
-+    private companion object {
-+        // milisegundos y brillo
-+        val REPOSO = arrayOf(0 to 0f, 150 to 0.24f, 250 to 0.05f, 400 to 0.18f, 550 to 0f, 1500 to 0f)
-+        val HABLA = arrayOf(0 to 0.35f, 110 to 0.9f, 210 to 0.5f, 340 to 1f, 450 to 0.55f, 600 to 0.85f, 720 to 0.4f, 900 to 0.35f)
-+        val RAPIDO = arrayOf(0 to 0f, 75 to 1f, 150 to 0.2f, 225 to 0.9f, 350 to 0f)
++    private val dp = a.resources.displayMetrics.density
++    private val ancho = a.resources.displayMetrics.widthPixels - (24 * dp).toInt()
++    private fun px(x: Int) = (x * dp).toInt()
++
++    private fun redondear(v: View) {
++        v.outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, 18 * dp) }
++        v.clipToOutline = true
++    }
++    private fun texto(t: String, color: String, tam: Float) = TextView(a).apply { text = t; setTextColor(Color.parseColor(color)); textSize = tam }
++    private fun boton(t: String, hacer: () -> Unit) = Button(a).apply {
++        text = t; setTextColor(Color.WHITE); textSize = 14f; isAllCaps = false
++        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#550000"))
++        setOnClickListener { hacer() }
 +    }
 +
-+    private val alHablar: (Boolean) -> Unit = { animar() }
-+
-+    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES; contentDescription = "Foto de ULTRON" }
-+
-+    /** 2 destellos rápidos (el cerebro acaba de despertar) y sigue normal */
-+    fun acelerar() { if (seVe && !Voz.hablando) tocar(RAPIDO, 0) { animar() } }
-+
-+    /** Vuelve a leer la foto si la cambiaste */
-+    fun refrescar() {
-+        if (version == FotoUltron.version && foto != null) return
-+        version = FotoUltron.version
-+        foto = FotoUltron.foto(context)
-+        acomodar()
-+        invalidate()
-+    }
-+
-+    private fun animar() { if (seVe) tocar(if (Voz.hablando) HABLA else REPOSO, ValueAnimator.INFINITE, null) }
-+
-+    private fun tocar(puntos: Array<Pair<Int, Float>>, repetir: Int, alTerminar: (() -> Unit)?) {
-+        parar()
-+        val total = puntos.last().first
-+        val kf = puntos.map { (ms, v) -> Keyframe.ofFloat(ms / total.toFloat(), v) }.toTypedArray()
-+        val a = ObjectAnimator.ofPropertyValuesHolder(this, PropertyValuesHolder.ofKeyframe(BRILLO, *kf)).apply {
-+            duration = total.toLong(); interpolator = LinearInterpolator(); repeatCount = repetir
++    fun tarjeta(m: Mensaje): View {
++        val f = Skills.archivo(m.media)
++        val video = m.media.endsWith(".mp4")
++        val mia = m.rol == "user"
++        val caja = LinearLayout(a).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(if (mia) ancho * 55 / 100 else ancho, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8); gravity = if (mia) Gravity.END else Gravity.START }
 +        }
-+        anim = a
-+        if (alTerminar != null) a.addListener(object : android.animation.AnimatorListenerAdapter() {
-+            override fun onAnimationEnd(x: android.animation.Animator) { if (anim === a) { anim = null; alTerminar() } }
++        val w = if (mia) ancho * 55 / 100 else ancho
++        if (!f.exists()) {
++            caja.addView(texto(if (mia) "🖼 Foto" else "Ya no está en el chat. Búscala en tu Galería, carpeta ULTRON.", "#888888", 14f))
++            return caja
++        }
++        val marco = FrameLayout(a).apply { setBackgroundColor(Color.parseColor("#0A0000")); redondear(this) }
++        val img = ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = if (video) "Video: ${m.texto}" else m.texto.ifEmpty { "Tu foto" } }
++        marco.addView(img, FrameLayout.LayoutParams(-1, -1))
++        caja.addView(marco, LinearLayout.LayoutParams(-1, alto(f, video, w)))
++        poner(img, f, video, w)
++        if (video) {
++            marco.addView(texto("▶", "#FFFFFF", 34f).apply {
++                gravity = Gravity.CENTER
++                background = android.graphics.drawable.GradientDrawable().apply { shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.parseColor("#CCB00000")) }
++            }, FrameLayout.LayoutParams(px(72), px(72), Gravity.CENTER))
++            marco.contentDescription = "Reproducir video"
++            marco.setOnClickListener { verVideo(f) }
++        } else marco.setOnClickListener { verImagen(f) }
++        if (m.texto.isNotEmpty()) caja.addView(texto(m.texto, "#AAAAAA", 13f).apply { setPadding(px(6), px(6), px(6), 0); maxLines = 3 })
++        if (!mia && (video || Build.VERSION.SDK_INT < 29)) caja.addView(LinearLayout(a).apply {
++            if (video) addView(boton("▶ Play") { verVideo(f) }, LinearLayout.LayoutParams(0, px(48), 1f))
++            addView(boton("Guardar") { guardar(f, video) }, LinearLayout.LayoutParams(0, px(48), 1f))
 +        })
-+        a.start()
++        return caja
 +    }
 +
-+    private fun parar() { val a = anim; anim = null; a?.cancel(); brillo = 0f }
++    private fun alto(f: File, video: Boolean, w: Int): Int {
++        if (video) return w * 5 / 4
++        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++        BitmapFactory.decodeFile(f.path, o)
++        return if (o.outWidth <= 0) w / 2 else (w.toLong() * o.outHeight / o.outWidth).toInt().coerceIn(w / 3, w * 3 / 2)
++    }
++
++    private fun poner(v: ImageView, f: File, video: Boolean, w: Int) {
++        val clave = "${f.name}@$w"
++        chicas[clave]?.let { v.setImageBitmap(it); return }
++        Skills.hilo.execute {
++            val b = try { if (video) cuadro(f, w) else abrir(f, w) } catch (e: Throwable) { null } ?: return@execute
++            chicas.put(clave, b)
++            Skills.main.post { v.setImageBitmap(b) }
++        }
++    }
++
++    private fun abrir(f: File, w: Int): Bitmap? {
++        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++        BitmapFactory.decodeFile(f.path, o)
++        o.inJustDecodeBounds = false
++        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, o.outWidth / w)))
++        return BitmapFactory.decodeFile(f.path, o)
++    }
++
++    private fun cuadro(f: File, w: Int): Bitmap? {
++        val r = MediaMetadataRetriever()
++        try {
++            r.setDataSource(f.path)
++            val b = r.getFrameAtTime(500_000) ?: return null
++            val k = w / b.width.toFloat()
++            return if (k < 1) Bitmap.createScaledBitmap(b, w, maxOf(1, (b.height * k).toInt()), true) else b
++        } finally { r.release() }
++    }
++
++    private var falta: Pair<File, Boolean>? = null
++    /** Ya contestaste el permiso (Android 8 y 9): guarda la que habías picado */
++    fun conPermiso() { val x = falta ?: return; falta = null; if (Galeria.puedeGuardar(a)) guardar(x.first, x.second) }
++
++    private fun guardar(f: File, video: Boolean) {
++        if (!Galeria.puedeGuardar(a)) { falta = f to video; a.requestPermissions(arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE), PEDIR_ALMACEN); return }
++        val c = a.applicationContext
++        Skills.hilo.execute {
++            val bien = Galeria.guardar(c, f, video)
++            Skills.main.post { Toast.makeText(c, if (!bien) "No pude guardarlo" else if (video) "Está en tu Galería, en ULTRON > Videos" else "Está en tu Galería, en ULTRON", Toast.LENGTH_LONG).show() }
++        }
++    }
++
++    private fun pantalla(v: View, alCerrar: () -> Unit = {}) = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
++        setContentView(FrameLayout(a).apply {
++            setBackgroundColor(Color.BLACK)
++            addView(v, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
++            addView(boton("✕") { dismiss() }.apply { contentDescription = "Cerrar" }, FrameLayout.LayoutParams(px(56), px(56), Gravity.TOP or Gravity.END).apply { setMargins(0, px(24), px(8), 0) })
++        })
++        setOnDismissListener { alCerrar() }
++        show()
++    }
++
++    private fun verImagen(f: File) {
++        val v = ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = "Imagen" }
++        poner(v, f, false, a.resources.displayMetrics.widthPixels)
++        val d = pantalla(v)
++        v.setOnClickListener { d.dismiss() }
++    }
++
++    /** Mientras suena el video, ULTRON se calla y no escucha: si no, se oiría a sí mismo */
++    private fun verVideo(f: File) {
++        Voz.parar()
++        EscuchaService.instancia?.pausar()
++        val v = VideoView(a)
++        val marco = FrameLayout(a).apply { addView(v, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER)) }
++        val d = pantalla(marco) { v.stopPlayback(); EscuchaService.instancia?.reanudar() }
++        v.setMediaController(MediaController(a).apply { setAnchorView(v) })
++        v.setOnErrorListener { _, _, _ -> Toast.makeText(a, "Tu cel no pudo abrir ese video. Búscalo en tu Galería.", Toast.LENGTH_LONG).show(); d.dismiss(); true }
++        v.setOnPreparedListener { it.isLooping = true }
++        v.setVideoPath(f.path)
++        v.start()
++    }
++
++    // ================= Mientras se hace =================
++    private val dicho = texto("", "#FFD700", 17f).apply { gravity = Gravity.CENTER; setPadding(px(12), px(10), px(12), px(4)) }
++    private val espera by lazy {
++        LinearLayout(a).apply {
++            orientation = LinearLayout.VERTICAL
++            layoutParams = LinearLayout.LayoutParams(ancho, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) }
++            setBackgroundResource(R.drawable.tarjeta)
++            addView(EntradaView(a, esperando = true).apply { redondear(this); contentDescription = "Loto en llamas" }, LinearLayout.LayoutParams(-1, px(230)))
++            addView(dicho)
++            addView(boton("Cancelar") { Skills.cancelar() }, LinearLayout.LayoutParams(-2, px(48)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = px(8) })
++        }
++    }
++    /** Siempre es la misma tarjeta: el loto no vuelve a empezar cada vez que se pinta el chat */
++    fun esperando(t: String): View { dicho.text = t; (espera.parent as? ViewGroup)?.removeView(espera); return espera }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+index a446c99..be4f7d8 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ -121,12 +121,17 @@ object Comandos {
+     }
+ 
+     /** Solo dijiste "Oye ULTRON": contesta y espera el comando 10 segundos (contados al terminar de hablar) */
+-    fun esperarComando() {
++    fun esperarComando() = Voz.decir(A_SUS_ORDENES, alTerminar = esperar())
++
++    /** Contesta y te escucha 10 segundos sin que repitas la palabra clave: "¿Te la hago otra vez o te la cambio, jefe?" */
++    fun responderYEsperar(t: String) = responder(t, esperar())
++
++    private fun esperar(): () -> Unit {
+         esperandoComando = true
+         limiteComando = Long.MAX_VALUE
+         val turno = ++turnoComando
+-        Voz.decir(A_SUS_ORDENES) {
+-            if (turno != turnoComando || !esperandoComando) return@decir
++        return fin@{
++            if (turno != turnoComando || !esperandoComando) return@fin
+             limiteComando = SystemClock.elapsedRealtime() + WakeWord.VENTANA_MS
+             vencer(WakeWord.VENTANA_MS, 0) { if (turno == turnoComando) esperandoComando = false }   // se vuelve a dormir
+         }
+@@ -148,7 +153,7 @@ object Comandos {
+     }
+ 
+     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
+-    private fun preguntarCual(pregunta: String, siNo: String = "No lo mandé.", alContestar: (String, String) -> Unit) {
++    fun preguntarCual(pregunta: String, siNo: String = "No lo mandé.", alContestar: (String, String) -> Unit) {
+         esperandoComando = false
+         confirmar = null; corregir = null
+         elegirResp = alContestar
+@@ -249,6 +254,9 @@ object Comandos {
+         // ----- "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" -----
+         Cerebro.comando(ctx, c)?.let { usuario(); responder(it); return true }
+ 
++        // ----- "hazme una imagen de…", "hazme un video de…", "hazla estilo ULTRON", "anímame esto" -----
++        if (Skills.comando(ctx, original)) return true
++
+         // ----- Dormir / despertar -----
+         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
+             usuario(); Ajustes.escuchaActiva = false
+@@ -1187,7 +1195,7 @@ object Comandos {
+         mensajeOriginal(original.replace(EN_SPOTIFY, ""), normal).trimEnd('.', ',', ';', '!', '?', ' ')
+ 
+     /** El texto con acentos tal como lo dijiste */
+-    private fun mensajeOriginal(original: String, normal: String): String {
++    fun mensajeOriginal(original: String, normal: String): String {
+         val nfc = Normalizer.normalize(original.trim(), Normalizer.Form.NFC)
+         val palabras = normal.split(" ").size
+         val orig = nfc.split(Regex("\\s+"))
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt
+index 78fe2c7..efbe5ce 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt
+@@ -1,5 +1,6 @@
+ package mx.ultron.voz
+ 
++import android.animation.ValueAnimator
+ import android.content.Context
+ import android.graphics.BitmapFactory
+ import android.graphics.Canvas
+@@ -15,6 +16,7 @@ import android.graphics.RectF
+ import android.graphics.Shader
+ import android.graphics.SweepGradient
+ import android.graphics.Typeface
++import android.os.SystemClock
+ import android.util.FloatProperty
+ import android.view.View
+ import java.util.Random
+@@ -28,13 +30,15 @@ import kotlin.math.sin
+  *   0 a 1 s  anillos dorados que giran y se cierran
+  *   1 a 2 s  una llamita que se abre en loto de fuego de 6 pétalos y explota
+  *   2 a 3 s  sale ULTRON con el ojo encendido, su nombre, y un flash rojo
++ *
++ * Con [esperando] solo es el loto en llamas, abriendo y cerrando mientras se ve ("Generando tu video, jefe... 🔥").
+  */
+-class EntradaView(ctx: Context) : View(ctx) {
++class EntradaView(ctx: Context, private val esperando: Boolean = false) : View(ctx) {
+     companion object {
+         const val DURA = 3f
+         val SEGUNDO = object : FloatProperty<EntradaView>("segundo") {
+             override fun get(v: EntradaView) = v.t
+-            override fun setValue(v: EntradaView, x: Float) { v.t = x; v.invalidate() }
++            override fun setValue(v: EntradaView, x: Float) { v.t = x; v.reloj = x; v.invalidate() }
+         }
+         private const val ORO = 0xFFFFD700.toInt()
+         private const val NARANJA = 0xFFFFA500.toInt()
+@@ -43,6 +47,8 @@ class EntradaView(ctx: Context) : View(ctx) {
+     }
+ 
+     private var t = 0f
++    /** Lo que mueve las llamas y las chispas. En la entrada es igual a [t]; esperando, sigue corriendo. */
++    private var reloj = 0f
+     private var cx = 0f; private var cy = 0f; private var u = 0f
+     private val suma = PorterDuffXfermode(PorterDuff.Mode.ADD)
+     private val m = Matrix()
+@@ -143,7 +149,7 @@ class EntradaView(ctx: Context) : View(ctx) {
+         if (a <= 0) return
+         val s = u * (1.35f - 0.35f * frena(va(0.25f, 1.2f)) + 0.9f * va(1.9f, 2.3f))
+         c.save()
+-        c.translate(cx, cy); c.rotate(-35 * t - 40 * t * t); c.scale(s, s)
++        c.translate(cx, cy); c.rotate(if (esperando) -38 * reloj else -35 * t - 40 * t * t); c.scale(s, s)
+         for ((i, g) in arcos.withIndex()) {
+             c.save(); c.rotate(g)
+             val k = 0.86f + 0.14f * (i % 3) / 2f
+@@ -194,7 +200,7 @@ class EntradaView(ctx: Context) : View(ctx) {
+     private val m2 = Matrix()
+ 
+     private fun pintarPetalo(c: Canvas, giro: Float, largo: Float, ancho: Float, a: Float, i: Int) {
+-        val baila = sin(t * 17f + i * 1.9f) * 0.05f
++        val baila = sin(reloj * 17f + i * 1.9f) * 0.05f
+         val lado = if (giro < 0) -1f else 1f             // la punta siempre se dobla hacia afuera
+         c.save()
+         c.translate(cx, cy + u * 0.16f); c.rotate(giro + baila * 40)
+@@ -204,7 +210,7 @@ class EntradaView(ctx: Context) : View(ctx) {
+         c.scale(0.60f, 0.84f); pDentro.alpha = alfa(a * 0.75f); c.drawPath(hoja, pDentro)
+         c.restore()
+         // Orilla y venas encendidas, parpadeando como brasa
+-        val arde = 0.75f + 0.25f * sin(t * 31f + i * 2.3f)
++        val arde = 0.75f + 0.25f * sin(reloj * 31f + i * 2.3f)
+         m2.setScale(1f, largo); orilla.setLocalMatrix(m2); pOrilla.shader = orilla
+         hoja.transform(m, trazo)
+         pOrilla.alpha = alfa(a * 0.22f); pOrilla.strokeWidth = u * 0.034f; c.drawPath(trazo, pOrilla)
+@@ -224,7 +230,7 @@ class EntradaView(ctx: Context) : View(ctx) {
+         val abre = suave(va(1.32f, 1.88f))
+         val sale = 1 - va(1.96f, 2.18f)
+         val explota = va(1.9f, 2.2f)
+-        val tiembla = 1 + 0.05f * sin(t * 41f)
++        val tiembla = 1 + 0.05f * sin(reloj * 41f)
+ 
+         // Luz detrás
+         mancha(c, pNucleo, cx, cy + u * 0.04f, u * (0.10f + 0.75f * crece) * tiembla, 0.55f * nace * sale)
+@@ -241,10 +247,10 @@ class EntradaView(ctx: Context) : View(ctx) {
+         c.translate(cx, cy + u * 0.18f)
+         for (j in 0..8) {
+             val orden = (j - 4) / 4f
+-            val vive = 0.5f + 0.5f * sin(t * (13f + j * 1.7f) + j * 2.4f)
++            val vive = 0.5f + 0.5f * sin(reloj * (13f + j * 1.7f) + j * 2.4f)
+             val h = largo * (1.10f - 0.42f * orden * orden) * (0.72f + 0.38f * vive)
+             c.save()
+-            c.rotate(orden * (8f + 66f * abre) + 6f * sin(t * 15f + j * 2.4f))
++            c.rotate(orden * (8f + 66f * abre) + 6f * sin(reloj * 15f + j * 2.4f))
+             val lado = if (j % 2 == 0) 1f else -1f
+             c.scale(h * lado * (0.34f - 0.10f * kotlin.math.abs(orden)), h)
+             pLlama.alpha = alfa(seVe * (0.35f + 0.35f * vive) * (1f - 0.45f * kotlin.math.abs(orden))); c.drawPath(lengua, pLlama)
+@@ -270,12 +276,13 @@ class EntradaView(ctx: Context) : View(ctx) {
+ 
+     private fun pintarChispas(c: Canvas) {
+         for (s in chispas) {
+-            val v = t - s.nace
++            var v = reloj - s.nace
++            if (esperando && v > 0) v %= s.vive + 0.9f          // vuelve a salir
+             if (v < 0 || v > s.vive) continue
+             val k = v / s.vive
+             val x = cx + u * (s.x + s.vx * v + 0.05f * sin(v * 9 + s.fase))
+             val y = cy + u * (0.12f - s.vy * v * (1 + 0.5f * k))
+-            mancha(c, if (s.nace > 2.05f) pBrasita else pChispa, x, y, u * s.r * (1.2f - 0.7f * k), (1 - k) * minOf(1f, v * 14))
++            mancha(c, if (s.nace > 2.05f && !esperando) pBrasita else pChispa, x, y, u * s.r * (1.2f - 0.7f * k), (1 - k) * minOf(1f, v * 14))
+         }
+         val e = va(1.93f, 2.6f)
+         if (e <= 0f || e >= 1f) return
+@@ -308,7 +315,7 @@ class EntradaView(ctx: Context) : View(ctx) {
+     }
+ 
+     // ================= 2 a 3 s: ULTRON =================
+-    private val ultron = BitmapFactory.decodeResource(resources, R.drawable.ultron_entrada)
++    private val ultron by lazy { BitmapFactory.decodeResource(resources, R.drawable.ultron_entrada) }
+     // Se suma a la luz: el negro de la foto no tapa nada y no se ve su orilla
+     private val pUltron = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { xfermode = suma }
+     private val brillo = BrilloOjo()
+@@ -322,7 +329,7 @@ class EntradaView(ctx: Context) : View(ctx) {
+         caja.set(cx - w / 2, fotoY - h / 2, cx + w / 2, fotoY + h / 2)
+         pUltron.alpha = alfa(a); c.drawBitmap(ultron, null, caja, pUltron)
+         // El ojo prende fuerte de golpe y se queda ardiendo
+-        val f = va(2.12f, 2.34f) * (1 - 0.32f * va(2.4f, 2.7f)) + 0.12f * sin(t * 26f) * va(2.4f, 2.6f)
++        val f = va(2.12f, 2.34f) * (1 - 0.32f * va(2.4f, 2.7f)) + 0.12f * sin(reloj * 26f) * va(2.4f, 2.6f)
+         brillo.pintar(c, caja.left + w * OJO.x, caja.top + h * OJO.y, w * OJO.largo, OJO.angulo, OJO.alto, f)
+     }
+ 
+@@ -348,6 +355,11 @@ class EntradaView(ctx: Context) : View(ctx) {
+         if (w == 0 || h == 0) return
+         u = minOf(w / 2f, h * 0.30f)
+         cx = w / 2f; cy = h * 0.42f
++        if (esperando) {
++            u = minOf(w / 2f, h * 0.52f); cy = h * 0.58f
++            pFondo.shader = RadialGradient(cx, cy, w * 0.6f, 0xFF1A0000.toInt(), 0xFF000000.toInt(), Shader.TileMode.CLAMP)
++            return
++        }
+         pFondo.shader = RadialGradient(cx, cy, maxOf(w, h) * 0.62f, 0xFF1A0000.toInt(), 0xFF000000.toInt(), Shader.TileMode.CLAMP)
+         fotoH = minOf(h * 0.64f, w * 0.94f * ultron.height / ultron.width)
+         fotoW = fotoH * ultron.width / ultron.height
+@@ -380,4 +392,24 @@ class EntradaView(ctx: Context) : View(ctx) {
+         val rojo = va(2.8f, 2.92f)
+         if (rojo > 0f) c.drawColor(Color.argb(alfa(0.32f * rojo), 230, 0, 0))
+     }
++
++    // ================= Esperando: el loto respira =================
++    private var anim: ValueAnimator? = null
++    private var desde = 0L
++
++    private fun respirar(seg: Float) { reloj = 2f + seg; t = 1.66f - 0.20f * cos(seg * 2.2f); invalidate() }
 +
 +    override fun onVisibilityAggregated(isVisible: Boolean) {
 +        super.onVisibilityAggregated(isVisible)
-+        if (isVisible == seVe) return
-+        seVe = isVisible
-+        if (isVisible) { refrescar(); Voz.oyente(alHablar); animar() } else { Voz.quitarOyente(alHablar); parar() }
-+    }
-+
-+    // ================= Dibujo =================
-+    private var cx = 0f; private var cy = 0f; private var r = 0f
-+
-+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { acomodar() }
-+
-+    private fun acomodar() {
-+        cx = width / 2f; cy = height / 2f
-+        r = minOf(cx, cy) - 7 * dp
-+        val f = foto?.imagen ?: return
-+        if (r <= 0) return
-+        circulo.reset(); circulo.addCircle(cx, cy, r, Path.Direction.CW)
-+        pFoto.shader = BitmapShader(f, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-+            setLocalMatrix(Matrix().apply { setScale(2 * r / f.width, 2 * r / f.height); postTranslate(cx - r, cy - r) })
++        if (!esperando) return
++        anim?.cancel(); anim = null
++        if (!isVisible) return
++        if (desde == 0L) desde = SystemClock.uptimeMillis()
++        respirar(1.2f + (SystemClock.uptimeMillis() - desde) / 1000f)
++        anim = ValueAnimator.ofFloat(0f, 1f).apply {
++            duration = 1000; repeatCount = ValueAnimator.INFINITE
++            addUpdateListener { respirar(1.2f + (SystemClock.uptimeMillis() - desde) / 1000f) }
++            start()
 +        }
 +    }
-+
-+    override fun onDraw(c: Canvas) {
-+        val f = foto ?: return
-+        if (r <= 0) return
-+        c.drawCircle(cx, cy, r, pFoto)
-+        f.ojo?.let { o ->
-+            c.save()
-+            c.clipPath(circulo)
-+            luz.pintar(c, cx - r + 2 * r * o.x, cy - r + 2 * r * o.y, 2 * r * o.largo, o.angulo, o.alto, brillo)
-+            c.restore()
-+        }
-+        // El aro acompaña al ojo (y si tu foto no tiene ojo rojo, es lo que brilla)
-+        val fuerte = if (f.ojo == null) brillo else brillo * 0.6f
-+        pAro.color = Color.argb((70 * fuerte).toInt(), 255, 30, 20)
-+        pAro.strokeWidth = 11 * dp
-+        c.drawCircle(cx, cy, r, pAro)
-+        pAro.color = Color.rgb((130 + 125 * fuerte).toInt(), (12 + 40 * fuerte).toInt(), (12 + 30 * fuerte).toInt())
-+        pAro.strokeWidth = 2 * dp
-+        c.drawCircle(cx, cy, r, pAro)
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt
+ }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EstiloUltron.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EstiloUltron.kt
 new file mode 100644
-index 0000000..78fe2c7
+index 0000000..19a80a7
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EntradaView.kt
-@@ -0,0 +1,383 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EstiloUltron.kt
+@@ -0,0 +1,68 @@
 +package mx.ultron.voz
 +
-+import android.content.Context
-+import android.graphics.BitmapFactory
-+import android.graphics.Canvas
-+import android.graphics.Color
-+import android.graphics.LinearGradient
-+import android.graphics.Matrix
-+import android.graphics.Paint
-+import android.graphics.Path
-+import android.graphics.PorterDuff
-+import android.graphics.PorterDuffXfermode
-+import android.graphics.RadialGradient
-+import android.graphics.RectF
-+import android.graphics.Shader
-+import android.graphics.SweepGradient
-+import android.graphics.Typeface
-+import android.util.FloatProperty
-+import android.view.View
-+import java.util.Random
-+import kotlin.math.cos
-+import kotlin.math.hypot
-+import kotlin.math.pow
-+import kotlin.math.sin
-+
-+/**
-+ * La entrada de ULTRON, dibujada con Canvas (sin video):
-+ *   0 a 1 s  anillos dorados que giran y se cierran
-+ *   1 a 2 s  una llamita que se abre en loto de fuego de 6 pétalos y explota
-+ *   2 a 3 s  sale ULTRON con el ojo encendido, su nombre, y un flash rojo
-+ */
-+class EntradaView(ctx: Context) : View(ctx) {
-+    companion object {
-+        const val DURA = 3f
-+        val SEGUNDO = object : FloatProperty<EntradaView>("segundo") {
-+            override fun get(v: EntradaView) = v.t
-+            override fun setValue(v: EntradaView, x: Float) { v.t = x; v.invalidate() }
-+        }
-+        private const val ORO = 0xFFFFD700.toInt()
-+        private const val NARANJA = 0xFFFFA500.toInt()
-+        /** Dónde está el ojo en ultron_entrada.webp */
-+        private val OJO = Ojo(0.56f, 0.438f, 0.16f, 30f, 0.42f)
-+    }
-+
-+    private var t = 0f
-+    private var cx = 0f; private var cy = 0f; private var u = 0f
-+    private val suma = PorterDuffXfermode(PorterDuff.Mode.ADD)
-+    private val m = Matrix()
-+    private val caja = RectF()
-+
-+    /** Qué tanto va de [a] a [b] segundos: 0 a 1 */
-+    private fun va(a: Float, b: Float) = ((t - a) / (b - a)).coerceIn(0f, 1f)
-+    private fun suave(x: Float) = x * x * (3 - 2 * x)
-+    private fun frena(x: Float) = 1 - (1 - x).pow(3)
-+    private fun alfa(x: Float) = (x.coerceIn(0f, 1f) * 255).toInt()
-+
-+    // ================= Pinceles =================
-+    private val pFondo = Paint()
-+    /** Una luz redonda que se apaga poco a poco, sin que se note dónde acaba */
-+    private fun luz(centro: Int, medio: Int, orilla: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-+        fun con(color: Int, a: Int) = (color and 0xFFFFFF) or (a shl 24)
-+        shader = RadialGradient(0f, 0f, 1f, intArrayOf(centro, con(medio, 215), con(medio, 105), con(orilla, 38), con(orilla, 0)),
-+            floatArrayOf(0f, 0.16f, 0.36f, 0.66f, 1f), Shader.TileMode.CLAMP)
-+        xfermode = suma
-+    }
-+    private val pBrasa = luz(0x90B84808.toInt(), 0x903405, 0x701000)
-+    private val pNucleo = luz(0xFFFFFFF0.toInt(), 0xFFD860, 0xFF6A08)
-+    private val pChispa = luz(0xFFFFFFE8.toInt(), 0xFFBC38, 0xFF6000)
-+    private val pBrasita = luz(0xFFFFE0C8.toInt(), 0xFF3818, 0xC01000)
-+    private fun linea() = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; xfermode = suma }
-+
-+    private fun mancha(c: Canvas, p: Paint, x: Float, y: Float, r: Float, a: Float, alto: Float = 1f) {
-+        if (a <= 0.005f || r <= 0) return
-+        p.alpha = alfa(a)
-+        c.save(); c.translate(x, y); c.scale(r, r * alto)
-+        c.drawCircle(0f, 0f, 1f, p)
-+        c.restore()
-+    }
-+
-+    // ================= 0 a 1 s: anillos =================
-+    /** Cada órbita: tamaño, qué tan aplastada, inclinación, sentido, velocidad */
-+    private class Anillo(val tam: Float, val plano: Float, val inclina: Float, val gira: Float, val vel: Float)
-+    private val anillos = arrayOf(
-+        Anillo(1.75f, 0.42f, -28f, 1f, 1.0f),
-+        Anillo(1.50f, 0.95f, 12f, -1f, 0.75f),
-+        Anillo(1.28f, 0.34f, 38f, -1f, 1.35f),
-+        Anillo(1.05f, 0.62f, 80f, 1f, 1.6f),
-+        Anillo(0.80f, 0.90f, -55f, -1f, 2.0f),
-+    )
-+    // Una cabeza que brilla y una cola que se apaga
-+    private val barrido = SweepGradient(0f, 0f,
-+        intArrayOf(0x30FFA500, 0x60FFA500, 0xCCFFB820.toInt(), ORO, 0xFFFFFBE0.toInt(), 0x30FFA500),
-+        floatArrayOf(0f, 0.4f, 0.72f, 0.9f, 0.985f, 1f))
-+    private val pAnillo = linea().apply { shader = barrido }
-+
-+    private fun pintarAnillos(c: Canvas) {
-+        if (t >= 1.06f) return
-+        val entra = va(0f, 0.18f)
-+        for ((i, a) in anillos.withIndex()) {
-+            val k = va(0.02f * i, 0.92f + 0.03f * i)
-+            val rx = u * a.tam * (1 - k.pow(2.3f)) * (1.12f - 0.12f * entra)
-+            if (rx < 3) continue
-+            val ry = rx * a.plano
-+            // Cada vez más rápido
-+            val giro = a.gira * a.vel * (110 * t + 330 * t * t * t)
-+            c.save()
-+            c.translate(cx, cy)
-+            c.rotate(a.inclina + giro * 0.45f)
-+            val cabeza = if (a.gira > 0) giro else -giro
-+            if (a.gira < 0) c.scale(1f, -1f)
-+            m.setRotate(cabeza); barrido.setLocalMatrix(m); pAnillo.shader = barrido
-+            caja.set(-rx, -ry, rx, ry)
-+            pAnillo.alpha = alfa(entra * 0.22f); pAnillo.strokeWidth = u * 0.028f; c.drawOval(caja, pAnillo)
-+            pAnillo.alpha = alfa(entra); pAnillo.strokeWidth = u * 0.0065f; c.drawOval(caja, pAnillo)
-+            // El brillito en la cabeza
-+            val f = Math.toRadians(cabeza + 0.98 * 360)
-+            val co = cos(f).toFloat(); val se = sin(f).toFloat()
-+            val r = rx * ry / hypot(ry * co, rx * se)
-+            mancha(c, pChispa, r * co, r * se, u * (0.075f + 0.05f * k), entra)
-+            for (g in 0..1) { c.save(); c.translate(r * co, r * se); c.rotate(45f + 90 * g + giro); mancha(c, pChispa, 0f, 0f, u * 0.13f, entra * 0.8f, 0.05f); c.restore() }
-+            c.restore()
-+        }
-+    }
-+
-+    // Arcos finos en remolino, como los del loto en llamas
-+    private val arco = Path().apply {
-+        val n = 46
-+        for (i in 0..n) {
-+            val k = i / n.toFloat()
-+            val r = 0.10f + 1.75f * k.pow(1.25f)
-+            val f = -0.2f + 2.75f * k.pow(0.72f)
-+            if (i == 0) moveTo(r * cos(f), r * sin(f)) else lineTo(r * cos(f), r * sin(f))
-+        }
-+    }
-+    private val pArco = linea().apply {
-+        shader = RadialGradient(0f, 0f, 1.85f, intArrayOf(0x00FFA500, 0xAAFFC040.toInt(), 0xFFFFE9A0.toInt(), 0x99E09020.toInt(), 0x00A05000),
-+            floatArrayOf(0.05f, 0.2f, 0.42f, 0.72f, 1f), Shader.TileMode.CLAMP)
-+    }
-+    private val arcos = floatArrayOf(0f, 14f, 71f, 128f, 141f, 199f, 251f, 262f, 316f)
-+
-+    private fun pintarRemolino(c: Canvas) {
-+        val a = suave(va(0.25f, 0.95f)) * (1 - va(1.95f, 2.3f))
-+        if (a <= 0) return
-+        val s = u * (1.35f - 0.35f * frena(va(0.25f, 1.2f)) + 0.9f * va(1.9f, 2.3f))
-+        c.save()
-+        c.translate(cx, cy); c.rotate(-35 * t - 40 * t * t); c.scale(s, s)
-+        for ((i, g) in arcos.withIndex()) {
-+            c.save(); c.rotate(g)
-+            val k = 0.86f + 0.14f * (i % 3) / 2f
-+            c.scale(k, k)
-+            pArco.strokeWidth = (if (i % 2 == 0) 0.0085f else 0.005f)
-+            pArco.alpha = alfa(a * (if (i % 2 == 0) 0.8f else 0.5f))
-+            c.drawPath(arco, pArco)
-+            c.restore()
-+        }
-+        c.restore()
-+    }
-+
-+    // ================= 1 a 2 s: loto en llamas =================
-+    /** Un pétalo de 1 de alto, parado en (0,0), con la punta doblada como lengua de fuego */
-+    private val hoja = Path().apply {
-+        moveTo(0f, 0f)
-+        cubicTo(0.30f, -0.06f, 0.60f, -0.34f, 0.47f, -0.62f)
-+        cubicTo(0.40f, -0.78f, 0.17f, -0.84f, 0.15f, -1f)
-+        cubicTo(0.02f, -0.92f, -0.30f, -0.86f, -0.44f, -0.62f)
-+        cubicTo(-0.60f, -0.34f, -0.30f, -0.06f, 0f, 0f)
-+        close()
-+    }
-+    private val nervio = Path().apply {
-+        moveTo(0f, -0.08f); quadTo(0.02f, -0.55f, 0.13f, -0.92f)
-+        moveTo(0.02f, -0.12f); quadTo(0.32f, -0.38f, 0.25f, -0.76f)
-+        moveTo(-0.02f, -0.12f); quadTo(-0.34f, -0.38f, -0.17f, -0.80f)
-+        moveTo(0.01f, -0.30f); quadTo(0.17f, -0.45f, 0.12f, -0.66f)
-+        moveTo(0f, -0.34f); quadTo(-0.18f, -0.50f, -0.10f, -0.70f)
-+    }
-+    /** Lengua de fuego: delgada y con la punta de lado */
-+    private val lengua = Path().apply {
-+        moveTo(0f, 0f)
-+        cubicTo(0.42f, -0.10f, 0.34f, -0.48f, 0.14f, -0.66f)
-+        cubicTo(0.06f, -0.76f, 0.14f, -0.90f, 0.20f, -1f)
-+        cubicTo(-0.04f, -0.92f, -0.12f, -0.74f, -0.16f, -0.62f)
-+        cubicTo(-0.36f, -0.44f, -0.40f, -0.10f, 0f, 0f)
-+        close()
-+    }
-+    private fun fuego(vararg colores: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-+        shader = LinearGradient(0f, 0f, 0f, -1f, colores, null, Shader.TileMode.CLAMP)
-+    }
-+    private val pHoja = fuego(0xFFFFF2B0.toInt(), 0xF0FFB020.toInt(), 0xD8E85A06.toInt(), 0xC0A02404.toInt(), 0xD0E87010.toInt())
-+    private val pDentro = fuego(0xFFFFFFE0.toInt(), 0xCCFFD040.toInt(), 0x66FF8A10, 0x00FF5000).apply { xfermode = suma }
-+    private val pLlama = fuego(0xFFFFFFD8.toInt(), 0xEEFFC830.toInt(), 0xAAFF7A08.toInt(), 0x00E02000).apply { xfermode = suma }
-+    private val orilla = LinearGradient(0f, 0f, 0f, -1f, intArrayOf(0xFFFFFFE0.toInt(), 0xFFFFD850.toInt(), 0xFFFF9A20.toInt(), 0xFFFFD050.toInt()), null, Shader.TileMode.CLAMP)
-+    private val pOrilla = linea().apply { shader = orilla }
-+    private val trazo = Path()
-+    private val m2 = Matrix()
-+
-+    private fun pintarPetalo(c: Canvas, giro: Float, largo: Float, ancho: Float, a: Float, i: Int) {
-+        val baila = sin(t * 17f + i * 1.9f) * 0.05f
-+        val lado = if (giro < 0) -1f else 1f             // la punta siempre se dobla hacia afuera
-+        c.save()
-+        c.translate(cx, cy + u * 0.16f); c.rotate(giro + baila * 40)
-+        m.setScale(ancho * lado, largo); m.postSkew(baila, 0f)
-+        c.save(); c.concat(m)
-+        pHoja.alpha = alfa(a); c.drawPath(hoja, pHoja)
-+        c.scale(0.60f, 0.84f); pDentro.alpha = alfa(a * 0.75f); c.drawPath(hoja, pDentro)
-+        c.restore()
-+        // Orilla y venas encendidas, parpadeando como brasa
-+        val arde = 0.75f + 0.25f * sin(t * 31f + i * 2.3f)
-+        m2.setScale(1f, largo); orilla.setLocalMatrix(m2); pOrilla.shader = orilla
-+        hoja.transform(m, trazo)
-+        pOrilla.alpha = alfa(a * 0.22f); pOrilla.strokeWidth = u * 0.034f; c.drawPath(trazo, pOrilla)
-+        pOrilla.alpha = alfa(a * arde); pOrilla.strokeWidth = u * 0.0065f; c.drawPath(trazo, pOrilla)
-+        nervio.transform(m, trazo)
-+        pOrilla.alpha = alfa(a * 0.16f); pOrilla.strokeWidth = u * 0.018f; c.drawPath(trazo, pOrilla)
-+        pOrilla.alpha = alfa(a * 0.55f * arde); pOrilla.strokeWidth = u * 0.004f; c.drawPath(trazo, pOrilla)
-+        c.restore()
-+    }
-+
-+    private val abiertos = floatArrayOf(-86f, 86f, -53f, 53f, -18f, 18f)
-+
-+    private fun pintarLoto(c: Canvas) {
-+        if (t < 0.98f || t > 2.3f) return
-+        val nace = frena(va(1f, 1.4f))
-+        val crece = suave(va(1.05f, 1.85f))
-+        val abre = suave(va(1.32f, 1.88f))
-+        val sale = 1 - va(1.96f, 2.18f)
-+        val explota = va(1.9f, 2.2f)
-+        val tiembla = 1 + 0.05f * sin(t * 41f)
-+
-+        // Luz detrás
-+        mancha(c, pNucleo, cx, cy + u * 0.04f, u * (0.10f + 0.75f * crece) * tiembla, 0.55f * nace * sale)
-+
-+        // Cerrada parece llamita; al abrirse, los 6 pétalos caen hacia los lados
-+        val largo = u * (0.12f + 0.22f * nace + 0.52f * crece + 0.7f * explota)
-+        val ancho = largo * (0.42f + 0.32f * abre)
-+        val seVe = nace * sale
-+        for ((i, g) in abiertos.withIndex())
-+            pintarPetalo(c, g * (0.10f + 0.90f * abre), largo * (if (i < 2) 0.94f else if (i < 4) 1f else 1.06f), ancho, seVe, i)
-+
-+        // Las llamas: una en medio y lenguas que se escapan entre los pétalos
-+        c.save()
-+        c.translate(cx, cy + u * 0.18f)
-+        for (j in 0..8) {
-+            val orden = (j - 4) / 4f
-+            val vive = 0.5f + 0.5f * sin(t * (13f + j * 1.7f) + j * 2.4f)
-+            val h = largo * (1.10f - 0.42f * orden * orden) * (0.72f + 0.38f * vive)
-+            c.save()
-+            c.rotate(orden * (8f + 66f * abre) + 6f * sin(t * 15f + j * 2.4f))
-+            val lado = if (j % 2 == 0) 1f else -1f
-+            c.scale(h * lado * (0.34f - 0.10f * kotlin.math.abs(orden)), h)
-+            pLlama.alpha = alfa(seVe * (0.35f + 0.35f * vive) * (1f - 0.45f * kotlin.math.abs(orden))); c.drawPath(lengua, pLlama)
-+            c.restore()
-+        }
-+        c.restore()
-+
-+        // El corazón: brillo fuerte
-+        mancha(c, pNucleo, cx, cy + u * 0.06f, u * (0.09f + 0.36f * abre) * tiembla, nace * sale)
-+    }
-+
-+    // ================= Chispas =================
-+    private class Chispa(val nace: Float, val vive: Float, val x: Float, val vx: Float, val vy: Float, val r: Float, val fase: Float)
-+    private val chispas = Random(6).let { z ->
-+        Array(110) {
-+            Chispa(1.0f + 1.75f * z.nextFloat(), 0.55f + 0.7f * z.nextFloat(), z.nextGaussian().toFloat() * 0.20f,
-+                z.nextGaussian().toFloat() * 0.38f, 0.55f + 1.35f * z.nextFloat(), 0.012f + 0.030f * z.nextFloat().pow(2), z.nextFloat() * 6.28f)
-+        }
-+    }
-+    /** Pedazos que salen volando cuando explota */
-+    private class Pedazo(val giro: Float, val vel: Float, val tam: Float, val vuelta: Float)
-+    private val pedazos = Random(14).let { z -> Array(14) { Pedazo(it * 25.7f + z.nextFloat() * 18, 0.9f + 1.2f * z.nextFloat(), 0.07f + 0.09f * z.nextFloat(), 200 * z.nextFloat() - 100) } }
-+
-+    private fun pintarChispas(c: Canvas) {
-+        for (s in chispas) {
-+            val v = t - s.nace
-+            if (v < 0 || v > s.vive) continue
-+            val k = v / s.vive
-+            val x = cx + u * (s.x + s.vx * v + 0.05f * sin(v * 9 + s.fase))
-+            val y = cy + u * (0.12f - s.vy * v * (1 + 0.5f * k))
-+            mancha(c, if (s.nace > 2.05f) pBrasita else pChispa, x, y, u * s.r * (1.2f - 0.7f * k), (1 - k) * minOf(1f, v * 14))
-+        }
-+        val e = va(1.93f, 2.6f)
-+        if (e <= 0f || e >= 1f) return
-+        for (p in pedazos) {
-+            c.save()
-+            c.translate(cx, cy); c.rotate(p.giro); c.translate(0f, -u * (0.25f + p.vel * frena(e))); c.rotate(p.vuelta * e)
-+            val r = u * p.tam * (1 - 0.4f * e)
-+            c.scale(r * 0.6f, r)
-+            pHoja.alpha = alfa((1 - e) * 1.2f); c.drawPath(hoja, pHoja)
-+            pDentro.alpha = alfa(1 - e); c.drawPath(hoja, pDentro)
-+            c.restore()
-+        }
-+    }
-+
-+    // ================= La explosión de luz =================
-+    private val pOnda = linea()
-+    private fun pintarExplosion(c: Canvas) {
-+        val sube = va(1.84f, 2.02f); val baja = va(2.03f, 2.36f)
-+        val f = sube * sube * (1 - suave(baja))
-+        mancha(c, pNucleo, cx, cy, u * (0.5f + 2.3f * sube + 0.6f * baja), f)
-+        val o = va(1.98f, 2.42f)
-+        if (o > 0f && o < 1f) {
-+            pOnda.color = ORO
-+            for (k in 0..1) {
-+                val r = u * (0.25f + (2.2f - 0.5f * k) * frena(o))
-+                pOnda.alpha = alfa((1 - o) * 0.30f); pOnda.strokeWidth = u * 0.07f * (1 - o); c.drawCircle(cx, cy, r, pOnda)
-+                pOnda.alpha = alfa((1 - o) * 0.9f); pOnda.strokeWidth = u * 0.012f; c.drawCircle(cx, cy, r, pOnda)
-+            }
-+        }
-+    }
-+
-+    // ================= 2 a 3 s: ULTRON =================
-+    private val ultron = BitmapFactory.decodeResource(resources, R.drawable.ultron_entrada)
-+    // Se suma a la luz: el negro de la foto no tapa nada y no se ve su orilla
-+    private val pUltron = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { xfermode = suma }
-+    private val brillo = BrilloOjo()
-+    private var fotoW = 0f; private var fotoH = 0f; private var fotoY = 0f
-+
-+    private fun pintarUltron(c: Canvas) {
-+        val a = suave(va(2f, 2.35f))
-+        if (a <= 0f) return
-+        val s = 0.5f + 0.5f * frena(va(2f, 2.6f))
-+        val w = fotoW * s; val h = fotoH * s
-+        caja.set(cx - w / 2, fotoY - h / 2, cx + w / 2, fotoY + h / 2)
-+        pUltron.alpha = alfa(a); c.drawBitmap(ultron, null, caja, pUltron)
-+        // El ojo prende fuerte de golpe y se queda ardiendo
-+        val f = va(2.12f, 2.34f) * (1 - 0.32f * va(2.4f, 2.7f)) + 0.12f * sin(t * 26f) * va(2.4f, 2.6f)
-+        brillo.pintar(c, caja.left + w * OJO.x, caja.top + h * OJO.y, w * OJO.largo, OJO.angulo, OJO.alto, f)
-+    }
-+
-+    private val pNombre = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create("sans-serif-black", Typeface.BOLD); textAlign = Paint.Align.CENTER; letterSpacing = 0.12f }
-+    private val pBorde = Paint(pNombre).apply { style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND; color = 0xFFD50000.toInt() }
-+    private val pChico = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); textAlign = Paint.Align.CENTER; letterSpacing = 0.34f; color = 0xFFFFE7B0.toInt() }
-+    private var nombreY = 0f; private var chicoY = 0f
-+
-+    private fun pintarNombre(c: Canvas) {
-+        val a = suave(va(2.3f, 2.55f))
-+        if (a <= 0f) return
-+        val baja = u * 0.10f * (1 - frena(va(2.3f, 2.65f)))
-+        c.save(); c.translate(cx + pNombre.textSize * pNombre.letterSpacing / 2, nombreY + baja)
-+        pBorde.alpha = alfa(a); c.drawText("ULTRON", 0f, 0f, pBorde)
-+        pNombre.alpha = alfa(a); c.drawText("ULTRON", 0f, 0f, pNombre)
-+        c.restore()
-+        pChico.alpha = alfa(suave(va(2.45f, 2.7f)))
-+        c.drawText("SERGIO SAID SYSTEM", cx + pChico.textSize * pChico.letterSpacing / 2, chicoY, pChico)
-+    }
-+
-+    // ================= Todo junto =================
-+    override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-+        if (w == 0 || h == 0) return
-+        u = minOf(w / 2f, h * 0.30f)
-+        cx = w / 2f; cy = h * 0.42f
-+        pFondo.shader = RadialGradient(cx, cy, maxOf(w, h) * 0.62f, 0xFF1A0000.toInt(), 0xFF000000.toInt(), Shader.TileMode.CLAMP)
-+        fotoH = minOf(h * 0.64f, w * 0.94f * ultron.height / ultron.width)
-+        fotoW = fotoH * ultron.width / ultron.height
-+        fotoY = cy
-+        // El nombre a lo ancho, pero sin pasarse de la pantalla
-+        pNombre.textSize = u * 0.40f
-+        nombreY = minOf(fotoY + fotoH * 0.47f + pNombre.textSize, h * 0.86f)
-+        pNombre.shader = LinearGradient(0f, -pNombre.textSize * 0.75f, 0f, 0f,
-+            intArrayOf(0xFFFFFFFF.toInt(), 0xFFFFF0B0.toInt(), ORO, 0xFFE08A00.toInt()), floatArrayOf(0f, 0.4f, 0.65f, 1f), Shader.TileMode.CLAMP)
-+        pBorde.textSize = pNombre.textSize; pBorde.strokeWidth = pNombre.textSize * 0.11f
-+        pBorde.setShadowLayer(u * 0.06f, 0f, 0f, 0xCCFF1000.toInt())
-+        pChico.textSize = u * 0.072f
-+        chicoY = nombreY + u * 0.19f
-+    }
-+
-+    override fun onDraw(c: Canvas) {
-+        c.drawColor(Color.BLACK)
-+        c.drawPaint(pFondo)
-+        if (u <= 0) return
-+        mancha(c, pBrasa, cx, cy, u * 2.1f, va(0.9f, 1.8f) * (1 - 0.75f * va(2.1f, 2.6f)))
-+        pintarRemolino(c)
-+        pintarAnillos(c)
-+        // Los anillos se juntan: nace la llamita
-+        mancha(c, pNucleo, cx, cy, u * 0.34f * va(0.8f, 1f), va(0.8f, 1f) * (1 - va(1.02f, 1.2f)))
-+        pintarLoto(c)
-+        pintarExplosion(c)
-+        pintarUltron(c)
-+        pintarChispas(c)
-+        pintarNombre(c)
-+        val rojo = va(2.8f, 2.92f)
-+        if (rojo > 0f) c.drawColor(Color.argb(alfa(0.32f * rojo), 230, 0, 0))
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt
-new file mode 100644
-index 0000000..18ef804
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt
-@@ -0,0 +1,139 @@
-+package mx.ultron.voz
-+
-+import android.content.Context
 +import android.graphics.Bitmap
 +import android.graphics.BitmapFactory
 +import android.graphics.Canvas
-+import android.graphics.ImageDecoder
-+import android.graphics.Matrix
++import android.graphics.LinearGradient
 +import android.graphics.Paint
-+import android.graphics.PorterDuff
-+import android.graphics.PorterDuffXfermode
 +import android.graphics.RadialGradient
 +import android.graphics.Shader
++import java.io.File
++import java.util.Random
++import kotlin.math.abs
++import kotlin.math.pow
++
++/** "Hazla estilo ULTRON" sin internet: tu foto en negro y rojo metálico, con las orillas encendidas y brasas. No sale del cel. */
++object EstiloUltron {
++    fun hacer(foto: File, semilla: Int): File {
++        val o = BitmapFactory.Options().apply { inMutable = true; inPreferredConfig = Bitmap.Config.ARGB_8888 }
++        val b = BitmapFactory.decodeFile(foto.path, o) ?: throw java.io.IOException("no es foto")
++        val w = b.width; val h = b.height
++        val p = IntArray(w * h)
++        b.getPixels(p, 0, w, 0, 0, w, h)
++        val luz = FloatArray(w * h) { i -> val c = p[i]; ((c shr 16 and 255) * 0.35f + (c shr 8 and 255) * 0.5f + (c and 255) * 0.15f) / 255f }
++        // Contraste parejo: lo más oscuro de la foto es negro y lo más claro es blanco
++        val orden = FloatArray(minOf(4000, luz.size)) { luz[(it.toLong() * luz.size / minOf(4000, luz.size)).toInt()] }.apply { sort() }
++        val bajo = orden[(orden.size * 0.04).toInt()]; val alto = maxOf(orden[(orden.size * 0.97).toInt()], bajo + 0.05f)
++        for (i in luz.indices) luz[i] = ((luz[i] - bajo) / (alto - bajo)).coerceIn(0f, 1f)
++
++        val z = Random(semilla.toLong())
++        val fuerza = 1.5f + 0.9f * z.nextFloat()         // "otra vez" sale distinta
++        val paso = maxOf(1, w / 720)
++        for (y in 0 until h) for (x in 0 until w) {
++            val i = y * w + x
++            val l = luz[i]
++            // Orillas (Sobel a la mitad): son las que se encienden
++            val x1 = maxOf(0, x - paso); val x2 = minOf(w - 1, x + paso); val y1 = maxOf(0, y - paso); val y2 = minOf(h - 1, y + paso)
++            val dx = luz[y * w + x2] - luz[y * w + x1] + 0.5f * (luz[y2 * w + x2] - luz[y1 * w + x1])
++            val dy = luz[y2 * w + x] - luz[y1 * w + x] + 0.5f * (luz[y2 * w + x1] - luz[y1 * w + x2])
++            val orilla = ((abs(dx) + abs(dy)) * fuerza - 0.16f).coerceIn(0f, 1f)
++            // Metal: casi negro en lo oscuro, rojo a la mitad y blanco caliente en lo más claro
++            val metal = l.pow(1.7f)
++            val rojo = 18f + 205f * metal + 30f * l
++            val blanco = ((l - 0.82f) / 0.18f).coerceIn(0f, 1f)
++            val otro = 6f + 30f * metal
++            val linea = if (y / (2 * paso) % 2 == 0) 1f else 0.90f          // rayitas de pantalla
++            val r = (rojo * linea + 235f * orilla).coerceIn(0f, 255f).toInt()
++            val g = ((otro + 105f * blanco) * linea + 70f * orilla * orilla).coerceIn(0f, 255f).toInt()
++            val a = ((otro + 72f * blanco) * linea + 45f * orilla * orilla).coerceIn(0f, 255f).toInt()
++            p[i] = (0xFF shl 24) or (r shl 16) or (g shl 8) or a
++        }
++        val s = if (b.isMutable) b else b.copy(Bitmap.Config.ARGB_8888, true)
++        s.setPixels(p, 0, w, 0, 0, w, h)
++        val c = Canvas(s)
++        val fw = w.toFloat(); val fh = h.toFloat()
++        // Orillas a negro
++        c.drawPaint(Paint().apply { shader = RadialGradient(fw / 2, fh * 0.46f, maxOf(fw, fh) * 0.72f, intArrayOf(0, 0, 0xF0000000.toInt()), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP) })
++        c.drawPaint(Paint().apply { shader = LinearGradient(0f, fh * 0.72f, 0f, fh, 0x00FF1000, 0x40FF1000, Shader.TileMode.CLAMP) })
++        // Brasas
++        val brillo = BrilloOjo()
++        repeat(46) {
++            val y = fh * (1 - z.nextFloat().pow(1.6f))
++            brillo.pintar(c, fw * z.nextFloat(), y, minOf(fw, fh) * (0.004f + 0.012f * z.nextFloat().pow(2)), 0f, 1f, 0.45f + 0.55f * z.nextFloat())
++        }
++        val f = Skills.nuevo("imagen", "jpg")
++        f.outputStream().use { s.compress(Bitmap.CompressFormat.JPEG, 92, it) }
++        return f
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt
+index 18ef804..8038b31 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/FotoUltron.kt
+@@ -4,16 +4,13 @@ import android.content.Context
+ import android.graphics.Bitmap
+ import android.graphics.BitmapFactory
+ import android.graphics.Canvas
+-import android.graphics.ImageDecoder
+ import android.graphics.Matrix
+ import android.graphics.Paint
+ import android.graphics.PorterDuff
+ import android.graphics.PorterDuffXfermode
+ import android.graphics.RadialGradient
+ import android.graphics.Shader
+-import android.media.ExifInterface
+ import android.net.Uri
+-import android.os.Build
+ import android.util.Log
+ import java.io.File
+ 
+@@ -45,7 +42,7 @@ object FotoUltron {
+ 
+     /** Copia la foto escogida, cuadrada y chica. Fuera del hilo principal. false = no se pudo leer. */
+     fun guardar(ctx: Context, uri: Uri): Boolean = try {
+-        val b = leer(ctx, uri)
++        val b = cuadrada(Galeria.leer(ctx, uri, LADO * 2))
+         val tmp = File(ctx.filesDir, "foto_ultron.tmp")
+         @Suppress("DEPRECATION")
+         tmp.outputStream().use { b.compress(Bitmap.CompressFormat.WEBP, 90, it) }
+@@ -56,34 +53,11 @@ object FotoUltron {
+     fun cambio() { actual = null; version++ }
+     fun original(ctx: Context) { archivo(ctx).delete(); cambio() }
+ 
+-    private fun leer(ctx: Context, uri: Uri): Bitmap = if (Build.VERSION.SDK_INT >= 28) leerNuevo(ctx, uri) else leerAndroid8(ctx, uri)
+-
+-    private fun leerNuevo(ctx: Context, uri: Uri): Bitmap =
+-        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
+-            val w = info.size.width; val h = info.size.height
+-            val k = LADO / minOf(w, h).toFloat()
+-            val nw = maxOf(LADO, Math.round(w * k)); val nh = maxOf(LADO, Math.round(h * k))
+-            d.setTargetSize(nw, nh)
+-            val x = (nw - LADO) / 2; val y = (nh - LADO) / 2
+-            d.crop = android.graphics.Rect(x, y, x + LADO, y + LADO)
+-            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+-        }
+-
+-    /** A mano, y enderezando la foto */
+-    private fun leerAndroid8(ctx: Context, uri: Uri): Bitmap {
+-        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+-        ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }
+-        o.inJustDecodeBounds = false
+-        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, minOf(o.outWidth, o.outHeight) / LADO)))
+-        val b = ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }!!
+-        val giro = try {
+-            ctx.contentResolver.openInputStream(uri)!!.use {
+-                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> 0f }
+-            }
+-        } catch (_: Exception) { 0f }
++    /** Cuadrada, del centro */
++    private fun cuadrada(b: Bitmap): Bitmap {
+         val l = minOf(b.width, b.height)
+-        val m = Matrix().apply { postScale(LADO / l.toFloat(), LADO / l.toFloat()); postRotate(giro) }
+-        return Bitmap.createBitmap(b, (b.width - l) / 2, (b.height - l) / 2, l, l, m, true)
++        val k = LADO / l.toFloat()
++        return Bitmap.createBitmap(b, (b.width - l) / 2, (b.height - l) / 2, l, l, Matrix().apply { setScale(k, k) }, true)
+     }
+ 
+     /** Busca lo más rojo y brillante de la foto. null = no hay un ojo rojo claro (entonces brilla el aro) */
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Galeria.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Galeria.kt
+new file mode 100644
+index 0000000..06ae6c0
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Galeria.kt
+@@ -0,0 +1,102 @@
++package mx.ultron.voz
++
++import android.Manifest
++import android.app.Activity
++import android.content.ActivityNotFoundException
++import android.content.ContentValues
++import android.content.Context
++import android.content.Intent
++import android.content.pm.PackageManager
++import android.graphics.Bitmap
++import android.graphics.BitmapFactory
++import android.graphics.ImageDecoder
++import android.graphics.Matrix
 +import android.media.ExifInterface
++import android.media.MediaScannerConnection
 +import android.net.Uri
 +import android.os.Build
++import android.os.Environment
++import android.provider.MediaStore
 +import android.util.Log
 +import java.io.File
 +
-+/** Dónde está el ojo en la foto (0 a 1) y cómo es: [largo] del centro a la punta, [angulo] y qué tan [alto] (1 = redondo) */
-+class Ojo(val x: Float, val y: Float, val largo: Float, val angulo: Float = 0f, val alto: Float = 1f)
-+
-+/** La foto de perfil de ULTRON: la suya (foto_ultron.webp) o la que Sergio escogió de su galería. Se queda en el cel. */
-+object FotoUltron {
-+    private const val LADO = 720
-+    /** [ojo] = null si en la foto no se ve un ojo rojo */
-+    class Foto(val imagen: Bitmap, val ojo: Ojo?)
-+
-+    private var actual: Foto? = null
-+    /** Sube con cada cambio: así los avatares saben que hay foto nueva */
-+    var version = 0
-+        private set
-+
-+    private fun archivo(ctx: Context) = File(ctx.filesDir, "foto_ultron.webp")
-+    fun esPropia(ctx: Context) = archivo(ctx).exists()
-+
-+    fun foto(ctx: Context): Foto {
-+        actual?.let { return it }
-+        val suya = if (esPropia(ctx)) BitmapFactory.decodeFile(archivo(ctx).path) else null
-+        val f = if (suya != null) Foto(suya, buscarOjo(suya))
-+            else Foto(BitmapFactory.decodeResource(ctx.resources, R.drawable.foto_ultron), Ojo(0.55f, 0.495f, 0.19f, 30f, 0.42f))
-+        actual = f
-+        return f
-+    }
-+
-+    /** Copia la foto escogida, cuadrada y chica. Fuera del hilo principal. false = no se pudo leer. */
-+    fun guardar(ctx: Context, uri: Uri): Boolean = try {
-+        val b = leer(ctx, uri)
-+        val tmp = File(ctx.filesDir, "foto_ultron.tmp")
-+        @Suppress("DEPRECATION")
-+        tmp.outputStream().use { b.compress(Bitmap.CompressFormat.WEBP, 90, it) }
-+        tmp.length() > 0 && tmp.renameTo(archivo(ctx))
-+    } catch (e: Throwable) { Log.e("ULTRON", "No pude leer la foto", e); false }
-+
-+    /** Hilo principal, después de [guardar] o para regresar a la original */
-+    fun cambio() { actual = null; version++ }
-+    fun original(ctx: Context) { archivo(ctx).delete(); cambio() }
-+
-+    private fun leer(ctx: Context, uri: Uri): Bitmap = if (Build.VERSION.SDK_INT >= 28) leerNuevo(ctx, uri) else leerAndroid8(ctx, uri)
-+
-+    private fun leerNuevo(ctx: Context, uri: Uri): Bitmap =
-+        ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
-+            val w = info.size.width; val h = info.size.height
-+            val k = LADO / minOf(w, h).toFloat()
-+            val nw = maxOf(LADO, Math.round(w * k)); val nh = maxOf(LADO, Math.round(h * k))
-+            d.setTargetSize(nw, nh)
-+            val x = (nw - LADO) / 2; val y = (nh - LADO) / 2
-+            d.crop = android.graphics.Rect(x, y, x + LADO, y + LADO)
-+            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-+        }
-+
-+    /** A mano, y enderezando la foto */
-+    private fun leerAndroid8(ctx: Context, uri: Uri): Bitmap {
-+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-+        ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }
-+        o.inJustDecodeBounds = false
-+        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, minOf(o.outWidth, o.outHeight) / LADO)))
-+        val b = ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }!!
-+        val giro = try {
-+            ctx.contentResolver.openInputStream(uri)!!.use {
-+                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> 0f }
-+            }
-+        } catch (_: Exception) { 0f }
-+        val l = minOf(b.width, b.height)
-+        val m = Matrix().apply { postScale(LADO / l.toFloat(), LADO / l.toFloat()); postRotate(giro) }
-+        return Bitmap.createBitmap(b, (b.width - l) / 2, (b.height - l) / 2, l, l, m, true)
-+    }
-+
-+    /** Busca lo más rojo y brillante de la foto. null = no hay un ojo rojo claro (entonces brilla el aro) */
-+    fun buscarOjo(b: Bitmap): Ojo? {
-+        val n = 48
-+        val c = Bitmap.createScaledBitmap(b, n, n, true)
-+        val p = IntArray(n * n)
-+        c.getPixels(p, 0, n, 0, 0, n, n)
-+        val rojo = FloatArray(n * n) { i ->
-+            val r = p[i] shr 16 and 255; val g = p[i] shr 8 and 255; val a = p[i] and 255
-+            if (r > 170 && r - maxOf(g, a) > 90) (r - maxOf(g, a)) / 255f else 0f
-+        }
-+        val total = rojo.sum()
-+        // Casi nada, o media foto roja (una playera): eso no es un ojo
-+        if (total < 4f || rojo.count { it > 0 } > n * n / 5) return null
-+        // El cuadrito de 9x9 con más rojo
-+        var mejor = 0f; var mx = 0; var my = 0
-+        for (y in 4 until n - 4) for (x in 4 until n - 4) {
-+            var s = 0f
-+            for (j in -4..4) for (i in -4..4) s += rojo[(y + j) * n + x + i]
-+            if (s > mejor) { mejor = s; mx = x; my = y }
-+        }
-+        if (mejor < total * 0.35f) return null
-+        var sx = 0f; var sy = 0f
-+        for (j in -4..4) for (i in -4..4) { val v = rojo[(my + j) * n + mx + i]; sx += v * (mx + i); sy += v * (my + j) }
-+        return Ojo((sx / mejor + 0.5f) / n, (sy / mejor + 0.5f) / n, 0.13f)
-+    }
-+}
-+
-+/** El resplandor rojo del ojo. Es luz que se SUMA encima: la foto de abajo no cambia. */
-+class BrilloOjo {
-+    private fun luz(vararg colores: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-+        shader = RadialGradient(0f, 0f, 1f, colores, null, Shader.TileMode.CLAMP)
-+        xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
-+    }
-+    private val halo = luz(0xCCFF1408.toInt(), 0x55E00800, 0x00A00000)
-+    private val centro = luz(0xFFFFD8C8.toInt(), 0xCCFF4030.toInt(), 0x00FF1000)
-+
-+    /** [fuerza] 0 = apagado, 1 = fuerte */
-+    fun pintar(c: Canvas, x: Float, y: Float, largo: Float, angulo: Float, alto: Float, fuerza: Float) {
-+        if (fuerza <= 0.01f) return
-+        mancha(c, halo, x, y, largo * 2.1f, angulo, (alto * 1.35f).coerceAtMost(1f), fuerza)
-+        mancha(c, centro, x, y, largo * (0.75f + 0.35f * fuerza), angulo, alto * 0.62f, fuerza * 0.85f)
-+    }
-+
-+    private fun mancha(c: Canvas, p: Paint, x: Float, y: Float, r: Float, angulo: Float, alto: Float, fuerza: Float) {
-+        p.alpha = (fuerza.coerceIn(0f, 1f) * 255).toInt()
-+        c.save()
-+        c.translate(x, y); c.rotate(angulo); c.scale(r, r * alto)
-+        c.drawCircle(0f, 0f, 1f, p)
-+        c.restore()
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-index 509e4d9..3a6bc20 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-@@ -38,7 +38,7 @@ class MainActivity : Activity() {
-     private var sr: SpeechRecognizer? = null
-     private var grabando = false
-     private val alCambiar: () -> Unit = { pintar() }
--    private lateinit var ojo: OjoView
-+    private lateinit var ojo: AvatarView
-     private lateinit var estadoCerebro: TextView
-     private lateinit var puntito: TextView
-     private var cerebroVisto: Cerebro.Cual? = null
-@@ -213,6 +213,12 @@ class MainActivity : Activity() {
-         super.onDestroy()
-     }
- 
-+    /** Android 12+: "atrás" manda ULTRON al fondo, como antes de la entrada. Así al regresar sigue el chat y la entrada no se repite. */
-+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-+    override fun onBackPressed() {
-+        if (Build.VERSION.SDK_INT >= 31 && isTaskRoot) moveTaskToBack(true) else super.onBackPressed()
-+    }
-+
-     override fun onNewIntent(intent: Intent) {
-         super.onNewIntent(intent)
-         setIntent(intent)
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt
-new file mode 100644
-index 0000000..a9c211f
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt
-@@ -0,0 +1,58 @@
-+package mx.ultron.voz
-+
-+import android.app.Activity
-+import android.content.ActivityNotFoundException
-+import android.content.Intent
-+import android.os.Build
-+import android.provider.MediaStore
-+import android.view.View
-+import android.widget.Button
-+import android.widget.Toast
-+
-+/** Ajustes > PERFIL: la foto de ULTRON y [Cambiar foto] desde tu galería */
-+class PerfilAjustes(private val a: Activity) {
-+    companion object { const val PEDIR_FOTO = 41 }
-+
-+    private val avatar = a.findViewById<AvatarView>(R.id.avatarPerfil)
-+    private val original = a.findViewById<Button>(R.id.btnFotoOriginal)
-+
-+    init {
-+        a.findViewById<Button>(R.id.btnCambiarFoto).setOnClickListener { abrirGaleria() }
-+        original.setOnClickListener { FotoUltron.original(a); pintar() }
-+        pintar()
-+    }
-+
-+    private fun pintar() {
-+        avatar.refrescar()
-+        original.visibility = if (FotoUltron.esPropia(a)) View.VISIBLE else View.GONE
-+    }
-+
-+    /** El selector de fotos de Android: ULTRON solo ve la que escoges, por eso no pide permiso */
-+    private fun abrirGaleria() {
++/** Tu galería: escoger una foto y guardar lo que hace ULTRON en la carpeta ULTRON (los videos en ULTRON/Videos) */
++object Galeria {
++    /** El selector de fotos de Android: ULTRON solo ve la que escoges, por eso no pide permiso. false = no hay galería */
++    fun escoger(a: Activity, codigo: Int): Boolean {
 +        val opciones = ArrayList<Intent>()
 +        if (Build.VERSION.SDK_INT >= 33) opciones.add(Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"))
 +        opciones.add(Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
 +        opciones.add(Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE))
 +        for (i in opciones) try {
 +            @Suppress("DEPRECATION")
-+            a.startActivityForResult(i, PEDIR_FOTO)
-+            return
++            a.startActivityForResult(i, codigo)
++            return true
 +        } catch (_: ActivityNotFoundException) { }
-+        aviso("No encontré tu galería.")
++        return false
 +    }
 +
-+    fun escogida(datos: Intent?) {
-+        val uri = datos?.data ?: return
-+        val c = a.applicationContext
-+        Thread {
-+            val bien = FotoUltron.guardar(c, uri)
-+            a.runOnUiThread {
-+                if (bien) FotoUltron.cambio()
-+                pintar()
-+                aviso(if (bien) "Foto cambiada" else "No pude abrir esa foto. Escoge otra.")
++    /** La foto completa y derecha, con el lado largo de [lado] pixeles o menos. Truena si no es una foto. */
++    fun leer(ctx: Context, uri: Uri, lado: Int): Bitmap {
++        if (Build.VERSION.SDK_INT >= 28) return ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, uri)) { d, info, _ ->
++            val k = lado / maxOf(info.size.width, info.size.height).toFloat()
++            if (k < 1) d.setTargetSize(maxOf(1, Math.round(info.size.width * k)), maxOf(1, Math.round(info.size.height * k)))
++            d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
++        }
++        return leerAndroid8(ctx, uri, lado)
++    }
++
++    private fun leerAndroid8(ctx: Context, uri: Uri, lado: Int): Bitmap {
++        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++        ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }
++        o.inJustDecodeBounds = false
++        o.inSampleSize = maxOf(1, Integer.highestOneBit(maxOf(1, maxOf(o.outWidth, o.outHeight) / lado)))
++        val b = ctx.contentResolver.openInputStream(uri)!!.use { BitmapFactory.decodeStream(it, null, o) }!!
++        val giro = try {
++            ctx.contentResolver.openInputStream(uri)!!.use {
++                when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) { 3 -> 180f; 6 -> 90f; 8 -> 270f; else -> 0f }
 +            }
-+        }.start()
++        } catch (_: Exception) { 0f }
++        val k = minOf(1f, lado / maxOf(b.width, b.height).toFloat())
++        return Bitmap.createBitmap(b, 0, 0, b.width, b.height, Matrix().apply { postScale(k, k); postRotate(giro) }, true)
 +    }
 +
-+    private fun aviso(t: String) = Toast.makeText(a, t, Toast.LENGTH_SHORT).show()
++    /** En Android 8 y 9 hace falta el permiso de almacenamiento. Del 10 en adelante, ninguno. */
++    fun puedeGuardar(ctx: Context) = Build.VERSION.SDK_INT >= 29 ||
++        ctx.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
++
++    /** Fuera del hilo principal. true = ya está en tu galería. */
++    fun guardar(ctx: Context, f: File, video: Boolean): Boolean {
++        if (!f.exists() || !puedeGuardar(ctx)) return false
++        val tipo = if (video) "video/mp4" else if (f.extension == "png") "image/png" else if (f.extension == "webp") "image/webp" else "image/jpeg"
++        val carpeta = "${Environment.DIRECTORY_DCIM}/ULTRON" + if (video) "/Videos" else ""
++        val nombre = "ULTRON_${f.name}"
++        try {
++            if (Build.VERSION.SDK_INT < 29) {
++                @Suppress("DEPRECATION")
++                val d = File(Environment.getExternalStorageDirectory(), carpeta)
++                d.mkdirs()
++                val copia = f.copyTo(File(d, nombre), overwrite = true)
++                MediaScannerConnection.scanFile(ctx, arrayOf(copia.path), arrayOf(tipo), null)
++                return true
++            }
++            val r = ctx.contentResolver
++            val donde = if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
++            // ¿Ya está? No se repite
++            r.query(donde, arrayOf(MediaStore.MediaColumns._ID), "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.SIZE}=?",
++                arrayOf(nombre, f.length().toString()), null)?.use { if (it.moveToFirst()) return true }
++            val v = ContentValues().apply {
++                put(MediaStore.MediaColumns.DISPLAY_NAME, nombre)
++                put(MediaStore.MediaColumns.MIME_TYPE, tipo)
++                put(MediaStore.MediaColumns.RELATIVE_PATH, carpeta)
++                put(MediaStore.MediaColumns.IS_PENDING, 1)
++            }
++            val uri = r.insert(donde, v) ?: return false
++            try {
++                r.openOutputStream(uri)!!.use { s -> f.inputStream().use { it.copyTo(s) } }
++                r.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
++            } catch (e: Exception) { r.delete(uri, null, null); throw e }
++            return true
++        } catch (e: Exception) { Log.e("ULTRON", "No pude guardar en la galería", e); return false }
++    }
 +}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/SplashActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/SplashActivity.kt
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
+index bdec966..6b5519f 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Historial.kt
+@@ -5,7 +5,8 @@ import org.json.JSONObject
+ 
+ /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
+ data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "",
+-                   val eventoId: Long = 0L, val eventoInicio: Long = 0L)
++                   val eventoId: Long = 0L, val eventoInicio: Long = 0L,
++                   /** Imagen o video en Skills.carpeta. Los videos terminan en .mp4 */ val media: String = "")
+ 
+ /** Historial del chat. Úsalo solo desde el hilo principal. */
+ object Historial {
+@@ -14,6 +15,9 @@ object Historial {
+     private val oyentes = mutableListOf<() -> Unit>()
+     var pensando = false
+         set(v) { field = v; avisar() }
++    /** Lo que está haciendo una skill ("Generando tu video, jefe... 🔥"), o null */
++    var trabajando: String? = null
++        set(v) { field = v; avisar() }
+ 
+     fun todos(): List<Mensaje> { cargar(); return lista.toList() }
+ 
+@@ -24,12 +28,17 @@ object Historial {
+         cargar(); lista.add(Mensaje(rol, texto, local)); guardar(); avisar()
+     }
+ 
++    /** Imagen o video en el chat. [texto] = lo que se pidió. Nunca va al cerebro. */
++    fun agregarMedia(rol: String, texto: String, archivo: String) {
++        cargar(); lista.add(Mensaje(rol, texto, local = true, media = archivo)); guardar(); avisar()
++    }
++
+     fun quitarUltimoSiEsUsuario() {
+         cargar()
+         if (lista.isNotEmpty() && lista.last().rol == "user" && !lista.last().local) { lista.removeAt(lista.size - 1); guardar(); avisar() }
+     }
+ 
+-    fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); avisar() }
++    fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
+ 
+     /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
+     fun agregarWhats(texto: String, paraLeer: String) {
+@@ -65,14 +74,14 @@ object Historial {
+             val a = JSONArray(Ajustes.historialJson)
+             for (i in 0 until a.length()) {
+                 val o = a.getJSONObject(i)
+-                lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local")))
++                lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local"), media = o.optString("media")))
+             }
+         } catch (_: Exception) { }
+     }
+ 
+     private fun guardar() {
+         val a = JSONArray()
+-        for (m in lista) if (!m.efimero) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local))
++        for (m in lista) if (!m.efimero) a.put(JSONObject().put("rol", m.rol).put("texto", m.texto).put("local", m.local).apply { if (m.media.isNotEmpty()) put("media", m.media) })
+         Ajustes.historialJson = a.toString()
+     }
+ }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt
 new file mode 100644
-index 0000000..6ff4fdc
+index 0000000..db5c851
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/SplashActivity.kt
-@@ -0,0 +1,56 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt
+@@ -0,0 +1,48 @@
 +package mx.ultron.voz
 +
-+import android.animation.Animator
-+import android.animation.AnimatorListenerAdapter
-+import android.animation.ObjectAnimator
-+import android.animation.ValueAnimator
-+import android.app.Activity
-+import android.content.Intent
-+import android.os.Bundle
-+import android.view.animation.LinearInterpolator
++import android.content.SharedPreferences
++import android.util.Log
++import androidx.security.crypto.EncryptedSharedPreferences
++import androidx.security.crypto.MasterKey
++import java.io.File
 +
 +/**
-+ * La entrada: 3 segundos de anillos dorados, loto de fuego y ULTRON (la dibuja EntradaView). Un toque y se salta al chat.
-+ * Solo sale al abrir la app: si ULTRON ya estaba abierto y nada más regresas, no se repite.
++ * Las API Keys de las skills, cifradas en el cel (EncryptedSharedPreferences), igual que la de Groq.
++ * No van en el código ni en el log, y cada una solo viaja a su servicio.
 + */
-+class SplashActivity : Activity() {
-+    private var anim: ObjectAnimator? = null
-+    private var yaPaso = false
++object Llaves {
++    private const val ARCHIVO = "ultron_skills"
++    private val leidas = HashMap<String, String>()
 +
-+    override fun onCreate(savedInstanceState: Bundle?) {
-+        super.onCreate(savedInstanceState)
-+        // ULTRON ya estaba abierto (lo abriste del widget o de un aviso): se queda como estaba
-+        if (!isTaskRoot) { yaPaso = true; finish(); return }
-+        Ajustes.init(this)
-+        // Bloqueado por Anti-Robo, o con las animaciones del cel apagadas: directo
-+        if (savedInstanceState != null || Ajustes.bloqueado || !ValueAnimator.areAnimatorsEnabled()) { alChat(); return }
-+        val v = EntradaView(this)
-+        v.contentDescription = "Entrada de ULTRON. Toca para saltarla."
-+        v.setOnClickListener { alChat() }
-+        setContentView(v)
-+        anim = ObjectAnimator.ofFloat(v, EntradaView.SEGUNDO, 0f, EntradaView.DURA).apply {
-+            duration = (EntradaView.DURA * 1000).toLong()
-+            interpolator = LinearInterpolator()
-+            addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(a: Animator) { alChat() } })
-+            start()
++    /** "" = no hay */
++    @Synchronized fun de(id: String): String = leidas.getOrPut(id) {
++        // Nunca guardaste ninguna: ni se abre el almacén
++        if (!File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists()) return@getOrPut ""
++        try { caja()?.getString(id, "") ?: "" } catch (e: Exception) { Log.w("ULTRON", "No pude leer una key: ${e.javaClass.simpleName}"); "" }
++    }
++
++    private fun caja(): SharedPreferences? {
++        val c = Ajustes.ctx
++        fun abrir() = EncryptedSharedPreferences.create(c, ARCHIVO, MasterKey.Builder(c).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
++            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
++        repeat(2) { try { return abrir() } catch (e: Exception) { Log.w("ULTRON", "Almacén de skills: ${e.javaClass.simpleName}") } }
++        // Ya no se puede descifrar: se empieza limpio y pides las keys otra vez. La llave del cel no se toca, la usa también Groq.
++        return try { c.deleteSharedPreferences(ARCHIVO); abrir() } catch (e: Exception) { null }
++    }
++
++    /** null = guardada. Si no, por qué no. Nunca la guarda sin cifrar. */
++    @Synchronized fun guardar(id: String, texto: String): String? {
++        val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
++        if (k.isEmpty()) return "Pega tu key primero."
++        if (!k.matches(Regex("[\\x21-\\x7E]{16,400}"))) return "Esa no parece una API Key. Cópiala completa."
++        val bien = try { caja()?.edit()?.putString(id, k)?.commit() == true } catch (e: Exception) { false }
++        if (!bien) return "Tu cel no me dejó guardarla cifrada, así que no la guardé."
++        leidas[id] = k
++        return null
++    }
++
++    @Synchronized fun borrar(id: String) {
++        try { caja()?.edit()?.remove(id)?.commit() } catch (_: Exception) { }
++        leidas[id] = ""
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+index 3a6bc20..70c9ef7 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+@@ -44,6 +44,7 @@ class MainActivity : Activity() {
+     private var cerebroVisto: Cerebro.Cual? = null
+     private lateinit var tapa: View
+     private lateinit var pantalla: PantallaCerebro
++    private val media by lazy { ChatMedia(this) }
+     private var yaSaludo = false
+     private val relojR = Runnable { revisarCerebro() }
+ 
+@@ -69,6 +70,9 @@ class MainActivity : Activity() {
+         }
+ 
+         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
++        findViewById<Button>(R.id.btnFoto).setOnClickListener {
++            if (!Galeria.escoger(this, ChatMedia.PEDIR_FOTO)) Toast.makeText(this, "No encontré tu galería.", Toast.LENGTH_SHORT).show()
++        }
+         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
+         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
+         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
+@@ -111,6 +115,7 @@ class MainActivity : Activity() {
+ 
+     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
++        if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); return }
+         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
+         btnEscucha.postDelayed({ pintarEstado() }, 400)
+     }
+@@ -119,6 +124,7 @@ class MainActivity : Activity() {
+         super.onResume()
+         Sistema.appVisible = true
+         Historial.oyente(alCambiar)
++        SkillVideo.retomar(this)      // ¿quedó un video en camino?
+         pintar()
+         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
+         // Prende el modo segundo plano (si no lo apagaste tú)
+@@ -232,6 +238,12 @@ class MainActivity : Activity() {
+         entrada.postDelayed({ Comandos.procesar(this, t) }, 400)
+     }
+ 
++    @Deprecated("Deprecated in Java")
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        super.onActivityResult(requestCode, resultCode, data)
++        if (requestCode == ChatMedia.PEDIR_FOTO && resultCode == RESULT_OK) Skills.fotoElegida(this, data)
++    }
++
+     private fun enviar() {
+         val t = entrada.text.toString().trim()
+         if (t.isEmpty()) return
+@@ -246,6 +258,7 @@ class MainActivity : Activity() {
+         val lista = Historial.todos()
+         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
+         for (m in lista) {
++            if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m)); continue }
+             burbuja(m.texto, m.rol == "user")
+             if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
+             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
+@@ -258,7 +271,8 @@ class MainActivity : Activity() {
+             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
+         }
+         if (Historial.pensando) burbuja("Pensando…", false)
+-        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
++        Historial.trabajando?.let { mensajes.addView(media.esperando(it)) }
++        scroll.post { scroll.smoothScrollTo(0, mensajes.height) }      // fullScroll le quitaba el foco a lo que escribes
+     }
+ 
+     /** 📅 "Ver en Calendario" y "Borrar" (pregunta antes de borrar) */
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
+index 9587154..95cf36f 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
+@@ -40,6 +40,8 @@ class ManualActivity : Activity() {
+             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
+             "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
+             "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro",
++            "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
++            "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video (Ajustes > Skills)",
+             "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
+             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
+             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt
+index a9c211f..a3667dc 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/PerfilAjustes.kt
+@@ -1,10 +1,7 @@
+ package mx.ultron.voz
+ 
+ import android.app.Activity
+-import android.content.ActivityNotFoundException
+ import android.content.Intent
+-import android.os.Build
+-import android.provider.MediaStore
+ import android.view.View
+ import android.widget.Button
+ import android.widget.Toast
+@@ -17,7 +14,7 @@ class PerfilAjustes(private val a: Activity) {
+     private val original = a.findViewById<Button>(R.id.btnFotoOriginal)
+ 
+     init {
+-        a.findViewById<Button>(R.id.btnCambiarFoto).setOnClickListener { abrirGaleria() }
++        a.findViewById<Button>(R.id.btnCambiarFoto).setOnClickListener { if (!Galeria.escoger(a, PEDIR_FOTO)) aviso("No encontré tu galería.") }
+         original.setOnClickListener { FotoUltron.original(a); pintar() }
+         pintar()
+     }
+@@ -27,20 +24,6 @@ class PerfilAjustes(private val a: Activity) {
+         original.visibility = if (FotoUltron.esPropia(a)) View.VISIBLE else View.GONE
+     }
+ 
+-    /** El selector de fotos de Android: ULTRON solo ve la que escoges, por eso no pide permiso */
+-    private fun abrirGaleria() {
+-        val opciones = ArrayList<Intent>()
+-        if (Build.VERSION.SDK_INT >= 33) opciones.add(Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"))
+-        opciones.add(Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
+-        opciones.add(Intent(Intent.ACTION_GET_CONTENT).setType("image/*").addCategory(Intent.CATEGORY_OPENABLE))
+-        for (i in opciones) try {
+-            @Suppress("DEPRECATION")
+-            a.startActivityForResult(i, PEDIR_FOTO)
+-            return
+-        } catch (_: ActivityNotFoundException) { }
+-        aviso("No encontré tu galería.")
+-    }
+-
+     fun escogida(datos: Intent?) {
+         val uri = datos?.data ?: return
+         val c = a.applicationContext
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/SkillImagen.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/SkillImagen.kt
+new file mode 100644
+index 0000000..4711900
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/SkillImagen.kt
+@@ -0,0 +1,177 @@
++package mx.ultron.voz
++
++import android.content.Context
++import android.graphics.BitmapFactory
++import android.net.Uri
++import android.util.Base64
++import android.util.Log
++import org.json.JSONObject
++import java.io.ByteArrayOutputStream
++import java.io.File
++import kotlin.random.Random
++
++/**
++ * SKILL IMAGEN: dibuja con Pollinations (gratis, sin key). A internet solo se va lo que pediste que dibujara.
++ * Con una foto tuya: si guardaste key de Pollinations la rehace con IA; si no, la hace aquí en el cel (EstiloUltron).
++ */
++object SkillImagen {
++    private const val GRATIS = "https://image.pollinations.ai/prompt/"
++    private const val CON_KEY = "https://gen.pollinations.ai/image/"
++    private const val EDITAR = "https://gen.pollinations.ai/v1/images/edits"
++    /** Lo más barato que sirve con key (no pide saldo pagado) */
++    private const val MODELO = "tongyi-mai/z-image-turbo"
++    private const val MAXIMO = 30L * 1024 * 1024
++    private const val VESTIR = "Restyle this photo as ULTRON: black battle-worn metal armor plates, glowing red cracks and circuits, " +
++        "red glowing eyes, pure black background with red embers, cinematic light. Keep the same person, pose, framing and composition."
++
++    /** [foto] = nombre del archivo que se usa como base, o null */
++    class Pedido(val que: String, val semilla: Int, val foto: String? = null)
++    var ultimo: Pedido? = null
++        private set
++    private var turno = 0
++
++    fun olvidar() { ultimo = null }
++    fun cancelar() { turno++ }
++
++    /** La última foto o imagen del chat, si todavía existe */
++    fun fotoDelChat(): String? = Historial.todos().lastOrNull { it.media.isNotEmpty() && !it.media.endsWith(".mp4") && Skills.archivo(it.media).exists() }?.media
++
++    fun pedir(ctx: Context, que: String) = hacer(ctx, Pedido(que, Random.nextInt(1, 1_000_000_000)))
++    fun estiloUltron(ctx: Context, foto: String) = hacer(ctx, Pedido("", Random.nextInt(1, 1_000_000_000), foto))
++    fun otraVez(ctx: Context) { val u = ultimo ?: return; hacer(ctx, Pedido(u.que, Random.nextInt(1, 1_000_000_000), u.foto)) }
++
++    fun cambiar(ctx: Context, cambio: String) {
++        val u = ultimo ?: return
++        if (u.foto != null && Llaves.de("pollinations").isEmpty()) {
++            Comandos.responder("A tu foto le pongo el estilo ULTRON aquí en el cel. Para cambiarle más cosas, ponme una key de Pollinations en Ajustes, en Skills. $OTRA")
++            return
++        }
++        hacer(ctx, Pedido(if (u.que.isEmpty()) cambio else "${u.que}, $cambio", u.semilla, u.foto))
++    }
++    private const val OTRA = Skills.PREGUNTA
++
++    private class Falla(val dicho: String) : Exception(dicho)
++
++    private fun hacer(ctx: Context, p: Pedido) {
++        val c = ctx.applicationContext
++        val key = Llaves.de("pollinations")
++        val aqui = p.foto != null && p.que.isEmpty() && (key.isEmpty() || !hayInternet(c))       // estilo ULTRON en el cel
++        if (!aqui && !hayInternet(c)) {
++            ultimo = p
++            Comandos.responder("Para dibujar ocupo internet, jefe, y ahorita no hay. En cuanto regrese me dices \"otra imagen\" y la hago.")
++            return
++        }
++        ultimo = p
++        val mio = ++turno
++        Historial.trabajando = if (p.foto != null) "Haciéndola estilo ULTRON, jefe... 🔥" else "Haciendo tu imagen, jefe... 🔥"
++        Skills.hilo.execute {
++            var falla = ""
++            var nota = ""
++            val f: File? = try {
++                if (p.foto == null) dibujar(p, key) { mio == turno }
++                else if (!Skills.archivo(p.foto).exists()) throw Falla("esa foto ya no está, mándamela otra vez")
++                else if (aqui) EstiloUltron.hacer(Skills.archivo(p.foto), p.semilla)
++                else try { editar(p, key) } catch (e: Exception) {
++                    // La IA no quiso: de todos modos te la hace, aquí en el cel
++                    if (p.que.isNotEmpty()) throw e
++                    nota = "La hice aquí en el cel, porque ${if (e is Falla) e.dicho else "Pollinations no contesta"}. "
++                    EstiloUltron.hacer(Skills.archivo(p.foto), p.semilla)
++                }
++            }
++                catch (e: Falla) { falla = e.dicho; null }
++                catch (e: Throwable) { Log.e("ULTRON", "Imagen: ${e.javaClass.simpleName}"); falla = if (sinInternet(e)) "se fue el internet" else "algo falló"; null }
++            val guardada = f != null && mio == turno && Galeria.guardar(c, f, video = false)
++            Skills.main.post {
++                if (mio != turno) { f?.delete(); return@post }
++                Historial.trabajando = null
++                if (f == null) { Skills.alCallar { Comandos.responderYEsperar("No me salió, jefe: $falla. $OTRA") }; return@post }
++                Historial.agregarMedia("assistant", p.que.ifEmpty { "Estilo ULTRON" }, f.name)
++                Skills.avisar(c, "Tu imagen está lista 🔥", p.que)
++                Skills.alCallar { Comandos.responderYEsperar("Lista${if (guardada) ", ya está en tu Galería" else ""}. $nota$OTRA") }
++            }
 +        }
 +    }
 +
-+    private fun alChat() {
-+        if (yaPaso) return
-+        yaPaso = true
-+        anim?.cancel()
-+        startActivity(Intent(this, MainActivity::class.java))
-+        @Suppress("DEPRECATION")
-+        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-+        finish()
++    /** Vertical si es para fondo de pantalla, horizontal si lo pides, y si no, cuadrada */
++    private fun medidas(que: String): Pair<Int, Int> {
++        val t = normalizar(que)
++        return when {
++            Regex("\\b(fondo de pantalla|wallpaper|vertical|poster)\\b").containsMatchIn(t) -> 768 to 1344
++            Regex("\\b(horizontal|panoramica|banner|portada)\\b").containsMatchIn(t) -> 1344 to 768
++            else -> 1024 to 1024
++        }
 +    }
 +
-+    // Te saliste a media entrada: se detiene. Al regresar, directo al chat.
-+    override fun onStop() {
-+        super.onStop()
-+        val a = anim ?: return
-+        a.removeAllListeners(); a.cancel()
++    /** Lo gratis se llena seguido: insiste unas veces antes de rendirse */
++    private fun dibujar(p: Pedido, key: String, sigue: () -> Boolean): File {
++        val (w, h) = medidas(p.que)
++        val prompt = Uri.encode(p.que.take(900))
++        val gratis = "$GRATIS$prompt?width=$w&height=$h&seed=${p.semilla}&nologo=true&private=true&safe=true"
++        val esperas = intArrayOf(8, 15, 20, 0)
++        var dicho = "Pollinations está lleno ahorita"
++        for (seg in esperas) {
++            if (!sigue()) throw Falla("cancelada")
++            var pausa = seg
++            try {
++                val tmp = Skills.nuevo("imagen", "tmp")
++                val r = try { Red.bajar(gratis, emptyMap(), tmp, MAXIMO, 90_000) } catch (e: Exception) { tmp.delete(); throw e }
++                if (r.codigo in 200..299) esImagen(tmp)?.let { return it }
++                tmp.delete()
++                Log.w("ULTRON", "Pollinations dijo ${r.codigo}")
++                when (r.codigo) {
++                    400, 403, 422, 451 -> throw Falla("Pollinations no quiso hacer esa, dímela de otra forma")
++                    404, 410 -> { dicho = "Pollinations ya no la da gratis; ponme una key suya en Ajustes, en Skills"; break }
++                }
++                r.espera?.let { pausa = it.coerceIn(3, 30).toInt() }
++            } catch (e: java.io.IOException) {
++                Log.w("ULTRON", "Pollinations: ${e.javaClass.simpleName}")
++                if (!hayInternet()) throw Falla("se fue el internet")
++                dicho = "Pollinations no contesta"
++            }
++            if (key.isNotEmpty()) break            // con key no hace fila
++            if (seg > 0) for (i in 0 until pausa) { if (!sigue()) throw Falla("cancelada"); Thread.sleep(1000) }
++        }
++        if (key.isEmpty()) throw Falla(dicho)
++        val tmp = Skills.nuevo("imagen", "tmp")
++        val r = Red.bajar("$CON_KEY$prompt?model=$MODELO&width=$w&height=$h&seed=${p.semilla}", mapOf("Authorization" to "Bearer $key"), tmp, MAXIMO, 120_000)
++        if (r.codigo in 200..299) esImagen(tmp)?.let { return it }
++        tmp.delete()
++        throw Falla(porCodigo(r.codigo))
 +    }
-+    override fun onRestart() { super.onRestart(); alChat() }
++
++    private fun porCodigo(c: Int) = when (c) {
++        401, 403 -> "tu key de Pollinations no sirve"
++        402 -> "se acabó tu saldo de Pollinations"
++        429 -> "Pollinations está lleno ahorita"
++        400, 422 -> "Pollinations no quiso hacer esa, dímela de otra forma"
++        else -> "Pollinations no contestó bien"
++    }
++
++    private fun editar(p: Pedido, key: String): File {
++        val foto = Skills.archivo(p.foto!!)
++        val raya = "ultron${p.semilla}"
++        val o = ByteArrayOutputStream()
++        fun campo(n: String, v: String) = o.write("--$raya\r\nContent-Disposition: form-data; name=\"$n\"\r\n\r\n$v\r\n".toByteArray())
++        campo("prompt", if (p.que.isEmpty()) VESTIR else "$VESTIR ${p.que}")
++        campo("seed", p.semilla.toString())
++        campo("response_format", "b64_json")
++        o.write("--$raya\r\nContent-Disposition: form-data; name=\"image\"; filename=\"foto.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".toByteArray())
++        o.write(foto.readBytes()); o.write("\r\n--$raya--\r\n".toByteArray())
++        val r = Red.postSkill(EDITAR, mapOf("Authorization" to "Bearer $key"), o.toByteArray(), "multipart/form-data; boundary=$raya", 180_000)
++        if (r.codigo !in 200..299) throw Falla(porCodigo(r.codigo))
++        val d = JSONObject(r.cuerpo).getJSONArray("data").getJSONObject(0)
++        val tmp = Skills.nuevo("imagen", "tmp")
++        if (d.optString("b64_json").isNotEmpty()) tmp.writeBytes(Base64.decode(d.getString("b64_json"), Base64.DEFAULT))
++        else Red.bajar(d.getString("url"), emptyMap(), tmp, MAXIMO, 60_000)
++        return esImagen(tmp) ?: throw Falla("Pollinations no contestó bien")
++    }
++
++    /** ¿De veras es una imagen? La deja con su extensión. */
++    private fun esImagen(tmp: File): File? {
++        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
++        BitmapFactory.decodeFile(tmp.path, o)
++        if (o.outWidth < 32 || o.outHeight < 32) { tmp.delete(); return null }
++        val f = File(tmp.path.removeSuffix("tmp") + when (o.outMimeType) { "image/png" -> "png"; "image/webp" -> "webp"; else -> "jpg" })
++        return if (tmp.renameTo(f)) f else null
++    }
 +}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/SkillVideo.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/SkillVideo.kt
+new file mode 100644
+index 0000000..f70c1b0
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/SkillVideo.kt
+@@ -0,0 +1,266 @@
++package mx.ultron.voz
++
++import android.content.Context
++import android.net.Uri
++import android.util.Base64
++import android.util.Log
++import org.json.JSONArray
++import org.json.JSONObject
++import java.io.File
++import java.io.IOException
++
++/** Un servicio que hace videos con TU key. Se le pide, contesta un número de trabajo, y se le pregunta cómo va. */
++abstract class ServicioVideo(val id: String, val nombre: String, val donde: String, private val prefijo: String?) {
++    /** ¿Esta key es de aquí? (por cómo empieza). null = no se sabe */
++    fun esMia(key: String): Boolean? = prefijo?.let { key.startsWith(it) }
++
++    class Pedido(val que: String, val segundos: Int, val horizontal: Boolean, val foto: File?)
++    /** El servicio dijo que no. [otro] = no cobró nada, se puede intentar con el siguiente */
++    class Falla(val dicho: String, val otro: Boolean = true) : Exception(dicho)
++    /** listo = dirección del video */
++    class Estado(val listo: String? = null, val falla: String? = null)
++
++    abstract fun crear(key: String, p: Pedido): String
++    abstract fun revisar(key: String, trabajo: String): Estado
++    /** Lo que se manda para bajar el video. Casi todos dan un link que ya no ocupa key. */
++    open fun paraBajar(key: String): Map<String, String> = emptyMap()
++
++    protected fun dataUri(f: File) = "data:image/jpeg;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
++
++    protected fun json(r: Red.Respuesta): JSONObject {
++        if (r.codigo in 200..299) return try { JSONObject(r.cuerpo) } catch (e: Exception) { throw Falla("$nombre contestó algo raro") }
++        Log.w("ULTRON", "$nombre dijo ${r.codigo}")
++        val b = r.cuerpo.lowercase()
++        throw Falla(when {
++            r.codigo == 401 || r.codigo == 403 -> "tu key de $nombre no sirve"
++            r.codigo == 402 || "credit" in b || "balance" in b || "billing" in b -> "se acabó tu saldo en $nombre"
++            r.codigo == 429 -> "$nombre está lleno ahorita"
++            r.codigo in 400..499 -> "$nombre no aceptó ese video"
++            else -> "$nombre no contestó bien"
++        }, otro = r.codigo < 500)      // si tronó de su lado, tal vez sí lo empezó
++    }
++    protected fun post(url: String, h: Map<String, String>, j: JSONObject) = json(Red.postSkill(url, h, j.toString().toByteArray()))
++    /** Al preguntar cómo va: un tropiezo de ellos no es que haya fallado el video */
++    protected fun ver(url: String, h: Map<String, String>): JSONObject {
++        val r = Red.getSkill(url, h)
++        if (r.codigo == 429 || r.codigo >= 500) throw IOException("espera")
++        return json(r)
++    }
++    protected fun trabajo(o: JSONObject, vararg campos: String): String {
++        for (c in campos) o.optString(c).let { if (it.isNotEmpty() && it.matches(Regex("[A-Za-z0-9_.:-]{3,200}"))) return it }
++        throw Falla("$nombre contestó algo raro", otro = false)
++    }
++}
++
++private object Pollinations : ServicioVideo("pollinations", "Pollinations", "enter.pollinations.ai", "sk_") {
++    private const val G = "https://gen.pollinations.ai"
++    private fun h(k: String) = mapOf("Authorization" to "Bearer $k")
++    override fun crear(key: String, p: Pedido): String {
++        var url = "$G/video/${Uri.encode(p.que.ifEmpty { "smooth natural motion" }.take(900))}?model=alibaba/wan-2.6&duration=${p.segundos}&aspectRatio=${if (p.horizontal) "16:9" else "9:16"}"
++        if (p.foto != null) {
++            val s = Red.postSkill("https://media.pollinations.ai/upload?safe=privacy", h(key), p.foto.readBytes(), "image/jpeg")
++            url += "&image=" + Uri.encode(json(s).getString("url"))
++        }
++        val r = Red.getSkill(url, h(key) + ("Prefer" to "respond-async"))
++        if (r.codigo == 200 && !r.cuerpo.trimStart().startsWith("{")) return url      // ya lo tenía hecho: ese es el video
++        return trabajo(json(r), "id")
++    }
++    override fun revisar(key: String, trabajo: String): Estado = if (trabajo.startsWith("https")) Estado(listo = trabajo) else when (ver("$G/v1/jobs/$trabajo", h(key)).optString("status")) {
++        "succeeded" -> Estado(listo = "$G/v1/jobs/$trabajo/result")
++        "failed" -> Estado(falla = "Pollinations no pudo hacerlo")
++        else -> Estado()
++    }
++    override fun paraBajar(key: String) = h(key)
++}
++
++private object Runway : ServicioVideo("runway", "Runway", "dev.runwayml.com", "key_") {
++    private const val R = "https://api.dev.runwayml.com/v1"
++    private fun h(k: String) = mapOf("Authorization" to "Bearer $k", "X-Runway-Version" to "2024-11-06")
++    override fun crear(key: String, p: Pedido): String {
++        val j = JSONObject().put("model", "gen4.5").put("promptText", p.que.ifEmpty { "Smooth, natural motion" }.take(1000))
++            .put("ratio", if (p.horizontal) "1280:720" else "720:1280").put("duration", p.segundos)
++        if (p.foto != null) j.put("promptImage", dataUri(p.foto))
++        return trabajo(post("$R/${if (p.foto != null) "image_to_video" else "text_to_video"}", h(key), j), "id")
++    }
++    override fun revisar(key: String, trabajo: String): Estado {
++        val o = ver("$R/tasks/$trabajo", h(key))
++        return when (o.optString("status")) {
++            "SUCCEEDED" -> Estado(listo = o.optJSONArray("output")?.optString(0) ?: "")
++            "FAILED" -> Estado(falla = if (o.optString("failureCode").startsWith("SAFETY")) "Runway no quiso hacer ese, dímelo de otra forma" else "Runway no pudo hacerlo")
++            "CANCELLED" -> Estado(falla = "Runway lo canceló")
++            else -> Estado()
++        }
++    }
++}
++
++private object Replicate : ServicioVideo("replicate", "Replicate", "replicate.com/account/api-tokens", "r8_") {
++    private const val R = "https://api.replicate.com/v1"
++    private const val MODELO = "kwaivgi/kling-v2.5-turbo-pro"      // de 5 o 10 segundos, con o sin foto
++    private fun h(k: String) = mapOf("Authorization" to "Bearer $k")
++    override fun crear(key: String, p: Pedido): String {
++        val i = JSONObject().put("prompt", p.que.ifEmpty { "Smooth, natural motion" }).put("duration", p.segundos)
++        if (p.foto != null) i.put("start_image", dataUri(p.foto)) else i.put("aspect_ratio", if (p.horizontal) "16:9" else "9:16")
++        return trabajo(post("$R/models/$MODELO/predictions", h(key), JSONObject().put("input", i)), "id")
++    }
++    override fun revisar(key: String, trabajo: String): Estado {
++        val o = ver("$R/predictions/$trabajo", h(key))
++        return when (o.optString("status")) {
++            "succeeded" -> Estado(listo = o.optJSONArray("output")?.optString(0) ?: o.optString("output"))
++            "failed", "canceled", "aborted" -> Estado(falla = "Replicate no pudo hacerlo")
++            else -> Estado()
++        }
++    }
++}
++
++private object Pika : ServicioVideo("pika", "Pika", "dev.pika.art", null) {
++    private const val P = "https://api.dev.pika.art/v1/media"
++    private fun h(k: String) = mapOf("X-API-Key" to k)
++    override fun crear(key: String, p: Pedido): String {
++        // Pika 2.5 solo hace de 5 segundos
++        val j = JSONObject().put("prompt", (p.que.ifEmpty { "Smooth, natural motion" }) + if (p.foto != null) "" else if (p.horizontal) ", horizontal 16:9 video" else ", vertical 9:16 video")
++            .put("resolution", "720p").put("duration_s", 5)
++        if (p.foto != null) j.put("image", dataUri(p.foto))
++        val o = post("$P/pika/pika-2.5/${if (p.foto != null) "image-to-video" else "text-to-video"}", h(key), j)
++        if (o.optString("status") == "failed") throw Falla("Pika no aceptó ese video")
++        return trabajo(o, "request_id", "id")
++    }
++    override fun revisar(key: String, trabajo: String): Estado {
++        val o = ver("$P/jobs/$trabajo", h(key))
++        return when (o.optString("status")) {
++            "completed" -> Estado(listo = link(o.opt("output")) ?: link(ver("$P/jobs/$trabajo/content", h(key))) ?: "")
++            "failed" -> Estado(falla = "Pika no pudo hacerlo")
++            else -> Estado()
++        }
++    }
++    /** El primer link que venga adentro */
++    private fun link(x: Any?): String? = when (x) {
++        is String -> x.takeIf { it.startsWith("https://") }
++        is JSONObject -> link(x.opt("video")) ?: link(x.opt("url")) ?: x.keys().asSequence().firstNotNullOfOrNull { link(x.opt(it)) }
++        is JSONArray -> (0 until x.length()).firstNotNullOfOrNull { link(x.opt(it)) }
++        else -> null
++    }
++}
++
++/**
++ * SKILL VIDEO: genera videos con el servicio del que hayas puesto key en Ajustes > Skills. Sin key no manda nada.
++ * El trabajo se apunta: si cierras ULTRON a la mitad, al abrirlo otra vez lo sigue esperando y no se paga doble.
++ */
++object SkillVideo {
++    val SERVICIOS: List<ServicioVideo> = listOf(Pollinations, Runway, Replicate, Pika)
++    const val SIN_KEY = "Jefe, ponme la API Key de video en Ajustes > Skills > Video y te los genero"
++    const val GENERANDO = "Generando tu video, jefe... 🔥"
++    private const val CADA = 6000L
++    private const val PACIENCIA = 15 * 60_000L
++    private const val MAXIMO = 300L * 1024 * 1024
++    @Volatile private var turno = 0
++
++    fun conKey() = SERVICIOS.filter { Llaves.de(it.id).isNotEmpty() }
++
++    private const val NUMERO = "(\\d{1,3}|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|quince|veinte|treinta|medio)"
++    private val DURA = Regex(",? ?(?:que dure |con duracion |con duración |que sea |y que dure )?(?:de |unos |como de )*$NUMERO ?(segundos?|segs?|s|minutos?|min)\\b\\.?", RegexOption.IGNORE_CASE)
++    private val LARGO = Regex("\\b(?:mas largo|mas larga|bien largo|largo|larga duracion)\\b")
++    private val CORTOS = setOf("un", "una", "dos", "tres", "cuatro", "cinco", "1", "2", "3", "4", "5")
++
++    /** 5 segundos; si pides más, 10. También regresa lo que pediste sin la parte de los segundos. */
++    fun duracion(que: String): Pair<Int, String> {
++        val m = DURA.find(que) ?: return (if (LARGO.containsMatchIn(normalizar(que))) 10 else 5) to que
++        val corto = m.groupValues[1].lowercase() in CORTOS && !m.groupValues[2].lowercase().startsWith("min")
++        val resto = (que.removeRange(m.range)).replace(Regex("\\s+"), " ").trim().replace(Regex("^(?:de|sobre) ", RegexOption.IGNORE_CASE), "").trim(' ', ',')
++        return (if (corto) 5 else 10) to resto
++    }
++    /** "de 10 segundos", y nada de qué */
++    fun sinTema(que: String) = duracion(que).second.replace(Regex("^(?:de|sobre)$"), "").isBlank()
++
++    fun pedir(ctx: Context, dicho: String, foto: String?) {
++        val con = conKey()
++        if (con.isEmpty()) { Comandos.responder(SIN_KEY); return }
++        val c = ctx.applicationContext
++        if (!hayInternet(c)) { Comandos.responder("Para el video ocupo internet, jefe, y ahorita no hay."); return }
++        val (seg, que) = duracion(dicho)
++        val p = ServicioVideo.Pedido(que, seg, Regex("\\b(horizontal|panoramico|para la tele|para youtube)\\b").containsMatchIn(normalizar(que)), foto?.let { Skills.archivo(it) })
++        // Con foto, Pollinations va al final: para usarla hay que subirla a un link suyo
++        val orden = if (p.foto != null) con.sortedBy { it === Pollinations } else con
++        val mio = ++turno
++        Historial.trabajando = GENERANDO
++        Voz.decir("Va, jefe. Generando tu video de ${if (orden[0] === Pika) 5 else seg} segundos.")
++        Skills.hilo.execute {
++            val fallas = ArrayList<String>()
++            for (s in orden) {
++                if (mio != turno) return@execute
++                try {
++                    val id = s.crear(Llaves.de(s.id), p)
++                    val o = JSONObject().put("servicio", s.id).put("trabajo", id).put("que", que).put("desde", System.currentTimeMillis())
++                    Skills.main.post { if (mio == turno) { Ajustes.videoPendiente = o.toString(); esperar(c, mio) } }
++                    return@execute
++                } catch (e: ServicioVideo.Falla) {
++                    fallas.add(e.dicho); if (!e.otro) break
++                } catch (e: Exception) {
++                    Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}")
++                    fallas.add("no pude llegar a ${s.nombre}")
++                    // Si ya se había mandado, tal vez sí lo está haciendo: no se le pide a otro para no pagar doble
++                    if (e !is java.net.UnknownHostException && e !is java.net.ConnectException) break
++                }
++            }
++            Skills.main.post { if (mio == turno) terminar(c, "No salió tu video, jefe: ${fallas.joinToString(", y ")}.") }
++        }
++    }
++
++    /** Al abrir ULTRON: si quedó un video en camino, lo sigue esperando */
++    fun retomar(ctx: Context) {
++        if (Historial.trabajando != null || Ajustes.videoPendiente.isEmpty()) return
++        esperar(ctx.applicationContext, ++turno)
++    }
++
++    private fun esperar(c: Context, mio: Int) {
++        val o = try { JSONObject(Ajustes.videoPendiente) } catch (e: Exception) { JSONObject() }
++        val s = SERVICIOS.firstOrNull { it.id == o.optString("servicio") }
++        val key = s?.let { Llaves.de(it.id) }.orEmpty()
++        val id = o.optString("trabajo")
++        if (s == null || key.isEmpty() || id.isEmpty() || System.currentTimeMillis() - o.optLong("desde") > 20 * 3600_000L) { Ajustes.videoPendiente = ""; Historial.trabajando = null; return }
++        Historial.trabajando = GENERANDO
++        Skills.hilo.execute {
++            val limite = System.currentTimeMillis() + PACIENCIA
++            var falla: String? = null
++            var f: File? = null
++            while (mio == turno && System.currentTimeMillis() < limite) {
++                try {
++                    val e = s.revisar(key, id)
++                    if (e.falla != null) { falla = "No salió tu video, jefe: ${e.falla}."; break }
++                    if (e.listo != null) {
++                        if (!e.listo.startsWith("https://")) { falla = "No salió tu video, jefe: ${s.nombre} no me dio el archivo."; break }
++                        val tmp = Skills.nuevo("video", "tmp")
++                        val r = try { Red.bajar(e.listo, s.paraBajar(key), tmp, MAXIMO, 60_000) } catch (x: IOException) { tmp.delete(); throw x }
++                        if (r.codigo in 200..299 && tmp.length() > 1000) { val mp4 = File(tmp.path.removeSuffix("tmp") + "mp4"); if (tmp.renameTo(mp4)) { f = mp4; break } }
++                        tmp.delete()
++                    }
++                } catch (e: ServicioVideo.Falla) { falla = "No salió tu video, jefe: ${e.dicho}."; break }
++                catch (e: Exception) { Log.w("ULTRON", "Video, ${s.nombre}: ${e.javaClass.simpleName}") }     // se fue el internet un rato: sigue esperando
++                Thread.sleep(CADA)
++            }
++            val video = f
++            val guardado = video != null && mio == turno && Galeria.guardar(c, video, video = true)
++            Skills.main.post {
++                if (mio != turno) { video?.delete(); return@post }
++                if (video == null && falla == null) {       // ni sí ni no: se queda apuntado
++                    Historial.trabajando = null
++                    Skills.alCallar { Comandos.responder("${s.nombre} sigue haciendo tu video, jefe. Ábreme al rato y lo reviso.") }
++                    return@post
++                }
++                Ajustes.videoPendiente = ""
++                if (video == null) { terminar(c, falla!!); return@post }
++                Historial.trabajando = null
++                Historial.agregarMedia("assistant", o.optString("que").ifEmpty { "Tu foto animada" }, video.name)
++                Skills.avisar(c, "Tu video está listo 🔥", o.optString("que"))
++                Skills.alCallar { Comandos.responder(if (guardado) "Tu video está listo, jefe. Ya está en tu Galería, en ULTRON, Videos." else "Tu video está listo, jefe.") }
++            }
++        }
++    }
++
++    private fun terminar(c: Context, dicho: String) {
++        Historial.trabajando = null
++        Skills.avisar(c, "ULTRON", dicho)
++        Skills.alCallar { Comandos.responder(dicho) }
++    }
++
++    fun cancelar() { turno++; Ajustes.videoPendiente = "" }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Skills.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Skills.kt
+new file mode 100644
+index 0000000..bef5d00
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Skills.kt
+@@ -0,0 +1,195 @@
++package mx.ultron.voz
++
++import android.app.PendingIntent
++import android.content.Context
++import android.content.Intent
++import android.os.Handler
++import android.os.Looper
++import java.io.File
++import java.util.concurrent.Executors
++
++/**
++ * LAS SKILLS: imagen y video. Qué hace cada una está en skills/imagen/SKILL.md y skills/video/SKILL.md.
++ * Aquí se entiende lo que pides; SkillImagen y SkillVideo lo hacen.
++ */
++object Skills {
++    val hilo = Executors.newCachedThreadPool()!!
++    val main = Handler(Looper.getMainLooper())
++
++    const val PREGUNTA = "¿Te la hago otra vez o te la cambio, jefe?"
++    const val PREGUNTA_FOTO = "¿La hago estilo ULTRON o te la animo, jefe?"
++    private const val IMAGEN_OFF = "La skill de imagen está apagada, jefe. Préndela en Ajustes, en Skills."
++    private const val VIDEO_OFF = "La skill de video está apagada, jefe. Préndela en Ajustes, en Skills."
++    private const val ESPERA = "Espérame tantito, jefe, todavía estoy haciendo lo otro."
++
++    // ================= Los archivos del chat =================
++    private const val MAXIMO = 40
++    val carpeta: File get() = File(Ajustes.ctx.filesDir, "skills").apply { mkdirs() }
++    fun archivo(nombre: String) = File(carpeta, File(nombre).name)
++    /** Un archivo nuevo. Los más viejos se van del chat; en tu galería siguen. */
++    fun nuevo(tipo: String, extension: String): File {
++        val viejos = carpeta.listFiles().orEmpty().sortedByDescending { it.lastModified() }
++        for (f in viejos.drop(MAXIMO)) f.delete()
++        return File(carpeta, "${tipo}_${System.currentTimeMillis()}.$extension")
++    }
++    fun limpiar() { carpeta.listFiles()?.forEach { if (!it.name.endsWith(".tmp")) it.delete() }; SkillImagen.olvidar() }
++
++    // ================= Lo que dices =================
++    private const val YO = "^(?:(?:oye|hey|ey) )?(?:ultron )?(?:por favor |porfa )?(?:(?:me )?(?:puedes|podrias) |(?:quiero|necesito) que (?:me )?)?"
++    private const val CREA = "(?:haz|hazme|hacer|hacerme|hagas|crea|creame|crear|crearme|crees|genera|generame|generar|generarme|generes|" +
++        "dibuja|dibujame|dibujar|dibujarme|dibujes|pinta|pintame|disena|disename|disenar|disenarme|inventa|inventame)"
++    private const val COSA = "(imagen|foto|fotografia|dibujo|ilustracion|pintura|wallpaper|fondo de pantalla|fondo|poster|logo|retrato|caricatura|avatar|sticker)"
++    private val IMAGEN = Regex("$YO$CREA (?:una |un |otra |otro |la |el )?(?:nueva |nuevo )?$COSA(?: (.+))?$")
++    private val DIBUJA = Regex("$YO(?:dibuja|dibujame|dibujar|dibujarme|dibujes|pintame|ilustrame)(?: (.+))?$")
++    private val VIDEO = Regex("$YO$CREA (?:un |una |el |otro |otra )?(?:nuevo |nueva )?(?:video|videito|clip|animacion)(?! ?llamada)(?: (.+))?$")
++    private val ANIMA = Regex("$YO(?:anima|animame|animar|animarme|animes|dale vida a|dale movimiento a|ponle movimiento a) " +
++        "(?:esto|eso|esta|esa|(?:la|esta|esa|mi|el|este|ese) (?:foto|imagen|dibujo))(?: (.+))?$")
++    // Contestando "¿La hago estilo ULTRON o te la animo, jefe?"
++    private val ESTILO_SOLO = Regex("^(?:(?:si|sale|va|en|al|con) )*estilo ultron$")
++    private val ANIMA_SOLO = Regex("^(?:(?:si|sale|va|mejor) )*(?:animala|animalo|animamela|animamelo|me la animas|que se mueva|dale vida)(?: (.+))?$")
++    private val ESTILO = Regex("$YO(?:haz|hazla|hazlo|hazme|pon|ponla|ponme|convierte|conviertela|conviertelo|convierteme|transforma|transformala|pasa|pasala|dejala)" +
++        "(?: (?:esta |la |mi |esa )?(?:foto|imagen))?(?: (?:al|a|en|con|como|el|un|modo|estilo|version|tipo|de))* (?:ultron|ultra|ultrones)$")
++    /** "…, por favor", "…, jefe". Sin la coma no se quita: "hazme una imagen de ULTRON", "de mi jefe" */
++    private val CORTESIA = Regex("(?:, ?(?:jefe|ultron)|,? (?:por favor|porfavor|porfa)(?:,? jefe)?)$", RegexOption.IGNORE_CASE)
++
++    // Solo cuentan justo después de "¿Te la hago otra vez o te la cambio, jefe?"
++    private val OTRA = Regex("^(?:(?:si|sale|va|ok|mejor|no) )*(?:(?:hazmela|hazla|haz|hazme|dame|damela|generala|quiero|dibujala|intentalo|intentala) )?" +
++        "(?:otra vez|de nuevo|nuevamente|otra|una vez mas|otra igual|otra version|repitela)$")
++    private val OTRA_IMAGEN = Regex("$YO(?:(?:haz|hazme|dame|quiero|genera|generame) )?otra (?:imagen|foto)(?: igual)?$")
++    private val CAMBIA_SOLO = Regex("^(?:(?:si|sale|va|ok|mejor|no) )*(?:cambiala|cambiamela|me la cambias|cambia|cambiale algo)$")
++    private val CAMBIA = Regex("^(?:(?:si|sale|va|ok|mejor|no|pero) )*(cambiala|cambiale|cambiame|cambia|ponle|agregale|anadele|quitale|hazla|hazlo|que sea|que este|que tenga|que traiga|con|sin) (.+)$")
++    private val NO_ES_CAMBIO = Regex("\\b(cancion|musica|spotify|volumen|alarma|brillo|cerebro|groq|whatsapp|youtube|recordatorio)\\b")
++    private val YA = Regex("^(?:no|no gracias|asi|asi esta bien|asi dejala|asi dejalo|ya no|ninguna|ninguno|asi me gusta|me gusta asi)$")
++    private val PARALE = Regex("$YO(?:cancela|cancelar|deten|para|ya no quiero|olvida) (?:el|la|mi) (?:video|imagen|animacion)$")
++
++    private fun orillas(s: String) = s.trim().trimEnd('.', ',', '!', '?', ' ')
++    /** Quita "de", "sobre", "donde salga"… de enfrente */
++    private fun limpia(s: String) = Regex("^(?:de|sobre|acerca de|donde salga|donde sale|en la que salga|en la que sale|que muestre|que se vea|que salga|del) ", RegexOption.IGNORE_CASE).replace(orillas(s), "").trim()
++
++    /** true = era para una skill y ya se está haciendo */
++    fun comando(ctx: Context, original: String): Boolean {
++        // Con sus acentos y mayúsculas, como lo dijiste
++        val dicho = CORTESIA.replace(orillas(original), "")
++        val c = normalizar(dicho)
++        val corto = c.removeSuffix(" jefe")
++        val usuario = { Historial.agregar("user", original, local = true) }
++        fun tal(normal: String) = orillas(Comandos.mensajeOriginal(dicho, normal))
++        fun suyo(normal: String) = limpia(tal(normal))
++        val foto = SkillImagen.fotoDelChat()
++
++        if (corto.matches(PARALE)) {
++            if (Historial.trabajando == null && Ajustes.videoPendiente.isEmpty()) return false
++            usuario(); cancelar(); Comandos.responder("Va, ya no lo hago."); return true
++        }
++
++        // ----- Contestando "¿Te la hago otra vez o te la cambio, jefe?" -----
++        val ultimo = Historial.todos().lastOrNull()
++        val meContesta = ultimo != null && ultimo.rol == "assistant" && ultimo.texto.endsWith(PREGUNTA) && SkillImagen.ultimo != null
++        if ((meContesta && corto.matches(OTRA)) || (SkillImagen.ultimo != null && corto.matches(OTRA_IMAGEN))) {
++            usuario(); imagen { SkillImagen.otraVez(ctx) }; return true
++        }
++        if (corto.matches(ESTILO) || corto.matches(ESTILO_SOLO)) {
++            usuario()
++            if (foto == null) Comandos.responder("Mándame la foto, jefe: pícale al 🖼 de abajo y luego dime \"hazla estilo ULTRON\".")
++            else imagen { SkillImagen.estiloUltron(ctx, foto) }
++            return true
++        }
++        (ANIMA.find(c) ?: ANIMA_SOLO.find(corto)?.takeIf { foto != null })?.let { m ->
++            usuario()
++            val que = if (m.groupValues[1].isEmpty()) "" else suyo(m.groupValues[1])
++            if (foto == null) Comandos.responder("Mándame la foto, jefe: pícale al 🖼 de abajo y luego dime \"anímame esto\".")
++            else video { SkillVideo.pedir(ctx, que, foto) }
++            return true
++        }
++        VIDEO.find(c)?.let { m ->
++            usuario()
++            val que = m.groupValues[1]
++            video {
++                if (que.isEmpty() || SkillVideo.sinTema(que)) Comandos.preguntarCual("¿De qué quieres el video, jefe?", "Bueno, luego me dices.") { _, t -> SkillVideo.pedir(ctx, limpia("$que $t"), null) }
++                else SkillVideo.pedir(ctx, suyo(que), null)
++            }
++            return true
++        }
++        IMAGEN.find(c)?.let { m ->
++            usuario()
++            val cosa = m.groupValues[1]; val que = m.groupValues[2]
++            // "imagen" y "foto" sobran; "logo", "póster" o "dibujo" sí le dicen cómo hacerla
++            fun con(t: String) = if (cosa == "imagen" || cosa.startsWith("foto")) t else if (cosa.startsWith("fondo") || cosa == "wallpaper") "$t, fondo de pantalla vertical" else "$cosa de $t"
++            imagen {
++                if (que.isEmpty()) Comandos.preguntarCual("¿De qué la quieres, jefe?", "Bueno, luego me dices.") { _, t -> SkillImagen.pedir(ctx, con(limpia(t))) }
++                else SkillImagen.pedir(ctx, con(suyo(que)))
++            }
++            return true
++        }
++        DIBUJA.find(c)?.let { m ->
++            usuario()
++            imagen {
++                if (m.groupValues[1].isEmpty()) Comandos.preguntarCual("¿Qué te dibujo, jefe?", "Bueno, luego me dices.") { _, t -> SkillImagen.pedir(ctx, "dibujo de " + limpia(t)) }
++                else SkillImagen.pedir(ctx, "dibujo de " + suyo(m.groupValues[1]))
++            }
++            return true
++        }
++
++        if (!meContesta) return false
++        if (corto.matches(CAMBIA_SOLO)) {
++            usuario()
++            Comandos.preguntarCual("¿Qué le cambio, jefe?", "Bueno, así la dejo.") { n, t -> imagen { cambiar(ctx, n) { orillas(Comandos.mensajeOriginal(t, it)) } } }
++            return true
++        }
++        if (corto.matches(YA)) { usuario(); Comandos.responder("Va, jefe."); return true }
++        if (c.matches(CAMBIA) && !NO_ES_CAMBIO.containsMatchIn(c)) { usuario(); imagen { cambiar(ctx, c) { tal(it) } }; return true }
++        return false
++    }
++
++    /** "quítale el casco" → "sin el casco"; "ponle lentes" → "con lentes"; "hazla de día" → "de día"; "cámbiala por un perro" → otra idea */
++    private fun cambiar(ctx: Context, c: String, suyo: (String) -> String) {
++        val m = CAMBIA.find(c)
++        val que = suyo(m?.groupValues?.get(2) ?: c)
++        val verbo = m?.groupValues?.get(1).orEmpty()
++        when {
++            verbo.startsWith("cambia") && que.startsWith("por ") -> SkillImagen.pedir(ctx, que.removePrefix("por "))
++            verbo == "quitale" || verbo == "sin" -> SkillImagen.cambiar(ctx, "sin $que")
++            verbo in setOf("ponle", "agregale", "anadele", "que tenga", "que traiga", "con") -> SkillImagen.cambiar(ctx, "con $que")
++            else -> SkillImagen.cambiar(ctx, que)
++        }
++    }
++
++    private fun imagen(hacer: () -> Unit) = si(Ajustes.skillImagen, IMAGEN_OFF, hacer)
++    private fun video(hacer: () -> Unit) = si(Ajustes.skillVideo, VIDEO_OFF, hacer)
++    private fun si(prendida: Boolean, apagada: String, hacer: () -> Unit) = when {
++        !prendida -> Comandos.responder(apagada)
++        Historial.trabajando != null -> Comandos.responder(ESPERA)
++        else -> hacer()
++    }
++
++    /** Escogiste una foto con el 🖼 del chat. Se queda en tu cel hasta que pidas algo con ella. */
++    fun fotoElegida(ctx: Context, datos: Intent?) {
++        val uri = datos?.data ?: return
++        val c = ctx.applicationContext
++        hilo.execute {
++            val f = nuevo("foto", "jpg")
++            val bien = try {
++                val b = Galeria.leer(c, uri, 1280)
++                f.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }
++            } catch (e: Throwable) { f.delete(); false }
++            main.post {
++                if (!bien) { Comandos.responder("No pude abrir esa foto, jefe. Escoge otra."); return@post }
++                Historial.agregarMedia("user", "", f.name)
++                Comandos.responderYEsperar(PREGUNTA_FOTO)
++            }
++        }
++    }
++
++    fun cancelar() { SkillImagen.cancelar(); SkillVideo.cancelar(); Historial.trabajando = null }
++
++    /** Lo que se terminó de hacer no le corta la palabra ni pisa un "¿Se lo mando?": espera su turno */
++    fun alCallar(intento: Int = 0, hacer: () -> Unit) {
++        if (intento < 60 && (Voz.hablando || Comandos.esperandoRespuesta())) main.postDelayed({ alCallar(intento + 1, hacer) }, 500) else hacer()
++    }
++
++    /** Si no estás viendo el chat, te aviso con una notificación */
++    fun avisar(ctx: Context, titulo: String, texto: String) {
++        if (Sistema.appVisible) return
++        Sistema.notificar(ctx, titulo, texto, PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/SkillsAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/SkillsAjustes.kt
+new file mode 100644
+index 0000000..cee061c
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/SkillsAjustes.kt
+@@ -0,0 +1,66 @@
++package mx.ultron.voz
++
++import android.app.Activity
++import android.text.method.HideReturnsTransformationMethod
++import android.text.method.PasswordTransformationMethod
++import android.widget.Button
++import android.widget.EditText
++import android.widget.RadioButton
++import android.widget.RadioGroup
++import android.widget.Switch
++import android.widget.TextView
++import android.widget.Toast
++
++/** Ajustes > Skills: prender o apagar Imagen y Video, y las API Keys (cifradas) */
++class SkillsAjustes(private val a: Activity) {
++    private val campo = a.findViewById<EditText>(R.id.keySkill)
++    private val ojito = a.findViewById<Button>(R.id.btnVerSkill)
++    private val cuales = a.findViewById<RadioGroup>(R.id.cualesSkill)
++    private val donde = a.findViewById<TextView>(R.id.dondeSkill)
++    private val estado = a.findViewById<TextView>(R.id.estadoSkillVideo)
++    // En video, Runway es la primera de la lista
++    private val servicios = SkillVideo.SERVICIOS.sortedBy { it.id == "pollinations" }
++    private var cual = servicios.first()
++
++    init {
++        a.findViewById<Switch>(R.id.swSkillImagen).apply { isChecked = Ajustes.skillImagen; setOnCheckedChangeListener { _, on -> Ajustes.skillImagen = on } }
++        a.findViewById<Switch>(R.id.swSkillVideo).apply { isChecked = Ajustes.skillVideo; setOnCheckedChangeListener { _, on -> Ajustes.skillVideo = on; pintar() } }
++        for (s in servicios) cuales.addView(RadioButton(a).apply { tag = s.id; setTextColor(0xFFFFFFFF.toInt()); textSize = 16f; minHeight = (44 * a.resources.displayMetrics.density).toInt(); id = android.view.View.generateViewId() })
++        cuales.setOnCheckedChangeListener { g, id -> val t = g.findViewById<RadioButton>(id)?.tag ?: return@setOnCheckedChangeListener; cual = servicios.first { it.id == t }; pintar() }
++        campo.isSaveEnabled = false      // Android no guarda copia de lo que escribes aquí
++        ver(false)
++        ojito.setOnClickListener { ver(campo.transformationMethod is PasswordTransformationMethod) }
++        a.findViewById<Button>(R.id.btnGuardarSkill).setOnClickListener {
++            val k = campo.text.toString().trim()
++            // Si la key se ve que es de otro servicio, se guarda donde va
++            val suyo = servicios.firstOrNull { it.esMia(k) == true } ?: cual
++            if (k.isNotEmpty() && suyo.esMia(k) == false) { aviso("Esa no parece una key de ${suyo.nombre}. Revisa cuál escogiste."); return@setOnClickListener }
++            val falla = Llaves.guardar(suyo.id, k)
++            if (falla == null) { campo.setText(""); ver(false); marcar(suyo) }
++            aviso(falla ?: "Key de ${suyo.nombre} guardada")
++        }
++        a.findViewById<Button>(R.id.btnBorrarSkill).setOnClickListener { campo.setText(""); Llaves.borrar(cual.id); aviso("Key de ${cual.nombre} borrada"); pintar() }
++        marcar(servicios.firstOrNull { Llaves.de(it.id).isNotEmpty() } ?: cual)
++    }
++
++    private fun marcar(s: ServicioVideo) { cual = s; cuales.check(cuales.findViewWithTag<RadioButton>(s.id).id); pintar() }
++    private fun aviso(t: String) = Toast.makeText(a, t, Toast.LENGTH_LONG).show()
++
++    private fun ver(si: Boolean) {
++        campo.transformationMethod = if (si) HideReturnsTransformationMethod.getInstance() else PasswordTransformationMethod.getInstance()
++        campo.setSelection(campo.text.length)
++        ojito.text = if (si) "🙈" else "👁"
++        ojito.contentDescription = if (si) "Ocultar key" else "Ver key"
++    }
++
++    private fun pintar() {
++        for (s in servicios) { val k = Llaves.de(s.id); cuales.findViewWithTag<RadioButton>(s.id).text = s.nombre + if (k.isEmpty()) "" else "  ✓ guardada (…${k.takeLast(4)})" }
++        donde.text = "Tu key de ${cual.nombre} se saca en ${cual.donde}"
++        val con = SkillVideo.conKey()
++        estado.text = when {
++            !Ajustes.skillVideo -> "✗ apagada"
++            con.isEmpty() -> "✗ le falta una API Key"
++            else -> "✓ lista con " + con.joinToString(", ") { it.nombre }
++        }
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt
+index a10468d..0b284da 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt
+@@ -58,7 +58,7 @@ object UltronComandos {
+             m.contains("probando") -> "Sí te escucho, ${yo()}."
+             m.contains(Regex("\\b(como estas|como te va|como andas|que haces)\\b")) -> "Aquí al cien, listo para lo que ocupes."
+             m.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
+-                "Puedo mandar WhatsApp, abrir apps, poner alarmas y recordatorios, prender la linterna, controlar la música y decirte la hora."
++                "Puedo mandar WhatsApp, abrir apps, poner alarmas y recordatorios, prender la linterna, controlar la música, hacerte imágenes y videos, y decirte la hora."
+             m.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
+             else -> if (ModeloCerebro.sePuede()) "Para eso ocupo mi cerebro. Descárgalo en Ajustes, en Cerebro." else "Eso no lo sé, ${yo()}. Dime qué abro o a quién le mando."
+         }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt
+index 7051fe9..90d85c5 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Util.kt
+@@ -91,6 +91,60 @@ object Red {
+         } finally { c.disconnect() }
+     }
+ 
++    /**
++     * Baja a un archivo. Si el servicio manda a otra dirección, la key no va con él: solo la ve su dueño.
++     * cuerpo = el tipo de archivo, o lo que dijo el servicio si falló.
++     */
++    fun bajar(url: String, headers: Map<String, String>, destino: java.io.File, maximo: Long, espera: Int): Respuesta {
++        var u = URL(url)
++        var h = headers
++        repeat(5) {
++            if (u.protocol != "https") throw java.io.IOException("Dirección sin candado")
++            val c = abrir(u.toString(), "GET", h)
++            try {
++                c.instanceFollowRedirects = false
++                c.readTimeout = espera
++                val code = c.responseCode
++                val otra = if (code in 300..399) c.getHeaderField("Location") else null
++                if (otra != null) { val n = URL(u, otra); if (n.host != u.host) h = emptyMap(); u = n; return@repeat }
++                if (code !in 200..299) return Respuesta(code, String(leer(c).second, Charsets.UTF_8).take(2000), c.getHeaderField("retry-after")?.toDoubleOrNull()?.toLong())
++                var van = 0L
++                destino.outputStream().use { s ->
++                    c.inputStream.use { e ->
++                        val b = ByteArray(64 * 1024)
++                        while (true) { val n = e.read(b); if (n < 0) break; van += n; if (van > maximo) throw java.io.IOException("Archivo muy grande"); s.write(b, 0, n) }
++                    }
++                }
++                return Respuesta(code, c.getHeaderField("Content-Type") ?: "", null)
++            } finally { c.disconnect() }
++        }
++        throw java.io.IOException("Demasiadas vueltas")
++    }
++
++    /** POST sin seguir redirecciones: la key no va a otro lado. Con [tipo] se mandan archivos. */
++    fun postSkill(url: String, headers: Map<String, String>, cuerpo: ByteArray, tipo: String = "application/json; charset=utf-8", espera: Int = 60000): Respuesta {
++        val c = abrir(url, "POST", headers)
++        try {
++            c.instanceFollowRedirects = false
++            c.readTimeout = espera
++            c.doOutput = true
++            c.setRequestProperty("Content-Type", tipo)
++            c.setFixedLengthStreamingMode(cuerpo.size)
++            c.outputStream.use { it.write(cuerpo) }
++            val (code, b) = leer(c)
++            return Respuesta(code, String(b, Charsets.UTF_8), c.getHeaderField("retry-after")?.toDoubleOrNull()?.toLong())
++        } finally { c.disconnect() }
++    }
++
++    fun getSkill(url: String, headers: Map<String, String>): Respuesta {
++        val c = abrir(url, "GET", headers)
++        try {
++            c.instanceFollowRedirects = false
++            val (code, b) = leer(c)
++            return Respuesta(code, String(b, Charsets.UTF_8), c.getHeaderField("retry-after")?.toDoubleOrNull()?.toLong())
++        } finally { c.disconnect() }
++    }
++
+     fun get(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, String> {
+         val c = abrir(url, "GET", headers)
+         try {
 diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-index 66ea068..33fe22b 100644
+index 33fe22b..77dd3fc 100644
 --- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
 +++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-@@ -10,11 +10,6 @@
-         android:orientation="vertical"
-         android:padding="16dp">
+@@ -112,6 +112,73 @@
+                 android:textSize="13sp" />
+         </LinearLayout>
  
--        <!-- El ojo de ULTRON latiendo -->
--        <mx.ultron.voz.OjoView
--            android:layout_width="match_parent"
--            android:layout_height="150dp" />
--
-         <TextView
-             android:layout_width="match_parent"
-             android:layout_height="wrap_content"
-@@ -25,6 +20,28 @@
-             android:textSize="26sp"
-             android:textStyle="bold" />
- 
-+        <!-- ===== PERFIL: la foto de ULTRON ===== -->
++        <!-- ===== SKILLS: imagen y video ===== -->
 +        <LinearLayout style="@style/Tarjeta">
-+            <TextView style="@style/Titulo" android:text="PERFIL" />
-+            <mx.ultron.voz.AvatarView
-+                android:id="@+id/avatarPerfil"
-+                android:layout_width="match_parent"
-+                android:layout_height="180dp"
-+                android:layout_marginTop="8dp" />
++            <TextView style="@style/Titulo" android:text="Skills" android:textAllCaps="true" />
++            <Switch
++                android:id="@+id/swSkillImagen"
++                style="@style/Etiqueta"
++                android:minHeight="48dp"
++                android:text="Imagen" />
 +            <TextView
++                style="@style/Etiqueta"
++                android:layout_marginTop="0dp"
++                android:text="&quot;Hazme una imagen de un dragón rojo&quot;. Gratis y sin key, con internet. Se guarda en tu Galería, en ULTRON."
++                android:textColor="#AAAAAA"
++                android:textSize="13sp" />
++            <Switch
++                android:id="@+id/swSkillVideo"
++                style="@style/Etiqueta"
++                android:minHeight="48dp"
++                android:text="Video" />
++            <TextView android:id="@+id/estadoSkillVideo" style="@style/Etiqueta" android:layout_marginTop="0dp" />
++            <TextView
++                style="@style/Etiqueta"
++                android:layout_marginTop="4dp"
++                android:text="&quot;Hazme un video de un dragón volando&quot;. Ocupa tu API Key, y el servicio te cobra cada video."
++                android:textColor="#AAAAAA"
++                android:textSize="13sp" />
++
++            <TextView style="@style/Titulo" android:layout_marginTop="20dp" android:text="API Keys" />
++            <RadioGroup
++                android:id="@+id/cualesSkill"
 +                android:layout_width="match_parent"
 +                android:layout_height="wrap_content"
++                android:layout_marginTop="4dp" />
++            <TextView android:id="@+id/dondeSkill" style="@style/Etiqueta" android:labelFor="@+id/keySkill" android:textColor="#AAAAAA" android:textSize="14sp" />
++            <LinearLayout
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:gravity="center_vertical"
++                android:orientation="horizontal">
++                <EditText
++                    android:id="@+id/keySkill"
++                    style="@style/Caja"
++                    android:layout_width="0dp"
++                    android:layout_weight="1"
++                    android:hint="Pega aquí tu key"
++                    android:importantForAutofill="no"
++                    android:inputType="textPassword"
++                    android:singleLine="true" />
++                <Button
++                    android:id="@+id/btnVerSkill"
++                    android:layout_width="56dp"
++                    android:layout_height="52dp"
++                    android:backgroundTint="#330000"
++                    android:text="👁"
++                    android:textColor="#FFFFFF"
++                    android:textSize="18sp" />
++            </LinearLayout>
++            <TextView
++                style="@style/Etiqueta"
 +                android:layout_marginTop="4dp"
-+                android:gravity="center"
-+                android:letterSpacing="0.25"
-+                android:text="ULTRON"
-+                android:textColor="#FFFFFF"
-+                android:textSize="24sp"
-+                android:textStyle="bold" />
-+            <Button android:id="@+id/btnCambiarFoto" style="@style/BotonPrin" android:text="Cambiar foto" />
-+            <Button android:id="@+id/btnFotoOriginal" style="@style/BotonSec" android:text="Volver a la foto original" android:visibility="gone" />
++                android:text="Se guarda cifrada en tu cel y solo se la mando a su servicio. Si me pides animar una foto, esa foto se le manda. La de Pollinations también rehace tus fotos con IA (también se le mandan)."
++                android:textColor="#AAAAAA"
++                android:textSize="13sp" />
++            <Button android:id="@+id/btnGuardarSkill" style="@style/BotonPrin" android:text="Guardar Key" />
++            <Button android:id="@+id/btnBorrarSkill" style="@style/BotonSec" android:text="Borrar Key" />
 +        </LinearLayout>
 +
-         <!-- ===== CEREBRO: piensa en el cel, sin key ===== -->
+         <!-- ===== AVISOS ===== -->
          <LinearLayout style="@style/Tarjeta">
-             <TextView style="@style/Titulo" android:text="🧠 CEREBRO" />
+             <TextView style="@style/Titulo" android:text="AVISOS" />
 diff --git a/ultron-voz/app/src/main/res/layout/activity_main.xml b/ultron-voz/app/src/main/res/layout/activity_main.xml
-index 9e2a218..c367624 100644
+index c367624..c084684 100644
 --- a/ultron-voz/app/src/main/res/layout/activity_main.xml
 +++ b/ultron-voz/app/src/main/res/layout/activity_main.xml
-@@ -67,7 +67,7 @@
-         android:textSize="16sp"
-         android:visibility="gone" />
+@@ -130,6 +130,17 @@
+         android:orientation="horizontal"
+         android:padding="8dp">
  
--    <!-- El ojo de ULTRON, latiendo siempre arriba del chat -->
-+    <!-- La foto de ULTRON arriba del chat: el ojo brilla cuando habla -->
-     <FrameLayout
-         android:layout_width="match_parent"
-         android:layout_height="130dp">
-@@ -76,7 +76,7 @@
-             android:layout_width="match_parent"
-             android:layout_height="match_parent">
- 
--            <mx.ultron.voz.OjoView
-+            <mx.ultron.voz.AvatarView
-                 android:id="@+id/ojo"
-                 android:layout_width="match_parent"
-                 android:layout_height="match_parent" />
-@@ -178,7 +178,7 @@
-             android:orientation="vertical"
-             android:padding="22dp">
- 
--            <mx.ultron.voz.OjoView
-+            <mx.ultron.voz.AvatarView
-                 android:layout_width="match_parent"
-                 android:layout_height="150dp" />
- 
-diff --git a/ultron-voz/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/ultron-voz/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-new file mode 100644
-index 0000000..7fa217c
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-@@ -0,0 +1,5 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-+    <background android:drawable="@color/icono_fondo" />
-+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-+</adaptive-icon>
-diff --git a/ultron-voz/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml b/ultron-voz/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-new file mode 100644
-index 0000000..7fa217c
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-@@ -0,0 +1,5 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-+    <background android:drawable="@color/icono_fondo" />
-+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
-+</adaptive-icon>
-diff --git a/ultron-voz/app/src/main/res/values-v31/styles_entrada.xml b/ultron-voz/app/src/main/res/values-v31/styles_entrada.xml
-new file mode 100644
-index 0000000..7214270
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/values-v31/styles_entrada.xml
-@@ -0,0 +1,11 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<resources>
-+    <!-- Android 12+ pone su propia pantalla con el icono: en negro y vacía, para que solo se vea la entrada de ULTRON -->
-+    <style name="Entrada" parent="@android:style/Theme.Material.NoActionBar">
-+        <item name="android:windowBackground">@android:color/black</item>
-+        <item name="android:statusBarColor">@android:color/black</item>
-+        <item name="android:navigationBarColor">@android:color/black</item>
-+        <item name="android:windowSplashScreenBackground">@android:color/black</item>
-+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
-+    </style>
-+</resources>
-diff --git a/ultron-voz/app/src/main/res/values/colors.xml b/ultron-voz/app/src/main/res/values/colors.xml
-new file mode 100644
-index 0000000..6fa85a1
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/values/colors.xml
-@@ -0,0 +1,4 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<resources>
-+    <color name="icono_fondo">#000000</color>
-+</resources>
-diff --git a/ultron-voz/app/src/main/res/values/styles_entrada.xml b/ultron-voz/app/src/main/res/values/styles_entrada.xml
-new file mode 100644
-index 0000000..6368875
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/values/styles_entrada.xml
-@@ -0,0 +1,9 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<resources>
-+    <!-- La entrada empieza en negro: sin destello gris antes de los anillos -->
-+    <style name="Entrada" parent="@android:style/Theme.Material.NoActionBar">
-+        <item name="android:windowBackground">@android:color/black</item>
-+        <item name="android:statusBarColor">@android:color/black</item>
-+        <item name="android:navigationBarColor">@android:color/black</item>
-+    </style>
-+</resources>
++        <!-- Mandarle una foto a ULTRON: "hazla estilo ULTRON", "anímame esto" -->
++        <Button
++            android:id="@+id/btnFoto"
++            android:layout_width="48dp"
++            android:layout_height="56dp"
++            android:backgroundTint="#330000"
++            android:contentDescription="Mandar una foto"
++            android:padding="0dp"
++            android:text="🖼"
++            android:textSize="20sp" />
++
+         <EditText
+             android:id="@+id/entrada"
+             android:layout_width="0dp"
 diff --git a/ultron-voz/build-local.sh b/ultron-voz/build-local.sh
-index 14dc8a1..2a7c61f 100755
+index 2a7c61f..ab83e09 100755
 --- a/ultron-voz/build-local.sh
 +++ b/ultron-voz/build-local.sh
-@@ -27,13 +27,7 @@ baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1
+@@ -27,7 +27,7 @@ baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1
  
  rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/lib build/aar
  cp -r app/src/main/res/* build/res/
--python3 - <<'PY'
--from PIL import Image; import os
--im=Image.open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
--for d,n in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144)]:
--    os.makedirs(f'build/res/mipmap-{d}',exist_ok=True); im.resize((n,n),Image.LANCZOS).save(f'build/res/mipmap-{d}/ic_launcher.png')
--PY
--sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="33" android:versionName="6.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="34" android:versionName="6.2">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="34" android:versionName="6.2">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="35" android:versionName="6.3">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
  javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
  unzip -p "$LIBS/litertlm.aar" classes.jar > build/aar/litertlm.jar
+diff --git a/ultron-voz/skills/imagen/SKILL.md b/ultron-voz/skills/imagen/SKILL.md
+new file mode 100644
+index 0000000..63a895c
+--- /dev/null
++++ b/ultron-voz/skills/imagen/SKILL.md
+@@ -0,0 +1,27 @@
++---
++name: imagen
++description: ULTRON dibuja lo que Sergio le pida y se lo enseña en el chat. Úsala cuando diga "hazme una imagen", "créame una foto", "dibújame", "genera una imagen de…", o mande una foto y diga "hazla estilo ULTRON".
++---
++
++# Skill Imagen
++
++Código: `Skills.kt` (entiende lo que dice), `SkillImagen.kt` (la hace), `EstiloUltron.kt` (estilo ULTRON sin internet), `Galeria.kt` (la guarda), `ChatMedia.kt` (la enseña).
++
++## Qué hacer
++1. Saca el prompt de lo que pidió, con sus palabras. "Hazme una imagen de ULTRON rojo en CDMX de noche" → `ULTRON rojo en CDMX de noche`. Si no dijo de qué, pregunta: "¿De qué la quieres, jefe?"
++2. Llama a la API gratis de Pollinations, sin key: `https://image.pollinations.ai/prompt/{prompt}`. Si está llena, insiste (hasta 4 veces). Si hay key de Pollinations en Ajustes, la usa cuando la gratis no contesta.
++3. Muestra la imagen en el chat en grande. Al picarle se ve en toda la pantalla.
++4. Guárdala en la Galería, carpeta `ULTRON`.
++5. Pregunta: "¿Te la hago otra vez o te la cambio, jefe?"
++   - "otra vez" → misma idea, imagen distinta.
++   - "ponle lentes", "quítale el casco", "hazla de día" → la rehace con ese cambio.
++
++## Con una foto suya
++La manda con el botón 🖼 del chat y dice "hazla estilo ULTRON".
++- Con key de Pollinations: se manda la foto a Pollinations y la rehace con IA.
++- Sin key: se hace en el cel con un filtro negro y rojo. La foto no sale del teléfono.
++
++## Qué NO hacer
++- Nunca digas que no puedes: siempre intenta. Si el servicio falla, di qué pasó y ofrece hacerla otra vez.
++- No mandes a internet otra cosa que lo que pidió dibujar.
++- Si está apagada en Ajustes > Skills, dilo y no hagas nada.
+diff --git a/ultron-voz/skills/video/SKILL.md b/ultron-voz/skills/video/SKILL.md
+new file mode 100644
+index 0000000..93a8177
+--- /dev/null
++++ b/ultron-voz/skills/video/SKILL.md
+@@ -0,0 +1,28 @@
++---
++name: video
++description: ULTRON genera videos cortos con la API Key que Sergio ponga en Ajustes. Úsala cuando diga "hazme un video", "genera un video de…" o "anímame esto".
++---
++
++# Skill Video
++
++Código: `Skills.kt` (entiende lo que dice), `SkillVideo.kt` (los servicios y la espera), `Llaves.kt` (las keys, cifradas), `ChatMedia.kt` (loto, Play y Guardar).
++
++## Qué hacer
++1. Saca el prompt del video, con sus palabras.
++2. Usa el servicio que tenga key en Ajustes > Skills, en este orden: Pollinations, Runway, Replicate, Pika. Si uno lo rechaza, intenta con el siguiente. Si no se sabe si ya lo empezó, no se le pide a otro: se pagaría doble.
++3. Mientras se genera, muestra "Generando tu video, jefe... 🔥" con el loto en llamas.
++4. Cuando termine, muéstralo en el chat con botón Play y botón Guardar.
++5. Guárdalo en la Galería, `ULTRON / Videos`.
++
++"Anímame esto" usa la última foto o imagen del chat.
++
++## Duración
++5 segundos. Si pide más, 10. (Pika solo hace de 5.)
++
++## Sin API Key
++Di: "Jefe, ponme la API Key de video en Ajustes > Skills > Video y te los genero"
++
++## Qué NO hacer
++- No poner ninguna key en el código ni en el log.
++- No mandar la key a otro servidor que no sea el suyo.
++- Si está apagada en Ajustes > Skills, dilo y no hagas nada.

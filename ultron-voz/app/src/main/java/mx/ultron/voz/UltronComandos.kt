@@ -58,7 +58,7 @@ object UltronComandos {
             m.contains("probando") -> "Sí te escucho, ${yo()}."
             m.contains(Regex("\\b(como estas|como te va|como andas|que haces)\\b")) -> "Aquí al cien, listo para lo que ocupes."
             m.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
-                "Puedo mandar WhatsApp, abrir apps, poner alarmas y recordatorios, prender la linterna, controlar la música y decirte la hora."
+                "Puedo mandar WhatsApp, abrir apps, poner alarmas y recordatorios, prender la linterna, controlar la música, hacerte imágenes y videos, y decirte la hora."
             m.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
             else -> if (ModeloCerebro.sePuede()) "Para eso ocupo mi cerebro. Descárgalo en Ajustes, en Cerebro." else "Eso no lo sé, ${yo()}. Dime qué abro o a quién le mando."
         }

@@ -110,6 +110,7 @@ class AjustesActivity : Activity() {
 
         // ===== ANTI-ROBO =====
         perfil = PerfilAjustes(this)
+        SkillsAjustes(this)
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
         apps = AppsAjustes(this, findViewById(R.id.cajaApps)) { pintarSpotify() }

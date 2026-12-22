@@ -130,6 +130,17 @@
         android:orientation="horizontal"
         android:padding="8dp">
 
+        <!-- Mandarle una foto a ULTRON: "hazla estilo ULTRON", "anímame esto" -->
+        <Button
+            android:id="@+id/btnFoto"
+            android:layout_width="48dp"
+            android:layout_height="56dp"
+            android:backgroundTint="#330000"
+            android:contentDescription="Mandar una foto"
+            android:padding="0dp"
+            android:text="🖼"
+            android:textSize="20sp" />
+
         <EditText
             android:id="@+id/entrada"
             android:layout_width="0dp"
