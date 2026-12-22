@@ -176,7 +176,14 @@ class AjustesActivity : Activity() {
     }
 
     /** Desde el Manual: "IR A KEYS" / "IR A ANTI-ROBO" baja directo a esa tarjeta */
+    @Deprecated("Activity result")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == AntiRoboAjustes.PEDIR_AUDIO && resultCode == RESULT_OK) data?.data?.let { antiRobo?.audioElegido(it) }
+    }
+
     private fun irASeccion() {
+        if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
         val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.keyGroq)

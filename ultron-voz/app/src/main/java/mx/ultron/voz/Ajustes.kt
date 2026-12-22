@@ -119,6 +119,17 @@ object Ajustes {
     var esperaHasta: Long
         get() = p.getLong("espera_hasta", 0L)
         set(v) = p.edit().putLong("espera_hasta", v).commit().let { }
+    /** Tus frases (MAYÚSCULAS, sin acentos). Solo desde tu número de confianza. */
+    var fraseBloqueo: String
+        get() = s("frase_bloqueo").ifEmpty { AntiRobo.FRASE_BLOQUEO }
+        set(v) = put("frase_bloqueo", v)
+    var fraseDesbloqueo: String
+        get() = s("frase_desbloqueo").ifEmpty { AntiRobo.FRASE_DESBLOQUEO }
+        set(v) = put("frase_desbloqueo", v)
+    /** La alarma dice "Este celular es de ULTRON" */
+    var alarmaConVoz: Boolean
+        get() = p.getBoolean("alarma_con_voz", false)
+        set(v) = p.edit().putBoolean("alarma_con_voz", v).apply()
     var intentosLog: String
         get() = s("intentos_log", "[]")
         set(v) = put("intentos_log", v)

@@ -316,6 +316,7 @@ object Comandos {
         }
 
         // ----- 5.7: notas, foco, lugares, cuestionario, despertador con resumen -----
+        if (antiRoboVoz(ctx, c, usuario)) return true
         if (nuevos57(ctx, c, original, usuario)) return true
 
         // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
@@ -782,6 +783,77 @@ object Comandos {
     private val QUIZ = Regex("^(hazme|haz|dame|ponme) (un |una )?(cuestionario|examen|quiz|prueba|preguntas) (de|sobre|del) (.+)$|^preguntame (de|sobre|del) (.+)$")
     private val QUIZ_FIN = Regex("^(ya no|ya|para|parale|termina|cancela|basta|deja el|sal del) ?(el )?(cuestionario|examen|quiz)?$")
     private val DESPIERTA_RESUMEN = Regex("^(despiertame|levantame|ponme el despertador|pon el despertador)\\s+(manana\\s+)?(a las|a la|para las)\\s+(.+?)\\s+con (mi |el |un )?resumen$")
+
+    // ================= Anti-Robo por voz (tu propio cel) =================
+    private fun faltaAntiRobo(): String? {
+        val f = ArrayList<String>()
+        if (!AntiRobo.hayPin()) f.add("tu PIN")
+        if (!MiVoz.entrenada()) f.add("entrenar tu voz")
+        if (Ajustes.contactoConfianza.isBlank()) f.add("tu número de confianza")
+        return if (f.isEmpty()) null else f.joinToString(", ").replace(Regex(", ([^,]+)$"), " y $1")
+    }
+
+    private fun abrirAntiRobo(ctx: Context, elegirAlarma: Boolean = false) =
+        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).putExtra("ir", "antirobo").putExtra("elegirAlarma", elegirAlarma), "Ajustes")
+
+    private fun antiRoboVoz(ctx: Context, c: String, usuario: () -> Unit): Boolean {
+        val t = c.removePrefix("ultron ").trim()
+        when {
+            t.matches(Regex("^(probar|prueba|prueba la|probar la) alarma( del anti ?robo)?$")) -> {
+                usuario(); responder("Ahí va tu alarma, 5 segundos."); AntiRobo.sonar(ctx, 5)
+            }
+            t.matches(Regex("^(probar|prueba|prueba el|probar el) bloqueo$")) -> {
+                usuario()
+                if (!AntiRobo.hayPin()) { responder("Primero crea tu PIN en Ajustes, Anti-Robo."); abrirAntiRobo(ctx); return true }
+                responder("Bloqueo de prueba. Intenta salir con Inicio; en 10 segundos se quita solo.")
+                AntiRobo.probarBloqueo(ctx)
+            }
+            t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase de desbloqueo$")) -> {
+                usuario(); cambiarFrase(desbloqueo = true)
+            }
+            t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase( de bloqueo)?$")) -> {
+                usuario(); cambiarFrase(desbloqueo = false)
+            }
+            t.matches(Regex("^(cambiar|cambiame) (mi |la )?alarma( del anti ?robo)?$|^cambia (mi |la )?alarma del anti ?robo$")) -> {
+                usuario(); responder("Elige tu audio: tu voz, una sirena o el que quieras."); abrirAntiRobo(ctx, elegirAlarma = true)
+            }
+            t.matches(Regex("^(activa|activar|prende|prender|enciende) (el |mi )?anti ?robo$")) -> {
+                usuario()
+                val falta = faltaAntiRobo()
+                if (falta != null) { responder("Para prender el Anti-Robo me falta $falta. Te abro Ajustes."); abrirAntiRobo(ctx) }
+                else { AntiRobo.activar(ctx); responder("Listo, Anti-Robo prendido. Si te roban, manda ${Ajustes.fraseBloqueo} desde tu número de confianza.") }
+            }
+            t.matches(Regex("^(configura|configurar|configurame) (el |mi )?anti ?robo$")) -> {
+                usuario()
+                val falta = faltaAntiRobo()
+                responder(if (falta == null) "Ya está todo. Ahí puedes cambiar tus frases y tu alarma." else "Te falta $falta. También puedes cambiar tus frases y tu alarma.")
+                abrirAntiRobo(ctx)
+            }
+            t.matches(Regex("^(me robaron|me lo robaron|me robaron el cel|me robaron el celular|me robaron mi cel|me robaron mi celular)$")) -> {
+                usuario()
+                responder("Desde tu número de confianza manda ${Ajustes.fraseBloqueo} por SMS o WhatsApp: se bloquea, suena tu alarma y te llega la ubicación. Desde otro cel: ULTRON BLOQUEAR y tu PIN. Y entra a Encontrar mi dispositivo de Google.")
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    private fun cambiarFrase(desbloqueo: Boolean) {
+        val cual = if (desbloqueo) "desbloqueo" else "bloqueo"
+        preguntarCual("¿Cuál es tu nueva frase de $cual?", "Va, la dejo igual.") { _, o ->
+            val f = AntiRobo.limpiarFrase(o)
+            val otra = if (desbloqueo) Ajustes.fraseBloqueo else Ajustes.fraseDesbloqueo
+            when {
+                !AntiRobo.fraseValida(f) -> responder("Esa frase está muy corta o muy larga. Usa de 6 a 40 letras.")
+                f == otra -> responder("No puede ser igual a tu frase de ${if (desbloqueo) "bloqueo" else "desbloqueo"}.")
+                else -> {
+                    if (desbloqueo) Ajustes.fraseDesbloqueo = f else Ajustes.fraseBloqueo = f
+                    AntiRobo.registrar("Frase de $cual cambiada")
+                    responder("Listo, tu frase de $cual es $f. Solo jala si la mandas desde tu número de confianza.")
+                }
+            }
+        }
+    }
 
     private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
         // ----- Notas -----

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. No reacciona a eventos. -->
+<!-- ULTRON ver y usar el cel: lee la pantalla y pica/escribe/hace scroll SOLO cuando tú lo pides por voz. Único evento que usa: con el Anti-Robo BLOQUEADO regresa la pantalla de PIN. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/pantalla_desc"
     android:accessibilityEventTypes="typeWindowStateChanged"
@@ -7,4 +7,4 @@
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
     android:canRetrieveWindowContent="true"
     android:canPerformGestures="true"
-    android:notificationTimeout="1000" />
+    android:notificationTimeout="100" />

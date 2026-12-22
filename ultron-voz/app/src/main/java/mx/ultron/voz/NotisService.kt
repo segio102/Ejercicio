@@ -62,7 +62,8 @@ class NotisService : NotificationListenerService() {
         if (Ajustes.antiRobo && (sbn.packageName == WHATSAPP || sbn.packageName == android.provider.Telephony.Sms.getDefaultSmsPackage(this))) {
             val txt = (sbn.notification.extras.getCharSequence(Notification.EXTRA_TEXT) ?: "").toString().trim()
             if (AntiRobo.pareceComando(txt)) {
-                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null)
+                if (sbn.packageName == WHATSAPP) AntiRobo.comandoRemoto(this, txt, null,
+                    sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
                 try { cancelNotification(sbn.key) } catch (_: Exception) { }
                 return
             }

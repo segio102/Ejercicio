@@ -48,20 +48,41 @@ class UltronAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         Ajustes.init(this)
-        // Switch apagado: no se queda prendido
-        if (!Ajustes.verPantalla) { disableSelf(); return }
+        // Switch apagado y sin Anti-Robo: no se queda prendido
+        if (!Ajustes.verPantalla && !Ajustes.antiRobo) { disableSelf(); return }
         instancia = this
         actualizarAviso()
     }
     override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
     override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
 
-    // Ignora todo: solo actúa cuando tú lo pides
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    /**
+     * Normalmente ignora todo (solo actúa cuando tú lo pides).
+     * Única excepción: Anti-Robo con el cel BLOQUEADO. Si alguien sale con Inicio/Recientes o baja la barra,
+     * cierra la barra y vuelve a poner la pantalla de PIN. No lee nada y no impide apagar el cel.
+     */
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (!Ajustes.bloqueado || !Ajustes.antiRobo) return
+        val pkg = event?.packageName?.toString() ?: return
+        if (pkg == packageName) return
+        if (pkg == "com.android.systemui") {
+            if (android.os.Build.VERSION.SDK_INT >= 31) performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+            else performGlobalAction(GLOBAL_ACTION_BACK)
+        }
+        val ahora = System.currentTimeMillis()
+        if (ahora - ultimoRegreso < 400) return
+        ultimoRegreso = ahora
+        AntiRobo.mostrarBloqueo(this)
+    }
+    private var ultimoRegreso = 0L
     override fun onInterrupt() {}
 
     /** Switch apagado en Ajustes → se apaga el servicio */
-    fun apagar() { quitarAviso(); instancia = null; disableSelf() }
+    fun apagar() {
+        quitarAviso()
+        if (Ajustes.antiRobo) return   // Anti-Robo lo sigue usando para que no se pueda salir del bloqueo
+        instancia = null; disableSelf()
+    }
 
     // ================= Aviso "ULTRON está viendo" =================
     fun actualizarAviso() { if (Ajustes.verPantalla) ponerAviso() else quitarAviso() }

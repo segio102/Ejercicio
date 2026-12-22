@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -54,6 +55,9 @@ class BloqueoActivity : Activity() {
             text = t; textSize = tam; setTextColor(Color.parseColor(color)); gravity = Gravity.CENTER
             setPadding(0, 12, 0, 12)
         }
+        // Pantalla completa: sin barra de estado ni botones mientras esté bloqueado
+        window.decorView.systemUiVisibility = (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
         raiz.addView(txt("🔒", 48f))
         raiz.addView(txt("Celular protegido por ULTRON", 24f).apply { setTypeface(null, Typeface.BOLD) })
         raiz.addView(txt("Pon tu PIN", 18f, "#9FB3C8"))
@@ -75,13 +79,31 @@ class BloqueoActivity : Activity() {
             })
         }
         raiz.addView(grid)
-        raiz.addView(txt("Si eres el dueño: pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
+        raiz.addView(txt("Si eres el dueño pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
         setContentView(raiz)
         pintar()
     }
 
     override fun onResume() { super.onResume(); visible = true; tic() }
     override fun onPause() { super.onPause(); visible = false }
+
+    // Si sales con Inicio o Recientes, la pantalla de PIN regresa (con la Accesibilidad de ULTRON es al instante)
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        if (Ajustes.bloqueado) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 300)
+    }
+    override fun onStop() {
+        super.onStop()
+        if (Ajustes.bloqueado && !isFinishing) h.postDelayed({ if (Ajustes.bloqueado && !visible) AntiRobo.mostrarBloqueo(applicationContext) }, 500)
+    }
+
+    // La barra de notificaciones: si la bajan, se cierra
+    override fun onWindowFocusChanged(conFoco: Boolean) {
+        super.onWindowFocusChanged(conFoco)
+        if (!conFoco && Ajustes.bloqueado) UltronAccessibilityService.instancia?.let {
+            if (Build.VERSION.SDK_INT >= 31) it.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE)
+        }
+    }
     override fun onDestroy() { h.removeCallbacksAndMessages(null); visible = false; super.onDestroy() }
 
     @Deprecated("Bloqueado: atrás no hace nada")
