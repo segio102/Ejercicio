@@ -102,7 +102,9 @@ def metal_cepillado(nombre, con_uv=True, color=METAL, rug=RUGOSIDAD, rayado=1.0)
     esc = 1.0 if con_uv else 100.0            # el UV ya viene en cm
     def estira(x, y, z=1.0):
         mp = nt.nodes.new("ShaderNodeMapping"); L.new(base, mp.inputs[0])
-        mp.inputs["Scale"].default_value = (x * esc, y * esc, z * esc); return mp.outputs[0]
+        mp.inputs["Scale"].default_value = (x * esc, y * esc, z * esc)
+        mp.inputs["Rotation"].default_value = (0.5, 0.3, 0.64)      # sin este giro se ven costuras verticales
+        return mp.outputs[0]
     finas  = ruido(nt, estira(0.35, 26, 26), 1.0, 3)
     medias = ruido(nt, estira(0.12, 7, 7), 1.0, 4)
     manchas = ruido(nt, estira(0.45, 0.45, 0.45), 1.0, 6, 0.6, 0.6)
@@ -129,7 +131,10 @@ def metal_cepillado(nombre, con_uv=True, color=METAL, rug=RUGOSIDAD, rayado=1.0)
     r = mate(nt, "ADD", r, mate(nt, "MULTIPLY", mate(nt, "SUBTRACT", medias, 0.5), 0.12), clamp=True)
     L.new(r, p.inputs["Roughness"])
     p.inputs["Metallic"].default_value = METALICO
-    p.inputs["Anisotropic"].default_value = 0.55 * rayado
+    if con_uv:      # brillo alargado, atravesado a las rayas de cada placa
+        tg = nt.nodes.new("ShaderNodeTangent"); tg.direction_type = "UV_MAP"; tg.uv_map = "UVMap"
+        L.new(tg.outputs[0], p.inputs["Tangent"])
+        p.inputs["Anisotropic"].default_value = 0.55 * rayado; p.inputs["Anisotropic Rotation"].default_value = 0.25
 
     b1 = nt.nodes.new("ShaderNodeBump"); b1.inputs["Strength"].default_value = 0.16 * rayado; b1.inputs["Distance"].default_value = 0.0004
     L.new(finas, b1.inputs["Height"])
@@ -157,7 +162,7 @@ def material_ojos():
     d = val.outputs[0].driver_add("default_value").driver
     d.type = "SCRIPTED"
     # Cerrados 4 cuadros antes de terminar cada ciclo; bajan y suben en 3 cuadros
-    d.expression = f"{OJOS_BRILLO}*(0.004+0.996*min(1,max(0,abs(fmod(frame,{ciclo})-{ciclo - 6})-1)/3))"
+    d.expression = f"{OJOS_BRILLO}*(0.004+0.996*pow(min(1,max(0,abs(fmod(frame,{ciclo})-{ciclo - 6})-1)/3),2.6))"
     tc = nt.nodes.new("ShaderNodeTexCoord"); sp = nt.nodes.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["UV"], sp.inputs[0])
     # UV en cm: x a lo largo del ojo, y a lo alto
     lx = mate(nt, "PINGPONG", mate(nt, "ADD", sp.outputs[0], 20.0), 0.12)
@@ -304,7 +309,7 @@ CORTE.hide_render = True; CORTE.display_type = "WIRE"; CORTE.hide_viewport = Tru
 # PLACAS DE ARMADURA
 # ====================================================================
 def uv_cepillado(bm, eje):
-    uv = bm.loops.layers.uv.verify()
+    uv = (bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap"))
     n = sum((f.normal * f.calc_area() for f in bm.faces), Vector()).normalized()
     u = DIR[eje] - n * DIR[eje].dot(n)
     if u.length < 0.2: u = DIR["x"] - n * n.x
@@ -361,7 +366,7 @@ b = nucleo.modifiers.new("Cortes", "BOOLEAN"); b.object = CORTE; b.solver = "EXA
 # ====================================================================
 def tablero(m, lx, ly, dz, mat, nombre):
     """Rectángulo con UV en cm, hundido dz."""
-    bm = bmesh.new(); uv = bm.loops.layers.uv.verify()
+    bm = bmesh.new(); uv = (bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap"))
     pts = [(-lx / 2, -ly / 2), (lx / 2, -ly / 2), (lx / 2, ly / 2), (-lx / 2, ly / 2)]
     f = bm.faces.new([bm.verts.new(m @ Vector((x, y, dz))) for x, y in pts])
     for lp, q in zip(f.loops, pts): lp[uv].uv = q
@@ -419,7 +424,7 @@ def prisma(perfiles, mat, nombre, eje="x", canto=0.05):
         for i in range(k): bm.faces.new((a[i], a[(i + 1) % k], b[(i + 1) % k], b[i]))
     bm.faces.new(F[0]); bm.faces.new(F[-1][::-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
-    uv = bm.loops.layers.uv.verify(); d = DIR[eje]; az = random.uniform(-40, 40)
+    uv = (bm.loops.layers.uv.get("UVMap") or bm.loops.layers.uv.new("UVMap")); d = DIR[eje]; az = random.uniform(-40, 40)
     for f in bm.faces:
         u = (d - f.normal * d.dot(f.normal))
         u = u.normalized() if u.length > 0.2 else f.normal.orthogonal(); w = f.normal.cross(u)
@@ -440,7 +445,7 @@ for s in (1, -1):
     def corte(x, z, y, sale, a=1.0):
         return [Vector((s * x, y + 0.25, z - 0.42 * a)), Vector((s * x, y - sale, z - 0.34 * a)),
                 Vector((s * x, y - sale * 0.86, z + 0.10 * a)), Vector((s * x, y + 0.20, z + 0.86 * a))]
-    prisma([corte(0.10, 11.28, -8.93, 0.62, 0.8), corte(1.2, 11.72, -8.84, 0.72), corte(4.9, 13.12, -8.50, 0.60), corte(5.75, 13.52, -8.05, 0.28, 0.85)],
+    prisma([corte(0.10, 11.28, -8.93, 0.62, 0.8), corte(1.2, 11.72, -8.84, 0.72), corte(4.9, 13.12, -8.50, 0.60), corte(5.72, 13.42, -8.22, 0.42, 0.75)],
            M_ARMADURA, f"Visera {'der' if s > 0 else 'izq'}", "x", 0.06)
 
 sobreplaca([(1.15, 6.35), (3.45, 7.45), (5.65, 9.35), (5.45, 9.95), (3.5, 8.55), (1.55, 7.45)], 0.24, "Navaja bajo ojo", "x")
@@ -546,15 +551,16 @@ if HUMO > 0:
     ad = nt.nodes.new("ShaderNodeVectorMath"); ad.operation = "MULTIPLY_ADD"
     L.new(warp.outputs["Color"], ad.inputs[0]); ad.inputs[1].default_value = (0.32,) * 3; L.new(pos, ad.inputs[2])
     n1 = ruido(nt, ad.outputs[0], 5.0, 7, 0.62)
-    dens = rango(nt, n1, 0.54, 0.86, 0.0, 1.0)
+    n2 = ruido(nt, ad.outputs[0], 17.0, 6, 0.65, 0.8)               # hilos finos dentro del humo
+    dens = rango(nt, mate(nt, "ADD", n1, mate(nt, "MULTIPLY", mate(nt, "SUBTRACT", n2, 0.5), 0.55)), 0.53, 0.86, 0.0, 1.0)
     # Se desvanece hacia las orillas: el fondo queda negro puro
     ln = nt.nodes.new("ShaderNodeVectorMath"); ln.operation = "LENGTH"
     mp = nt.nodes.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (1.75, 1.0, 2.9); mp.inputs["Location"].default_value = (0, 0, 0.12)
     L.new(pos, mp.inputs[0]); L.new(mp.outputs[0], ln.inputs[0])
     dens = mate(nt, "MULTIPLY", dens, rango(nt, ln.outputs["Value"], 0.10, 0.85, 1.0, 0.0))
     L.new(mate(nt, "MULTIPLY", dens, 9.0 * HUMO), v.inputs["Density"])
-    v.inputs["Color"].default_value = (0.25, 0.01, 0.01, 1); v.inputs["Emission Color"].default_value = lineal(ROJO)
-    L.new(mate(nt, "MULTIPLY", mate(nt, "POWER", dens, 1.5), 1.0 * HUMO), v.inputs["Emission Strength"])
+    v.inputs["Color"].default_value = (0.25, 0.0, 0.0, 1); v.inputs["Emission Color"].default_value = lineal(ROJO)
+    L.new(mate(nt, "MULTIPLY", mate(nt, "POWER", dens, 1.7), 1.25 * HUMO), v.inputs["Emission Strength"])
     bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(1.6, 0.5, 0.9), verts=bm.verts)
     h = objeto("HUMO", bm, m, escala=False); h.location = (0, 0.48, 0.10)
 
@@ -620,4 +626,4 @@ def render(nombre, cuadro=1):
 ciclo = int(PARPADEO_S * FPS)
 if "--render" in args: render(opcion("--nombre", "cabeza_ultron.png"))
 if "--fotogramas" in args:
-    for i, f in enumerate((1, ciclo - 3, ciclo - 6)): render(f"revision_{i + 1}.png", f)
+    for i, f in enumerate((1, ciclo - 4, ciclo - 6)): render(f"revision_{i + 1}.png", f)
