@@ -197,6 +197,16 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- ===== APPS PERMITIDAS ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="APPS PERMITIDAS" />
+            <LinearLayout
+                android:id="@+id/cajaApps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
         <!-- ===== APAGADO PROGRAMADO (tu cel) ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="APAGADO PROGRAMADO" />

@@ -80,6 +80,8 @@ object Sistema {
      * Sin ese permiso deja una notificación para que la toques.
      */
     fun abrir(ctx: Context, intent: Intent, nombre: String) {
+        // Última puerta: por aquí pasa todo lo que ULTRON abre
+        if (!UltronAppPermissions.canOpen(ctx, intent)) { Comandos.responder(UltronAppPermissions.negado()); return }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
         if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
@@ -103,6 +105,13 @@ object Sistema {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
         Comandos.responder("Toca la notificación para abrir $nombre.")
+    }
+
+    /** Pantallas de Configuración: ULTRON nunca las abre solo, te deja la notificación para que la toques tú */
+    fun ofrecerAjustes(ctx: Context, intent: Intent, nombre: String) {
+        val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
     }
 
     // ================= Linterna =================

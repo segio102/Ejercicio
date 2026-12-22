@@ -1,31 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Widget del reactor: fondo negro, glow, reactor, partículas y texto. Nada más. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/reactorFondo"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@drawable/fondo_widget"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:paddingBottom="8dp">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/fondoNegro"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/fondo_widget" />
+
+    <ImageView
+        android:id="@+id/reactorGlow"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="16dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
 
     <ImageView
         android:id="@+id/reactorImagen"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="16dp"
         android:contentDescription="Reactor de ULTRON"
         android:scaleType="fitCenter"
         android:src="@drawable/reactor_apagado" />
+
+    <ImageView
+        android:id="@+id/reactorParticulas"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginBottom="16dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter" />
 
     <TextView
         android:id="@+id/reactorTexto"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
         android:gravity="center"
         android:letterSpacing="0.08"
         android:maxLines="1"
+        android:paddingBottom="8dp"
+        android:shadowColor="#000000"
+        android:shadowRadius="6"
         android:text="ULTRON DORMIDO"
         android:textColor="#888888"
         android:textSize="11sp"
         android:textStyle="bold" />
-</LinearLayout>
+</FrameLayout>

@@ -101,6 +101,15 @@
             android:screenOrientation="portrait" />
 
 
+        <!-- Toque en el widget despierto: distingue 1 toque (abre ULTRON) de 2 (lo duerme) -->
+        <activity
+            android:name=".ClicActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Spotify regresa aquí después de "Conectar Spotify" -->
         <activity
             android:name=".SpotifyActivity"

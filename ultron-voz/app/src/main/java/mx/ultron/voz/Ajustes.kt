@@ -90,6 +90,11 @@ object Ajustes {
         get() = s("redes")
         set(v) = put("redes", v)
 
+    /** Qué apps puede abrir ULTRON (JSON, ver UltronAppPermissions) */
+    var appsPermitidas: String
+        get() = s("apps_permitidas", "{}")
+        set(v) = put("apps_permitidas", v)
+
     // ===== Anti-Robo =====
     var antiRobo: Boolean
         get() = p.getBoolean("anti_robo", false)

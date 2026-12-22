@@ -29,6 +29,9 @@ object Redes {
     private fun instalado(ctx: Context, pkg: String) = ctx.packageManager.getLaunchIntentForPackage(pkg) != null
     private fun tiktok(ctx: Context) = TIKTOK.firstOrNull { instalado(ctx, it) }
     private fun q(s: String) = Uri.encode(s)
+    /** Permiso de la app y, si no está instalada, también el del navegador. Si no hay, ya lo dijo. */
+    private fun deja(ctx: Context, app: String, pkg: String?) =
+        UltronAppPermissions.deja(app) && (pkg != null && instalado(ctx, pkg) || UltronAppPermissions.deja("chrome"))
 
     /** Abre la URL en la app si está instalada y la entiende; si no, en el navegador. Devuelve true si fue en la app. */
     private fun abrirUrl(ctx: Context, url: String, pkg: String?, nombre: String): Boolean {
@@ -43,12 +46,14 @@ object Redes {
     // ================= YouTube =================
     /** Abre YouTube buscando ese texto */
     fun buscarYouTube(ctx: Context, texto: String) {
+        if (!deja(ctx, "youtube", YOUTUBE)) return
         abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
         Comandos.responder("Buscando $texto en YouTube.")
     }
 
     /** Busca y pone el primer resultado. Si no lo encuentra, deja abierta la búsqueda (y lo dice). */
     fun ponerYouTube(ctx: Context, texto: String) {
+        if (!deja(ctx, "youtube", YOUTUBE)) return
         if (!hayInternet(ctx)) {
             abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
             Comandos.responder("Sin internet no puedo poner el video, pero te abrí YouTube con $texto.")
@@ -74,6 +79,7 @@ object Redes {
 
     /** Sin tema: Shorts general. Con tema: búsqueda con el filtro de Shorts. */
     fun abrirShorts(ctx: Context, tema: String) {
+        if (!deja(ctx, "youtube", YOUTUBE)) return
         if (tema.isBlank()) {
             abrirUrl(ctx, "https://www.youtube.com/shorts", YOUTUBE, "YouTube")
             Comandos.responder("Abriendo Shorts.")
@@ -107,6 +113,7 @@ object Redes {
     // ================= Instagram =================
     /** Abre la app (o instagram.com). Con usuario: su perfil, si existe. */
     fun abrirInstagram(ctx: Context, usuario: String?) {
+        if (!deja(ctx, "instagram", INSTAGRAM)) return
         if (usuario == null) {
             val i = ctx.packageManager.getLaunchIntentForPackage(INSTAGRAM)
             if (i != null) Sistema.abrir(ctx, i, "Instagram") else abrirUrl(ctx, "https://www.instagram.com/", null, "Instagram")
@@ -120,12 +127,14 @@ object Redes {
     }
 
     fun abrirDMsInstagram(ctx: Context) {
+        if (!deja(ctx, "instagram", INSTAGRAM)) return
         abrirUrl(ctx, "https://www.instagram.com/direct/inbox/", INSTAGRAM, "Instagram")
         Comandos.responder("Abriendo tus mensajes de Instagram.")
     }
 
     /** Abre el chat y deja el mensaje escrito. NUNCA lo envía. */
     fun abrirDMInstagram(ctx: Context, usuario: String, mensaje: String, quien: String) {
+        if (!deja(ctx, "instagram", INSTAGRAM)) return
         existeInstagram(usuario) {
             val enApp = abrirUrl(ctx, "https://ig.me/m/$usuario", INSTAGRAM, "Instagram")
             if (mensaje.isBlank()) { Comandos.responder("Te abrí el chat de Instagram con $quien."); return@existeInstagram }
@@ -137,6 +146,7 @@ object Redes {
     }
 
     fun abrirReels(ctx: Context) {
+        if (!deja(ctx, "instagram", INSTAGRAM)) return
         abrirUrl(ctx, "https://www.instagram.com/reels/", INSTAGRAM, "Instagram")
         Comandos.responder("Abriendo Reels.")
     }
@@ -156,6 +166,7 @@ object Redes {
 
     // ================= TikTok =================
     fun abrirTikTok(ctx: Context) {
+        if (!deja(ctx, "tiktok", tiktok(ctx))) return
         val pkg = tiktok(ctx)
         val i = pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
         if (i != null) Sistema.abrir(ctx, i, "TikTok") else abrirUrl(ctx, "https://www.tiktok.com/", null, "TikTok")
@@ -163,16 +174,19 @@ object Redes {
     }
 
     fun buscarTikTok(ctx: Context, texto: String) {
+        if (!deja(ctx, "tiktok", tiktok(ctx))) return
         abrirUrl(ctx, "https://www.tiktok.com/search?q=" + q(texto), tiktok(ctx), "TikTok")
         Comandos.responder("Buscando $texto en TikTok.")
     }
 
     fun abrirPerfilTikTok(ctx: Context, usuario: String) {
+        if (!deja(ctx, "tiktok", tiktok(ctx))) return
         abrirUrl(ctx, "https://www.tiktok.com/@$usuario", tiktok(ctx), "TikTok")
         Comandos.responder("Abriendo el TikTok de $usuario.")
     }
 
     fun abrirInboxTikTok(ctx: Context) {
+        if (!deja(ctx, "tiktok", tiktok(ctx))) return
         val pkg = tiktok(ctx)
         if (!abrirUrl(ctx, "https://www.tiktok.com/messages", pkg, "TikTok") && pkg != null) {
             // La app no entendió el link: por lo menos abre TikTok

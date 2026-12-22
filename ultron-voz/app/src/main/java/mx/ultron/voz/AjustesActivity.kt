@@ -112,6 +112,7 @@ class AjustesActivity : Activity() {
         // ===== ANTI-ROBO =====
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
+        apps = AppsAjustes(this, findViewById(R.id.cajaApps))
 
         // ===== MI VOZ =====
         val palabra = findViewById<EditText>(R.id.palabraClave)
@@ -172,6 +173,7 @@ class AjustesActivity : Activity() {
         pintarSpotify()
         antiRobo?.pintar()
         apagado?.pintar()
+        apps?.pintar()
         pintarFoco()
         irASeccion()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
@@ -205,6 +207,7 @@ class AjustesActivity : Activity() {
     private var entrenando = false
     private var antiRobo: AntiRoboAjustes? = null
     private var apagado: ApagadoAjustes? = null
+    private var apps: AppsAjustes? = null
 
     private fun pintarMiVoz(extra: String = "") {
         val t = findViewById<TextView>(R.id.estadoMiVoz)

@@ -119,6 +119,9 @@ class UltronAccessibilityService : AccessibilityService() {
             .firstOrNull { it.packageName?.toString() != packageName }
     } catch (_: Exception) { null } ?: rootInActiveWindow?.takeIf { it.packageName?.toString() != packageName }
 
+    /** Paquete de la app que estás viendo */
+    fun appEnPantalla(): String? = raiz()?.packageName?.toString()
+
     private fun nombreApp(pkg: String) =
         try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
 
@@ -208,6 +211,7 @@ class UltronAccessibilityService : AccessibilityService() {
     /** Abre cualquier app instalada por su nombre ("Netflix", "Calculadora") */
     fun abrirApp(nombre: String): Boolean {
         val pkg = Sistema.appPorNombre(this, nombre) ?: return false
+        if (!UltronAppPermissions.canOpenPackage(this, pkg)) return false
         val i = packageManager.getLaunchIntentForPackage(pkg) ?: return false
         startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return true

@@ -296,6 +296,7 @@ object Comandos {
             if (w != null && !destinatarioReal(w.quien)) return@let
             usuario()
             val msg = mensajeOriginal(original, m.groupValues[3])
+            if (!UltronAppPermissions.deja("whatsapp")) return true
             when {
                 n == null -> faltaNotis()
                 w == null -> responder("No tengo un mensaje para contestar.")
@@ -376,9 +377,9 @@ object Comandos {
             val nombre = if (wifi) "WiFi" else "Bluetooth"
             // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
             // Sin preguntar (solo llamadas y WhatsApp piden "sí")
-            responder("Android no me deja cambiar el $nombre solo. Te abro el panel de $nombre.")
+            responder("Android no me deja cambiar el $nombre solo. Toca la notificación para abrir el panel.")
             val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
-            Sistema.abrir(ctx, i, "el panel de $nombre")
+            Sistema.ofrecerAjustes(ctx, i, "el panel de $nombre")
             return true
         }
 
@@ -386,6 +387,7 @@ object Comandos {
         LLAMAR.find(c)?.let { m -> usuario(); llamar(ctx, m.groupValues[3]); return true }
         LLEVAME.find(c)?.let { m ->
             usuario()
+            if (!UltronAppPermissions.dejaPaquete(ctx, "com.google.android.apps.maps")) return true
             val lugar = mensajeOriginal(original, m.groupValues[3])
             Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
                 .setPackage("com.google.android.apps.maps"), "Maps")
@@ -397,6 +399,7 @@ object Comandos {
         PLAYLIST.find(c)?.let { m ->
             usuario()
             val nombre = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+spotify\\s*$"), ""), m.groupValues[5])
+            if (!UltronAppPermissions.deja("spotify")) return true
             if (!Spotify.conectado()) { responder(Spotify.NO_CONECTADO); return true }
             fun pedir(reintento: Boolean) { Spotify.ponerPlaylist(nombre, respuestaSpotify(ctx, reintento) { pedir(true) }) }
             pedir(false)
@@ -436,12 +439,23 @@ object Comandos {
 
         // ----- Abrir apps: solo cuando tú dices "abre…" -----
         ABRIR.find(c)?.let { m ->
-            val pkg = buscarApp(m.groupValues[2])
+            val clave = UltronAppPermissions.claveDicha(m.groupValues[2])
+            val pkg = if (clave == "banco") null else buscarApp(m.groupValues[2])   // "la app del banco" no es ULTRON
             if (pkg != null) { usuario(); abrirApp(ctx, pkg); return true }
+            // Las de tu lista por como les dices: "abre la galería", "abre el banco"
+            if (clave != null) {
+                usuario()
+                if (!UltronAppPermissions.deja(clave)) return true
+                val i = UltronAppPermissions.intentDe(ctx, clave)
+                val dicho = mensajeOriginal(original, m.groupValues[2])
+                if (i == null) responder("No tienes esa app.") else { responder("Abriendo $dicho."); Sistema.abrir(ctx, i, dicho) }
+                return true
+            }
             // Cualquier otra app instalada por su nombre ("abre Netflix")
             val otra = Sistema.appPorNombre(ctx, mensajeOriginal(original, m.groupValues[2])) ?: return@let
             val i = ctx.packageManager.getLaunchIntentForPackage(otra) ?: return@let
             usuario()
+            if (!UltronAppPermissions.dejaPaquete(ctx, otra)) return true
             val nombre = try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(otra, 0)).toString() } catch (_: Exception) { "la app" }
             responder("Abriendo $nombre.")
             Sistema.abrir(ctx, i, nombre)
@@ -485,6 +499,15 @@ object Comandos {
         }
         usuario()
         val s = servicioCel(ctx) ?: return true
+        // En un banco, nada. En las que no autorizaste, no pica ni escribe (ni pica el icono de una prohibida).
+        val enPantalla = s.appEnPantalla()
+        val inicio = enPantalla != null && enPantalla == pantallaInicio(ctx)
+        val icono = if (inicio && accion == "picale") Sistema.appPorNombre(ctx, PICALE.find(c)!!.groupValues[5]) else null
+        if (enPantalla != null && accion != "atras" && (UltronAppPermissions.esBanco(ctx, enPantalla) ||
+                accion in listOf("picale", "escribe") && !inicio && !UltronAppPermissions.canOpenPackage(ctx, enPantalla) ||
+                icono != null && !UltronAppPermissions.canOpenPackage(ctx, icono))) {
+            responder(UltronAppPermissions.negado()); return true
+        }
         when (accion) {
             "ver" -> {
                 val leido = s.leer()
@@ -508,14 +531,16 @@ object Comandos {
         return true
     }
 
-    /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y abre los Ajustes de Android */
+    private fun pantallaInicio(ctx: Context) = ctx.packageManager.resolveActivity(
+        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+
+    /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y deja la notificación para dárselo */
     private fun servicioCel(ctx: Context): UltronAccessibilityService? {
         val s = UltronAccessibilityService.instancia
         if (Ajustes.verPantalla && s != null && UltronAccessibilityService.activo(ctx)) return s
         Ajustes.verPantalla = true   // tú lo pediste: al prender ULTRON en Accesibilidad ya queda listo
-        responder("Dame permiso para ver tu pantalla. Prende ULTRON ver y usar el cel.") {
-            Sistema.abrir(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
-        }
+        responder("Dame permiso para ver tu pantalla. Toca la notificación y prende ULTRON ver y usar el cel.")
+        Sistema.ofrecerAjustes(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
         return null
     }
 
@@ -529,30 +554,30 @@ object Comandos {
 
         (IG_DM.find(c)?.let { m -> m.groupValues[6] to m.groupValues[9] }
             ?: IG_DM2.find(c)?.let { m -> m.groupValues[4] to m.groupValues[9] })?.let { (nombre, msg) ->
-            usuario()
+            usuario(); if (!UltronAppPermissions.deja("instagram")) return true
             val mensaje = if (msg.isEmpty()) "" else mensajeOriginal(original, msg)
             conArroba(nombre, Redes.RED_IG) { u, quien -> Redes.abrirDMInstagram(ctx, u, mensaje, quien) }
             return true
         }
-        if (c.matches(IG_DMS)) { usuario(); Redes.abrirDMsInstagram(ctx); return true }
-        if (c.matches(IG_REELS)) { usuario(); Redes.abrirReels(ctx); return true }
+        if (c.matches(IG_DMS)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirDMsInstagram(ctx); return true }
+        if (c.matches(IG_REELS)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirReels(ctx); return true }
         IG_PERFIL.find(c)?.let { m ->
-            usuario(); conArroba(m.groupValues[4], Redes.RED_IG) { u, _ -> Redes.abrirInstagram(ctx, u) }; return true
+            usuario(); if (!UltronAppPermissions.deja("instagram")) return true; conArroba(m.groupValues[4], Redes.RED_IG) { u, _ -> Redes.abrirInstagram(ctx, u) }; return true
         }
-        if (c.matches(IG_ABRE)) { usuario(); Redes.abrirInstagram(ctx, null); return true }
+        if (c.matches(IG_ABRE)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirInstagram(ctx, null); return true }
 
         if (c.matches(TT_DM)) {
-            usuario(); responder("TikTok no deja que otras apps manden mensajes. Te abro tu bandeja de TikTok.")
+            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; responder("TikTok no deja que otras apps manden mensajes. Te abro tu bandeja de TikTok.")
             Redes.abrirInboxTikTok(ctx); return true
         }
         (TT_BUSCA.find(c)?.groupValues?.get(3) ?: TT_BUSCA2.find(c)?.groupValues?.get(2))?.let { q ->
-            usuario(); Redes.buscarTikTok(ctx, mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+tik\\s*t[oa][kc]\\s*$"), ""), q)); return true
+            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; Redes.buscarTikTok(ctx, mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+tik\\s*t[oa][kc]\\s*$"), ""), q)); return true
         }
-        if (c.matches(TT_INBOX)) { usuario(); Redes.abrirInboxTikTok(ctx); return true }
+        if (c.matches(TT_INBOX)) { usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; Redes.abrirInboxTikTok(ctx); return true }
         TT_PERFIL.find(c)?.let { m ->
-            usuario(); conArroba(m.groupValues[4], Redes.RED_TT) { u, _ -> Redes.abrirPerfilTikTok(ctx, u) }; return true
+            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; conArroba(m.groupValues[4], Redes.RED_TT) { u, _ -> Redes.abrirPerfilTikTok(ctx, u) }; return true
         }
-        if (c.matches(TT_ABRE)) { usuario(); Redes.abrirTikTok(ctx); return true }
+        if (c.matches(TT_ABRE)) { usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; Redes.abrirTikTok(ctx); return true }
         return false
     }
 
@@ -948,8 +973,8 @@ object Comandos {
             val tiempo = if (min % 60 == 0) (if (min == 60) "1 hora" else "${min / 60} horas") else "$min minutos"
             if (dnd) responder("Listo, modo foco por $tiempo. Solo te aviso si te escribe tu mamá o tu contacto de confianza.")
             else {
-                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar, te lo abro.")
-                try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
+                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar: toca la notificación.")
+                Sistema.ofrecerAjustes(ctx, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), "No molestar")
             }
             return true
         }
@@ -1096,6 +1121,7 @@ object Comandos {
         when {
             !NotisService.activo(ctx) -> faltaNotisMensajes()
             msg != null -> { msg.leido = true; responder(msg.decir()) }
+            !UltronAppPermissions.canOpen("whatsapp") -> responder("No veo ningún mensaje nuevo de $nombre.")
             else -> preguntar("No veo ningún mensaje nuevo de $nombre, ¿quieres que abra WhatsApp?", siNo = "Va, no lo abro.") {
                 val i = ctx.packageManager.getLaunchIntentForPackage("com.whatsapp")
                 if (i == null) responder("No tienes WhatsApp.") else { Sistema.abrir(ctx, i, "WhatsApp"); responder("Abriendo WhatsApp.") }
@@ -1115,10 +1141,12 @@ object Comandos {
 
     /** Dijiste "abre X": la abre (eso ya es pedirlo) */
     private fun abrirApp(ctx: Context, pkg: String) {
+        if (pkg != ULTRON && !(if (pkg == TELEFONO) UltronAppPermissions.deja("llamadas") else UltronAppPermissions.dejaPaquete(ctx, pkg))) return
         val i = when (pkg) {
             ULTRON -> Intent(ctx, MainActivity::class.java)
             TELEFONO -> Intent(Intent.ACTION_DIAL)
             else -> ctx.packageManager.getLaunchIntentForPackage(pkg)
+                ?: if (NOMBRES[pkg] == "Cámara") UltronAppPermissions.intentDe(ctx, "camara") else null
         }
         if (i == null) { responder("No tienes esa app."); return }
         i.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
@@ -1141,6 +1169,7 @@ object Comandos {
      *    Sin Accesibilidad: deja el mensaje escrito y te avisa.
      */
     private fun mandarWhatsApp(ctx: Context, nombreDicho: String, mensaje: String) {
+        if (!UltronAppPermissions.deja("whatsapp")) return
         val n = NotisService.instancia
         val chat = n?.chatDe(nombreDicho)
         if (n != null && chat != null) {
@@ -1195,6 +1224,7 @@ object Comandos {
     }
 
     private fun llamar(ctx: Context, dicho: String) {
+        if (!UltronAppPermissions.deja("llamadas")) return
         val digitos = dicho.filter { it.isDigit() }
         if (digitos.length >= 10) { marcar(ctx, dicho, digitos); return }
         conContacto(dicho) { c -> marcar(ctx, c.nombre, if (c.numero.length > 10) "+" + c.numero else c.numero) }
@@ -1211,6 +1241,7 @@ object Comandos {
     // ================= Música =================
     /** Spotify: si ya tiene sesión, pide la canción sin abrirlo. Si no, pregunta si lo abre. */
     private fun ponerEnSpotify(ctx: Context, q: String) {
+        if (!UltronAppPermissions.deja("spotify")) return
         if (Spotify.conectado()) {
             fun pedir(reintento: Boolean) { Spotify.poner(q, respuestaSpotify(ctx, reintento) { pedir(true) }) }
             pedir(false)
@@ -1232,7 +1263,7 @@ object Comandos {
     private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
         if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
         else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
-        else {
+        else if (UltronAppPermissions.deja("spotify")) {
             val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
             if (i == null) responder("No tienes la app de Spotify.")
             else { responder("Spotify no estaba abierto, lo abro."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }

@@ -60,6 +60,14 @@ class EscuchaService : Service() {
             Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8)
         }
 
+        /** Doble toque en el widget: a dormir a la fuerza, aunque esté hablando */
+        fun dormir() {
+            Ajustes.escuchaActiva = false
+            instancia?.let { it.h.removeCallbacks(it.saludoR); it.actualizarEscucha() }
+            Voz.parar()
+            Reactor.dormir()
+        }
+
         fun detener(ctx: Context) { ctx.stopService(Intent(ctx, EscuchaService::class.java)) }
     }
 
@@ -69,6 +77,7 @@ class EscuchaService : Service() {
     private var pausado = false
     private var usuarioHablando = false
     private val escucharR = Runnable { escuchar() }
+    private val saludoR = Runnable { Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }
     private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
 
     // ===== Audio propio para verificar la voz (solo en memoria) =====
@@ -131,12 +140,14 @@ class EscuchaService : Service() {
         }
         getSystemService(NotificationManager::class.java).cancel(8)
         val despertar = intent?.action == ACCION_DESPERTAR && !Ajustes.bloqueado
-        if (despertar) {
+        // Segundo toque antes de que el widget cambiara: es un doble clic
+        if (despertar && Reactor.recienPicado()) dormir()
+        else if (despertar) {
             Ajustes.segundoPlano = true
             Ajustes.escuchaActiva = true
             getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
             Reactor.despertar()
-            h.postDelayed({ Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }, Reactor.DESPERTANDO_MS)
+            h.removeCallbacks(saludoR); h.postDelayed(saludoR, Reactor.PRENDER_MS + 200)
         }
         if (!vivo) {
             vivo = true

@@ -1,153 +1,920 @@
-ULTRON Voz 5.13 - PARCHE DESDE 5.12 (solo cambios, NO archivos completos)
+ULTRON Voz 5.14 - PARCHE DESDE 5.13 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
-  Líneas con "+" = AGREGAR      Líneas con "-" = QUITAR
-  Líneas sin signo = ya estaban, solo sirven para ubicar dónde va el cambio.
-  "@@ ... @@" = en qué parte del archivo va.
-  "new file" = archivo NUEVO: copia completo lo que tiene "+".
+- Las líneas con + se agregan y las que tienen - se quitan.
 
-Widget 2x2 del reactor (vive con tu voz, se muere con el silencio):
-  Reactor.kt, ReactorWidget.kt            NUEVOS: los 5 estados, el dibujo y el widget
-  EscuchaService.kt                       Le avisa al reactor lo que oye (mismo micrófono, no hay otro)
-  AndroidManifest.xml                     Registra el widget
-  widget_reactor.xml, fondo_widget.xml, widget_reactor_info.xml   NUEVOS: cómo se ve y su tamaño
-  res/drawable-nodpi/reactor_*.webp       NUEVOS: tus 3 imágenes ya alineadas (binarios, cópialos del repo)
+Widget V2 animado (solo gráficos y animaciones, mismo tamaño y lugar):
+- Reactor.kt: estados y tiempos de cada animación
+- ReactorDibujo.kt (NUEVO): las 3 capas (glow, reactor, partículas)
+- ClicActivity.kt (NUEVO): 1 toque abre, doble toque duerme
+- widget_reactor.xml: FrameLayout con las capas
+
+Apps permitidas:
+- UltronAppPermissions.kt (NUEVO): la lista y quién puede abrir qué
+- AppsAjustes.kt (NUEVO): Ajustes > APPS PERMITIDAS
+- Comandos.kt, Redes.kt, Sistema.kt, UltronAccessibilityService.kt: preguntan a la lista antes de abrir
 
 diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
-index 0419a87..85b2f6e 100644
+index 85b2f6e..5464202 100644
 --- a/ultron-voz/app/src/main/AndroidManifest.xml
 +++ b/ultron-voz/app/src/main/AndroidManifest.xml
-@@ -192,6 +192,19 @@
-         <!-- Recordatorio por lugar: Android avisa al entrar/salir del radio (GPS del cel) -->
-         <receiver android:name=".LugarReceiver" android:exported="false" />
+@@ -101,6 +101,15 @@
+             android:screenOrientation="portrait" />
  
-+        <!-- Widget del reactor: se enciende con tu voz y se muere con el silencio -->
-+        <receiver
-+            android:name=".ReactorWidget"
-+            android:exported="true"
-+            android:label="Reactor ULTRON">
-+            <intent-filter>
-+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-+            </intent-filter>
-+            <meta-data
-+                android:name="android.appwidget.provider"
-+                android:resource="@xml/widget_reactor_info" />
-+        </receiver>
+ 
++        <!-- Toque en el widget despierto: distingue 1 toque (abre ULTRON) de 2 (lo duerme) -->
++        <activity
++            android:name=".ClicActivity"
++            android:excludeFromRecents="true"
++            android:exported="false"
++            android:launchMode="singleTask"
++            android:taskAffinity=""
++            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 +
-         <!-- Suena alarmas, timers y recordatorios -->
-         <receiver android:name=".AlarmaReceiver" android:exported="false" />
+         <!-- Spotify regresa aquí después de "Conectar Spotify" -->
+         <activity
+             android:name=".SpotifyActivity"
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+index 48b153c..60c4f1d 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+@@ -90,6 +90,11 @@ object Ajustes {
+         get() = s("redes")
+         set(v) = put("redes", v)
  
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-index 1ceb882..31e98c8 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-@@ -41,6 +41,8 @@ class EscuchaService : Service() {
-         private const val CANAL = "activo"
-         private const val NOTI_ID = 7
-         private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
-+        /** Picaste el widget del reactor cuando estaba muerto */
-+        const val ACCION_DESPERTAR = "mx.ultron.voz.DESPERTAR"
++    /** Qué apps puede abrir ULTRON (JSON, ver UltronAppPermissions) */
++    var appsPermitidas: String
++        get() = s("apps_permitidas", "{}")
++        set(v) = put("apps_permitidas", v)
++
+     // ===== Anti-Robo =====
+     var antiRobo: Boolean
+         get() = p.getBoolean("anti_robo", false)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+index 156e91f..b7ea0a3 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+@@ -112,6 +112,7 @@ class AjustesActivity : Activity() {
+         // ===== ANTI-ROBO =====
+         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
+         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
++        apps = AppsAjustes(this, findViewById(R.id.cajaApps))
  
-         /**
-          * Desde la app visible siempre funciona. Desde atrás (al prender el cel) Android 14+ no deja
-@@ -91,6 +93,7 @@ class EscuchaService : Service() {
-         val nm = getSystemService(NotificationManager::class.java)
-         nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
-         nm.deleteNotificationChannel("escucha")
-+        Reactor.iniciar(this)
-         registerReceiver(bateria, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-     }
+         // ===== MI VOZ =====
+         val palabra = findViewById<EditText>(R.id.palabraClave)
+@@ -172,6 +173,7 @@ class AjustesActivity : Activity() {
+         pintarSpotify()
+         antiRobo?.pintar()
+         apagado?.pintar()
++        apps?.pintar()
+         pintarFoco()
+         irASeccion()
+         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
+@@ -205,6 +207,7 @@ class AjustesActivity : Activity() {
+     private var entrenando = false
+     private var antiRobo: AntiRoboAjustes? = null
+     private var apagado: ApagadoAjustes? = null
++    private var apps: AppsAjustes? = null
  
-@@ -127,11 +130,19 @@ class EscuchaService : Service() {
-             stopSelf(); return START_NOT_STICKY
-         }
-         getSystemService(NotificationManager::class.java).cancel(8)
-+        val despertar = intent?.action == ACCION_DESPERTAR && !Ajustes.bloqueado
-+        if (despertar) {
-+            Ajustes.segundoPlano = true
-+            Ajustes.escuchaActiva = true
-+            getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
-+            Reactor.despertar()
-+            h.postDelayed({ Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }, Reactor.DESPERTANDO_MS)
-+        }
-         if (!vivo) {
-             vivo = true
-             instancia = this
-             Voz.oyente(oyenteVoz)
--            if (Ajustes.escuchaActiva) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
-+            if (Ajustes.escuchaActiva && !despertar) h.postDelayed({ Voz.decir("Ultron en línea.") }, 800)
-             reiniciar(1200)
-         }
-         return START_STICKY
-@@ -144,6 +155,7 @@ class EscuchaService : Service() {
-         h.removeCallbacksAndMessages(null)
-         sr?.destroy(); sr = null
-         if (instancia === this) instancia = null
-+        Reactor.apagar()
-         super.onDestroy()
-     }
- 
-@@ -185,6 +197,7 @@ class EscuchaService : Service() {
-         h.removeCallbacks(escucharR)
-         usuarioHablando = false
-         grabando = false
-+        Reactor.silencio()
-         sr?.cancel()
-     }
- 
-@@ -200,14 +213,15 @@ class EscuchaService : Service() {
-         val rec = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { nuevo ->
-             nuevo.setRecognitionListener(object : RecognitionListener {
-                 override fun onReadyForSpeech(p: Bundle?) {}
--                override fun onBeginningOfSpeech() { usuarioHablando = true }
--                override fun onRmsChanged(r: Float) {}
-+                override fun onBeginningOfSpeech() { usuarioHablando = true; Reactor.voz() }
-+                override fun onRmsChanged(r: Float) { if (!conAudioPropio) Reactor.volumen((r + 2f) / 12f) }   // Android da de -2 a 10 dB
-                 override fun onBufferReceived(b: ByteArray?) {}
--                override fun onEndOfSpeech() {}
-+                override fun onEndOfSpeech() { Reactor.silencio() }
-                 override fun onPartialResults(r: Bundle?) {}
-                 override fun onEvent(t: Int, p: Bundle?) {}
-                 override fun onError(e: Int) {
-                     usuarioHablando = false
-+                    Reactor.silencio()
-                     grabando = false
-                     if (conAudioPropio) revisarAudioPropio(e)
-                     val espera = when (e) {
-@@ -220,6 +234,7 @@ class EscuchaService : Service() {
-                 }
-                 override fun onResults(r: Bundle?) {
-                     usuarioHablando = false
-+                    Reactor.silencio()
-                     grabando = false
-                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
-                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-@@ -292,6 +307,10 @@ class EscuchaService : Service() {
-                     val voz = rms > maxOf(piso * 3, 400.0)
-                     if (!voz) piso = piso * 0.95 + rms * 0.05
-                     total += trozoMs
-+                    // El widget del reactor brilla con tu volumen (de 45 a 80 dB)
-+                    val fuerza = ((20 * Math.log10(rms + 1) - 45) / 35).toFloat()
-+                    if (voz && silencio == 0 && !hablaDetectada) h.post { if (grabando) Reactor.voz() }
-+                    h.post { if (grabando) Reactor.volumen(fuerza) }
-                     if (voz) { hablaDetectada = true; silencio = 0; sinVoz = 0 }
-                     else if (hablaDetectada) silencio += trozoMs else sinVoz += trozoMs
-                     if ((hablaDetectada && silencio > 1200) || (!hablaDetectada && sinVoz > 8000) || total > 12000) break
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
+     private fun pintarMiVoz(extra: String = "") {
+         val t = findViewById<TextView>(R.id.estadoMiVoz)
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt
 new file mode 100644
-index 0000000..17e41f5
+index 0000000..86ae659
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
-@@ -0,0 +1,308 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AppsAjustes.kt
+@@ -0,0 +1,50 @@
 +package mx.ultron.voz
 +
-+import android.app.PendingIntent
-+import android.appwidget.AppWidgetManager
-+import android.content.ComponentName
-+import android.content.Context
++import android.app.Activity
++import android.app.AlertDialog
++import android.content.res.ColorStateList
++import android.graphics.Color
++import android.widget.Button
++import android.widget.LinearLayout
++import android.widget.Switch
++import android.widget.TextView
++
++/** Ajustes > APPS PERMITIDAS: un switch por app, y agregar las que quieras */
++class AppsAjustes(private val a: Activity, private val caja: LinearLayout) {
++    private val dp = a.resources.displayMetrics.density
++    private val nombres = mapOf("whatsapp" to "WhatsApp", "spotify" to "Spotify", "youtube" to "YouTube", "chrome" to "Chrome (navegador)",
++        "camara" to "Cámara", "galeria" to "Galería", "llamadas" to "Llamadas", "mensajes" to "Mensajes", "instagram" to "Instagram",
++        "tiktok" to "TikTok", "facebook" to "Facebook", "banco" to "Bancos (nunca)", "configuracion" to "Configuración (nunca)")
++
++    fun pintar() {
++        caja.removeAllViews()
++        fun interruptor(t: String, si: Boolean, se: Boolean, cambiar: (Boolean) -> Unit) = caja.addView(Switch(a).apply {
++            text = t; textSize = 16f; minHeight = (48 * dp).toInt(); isChecked = si; isEnabled = se
++            setTextColor(Color.parseColor(if (se) "#FFFFFF" else "#777777"))
++            setOnCheckedChangeListener { _, on -> cambiar(on) }
++        })
++        caja.addView(TextView(a).apply {
++            text = "ULTRON solo abre las prendidas. Si no está aquí, no la abre."
++            setTextColor(Color.parseColor("#AAAAAA")); textSize = 14f; setPadding(0, (8 * dp).toInt(), 0, 0)
++        })
++        for (clave in UltronAppPermissions.allowedApps.keys)
++            interruptor(nombres[clave] ?: clave, UltronAppPermissions.canOpen(clave), clave !in UltronAppPermissions.NUNCA) {
++                UltronAppPermissions.poner(clave, it)
++            }
++        // Las que tú agregaste: apagarla la quita de la lista
++        for ((pkg, nombre) in UltronAppPermissions.agregadas())
++            interruptor(nombre, true, true) { UltronAppPermissions.quitar(pkg); caja.post { pintar() } }
++        caja.addView(Button(a).apply {
++            text = "Agregar otra app"; setTextColor(Color.WHITE)
++            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
++            setOnClickListener { elegir() }
++        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (56 * dp).toInt()))
++    }
++
++    private fun elegir() {
++        val l = UltronAppPermissions.porAgregar(a)
++        AlertDialog.Builder(a).setTitle("¿Cuál puede abrir ULTRON?")
++            .setItems(l.map { it.second }.toTypedArray()) { _, k -> UltronAppPermissions.agregar(a, l[k].first); pintar() }
++            .setNegativeButton("Cancelar", null).show()
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ClicActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ClicActivity.kt
+new file mode 100644
+index 0000000..c1d3e95
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ClicActivity.kt
+@@ -0,0 +1,48 @@
++package mx.ultron.voz
++
++import android.app.Activity
 +import android.content.Intent
-+import android.content.pm.PackageManager
++import android.os.Bundle
++import android.os.Handler
++import android.os.Looper
++import android.view.MotionEvent
++
++/**
++ * Toque en el widget despierto. Android solo avisa "lo picaron", no si fueron 2 veces: esta pantalla
++ * transparente espera un momento. Un toque = abre ULTRON. Doble toque = lo manda a dormir.
++ */
++class ClicActivity : Activity() {
++    private val h = Handler(Looper.getMainLooper())
++    private var listo = false
++
++    override fun onCreate(b: Bundle?) {
++        super.onCreate(b)
++        Ajustes.init(this)
++        if (Reactor.recienPicado()) { dormir(); return }   // el primer toque lo despertó: este es el segundo
++        h.postDelayed({ abrir() }, Reactor.DOBLE_CLIC_MS)
++    }
++
++    // El segundo toque cae en esta pantalla, o en el widget si todavía no se abría
++    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
++        if (e.actionMasked == MotionEvent.ACTION_DOWN) dormir()
++        return true
++    }
++    override fun onNewIntent(i: Intent?) { super.onNewIntent(i); dormir() }
++
++    private fun abrir() {
++        if (listo) return
++        listo = true
++        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
++        finish()
++    }
++
++    private fun dormir() {
++        if (listo) return
++        listo = true
++        EscuchaService.dormir()
++        finish()
++        @Suppress("DEPRECATION") overridePendingTransition(0, 0)
++    }
++
++    override fun onDestroy() { h.removeCallbacksAndMessages(null); super.onDestroy() }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+index 26fe91b..c6b1c91 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ -296,6 +296,7 @@ object Comandos {
+             if (w != null && !destinatarioReal(w.quien)) return@let
+             usuario()
+             val msg = mensajeOriginal(original, m.groupValues[3])
++            if (!UltronAppPermissions.deja("whatsapp")) return true
+             when {
+                 n == null -> faltaNotis()
+                 w == null -> responder("No tengo un mensaje para contestar.")
+@@ -376,9 +377,9 @@ object Comandos {
+             val nombre = if (wifi) "WiFi" else "Bluetooth"
+             // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
+             // Sin preguntar (solo llamadas y WhatsApp piden "sí")
+-            responder("Android no me deja cambiar el $nombre solo. Te abro el panel de $nombre.")
++            responder("Android no me deja cambiar el $nombre solo. Toca la notificación para abrir el panel.")
+             val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
+-            Sistema.abrir(ctx, i, "el panel de $nombre")
++            Sistema.ofrecerAjustes(ctx, i, "el panel de $nombre")
+             return true
+         }
+ 
+@@ -386,6 +387,7 @@ object Comandos {
+         LLAMAR.find(c)?.let { m -> usuario(); llamar(ctx, m.groupValues[3]); return true }
+         LLEVAME.find(c)?.let { m ->
+             usuario()
++            if (!UltronAppPermissions.dejaPaquete(ctx, "com.google.android.apps.maps")) return true
+             val lugar = mensajeOriginal(original, m.groupValues[3])
+             Sistema.abrir(ctx, Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(lugar)))
+                 .setPackage("com.google.android.apps.maps"), "Maps")
+@@ -397,6 +399,7 @@ object Comandos {
+         PLAYLIST.find(c)?.let { m ->
+             usuario()
+             val nombre = mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+spotify\\s*$"), ""), m.groupValues[5])
++            if (!UltronAppPermissions.deja("spotify")) return true
+             if (!Spotify.conectado()) { responder(Spotify.NO_CONECTADO); return true }
+             fun pedir(reintento: Boolean) { Spotify.ponerPlaylist(nombre, respuestaSpotify(ctx, reintento) { pedir(true) }) }
+             pedir(false)
+@@ -436,12 +439,23 @@ object Comandos {
+ 
+         // ----- Abrir apps: solo cuando tú dices "abre…" -----
+         ABRIR.find(c)?.let { m ->
+-            val pkg = buscarApp(m.groupValues[2])
++            val clave = UltronAppPermissions.claveDicha(m.groupValues[2])
++            val pkg = if (clave == "banco") null else buscarApp(m.groupValues[2])   // "la app del banco" no es ULTRON
+             if (pkg != null) { usuario(); abrirApp(ctx, pkg); return true }
++            // Las de tu lista por como les dices: "abre la galería", "abre el banco"
++            if (clave != null) {
++                usuario()
++                if (!UltronAppPermissions.deja(clave)) return true
++                val i = UltronAppPermissions.intentDe(ctx, clave)
++                val dicho = mensajeOriginal(original, m.groupValues[2])
++                if (i == null) responder("No tienes esa app.") else { responder("Abriendo $dicho."); Sistema.abrir(ctx, i, dicho) }
++                return true
++            }
+             // Cualquier otra app instalada por su nombre ("abre Netflix")
+             val otra = Sistema.appPorNombre(ctx, mensajeOriginal(original, m.groupValues[2])) ?: return@let
+             val i = ctx.packageManager.getLaunchIntentForPackage(otra) ?: return@let
+             usuario()
++            if (!UltronAppPermissions.dejaPaquete(ctx, otra)) return true
+             val nombre = try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(otra, 0)).toString() } catch (_: Exception) { "la app" }
+             responder("Abriendo $nombre.")
+             Sistema.abrir(ctx, i, nombre)
+@@ -485,6 +499,15 @@ object Comandos {
+         }
+         usuario()
+         val s = servicioCel(ctx) ?: return true
++        // En un banco, nada. En las que no autorizaste, no pica ni escribe (ni pica el icono de una prohibida).
++        val enPantalla = s.appEnPantalla()
++        val inicio = enPantalla != null && enPantalla == pantallaInicio(ctx)
++        val icono = if (inicio && accion == "picale") Sistema.appPorNombre(ctx, PICALE.find(c)!!.groupValues[5]) else null
++        if (enPantalla != null && accion != "atras" && (UltronAppPermissions.esBanco(ctx, enPantalla) ||
++                accion in listOf("picale", "escribe") && !inicio && !UltronAppPermissions.canOpenPackage(ctx, enPantalla) ||
++                icono != null && !UltronAppPermissions.canOpenPackage(ctx, icono))) {
++            responder(UltronAppPermissions.negado()); return true
++        }
+         when (accion) {
+             "ver" -> {
+                 val leido = s.leer()
+@@ -508,14 +531,16 @@ object Comandos {
+         return true
+     }
+ 
+-    /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y abre los Ajustes de Android */
++    private fun pantallaInicio(ctx: Context) = ctx.packageManager.resolveActivity(
++        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
++
++    /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y deja la notificación para dárselo */
+     private fun servicioCel(ctx: Context): UltronAccessibilityService? {
+         val s = UltronAccessibilityService.instancia
+         if (Ajustes.verPantalla && s != null && UltronAccessibilityService.activo(ctx)) return s
+         Ajustes.verPantalla = true   // tú lo pediste: al prender ULTRON en Accesibilidad ya queda listo
+-        responder("Dame permiso para ver tu pantalla. Prende ULTRON ver y usar el cel.") {
+-            Sistema.abrir(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
+-        }
++        responder("Dame permiso para ver tu pantalla. Toca la notificación y prende ULTRON ver y usar el cel.")
++        Sistema.ofrecerAjustes(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
+         return null
+     }
+ 
+@@ -529,30 +554,30 @@ object Comandos {
+ 
+         (IG_DM.find(c)?.let { m -> m.groupValues[6] to m.groupValues[9] }
+             ?: IG_DM2.find(c)?.let { m -> m.groupValues[4] to m.groupValues[9] })?.let { (nombre, msg) ->
+-            usuario()
++            usuario(); if (!UltronAppPermissions.deja("instagram")) return true
+             val mensaje = if (msg.isEmpty()) "" else mensajeOriginal(original, msg)
+             conArroba(nombre, Redes.RED_IG) { u, quien -> Redes.abrirDMInstagram(ctx, u, mensaje, quien) }
+             return true
+         }
+-        if (c.matches(IG_DMS)) { usuario(); Redes.abrirDMsInstagram(ctx); return true }
+-        if (c.matches(IG_REELS)) { usuario(); Redes.abrirReels(ctx); return true }
++        if (c.matches(IG_DMS)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirDMsInstagram(ctx); return true }
++        if (c.matches(IG_REELS)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirReels(ctx); return true }
+         IG_PERFIL.find(c)?.let { m ->
+-            usuario(); conArroba(m.groupValues[4], Redes.RED_IG) { u, _ -> Redes.abrirInstagram(ctx, u) }; return true
++            usuario(); if (!UltronAppPermissions.deja("instagram")) return true; conArroba(m.groupValues[4], Redes.RED_IG) { u, _ -> Redes.abrirInstagram(ctx, u) }; return true
+         }
+-        if (c.matches(IG_ABRE)) { usuario(); Redes.abrirInstagram(ctx, null); return true }
++        if (c.matches(IG_ABRE)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirInstagram(ctx, null); return true }
+ 
+         if (c.matches(TT_DM)) {
+-            usuario(); responder("TikTok no deja que otras apps manden mensajes. Te abro tu bandeja de TikTok.")
++            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; responder("TikTok no deja que otras apps manden mensajes. Te abro tu bandeja de TikTok.")
+             Redes.abrirInboxTikTok(ctx); return true
+         }
+         (TT_BUSCA.find(c)?.groupValues?.get(3) ?: TT_BUSCA2.find(c)?.groupValues?.get(2))?.let { q ->
+-            usuario(); Redes.buscarTikTok(ctx, mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+tik\\s*t[oa][kc]\\s*$"), ""), q)); return true
++            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; Redes.buscarTikTok(ctx, mensajeOriginal(original.replace(Regex("(?i)\\s+en\\s+tik\\s*t[oa][kc]\\s*$"), ""), q)); return true
+         }
+-        if (c.matches(TT_INBOX)) { usuario(); Redes.abrirInboxTikTok(ctx); return true }
++        if (c.matches(TT_INBOX)) { usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; Redes.abrirInboxTikTok(ctx); return true }
+         TT_PERFIL.find(c)?.let { m ->
+-            usuario(); conArroba(m.groupValues[4], Redes.RED_TT) { u, _ -> Redes.abrirPerfilTikTok(ctx, u) }; return true
++            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; conArroba(m.groupValues[4], Redes.RED_TT) { u, _ -> Redes.abrirPerfilTikTok(ctx, u) }; return true
+         }
+-        if (c.matches(TT_ABRE)) { usuario(); Redes.abrirTikTok(ctx); return true }
++        if (c.matches(TT_ABRE)) { usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; Redes.abrirTikTok(ctx); return true }
+         return false
+     }
+ 
+@@ -948,8 +973,8 @@ object Comandos {
+             val tiempo = if (min % 60 == 0) (if (min == 60) "1 hora" else "${min / 60} horas") else "$min minutos"
+             if (dnd) responder("Listo, modo foco por $tiempo. Solo te aviso si te escribe tu mamá o tu contacto de confianza.")
+             else {
+-                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar, te lo abro.")
+-                try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { }
++                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar: toca la notificación.")
++                Sistema.ofrecerAjustes(ctx, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), "No molestar")
+             }
+             return true
+         }
+@@ -1096,6 +1121,7 @@ object Comandos {
+         when {
+             !NotisService.activo(ctx) -> faltaNotisMensajes()
+             msg != null -> { msg.leido = true; responder(msg.decir()) }
++            !UltronAppPermissions.canOpen("whatsapp") -> responder("No veo ningún mensaje nuevo de $nombre.")
+             else -> preguntar("No veo ningún mensaje nuevo de $nombre, ¿quieres que abra WhatsApp?", siNo = "Va, no lo abro.") {
+                 val i = ctx.packageManager.getLaunchIntentForPackage("com.whatsapp")
+                 if (i == null) responder("No tienes WhatsApp.") else { Sistema.abrir(ctx, i, "WhatsApp"); responder("Abriendo WhatsApp.") }
+@@ -1115,10 +1141,12 @@ object Comandos {
+ 
+     /** Dijiste "abre X": la abre (eso ya es pedirlo) */
+     private fun abrirApp(ctx: Context, pkg: String) {
++        if (pkg != ULTRON && !(if (pkg == TELEFONO) UltronAppPermissions.deja("llamadas") else UltronAppPermissions.dejaPaquete(ctx, pkg))) return
+         val i = when (pkg) {
+             ULTRON -> Intent(ctx, MainActivity::class.java)
+             TELEFONO -> Intent(Intent.ACTION_DIAL)
+             else -> ctx.packageManager.getLaunchIntentForPackage(pkg)
++                ?: if (NOMBRES[pkg] == "Cámara") UltronAppPermissions.intentDe(ctx, "camara") else null
+         }
+         if (i == null) { responder("No tienes esa app."); return }
+         i.addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+@@ -1141,6 +1169,7 @@ object Comandos {
+      *    Sin Accesibilidad: deja el mensaje escrito y te avisa.
+      */
+     private fun mandarWhatsApp(ctx: Context, nombreDicho: String, mensaje: String) {
++        if (!UltronAppPermissions.deja("whatsapp")) return
+         val n = NotisService.instancia
+         val chat = n?.chatDe(nombreDicho)
+         if (n != null && chat != null) {
+@@ -1195,6 +1224,7 @@ object Comandos {
+     }
+ 
+     private fun llamar(ctx: Context, dicho: String) {
++        if (!UltronAppPermissions.deja("llamadas")) return
+         val digitos = dicho.filter { it.isDigit() }
+         if (digitos.length >= 10) { marcar(ctx, dicho, digitos); return }
+         conContacto(dicho) { c -> marcar(ctx, c.nombre, if (c.numero.length > 10) "+" + c.numero else c.numero) }
+@@ -1211,6 +1241,7 @@ object Comandos {
+     // ================= Música =================
+     /** Spotify: si ya tiene sesión, pide la canción sin abrirlo. Si no, pregunta si lo abre. */
+     private fun ponerEnSpotify(ctx: Context, q: String) {
++        if (!UltronAppPermissions.deja("spotify")) return
+         if (Spotify.conectado()) {
+             fun pedir(reintento: Boolean) { Spotify.poner(q, respuestaSpotify(ctx, reintento) { pedir(true) }) }
+             pedir(false)
+@@ -1232,7 +1263,7 @@ object Comandos {
+     private fun respuestaSpotify(ctx: Context, reintento: Boolean, otraVez: () -> Unit): (String, Boolean) -> Unit = { txt, _ ->
+         if (txt != Spotify.SIN_DISPOSITIVO) responder(txt)
+         else if (reintento) responder("Spotify sigue sin estar listo. Dale play una vez en Spotify y vuelve a pedírmelo.")
+-        else {
++        else if (UltronAppPermissions.deja("spotify")) {
+             val i = ctx.packageManager.getLaunchIntentForPackage("com.spotify.music")
+             if (i == null) responder("No tienes la app de Spotify.")
+             else { responder("Spotify no estaba abierto, lo abro."); Sistema.abrir(ctx, i, "Spotify"); h.postDelayed({ otraVez() }, 6000) }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
+index 31e98c8..478bc14 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
+@@ -60,6 +60,14 @@ class EscuchaService : Service() {
+             Sistema.notificar(ctx, "ULTRON listo", "Toca aquí para activar la escucha.", pi, id = 8)
+         }
+ 
++        /** Doble toque en el widget: a dormir a la fuerza, aunque esté hablando */
++        fun dormir() {
++            Ajustes.escuchaActiva = false
++            instancia?.let { it.h.removeCallbacks(it.saludoR); it.actualizarEscucha() }
++            Voz.parar()
++            Reactor.dormir()
++        }
++
+         fun detener(ctx: Context) { ctx.stopService(Intent(ctx, EscuchaService::class.java)) }
+     }
+ 
+@@ -69,6 +77,7 @@ class EscuchaService : Service() {
+     private var pausado = false
+     private var usuarioHablando = false
+     private val escucharR = Runnable { escuchar() }
++    private val saludoR = Runnable { Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }
+     private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
+ 
+     // ===== Audio propio para verificar la voz (solo en memoria) =====
+@@ -131,12 +140,14 @@ class EscuchaService : Service() {
+         }
+         getSystemService(NotificationManager::class.java).cancel(8)
+         val despertar = intent?.action == ACCION_DESPERTAR && !Ajustes.bloqueado
+-        if (despertar) {
++        // Segundo toque antes de que el widget cambiara: es un doble clic
++        if (despertar && Reactor.recienPicado()) dormir()
++        else if (despertar) {
+             Ajustes.segundoPlano = true
+             Ajustes.escuchaActiva = true
+             getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
+             Reactor.despertar()
+-            h.postDelayed({ Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }, Reactor.DESPERTANDO_MS)
++            h.removeCallbacks(saludoR); h.postDelayed(saludoR, Reactor.PRENDER_MS + 200)
+         }
+         if (!vivo) {
+             vivo = true
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
+index 17e41f5..a0047ef 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Reactor.kt
+@@ -1,22 +1,13 @@
+ package mx.ultron.voz
+ 
 +import android.Manifest
+ import android.app.PendingIntent
+ import android.appwidget.AppWidgetManager
+ import android.content.ComponentName
+ import android.content.Context
+ import android.content.Intent
+ import android.content.pm.PackageManager
+-import android.Manifest
+-import android.graphics.Bitmap
+-import android.graphics.BitmapFactory
+-import android.graphics.Canvas
+ import android.graphics.Color
+-import android.graphics.ColorMatrix
+-import android.graphics.ColorMatrixColorFilter
+-import android.graphics.Paint
+-import android.graphics.Path
+-import android.graphics.Rect
+-import android.graphics.RectF
+ import android.os.Handler
+ import android.os.Looper
+ import android.os.PowerManager
+@@ -24,33 +15,44 @@ import android.os.SystemClock
+ import android.widget.RemoteViews
+ 
+ /**
+- * El reactor del widget: vive cuando hay voz y se muere cuando no.
++ * El reactor del widget: vive cuando hay voz y se muere cuando no. Aquí van los estados y los tiempos;
++ * el dibujo (reactor, glow, partículas) está en ReactorDibujo.
+  * No abre el micrófono: EscuchaService le avisa lo que oye (voz, volumen, silencio) y Voz cuándo habla ULTRON.
+  * Todo corre en el hilo principal. Android no deja usar ObjectAnimator en un widget, así que se dibuja cuadro por cuadro.
+  */
+ object Reactor {
+     enum class Estado { IDLE_OFF, WAKEUP, LISTENING, SPEAKING, DYING }
+ 
+-    const val DESPERTANDO_MS = 800L    // pálido antes de encender
+-    const val PALIDO_MS = 5_000L       // sin voz: ya está pálido
++    const val PRENDER_MS = 1_200L      // de apagado a encendido
++    const val REVIVIR_MS = 600L        // lo mismo pero rápido, si se estaba muriendo
++    const val PALIDO_MS = 5_000L       // sin voz: pasa a pálido
+     const val MUERTE_MS = 15_000L      // sin voz: se apaga
+-    const val APAGON_MS = 500L         // el brillo baja a 0
++    const val DOBLE_CLIC_MS = 350L
++    private const val DESVANECER_MS = 500L   // encendido -> pálido
++    private const val APAGON_MS = 600L       // como si se le fuera la luz
++    private const val CHISPA_MS = 350L
+     private const val ADIOS_MS = 2_000L      // cuánto se queda "SE DURMIÓ..." antes de "DORMIDO"
+-    private const val CUADRO_MS = 80L
+-    private const val TAPADO_MS = 1_000L   // si no se ve, no dibuja: solo cuenta
+-    private const val LADO = 360
++    private const val RESPIRA_CADA_MS = 10_000L   // dormido: un parpadeo muy tenue
++    private const val RESPIRA_MS = 1_400L
++    private const val CUADRO_MS = 50L
++    private const val CUADRO_LENTO_MS = 100L      // pálido o respirando: no hace falta más
++    private const val TAPADO_MS = 1_000L          // si no se ve, no dibuja: solo cuenta
+ 
+     var estado = Estado.IDLE_OFF
+         private set
+-    /** DYING ya en su apagón final */
+-    private var apagonDesde = 0L
+     private var desde = 0L
++    /** DYING ya en su apagón final (0 = todavía no) */
++    private var apagonDesde = 0L
+     private var ultimaVoz = 0L
++    private var prenderDura = PRENDER_MS
++    private var chispaDesde = 0L
++    private var respiraDesde = 0L
++    private var picadoDesde = 0L
+     private var oyendo = false
+-    private var volumen = 0f          // 0 = susurro, 1 = fuerte
++    private var volumen = 0f          // 0 = bajito, 1 = fuerte
+     private var volumenSuave = 0f
+-    private var nivel = 0f            // 0 = apagado, 1 = pálido, 2 = encendido
+-    private var fase = 0.0            // en qué parte del latido va (0..1)
++    private var glowSuave = 0f
++    private var fase = 0f             // en qué parte del latido va (0..1)
+     private var ultimoTic = 0L
+     private var ctx: Context? = null
+     private var ids = IntArray(0)
+@@ -68,7 +70,7 @@ object Reactor {
+         }
+         buscarWidgets()
+         dibujar()
+-        programar(0)
++        programar()
+     }
+ 
+     /** Pusieron o quitaron un widget */
+@@ -77,14 +79,14 @@ object Reactor {
+         ids = AppWidgetManager.getInstance(c)?.getAppWidgetIds(ComponentName(c, ReactorWidget::class.java)) ?: IntArray(0)
+     }
+ 
+-    /** Se oyó voz: revive al instante si se estaba muriendo */
++    /** Se oyó voz: si se estaba muriendo, cancela la muerte al instante */
+     fun voz() {
+-        if (!Ajustes.escuchaActiva) return   // le dijiste "duérmete": sigue dormido hasta "despierta"
++        if (!Ajustes.escuchaActiva) return   // lo mandaste a dormir: sigue así hasta "despierta" o que lo piques
+         oyendo = true
+         ultimaVoz = ahora()
+         when (estado) {
+-            Estado.IDLE_OFF -> cambiar(Estado.WAKEUP)
+-            Estado.DYING -> if (apagonDesde > 0) cambiar(Estado.WAKEUP) else { nivel = 2f; cambiar(Estado.LISTENING) }
++            Estado.IDLE_OFF -> prender(PRENDER_MS)
++            Estado.DYING -> prender(REVIVIR_MS)
+             else -> { }
+         }
+     }
+@@ -100,17 +102,28 @@ object Reactor {
+         ultimaVoz = ahora()
+     }
+ 
+-    /** Picaste el widget muerto */
++    /** Picaste el widget dormido */
+     fun despertar() {
++        picadoDesde = ahora()
+         ultimaVoz = ahora()
+-        cambiar(Estado.WAKEUP)
++        prender(PRENDER_MS)
++    }
++
++    /** ¿Lo acaban de despertar de un toque? Entonces el segundo toque es un doble clic. */
++    fun recienPicado() = picadoDesde > 0 && ahora() - picadoDesde < DOBLE_CLIC_MS + 150
++
++    /** Con apagón animado: "SE DURMIÓ..." */
++    fun dormir() {
++        oyendo = false; volumen = 0f
++        if (estado == Estado.IDLE_OFF || apagonDesde > 0) return
++        cambiar(Estado.DYING)
++        apagonDesde = ahora()
+     }
+ 
+     /** Se apagó la escucha: apagado de una vez */
+     fun apagar() {
+         oyendo = false; volumen = 0f
+-        if (Voz.hablando) return   // se apaga cuando termine de hablar
+-        cambiar(Estado.IDLE_OFF)
++        if (!Voz.hablando) cambiar(Estado.IDLE_OFF)   // si está hablando, se apaga al terminar
+     }
+ 
+     private fun empezoAHablar() { oyendo = false; volumen = 0f; cambiar(Estado.SPEAKING) }
+@@ -118,27 +131,28 @@ object Reactor {
+     private fun terminoDeHablar() {
+         if (estado != Estado.SPEAKING) return
+         ultimaVoz = ahora()
+-        // Sin micrófono prendido no puede decir "ESCUCHANDO": se apaga
+-        if (EscuchaService.instancia != null && Ajustes.escuchaActiva) cambiar(Estado.LISTENING)
+-        else { cambiar(Estado.DYING); apagonDesde = ahora() }
++        // Sin micrófono prendido no puede decir "ESCUCHANDO": se duerme
++        if (EscuchaService.instancia != null && Ajustes.escuchaActiva) cambiar(Estado.LISTENING) else dormir()
+     }
+ 
+     // ================= Estados =================
++    private fun prender(ms: Long) { prenderDura = ms; cambiar(Estado.WAKEUP) }
++
+     private fun cambiar(e: Estado) {
+-        if (e == estado && e != Estado.WAKEUP) return
+         estado = e
+         desde = ahora()
+         apagonDesde = 0L
+-        if (e == Estado.IDLE_OFF) { h.removeCallbacks(ticR); nivel = 0f; dibujar() }   // quieto: no gasta nada
+-        else programar(0)
++        respiraDesde = 0L
++        if (e == Estado.IDLE_OFF) { glowSuave = 0f; dibujar() }
++        programar(if (e == Estado.IDLE_OFF) RESPIRA_CADA_MS else 0)
+     }
+ 
+     /** Lo que cambia solo con el tiempo */
+     private fun avanzar(t: Long) {
+         val sinVoz = if (oyendo) 0L else t - ultimaVoz
+         when (estado) {
+-            Estado.WAKEUP -> if (t - desde >= DESPERTANDO_MS) cambiar(if (oyendo) Estado.LISTENING else Estado.DYING)
+-            Estado.LISTENING -> if (sinVoz >= PALIDO_MS) { nivel = 1f; cambiar(Estado.DYING) }   // ya se veía pálido: sin brinco
++            Estado.WAKEUP -> if (t - desde >= prenderDura) { cambiar(Estado.LISTENING); chispaDesde = t; fase = 0f; glowSuave = 1f }
++            Estado.LISTENING -> if (sinVoz >= PALIDO_MS) { cambiar(Estado.DYING); fase = 0.5f }
+             Estado.DYING ->
+                 if (apagonDesde > 0) { if (t - apagonDesde >= ADIOS_MS) cambiar(Estado.IDLE_OFF) }
+                 else if (sinVoz >= MUERTE_MS) apagonDesde = t
+@@ -146,163 +160,164 @@ object Reactor {
+         }
+     }
+ 
+-    private fun programar(ms: Long) {
++    private fun programar(ms: Long = if (estado == Estado.IDLE_OFF) RESPIRA_CADA_MS else 0) {
+         h.removeCallbacks(ticR)
+-        if (ids.isNotEmpty() && estado != Estado.IDLE_OFF) h.postDelayed(ticR, ms)
++        if (ids.isNotEmpty()) h.postDelayed(ticR, ms)
+     }
+ 
++    private fun seVe(c: Context) =
++        c.getSystemService(PowerManager::class.java)?.isInteractive != false && !Sistema.appVisible   // con ULTRON abierto queda tapado
++
+     private fun tic() {
+         val c = ctx ?: return
+         val t = ahora()
++        val seVe = seVe(c)
++        if (estado == Estado.IDLE_OFF) { respirar(t, seVe); return }
+         avanzar(t)
+-        if (estado == Estado.IDLE_OFF) return
+-        val prendida = c.getSystemService(PowerManager::class.java)?.isInteractive != false
+-        val seVe = prendida && !Sistema.appVisible   // con ULTRON abierto el widget queda tapado
++        if (estado == Estado.IDLE_OFF) return   // ya se dibujó dormido y quedó programado
+         if (seVe) { mover(t); dibujar() }
+         ultimoTic = t
+-        programar(if (seVe) CUADRO_MS else TAPADO_MS)
++        programar(when {
++            !seVe -> TAPADO_MS
++            estado == Estado.DYING && apagonDesde == 0L -> CUADRO_LENTO_MS
++            else -> CUADRO_MS
++        })
++    }
++
++    /** Dormido: cada 10 s un parpadeo rojo muy tenue, para que se vea que sigue vivo */
++    private fun respirar(t: Long, seVe: Boolean) {
++        if (respiraDesde == 0L && seVe) respiraDesde = t
++        val acabo = !seVe || t - respiraDesde >= RESPIRA_MS
++        if (acabo) respiraDesde = 0L
++        if (seVe) dibujar()
++        programar(if (acabo) RESPIRA_CADA_MS else CUADRO_LENTO_MS)
+     }
+ 
+-    // ================= Cómo se ve =================
+-    /** Un cuadro ya calculado */
+-    private class Cuadro(val palido: Float, val encendido: Float, val brillo: Float, val escala: Float, val sacudida: Boolean, val ondas: Boolean)
++    // ================= Animación =================
++    private fun entre(a: Float, b: Float, x: Float) = a + (b - a) * x.coerceIn(0f, 1f)
++
++    /** Cuánto lleva sin voz, de 0 (hablando) a 1 (5 s) */
++    private fun callado(t: Long) = if (oyendo) 0f else ((t - ultimaVoz).toFloat() / PALIDO_MS).coerceIn(0f, 1f)
+ 
+     private fun mover(t: Long) {
+         val dt = (t - ultimoTic).coerceIn(0, 200)
+-        volumenSuave += (volumen - volumenSuave) * (if (volumen > volumenSuave) 0.7f else 0.25f)
+-        // Muriendo late cada vez más lento: de cada 1.2 s a cada 3 s
+-        val periodo = if (estado == Estado.DYING)
+-            1200 + 1800 * ((t - ultimaVoz - PALIDO_MS).toFloat() / (MUERTE_MS - PALIDO_MS)).coerceIn(0f, 1f) else 1200f
+-        fase = (fase + dt / periodo) % 1.0
+-        periodoActual = periodo
+-        val meta = when (estado) {
+-            Estado.IDLE_OFF -> 0f
+-            Estado.WAKEUP -> 1f
+-            Estado.LISTENING, Estado.SPEAKING -> 2f
+-            Estado.DYING -> 1f
++        volumenSuave += (volumen - volumenSuave) * (if (volumen > volumenSuave) 0.6f else 0.15f)
++        val periodo = when (estado) {
++            // Fuerte: cada 0.7 s. Bajito: cada 1.5 s. Callado: cada vez más lento.
++            Estado.LISTENING -> if (oyendo) entre(1500f, 700f, volumenSuave) else entre(1250f, 2500f, callado(t))
++            else -> 2500f
+         }
+-        val paso = dt / 300f   // cambia de imagen en 0.3 s
+-        nivel = if (nivel < meta) minOf(meta, nivel + paso) else maxOf(meta, nivel - paso)
+-    }
+-    private var periodoActual = 1200f
+-
+-    /** bum-bum: dos golpes de 0.24 s al principio de cada latido */
+-    private fun latido(): Float {
+-        val ms = (fase * periodoActual).toFloat()
+-        fun golpe(en: Float, fuerza: Float) = if (ms < en || ms > en + 240) 0f else fuerza * Math.sin(Math.PI * (ms - en) / 240).toFloat()
+-        return golpe(0f, 1f) + golpe(260f, 0.7f)
++        fase = (fase + dt / periodo) % 1f
++        // Fuerte: glow 120%. Bajito: 60%. Callado: de 100% a 30%.
++        val meta = if (oyendo) entre(0.6f, 1.2f, volumenSuave) else entre(1f, 0.3f, callado(t))
++        glowSuave += (meta - glowSuave) * 0.25f
+     }
+ 
+-    private fun cuadro(t: Long): Cuadro {
+-        val p = nivel.coerceIn(0f, 1f)
+-        val e = (nivel - 1f).coerceIn(0f, 1f)
+-        val b = latido()
+-        return when (estado) {
+-            Estado.IDLE_OFF -> Cuadro(0f, 0f, 1f, 1f, false, false)
+-            Estado.WAKEUP -> Cuadro(p, e, 1f, 1f, false, false)
+-            Estado.LISTENING -> {
+-                // Fuerte = más brillo, susurro = menos. Sin voz se va apagando hasta quedar pálido a los 5 s.
+-                val seVa = if (oyendo) 0f else ((t - ultimaVoz).toFloat() / PALIDO_MS).coerceIn(0f, 1f)
+-                val brillo = (0.7f + 0.65f * volumenSuave + 0.12f * b) * (1f - 0.55f * seVa)
+-                // el último medio segundo ya se cruza con la imagen pálida
+-                Cuadro(p, e * (1f - ((seVa - 0.9f) / 0.1f).coerceIn(0f, 1f)), brillo, 1f + 0.08f * b, false, false)
+-            }
+-            Estado.SPEAKING -> Cuadro(p, e, 1.5f, 1.02f, true, true)
+-            Estado.DYING -> {
+-                val queda = if (apagonDesde == 0L) 1f else 1f - ((t - apagonDesde).toFloat() / APAGON_MS).coerceIn(0f, 1f)
+-                Cuadro(p * queda, e * queda, (0.85f + 0.35f * b) * queda, 1f + 0.05f * b * queda, false, false)
+-            }
++    /** bum-bum del latido: x de 0 a 1 en todo el ciclo, regresa el tamaño que se suma (0..0.08) */
++    private fun latido(x: Float): Float {
++        val ms = x * 1250f   // 150 sube, 150 baja a la mitad, 100 pausa, 150 sube, 400 baja, 300 pausa
++        fun suave(k: Float) = k * k * (3 - 2 * k)
++        return when {
++            ms < 150 -> entre(0f, 0.08f, suave(ms / 150))
++            ms < 300 -> entre(0.08f, 0.03f, suave((ms - 150) / 150))
++            ms < 400 -> 0.03f
++            ms < 550 -> entre(0.03f, 0.08f, suave((ms - 400) / 150))
++            ms < 950 -> entre(0.08f, 0f, suave((ms - 550) / 400))
++            else -> 0f
+         }
+     }
+ 
+-    private fun textoYColor(): Pair<String, Int> = when (estado) {
+-        Estado.IDLE_OFF -> "ULTRON DORMIDO" to Color.parseColor("#888888")
+-        Estado.WAKEUP -> "DESPERTANDO..." to Color.parseColor("#CC5A5A")
+-        Estado.LISTENING -> "ESCUCHANDO..." to Color.parseColor("#FF3B3B")
+-        Estado.SPEAKING -> "ULTRON HABLA..." to Color.WHITE
+-        Estado.DYING -> if (apagonDesde > 0) "ULTRON SE DURMIÓ..." to Color.parseColor("#888888")
+-            else "MURIENDO..." to Color.parseColor("#A05050")
+-    }
++    /** Un solo golpe débil al principio del ciclo (muriendo) */
++    private fun golpeDebil(x: Float) = if (x < 0.2f) Math.sin(Math.PI * x / 0.2).toFloat() else 0f
+ 
+-    // ================= Dibujo =================
+-    private var imgApagado: Bitmap? = null
+-    private var imgPalido: Bitmap? = null
+-    private var imgEncendido: Bitmap? = null
+-    private var lienzo: Bitmap? = null
+-    private val pincel = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
+-    private val linea = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#FF2020") }
+-
+-    private fun imagen(c: Context, id: Int) = BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false })
+-
+-    private fun pintarImagen(cv: Canvas, b: Bitmap, alfa: Float, brillo: Float, donde: RectF) {
+-        if (alfa <= 0.01f) return
+-        pincel.alpha = (alfa * 255).toInt().coerceIn(0, 255)
+-        pincel.colorFilter = if (brillo == 1f) null else ColorMatrixColorFilter(ColorMatrix().apply { setScale(brillo, brillo, brillo, 1f) })
+-        cv.drawBitmap(b, null as Rect?, donde, pincel)
++    private fun cuadro(t: Long): Cuadro = when (estado) {
++        Estado.IDLE_OFF -> {
++            val r = if (respiraDesde == 0L) 0f else Math.sin(Math.PI * ((t - respiraDesde).toFloat() / RESPIRA_MS).coerceIn(0f, 1f)).toFloat()
++            Cuadro(palido = 0.35f * r, glow = 0.2f * r)
++        }
++        Estado.WAKEUP -> prendiendo((t - desde).toFloat() * PRENDER_MS / prenderDura)
++        Estado.LISTENING -> {
++            val b = latido(fase)
++            val fuerza = b / 0.08f
++            Cuadro(palido = 1f, encendido = 1f,
++                brillo = 0.62f + 0.42f * glowSuave + 0.14f * fuerza,
++                escala = 1f + b,
++                glow = glowSuave * (0.65f + 0.35f * fuerza),
++                anillo = fase, particulas = 12f, humo = 1f,
++                chispa = if (chispaDesde > 0 && t - chispaDesde < CHISPA_MS) 1f - (t - chispaDesde).toFloat() / CHISPA_MS else 0f)
++        }
++        // Vibra: 1.0 -> 1.03 -> 1.0 cada 100 ms, con 3 ondas que salen y se borran
++        Estado.SPEAKING -> Cuadro(palido = 1f, encendido = 1f, brillo = 1.5f,
++            escala = if ((t / CUADRO_MS) % 2 == 0L) 1f else 1.03f,
++            glow = 1f, particulas = 12f, humo = 1f, ondas = true)
++        Estado.DYING -> {
++            val sin = (t - ultimaVoz - PALIDO_MS).toFloat() / (MUERTE_MS - PALIDO_MS)
++            val b = golpeDebil(fase)
++            if (apagonDesde == 0L) Cuadro(palido = 1f,
++                encendido = 1f - ((t - desde).toFloat() / DESVANECER_MS).coerceIn(0f, 1f),
++                brillo = 0.75f, brilloPalido = 0.9f + 0.25f * b, escala = 1f + 0.03f * b,
++                glow = entre(0.3f, 0.12f, (t - desde).toFloat() / DESVANECER_MS) + 0.1f * b,
++                particulas = 12f * (1f - sin.coerceIn(0f, 1f)),   // se apagan una por una
++                humo = 0.6f * (1f - sin.coerceIn(0f, 1f)))
++            else {
++                val x = ((t - apagonDesde).toFloat() / APAGON_MS).coerceIn(0f, 1f)
++                Cuadro(palido = 1f - x, brilloPalido = 0.9f * (1f - x), glow = 0.15f * (1f - x),
++                    escala = 1f - 0.05f * Math.sin(Math.PI * x).toFloat())
++            }
++        }
+     }
+ 
+-    private fun bitmap(c: Context, t: Long): Bitmap {
+-        val a = imgApagado ?: imagen(c, R.drawable.reactor_apagado).also { imgApagado = it }
+-        val p = imgPalido ?: imagen(c, R.drawable.reactor_palido).also { imgPalido = it }
+-        val e = imgEncendido ?: imagen(c, R.drawable.reactor_encendido).also { imgEncendido = it }
+-        val b = lienzo ?: Bitmap.createBitmap(LADO, LADO, Bitmap.Config.ARGB_8888).also { lienzo = it }
+-        val q = cuadro(t)
+-        val cv = Canvas(b)
+-        b.eraseColor(Color.TRANSPARENT)
+-        val centro = LADO / 2f
+-        val r = centro * q.escala
+-        val dx = if (q.sacudida) (Math.random() * 10 - 5).toFloat() else 0f
+-        val dy = if (q.sacudida) (Math.random() * 10 - 5).toFloat() else 0f
+-        val donde = RectF(centro - r + dx, centro - r + dy, centro + r + dx, centro + r + dy)
+-        if (q.palido < 1f) pintarImagen(cv, a, 1f, 1f, donde)
+-        // El pálido viene muy oscuro para un widget chiquito: se sube para que se note
+-        val brilloPalido = if (estado == Estado.LISTENING) 0.85f else q.brillo.coerceAtMost(1.2f)   // al cruzarse entra con su brillo de reposo
+-        if (q.encendido < 1f) pintarImagen(cv, p, q.palido, 1.9f * brilloPalido, donde)
+-        pintarImagen(cv, e, q.encendido, q.brillo, donde)
+-        if (q.ondas) ondas(cv, centro, t)
+-        return b
++    /** ms de la animación completa (0 a 1200) */
++    private fun prendiendo(ms: Float): Cuadro = when {
++        ms < 200 -> Cuadro()
++        ms < 320 -> Cuadro(palido = 1f, glow = 0.12f)     // parpadeo 1
++        ms < 440 -> Cuadro()
++        ms < 600 -> Cuadro(palido = 1f, glow = 0.12f)     // parpadeo 2
++        ms < 900 -> { val x = (ms - 600) / 300; Cuadro(palido = 1f, brilloPalido = 1f + 0.3f * x, escala = 1f + 0.05f * x, glow = entre(0.12f, 0.4f, x), particulas = 6f * x, humo = 0.5f * x) }
++        else -> { val x = ((ms - 900) / 300).coerceIn(0f, 1f); Cuadro(palido = 1f, encendido = x, brilloPalido = 1.3f, escala = 1.05f - 0.05f * x, glow = entre(0.4f, 1f, x), particulas = 6f + 6f * x, humo = 0.5f + 0.5f * x) }
+     }
+ 
+-    /** Ondas de voz rojas que salen del reactor */
+-    private fun ondas(cv: Canvas, centro: Float, t: Long) {
+-        for (k in 0..2) {
+-            val av = ((t / 900f) + k / 3f) % 1f
+-            val radio = centro * (0.72f + 0.24f * av)
+-            linea.alpha = (230 * (1 - av)).toInt()
+-            linea.strokeWidth = 5f - 3f * av
+-            val pasos = 90
+-            val camino = Path()
+-            for (i in 0..pasos) {
+-                val g = 2 * Math.PI * i / pasos
+-                val rr = radio + 5f * Math.sin(g * 12 + t / 60.0 + k * 2).toFloat()
+-                val x = centro + rr * Math.cos(g).toFloat(); val y = centro + rr * Math.sin(g).toFloat()
+-                if (i == 0) camino.moveTo(x, y) else camino.lineTo(x, y)
+-            }
+-            camino.close()
+-            cv.drawPath(camino, linea)
++    private fun textoYColor(t: Long): Pair<String, Int> {
++        val dormido = "ULTRON DORMIDO" to Color.parseColor("#888888")
++        return when (estado) {
++            Estado.IDLE_OFF -> dormido
++            Estado.WAKEUP -> if (prenderDura == PRENDER_MS && t - desde < 200) dormido else "DESPERTANDO..." to Color.parseColor("#CC5A5A")
++            Estado.LISTENING -> "ESCUCHANDO..." to Color.parseColor("#FF3B3B")
++            Estado.SPEAKING -> "ULTRON HABLA..." to Color.WHITE
++            Estado.DYING -> if (apagonDesde > 0) "ULTRON SE DURMIÓ..." to Color.parseColor("#888888")
++                else "MURIENDO..." to Color.parseColor("#A05050")
+         }
+     }
+ 
++    // ================= Mandar el cuadro al widget =================
+     fun dibujar() {
+         val c = ctx ?: return
+         if (ids.isEmpty()) return
+-        val (texto, color) = textoYColor()
++        val t = ahora()
++        val q = cuadro(t)
++        val (texto, color) = textoYColor(t)
+         val rv = RemoteViews(c.packageName, R.layout.widget_reactor)
+-        rv.setImageViewBitmap(R.id.reactorImagen, bitmap(c, ahora()))
++        rv.setImageViewBitmap(R.id.reactorGlow, ReactorDibujo.glow(q, t))
++        rv.setImageViewBitmap(R.id.reactorImagen, ReactorDibujo.reactor(c, q))
++        rv.setImageViewBitmap(R.id.reactorParticulas, ReactorDibujo.particulas(q, t))
+         rv.setTextViewText(R.id.reactorTexto, texto)
+         rv.setTextColor(R.id.reactorTexto, color)
+         rv.setOnClickPendingIntent(R.id.reactorFondo, alPicar(c))
+         try { AppWidgetManager.getInstance(c).updateAppWidget(ids, rv) } catch (_: Exception) { }
+     }
+ 
+-    /** Muerto = lo despierta. Encendido = abre la app. */
++    /** Dormido = lo despierta. Despierto = ClicActivity (1 toque abre la app, 2 lo duermen). */
+     private fun alPicar(c: Context): PendingIntent {
+         val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+-        val muerto = estado == Estado.IDLE_OFF || apagonDesde > 0
+-        // Sin permiso de micrófono no se puede despertar desde aquí: la app lo pide
+-        val puede = c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+-        return if (muerto && puede && !Ajustes.bloqueado)
+-            PendingIntent.getForegroundService(c, 50, Intent(c, EscuchaService::class.java).setAction(EscuchaService.ACCION_DESPERTAR), f)
+-        else PendingIntent.getActivity(c, 51, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), f)
++        val dormido = estado == Estado.IDLE_OFF || apagonDesde > 0
++        // Sin permiso de micrófono (o bloqueado) no se puede despertar desde aquí: abre la app
++        val puede = c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED && !Ajustes.bloqueado
++        return when {
++            dormido && puede -> PendingIntent.getForegroundService(c, 50,
++                Intent(c, EscuchaService::class.java).setAction(EscuchaService.ACCION_DESPERTAR), f)
++            dormido -> PendingIntent.getActivity(c, 51, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), f)
++            else -> PendingIntent.getActivity(c, 52, Intent(c, ClicActivity::class.java)
++                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION), f)
++        }
+     }
+ }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorDibujo.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorDibujo.kt
+new file mode 100644
+index 0000000..595b934
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorDibujo.kt
+@@ -0,0 +1,153 @@
++package mx.ultron.voz
++
++import android.content.Context
 +import android.graphics.Bitmap
 +import android.graphics.BitmapFactory
 +import android.graphics.Canvas
@@ -155,405 +922,577 @@ index 0000000..17e41f5
 +import android.graphics.ColorMatrix
 +import android.graphics.ColorMatrixColorFilter
 +import android.graphics.Paint
-+import android.graphics.Path
++import android.graphics.RadialGradient
 +import android.graphics.Rect
 +import android.graphics.RectF
-+import android.os.Handler
-+import android.os.Looper
-+import android.os.PowerManager
-+import android.os.SystemClock
-+import android.widget.RemoteViews
++import android.graphics.Shader
 +
-+/**
-+ * El reactor del widget: vive cuando hay voz y se muere cuando no.
-+ * No abre el micrófono: EscuchaService le avisa lo que oye (voz, volumen, silencio) y Voz cuándo habla ULTRON.
-+ * Todo corre en el hilo principal. Android no deja usar ObjectAnimator en un widget, así que se dibuja cuadro por cuadro.
-+ */
-+object Reactor {
-+    enum class Estado { IDLE_OFF, WAKEUP, LISTENING, SPEAKING, DYING }
++/** Un instante de la animación. glow: 1 = 100%, 1.2 = 120%. particulas: cuántas hay prendidas (0 a 12). */
++class Cuadro(
++    val palido: Float = 0f, val encendido: Float = 0f,
++    val brillo: Float = 1f, val brilloPalido: Float = 1f,
++    val escala: Float = 1f, val glow: Float = 0f,
++    /** Anillo de luz que se expande con el latido (0..1). Negativo = no hay */
++    val anillo: Float = -1f,
++    val particulas: Float = 0f, val humo: Float = 0f, val chispa: Float = 0f, val ondas: Boolean = false)
 +
-+    const val DESPERTANDO_MS = 800L    // pálido antes de encender
-+    const val PALIDO_MS = 5_000L       // sin voz: ya está pálido
-+    const val MUERTE_MS = 15_000L      // sin voz: se apaga
-+    const val APAGON_MS = 500L         // el brillo baja a 0
-+    private const val ADIOS_MS = 2_000L      // cuánto se queda "SE DURMIÓ..." antes de "DORMIDO"
-+    private const val CUADRO_MS = 80L
-+    private const val TAPADO_MS = 1_000L   // si no se ve, no dibuja: solo cuenta
++/** Las 3 capas del widget: glow (atrás), reactor (en medio) y partículas (adelante). */
++object ReactorDibujo {
 +    private const val LADO = 360
++    private const val LADO_GLOW = 128     // chico a propósito: al estirarse queda borroso, que es lo que se quiere
++    private const val LADO_PART = 256
++    private const val BASE = 0.92f        // aire para que el latido (x1.08) no recorte los rayos
++    private const val DISCO = 0.71f * BASE   // radio del disco, donde 1 es la orilla
++    private val ROJO = Color.rgb(255, 24, 12)
 +
-+    var estado = Estado.IDLE_OFF
-+        private set
-+    /** DYING ya en su apagón final */
-+    private var apagonDesde = 0L
-+    private var desde = 0L
-+    private var ultimaVoz = 0L
-+    private var oyendo = false
-+    private var volumen = 0f          // 0 = susurro, 1 = fuerte
-+    private var volumenSuave = 0f
-+    private var nivel = 0f            // 0 = apagado, 1 = pálido, 2 = encendido
-+    private var fase = 0.0            // en qué parte del latido va (0..1)
-+    private var ultimoTic = 0L
-+    private var ctx: Context? = null
-+    private var ids = IntArray(0)
-+    private val h = Handler(Looper.getMainLooper())
-+    private val ticR = Runnable { tic() }
-+
-+    private fun ahora() = SystemClock.uptimeMillis()
-+
-+    // ================= Avisos de afuera =================
-+    /** Se puede llamar muchas veces */
-+    fun iniciar(c: Context) {
-+        if (ctx == null) {
-+            ctx = c.applicationContext
-+            Voz.oyente { habla -> if (habla) empezoAHablar() else terminoDeHablar() }
-+        }
-+        buscarWidgets()
-+        dibujar()
-+        programar(0)
-+    }
-+
-+    /** Pusieron o quitaron un widget */
-+    fun buscarWidgets() {
-+        val c = ctx ?: return
-+        ids = AppWidgetManager.getInstance(c)?.getAppWidgetIds(ComponentName(c, ReactorWidget::class.java)) ?: IntArray(0)
-+    }
-+
-+    /** Se oyó voz: revive al instante si se estaba muriendo */
-+    fun voz() {
-+        if (!Ajustes.escuchaActiva) return   // le dijiste "duérmete": sigue dormido hasta "despierta"
-+        oyendo = true
-+        ultimaVoz = ahora()
-+        when (estado) {
-+            Estado.IDLE_OFF -> cambiar(Estado.WAKEUP)
-+            Estado.DYING -> if (apagonDesde > 0) cambiar(Estado.WAKEUP) else { nivel = 2f; cambiar(Estado.LISTENING) }
-+            else -> { }
-+        }
-+    }
-+
-+    /** Volumen de la voz, de 0 a 1 */
-+    fun volumen(v: Float) { volumen = v.coerceIn(0f, 1f) }
-+
-+    /** Dejaste de hablar: empieza la cuenta de la muerte */
-+    fun silencio() {
-+        volumen = 0f
-+        if (!oyendo) return
-+        oyendo = false
-+        ultimaVoz = ahora()
-+    }
-+
-+    /** Picaste el widget muerto */
-+    fun despertar() {
-+        ultimaVoz = ahora()
-+        cambiar(Estado.WAKEUP)
-+    }
-+
-+    /** Se apagó la escucha: apagado de una vez */
-+    fun apagar() {
-+        oyendo = false; volumen = 0f
-+        if (Voz.hablando) return   // se apaga cuando termine de hablar
-+        cambiar(Estado.IDLE_OFF)
-+    }
-+
-+    private fun empezoAHablar() { oyendo = false; volumen = 0f; cambiar(Estado.SPEAKING) }
-+
-+    private fun terminoDeHablar() {
-+        if (estado != Estado.SPEAKING) return
-+        ultimaVoz = ahora()
-+        // Sin micrófono prendido no puede decir "ESCUCHANDO": se apaga
-+        if (EscuchaService.instancia != null && Ajustes.escuchaActiva) cambiar(Estado.LISTENING)
-+        else { cambiar(Estado.DYING); apagonDesde = ahora() }
-+    }
-+
-+    // ================= Estados =================
-+    private fun cambiar(e: Estado) {
-+        if (e == estado && e != Estado.WAKEUP) return
-+        estado = e
-+        desde = ahora()
-+        apagonDesde = 0L
-+        if (e == Estado.IDLE_OFF) { h.removeCallbacks(ticR); nivel = 0f; dibujar() }   // quieto: no gasta nada
-+        else programar(0)
-+    }
-+
-+    /** Lo que cambia solo con el tiempo */
-+    private fun avanzar(t: Long) {
-+        val sinVoz = if (oyendo) 0L else t - ultimaVoz
-+        when (estado) {
-+            Estado.WAKEUP -> if (t - desde >= DESPERTANDO_MS) cambiar(if (oyendo) Estado.LISTENING else Estado.DYING)
-+            Estado.LISTENING -> if (sinVoz >= PALIDO_MS) { nivel = 1f; cambiar(Estado.DYING) }   // ya se veía pálido: sin brinco
-+            Estado.DYING ->
-+                if (apagonDesde > 0) { if (t - apagonDesde >= ADIOS_MS) cambiar(Estado.IDLE_OFF) }
-+                else if (sinVoz >= MUERTE_MS) apagonDesde = t
-+            else -> { }
-+        }
-+    }
-+
-+    private fun programar(ms: Long) {
-+        h.removeCallbacks(ticR)
-+        if (ids.isNotEmpty() && estado != Estado.IDLE_OFF) h.postDelayed(ticR, ms)
-+    }
-+
-+    private fun tic() {
-+        val c = ctx ?: return
-+        val t = ahora()
-+        avanzar(t)
-+        if (estado == Estado.IDLE_OFF) return
-+        val prendida = c.getSystemService(PowerManager::class.java)?.isInteractive != false
-+        val seVe = prendida && !Sistema.appVisible   // con ULTRON abierto el widget queda tapado
-+        if (seVe) { mover(t); dibujar() }
-+        ultimoTic = t
-+        programar(if (seVe) CUADRO_MS else TAPADO_MS)
-+    }
-+
-+    // ================= Cómo se ve =================
-+    /** Un cuadro ya calculado */
-+    private class Cuadro(val palido: Float, val encendido: Float, val brillo: Float, val escala: Float, val sacudida: Boolean, val ondas: Boolean)
-+
-+    private fun mover(t: Long) {
-+        val dt = (t - ultimoTic).coerceIn(0, 200)
-+        volumenSuave += (volumen - volumenSuave) * (if (volumen > volumenSuave) 0.7f else 0.25f)
-+        // Muriendo late cada vez más lento: de cada 1.2 s a cada 3 s
-+        val periodo = if (estado == Estado.DYING)
-+            1200 + 1800 * ((t - ultimaVoz - PALIDO_MS).toFloat() / (MUERTE_MS - PALIDO_MS)).coerceIn(0f, 1f) else 1200f
-+        fase = (fase + dt / periodo) % 1.0
-+        periodoActual = periodo
-+        val meta = when (estado) {
-+            Estado.IDLE_OFF -> 0f
-+            Estado.WAKEUP -> 1f
-+            Estado.LISTENING, Estado.SPEAKING -> 2f
-+            Estado.DYING -> 1f
-+        }
-+        val paso = dt / 300f   // cambia de imagen en 0.3 s
-+        nivel = if (nivel < meta) minOf(meta, nivel + paso) else maxOf(meta, nivel - paso)
-+    }
-+    private var periodoActual = 1200f
-+
-+    /** bum-bum: dos golpes de 0.24 s al principio de cada latido */
-+    private fun latido(): Float {
-+        val ms = (fase * periodoActual).toFloat()
-+        fun golpe(en: Float, fuerza: Float) = if (ms < en || ms > en + 240) 0f else fuerza * Math.sin(Math.PI * (ms - en) / 240).toFloat()
-+        return golpe(0f, 1f) + golpe(260f, 0.7f)
-+    }
-+
-+    private fun cuadro(t: Long): Cuadro {
-+        val p = nivel.coerceIn(0f, 1f)
-+        val e = (nivel - 1f).coerceIn(0f, 1f)
-+        val b = latido()
-+        return when (estado) {
-+            Estado.IDLE_OFF -> Cuadro(0f, 0f, 1f, 1f, false, false)
-+            Estado.WAKEUP -> Cuadro(p, e, 1f, 1f, false, false)
-+            Estado.LISTENING -> {
-+                // Fuerte = más brillo, susurro = menos. Sin voz se va apagando hasta quedar pálido a los 5 s.
-+                val seVa = if (oyendo) 0f else ((t - ultimaVoz).toFloat() / PALIDO_MS).coerceIn(0f, 1f)
-+                val brillo = (0.7f + 0.65f * volumenSuave + 0.12f * b) * (1f - 0.55f * seVa)
-+                // el último medio segundo ya se cruza con la imagen pálida
-+                Cuadro(p, e * (1f - ((seVa - 0.9f) / 0.1f).coerceIn(0f, 1f)), brillo, 1f + 0.08f * b, false, false)
-+            }
-+            Estado.SPEAKING -> Cuadro(p, e, 1.5f, 1.02f, true, true)
-+            Estado.DYING -> {
-+                val queda = if (apagonDesde == 0L) 1f else 1f - ((t - apagonDesde).toFloat() / APAGON_MS).coerceIn(0f, 1f)
-+                Cuadro(p * queda, e * queda, (0.85f + 0.35f * b) * queda, 1f + 0.05f * b * queda, false, false)
-+            }
-+        }
-+    }
-+
-+    private fun textoYColor(): Pair<String, Int> = when (estado) {
-+        Estado.IDLE_OFF -> "ULTRON DORMIDO" to Color.parseColor("#888888")
-+        Estado.WAKEUP -> "DESPERTANDO..." to Color.parseColor("#CC5A5A")
-+        Estado.LISTENING -> "ESCUCHANDO..." to Color.parseColor("#FF3B3B")
-+        Estado.SPEAKING -> "ULTRON HABLA..." to Color.WHITE
-+        Estado.DYING -> if (apagonDesde > 0) "ULTRON SE DURMIÓ..." to Color.parseColor("#888888")
-+            else "MURIENDO..." to Color.parseColor("#A05050")
-+    }
-+
-+    // ================= Dibujo =================
 +    private var imgApagado: Bitmap? = null
 +    private var imgPalido: Bitmap? = null
 +    private var imgEncendido: Bitmap? = null
-+    private var lienzo: Bitmap? = null
-+    private val pincel = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-+    private val linea = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.parseColor("#FF2020") }
++    private var bReactor: Bitmap? = null
++    private var bGlow: Bitmap? = null
++    private var bPart: Bitmap? = null
++
++    private val foto = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
++    private val relleno = Paint(Paint.ANTI_ALIAS_FLAG)
++    private val linea = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
 +
 +    private fun imagen(c: Context, id: Int) = BitmapFactory.decodeResource(c.resources, id, BitmapFactory.Options().apply { inScaled = false })
++    private fun nuevo(lado: Int) = Bitmap.createBitmap(lado, lado, Bitmap.Config.ARGB_8888)
++    private fun rojo(alfa: Float) = Color.argb((alfa.coerceIn(0f, 1f) * 255).toInt(), Color.red(ROJO), Color.green(ROJO), Color.blue(ROJO))
 +
-+    private fun pintarImagen(cv: Canvas, b: Bitmap, alfa: Float, brillo: Float, donde: RectF) {
-+        if (alfa <= 0.01f) return
-+        pincel.alpha = (alfa * 255).toInt().coerceIn(0, 255)
-+        pincel.colorFilter = if (brillo == 1f) null else ColorMatrixColorFilter(ColorMatrix().apply { setScale(brillo, brillo, brillo, 1f) })
-+        cv.drawBitmap(b, null as Rect?, donde, pincel)
-+    }
-+
-+    private fun bitmap(c: Context, t: Long): Bitmap {
++    // ================= Reactor =================
++    fun reactor(c: Context, q: Cuadro): Bitmap {
 +        val a = imgApagado ?: imagen(c, R.drawable.reactor_apagado).also { imgApagado = it }
 +        val p = imgPalido ?: imagen(c, R.drawable.reactor_palido).also { imgPalido = it }
 +        val e = imgEncendido ?: imagen(c, R.drawable.reactor_encendido).also { imgEncendido = it }
-+        val b = lienzo ?: Bitmap.createBitmap(LADO, LADO, Bitmap.Config.ARGB_8888).also { lienzo = it }
-+        val q = cuadro(t)
-+        val cv = Canvas(b)
++        val b = bReactor ?: nuevo(LADO).also { bReactor = it }
 +        b.eraseColor(Color.TRANSPARENT)
-+        val centro = LADO / 2f
-+        val r = centro * q.escala
-+        val dx = if (q.sacudida) (Math.random() * 10 - 5).toFloat() else 0f
-+        val dy = if (q.sacudida) (Math.random() * 10 - 5).toFloat() else 0f
-+        val donde = RectF(centro - r + dx, centro - r + dy, centro + r + dx, centro + r + dy)
-+        if (q.palido < 1f) pintarImagen(cv, a, 1f, 1f, donde)
++        val cv = Canvas(b)
++        val m = LADO / 2f
++        val r = m * BASE * q.escala
++        val donde = RectF(m - r, m - r, m + r, m + r)
++        if (q.palido < 1f) pintar(cv, a, 1f, 1f, donde)
 +        // El pálido viene muy oscuro para un widget chiquito: se sube para que se note
-+        val brilloPalido = if (estado == Estado.LISTENING) 0.85f else q.brillo.coerceAtMost(1.2f)   // al cruzarse entra con su brillo de reposo
-+        if (q.encendido < 1f) pintarImagen(cv, p, q.palido, 1.9f * brilloPalido, donde)
-+        pintarImagen(cv, e, q.encendido, q.brillo, donde)
-+        if (q.ondas) ondas(cv, centro, t)
++        if (q.encendido < 1f) pintar(cv, p, q.palido, 1.9f * q.brilloPalido, donde)
++        pintar(cv, e, q.encendido, q.brillo, donde)
 +        return b
 +    }
 +
-+    /** Ondas de voz rojas que salen del reactor */
-+    private fun ondas(cv: Canvas, centro: Float, t: Long) {
-+        for (k in 0..2) {
-+            val av = ((t / 900f) + k / 3f) % 1f
-+            val radio = centro * (0.72f + 0.24f * av)
-+            linea.alpha = (230 * (1 - av)).toInt()
-+            linea.strokeWidth = 5f - 3f * av
-+            val pasos = 90
-+            val camino = Path()
-+            for (i in 0..pasos) {
-+                val g = 2 * Math.PI * i / pasos
-+                val rr = radio + 5f * Math.sin(g * 12 + t / 60.0 + k * 2).toFloat()
-+                val x = centro + rr * Math.cos(g).toFloat(); val y = centro + rr * Math.sin(g).toFloat()
-+                if (i == 0) camino.moveTo(x, y) else camino.lineTo(x, y)
++    private fun pintar(cv: Canvas, b: Bitmap, alfa: Float, brillo: Float, donde: RectF) {
++        if (alfa <= 0.01f) return
++        foto.alpha = (alfa * 255).toInt().coerceIn(0, 255)
++        foto.colorFilter = if (brillo == 1f) null else ColorMatrixColorFilter(ColorMatrix().apply { setScale(brillo, brillo, brillo, 1f) })
++        cv.drawBitmap(b, null as Rect?, donde, foto)
++    }
++
++    // ================= Glow, humo, reflejo en el piso y anillo =================
++    fun glow(q: Cuadro, t: Long): Bitmap {
++        val b = bGlow ?: nuevo(LADO_GLOW).also { bGlow = it }
++        b.eraseColor(Color.TRANSPARENT)
++        if (q.glow <= 0.005f && q.humo <= 0.005f) return b
++        val cv = Canvas(b)
++        val m = LADO_GLOW / 2f
++        // Humo rojo tenue: 5 nubes que dan vueltas despacio (alpha 0.3)
++        if (q.humo > 0f) for (k in 0 until 5) {
++            val g = k * 1.257 + t / 5200.0 * (if (k % 2 == 0) 1 else -1)
++            val x = m + (m * 0.62f * Math.cos(g)).toFloat()
++            val y = m + (m * 0.55f * Math.sin(g * 1.1 + k)).toFloat()
++            mancha(cv, x, y, m * (0.36f + 0.05f * Math.sin(t / 900.0 + k).toFloat()), 0.3f * q.humo, Color.rgb(170, 10, 8))
++        }
++        if (q.glow > 0f) {
++            // Halo que sale por la orilla del disco
++            val radio = m * (0.84f + 0.13f * q.glow.coerceAtMost(1.2f))
++            val orilla = (m * DISCO * 0.9f / radio).coerceIn(0.1f, 0.9f)
++            relleno.shader = RadialGradient(m, m, radio, intArrayOf(rojo(0.8f * q.glow), rojo(0.8f * q.glow), rojo(0.28f * q.glow), rojo(0f)),
++                floatArrayOf(0f, orilla, orilla + (1 - orilla) * 0.45f, 1f), Shader.TileMode.CLAMP)
++            relleno.alpha = 255
++            cv.drawCircle(m, m, radio, relleno)
++            // Reflejo rojo en el piso
++            cv.save()
++            cv.translate(m, m * 1.86f); cv.scale(1f, 0.16f)
++            mancha(cv, 0f, 0f, m * 0.72f, 0.75f * q.glow, ROJO)
++            cv.restore()
++        }
++        if (q.anillo >= 0f) {
++            linea.color = rojo(0.75f * (1 - q.anillo) * q.glow.coerceAtMost(1f))
++            linea.strokeWidth = 4f - 2.5f * q.anillo
++            cv.drawCircle(m, m, m * (DISCO + (0.95f - DISCO) * q.anillo), linea)
++        }
++        return b
++    }
++
++    private fun mancha(cv: Canvas, x: Float, y: Float, r: Float, alfa: Float, color: Int) {
++        val c0 = Color.argb((alfa.coerceIn(0f, 1f) * 255).toInt(), Color.red(color), Color.green(color), Color.blue(color))
++        relleno.shader = RadialGradient(x, y, r, c0, c0 and 0x00FFFFFF, Shader.TileMode.CLAMP)
++        relleno.alpha = 255
++        cv.drawCircle(x, y, r, relleno)
++    }
++
++    // ================= Partículas, chispazo y ondas de voz =================
++    fun particulas(q: Cuadro, t: Long): Bitmap {
++        val b = bPart ?: nuevo(LADO_PART).also { bPart = it }
++        b.eraseColor(Color.TRANSPARENT)
++        val cv = Canvas(b)
++        val m = LADO_PART / 2f
++        relleno.shader = null
++        for (k in 0 until 12) {
++            val prendida = (q.particulas - k).coerceIn(0f, 1f)   // la última se va desvaneciendo
++            if (prendida <= 0f) continue
++            val s = (k * 0.618f) % 1f                             // cada una con su lugar, tamaño y velocidad
++            val av = ((t / (4200f + 2600f * s)) + s) % 1f         // sube despacio
++            val x = m + m * (0.88f * (2 * ((k * 0.381f + 0.13f) % 1f) - 1)) + 6f * Math.sin(t / 700.0 + k).toFloat()
++            val y = LADO_PART * (0.96f - 0.9f * av)
++            val alfa = prendida * Math.sin(Math.PI * av).toFloat() * (0.6f + 0.4f * Math.sin(t / 160.0 + k * 2).toFloat().coerceAtLeast(0f))
++            val r = 1.6f + 1.8f * s
++            relleno.color = rojo(0.35f * alfa); cv.drawCircle(x, y, r * 2.6f, relleno)
++            relleno.color = Color.argb((alfa * 255).toInt().coerceIn(0, 255), 255, 110, 80); cv.drawCircle(x, y, r, relleno)
++        }
++        // Chispazo al encender: rayitos que salen disparados
++        if (q.chispa > 0f) for (k in 0 until 16) {
++            val g = k * 2 * Math.PI / 16 + (k % 3) * 0.12
++            val r1 = m * (0.8f + 0.18f * (1 - q.chispa)); val r2 = (r1 - m * 0.13f * q.chispa * (1f + (k % 4) * 0.4f)).coerceAtLeast(m * DISCO * 1.04f)
++            linea.color = Color.argb((q.chispa * 255).toInt(), 255, 150, 120)
++            linea.strokeWidth = 1.2f + 1.8f * q.chispa
++            cv.drawLine(m + (r2 * Math.cos(g)).toFloat(), m + (r2 * Math.sin(g)).toFloat(), m + (r1 * Math.cos(g)).toFloat(), m + (r1 * Math.sin(g)).toFloat(), linea)
++        }
++        // ULTRON habla: 3 círculos que salen del reactor, se expanden y se borran
++        if (q.ondas) for (k in 0 until 3) {
++            val av = (t / 1100f + k / 3f) % 1f
++            linea.color = Color.argb((235 * (1 - av)).toInt(), 255, 70, 50)
++            linea.strokeWidth = 4f - 2.5f * av
++            cv.drawCircle(m, m, m * (0.3f + 0.67f * av), linea)
++        }
++        return b
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt
+index a9c33db..07d668e 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Redes.kt
+@@ -29,6 +29,9 @@ object Redes {
+     private fun instalado(ctx: Context, pkg: String) = ctx.packageManager.getLaunchIntentForPackage(pkg) != null
+     private fun tiktok(ctx: Context) = TIKTOK.firstOrNull { instalado(ctx, it) }
+     private fun q(s: String) = Uri.encode(s)
++    /** Permiso de la app y, si no está instalada, también el del navegador. Si no hay, ya lo dijo. */
++    private fun deja(ctx: Context, app: String, pkg: String?) =
++        UltronAppPermissions.deja(app) && (pkg != null && instalado(ctx, pkg) || UltronAppPermissions.deja("chrome"))
+ 
+     /** Abre la URL en la app si está instalada y la entiende; si no, en el navegador. Devuelve true si fue en la app. */
+     private fun abrirUrl(ctx: Context, url: String, pkg: String?, nombre: String): Boolean {
+@@ -43,12 +46,14 @@ object Redes {
+     // ================= YouTube =================
+     /** Abre YouTube buscando ese texto */
+     fun buscarYouTube(ctx: Context, texto: String) {
++        if (!deja(ctx, "youtube", YOUTUBE)) return
+         abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
+         Comandos.responder("Buscando $texto en YouTube.")
+     }
+ 
+     /** Busca y pone el primer resultado. Si no lo encuentra, deja abierta la búsqueda (y lo dice). */
+     fun ponerYouTube(ctx: Context, texto: String) {
++        if (!deja(ctx, "youtube", YOUTUBE)) return
+         if (!hayInternet(ctx)) {
+             abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
+             Comandos.responder("Sin internet no puedo poner el video, pero te abrí YouTube con $texto.")
+@@ -74,6 +79,7 @@ object Redes {
+ 
+     /** Sin tema: Shorts general. Con tema: búsqueda con el filtro de Shorts. */
+     fun abrirShorts(ctx: Context, tema: String) {
++        if (!deja(ctx, "youtube", YOUTUBE)) return
+         if (tema.isBlank()) {
+             abrirUrl(ctx, "https://www.youtube.com/shorts", YOUTUBE, "YouTube")
+             Comandos.responder("Abriendo Shorts.")
+@@ -107,6 +113,7 @@ object Redes {
+     // ================= Instagram =================
+     /** Abre la app (o instagram.com). Con usuario: su perfil, si existe. */
+     fun abrirInstagram(ctx: Context, usuario: String?) {
++        if (!deja(ctx, "instagram", INSTAGRAM)) return
+         if (usuario == null) {
+             val i = ctx.packageManager.getLaunchIntentForPackage(INSTAGRAM)
+             if (i != null) Sistema.abrir(ctx, i, "Instagram") else abrirUrl(ctx, "https://www.instagram.com/", null, "Instagram")
+@@ -120,12 +127,14 @@ object Redes {
+     }
+ 
+     fun abrirDMsInstagram(ctx: Context) {
++        if (!deja(ctx, "instagram", INSTAGRAM)) return
+         abrirUrl(ctx, "https://www.instagram.com/direct/inbox/", INSTAGRAM, "Instagram")
+         Comandos.responder("Abriendo tus mensajes de Instagram.")
+     }
+ 
+     /** Abre el chat y deja el mensaje escrito. NUNCA lo envía. */
+     fun abrirDMInstagram(ctx: Context, usuario: String, mensaje: String, quien: String) {
++        if (!deja(ctx, "instagram", INSTAGRAM)) return
+         existeInstagram(usuario) {
+             val enApp = abrirUrl(ctx, "https://ig.me/m/$usuario", INSTAGRAM, "Instagram")
+             if (mensaje.isBlank()) { Comandos.responder("Te abrí el chat de Instagram con $quien."); return@existeInstagram }
+@@ -137,6 +146,7 @@ object Redes {
+     }
+ 
+     fun abrirReels(ctx: Context) {
++        if (!deja(ctx, "instagram", INSTAGRAM)) return
+         abrirUrl(ctx, "https://www.instagram.com/reels/", INSTAGRAM, "Instagram")
+         Comandos.responder("Abriendo Reels.")
+     }
+@@ -156,6 +166,7 @@ object Redes {
+ 
+     // ================= TikTok =================
+     fun abrirTikTok(ctx: Context) {
++        if (!deja(ctx, "tiktok", tiktok(ctx))) return
+         val pkg = tiktok(ctx)
+         val i = pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+         if (i != null) Sistema.abrir(ctx, i, "TikTok") else abrirUrl(ctx, "https://www.tiktok.com/", null, "TikTok")
+@@ -163,16 +174,19 @@ object Redes {
+     }
+ 
+     fun buscarTikTok(ctx: Context, texto: String) {
++        if (!deja(ctx, "tiktok", tiktok(ctx))) return
+         abrirUrl(ctx, "https://www.tiktok.com/search?q=" + q(texto), tiktok(ctx), "TikTok")
+         Comandos.responder("Buscando $texto en TikTok.")
+     }
+ 
+     fun abrirPerfilTikTok(ctx: Context, usuario: String) {
++        if (!deja(ctx, "tiktok", tiktok(ctx))) return
+         abrirUrl(ctx, "https://www.tiktok.com/@$usuario", tiktok(ctx), "TikTok")
+         Comandos.responder("Abriendo el TikTok de $usuario.")
+     }
+ 
+     fun abrirInboxTikTok(ctx: Context) {
++        if (!deja(ctx, "tiktok", tiktok(ctx))) return
+         val pkg = tiktok(ctx)
+         if (!abrirUrl(ctx, "https://www.tiktok.com/messages", pkg, "TikTok") && pkg != null) {
+             // La app no entendió el link: por lo menos abre TikTok
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
+index 00a37bb..ffbaa0b 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Sistema.kt
+@@ -80,6 +80,8 @@ object Sistema {
+      * Sin ese permiso deja una notificación para que la toques.
+      */
+     fun abrir(ctx: Context, intent: Intent, nombre: String) {
++        // Última puerta: por aquí pasa todo lo que ULTRON abre
++        if (!UltronAppPermissions.canOpen(ctx, intent)) { Comandos.responder(UltronAppPermissions.negado()); return }
+         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+         // Con la Accesibilidad de auto-enviar activa, Android sí deja abrir apps desde atrás
+         if (appVisible || EnviarService.instancia != null || UltronAccessibilityService.instancia != null) {
+@@ -105,6 +107,13 @@ object Sistema {
+         Comandos.responder("Toca la notificación para abrir $nombre.")
+     }
+ 
++    /** Pantallas de Configuración: ULTRON nunca las abre solo, te deja la notificación para que la toques tú */
++    fun ofrecerAjustes(ctx: Context, intent: Intent, nombre: String) {
++        val pi = PendingIntent.getActivity(ctx, nombre.hashCode(), intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
++            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
++        notificar(ctx, "Abrir $nombre", "Toca aquí para abrir $nombre.", pi)
++    }
++
+     // ================= Linterna =================
+     private var linternaPrendida = false
+     private var oyendoLinterna = false
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+index 6d9fa2b..6802b78 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAccessibilityService.kt
+@@ -119,6 +119,9 @@ class UltronAccessibilityService : AccessibilityService() {
+             .firstOrNull { it.packageName?.toString() != packageName }
+     } catch (_: Exception) { null } ?: rootInActiveWindow?.takeIf { it.packageName?.toString() != packageName }
+ 
++    /** Paquete de la app que estás viendo */
++    fun appEnPantalla(): String? = raiz()?.packageName?.toString()
++
+     private fun nombreApp(pkg: String) =
+         try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { pkg }
+ 
+@@ -208,6 +211,7 @@ class UltronAccessibilityService : AccessibilityService() {
+     /** Abre cualquier app instalada por su nombre ("Netflix", "Calculadora") */
+     fun abrirApp(nombre: String): Boolean {
+         val pkg = Sistema.appPorNombre(this, nombre) ?: return false
++        if (!UltronAppPermissions.canOpenPackage(this, pkg)) return false
+         val i = packageManager.getLaunchIntentForPackage(pkg) ?: return false
+         startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+         return true
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt
+new file mode 100644
+index 0000000..e99b89b
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt
+@@ -0,0 +1,167 @@
++package mx.ultron.voz
++
++import android.content.Context
++import android.content.Intent
++import android.provider.MediaStore
++import android.provider.Settings
++import android.provider.Telephony
++import org.json.JSONObject
++
++/**
++ * Qué apps puede abrir ULTRON. Lo que no está en la lista, NO se abre: dice "No tengo permiso para esa app, Sergio".
++ * Se cambia en Ajustes > APPS PERMITIDAS (o aquí abajo). ULTRON nunca la cambia por voz.
++ */
++object UltronAppPermissions {
++    // YO, SERGIO, ELIJO QUÉ APPS PUEDE ABRIR ULTRON.
++    // true = puede, false = no puede. Si no está en la lista, NO puede.
++    val allowedApps = mutableMapOf(
++        "whatsapp" to true,
++        "spotify" to true,
++        "youtube" to true,
++        "chrome" to true,
++        "camara" to true,
++        "galeria" to true,
++        "llamadas" to true,
++        "mensajes" to true,
++        "instagram" to false,
++        "tiktok" to false,
++        "facebook" to false,
++        "banco" to false,         // NUNCA abrir apps de banco
++        "configuracion" to false  // NUNCA abrir ajustes solo
++    )
++
++    /** Estas no se pueden prender ni en Ajustes */
++    val NUNCA = setOf("banco", "configuracion")
++
++    private const val CHROME = "com.android.chrome"
++    private val PAQUETES = mapOf(
++        "whatsapp" to listOf("com.whatsapp", "com.whatsapp.w4b"),
++        "spotify" to listOf("com.spotify.music"),
++        "youtube" to listOf("com.google.android.youtube"),
++        "chrome" to listOf(CHROME),
++        "camara" to listOf("com.sec.android.app.camera", "com.google.android.GoogleCamera", "com.android.camera", "com.android.camera2", "com.motorola.camera3"),
++        "galeria" to listOf("com.sec.android.gallery3d", "com.google.android.apps.photos", "com.miui.gallery"),
++        "llamadas" to listOf("com.samsung.android.dialer", "com.google.android.dialer", "com.android.dialer", "com.android.server.telecom"),
++        "mensajes" to listOf("com.samsung.android.messaging", "com.google.android.apps.messaging", "com.android.mms"),
++        "instagram" to listOf("com.instagram.android", "com.instagram.lite"),
++        "tiktok" to listOf("com.zhiliaoapp.musically", "com.ss.android.ugc.trill", "com.zhiliaoapp.musically.go"),
++        "facebook" to listOf("com.facebook.katana", "com.facebook.lite"),
++        "configuracion" to listOf("com.android.settings", "com.samsung.android.app.settings.bixby"))
++
++    /** Cómo les dices tú */
++    private val DICHOS = listOf(
++        "camara" to "camara", "galeria" to "galeria", "fotos" to "galeria", "chrome" to "chrome", "navegador" to "chrome",
++        "mensajes" to "mensajes", "sms" to "mensajes", "llamadas" to "llamadas", "telefono" to "llamadas",
++        "facebook" to "facebook", "face" to "facebook", "feis" to "facebook",
++        "configuracion" to "configuracion", "configuraciones" to "configuracion", "ajustes" to "configuracion",
++        "banco" to "banco", "app del banco" to "banco", "banca" to "banco")
++
++    private val BANCO = Regex("\\b(banco|bancos|bank|banking|banca|bancomer|bancoppel|bbva|banamex|citibanamex|citi|santander|supermovil|banorte|" +
++        "hsbc|scotiabank|scotia|inbursa|banregio|afirme|banbajio|bajionet|nubank|nu|klar|stori)\\b|bbva|bancomer|banamex|banorte|bancoppel|scotiabank|santander|nubank|com\\.nu\\.")
++
++    /** Apps que tú agregaste en Ajustes: paquete -> nombre */
++    private val extras = LinkedHashMap<String, String>()
++    private var cargado = false
++
++    private fun cargar() {
++        if (cargado) return
++        cargado = true
++        try {
++            val j = JSONObject(Ajustes.appsPermitidas)
++            j.optJSONObject("switches")?.let { s -> for (k in s.keys()) if (k in allowedApps) allowedApps[k] = s.getBoolean(k) }
++            j.optJSONObject("extras")?.let { s -> for (k in s.keys()) extras[k] = s.getString(k) }
++        } catch (_: Exception) { }
++    }
++
++    private fun guardar() {
++        val s = JSONObject(); for ((k, v) in allowedApps) s.put(k, v)
++        val e = JSONObject(); for ((k, v) in extras) e.put(k, v)
++        Ajustes.appsPermitidas = JSONObject().put("switches", s).put("extras", e).toString()
++    }
++
++    // ================= ¿Puede? =================
++    fun canOpen(appName: String): Boolean {
++        cargar()
++        val n = normalizar(appName)
++        if (n in NUNCA) return false
++        return allowedApps[n] == true || extras.values.any { normalizar(it) == n }
++    }
++
++    private fun etiqueta(ctx: Context, pkg: String) =
++        try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Exception) { "" }
++
++    fun esBanco(ctx: Context, pkg: String): Boolean =
++        BANCO.containsMatchIn(normalizar(etiqueta(ctx, pkg))) || BANCO.containsMatchIn(pkg.lowercase())
++
++    /** Por paquete, no por nombre: una app no puede colarse llamándose "WhatsApp" */
++    fun canOpenPackage(ctx: Context, pkg: String): Boolean {
++        cargar()
++        if (pkg == ctx.packageName) return true
++        val clave = PAQUETES.entries.firstOrNull { pkg in it.value }?.key
++        if (clave != null) return canOpen(clave)
++        return pkg in extras && !esBanco(ctx, pkg)
++    }
++
++    /** Lo mismo para cualquier Intent. Lo que no se sabe qué abre, no se abre. */
++    fun canOpen(ctx: Context, i: Intent): Boolean {
++        (i.component?.packageName ?: i.`package`)?.let { return canOpenPackage(ctx, it) }
++        return when (i.action) {
++            Intent.ACTION_DIAL, Intent.ACTION_CALL -> canOpen("llamadas")
++            MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA -> canOpen("camara")
++            Intent.ACTION_VIEW -> {
++                if (i.scheme != "https" && i.scheme != "http") return false
++                i.setPackage(CHROME)   // sin esto un link de TikTok abriría TikTok
++                canOpen("chrome")
 +            }
-+            camino.close()
-+            cv.drawPath(camino, linea)
++            else -> false
 +        }
 +    }
 +
-+    fun dibujar() {
-+        val c = ctx ?: return
-+        if (ids.isEmpty()) return
-+        val (texto, color) = textoYColor()
-+        val rv = RemoteViews(c.packageName, R.layout.widget_reactor)
-+        rv.setImageViewBitmap(R.id.reactorImagen, bitmap(c, ahora()))
-+        rv.setTextViewText(R.id.reactorTexto, texto)
-+        rv.setTextColor(R.id.reactorTexto, color)
-+        rv.setOnClickPendingIntent(R.id.reactorFondo, alPicar(c))
-+        try { AppWidgetManager.getInstance(c).updateAppWidget(ids, rv) } catch (_: Exception) { }
++    fun negado() = "No tengo permiso para esa app, ${Ajustes.miNombre.ifEmpty { "Sergio" }}."
++
++    /** true = adelante. false = ya dijo que no tiene permiso. */
++    fun deja(app: String): Boolean = canOpen(app).also { if (!it) Comandos.responder(negado()) }
++    fun dejaPaquete(ctx: Context, pkg: String): Boolean = canOpenPackage(ctx, pkg).also { if (!it) Comandos.responder(negado()) }
++
++    // ================= "abre la galería", "abre el banco" =================
++    /** La app de la lista que dijiste, o null */
++    fun claveDicha(dicho: String): String? {
++        val n = normalizar(dicho).replace(Regex("^(la |el |los |las |mi |mis |app de |aplicacion de )+"), "").trim()
++        DICHOS.firstOrNull { it.first == n }?.let { return it.second }
++        return n.takeIf { it in allowedApps } ?: if (n.split(" ").size <= 4 && BANCO.containsMatchIn(n)) "banco" else null
 +    }
 +
-+    /** Muerto = lo despierta. Encendido = abre la app. */
-+    private fun alPicar(c: Context): PendingIntent {
-+        val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-+        val muerto = estado == Estado.IDLE_OFF || apagonDesde > 0
-+        // Sin permiso de micrófono no se puede despertar desde aquí: la app lo pide
-+        val puede = c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-+        return if (muerto && puede && !Ajustes.bloqueado)
-+            PendingIntent.getForegroundService(c, 50, Intent(c, EscuchaService::class.java).setAction(EscuchaService.ACCION_DESPERTAR), f)
-+        else PendingIntent.getActivity(c, 51, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), f)
++    /** Cómo se abre esa app en este cel. null si no está. */
++    fun intentDe(ctx: Context, clave: String): Intent? {
++        val pm = ctx.packageManager
++        if (clave == "llamadas") return Intent(Intent.ACTION_DIAL)
++        if (clave == "mensajes") Telephony.Sms.getDefaultSmsPackage(ctx)?.takeIf { canOpenPackage(ctx, it) }
++            ?.let { pm.getLaunchIntentForPackage(it) }?.let { return it }
++        PAQUETES[clave]?.firstNotNullOfOrNull { pm.getLaunchIntentForPackage(it) }?.let { return it }
++        return if (clave == "camara") Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA) else null
 +    }
-+}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorWidget.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorWidget.kt
-new file mode 100644
-index 0000000..fb03b6a
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ReactorWidget.kt
-@@ -0,0 +1,12 @@
-+package mx.ultron.voz
 +
-+import android.appwidget.AppWidgetManager
-+import android.appwidget.AppWidgetProvider
-+import android.content.Context
++    // ================= Ajustes =================
++    fun poner(clave: String, si: Boolean) { cargar(); if (clave !in NUNCA && clave in allowedApps) { allowedApps[clave] = si; guardar() } }
++    fun agregadas(): Map<String, String> { cargar(); return extras.toMap() }
++    fun quitar(pkg: String) { cargar(); extras.remove(pkg); guardar() }
 +
-+/** Widget 2x2 del reactor. Aquí solo se entera de que lo pusieron o quitaron; lo demás está en Reactor. */
-+class ReactorWidget : AppWidgetProvider() {
-+    // También cada 30 min: si Android mató a ULTRON, el widget no se queda "encendido" de mentiras
-+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) { Ajustes.init(c); Reactor.iniciar(c) }
-+    override fun onDeleted(c: Context, ids: IntArray) { Reactor.buscarWidgets() }
++    /** false si es de banco o Configuración: esas nunca */
++    fun agregar(ctx: Context, pkg: String): Boolean {
++        cargar()
++        if (esBanco(ctx, pkg) || PAQUETES.values.any { pkg in it }) return false
++        extras[pkg] = etiqueta(ctx, pkg).ifEmpty { pkg }
++        guardar()
++        return true
++    }
++
++    /** Las instaladas que se pueden agregar: (paquete, nombre) */
++    fun porAgregar(ctx: Context): List<Pair<String, String>> {
++        cargar()
++        val pm = ctx.packageManager
++        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
++            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }.distinctBy { it.first }
++            .filter { (p, _) -> p != ctx.packageName && p !in extras && PAQUETES.values.none { p in it } && !esBanco(ctx, p) }
++            .sortedBy { normalizar(it.second) }
++    }
 +}
 diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp
-new file mode 100644
-index 0000000..25ad8e3
-Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp differ
+index 25ad8e3..81cc524 100644
+Binary files a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_apagado.webp differ
 diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp
-new file mode 100644
-index 0000000..968cbca
-Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp differ
+index 968cbca..5101d04 100644
+Binary files a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_encendido.webp differ
 diff --git a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp
-new file mode 100644
-index 0000000..49c9e9c
-Binary files /dev/null and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp differ
-diff --git a/ultron-voz/app/src/main/res/drawable/fondo_widget.xml b/ultron-voz/app/src/main/res/drawable/fondo_widget.xml
-new file mode 100644
-index 0000000..0474c09
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/drawable/fondo_widget.xml
-@@ -0,0 +1,6 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Fondo del widget del reactor: negro con esquinas redondas -->
-+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-+    <solid android:color="#000000" />
-+    <corners android:radius="22dp" />
-+</shape>
+index 49c9e9c..014fcce 100644
+Binary files a/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp and b/ultron-voz/app/src/main/res/drawable-nodpi/reactor_palido.webp differ
+diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
+index 83c6fbb..ccc7329 100644
+--- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
++++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
+@@ -197,6 +197,16 @@
+                 android:textSize="14sp" />
+         </LinearLayout>
+ 
++        <!-- ===== APPS PERMITIDAS ===== -->
++        <LinearLayout style="@style/Tarjeta">
++            <TextView style="@style/Titulo" android:text="APPS PERMITIDAS" />
++            <LinearLayout
++                android:id="@+id/cajaApps"
++                android:layout_width="match_parent"
++                android:layout_height="wrap_content"
++                android:orientation="vertical" />
++        </LinearLayout>
++
+         <!-- ===== APAGADO PROGRAMADO (tu cel) ===== -->
+         <LinearLayout style="@style/Tarjeta">
+             <TextView style="@style/Titulo" android:text="APAGADO PROGRAMADO" />
 diff --git a/ultron-voz/app/src/main/res/layout/widget_reactor.xml b/ultron-voz/app/src/main/res/layout/widget_reactor.xml
-new file mode 100644
-index 0000000..bc57f61
---- /dev/null
+index bc57f61..a044e2c 100644
+--- a/ultron-voz/app/src/main/res/layout/widget_reactor.xml
 +++ b/ultron-voz/app/src/main/res/layout/widget_reactor.xml
-@@ -0,0 +1,31 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:id="@+id/reactorFondo"
-+    android:layout_width="match_parent"
-+    android:layout_height="match_parent"
-+    android:background="@drawable/fondo_widget"
-+    android:gravity="center_horizontal"
-+    android:orientation="vertical"
-+    android:paddingBottom="8dp">
+@@ -1,31 +1,56 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
++<!-- Widget del reactor: fondo negro, glow, reactor, partículas y texto. Nada más. -->
++<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     android:id="@+id/reactorFondo"
+     android:layout_width="match_parent"
+-    android:layout_height="match_parent"
+-    android:background="@drawable/fondo_widget"
+-    android:gravity="center_horizontal"
+-    android:orientation="vertical"
+-    android:paddingBottom="8dp">
++    android:layout_height="match_parent">
 +
 +    <ImageView
-+        android:id="@+id/reactorImagen"
++        android:id="@+id/fondoNegro"
 +        android:layout_width="match_parent"
-+        android:layout_height="0dp"
-+        android:layout_weight="1"
-+        android:contentDescription="Reactor de ULTRON"
-+        android:scaleType="fitCenter"
-+        android:src="@drawable/reactor_apagado" />
++        android:layout_height="match_parent"
++        android:importantForAccessibility="no"
++        android:scaleType="fitXY"
++        android:src="@drawable/fondo_widget" />
 +
-+    <TextView
-+        android:id="@+id/reactorTexto"
++    <ImageView
++        android:id="@+id/reactorGlow"
 +        android:layout_width="match_parent"
-+        android:layout_height="wrap_content"
-+        android:gravity="center"
-+        android:letterSpacing="0.08"
-+        android:maxLines="1"
-+        android:text="ULTRON DORMIDO"
-+        android:textColor="#888888"
-+        android:textSize="11sp"
-+        android:textStyle="bold" />
-+</LinearLayout>
-diff --git a/ultron-voz/app/src/main/res/xml/widget_reactor_info.xml b/ultron-voz/app/src/main/res/xml/widget_reactor_info.xml
-new file mode 100644
-index 0000000..92fc590
---- /dev/null
-+++ b/ultron-voz/app/src/main/res/xml/widget_reactor_info.xml
-@@ -0,0 +1,12 @@
-+<?xml version="1.0" encoding="utf-8"?>
-+<!-- Widget del reactor: 2x2 -->
-+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-+    android:initialLayout="@layout/widget_reactor"
-+    android:minHeight="110dp"
-+    android:minWidth="110dp"
-+    android:previewImage="@drawable/reactor_encendido"
-+    android:resizeMode="horizontal|vertical"
-+    android:targetCellHeight="2"
-+    android:targetCellWidth="2"
-+    android:updatePeriodMillis="1800000"
-+    android:widgetCategory="home_screen" />
++        android:layout_height="match_parent"
++        android:layout_marginBottom="16dp"
++        android:importantForAccessibility="no"
++        android:scaleType="fitCenter" />
+ 
+     <ImageView
+         android:id="@+id/reactorImagen"
+         android:layout_width="match_parent"
+-        android:layout_height="0dp"
+-        android:layout_weight="1"
++        android:layout_height="match_parent"
++        android:layout_marginBottom="16dp"
+         android:contentDescription="Reactor de ULTRON"
+         android:scaleType="fitCenter"
+         android:src="@drawable/reactor_apagado" />
+ 
++    <ImageView
++        android:id="@+id/reactorParticulas"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:layout_marginBottom="16dp"
++        android:importantForAccessibility="no"
++        android:scaleType="fitCenter" />
++
+     <TextView
+         android:id="@+id/reactorTexto"
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
++        android:layout_gravity="bottom"
+         android:gravity="center"
+         android:letterSpacing="0.08"
+         android:maxLines="1"
++        android:paddingBottom="8dp"
++        android:shadowColor="#000000"
++        android:shadowRadius="6"
+         android:text="ULTRON DORMIDO"
+         android:textColor="#888888"
+         android:textSize="11sp"
+         android:textStyle="bold" />
+-</LinearLayout>
++</FrameLayout>
 diff --git a/ultron-voz/build-local.sh b/ultron-voz/build-local.sh
-index bec9516..0f224ec 100755
+index 0f224ec..10390f9 100755
 --- a/ultron-voz/build-local.sh
 +++ b/ultron-voz/build-local.sh
 @@ -13,7 +13,7 @@ im=Image.open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
  for d,n in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144)]:
      os.makedirs(f'build/res/mipmap-{d}',exist_ok=True); im.resize((n,n),Image.LANCZOS).save(f'build/res/mipmap-{d}/ic_launcher.png')
  PY
--sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="28" android:versionName="5.12">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="29" android:versionName="5.13">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="29" android:versionName="5.13">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="30" android:versionName="5.14">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
  javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
  "$KOTLINC/bin/kotlinc" -nowarn -jvm-target 1.8 -Xlambdas=class -Xsam-conversions=class -Xno-call-assertions -Xno-param-assertions \
