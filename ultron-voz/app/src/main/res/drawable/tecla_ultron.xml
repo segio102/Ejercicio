@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teclas 0-9 y ⌫: gris oscuro con borde rojo delgado; rojo al pulsar -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#FF0000" />
+            <stroke android:width="1dp" android:color="#FF0000" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="16dp" />
+            <solid android:color="#222222" />
+            <stroke android:width="1dp" android:color="#D50000" />
+        </shape>
+    </item>
+</selector>

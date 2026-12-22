@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo el degradado: negro al centro, rojo oscuro (#3D0000 y #7A0000) en las orillas -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="100%p"
+        android:centerX="0.5" android:centerY="0.5"
+        android:startColor="#000000"
+        android:centerColor="#3D0000"
+        android:endColor="#7A0000" />
+</shape>

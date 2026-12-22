@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo ULTRON: ojos rojos de robot arriba y "ULTRON" en bloques. Se ve bien chico y grande (es vector). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="120dp"
+    android:viewportWidth="240" android:viewportHeight="120">
+    <!-- Brillo de los ojos -->
+    <path android:fillColor="#D50000" android:fillAlpha="0.45" android:pathData="M62,15 L116,26 L111,47 L66,38z"/>
+    <path android:fillColor="#D50000" android:fillAlpha="0.45" android:pathData="M178,15 L124,26 L129,47 L174,38z"/>
+    <!-- Ojos y visor -->
+    <path android:fillColor="#FF0000" android:pathData="M68,20 L110,29 L107,41 L71,33z"/>
+    <path android:fillColor="#FF0000" android:pathData="M172,20 L130,29 L133,41 L169,33z"/>
+    <path android:fillColor="#FF0000" android:pathData="M40,14h160l-6,6h-148z"/>
+    <!-- Letras U L T R O N -->
+    <group android:translateX="10" android:translateY="58">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M0,0h8v42h14v-42h8v50h-30z"/>
+    </group>
+    <group android:translateX="48" android:translateY="58">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M0,0h8v42h22v8h-30z"/>
+    </group>
+    <group android:translateX="86" android:translateY="58">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M0,0h30v8h-11v42h-8v-42h-11z"/>
+    </group>
+    <group android:translateX="124" android:translateY="58">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M0,0h30v26h-6l6,24h-8.5l-6,-24h-7.5v24h-8z M8,8v10h14v-10z"/>
+    </group>
+    <group android:translateX="162" android:translateY="58">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M0,0h30v50h-30z M8,8v34h14v-34z"/>
+    </group>
+    <group android:translateX="200" android:translateY="58">
+        <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M0,0h8l14,30v-30h8v50h-8l-14,-30v30h-8z"/>
+    </group>
+</vector>

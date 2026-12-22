@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de bloqueo completo (para usarlo en cualquier pantalla): negro al centro, rojo oscuro en las orillas y ULTRON transparente gigante en medio -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/fondo_bloqueo_degradado" />
+    <!-- Logo al centro, atrás del teclado (es fondo: no tapa ni bloquea los botones) -->
+    <item android:gravity="center" android:width="320dp" android:height="160dp"
+        android:drawable="@drawable/ultron_logo_transparente" />
+</layer-list>

@@ -99,21 +99,8 @@ class BloqueoActivity : Activity() {
         val conCara = puedeCara(this)
         val altoTecla = (((altoDp - (if (conCara) 396 else 330)) / 4 - 12).coerceIn(48f, 72f) * dp).toInt()
 
-        // Fondo: negro al centro, rojo oscuro en las orillas
-        val raiz = FrameLayout(this).apply {
-            background = GradientDrawable().apply {
-                gradientType = GradientDrawable.RADIAL_GRADIENT
-                gradientRadius = maxOf(m.widthPixels, m.heightPixels) * 0.72f
-                colors = intArrayOf(NEGRO, NEGRO, Color.parseColor("#3D0000"), Color.parseColor("#7A0000"))
-                setGradientCenter(0.5f, 0.5f)
-            }
-        }
-        // Logo ULTRON grande, casi transparente, atrás de todo
-        raiz.addView(TextView(this).apply {
-            text = "ULTRON"; setTextColor(ROJO); alpha = 0.15f
-            textSize = (m.widthPixels / dp) / 4.2f; setTypeface(Typeface.DEFAULT_BOLD); letterSpacing = 0.08f
-            gravity = Gravity.CENTER
-        }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        // Fondo (res/drawable/fondo_bloqueo_degradado.xml): negro al centro, rojo oscuro en las orillas
+        val raiz = FrameLayout(this).apply { background = getDrawable(R.drawable.fondo_bloqueo_degradado) }
 
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -143,8 +130,15 @@ class BloqueoActivity : Activity() {
         col.addView(filaPuntos, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (40 * dp).toInt()))
         estado = txt("", 14f, Color.parseColor("#FF5252"))
 
-        // Espacio flexible: empuja el teclado hacia abajo pero nunca lo corta
-        col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        // Espacio flexible con ULTRON transparente gigante (res/drawable/ultron_logo_transparente.xml):
+        // empuja el teclado hacia abajo, nunca lo corta y el logo no queda detrás de las teclas
+        col.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.ultron_logo_transparente)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+            val mg = (8 * dp).toInt(); setMargins(0, mg, 0, mg)
+        })
 
         // Teclado: 3 columnas a lo ancho (sin ancho fijo), OK siempre completo
         teclado = GridLayout(this).apply { columnCount = 3; useDefaultMargins = false }
@@ -153,7 +147,7 @@ class BloqueoActivity : Activity() {
                 text = t; isAllCaps = false; setTextColor(Color.WHITE)
                 textSize = if (t == "OK") 22f else 26f
                 if (t == "OK") setTypeface(Typeface.DEFAULT_BOLD)
-                background = fondoTecla(if (t == "OK") ROJO_OK else GRIS)
+                background = getDrawable(if (t == "OK") R.drawable.tecla_ok else R.drawable.tecla_ultron)
                 stateListAnimator = null
                 setPadding(0, 0, 0, 0)
                 setOnClickListener { tecla(t, this) }
@@ -194,8 +188,11 @@ class BloqueoActivity : Activity() {
                 text = TXT_CARA; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE)
                 setTypeface(Typeface.DEFAULT_BOLD)
                 background = fondoCara(false); stateListAnimator = null
-                setPadding((8 * dp).toInt(), 0, (8 * dp).toInt(), 0)
+                setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
                 maxLines = 1
+                // Icono blanco de cara + huella (res/drawable/ic_cara_huella.xml)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_cara_huella, 0, 0, 0)
+                compoundDrawablePadding = (10 * dp).toInt()
                 setOnClickListener { escanearCara() }
             }
             col.addView(btnCara, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (54 * dp).toInt()).apply {
@@ -218,7 +215,7 @@ class BloqueoActivity : Activity() {
     private fun fondoTecla(color: Int) = GradientDrawable().apply { cornerRadius = 16 * dp; setColor(color) }
 
     // ================= Cara / huella (BiometricPrompt de Android) =================
-    private val TXT_CARA = "😀 Desbloquear con mi cara / huella"
+    private val TXT_CARA = "Desbloquear con mi cara / huella"
 
     /** Negro con borde rojo; rojo completo mientras escanea */
     private fun fondoCara(activo: Boolean) = GradientDrawable().apply {
@@ -291,7 +288,7 @@ class BloqueoActivity : Activity() {
         val ms = caraBloqueadaHasta - System.currentTimeMillis()
         if (ms > 0) {
             b.isEnabled = false; b.alpha = 0.45f
-            b.text = "😀 Cara bloqueada: pon tu PIN (${(ms + 999) / 1000} s)"
+            b.text = "Cara bloqueada: pon tu PIN (${(ms + 999) / 1000} s)"
             h.postDelayed(ticCaraRun, 1000)
         } else { b.isEnabled = true; b.alpha = 1f; b.text = TXT_CARA }
     }
@@ -330,12 +327,12 @@ class BloqueoActivity : Activity() {
     }
 
     /** Se prende rojo 150 ms y crece 1.2x */
-    private fun destello(b: Button, base: Int) {
+    private fun destello(b: Button) {
         b.background = fondoTecla(ROJO)
         b.animate().scaleX(1.2f).scaleY(1.2f).setDuration(75).withEndAction {
             b.animate().scaleX(1f).scaleY(1f).setDuration(75).start()
         }.start()
-        h.postDelayed({ b.background = fondoTecla(base) }, 150)
+        h.postDelayed({ b.background = getDrawable(R.drawable.tecla_ultron) }, 150)
     }
 
     /** PIN mal: puntos rojos que tiemblan y se borra */
@@ -398,9 +395,9 @@ class BloqueoActivity : Activity() {
         if (ocupado || esperaMs() > 0) return
         vibrar(); click()
         when (t) {
-            "⌫" -> { destello(b, GRIS); pin = pin.dropLast(1) }
+            "⌫" -> { destello(b); pin = pin.dropLast(1) }
             "OK" -> { revisar(); return }
-            else -> { destello(b, GRIS); if (pin.length < 6) pin += t }
+            else -> { destello(b); if (pin.length < 6) pin += t }
         }
         pintar()
     }
@@ -413,7 +410,7 @@ class BloqueoActivity : Activity() {
         pintar()
         // PIN bueno: OK verde 200 ms
         btnOk?.background = fondoTecla(VERDE)
-        h.postDelayed({ btnOk?.background = fondoTecla(ROJO_OK) }, 200)
+        h.postDelayed({ btnOk?.background = getDrawable(R.drawable.tecla_ok) }, 200)
         // PIN bueno: ahora la voz
         if (!MiVoz.entrenada() || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             h.postDelayed({ AntiRobo.desbloquear(this) }, 200); return   // sin voz entrenada no se puede revisar: el PIN basta
