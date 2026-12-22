@@ -114,3 +114,10 @@ Son 4 ejercicios cortos para dejar de colgar piezas:
 | `b28cc9c` | Menú lateral "Mi Ajedrez" con todas sus secciones |
 | `b508e64` | 1000 puzzles reales de Lichess en 3 niveles |
 | `0282dc8` | Modo Visión del tablero con 4 ejercicios |
+
+## App de Android (APK)
+- El proyecto está en la carpeta `android/`. Para generar `MiAjedrez.apk`, corre `./build.sh`; no necesita Gradle.
+- Mete la app web completa dentro del APK y funciona sin internet.
+- Requiere Android 5.0 o más nuevo.
+- Para instalarlo: pasa el APK al celular, ábrelo y acepta "instalar apps de fuentes desconocidas".
+- El botón atrás cierra el menú, luego regresa a Jugar y desde ahí sale de la app.
