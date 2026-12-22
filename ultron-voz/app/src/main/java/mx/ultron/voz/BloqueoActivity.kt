@@ -16,6 +16,19 @@ import android.widget.Button
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.graphics.drawable.GradientDrawable
+import android.animation.ObjectAnimator
+import android.media.AudioManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.text.InputFilter
+import android.text.InputType
 import java.lang.ref.WeakReference
 
 /**
@@ -32,8 +45,22 @@ class BloqueoActivity : Activity() {
     private val h = Handler(Looper.getMainLooper())
     private var pin = ""
     private var ocupado = false
-    private lateinit var puntos: TextView
+    private lateinit var filaPuntos: LinearLayout
+    private val puntos = ArrayList<View>()
     private lateinit var estado: TextView
+    private lateinit var teclado: GridLayout
+    private lateinit var cajaEscribir: LinearLayout
+    private lateinit var campo: EditText
+    private lateinit var btnCambiar: Button
+    private var btnOk: Button? = null
+    private val dp by lazy { resources.displayMetrics.density }
+
+    // Colores ULTRON
+    private val NEGRO = Color.BLACK
+    private val ROJO = Color.parseColor("#FF0000")
+    private val ROJO_OK = Color.parseColor("#D50000")
+    private val GRIS = Color.parseColor("#1A1A1A")
+    private val VERDE = Color.parseColor("#00C853")
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -43,45 +70,168 @@ class BloqueoActivity : Activity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         if (Ajustes.brilloMax) window.attributes = window.attributes.apply { screenBrightness = 1f }
+        // Pantalla completa: sin barra de estado ni botones mientras esté bloqueado
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+        window.statusBarColor = NEGRO; window.navigationBarColor = NEGRO
 
-        val raiz = LinearLayout(this).apply {
+        val m = resources.displayMetrics
+        val altoDp = m.heightPixels / dp
+        // Teclas de 72dp; en pantallas chicas se achican para que TODO entre sin scroll
+        val altoTecla = (((altoDp - 330) / 4 - 12).coerceIn(48f, 72f) * dp).toInt()
+
+        // Fondo: negro al centro, rojo oscuro en las orillas
+        val raiz = FrameLayout(this).apply {
+            background = GradientDrawable().apply {
+                gradientType = GradientDrawable.RADIAL_GRADIENT
+                gradientRadius = maxOf(m.widthPixels, m.heightPixels) * 0.72f
+                colors = intArrayOf(NEGRO, NEGRO, Color.parseColor("#3D0000"), Color.parseColor("#7A0000"))
+                setGradientCenter(0.5f, 0.5f)
+            }
+        }
+        // Logo ULTRON grande, casi transparente, atrás de todo
+        raiz.addView(TextView(this).apply {
+            text = "ULTRON"; setTextColor(ROJO); alpha = 0.15f
+            textSize = (m.widthPixels / dp) / 4.2f; setTypeface(Typeface.DEFAULT_BOLD); letterSpacing = 0.08f
+            gravity = Gravity.CENTER
+        }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+
+        val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(Color.parseColor("#0B0F1A"))
-            setPadding(48, 96, 48, 48)
+            setPadding((16 * dp).toInt(), (24 * dp).toInt(), (16 * dp).toInt(), (12 * dp).toInt())
         }
-        fun txt(t: String, tam: Float, color: String = "#FFFFFF") = TextView(this).apply {
-            text = t; textSize = tam; setTextColor(Color.parseColor(color)); gravity = Gravity.CENTER
-            setPadding(0, 12, 0, 12)
-        }
-        // Pantalla completa: sin barra de estado ni botones mientras esté bloqueado
-        window.decorView.systemUiVisibility = (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-            android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
-        raiz.addView(txt("🔒", 48f))
-        raiz.addView(txt("Celular protegido por ULTRON", 24f).apply { setTypeface(null, Typeface.BOLD) })
-        raiz.addView(txt("Pon tu PIN", 18f, "#9FB3C8"))
-        if (Ajustes.motivoBloqueo.isNotEmpty()) raiz.addView(txt(Ajustes.motivoBloqueo, 14f, "#FFB74D"))
-        puntos = txt("", 34f, "#4FC3F7")
-        raiz.addView(puntos)
-        estado = txt("", 15f, "#FF8A80")
-        raiz.addView(estado)
+        raiz.addView(col, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
-        val grid = GridLayout(this).apply { columnCount = 3 }
-        val teclas = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK")
-        for (t in teclas) {
-            grid.addView(Button(this).apply {
-                text = t; textSize = 22f
-                setTextColor(Color.WHITE)
-                setBackgroundColor(Color.parseColor("#1C2333"))
-                layoutParams = GridLayout.LayoutParams().apply { width = 220; height = 170; setMargins(10, 10, 10, 10) }
-                setOnClickListener { tecla(t) }
+        fun txt(t: String, tam: Float, color: Int = Color.WHITE, negrita: Boolean = false) = TextView(this).apply {
+            text = t; textSize = tam; setTextColor(color); gravity = Gravity.CENTER
+            if (negrita) setTypeface(Typeface.DEFAULT_BOLD)
+            setPadding(0, (3 * dp).toInt(), 0, (3 * dp).toInt())
+        }.also { col.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)) }
+
+        txt("🔒", 40f)
+        txt("Celular protegido por ULTRON", 22f, negrita = true)
+        txt("Pon tu PIN", 17f)
+        if (Ajustes.motivoBloqueo.isNotEmpty()) txt(Ajustes.motivoBloqueo, 14f, Color.parseColor("#FF5252"))
+
+        // 6 puntos del PIN
+        filaPuntos = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
+        repeat(6) {
+            val v = View(this)
+            puntos.add(v)
+            filaPuntos.addView(v, LinearLayout.LayoutParams((18 * dp).toInt(), (18 * dp).toInt()).apply { setMargins((8 * dp).toInt(), 0, (8 * dp).toInt(), 0) })
+        }
+        col.addView(filaPuntos, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (40 * dp).toInt()))
+        estado = txt("", 14f, Color.parseColor("#FF5252"))
+
+        // Espacio flexible: empuja el teclado hacia abajo pero nunca lo corta
+        col.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
+
+        // Teclado: 3 columnas a lo ancho (sin ancho fijo), OK siempre completo
+        teclado = GridLayout(this).apply { columnCount = 3; useDefaultMargins = false }
+        for ((i, t) in listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK").withIndex()) {
+            val btn = Button(this).apply {
+                text = t; isAllCaps = false; setTextColor(Color.WHITE)
+                textSize = if (t == "OK") 22f else 26f
+                if (t == "OK") setTypeface(Typeface.DEFAULT_BOLD)
+                background = fondoTecla(if (t == "OK") ROJO_OK else GRIS)
+                stateListAnimator = null
+                setPadding(0, 0, 0, 0)
+                setOnClickListener { tecla(t, this) }
+            }
+            if (t == "OK") btnOk = btn
+            teclado.addView(btn, GridLayout.LayoutParams(GridLayout.spec(i / 3), GridLayout.spec(i % 3, 1f)).apply {
+                width = 0; height = altoTecla; val mg = (6 * dp).toInt(); setMargins(mg, mg, mg, mg)
             })
         }
-        raiz.addView(grid)
-        raiz.addView(txt("Si eres el dueño pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 13f, "#9FB3C8"))
+        col.addView(teclado, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            val mg = (10 * dp).toInt(); setMargins(mg, 0, mg, 0)
+        })
+
+        // Escribir el código con el teclado del sistema (por si el grande falla)
+        cajaEscribir = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; visibility = View.GONE; gravity = Gravity.CENTER_VERTICAL }
+        campo = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            filters = arrayOf(InputFilter.LengthFilter(6))
+            hint = "Tu PIN"; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#777777")); textSize = 22f
+            gravity = Gravity.CENTER
+            background = fondoTecla(GRIS)
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setOnEditorActionListener { _, _, _ -> desbloquearEscrito(); true }
+        }
+        cajaEscribir.addView(campo, LinearLayout.LayoutParams(0, (56 * dp).toInt(), 1f).apply { marginEnd = (8 * dp).toInt() })
+        cajaEscribir.addView(Button(this).apply {
+            text = "Desbloquear"; isAllCaps = false; setTextColor(Color.WHITE); setTypeface(Typeface.DEFAULT_BOLD)
+            background = fondoTecla(ROJO_OK); stateListAnimator = null
+            setOnClickListener { desbloquearEscrito() }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (56 * dp).toInt()))
+        col.addView(cajaEscribir, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            val mg = (16 * dp).toInt(); setMargins(mg, mg, mg, mg)
+        })
+
+        btnCambiar = Button(this).apply {
+            text = "Escribir mi código con teclado"; isAllCaps = false; textSize = 14f
+            setTextColor(Color.parseColor("#FF8A80")); setBackgroundColor(Color.TRANSPARENT)
+            setOnClickListener { cambiarModo() }
+        }
+        col.addView(btnCambiar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()))
+        txt("Si eres el dueño pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 12f, Color.parseColor("#BBBBBB"))
+
         setContentView(raiz)
         pintar()
+    }
+
+    private fun fondoTecla(color: Int) = GradientDrawable().apply { cornerRadius = 16 * dp; setColor(color) }
+
+    /** Teclado grande ↔ teclado del sistema */
+    private fun cambiarModo() {
+        val escribir = cajaEscribir.visibility != View.VISIBLE
+        cajaEscribir.visibility = if (escribir) View.VISIBLE else View.GONE
+        teclado.visibility = if (escribir) View.GONE else View.VISIBLE
+        btnCambiar.text = if (escribir) "Usar el teclado grande de ULTRON" else "Escribir mi código con teclado"
+        val imm = getSystemService(InputMethodManager::class.java)
+        if (escribir) { campo.setText(""); campo.requestFocus(); imm.showSoftInput(campo, InputMethodManager.SHOW_IMPLICIT) }
+        else imm.hideSoftInputFromWindow(campo.windowToken, 0)
+    }
+
+    private fun desbloquearEscrito() {
+        if (ocupado || esperaMs() > 0) return
+        pin = campo.text.toString().filter { it.isDigit() }.take(6)
+        campo.setText("")
+        pintar()
+        revisar()
+    }
+
+    // ================= Que se vea qué tecla pulsas =================
+    private fun vibrar() {
+        try {
+            val v = if (Build.VERSION.SDK_INT >= 31) getSystemService(VibratorManager::class.java).defaultVibrator
+                else @Suppress("DEPRECATION") getSystemService(Vibrator::class.java)
+            v.vibrate(VibrationEffect.createOneShot(30, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (_: Exception) { }
+    }
+
+    private fun click() {
+        val am = getSystemService(AudioManager::class.java)
+        if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL) am.playSoundEffect(AudioManager.FX_KEY_CLICK, 0.3f)
+    }
+
+    /** Se prende rojo 150 ms y crece 1.2x */
+    private fun destello(b: Button, base: Int) {
+        b.background = fondoTecla(ROJO)
+        b.animate().scaleX(1.2f).scaleY(1.2f).setDuration(75).withEndAction {
+            b.animate().scaleX(1f).scaleY(1f).setDuration(75).start()
+        }.start()
+        h.postDelayed({ b.background = fondoTecla(base) }, 150)
+    }
+
+    /** PIN mal: puntos rojos que tiemblan y se borra */
+    private fun temblar() {
+        puntos.forEach { it.background = punto(true, error = true) }
+        ObjectAnimator.ofFloat(filaPuntos, "translationX", 0f, 25f, -25f, 20f, -20f, 10f, -10f, 0f).apply { duration = 450 }.start()
+        h.postDelayed({ pintar() }, 600)
     }
 
     override fun onResume() { super.onResume(); visible = true; tic() }
@@ -114,24 +264,32 @@ class BloqueoActivity : Activity() {
     private fun esperaMs() = (Ajustes.esperaHasta - System.currentTimeMillis()).coerceAtLeast(0)
 
     /** Cuenta regresiva visible mientras hay que esperar */
+    private val ticRun = Runnable { tic() }
     private fun tic() {
-        h.removeCallbacksAndMessages(null)
+        h.removeCallbacks(ticRun)   // solo la cuenta regresiva: no corta los destellos ni el temblor
         val ms = esperaMs()
         if (ms > 0) {
             val s = (ms + 999) / 1000
             estado.text = "Intento fallido registrado. Espera " + (if (s >= 60) "${s / 60}:${"%02d".format(s % 60)} min" else "$s s")
-            h.postDelayed({ tic() }, 1000)
+            h.postDelayed(ticRun, 1000)
         } else if (!ocupado && estado.text.startsWith("Intento fallido registrado. Espera")) estado.text = ""
     }
 
-    private fun pintar() { puntos.text = "●".repeat(pin.length) + "○".repeat((6 - pin.length).coerceAtLeast(0)) }
+    private fun punto(lleno: Boolean, error: Boolean = false) = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setStroke((2 * dp).toInt(), if (error) Color.parseColor("#FF5252") else ROJO)
+        setColor(if (lleno) ROJO else Color.TRANSPARENT)
+    }
 
-    private fun tecla(t: String) {
+    private fun pintar() { puntos.forEachIndexed { i, v -> v.background = punto(i < pin.length) } }
+
+    private fun tecla(t: String, b: Button) {
         if (ocupado || esperaMs() > 0) return
+        vibrar(); click()
         when (t) {
-            "⌫" -> pin = pin.dropLast(1)
+            "⌫" -> { destello(b, GRIS); pin = pin.dropLast(1) }
             "OK" -> { revisar(); return }
-            else -> if (pin.length < 6) pin += t
+            else -> { destello(b, GRIS); if (pin.length < 6) pin += t }
         }
         pintar()
     }
@@ -139,14 +297,18 @@ class BloqueoActivity : Activity() {
     private fun revisar() {
         if (pin.length < 4) { estado.text = "El PIN es de 4 a 6 números."; return }
         val bueno = AntiRobo.pinCorrecto(pin)
-        pin = ""; pintar()
-        if (!bueno) { fallo("PIN incorrecto"); return }
+        pin = ""
+        if (!bueno) { temblar(); fallo("PIN incorrecto"); return }
+        pintar()
+        // PIN bueno: OK verde 200 ms
+        btnOk?.background = fondoTecla(VERDE)
+        h.postDelayed({ btnOk?.background = fondoTecla(ROJO_OK) }, 200)
         // PIN bueno: ahora la voz
         if (!MiVoz.entrenada() || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            AntiRobo.desbloquear(this); return   // sin voz entrenada no se puede revisar: el PIN basta
+            h.postDelayed({ AntiRobo.desbloquear(this) }, 200); return   // sin voz entrenada no se puede revisar: el PIN basta
         }
         ocupado = true
-        estado.setTextColor(Color.parseColor("#4FC3F7"))
+        estado.setTextColor(Color.WHITE)
         estado.text = "🎙️ Di: \"Oye ULTRON, soy yo\" (3 segundos)"
         Thread {
             val (pcm, n) = try { MiVoz.grabar(3000) } catch (_: Exception) { ShortArray(0) to 0 }
@@ -154,7 +316,7 @@ class BloqueoActivity : Activity() {
             val p = if (hu == null) 0.0 else MiVoz.parecido(hu)
             runOnUiThread {
                 ocupado = false
-                estado.setTextColor(Color.parseColor("#FF8A80"))
+                estado.setTextColor(Color.parseColor("#FF5252"))
                 if (p >= MiVoz.UMBRAL) AntiRobo.desbloquear(this)
                 else fallo(if (hu == null) "No se oyó tu voz" else "Esa no es la voz de mi jefe (${(p * 100).toInt()}%)")
             }
@@ -163,7 +325,7 @@ class BloqueoActivity : Activity() {
 
     private fun fallo(que: String) {
         val espera = AntiRobo.intentoFallido(this, que)
-        estado.setTextColor(Color.parseColor("#FF8A80"))
+        estado.setTextColor(Color.parseColor("#FF5252"))
         estado.text = "$que. Intento fallido registrado."
         if (espera > 0) tic()
     }
