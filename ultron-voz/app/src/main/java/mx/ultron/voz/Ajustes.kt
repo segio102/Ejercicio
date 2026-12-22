@@ -146,6 +146,18 @@ object Ajustes {
         get() = p.getLong("foco_hasta", 0L)
         set(v) = p.edit().putLong("foco_hasta", v).apply()
 
+    // ===== Apagado programado =====
+    var apagadoHora: String
+        get() = s("apagado_hora", "23:00")
+        set(v) = put("apagado_hora", v)
+    var apagadoActivo: Boolean
+        get() = p.getBoolean("apagado_activo", false)
+        set(v) = p.edit().putBoolean("apagado_activo", v).apply()
+    /** "hoy", "diario" o "lunvie" */
+    var apagadoRepetir: String
+        get() = s("apagado_repetir", "hoy")
+        set(v) = put("apagado_repetir", v)
+
     var calendarioPedido: Boolean
         get() = p.getBoolean("calendario_pedido", false)
         set(v) = p.edit().putBoolean("calendario_pedido", v).apply()

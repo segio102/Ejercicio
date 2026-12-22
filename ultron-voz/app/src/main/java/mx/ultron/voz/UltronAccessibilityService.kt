@@ -49,7 +49,7 @@ class UltronAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         Ajustes.init(this)
         // Switch apagado y sin Anti-Robo: no se queda prendido
-        if (!Ajustes.verPantalla && !Ajustes.antiRobo) { disableSelf(); return }
+        if (!Ajustes.verPantalla && !Ajustes.antiRobo && !Ajustes.apagadoActivo) { disableSelf(); return }
         instancia = this
         actualizarAviso()
     }
@@ -80,7 +80,7 @@ class UltronAccessibilityService : AccessibilityService() {
     /** Switch apagado en Ajustes → se apaga el servicio */
     fun apagar() {
         quitarAviso()
-        if (Ajustes.antiRobo) return   // Anti-Robo lo sigue usando para que no se pueda salir del bloqueo
+        if (Ajustes.antiRobo || Ajustes.apagadoActivo) return   // Anti-Robo y el apagado programado lo siguen usando
         instancia = null; disableSelf()
     }
 

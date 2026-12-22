@@ -317,6 +317,7 @@ object Comandos {
 
         // ----- 5.7: notas, foco, lugares, cuestionario, despertador con resumen -----
         if (antiRoboVoz(ctx, c, usuario)) return true
+        if (apagadoVoz(ctx, c, usuario)) return true
         if (nuevos57(ctx, c, original, usuario)) return true
 
         // ----- Alarmas, timers y recordatorios (propios, en segundo plano) -----
@@ -834,6 +835,50 @@ object Comandos {
                 responder("Desde tu número de confianza manda ${Ajustes.fraseBloqueo} por SMS o WhatsApp: se bloquea, suena tu alarma y te llega la ubicación. Desde otro cel: ULTRON BLOQUEAR y tu PIN. Y entra a Encontrar mi dispositivo de Google.")
             }
             else -> return false
+        }
+        return true
+    }
+
+    // ================= Apagado programado (tu cel) =================
+    private val APAGA = Regex("^(apaga|apagame|apagar|apagues) (mi |el )?(cel|celular|telefono)\\s*(.*?)\\s*(a las|a la|para las|como a las)\\s+(.+)$")
+    private val PROGRAMA_APAGADO = Regex("^(programa|programame|pon|ponme|agenda) (un |el )?apagado( programado)?\\s*(.*?)\\s*(a las|a la|para las)\\s+(.+)$")
+    private val QUIERO_APAGADO = Regex("^quiero que (se apague|apagues|me apagues)( mi| el)?( cel| celular| telefono)?\\s*(.*?)\\s*(a las|a la)\\s+(.+)$")
+
+    private fun apagadoVoz(ctx: Context, c: String, usuario: () -> Unit): Boolean {
+        val t = c.removePrefix("ultron ").trim()
+        if (t.matches(Regex("^(cancela|cancelar|quita|quitame|borra|desactiva) (el |mi )?apagado( programado)?$"))) {
+            usuario()
+            val habia = Ajustes.apagadoActivo
+            Apagado.cancelar(ctx)
+            responder(if (habia) "Listo, ya no te apago el cel." else "No tenías apagado programado.")
+            return true
+        }
+        if (t.matches(Regex("^(que|cuales) apagados? (tengo|hay)( programados?)?$|^(tengo|hay) (algun )?apagado( programado)?$"))) {
+            usuario()
+            responder(Apagado.descripcion()?.let { "Tienes apagado programado $it." } ?: "No tienes apagados programados.")
+            return true
+        }
+        val m = APAGA.find(t) ?: PROGRAMA_APAGADO.find(t) ?: QUIERO_APAGADO.find(t) ?: return false
+        val todo = (m.groupValues[4] + " " + m.groupValues[6]).trim()
+        val repetir = when {
+            Regex("\\b(todos los dias|diario|cada dia|siempre|diariamente)\\b").containsMatchIn(todo) -> Apagado.DIARIO
+            Regex("\\b(entre semana|de lunes a viernes|lunes a viernes|dias de escuela)\\b").containsMatchIn(todo) -> Apagado.LUNVIE
+            else -> Apagado.HOY
+        }
+        val horaTxt = m.groupValues[6].replace(Regex("\\b(todos los dias|diario|cada dia|siempre|diariamente|entre semana|de lunes a viernes|lunes a viernes|dias de escuela|hoy)\\b"), " ").trim()
+        val h = Horas.horaConPeriodo(horaTxt) ?: return false
+        // Sin "de la noche/am/pm": para apagar el cel se toma de la noche/tarde (se confirma antes)
+        val hh = if (!h.third && h.first in 1..11) h.first + 12 else h.first
+        val mm = h.second
+        usuario()
+        val dia = if (repetir == Apagado.HOY) {
+            val cuando = Apagado.proxima(hh, mm, Apagado.HOY)
+            if (FechaVoz.decirDia(cuando) == "hoy") "hoy" else "mañana"
+        } else Apagado.repetirTexto(repetir)
+        preguntar("¿Te apago tu cel $dia a las ${Apagado.bonita(hh, mm)}?", "Va, no lo programé.") {
+            Apagado.programar(ctx, hh, mm, repetir)
+            val extra = if (!UltronAccessibilityService.activo(ctx)) " Prende ULTRON ver y usar el cel en Accesibilidad para que le pueda picar a Apagar." else ""
+            responder("Listo, te apago el cel $dia a las ${Apagado.bonita(hh, mm)}. 5 minutos antes te aviso.$extra")
         }
         return true
     }

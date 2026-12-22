@@ -42,7 +42,10 @@ object Tareas {
 
     /** Programa y devuelve true si quedó exacta (con el permiso de Alarmas exactas) */
     fun programar(ctx: Context, tipo: String, cuando: Long, texto: String): Boolean {
-        val t = Tarea((System.currentTimeMillis() % 1_000_000_000).toInt(), tipo, cuando, texto)
+        val usados = lista().map { it.id }.toSet()
+        var id = (System.currentTimeMillis() % 1_000_000_000).toInt()
+        while (id in usados) id++   // dos tareas en el mismo milisegundo (aviso + apagado)
+        val t = Tarea(id, tipo, cuando, texto)
         guardar(lista() + t)
         return agendar(ctx, t)
     }
@@ -86,6 +89,9 @@ object Tareas {
     fun disparar(ctx: Context, id: Int, atrasada: Boolean = false) {
         val t = lista().firstOrNull { it.id == id } ?: return
         guardar(lista().filter { it.id != id })
+        // Apagado programado
+        if (t.tipo == "apagado_aviso") { if (!atrasada) Apagado.avisoAntes(ctx); return }
+        if (t.tipo == "apagado") { if (!atrasada) Apagado.ejecutar(ctx) else if (Ajustes.apagadoRepetir != Apagado.HOY) Apagado.horaDe(Ajustes.apagadoHora)?.let { (hh, mm) -> Apagado.programar(ctx, hh, mm, Ajustes.apagadoRepetir) } else Ajustes.apagadoActivo = false; return }
         // Modo foco: se acabó el tiempo
         if (t.tipo == "foco") {
             Foco.desactivar(ctx)

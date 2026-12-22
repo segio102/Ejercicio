@@ -192,6 +192,16 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- ===== APAGADO PROGRAMADO (tu cel) ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="APAGADO PROGRAMADO" />
+            <LinearLayout
+                android:id="@+id/cajaApagado"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+
         <!-- ===== ANTI-ROBO (para tu propio celular) ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="ANTI-ROBO" />
