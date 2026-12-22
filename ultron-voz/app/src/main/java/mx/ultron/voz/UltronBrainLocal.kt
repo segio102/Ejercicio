@@ -202,11 +202,15 @@ Hoy es $hoy."""
         val c = ctx.applicationContext
         val mio = ++turno
         main.removeCallbacks(dormirR)
+        // Un cel muy lento: no se queda en "Pensando…" para siempre. El minuto extra es para prender el cerebro.
+        var dicho = false
+        val tarde = Runnable { if (!dicho && mio == turno) { dicho = true; listo(null, true); turno++ } }
+        main.postDelayed(tarde, (maxSegundos + 60) * 1000)
         hilo.execute {
             val r = if (mio != turno) null else try { generar(con(prender(c)), texto, maxLetras, maxSegundos, mio) }
                 catch (e: Throwable) { Log.e("ULTRON", "El cerebro se trabó", e); cerrarPlatica(); null }
             alAcabar()
-            main.post { listo(r, mio == turno); contarOcio() }
+            main.post { main.removeCallbacks(tarde); if (!dicho) { dicho = true; listo(r, mio == turno) }; contarOcio() }
         }
     }
 

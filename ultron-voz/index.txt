@@ -1125,10 +1125,10 @@ index f351485..fca9caa 100644
                  txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt
 new file mode 100644
-index 0000000..4574798
+index 0000000..5da5952
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ModeloCerebro.kt
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,50 @@
 +package mx.ultron.voz
 +
 +import android.content.Context
@@ -1164,7 +1164,8 @@ index 0000000..4574798
 +        /** Android/data/mx.ultron.voz/files: se borra solo si desinstalas ULTRON */
 +        fun carpeta(ctx: Context): File = ctx.getExternalFilesDir(null) ?: ctx.filesDir
 +        fun archivo(ctx: Context) = File(carpeta(ctx), ARCHIVO)
-+        fun carpetaCache(ctx: Context) = File(carpeta(ctx), "cerebro_cache")
++        /** En la memoria interna: el motor la abre directo (mmap) y ahí nunca falla */
++        fun carpetaCache(ctx: Context) = File(ctx.noBackupFilesDir, "cerebro_cache")
 +
 +        /** El que está descargado y completo, o null */
 +        fun instalado(ctx: Context): ModeloCerebro? { val n = archivo(ctx).length(); return values().firstOrNull { it.bytes == n } }
@@ -1533,10 +1534,10 @@ index 9860c09..c4669c0 100644
      }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt
 new file mode 100644
-index 0000000..516a66f
+index 0000000..04a5e5d
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/UltronBrainLocal.kt
-@@ -0,0 +1,243 @@
+@@ -0,0 +1,247 @@
 +package mx.ultron.voz
 +
 +import android.content.ComponentCallbacks2
@@ -1741,11 +1742,15 @@ index 0000000..516a66f
 +        val c = ctx.applicationContext
 +        val mio = ++turno
 +        main.removeCallbacks(dormirR)
++        // Un cel muy lento: no se queda en "Pensando…" para siempre. El minuto extra es para prender el cerebro.
++        var dicho = false
++        val tarde = Runnable { if (!dicho && mio == turno) { dicho = true; listo(null, true); turno++ } }
++        main.postDelayed(tarde, (maxSegundos + 60) * 1000)
 +        hilo.execute {
 +            val r = if (mio != turno) null else try { generar(con(prender(c)), texto, maxLetras, maxSegundos, mio) }
 +                catch (e: Throwable) { Log.e("ULTRON", "El cerebro se trabó", e); cerrarPlatica(); null }
 +            alAcabar()
-+            main.post { listo(r, mio == turno); contarOcio() }
++            main.post { main.removeCallbacks(tarde); if (!dicho) { dicho = true; listo(r, mio == turno) }; contarOcio() }
 +        }
 +    }
 +

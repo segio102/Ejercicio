@@ -33,7 +33,8 @@ enum class ModeloCerebro(val nombre: String, val quien: String, val url: String,
         /** Android/data/mx.ultron.voz/files: se borra solo si desinstalas ULTRON */
         fun carpeta(ctx: Context): File = ctx.getExternalFilesDir(null) ?: ctx.filesDir
         fun archivo(ctx: Context) = File(carpeta(ctx), ARCHIVO)
-        fun carpetaCache(ctx: Context) = File(carpeta(ctx), "cerebro_cache")
+        /** En la memoria interna: el motor la abre directo (mmap) y ahí nunca falla */
+        fun carpetaCache(ctx: Context) = File(ctx.noBackupFilesDir, "cerebro_cache")
 
         /** El que está descargado y completo, o null */
         fun instalado(ctx: Context): ModeloCerebro? { val n = archivo(ctx).length(); return values().firstOrNull { it.bytes == n } }
