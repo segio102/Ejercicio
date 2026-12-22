@@ -72,10 +72,28 @@
         android:layout_width="match_parent"
         android:layout_height="130dp">
 
-        <mx.ultron.voz.OjoView
-            android:id="@+id/ojo"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
+
+            <mx.ultron.voz.OjoView
+                android:id="@+id/ojo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Con qué cerebro habla: verde TURBO GROQ, azul CEREBRO LOCAL -->
+        <TextView
+            android:id="@+id/puntitoCerebro"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|start"
+            android:paddingStart="16dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="16dp"
+            android:textColor="#DDDDDD"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </FrameLayout>
 
     <!-- "Despertando mi cerebro…" o cómo va la descarga -->

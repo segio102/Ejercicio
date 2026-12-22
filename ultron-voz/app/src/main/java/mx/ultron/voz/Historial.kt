@@ -29,7 +29,7 @@ object Historial {
         if (lista.isNotEmpty() && lista.last().rol == "user" && !lista.last().local) { lista.removeAt(lista.size - 1); guardar(); avisar() }
     }
 
-    fun borrar() { cargar(); lista.clear(); guardar(); avisar() }
+    fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); avisar() }
 
     /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
     fun agregarWhats(texto: String, paraLeer: String) {

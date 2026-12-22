@@ -20,6 +20,10 @@ baja gson.jar $M/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar
 baja reflect.jar $M/org/jetbrains/kotlin/kotlin-reflect/2.4.0/kotlin-reflect-2.4.0.jar
 baja coroutines.jar $M/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0.jar
 baja coroutines-android.jar $M/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.jar
+# EncryptedSharedPreferences (la key de Groq va cifrada) y lo que ocupa
+baja seguridad.aar $G/androidx/security/security-crypto/1.1.0/security-crypto-1.1.0.aar
+baja tink.jar $M/com/google/crypto/tink/tink-android/1.8.0/tink-android-1.8.0.jar
+baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.jar
 
 rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/lib build/aar
 cp -r app/src/main/res/* build/res/
@@ -29,14 +33,15 @@ im=Image.open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png')
 for d,n in [('mdpi',48),('hdpi',72),('xhdpi',96),('xxhdpi',144)]:
     os.makedirs(f'build/res/mipmap-{d}',exist_ok=True); im.resize((n,n),Image.LANCZOS).save(f'build/res/mipmap-{d}/ic_launcher.png')
 PY
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="32" android:versionName="6.0">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="33" android:versionName="6.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
 javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
 unzip -p "$LIBS/litertlm.aar" classes.jar > build/aar/litertlm.jar
+unzip -p "$LIBS/seguridad.aar" classes.jar > build/aar/seguridad.jar
 "$KOTLINC/bin/kotlinc" -nowarn -jvm-target 1.8 -Xlambdas=class -Xsam-conversions=class -Xno-call-assertions -Xno-param-assertions \
-  -classpath "$FW:build/obj:build/aar/litertlm.jar" -d build/obj $(find app/src/main/java -name '*.kt')
+  -classpath "$FW:build/obj:build/aar/litertlm.jar:build/aar/seguridad.jar" -d build/obj $(find app/src/main/java -name '*.kt')
 java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --output build/dex $(find build/obj -name '*.class') \
-  build/aar/litertlm.jar "$KOTLINC/lib/kotlin-stdlib.jar" "$LIBS"/{gson,reflect,coroutines,coroutines-android}.jar
+  build/aar/{litertlm,seguridad}.jar "$KOTLINC/lib/kotlin-stdlib.jar" "$LIBS"/{gson,reflect,coroutines,coroutines-android,tink,collection}.jar
 # Librerías nativas. En 32 bits el cerebro no corre, pero sin una carpeta v7a Android ni dejaría instalar la app.
 for a in $ABIS; do
   mkdir -p build/lib/$a

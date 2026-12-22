@@ -1,0 +1,137 @@
+package mx.ultron.voz
+
+import android.content.Context
+
+/**
+ * CEREBRO HÍBRIDO: escoge con qué piensa ULTRON.
+ * LOCAL es el de siempre (en el cel, sin key ni internet). GROQ TURBO solo si lo prendiste, hay key y hay internet.
+ * Si el turbo falla, sigue solo con el local y contesta la misma pregunta.
+ */
+object Cerebro {
+    enum class Cual { TURBO, LOCAL, NINGUNO }
+
+    fun cual(ctx: Context) = when {
+        GroqTurbo.activo(ctx) -> Cual.TURBO
+        UltronBrainLocal.disponible(ctx) -> Cual.LOCAL
+        else -> Cual.NINGUNO
+    }
+
+    /** "Se me acabó el turbo" se dice una vez, no en cada pregunta. Cuando Groq vuelve a contestar, se olvida. */
+    private var avisado = false
+    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
+
+    /** Deja de pensar, con el cerebro que sea */
+    fun callar() { GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
+
+    /** Lo que no fue comando: lo piensa y lo dice */
+    fun preguntar(ctx: Context, t: String) {
+        callar()
+        if (!GroqTurbo.prendido) { conLocal(ctx, t); return }
+        if (!GroqTurbo.activo(ctx)) { sinTurbo(ctx, t, yaEsta = false); return }
+        Historial.agregar("user", t)
+        Historial.pensando = true
+        GroqTurbo.preguntar(t) { r ->
+            Historial.pensando = false
+            if (r == null) { sinTurbo(ctx, t, yaEsta = true); return@preguntar }
+            avisado = false
+            UltronBrainLocal.platicaNueva()      // el local no oyó esto: que empiece de lo último del chat
+            Historial.agregar("assistant", r)
+            Voz.decir(r)
+        }
+    }
+
+    /** El turbo no pudo: avisa (una vez) y la contesta el cerebro local. [yaEsta] = la pregunta ya salió en el chat */
+    private fun sinTurbo(ctx: Context, t: String, yaEsta: Boolean) {
+        if (avisado) { conLocal(ctx, t, yaEsta); return }
+        avisado = true
+        if (!UltronBrainLocal.disponible(ctx)) {
+            if (!yaEsta) Historial.agregar("user", t, local = true)
+            Comandos.responder("${yo()}, se me acabó el turbo de Groq y no tengo mi cerebro local. ${UltronComandos.sinCerebro(t)}")
+            return
+        }
+        if (!yaEsta) Historial.agregar("user", t)
+        val aviso = "${yo()}, se me acabó el turbo de Groq, sigo con mi cerebro local."
+        Historial.agregar("assistant", aviso, local = true)
+        // La respuesta espera a que termine de decir el aviso, para no cortarlo
+        var espera: String? = null
+        Voz.decir(aviso) { espera?.let { Voz.decir(it) } }
+        conLocal(ctx, t, yaEsta = true, callado = true) { r -> if (Voz.hablando) espera = r else Voz.decir(r) }
+    }
+
+    private fun conLocal(ctx: Context, t: String, yaEsta: Boolean = false, callado: Boolean = false, decir: (String) -> Unit = { Voz.decir(it) }) {
+        if (!UltronBrainLocal.disponible(ctx)) {
+            if (!yaEsta) Historial.agregar("user", t, local = true)
+            Comandos.responder(UltronComandos.sinCerebro(t))
+            return
+        }
+        if (!callado && !UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${yo()}. Espérame tantito.")
+        UltronBrainLocal.preguntar(ctx, t, yaEsta) { r ->
+            if (r != null) decir(r)
+            else {
+                val x = if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Me trabé, ${yo()}. Repíteme eso."
+                Historial.agregar("assistant", x, local = true)
+                decir(x)
+            }
+        }
+    }
+
+    // ================= El cuestionario =================
+    /** El cerebro LIGERO no sirve para esto: inventa las respuestas */
+    private fun localListo(ctx: Context) = UltronBrainLocal.disponible(ctx) && ModeloCerebro.instalado(ctx) == ModeloCerebro.LISTO
+    fun puedeCuestionario(ctx: Context) = GroqTurbo.activo(ctx) || localListo(ctx)
+
+    fun simple(ctx: Context, sistema: String, texto: String, listo: (String?) -> Unit) {
+        callar()         // la pregunta que estuviera pensando ya no cuenta
+        fun local() = if (localListo(ctx)) UltronBrainLocal.simple(ctx, sistema, texto, listo) else listo(null)
+        if (GroqTurbo.activo(ctx)) GroqTurbo.simple(sistema, texto) { r -> if (r != null) listo(r) else local() } else local()
+    }
+
+    // ================= "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" =================
+    private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
+    // Así escribe el teléfono "Groq" cuando lo dices
+    private const val GROQ = "(?:groq|grok|groc|grock|grog|croq|turbo)"
+    private const val RELLENO = "(?:(?:a|al|el|la|tu|de|con|en|cerebro|modo|turbo) )*"
+    private const val FIN = "(?: (?:turbo|groq|grok|otra vez|por favor|ultron))*$"
+    private val USA_GROQ = Regex("$YO(?:usa|usar|activa|prende|enciende|cambia|cambiate|pasa|pasate|ponte|pon|piensa|habla|conecta|conectate) $RELLENO$GROQ$FIN")
+    private val USA_GROQ2 = Regex("$YO(?:usa|usar) (?:el |a )?(?:rock|crock|croc|roc|grop|gro)$")
+    private val USA_LOCAL = Regex("$YO(?:usa|usar|activa|prende|cambia|cambiate|pasa|pasate|ponte|pon|piensa|habla|regresa|regresate|vuelve) " +
+        "$RELLENO(?:local|qwen|cerebro del (?:cel|celular|telefono)|cerebro sin internet)$FIN")
+    private val NO_GROQ = Regex("$YO(?:apaga|quita|desactiva|desconecta|ya no uses|no uses|deja de usar) $RELLENO$GROQ$FIN")
+    private val CUAL = Regex("$YO(?:y )?(?:dime )?(?:con )?(?:que|cual) cerebro (?:estas|andas|usas|traes|hablas|piensas|tienes)\\b.*$")
+    private val CUAL2 = Regex("$YO(?:estas|andas) (?:usando|en|con|hablando con|pensando con) (?:el |tu )?(?:cerebro )?(?:$GROQ|local)$FIN")
+
+    /** null = no era de esto. Si no, lo hace y regresa lo que se dice. */
+    fun comando(ctx: Context, c: String): String? = when {
+        c.matches(USA_GROQ) || c.matches(USA_GROQ2) -> usarGroq(ctx)
+        c.matches(USA_LOCAL) || c.matches(NO_GROQ) -> usarLocal(ctx)
+        c.matches(CUAL) || c.matches(CUAL2) -> decirCual(ctx)
+        else -> null
+    }
+
+    fun usarGroq(ctx: Context): String {
+        if (GroqTurbo.key.isEmpty()) return "${yo()}, me falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
+        Ajustes.groqActivo = true
+        if (!UltronBrainLocal.disponible(ctx)) Ajustes.sinCerebro = true      // ya tiene con qué pensar: no tapa el chat pidiendo la descarga
+        avisado = false
+        GroqTurbo.olvidarFallas()
+        return if (hayInternet(ctx)) "Listo, ya uso el turbo de Groq." else { avisado = true; "Turbo prendido, pero ahorita no hay internet. ${mientras(ctx)}" }
+    }
+
+    fun usarLocal(ctx: Context): String {
+        Ajustes.groqActivo = false
+        callar(); GroqTurbo.olvidarPlatica()
+        return if (UltronBrainLocal.disponible(ctx)) "Listo, ya uso mi cerebro local." else "Listo, apagué el turbo. ${mientras(ctx)}"
+    }
+
+    private fun mientras(ctx: Context) = when {
+        UltronBrainLocal.disponible(ctx) -> "Mientras uso mi cerebro local."
+        ModeloCerebro.sePuede() -> "Me falta mi cerebro local: descárgalo en Ajustes, en Cerebro."
+        else -> "Tu cel no puede correr mi cerebro local."
+    }
+
+    private fun decirCual(ctx: Context): String = when (cual(ctx)) {
+        Cual.TURBO -> "Con Groq, mi cerebro turbo."
+        Cual.LOCAL -> "Con mi cerebro local, el que vive en tu cel." + if (GroqTurbo.prendido) " El turbo está en pausa: ${GroqTurbo.porQueNo(ctx)}." else ""
+        Cual.NINGUNO -> "Con ninguno, solo con mis reglas. ${mientras(ctx)}"
+    }
+}

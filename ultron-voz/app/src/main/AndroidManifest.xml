@@ -2,9 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- INTERNET no es para pensar: es para bajar el cerebro una vez, la voz de Fish y lo que tú pidas buscar -->
+    <!-- INTERNET es para bajar el cerebro una vez, la voz de Fish, lo que tú pidas buscar y, solo si lo prendes, el Turbo Groq -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Saber si hay internet: sin internet no se espera a Fish -->
+    <!-- Saber si hay internet: sin internet no se espera a Fish ni a Groq -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Escucha permanente -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />

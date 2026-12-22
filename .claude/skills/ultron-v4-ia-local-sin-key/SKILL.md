@@ -146,3 +146,8 @@ Dime paso a paso:
 - El cuestionario pide LISTO: LIGERO no respeta el formato.
 - En cel de 32 bits no hay cerebro, pero la app sí se instala.
 - Avisos (`Avisos.kt`, `Tareas.kt`): AlarmManager exacto, no WorkManager, porque WorkManager no es puntual. El toggle de Ajustes no apaga alarmas ni timers.
+- **6.1, Turbo Groq OPCIONAL (Sergio lo pidió después; para Groq manda esto sobre el "PROHIBIDO" de arriba).** El default sigue siendo LOCAL. OpenAI, Gemini y Claude API siguen prohibidos.
+  - `Cerebro.kt` escoge: Groq solo si el interruptor está prendido, hay key y hay internet; si no, `UltronBrainLocal`. Si Groq falla, avisa UNA vez y el local contesta la misma pregunta.
+  - `GroqTurbo.kt`: la key va en EncryptedSharedPreferences (`ultron_groq`). Nunca en el código, en `ultron.xml` ni en el log.
+  - Modelos: `openai/gpt-oss-120b` y luego `openai/gpt-oss-20b`. NO regresar a `llama-3.3-70b-versatile` ni `llama-3.1-8b-instant`: Groq los apagó el 16 de agosto de 2026.
+  - A Groq solo le llega la plática hecha con el turbo (RAM, últimas 3). Lo que se le dijo al local, los comandos y los WhatsApp no.

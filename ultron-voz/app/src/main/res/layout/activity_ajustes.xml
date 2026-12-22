@@ -35,6 +35,66 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
+        <!-- ===== CEREBRO TURBO GROQ: opcional, con TU key ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="Cerebro Turbo Groq" android:textAllCaps="true" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="8dp"
+                android:text="Opcional. Con internet piensa más rápido. Si falla o se acaba, ULTRON sigue solo con su cerebro local. La key se saca en console.groq.com, en API Keys."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" />
+
+            <TextView style="@style/Etiqueta" android:labelFor="@+id/keyGroq" android:text="Tu API Key de Groq" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <EditText
+                    android:id="@+id/keyGroq"
+                    style="@style/Caja"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:hint="gsk_…"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:singleLine="true" />
+                <Button
+                    android:id="@+id/btnVerGroq"
+                    android:layout_width="56dp"
+                    android:layout_height="52dp"
+                    android:backgroundTint="#330000"
+                    android:text="👁"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Tu key solo se queda en tu cel, no se sube a ningún lado"
+                android:textColor="#AAAAAA"
+                android:textSize="13sp" />
+
+            <Button android:id="@+id/btnGuardarGroq" style="@style/BotonPrin" android:text="Guardar Key" />
+            <Button android:id="@+id/btnProbarGroq" style="@style/BotonSec" android:text="Probar Groq" />
+            <TextView android:id="@+id/pruebaGroq" style="@style/Etiqueta" android:layout_marginTop="8dp" android:visibility="gone" />
+            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar Key" />
+
+            <Switch
+                android:id="@+id/swGroq"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Usar Groq cuando haya internet" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="Prendido: lo que platicas con ULTRON se manda a Groq para que conteste. Apagado: todo lo piensa tu cel."
+                android:textColor="#AAAAAA"
+                android:textSize="13sp" />
+        </LinearLayout>
+
         <!-- ===== AVISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="AVISOS" />

@@ -74,6 +74,23 @@ object Red {
         } finally { c.disconnect() }
     }
 
+    class Respuesta(val codigo: Int, val cuerpo: String, val espera: Long?)
+
+    /** POST JSON con prisa (Groq): si no contesta pronto, mejor que siga el cerebro local. No sigue redirecciones: la key no va a otro lado. */
+    fun postRapido(url: String, headers: Map<String, String>, json: String): Respuesta {
+        val c = abrir(url, "POST", headers)
+        try {
+            c.connectTimeout = 6000
+            c.readTimeout = 15000
+            c.instanceFollowRedirects = false
+            c.doOutput = true
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            val (code, b) = leer(c)
+            return Respuesta(code, String(b, Charsets.UTF_8), c.getHeaderField("retry-after")?.toDoubleOrNull()?.let { Math.ceil(it).toLong() })
+        } finally { c.disconnect() }
+    }
+
     fun get(url: String, headers: Map<String, String> = emptyMap()): Pair<Int, String> {
         val c = abrir(url, "GET", headers)
         try {

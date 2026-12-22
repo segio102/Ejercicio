@@ -215,18 +215,14 @@ object Comandos {
         }
         if (ejecutar(ctx, c, t)) return
         // Reglas rápidas (hola, quién eres, cuentas): al instante, sin IA
-        val rapido = UltronComandos.detectar(t) ?: if (UltronBrainLocal.disponible(ctx)) null else UltronComandos.sinCerebro(t)
+        val rapido = UltronComandos.detectar(t)
         if (rapido != null) {
             Historial.agregar("user", t, local = true)
             responder(rapido)
             return
         }
-        // Lo demás lo piensa el cerebro, dentro del cel. Aquí no sale nada a internet.
-        if (!UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Espérame tantito.")
-        UltronBrainLocal.preguntar(ctx, t) { r ->
-            if (r != null) Voz.decir(r)
-            else responder(if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Me trabé, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Repíteme eso.")
-        }
+        // Lo demás lo piensa el cerebro: el del cel, o Groq si tú prendiste el turbo
+        Cerebro.preguntar(ctx, t)
     }
 
     /** Respuesta de un comando: burbuja en el chat + voz */
@@ -249,6 +245,9 @@ object Comandos {
 
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
+
+        // ----- "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" -----
+        Cerebro.comando(ctx, c)?.let { usuario(); responder(it); return true }
 
         // ----- Dormir / despertar -----
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
@@ -476,7 +475,7 @@ object Comandos {
         if (usarCel(ctx, c, original, usuario)) return true
 
         if (c.matches(Regex("^(que hora es|dime la hora|la hora)$"))) { usuario(); responder(hora()); return true }
-        if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); UltronBrainLocal.callar(); Historial.pensando = false; Voz.parar(); return true }
+        if (c.matches(Regex("^(silencio|callate|detente|alto)$"))) { usuario(); Cerebro.callar(); Voz.parar(); return true }
         // "Ultron WhatsApp" sin verbo (solo frases cortas): eso es pedir abrirla
         if (c.split(" ").size <= 3) buscarApp(c)?.takeIf { it != ULTRON }?.let { usuario(); abrirApp(ctx, it); return true }
         return false
@@ -1045,8 +1044,7 @@ object Comandos {
         QUIZ.find(c)?.let { m ->
             val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
             usuario()
-            // El LIGERO no puede: inventa las respuestas
-            if (!UltronBrainLocal.disponible(ctx) || ModeloCerebro.instalado(ctx) != ModeloCerebro.LISTO) {
+            if (!Cerebro.puedeCuestionario(ctx)) {
                 responder("Para el cuestionario ocupo el cerebro LISTO. Se descarga en Ajustes, en Cerebro."); return true
             }
             responder("Va, te hago 5 preguntas de $tema. Dame tantito para pensarlas.")

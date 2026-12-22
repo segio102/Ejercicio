@@ -6,11 +6,16 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -35,6 +40,8 @@ class MainActivity : Activity() {
     private val alCambiar: () -> Unit = { pintar() }
     private lateinit var ojo: OjoView
     private lateinit var estadoCerebro: TextView
+    private lateinit var puntito: TextView
+    private var cerebroVisto: Cerebro.Cual? = null
     private lateinit var tapa: View
     private lateinit var pantalla: PantallaCerebro
     private var yaSaludo = false
@@ -52,6 +59,7 @@ class MainActivity : Activity() {
         aviso = findViewById(R.id.aviso)
         ojo = findViewById(R.id.ojo)
         estadoCerebro = findViewById(R.id.estadoCerebro)
+        puntito = findViewById(R.id.puntitoCerebro)
         tapa = findViewById(R.id.tapaCerebro)
         pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro)) { Ajustes.sinCerebro = true; revisarCerebro() }
         estadoCerebro.setOnClickListener {
@@ -112,6 +120,7 @@ class MainActivity : Activity() {
         Sistema.appVisible = true
         Historial.oyente(alCambiar)
         pintar()
+        try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
         if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
         pintarEstado()
@@ -130,13 +139,38 @@ class MainActivity : Activity() {
         val pedir = !hay && !Ajustes.sinCerebro
         tapa.visibility = if (pedir) View.VISIBLE else View.GONE
         if (pedir) pantalla.pintar()
-        if (hay) { despertarCerebro(); return }
+        if (hay) {
+            // Con el turbo prendido, el local duerme (no gasta memoria) y despierta solo si Groq falla
+            if (Cerebro.cual(this) == Cerebro.Cual.TURBO) { estadoCerebro.visibility = View.GONE; palido(false) } else despertarCerebro()
+            return
+        }
         yaSaludo = false
         palido(false)
         val bajando = DescargaCerebro.activa()
         estadoCerebro.visibility = if (bajando) View.VISIBLE else View.GONE
         if (bajando) estadoCerebro.text = "🧠 ${v.texto}"
         if ((pedir || bajando) && Sistema.appVisible) estadoCerebro.postDelayed(relojR, 1000)
+    }
+
+    /** Arriba del chat: 🟢 TURBO GROQ o 🔵 CEREBRO LOCAL */
+    private fun pintarPuntito() {
+        val cual = Cerebro.cual(this)
+        if (cual == cerebroVisto) return
+        val (texto, color) = when (cual) {
+            Cerebro.Cual.TURBO -> "TURBO GROQ" to "#2ECC71"
+            Cerebro.Cual.LOCAL -> "CEREBRO LOCAL" to "#3D9BFF"
+            Cerebro.Cual.NINGUNO -> "SIN CEREBRO" to "#888888"
+        }
+        puntito.text = SpannableString("●  $texto").apply { setSpan(ForegroundColorSpan(Color.parseColor(color)), 0, 1, 0) }
+        val cambio = cerebroVisto != null
+        cerebroVisto = cual
+        if (cambio && Ajustes.manualVisto) revisarCerebro()     // del turbo al local: hay que despertarlo
+    }
+
+    /** Se fue o regresó el internet: cambia el puntito */
+    private val red = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) { runOnUiThread { if (Sistema.appVisible) pintarPuntito() } }
+        override fun onLost(n: Network) { runOnUiThread { if (Sistema.appVisible) pintarPuntito() } }
     }
 
     private fun despertarCerebro() {
@@ -168,6 +202,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         Sistema.appVisible = false
         estadoCerebro.removeCallbacks(relojR)
+        try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
         Historial.quitarOyente(alCambiar)
         super.onPause()
     }
@@ -200,6 +235,7 @@ class MainActivity : Activity() {
 
     // ================= Burbujas =================
     private fun pintar() {
+        pintarPuntito()
         mensajes.removeAllViews()
         val lista = Historial.todos()
         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)

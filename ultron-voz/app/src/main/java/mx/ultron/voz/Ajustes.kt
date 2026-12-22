@@ -24,7 +24,7 @@ object Ajustes {
     private fun quitarElevenLabs() {
         // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
-        // El cerebro ya vive en el cel: Groq y su key se van
+        // La key de Groq de antes estaba sin cifrar: se borra. La de ahora va cifrada (GroqTurbo).
         p.edit().remove("key_groq").apply()
         // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
         p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
@@ -57,6 +57,10 @@ object Ajustes {
     var creatividad: Int
         get() = p.getInt("creatividad", 1)
         set(v) = p.edit().putInt("creatividad", v.coerceIn(0, 2)).apply()
+    /** Interruptor "Usar Groq cuando haya internet". Apagado de fábrica. La key no va aquí: va cifrada en GroqTurbo. */
+    var groqActivo: Boolean
+        get() = p.getBoolean("groq_activo", false)
+        set(v) = p.edit().putBoolean("groq_activo", v).apply()
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
     /** Picaste "USAR MODO SIN CEREBRO": ya no sale la pantalla de descarga */
     var sinCerebro: Boolean

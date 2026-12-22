@@ -39,7 +39,8 @@ class ManualActivity : Activity() {
             "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
             "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
-            "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro, sin internet",
+            "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro",
+            "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -131,9 +132,10 @@ class ManualActivity : Activity() {
             }
             3 -> {
                 txt("4. TU CEREBRO", 20f, negrita = true)
-                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Lo único opcional es la Key de Fish Audio, para hablarte con la voz de Gojo cuando hay internet; sin ella uso la voz de tu cel.")
-                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()), 15f, "#CCCCCC")
+                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablarte con la voz de Gojo, y la Key de Groq, para pensar más rápido (Turbo). Sin ellas uso la voz de tu cel y mi cerebro local.")
+                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido), 15f, "#CCCCCC")
                 boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
+                boton("PONER EL TURBO GROQ") { irAjustes("groq") }
             }
             4 -> {
                 txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)

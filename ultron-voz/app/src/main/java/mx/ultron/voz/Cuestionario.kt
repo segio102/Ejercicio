@@ -1,6 +1,6 @@
 package mx.ultron.voz
 
-/** Cuestionario de 5 preguntas hecho por el cerebro del cel. Todo en RAM. */
+/** Cuestionario de 5 preguntas hecho por el cerebro (el local LISTO, o Groq si está prendido). Todo en RAM. */
 object Cuestionario {
     class Pregunta(val texto: String, val opciones: List<String>, val correcta: Int)
 
@@ -18,7 +18,7 @@ object Cuestionario {
             "fáciles de leer en voz alta, con una sola respuesta correcta. Van numeradas del 1 al 5, una por línea, con este formato y nada más:\n" +
             "1. pregunta|opción A|opción B|opción C|letra correcta\n\nEjemplo de cómo empieza:\n" +
             "1. ¿Cuál es el planeta más grande?|Marte|Júpiter|Venus|B\n2. ¿Qué planeta tiene anillos?|Saturno|Mercurio|Marte|A"
-        UltronBrainLocal.simple(ctx, sistema, "Tema: $t. Escribe las 5 preguntas, de la 1 a la 5.") { r ->
+        Cerebro.simple(ctx, sistema, "Tema: $t. Escribe las 5 preguntas, de la 1 a la 5.") { r ->
             val l = r?.let { leer(it) } ?: emptyList()
             when {
                 l.size >= 3 -> { preguntas = l.take(5); actual = 0; aciertos = 0; listo(decirActual()) }

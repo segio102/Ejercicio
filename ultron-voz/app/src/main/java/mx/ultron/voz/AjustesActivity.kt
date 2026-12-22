@@ -20,7 +20,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** Ajustes: 🧠 CEREBRO, AVISOS, KEY de Fish, VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences. */
+/** Ajustes: 🧠 CEREBRO, CEREBRO TURBO GROQ, AVISOS, KEY de Fish, VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences; la key de Groq, cifrada. */
 class AjustesActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,6 +30,7 @@ class AjustesActivity : Activity() {
 
         // ===== CEREBRO y AVISOS =====
         cerebro = CerebroAjustes(this, findViewById(R.id.cajaCerebro), findViewById(R.id.cajaAvisos))
+        groq = GroqAjustes(this)
 
         // ===== KEY DE FISH (solo para hablar) =====
         val keyFish = findViewById<EditText>(R.id.keyFish)
@@ -166,6 +167,7 @@ class AjustesActivity : Activity() {
         apagado?.pintar()
         apps?.pintar()
         cerebro?.pintar(todo = true)
+        groq?.pintar()
         ventana().postDelayed(relojR, 1000)
         pintarFoco()
         irASeccion()
@@ -180,15 +182,16 @@ class AjustesActivity : Activity() {
     }
 
     private var cerebro: CerebroAjustes? = null
+    private var groq: GroqAjustes? = null
     private fun ventana() = window.decorView
     private val relojR = Runnable { reloj() }
-    private fun reloj() { cerebro?.pintar(); ventana().postDelayed(relojR, 1000) }
+    private fun reloj() { cerebro?.pintar(); groq?.pintar(); ventana().postDelayed(relojR, 1000) }
 
     private fun irASeccion() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "cerebro" -> R.id.cajaCerebro; else -> R.id.keyFish })
+        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "cerebro" -> R.id.cajaCerebro; "groq" -> R.id.estadoGroq; else -> R.id.keyFish })
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }

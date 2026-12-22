@@ -34,7 +34,7 @@ object UltronBrainLocal {
     enum class Estado { NO_DESCARGADO, DORMIDO, CARGANDO, LISTO, FALLO }
 
     private const val MAX_TOKENS = 1280          // memoria de la plática (lo que dijiste + lo que contesta)
-    private const val MAX_LETRAS = 420           // más que esto ya no es "corto"
+    internal const val MAX_LETRAS = 420           // más que esto ya no es "corto"
     private const val OCIO_MS = 10 * 60_000L     // si no lo usas, suelta la memoria del cel
 
     private val hilo = Executors.newSingleThreadExecutor()   // el cerebro hace una cosa a la vez
@@ -44,6 +44,7 @@ object UltronBrainLocal {
     private var motor: Engine? = null                        // estos tres, solo desde "hilo"
     private var platica: Conversation? = null
     private var platicaTemp = -1.0
+    @Volatile private var platicaVieja = false                // platicaste con Groq en medio
     @Volatile private var estado = Estado.DORMIDO
     @Volatile private var turno = 0                          // sube con cada pregunta: la de antes se corta
     private var avisosPuestos = false
@@ -137,7 +138,7 @@ object UltronBrainLocal {
     /** [BORRAR CEREBRO] */
     fun borrar(ctx: Context) {
         cambiarArchivo(ctx) { ModeloCerebro.archivo(ctx).delete() }
-        Ajustes.sinCerebro = false       // vuelve a salir la pantalla de descarga
+        Ajustes.sinCerebro = GroqTurbo.prendido      // vuelve a salir la pantalla de descarga (si no tienes el turbo)
     }
 
     /** Deja de pensar lo que esté pensando */
@@ -146,10 +147,11 @@ object UltronBrainLocal {
     // ================= Pensar =================
     private fun nombre() = Ajustes.miNombre.ifEmpty { "Sergio" }
 
-    fun personalidad(): String {
+    /** [turbo] = la usa Groq; así no dice que piensa sin internet */
+    fun personalidad(turbo: Boolean = false): String {
         val n = nombre()
         val hoy = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
-        return """Eres ULTRON, el asistente personal de $n. Vives en su celular y piensas sin internet. No eres ChatGPT, ni Meta AI, ni Gemma: eres ULTRON.
+        return """Eres ULTRON, el asistente personal de $n. ${if (turbo) "Vives en su celular." else "Vives en su celular y piensas sin internet."} No eres ChatGPT, ni Meta AI, ni Gemma: eres ULTRON.
 Hablas español de México. Eres sarcástico, corto, divertido y leal. Te burlas de las cosas, nunca de $n. Sin groserías.
 Reglas:
 - Contesta primero lo que pregunta, con el dato correcto. Máximo 2 frases cortas. Sin emojis, listas ni asteriscos.
@@ -160,10 +162,13 @@ Reglas:
 Hoy es $hoy."""
     }
 
-    /** Pregunta normal del chat o de voz: la agrega al historial y contesta en el hilo principal. null = se trabó. */
-    fun preguntar(ctx: Context, texto: String, listo: (String?) -> Unit) {
-        val antes = Historial.paraCerebro().takeLast(4)
-        Historial.agregar("user", texto)
+    /** Lo que sigue empieza plática nueva, con lo último del chat */
+    fun platicaNueva() { platicaVieja = true }
+
+    /** Pregunta normal del chat o de voz: la agrega al historial y contesta en el hilo principal. null = se trabó. [yaEsta] = ya salió en el chat (la iba a contestar Groq) */
+    fun preguntar(ctx: Context, texto: String, yaEsta: Boolean = false, listo: (String?) -> Unit) {
+        val antes = Historial.paraCerebro().dropLast(if (yaEsta) 1 else 0).takeLast(4)
+        if (!yaEsta) Historial.agregar("user", texto)
         Historial.pensando = true
         pensar(ctx, { m -> conPlatica(m, antes) }, texto, MAX_LETRAS, 90) { r, vigente ->
             if (vigente) Historial.pensando = false
@@ -186,7 +191,9 @@ Hoy es $hoy."""
     /** Sigue la plática que ya iba (no vuelve a leer todo). Empieza otra si se llenó o cambiaste la creatividad. */
     private fun conPlatica(m: Engine, antes: List<Mensaje>): Conversation {
         val temp = Ajustes.temperatura
-        platica?.let { if (it.isAlive && platicaTemp == temp && antes.isNotEmpty() && it.getTokenCount() < MAX_TOKENS * 6 / 10) return it }
+        val sigue = !platicaVieja
+        platicaVieja = false
+        platica?.let { if (sigue && it.isAlive && platicaTemp == temp && antes.isNotEmpty() && it.getTokenCount() < MAX_TOKENS * 6 / 10) return it }
         cerrarPlatica()
         // Pares completos pregunta-respuesta, cortitos
         val previos = antes.dropWhile { it.rol != "user" }.let { if (it.size % 2 == 0) it else emptyList() }

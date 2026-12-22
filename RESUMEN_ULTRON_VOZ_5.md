@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 6.0
+# Resumen ULTRON Voz: de la 4.5 a la 6.1
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.0 (versionCode 32), la "V4" con cerebro en el cel
+- **Versión actual:** 6.1 (versionCode 33), la "V4" con cerebro en el cel y Turbo Groq opcional
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -37,6 +37,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 5.14 | **Widget V2 animado** (`ReactorDibujo.kt`): 3 capas con glow, humo, reflejo, anillo, 12 partículas y chispazo. Prende en 1.2 s parpadeando, late más rápido si hablas fuerte, muere poco a poco y dormido respira cada 10 s. Un toque despierta o abre; doble toque lo duerme (`ClicActivity.kt`). **Apps permitidas** (`UltronAppPermissions.kt`, Ajustes > APPS PERMITIDAS): lo que no está en la lista no se abre; bancos y Configuración nunca. |
 | 5.15 | **Spotify sin cuenta** (`UltronSpotify.kt`): ya no usa la API, ni login, ni token. "Pon la playlist forzaken" abre Spotify con esa búsqueda y tú le das play; "pon música" lo abre en Inicio. En Ajustes, un switch "ULTRON puede abrir Spotify". Pausa y siguiente siguen, con los controles de música de Android. |
 | 6.0 | **Cerebro en el cel** (V4): piensa sin internet, sin key y sin cuenta (`UltronBrainLocal.kt`, motor LiteRT-LM de Google). Se descarga una vez por WiFi: LISTO (Gemma 4 E2B, 2.5 GB, el recomendado) o LIGERO (LFM2.5 1.2B, 1.2 GB, solo si falta espacio: gasta más RAM). Groq y su key, borrados. Fish queda opcional, solo para la voz. Ajustes > 🧠 CEREBRO: estado, borrar y creatividad. **Avisos**: "avísame a las 8 que tome agua" manda la notificación aunque ULTRON esté cerrado y te lo repite al abrirlo. Ajustes > AVISOS: switch y "Probar aviso". |
+| 6.1 | **Cerebro híbrido**: LOCAL de siempre (default) y **Turbo Groq** opcional con tu key. Ajustes > Cerebro Turbo Groq: key con ojito, Guardar, Probar, Borrar e interruptor (apagado de fábrica). La key va cifrada (EncryptedSharedPreferences), nunca en el código ni en el log. Usa `openai/gpt-oss-120b` y luego `gpt-oss-20b`, porque Groq apagó `llama-3.3-70b-versatile` y `llama-3.1-8b-instant` el 16 de agosto de 2026. Si falla, no hay internet o se acaba la cuota, avisa una vez y el local contesta la misma pregunta. Puntito verde TURBO GROQ o azul CEREBRO LOCAL arriba del chat. "Usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?". A Groq solo le llega lo que platicas con el turbo prendido, nunca lo que le dijiste al local. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 

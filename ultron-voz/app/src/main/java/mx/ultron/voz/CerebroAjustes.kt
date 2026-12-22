@@ -82,8 +82,8 @@ class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout,
                 override fun onStopTrackingTouch(s: SeekBar) {}
             })
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        interruptor(cerebro, "ULTRON piensa en el cel, sin internet", si = true, se = false) { }
-        txt(cerebro, "Siempre prendido, no se puede apagar. Sin key y sin cuenta.", 14f, "#AAAAAA")
+        interruptor(cerebro, "Cerebro local: piensa en el cel, sin internet", si = true, se = false) { }
+        txt(cerebro, "Siempre prendido, no se puede apagar. Sin key y sin cuenta. Si prendes el Turbo Groq, este se queda de respaldo.", 14f, "#AAAAAA")
         if (Oido.faltaPaquete) txt(cerebro, "⚠️ Tu cel no tiene el español para escuchar sin internet, así que Google convierte tu voz a texto en línea. " +
             "Para que tampoco eso salga del cel: Ajustes del cel > Idioma > Reconocimiento de voz de Google > Sin conexión > Español (México).", 14f, "#FFB74D")
 
