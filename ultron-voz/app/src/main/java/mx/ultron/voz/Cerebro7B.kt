@@ -84,7 +84,7 @@ object Cerebro7B {
     /** Carpeta interna de ULTRON: ninguna otra app la ve y no sale en Descargas */
     fun carpeta(ctx: Context) = File(ctx.noBackupFilesDir, "cerebro7b").apply { mkdirs() }
     /** El que se usa: el último que escogiste, o el que haya. null = ninguno. */
-    fun activo(ctx: Context): Qwen? = Qwen.values().filter { it.instalado(ctx) }.let { l -> l.firstOrNull { it.name == Ajustes.qwen } ?: l.firstOrNull { it == Qwen.Q4 } ?: l.lastOrNull() }
+    fun activo(ctx: Context): Qwen? = if (SinCode.fuera) null else Qwen.values().filter { it.instalado(ctx) }.let { l -> l.firstOrNull { it.name == Ajustes.qwen } ?: l.firstOrNull { it == Qwen.Q4 } ?: l.lastOrNull() }
     fun instalado(ctx: Context) = activo(ctx) != null
     fun usar(q: Qwen) { Ajustes.qwen = q.name; if (!trabajando) dormir() }
 

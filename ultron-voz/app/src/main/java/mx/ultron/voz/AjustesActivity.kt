@@ -36,7 +36,6 @@ class AjustesActivity : Activity() {
         KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
             "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
 
-        Nvidia.ajustes(this)
         Jornada.ajustes(this)
 
         // ===== TV =====
@@ -79,6 +78,8 @@ class AjustesActivity : Activity() {
             pintarVoz()
             Toast.makeText(this, if (nuevo == FISH_CODIGO_DEFAULT) "Voz Fish: Gojo" else "Código de voz guardado", Toast.LENGTH_SHORT).show()
         }
+
+        Keys.ajustes(this)      // junta las tarjetas de arriba en una sola: KEYS
 
         // ===== SEGUNDO PLANO =====
         val swSegundo = findViewById<Switch>(R.id.swSegundoPlano)

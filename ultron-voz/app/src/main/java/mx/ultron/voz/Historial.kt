@@ -81,7 +81,7 @@ object Historial {
     private fun avisar() { for (f in oyentes.toList()) f() }
 
     /** Lo que las versiones de antes dejaban escrito al cambiar de cerebro. Ya no se enseña. */
-    private val RASTRO = Regex("La pregunta fue transferida a |Buscando en internet con Tavily\\.$|se la pasé a (?:Gemini|ULTRON CODE)\\.|lo estoy buscando en internet\\.\\.\\.$|sigo con mi cerebro local\\.\\.\\.$|Continúo con (?:Groq|Gemini|el cerebro local|tu pregunta)\\.$|^No se encontró respuesta\\. Resultado: ")
+    private val RASTRO = Regex("La pregunta fue transferida a |Buscando en internet con Tavily\\.$|se la pasé a (?:Gemini|ULTRON CODE)\\.|lo estoy buscando en internet\\.\\.\\.$|sigo con mi cerebro local\\.\\.\\.$|Continúo con (?:Groq|Gemini|el cerebro local|tu pregunta)\\.$|^No se encontró respuesta\\. Resultado: |\\bMETA\\b")      // esa ya no existe
 
     private fun cargar() {
         if (cargado) return
@@ -90,8 +90,8 @@ object Historial {
             val a = JSONArray(Ajustes.historialJson)
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
-                if (o.optBoolean("local") && o.getString("rol") == "assistant" && RASTRO.containsMatchIn(o.getString("texto"))) continue
-                lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local"), media = o.optString("media")))
+                if (o.optBoolean("local") && (if (o.getString("rol") == "assistant") RASTRO.containsMatchIn(o.getString("texto")) else "LLM_****" in o.getString("texto"))) continue
+                lista.add(Mensaje(o.getString("rol"), o.getString("texto").replace("Explicación, hecha por META:", "Explicación:"), o.optBoolean("local"), media = o.optString("media")))
             }
         } catch (_: Exception) { }
     }

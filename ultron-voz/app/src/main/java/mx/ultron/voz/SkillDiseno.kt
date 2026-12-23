@@ -21,7 +21,7 @@ object SkillDiseno {
     private const val HOLA = "Modo diseñador activado. ¿Qué diseño necesitas: una app, una página, un logo, una tarjeta o un fondo?"
     private const val OFF = "La skill de diseñador está apagada. Actívala en Ajustes, en Skills."
     private const val ESPERA = "Un momento. La tarea anterior sigue en proceso."
-    const val SIN_CEREBRO = "Para diseñar necesito el turbo de Groq. La key es gratis: pégala en Ajustes, en Cerebro Turbo Groq."
+    const val SIN_CEREBRO = "Para diseñar necesito el turbo de Groq. La key es gratis: pégala en Ajustes, en Keys."
     private const val SIN_OJOS = "Para ver tu captura necesito el turbo de Groq activado y con internet."
 
     /** "Modo diseñador": lo que escribas que no sea un comando se vuelve diseño. Se apaga con "sal del modo diseñador" o al cerrar ULTRON. */

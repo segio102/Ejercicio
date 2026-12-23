@@ -288,6 +288,7 @@ object ChatLocal {
 
     /** true = era de esto */
     fun comando(ctx: Context, c: String, original: String): Boolean {
+        if (SinCode.comando(ctx, c, original)) return true
         if (Nvidia.haceArchivo(ctx, original)) return false
         val usuario = { Historial.agregar("user", original, local = true) }
         val hay = Cerebro7B.instalado(ctx)

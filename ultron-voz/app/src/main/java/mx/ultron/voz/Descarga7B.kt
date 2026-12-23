@@ -49,6 +49,7 @@ object Descarga7B {
     private fun libre(ctx: Context) = try { StatFs(Cerebro7B.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
 
     fun paso(ctx: Context) = when {
+        SinCode.fuera -> Paso.NADA
         revisado >= 0 -> Paso.REVISANDO
         falla.isNotEmpty() -> Paso.FALLO
         Ajustes.bajando7B && espera.isNotEmpty() -> Paso.ESPERANDO
@@ -75,6 +76,7 @@ object Descarga7B {
 
     /** null = ya va. Si no, por qué no se puede. Si ya llevaba algo, sigue de ahí. */
     fun empezar(ctx: Context, q: Qwen = cual()): String? {
+        SinCode.noBaja()?.let { return it }
         if (q.instalado(ctx)) { Ajustes.bajando7B = false; return "Ese cerebro ya está instalado." }
         // Primero la RAM: el 7B nunca se baja a huevo
         Cerebro7B.porQueNo(ctx, q)?.let { if (q == cual()) Ajustes.bajando7B = false; return it }

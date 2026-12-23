@@ -67,7 +67,7 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
             txt("Mantén el WiFi activo. Puedes salir de ULTRON: la descarga continúa.", 14f, "#AAAAAA")
             if (!revisando) boton("Cancelar descarga", "#330000", 52) { DescargaCerebro.cancelar(a); pintar() }
         } else {
-            if (baja && deVoz.isNotEmpty()) txt("O el cerebro local, para conversar por voz:", 15f, "#DDDDDD", arriba = 22)
+            if (baja && deVoz.isNotEmpty()) txt("El cerebro local, para conversar por voz:", 15f, "#DDDDDD", arriba = 22)
             for (x in deVoz) opcion(x)
             if (aviso.isNotEmpty()) txt("⚠️ $aviso", 15f, "#FFB74D")
             if (deVoz.isNotEmpty()) boton("DESCARGAR CEREBRO", if (baja) "#550000" else "#FF1A1A", 68) { error = DescargaCerebro.empezar(a, elegido) ?: ""; pintar() }
@@ -79,6 +79,7 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
 
     /** Los 3 cerebros de ULTRON CODE */
     private fun qwen() {
+        if (SinCode.fuera) return
         txt("Descargar ULTRON CODE", 20f, negrita = true, arriba = 22)
         txt("Dentro de tu celular: sin internet y para código.", 15f, "#DDDDDD", arriba = 2)
         for (q in ElegirCerebro.TODOS) boton(ElegirCerebro.letrero(a, q), ElegirCerebro.color(a, q), 66) { conQwen(q) }

@@ -26,7 +26,7 @@ object Cerebro {
     /** Lo que no fue comando: lo piensa y lo dice */
     fun preguntar(ctx: Context, t: String) {
         callar()
-        if (Nvidia.atender(ctx, t)) return      // NVIDIA → Groq → Gemini → Tavily → ULTRON CODE
+        if (Nvidia.atender(ctx, t)) return      // código: NVIDIA. Lo demás: Groq → Gemini → Tavily
         if (!GroqTurbo.prendido) { conLocal(ctx, t); return }
         if (!GroqTurbo.activo(ctx)) {
             if (Rescate.puede(ctx)) { Historial.agregar("user", t); Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo()) } else Rescate.sinGroq(ctx, t, yaEsta = false)
@@ -37,7 +37,7 @@ object Cerebro {
         GroqTurbo.preguntar(t) { r ->
             Historial.pensando = false
             val supo = r != null && Rescate.juzgar(t, r) == Rescate.Que.BIEN
-            if (!supo && Rescate.puede(ctx)) { Rescate.pasar(ctx, t, r, GroqTurbo.loUltimo()); return@preguntar }      // Groq → Gemini → Tavily → ULTRON CODE
+            if (!supo && Rescate.puede(ctx)) { Rescate.pasar(ctx, t, r, GroqTurbo.loUltimo()); return@preguntar }      // Groq → Gemini → Tavily
             if (r == null) { Rescate.sinGroq(ctx, t, yaEsta = true); return@preguntar }
             if (!supo) {
                 // No hay a quién pasársela: que por lo menos sepas qué ponerle
@@ -108,7 +108,7 @@ object Cerebro {
 
     fun usarGroq(ctx: Context): String {
         Nvidia.enVezDeGroq()?.let { return it }
-        if (GroqTurbo.key.isEmpty()) return "${yo()}, falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
+        if (GroqTurbo.key.isEmpty()) return "${yo()}, falta tu key de Groq. Pégala en Ajustes, en Keys."
         Ajustes.groqActivo = true
         if (!UltronBrainLocal.disponible(ctx)) Ajustes.sinCerebro = true      // ya tiene con qué pensar: no tapa el chat pidiendo la descarga
         GroqTurbo.olvidarFallas()

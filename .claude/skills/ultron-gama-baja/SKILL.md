@@ -3,6 +3,8 @@ name: ultron-gama-baja
 description: ULTRON en celes de gama baja sin que se trabe ni se cierre. Mira la RAM y baja el Qwen que ese cel aguanta. Usar cuando Sergio diga "modo gama baja", "ULTRON para gama baja", "cerebro ligero", o cuando algo del cerebro local deba correr en un cel de 2, 3, 4 o 6 GB.
 ---
 
+> Desde la 6.9.3 ULTRON CODE está apagado en la app (skill `ultron-v9`). Solo se vuelve a prender si el usuario lo pide.
+
 # ULTRON GAMA BAJA
 
 Primero la RAM, luego la descarga. El 7B nunca se baja a huevo.

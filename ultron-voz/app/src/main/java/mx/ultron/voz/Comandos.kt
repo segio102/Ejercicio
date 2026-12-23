@@ -323,7 +323,7 @@ object Comandos {
         CONTESTAR.find(c)?.let { m ->
             val n = NotisService.instancia
             val w = n?.ultimoWhats
-            // Nunca inventa destinatario: si el último chat no es alguien real (p. ej. Meta AI), es plática
+            // Nunca inventa destinatario: si el último chat no es alguien real (p. ej. un bot), es plática
             if (w != null && !destinatarioReal(w.quien)) return@let
             usuario()
             val msg = mensajeOriginal(original, m.groupValues[3])
@@ -640,10 +640,10 @@ object Comandos {
         preguntarArroba("¿Cuál es el @ de $quien en $red?")
     }
 
-    /** ¿Es alguien que de verdad existe? Contactos, Mis redes, o un número. "Meta AI" y otros bots, no. */
+    /** ¿Es alguien que de verdad existe? Contactos, Mis redes, o un número. Los bots, no. */
     private fun destinatarioReal(nombre: String): Boolean {
         val n = normalizar(nombre)
-        if (n.contains(Regex("\\b(meta ai|meta|ai|ia|bot|chatgpt|gemini)\\b"))) return false
+        if (n.contains(Regex("\\b(ai|ia|bot|chatgpt|gemini)\\b"))) return false
         if (nombre.count { it.isDigit() } >= 8) return true
         if (Contactos.buscar(nombre).isNotEmpty()) return true
         if (Redes.arroba(nombre, Redes.RED_IG) != null || Redes.arroba(nombre, Redes.RED_TT) != null) return true

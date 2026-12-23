@@ -3,6 +3,8 @@ name: cerebro-local-ultron
 description: ULTRON CODE, el cerebro local de ULTRON dentro del cel, sin internet, con Qwen y llama.cpp, para el Motorola G34. Tres cerebros: ligero 1.5B, mediano 4B (el de fábrica) y completo 7B. Crea, guarda y abre archivos. Usar cuando el usuario pida algo de "ULTRON CODE", el "cerebro local", "ULTRON Local", "Qwen", "descargar cerebro", "chat sin internet", "cerebro mediano", "guardar como archivo" o "ULTRON offline".
 ---
 
+> Desde la 6.9.3 ULTRON CODE está apagado en la app (skill `ultron-v9`). Solo se vuelve a prender si el usuario lo pide.
+
 # ULTRON CODE, EL CEREBRO LOCAL (Qwen dentro del cel)
 
 En la app se llama **ULTRON CODE**: local, sin internet, para código. El de Groq se llama **ULTRON**. ULTRON trae su propio cerebro: sin internet, sin key, sin PocketPal y sin compu.

@@ -37,8 +37,4 @@ Modelos por defecto, en este orden:
 Si un modelo falla o da 429, cambiar automáticamente
 
 ## Cómo está hecho
-- `Nvidia.kt`. El campo se arma en Ajustes > Keys con código, sin recursos nuevos. La key va cifrada en `Llaves` ("nvidia").
-- Modelos, prueba de la key y pausa sin internet: manda la skill `ultron-nvidia-meta`. Los de arriba ya no se usan.
-- Si un modelo falla o da 429 pasa al otro, y luego a Groq, Gemini, Tavily y ULTRON CODE.
-- Con la key puesta, NVIDIA contesta primero y recibe lo que se pregunta. "Usa Groq" o "usa cerebro local" la apaga.
-- Si se pega la key en el chat, se guarda y no se manda a ningún servicio.
+Manda la skill `ultron-v9`: NVIDIA solo hace código, su campo es igual a los de las otras keys, y los modelos de arriba ya no se usan.

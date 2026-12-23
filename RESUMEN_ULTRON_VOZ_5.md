@@ -2,7 +2,7 @@
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.9.2 (versionCode 44), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
+- **Versión actual:** 6.9.3 (versionCode 45), la "V4" con cerebro en el cel, Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -47,8 +47,9 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.8 | **Control de TV Vios por WiFi** (Android TV / Google TV, protocolo Android TV Remote v2, sin infrarrojo). `TvRed.kt`: mensajes, certificado propio y emparejamiento. `ControlTv.kt`: buscar, conexión, Wake-on-LAN y voz. `TvActivity.kt`: la pantalla del control. En Ajustes > TV, "Buscar TV": se elige la TV, se ingresa el código que muestra y queda guardada. |
 | 6.9 | **Canva y Diseños** (skill `.claude/skills/canva-ultron`; `Canva.kt` y `CanvaActivity.kt`). "Hazme un post para vender tacos a $25": prepara título, texto, llamado, colores e idea de imagen, copia el texto y abre Canva (la app, o canva.com si no está). Pregunta solo lo que falte. Nunca pone un precio ni una oferta que no se dijo. Botón "Canva / Diseños" en la pantalla principal: nuevo diseño, mis diseños y 3 colores del negocio. **El APK se armó sobre la 6.8 de Sergio que trae Bocinas, Alarmas e Internet, cuyo código no está en este repo** (`ultron-voz/parche/canva.sh`): no compilar un APK nuevo solo con este código, porque se perderían. |
 | 6.9 (42) | **Key vieja, NVIDIA y Modo Negocio con gráficas.** **Key vieja** (`KeyVieja.kt`): al instalar encima de una versión vieja, la key de Groq se pasa cifrada y se prueba. **NVIDIA** (`Nvidia.kt`): campo en Ajustes > Keys, solo pegar la key; contesta primero y si falla sigue Groq, Gemini, Tavily y ULTRON CODE. Nemotron 3.5 Lightning para platicar y Kimi K3.1 Pro para código y textos largos. **Modo Negocio** (`Jornada.kt`, `GraficaView.kt`): pregunta días, horas, ingreso y si es fijo; gráfica de barras de la semana, línea del mes y de todo; "voy a ganar" por semana y mes. La meta de ahorro y los gastos siguen abajo. |
-| 6.9.1 | **2 keys: NVIDIA para código y META para todo lo demás** (skill `.claude/skills/ultron-nvidia-meta`). ULTRON decide solo a quién le toca; "hazme el código y explícame" usa los dos. Si el que toca falla: Groq → Gemini. Con una key puesta ya no salen los botones de descarga. "Probar mis keys" hace una llamada real. Sin internet, la pregunta queda en pausa y se contesta sola al regresar, aunque se cierre ULTRON. |
+| 6.9.1 | **NVIDIA solo para código** y router: ULTRON decide solo a quién le toca. "Hazme el código y explícame" usa dos cerebros. Con una key puesta ya no salen los botones de descarga. "Probar mis keys" hace una llamada real. Sin internet, la pregunta queda en pausa y se contesta sola al regresar, aunque se cierre ULTRON. |
 | 6.9.2 | **Links clicables y cambio de cerebro en silencio** (`Enlaces.kt`). `[Ver set en Cults](https://…)` se ve como "Ver set en Cults" en azul y abre la página; cualquier `https://` suelto también. La voz dice el nombre, no la dirección. Las fuentes de Tavily son links reales de la búsqueda. Si un cerebro falla, el que sigue contesta sin avisar: solo se ve "Pensando…" y la respuesta. Si se va el internet: "Sin internet, en pausa. Guardé tu pregunta." |
+| 6.9.3 | **Todas las keys iguales y sin ULTRON CODE** (skill `.claude/skills/ultron-v9`). **Keys** (`Keys.kt`): NVIDIA, Groq, Gemini, Tavily y Fish Audio en una sola tarjeta hasta arriba de Ajustes, con el mismo diseño y un solo GUARDAR KEYS, que además las prueba. Se quitó el servicio que contestaba lo general en 6.9.1 y 6.9.2, y su key se borra del cel: ahora contesta Groq → Gemini → Tavily. Sin key de Groq contestan Gemini y Tavily. **ULTRON CODE** (`SinCode.kt`): fuera el botón, el switch, las descargas y sus comandos; si ya estaba descargado pregunta una vez si se borra. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -67,9 +68,9 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Escuela:** "hazme un cuestionario de historia"
 - **Imágenes:** "hazme una imagen de un dragón rojo", "dibújame…", y luego "otra vez" o "ponle lentes"; con una foto del 🖼, "hazla estilo ULTRON"
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
-- **ULTRON CODE:** "descarga ULTRON CODE", "usa ULTRON CODE", "usa ULTRON", "modo gama baja", "usa el cerebro ligero", "usa el cerebro mediano", "usa el cerebro completo", "crea un archivo juego.py", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo"
+- **Archivos:** "crea un archivo juego.py", "guárdalo como juego.py". ULTRON CODE ya no está (6.9.3); "borra ULTRON CODE" libera el espacio si lo habías descargado.
 - **Mi trabajo:** "hoy sí trabajé", "hoy no trabajé", "ayer sí trabajé", "¿cuánto voy a ganar esta semana?", "¿cuánto voy a ganar este mes?", "muéstrame mi gráfica", "ahora solo trabajo de lunes a viernes", "cambia mi ingreso a 600"
-- **NVIDIA:** "usa NVIDIA", "usa Groq", "crea un archivo juego.py", "guárdalo como juego.py", "usa meta", "probar mis keys", "borrar key de meta", "cancela las preguntas en pausa"
+- **NVIDIA:** "usa NVIDIA", "usa Groq", "crea un archivo juego.py", "guárdalo como juego.py", "probar mis keys", "borrar key de groq", "cancela las preguntas en pausa"
 - **Modo Negocio:** "activa el modo negocio", "hoy gasté 150 en comida", "ayer gasté 80", "hoy gané 500", "¿cuánto gasté hoy?", "¿cuánto llevo guardado?", "borra el último gasto", "cambia mi meta"
 - **TV:** "enciende la TV", "apaga la TV", "sube el volumen", "silencio", "sube canal", "inicio", "atrás en la TV", "flecha arriba", "abre Netflix en la TV", "escribe en la TV: gatos", "abre el control de la TV". "Atrás", "OK", "arriba" y "abajo" solos son para la TV hasta un minuto después de usarla
 - **Canva:** "hazme un post para vender tacos a $25", "hazme un flyer de oferta", "hazme un logo para Tacos Don Beto", "hazme un diseño para mi negocio", "abre Canva", "abre mis diseños"
@@ -88,9 +89,8 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - Keys de Gemini, Groq y Tavily: cifradas en el cel, nunca en el código ni en el log, y cada una solo viaja a su servicio.
 - Con el turbo prendido, tu pregunta va a Groq, y si no supo, a Gemini y a Tavily. En la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.
 - Diseñador: una captura solo se manda a Groq si pides revisarla o estás en modo diseñador.
-- ULTRON CODE: lo que escribes ahí no sale del cel. Solo la descarga usa internet, y pregunta antes de gastar datos.
-- Lo de código va a NVIDIA y lo demás a META, cada uno solo si pusiste su key. Las que quedan en pausa sin internet se guardan solo en el cel.
-- Modo Negocio: tus días, tu ingreso, tus gastos y tu meta se quedan en el cel. Lo que anotas ahí no se manda a NVIDIA, META, Groq, Gemini ni Tavily.
+- Lo de código va a NVIDIA y lo demás a Groq → Gemini → Tavily, cada uno solo si pusiste su key. Con la key de Groq apagada no sale nada a Gemini ni a Tavily. Las preguntas en pausa sin internet se guardan solo en el cel.
+- Modo Negocio: tus días, tu ingreso, tus gastos y tu meta se quedan en el cel. Lo que anotas ahí no se manda a NVIDIA, Groq, Gemini ni Tavily.
 - TV: todo va directo del cel a la TV por tu WiFi, cifrado y sin internet. La llave del emparejamiento se guarda cifrada en el cel.
 - El Anti-Robo es solo para tu cel:
   - Todo se ve en pantalla.
