@@ -14,7 +14,7 @@ Cómo leerlo:
 
 3. EL RESCATE: GROQ -> GEMINI -> TAVILY -> ULTRON CODE
 - Rescate.kt (NUEVO): ve si Groq no supo y le pasa la pregunta al que sigue
-- Gemini.kt y Tavily.kt (NUEVOS): hablan con cada servicio
+- Gemini.kt y Tavily.kt (NUEVOS): hablan con cada servicio. Tavily, con el JSON que pasó Sergio
 - Cerebro.kt, GroqTurbo.kt, UltronBrainLocal.kt y ChatLocal.kt: las conexiones
 
 SKILL ultron-gama-baja:
@@ -2586,10 +2586,10 @@ index 6e9869e..d291cd1 100644
              !Ajustes.skillVideo -> "✗ apagada"
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Tavily.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Tavily.kt
 new file mode 100644
-index 0000000..4a78731
+index 0000000..1da8378
 --- /dev/null
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Tavily.kt
-@@ -0,0 +1,45 @@
+@@ -0,0 +1,51 @@
 +package mx.ultron.voz
 +
 +import android.util.Log
@@ -2613,8 +2613,14 @@ index 0000000..4a78731
 +
 +    /** Fuera del hilo principal */
 +    fun buscar(pregunta: String): Hallado {
-+        val json = JSONObject().put("query", pregunta.take(380)).put("search_depth", "basic").put("include_answer", true).put("max_results", 5).toString()
-+        val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer ${Llaves.de(ID)}"), json, 20_000) }
++        val k = Llaves.de(ID)
++        val json = JSONObject().put("query", pregunta.take(380)).put("search_depth", "basic").put("max_results", 5).put("include_answer", true)
++        val conKey = JSONObject(json.toString()).put("api_key", k)
++        val r = try {
++            // La key va en el JSON. Si así no la acepta, va en el encabezado, como la manda su SDK.
++            val a = Red.postRapido(DIRECCION, emptyMap(), conKey.toString(), 20_000)
++            if (a.codigo in listOf(400, 401, 403, 422)) Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json.toString(), 20_000) else a
++        }
 +            catch (e: Exception) { Log.w("ULTRON", "Tavily sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Tavily") }
 +        if (r.codigo !in 200..299) {
 +            Log.w("ULTRON", "Tavily error ${r.codigo}")

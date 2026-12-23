@@ -21,8 +21,14 @@ object Tavily {
 
     /** Fuera del hilo principal */
     fun buscar(pregunta: String): Hallado {
-        val json = JSONObject().put("query", pregunta.take(380)).put("search_depth", "basic").put("include_answer", true).put("max_results", 5).toString()
-        val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer ${Llaves.de(ID)}"), json, 20_000) }
+        val k = Llaves.de(ID)
+        val json = JSONObject().put("query", pregunta.take(380)).put("search_depth", "basic").put("max_results", 5).put("include_answer", true)
+        val conKey = JSONObject(json.toString()).put("api_key", k)
+        val r = try {
+            // La key va en el JSON. Si así no la acepta, va en el encabezado, como la manda su SDK.
+            val a = Red.postRapido(DIRECCION, emptyMap(), conKey.toString(), 20_000)
+            if (a.codigo in listOf(400, 401, 403, 422)) Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json.toString(), 20_000) else a
+        }
             catch (e: Exception) { Log.w("ULTRON", "Tavily sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Tavily") }
         if (r.codigo !in 200..299) {
             Log.w("ULTRON", "Tavily error ${r.codigo}")
