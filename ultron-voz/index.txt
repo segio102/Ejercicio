@@ -2689,10 +2689,10 @@ index 377c79d..c9ffa41 100644
          }.start()
      }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/DisenoKit.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/DisenoKit.kt
-index 3b6c823..3f0fdf1 100644
+index 3b6c823..925d255 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/DisenoKit.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/DisenoKit.kt
-@@ -117,28 +117,28 @@ object DisenoKit {
+@@ -117,28 +117,31 @@ object DisenoKit {
  
      // ================= Lo que sabe el cerebro =================
      private const val ESTILO = "Estilo de Sergio: neon, cyberpunk, futurista, como Iron Man o ULTRON. Negro, azul eléctrico, morado y cyan. " +
@@ -2725,9 +2725,13 @@ index 3b6c823..3f0fdf1 100644
          (if (t == Tipo.LOGO) "; di cómo se ve" else "") + ")\n```${t.lengua}\nel código completo, sin cortar, máximo 130 renglones\n```\n" +
          "Si el mensaje no pide un diseño, contesta en una o dos frases sin código."
  
-     /** Para el 7B del cel: lo mismo pero cortito */
+-    /** Para el 7B del cel: lo mismo pero cortito */
 -    fun reglasCortas() = " Si te piden un diseño: $ESTILO$WEB_KIT Máximo 60 renglones. Al final, di en una frase qué le pusiste."
-+    fun reglasCortas() = " Si te piden un diseño: $ESTILO$WEB_KIT Máximo 60 renglones. Al final, di en una frase qué incluye."
++    /** Para los cerebros del cel: sin CSS propio. Con el kit entero, el 4B lo volvía a escribir y no acababa. */
++    fun reglasCortas() = " Si te piden un diseño: escribe un solo HTML corto, de máximo 45 renglones. El CSS ya está hecho: en <style> va solo $MARCA_CSS y nada más. No escribas CSS ni style=. " +
++        "Usa solo estas clases: sitio (todo adentro), titulo, neon, vidrio (tarjeta), pila, fila, rejilla, btn, btn linea, campo, chip. Textos del tema, en español, y emojis en lugar de imágenes. Sigue esta forma:\n" +
++        "```html\n<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<title>Panadería Sol</title>\n<style>$MARCA_CSS</style>\n</head>\n<body>\n<div class=\"sitio pila\">\n<h1 class=\"titulo\">Panadería Sol</h1>\n<p>Pan caliente todos los días</p>\n<a class=\"btn\">Pedir ahora</a>\n" +
++        "<div class=\"rejilla\">\n<div class=\"vidrio\"><h2 class=\"neon\">🥐 Cuernitos</h2><p>\$15</p></div>\n<div class=\"vidrio\"><h2 class=\"neon\">🎂 Pasteles</h2><p>\$250</p></div>\n</div>\n</div>\n</body>\n</html>\n```\nAl final, di en una frase qué incluye."
  }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/DisenoVista.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/DisenoVista.kt
 index c847da7..bfb341c 100644
