@@ -43,6 +43,7 @@ class ManualActivity : Activity() {
             "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
             "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
             "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
+            "Oye ULTRON, usa el cerebro local" to "abre el chat sin internet con Qwen 7B (hay que descargarlo antes)",
             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -135,6 +136,7 @@ class ManualActivity : Activity() {
             3 -> {
                 txt("4. TU CEREBRO", 20f, negrita = true)
                 txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablarte con la voz de Gojo, y la Key de Groq, para pensar más rápido (Turbo). Sin ellas uso la voz de tu cel y mi cerebro local.")
+                txt("¿Tu cel tiene 8 GB de RAM? En la pantalla principal está \"Descargar Cerebro Local\" (Qwen 7B, 4.68 GB): un chat aparte, sin internet, bueno para código chiquito e ideas.", 15f)
                 txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido), 15f, "#CCCCCC")
                 boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
                 boton("PONER EL TURBO GROQ") { irAjustes("groq") }

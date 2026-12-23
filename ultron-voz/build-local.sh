@@ -27,7 +27,7 @@ baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1
 
 rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/lib build/aar
 cp -r app/src/main/res/* build/res/
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="36" android:versionName="6.4">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="37" android:versionName="6.5">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
 javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
 unzip -p "$LIBS/litertlm.aar" classes.jar > build/aar/litertlm.jar
@@ -40,6 +40,7 @@ java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$F
 for a in $ABIS; do
   mkdir -p build/lib/$a
   unzip -qjo "$LIBS/litertlm.aar" "jni/$a/*.so" -d build/lib/$a; unzip -qjo "$LIBS/litert.aar" "jni/$a/*.so" -d build/lib/$a
+  cp app/src/main/jniLibs/$a/*.so build/lib/$a/ 2>/dev/null || echo "Sin llama.cpp para $a"      # el cerebro local: nativo/compila.sh
 done
 mkdir -p build/lib/armeabi-v7a && unzip -qjo "$LIBS/litert-api.aar" "jni/armeabi-v7a/*.so" -d build/lib/armeabi-v7a
 (cd build && zip -qj sin_firmar.apk dex/*.dex && zip -qr sin_firmar.apk lib)

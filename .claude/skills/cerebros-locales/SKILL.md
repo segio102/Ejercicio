@@ -1,11 +1,11 @@
 ---
 name: cerebros-locales
-description: Usar los 2 cerebros locales gratis de ULTRON, platicar + código, en pareja pesada o ligera, con Ollama, sin internet, sin keys. Usar cuando el usuario pida "cerebro local", "sin internet", "usa mi cerebro", "crea código local", "hazme una skill", "bajar cerebros".
+description: Los 2 cerebros locales de una COMPU con Ollama, platicar + código, en pareja pesada o ligera, sin keys. Usar solo si el usuario tiene compu y pide "bajar cerebros", "Ollama" o "los cerebros de mi compu". Para el "cerebro local" de ULTRON en el cel usa la skill cerebro-local-ultron.
 ---
 
 # CEREBROS LOCALES ULTRON - LAS 2 SKILLS JUNTAS
 
-Van en la compu, con Ollama. El ULTRON del cel trae su propio cerebro y no usa estos.
+Van en la compu, con Ollama. El ULTRON del cel trae su propio cerebro y no usa estos: para eso está `cerebro-local-ultron`.
 Internet solo se ocupa para bajarlos; después jalan sin internet.
 
 ## Regla #1: TÚ ELIGES CUÁLES INSTALAR, NUNCA ASUMAS

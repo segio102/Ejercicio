@@ -251,6 +251,9 @@ object Comandos {
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
 
+        // ----- "descarga el cerebro local", "usa Qwen", "hazme un código de…" -----
+        if (ChatLocal.comando(ctx, c, original)) return true
+
         // ----- "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" -----
         Cerebro.comando(ctx, c)?.let { usuario(); responder(it); return true }
 

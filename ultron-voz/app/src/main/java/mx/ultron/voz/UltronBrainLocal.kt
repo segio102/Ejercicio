@@ -84,6 +84,7 @@ object UltronBrainLocal {
     private fun prender(c: Context): Engine {
         motor?.let { return it }
         check(Ajustes.cargasMuertas < 2) { NO_ALCANZA }
+        if (!Cerebro7B.trabajando) Cerebro7B.dormir()      // el 7B y este juntos no caben
         estado = Estado.CARGANDO
         Ajustes.cargasMuertas++          // si el cel mata a ULTRON aquí, se queda apuntado
         try {

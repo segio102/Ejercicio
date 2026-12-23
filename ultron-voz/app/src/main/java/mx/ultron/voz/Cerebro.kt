@@ -64,6 +64,11 @@ object Cerebro {
             Comandos.responder(UltronComandos.sinCerebro(t))
             return
         }
+        if (Cerebro7B.trabajando) {      // los dos cerebros juntos no caben en la RAM
+            if (!yaEsta) Historial.agregar("user", t, local = true)
+            Comandos.responder("Espérame tantito, ${yo()}. Estoy contestando en el chat local.")
+            return
+        }
         if (!callado && !UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${yo()}. Espérame tantito.")
         UltronBrainLocal.preguntar(ctx, t, yaEsta) { r ->
             if (r != null) decir(r)
@@ -82,7 +87,7 @@ object Cerebro {
 
     fun simple(ctx: Context, sistema: String, texto: String, listo: (String?) -> Unit) {
         callar()         // la pregunta que estuviera pensando ya no cuenta
-        fun local() = if (localListo(ctx)) UltronBrainLocal.simple(ctx, sistema, texto, listo) else listo(null)
+        fun local() = if (localListo(ctx) && !Cerebro7B.trabajando) UltronBrainLocal.simple(ctx, sistema, texto, listo) else listo(null)
         if (GroqTurbo.activo(ctx)) GroqTurbo.simple(sistema, texto) { r -> if (r != null) listo(r) else local() } else local()
     }
 

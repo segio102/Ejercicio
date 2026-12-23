@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private lateinit var tapa: View
     private lateinit var pantalla: PantallaCerebro
     private val media by lazy { ChatMedia(this) }
+    private lateinit var panel7B: Panel7B
     private var yaSaludo = false
     private val relojR = Runnable { revisarCerebro() }
 
@@ -62,7 +63,8 @@ class MainActivity : Activity() {
         estadoCerebro = findViewById(R.id.estadoCerebro)
         puntito = findViewById(R.id.puntitoCerebro)
         tapa = findViewById(R.id.tapaCerebro)
-        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro)) { Ajustes.sinCerebro = true; revisarCerebro() }
+        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro), { Ajustes.sinCerebro = true; revisarCerebro(); panel7B.picar() }) { Ajustes.sinCerebro = true; revisarCerebro() }
+        panel7B = Panel7B(this)
         estadoCerebro.setOnClickListener {
             if (DescargaCerebro.activa()) Ajustes.sinCerebro = false      // ver cómo va
             else Ajustes.cargasMuertas = 0                                // no prendió: otra vez
@@ -125,6 +127,8 @@ class MainActivity : Activity() {
         Sistema.appVisible = true
         Historial.oyente(alCambiar)
         SkillVideo.retomar(this)      // ¿quedó un video en camino?
+        Descarga7B.retomar(this)      // ¿y el cerebro local a medio bajar?
+        panel7B.pintar()
         pintar()
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
@@ -142,12 +146,13 @@ class MainActivity : Activity() {
         estadoCerebro.removeCallbacks(relojR)
         val v = DescargaCerebro.avance(this)
         val hay = UltronBrainLocal.disponible(this) && v.paso == DescargaCerebro.Paso.LISTO
-        val pedir = !hay && !Ajustes.sinCerebro
+        val pedir = !hay && !Ajustes.sinCerebro && Descarga7B.paso(this) == Descarga7B.Paso.NADA
         tapa.visibility = if (pedir) View.VISIBLE else View.GONE
         if (pedir) pantalla.pintar()
         if (hay) {
             // Con el turbo prendido, el local duerme (no gasta memoria) y despierta solo si Groq falla
-            if (Cerebro.cual(this) == Cerebro.Cual.TURBO) { estadoCerebro.visibility = View.GONE; palido(false) } else despertarCerebro()
+            if (Cerebro.cual(this) == Cerebro.Cual.TURBO) { estadoCerebro.visibility = View.GONE; palido(false) }
+            else if (!Cerebro7B.trabajando) despertarCerebro()      // el 7B está contestando: los dos no caben
             return
         }
         yaSaludo = false
@@ -208,6 +213,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         Sistema.appVisible = false
         estadoCerebro.removeCallbacks(relojR)
+        panel7B.parar()
         try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
         Historial.quitarOyente(alCambiar)
         super.onPause()

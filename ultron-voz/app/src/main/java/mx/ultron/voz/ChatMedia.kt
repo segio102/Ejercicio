@@ -30,6 +30,21 @@ class ChatMedia(private val a: Activity) {
     companion object {
         const val PEDIR_FOTO = 42
         const val PEDIR_ALMACEN = 43
+        private const val RENGLONES = 60
+        private val CERCA = Regex("```[\\w+#.-]*[ \\t]*\\n?([\\s\\S]*?)(?:```|$)")
+
+        /** Parte un mensaje en (texto, ¿es código?) */
+        fun partes(t: String): List<Pair<String, Boolean>> {
+            val r = ArrayList<Pair<String, Boolean>>()
+            var i = 0
+            for (m in CERCA.findAll(t)) {
+                t.substring(i, m.range.first).trim().let { if (it.isNotEmpty()) r.add(it to false) }
+                m.groupValues[1].trim('\n').let { if (it.isNotBlank()) r.add(it to true) }
+                i = m.range.last + 1
+            }
+            if (i < t.length) t.substring(i).trim().let { if (it.isNotEmpty()) r.add(it to false) }
+            return r
+        }
         private val chicas = LruCache<String, Bitmap>(8)
     }
 
@@ -174,5 +189,21 @@ class ChatMedia(private val a: Activity) {
         }
     }
     /** Siempre es la misma tarjeta: el loto no vuelve a empezar cada vez que se pinta el chat */
+    /** Un código: letra de máquina, se recorre de lado, y su botón Copiar */
+    fun codigo(t: String): View = LinearLayout(a).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) }
+        val tira = android.widget.HorizontalScrollView(a).apply { setBackgroundColor(Color.parseColor("#0A0000")); redondear(this) }
+        // En el chat se ve el principio; Copiar se lleva todo
+        val renglones = t.lines()
+        val corto = renglones.take(RENGLONES).joinToString("\n").take(6000)
+        tira.addView(texto(corto + if (corto.length < t.length) "\n…" else "", "#FFD0D0", 13f).apply { typeface = android.graphics.Typeface.MONOSPACE; setPadding(px(12), px(10), px(12), px(10)); setTextIsSelectable(true) })
+        addView(tira, LinearLayout.LayoutParams(-1, -2))
+        addView(boton("Copiar" + if (corto.length < t.length) " todo (${renglones.size} renglones)" else "") {
+            a.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("código", t))
+            Toast.makeText(a, "Copiado", Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, px(48)))
+    }
+
     fun esperando(t: String): View { dicho.text = t; (espera.parent as? ViewGroup)?.removeView(espera); return espera }
 }

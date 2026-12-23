@@ -62,6 +62,19 @@ object Ajustes {
         get() = p.getBoolean("groq_activo", false)
         set(v) = p.edit().putBoolean("groq_activo", v).apply()
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
+    // ===== Cerebro local (Qwen 7B) =====
+    /** Se está bajando: si se corta o se apaga el cel, le sigue */
+    var bajando7B: Boolean
+        get() = p.getBoolean("bajando_7b", false)
+        set(v) = p.edit().putBoolean("bajando_7b", v).apply()
+    /** Dijiste que sí gastara tus datos en la descarga */
+    var datos7B: Boolean
+        get() = p.getBoolean("datos_7b", false)
+        set(v) = p.edit().putBoolean("datos_7b", v).apply()
+    /** Prendido mientras piensa: si al abrir sigue así, Android cerró ULTRON */
+    var pensando7B: Boolean
+        get() = p.getBoolean("pensando_7b", false)
+        set(v) = p.edit().putBoolean("pensando_7b", v).apply()
     /** Ajustes > Skills. Prendidas de fábrica: solo trabajan cuando les pides algo. */
     var skillImagen: Boolean
         get() = p.getBoolean("skill_imagen", true)

@@ -13,7 +13,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 /** "ULTRON no tiene cerebro todavía": elegir, descargar y ver cómo va. Sale en vez del chat. */
-class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, private val sinCerebro: () -> Unit) {
+class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, private val con7B: () -> Unit, private val sinCerebro: () -> Unit) {
     private val dp = a.resources.displayMetrics.density
     private var elegido = ModeloCerebro.recomendado(a)
     private var error = ""
@@ -66,6 +66,8 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
             for (x in ModeloCerebro.values()) opcion(x)
             if (aviso.isNotEmpty()) txt("⚠️ $aviso", 15f, "#FFB74D")
             boton("DESCARGAR CEREBRO", "#FF1A1A", 68) { error = DescargaCerebro.empezar(a, elegido) ?: ""; pintar() }
+            txt("¿Tu cel tiene 8 GB de RAM? También hay uno más grande, para código:", 15f, "#DDDDDD")
+            boton("Descargar Cerebro Local", "#550000", 60) { con7B() }
         }
         txt("No necesita key. No se conecta a internet. Todo se queda en tu cel.", 14f, "#AAAAAA")
         boton("USAR MODO SIN CEREBRO", "#330000", 56) { sinCerebro() }

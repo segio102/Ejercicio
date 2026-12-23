@@ -36,6 +36,10 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Bajar el cerebro local (4.68 GB) aunque salgas de ULTRON o se apague la pantalla -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Pantalla de bloqueo: vibra poquito al pulsar cada tecla -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Pantalla de bloqueo: desbloquear con tu cara / huella (la biometría de Android, sin fotos) -->
@@ -98,6 +102,18 @@
             android:exported="true"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- ULTRON Local (Qwen 7B): el chat sin internet -->
+        <activity
+            android:name=".ChatLocalActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+        <service
+            android:name=".Descarga7BService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
         <activity
