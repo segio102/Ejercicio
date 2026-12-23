@@ -170,12 +170,13 @@ class MainActivity : Activity() {
 
     /** Arriba del chat: 🟢 TURBO GROQ o 🔵 CEREBRO LOCAL */
     private fun pintarPuntito() {
+        if (Nvidia.cambioLetrero()) cerebroVisto = null
         val cual = Cerebro.cual(this)
         val q = Cerebro7B.activo(this)
         if (cual == cerebroVisto && q == qwenVisto) return
         qwenVisto = q
         val (texto, color) = when (cual) {
-            Cerebro.Cual.TURBO -> "TURBO GROQ" to "#2ECC71"
+            Cerebro.Cual.TURBO -> Nvidia.letrero() to "#2ECC71"
             Cerebro.Cual.LOCAL -> "CEREBRO LOCAL" to "#3D9BFF"
             Cerebro.Cual.NINGUNO -> if (q != null) "QWEN ${q.corto}" to "#3D9BFF" else "SIN CEREBRO" to "#888888"
         }

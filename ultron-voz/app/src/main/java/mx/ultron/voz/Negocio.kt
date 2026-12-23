@@ -69,13 +69,18 @@ object Negocio {
             put("plan", JSONObject().put("ingreso", p.ingreso).put("gasto", p.gasto).put("meta", p.meta).put("paraQue", p.paraQue).put("fecha", p.fecha).put("dia", p.dia).put("inicial", p.inicial).put("desde", p.desde))
         }
         programar(ctx)
+        Jornada.mismoIngreso(p.ingreso)
     }
     /** Ya no pregunta en la noche. Tus datos se quedan. */
     fun desactivar(ctx: Context) { guardar { put("activo", false) }; Tareas.cancelar(ctx, TIPO) }
+    /** Lo cambiaste en tus días de trabajo: que la meta use el mismo */
+    fun mismoIngreso(c: Long) { if (plan != null && plan!!.ingreso != c) guardar { getJSONObject("plan").put("ingreso", c) } }
+    /** Si ese día ya tenía su ingreso anotado, que diga lo mismo que la gráfica */
+    fun corregirIngreso(clave: String, c: Long) { dia(clave)?.takeIf { it.ingreso != null }?.let { it.ingreso = c; poner(it) } }
     fun borrarRegistros() = guardar { remove("dias"); remove("ultimo") }
 
     // ================= Las cuentas =================
-    fun ingreso(d: Dia) = d.ingreso ?: plan?.ingreso ?: 0
+    fun ingreso(d: Dia) = d.ingreso ?: Jornada.marcado(d.clave) ?: plan?.ingreso ?: 0
     fun gasto(d: Dia) = d.gastos.sumOf { it.monto }
     fun ahorro(d: Dia) = ingreso(d) - gasto(d)
     fun guardado() = (plan?.inicial ?: 0) + dias().sumOf { ahorro(it) }
@@ -155,6 +160,7 @@ object Negocio {
         val d = dia(clave) ?: Dia(clave)
         d.ingreso = if (sumar) ingreso(d) + monto else monto
         poner(d)
+        if (Jornada.lista) Jornada.poner(clave, d.ingreso!!)
         val c = cuando(clave)
         return Tono.di("Registrado. Ingreso de $c: ${pesos(ingreso(d))}. Ahorro de $c: ${pesos(ahorro(d))}. ${barra()}.", "Anotado, compa: $c ganaste ${pesos(ingreso(d))}, te guardas ${pesos(ahorro(d))}. ${barra()}.")
     }
@@ -262,6 +268,8 @@ object Negocio {
     private val CIERRA = Regex("$SALUDO(?:desactiva|apaga|quita|cierra|sal\\s+de|sal\\s+del|termina)\\s+$MODO$")
     const val APAGADO = "El Modo Negocio no está activado. Actívelo con el botón MODO NEGOCIO para registrar gastos."
 
+    private const val SIN_META = "Para anotar gastos, pon tu meta de ahorro en Modo Negocio."
+
     private fun claveDe(d: String) = when (d) { "ayer" -> hace(1); "antier", "anteayer" -> hace(2); else -> clave() }
 
     /** "gasté 100 en comida y 50 en camiones hoy" → el día y sus gastos. null = no dice cuánto. */
@@ -284,25 +292,30 @@ object Negocio {
     fun comando(ctx: Context, original: String): String? {
         val t = original.lowercase(Locale.ROOT).replace(Regex("[¿?¡!\"]"), " ").replace(Regex("\\s+"), " ").trim().trimEnd('.', ',')
         if (t.matches(ABRE)) return abrir(ctx, cambiar = "meta" in t)
+        Jornada.comando(ctx, original)?.let { return it }
         if (t.matches(CIERRA)) {
+            if (!activo && Jornada.lista) return "No hay una meta de ahorro activa. Tus días y tu gráfica siguen guardados."
             if (!activo) return Tono.di("El Modo Negocio no está activado.", "Ni está prendido, compa.")
             desactivar(ctx)
             return Tono.di("Modo Negocio desactivado. Sus datos quedan guardados.", "Listo, compa. Apagué el modo negocio, tus datos se quedan guardados.")
         }
         val gastos = gastosDe(t)
         val si = activo
-        if (gastos != null) return if (si) anotarGastos(gastos.first, gastos.second) else if ("pagu" in t) null else APAGADO
-        if (!si) return null
-        NADA.find(t)?.let { return anotarGastos(claveDe(it.groupValues[1] + it.groupValues[2]), listOf(Gasto(0, ""))) }
-        NO_GANE.find(t)?.let { return anotarIngreso(claveDe(it.groupValues[1] + it.groupValues[2]), 0, false) }
+        if (gastos != null) return if (si) anotarGastos(gastos.first, gastos.second) else if ("pagu" in t) null else if (Jornada.lista) SIN_META else APAGADO
+        val jornada = Jornada.lista
+        if (!si && !jornada) return null
+        if (si) NADA.find(t)?.let { return anotarGastos(claveDe(it.groupValues[1] + it.groupValues[2]), listOf(Gasto(0, ""))) }
+        NO_GANE.find(t)?.let { return anotarIngreso(claveDe(it.groupValues[1] + it.groupValues[2]).let { k -> if (jornada) return Jornada.marcarYDecir(k, false); k }, 0, false) }
         GANE.find(conNumeros(t))?.let { m ->
             var extra = m.groupValues[4]; var dia = m.groupValues[1]
             val c = centavos(m.groupValues[3]) ?: return null
             Regex("\\s*($DIA)$").find(extra)?.let { dia = it.groupValues[1]; extra = extra.substring(0, it.range.first) }
             val k = claveDe(dia)
             val sumar = "extra" in m.groupValues[2] || extra.isNotEmpty() && !Regex("(trabajo|chamba|negocio)$").containsMatchIn(extra) || !m.groupValues[2].startsWith("gan") && dia(k)?.ingreso != null
+            if (!si) return Jornada.anotar(k, c, if (m.groupValues[2].startsWith("gan")) sumar else sumar || Jornada.ganado(k) != null)
             return anotarIngreso(k, c, sumar)
         }
+        if (!si) return null
         if (t.matches(CUANTO_GASTE)) {
             val d = dia(clave()) ?: return "$FALTA_ANOTAR ${progreso()}"
             return reporte() + if (d.gastos.size < 2) "" else Tono.di(" Detalle: ", " Se te fue en: ") + d.gastos.joinToString(", ") { pesos(it.monto) + if (it.en.isEmpty()) "" else " en ${it.en}" } + "."
@@ -316,9 +329,9 @@ object Negocio {
     private fun abrir(ctx: Context, cambiar: Boolean): String {
         val hay = activo
         val i = Intent(ctx, NegocioActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (cambiar && hay) i.putExtra("cambiar", true)
+        if (cambiar) i.putExtra("cambiar", true)
         if (Sistema.abrir(ctx, i, "Modo Negocio", avisar = false) != Sistema.ABIERTA) return ""
-        return if (!hay || cambiar) "" else reporte()      // sin plan, la pantalla hace las preguntas
+        return if (cambiar || !Jornada.lista) "" else Jornada.deSemana() + if (hay) " ${progreso()}" else ""      // sin tus días, la pantalla hace las preguntas
     }
 
     // ================= Todas las noches =================

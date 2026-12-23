@@ -1,6 +1,6 @@
 #!/bin/bash
-# Mete la skill Canva en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
-# Solo cambia: Comandos (1 llamada), MainActivity (1 llamada), el manifest (la pantalla y la versión) y agrega un dex con Canva.
+# Mete las skills Canva, NVIDIA y Modo Negocio con gráficas, y el rescate de la key vieja de Groq, en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
+# Solo cambia: Comandos, MainActivity, Ajustes, AjustesActivity, Cerebro y ChatLocal (llamadas sueltas), el manifest (la pantalla y la versión) y agrega un dex con Canva, KeyVieja y Nvidia.
 # Uso: canva.sh BASE.apk SALIDA.apk   (primero corre build-local.sh: de ahí salen las clases de Canva)
 set -e
 BASE=$(realpath "$1"); SALE=$(realpath -m "$2"); AQUI=$(cd "$(dirname "$0")/.." && pwd)
@@ -39,13 +39,38 @@ cambia(a,r'(    invoke-static/range \{p0 \.\. p0\}, Lmx/ultron/voz/hogar/Disposi
     invoke-virtual {p1, v0}, Lmx/ultron/voz/Canva;->principal(Landroid/app/Activity;)V
 
 '''+m[1])
+# La key de Groq de las versiones viejas se pasa cifrada antes de que Ajustes la borre
+j=glob.glob(u+'/smali*/mx/ultron/voz/Ajustes.smali')[0]
+cambia(j,r'(\.method private final quitarElevenLabs\(\)V\n\s*\.locals \d+\n)',lambda m:m[1]+'''
+    sget-object v0, Lmx/ultron/voz/KeyVieja;->INSTANCE:Lmx/ultron/voz/KeyVieja;
+
+    invoke-virtual {v0}, Lmx/ultron/voz/KeyVieja;->rescatar()V
+''')
+# NVIDIA: contesta antes que Groq
+N='Lmx/ultron/voz/Nvidia;'
+S=lambda reg:'    sget-object %s, %s->INSTANCE:%s\n\n'%(reg,N,N)
+b=glob.glob(u+'/smali*/mx/ultron/voz/Cerebro.smali')[0]; X='Landroid/content/Context;'; T='Ljava/lang/String;'
+def entrada(f,firma,codigo): cambia(f,r'(\.method [^\n]*'+re.escape(firma)+r'\n\s*\.locals [1-9]\d*\n)',lambda m:m[1]+'\n'+codigo)
+def da(regs,llama,si): return S('v0')+'    invoke-virtual {v0, %s}, %s->%s\n\n    %s v0\n\n    if-eqz v0, :nvidia_no\n\n    %s\n\n    :nvidia_no\n'%(regs,N,llama,'move-result' if llama.endswith('Z') else 'move-result-object',si)
+entrada(b,' callar()V',S('v0')+'    invoke-virtual {v0}, %s->callar()V\n'%N)
+entrada(b,' comando(%s%s)%s'%(X,T,T),da('p1, p2','comando(%s%s)%s'%(X,T,T),'return-object v0'))
+entrada(b,' usarGroq(%s)%s'%(X,T),da('p1','enVezDeGroq()'+T,'return-object v0').replace('{v0, p1}','{v0}'))
+cambia(b,r'(\.method public final preguntar\(Landroid/content/Context;Ljava/lang/String;\)V\n(?:(?!\.end method).*\n)*?    invoke-virtual \{p0\}, Lmx/ultron/voz/Cerebro;->callar\(\)V\n)',lambda m:m[1]+'\n'+da('p1, p2','atender(%s%s)Z'%(X,T),'return-void'))
+def ogroq(f,antes=''): cambia(f,'('+antes+r')    sget-object (\w+), Lmx/ultron/voz/GroqTurbo;->INSTANCE:Lmx/ultron/voz/GroqTurbo;\n\s*invoke-virtual \{\2, (\w+)\}, Lmx/ultron/voz/GroqTurbo;->activo\(Landroid/content/Context;\)Z\n',lambda m:m[1]+S(m[2])+'    invoke-virtual {%s, %s}, %s->oGroq(%s)Z\n'%(m[2],m[3],N,X))
+ogroq(b,r'\.method public final cual\([^\n]*\n\s*\.locals \d+\n\s*(?:\.line \d+\n)?'); ogroq(glob.glob(u+'/smali*/mx/ultron/voz/ChatLocal.smali')[0])
+cambia(a,r'    const-string (\w+), "TURBO GROQ"\n',lambda m:S(m[1])+'    invoke-virtual {%s}, %s->letrero()%s\n\n    move-result-object %s\n'%(m[1],N,T,m[1]))
+entrada(a,' pintarPuntito()V',S('v0')+'    invoke-virtual {v0}, %s->cambioLetrero()Z\n\n    move-result v0\n\n    if-eqz v0, :nvidia_no\n\n    const/4 v0, 0x0\n\n    iput-object v0, p0, Lmx/ultron/voz/MainActivity;->cerebroVisto:Lmx/ultron/voz/Cerebro$Cual;\n\n    :nvidia_no\n'%N)
+cambia(glob.glob(u+'/smali*/mx/ultron/voz/AjustesActivity.smali')[0],r'(const-string v3, "tavily"\n(?:(?!\.end method).*\n)*?    invoke-direct/range \{v0 \.\. v8\}, Lmx/ultron/voz/KeyAjustes;-><init>[^\n]*\n)(\s*const p1,)',lambda m:m[1]+'\n'+S('p1')+'    invoke-virtual {p1, p0}, %s->ajustes(Landroid/app/Activity;)V\n\n'%N+(S('p1')+'    invoke-virtual {p1, p0}, %s->ajustes(Landroid/app/Activity;)V\n'%N).replace('Nvidia','Jornada')+m[2])
+# Modo Negocio: se cambia completo por el de este repo (era idéntico al del APK 6.8)
+import os
+for x in glob.glob(u+'/smali*/mx/ultron/voz/Negocio*.smali'): os.remove(x)
 m=u+'/AndroidManifest.xml'
 cambia(m,r'(<activity [^>]*android:name="\.NegocioActivity"[^>]*/>)',lambda x:x[1]+'\n        '+x[1].replace('.NegocioActivity','.CanvaActivity').replace('Modo Negocio','Canva y diseños'))
-y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 41',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
+y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 42',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
 P
 java -jar "$APKTOOL" b -q -o "$W/b.apk" "$W/u"
 mkdir "$W/d" "$W/x"
-java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class
+java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class "$AQUI"/build/obj/mx/ultron/voz/KeyVieja*.class "$AQUI"/build/obj/mx/ultron/voz/Nvidia*.class "$AQUI"/build/obj/mx/ultron/voz/{Negocio,Jornada,GraficaView}*.class
 unzip -q "$W/b.apk" AndroidManifest.xml classes.dex -d "$W/x"
 cp "$W/d/classes.dex" "$W/x/classes3.dex"
 unzip -l "$BASE" | grep -q classes3.dex && { echo "El APK ya trae classes3.dex"; exit 1; }

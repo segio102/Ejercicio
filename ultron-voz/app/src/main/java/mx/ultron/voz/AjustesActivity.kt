@@ -36,6 +36,9 @@ class AjustesActivity : Activity() {
         KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
             "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
 
+        Nvidia.ajustes(this)
+        Jornada.ajustes(this)
+
         // ===== TV =====
         findViewById<Button>(R.id.btnBuscarTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java).putExtra("buscar", true)) }
         findViewById<Button>(R.id.btnControlTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java)) }

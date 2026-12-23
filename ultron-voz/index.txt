@@ -1,736 +1,1460 @@
-ULTRON Voz 6.9 - PARCHE DESDE 6.8 (solo cambios, NO archivos completos)
+ULTRON Voz 6.9 (42) - PARCHE DESDE LA 6.9 CON CANVA (41) (solo cambios, NO archivos completos)
 
 Cómo leerlo:
 - Las líneas con + se agregan y las que tienen - se quitan.
 
-SKILL CANVA:
-- Canva.kt (NUEVO): entiende el pedido, pregunta lo que falte, prepara el diseño, copia el texto y abre Canva
-- CanvaActivity.kt (NUEVO): la pantalla Canva y Diseños
-- Comandos.kt y MainActivity.kt: una línea cada uno, para la voz y el botón
-- AndroidManifest.xml: la pantalla nueva
-- parche/canva.sh (NUEVO): mete Canva en el APK que ya trae Bocinas, Alarmas e Internet
-- .claude/skills/canva-ultron/SKILL.md (NUEVO)
+MODO NEGOCIO CON GRÁFICAS:
+- Jornada.kt (NUEVO): días, horas, ingreso, cuentas de semana y mes, voz y la tarjeta en Ajustes
+- GraficaView.kt (NUEVO): barras de la semana, línea del mes y de todo
+- NegocioActivity.kt y Negocio.kt: las 4 preguntas y la pantalla nueva; la meta y los gastos siguen abajo
 
-TV, Bocinas, Alarmas, Internet y Negocio no se tocaron. Ninguna key va en el código.
+NVIDIA, SOLO CON KEY:
+- Nvidia.kt (NUEVO), y sus ganchos en Cerebro.kt, ChatLocal.kt, MainActivity.kt y AjustesActivity.kt
 
-diff --git a/.claude/skills/canva-ultron/SKILL.md b/.claude/skills/canva-ultron/SKILL.md
+KEY VIEJA:
+- KeyVieja.kt (NUEVO) y una línea en Ajustes.kt
+
+- parche/canva.sh: mete todo en el APK que ya trae Bocinas, Alarmas e Internet
+- .claude/skills: apk-key-ultron, nvidia-ultron y negocio-ultron (NUEVAS)
+
+TV, Bocinas, Alarmas, Internet y Canva no se tocaron. Ninguna key va en el código.
+
+diff --git a/.claude/skills/apk-key-ultron/SKILL.md b/.claude/skills/apk-key-ultron/SKILL.md
 new file mode 100644
-index 0000000..4f2e41c
+index 0000000..8705ce7
 --- /dev/null
-+++ b/.claude/skills/canva-ultron/SKILL.md
-@@ -0,0 +1,70 @@
++++ b/.claude/skills/apk-key-ultron/SKILL.md
+@@ -0,0 +1,45 @@
 +---
-+name: canva-ultron
-+description: ULTRON crea diseños en Canva. Usar cuando el usuario pida "hazme un diseño", "hazme un flyer", "hazme un post", "hazme un logo", "diseño para mi negocio", "abre Canva".
++name: apk-key-ultron
++description: ULTRON usa la key que ya está guardada en el archivo del APK. Usar cuando el usuario diga "pon la key del APK", "usa la key antigua", "usa mi key de antes".
 +---
 +
-+# CANVA ULTRON
++# APK KEY ULTRON - USAR LA KEY ANTIGUA DEL ARCHIVO
 +
-+## Función principal
-+ULTRON crea diseños para el negocio del usuario usando Canva, sin que el usuario tenga que pensar qué poner.
++## Objetivo
++ULTRON debe usar la key que el usuario YA tiene guardada en su archivo del APK anterior.
++NO generar una key nueva. NO pedir que saque otra. NO pedir que descargue nada.
 +
-+## Tipos de diseño que puede hacer
-+- Post para Instagram / Facebook / WhatsApp
-+- Flyer / Anuncio para negocio
-+- Historia
-+- Logo sencillo
-+- Menú / Precios
-+- Portada
++## Cómo poner la key
++1. Abrir el archivo que el usuario ya tiene, el de la versión anterior del APK.
++2. Buscar ahí la key antigua que ya estaba funcionando.
++3. Copiar esa key tal cual a la nueva versión 6.9.
++4. Guardarla en Ajustes > Keys, en el campo que corresponda:
++   - Si era NVIDIA: campo NVIDIA Key
++   - Si era Groq: campo Groq Key
++   - Si era Gemini: campo Gemini Key
 +
-+## Cómo funciona
-+1. Usuario dice: "ULTRON, hazme un diseño para [mi negocio] de [promoción]"
-+   Ejemplo: "Hazme un post para vender tacos a $25"
++## Reglas importantes
++- NUNCA mostrar la key completa en pantalla ni en el chat. Solo mostrar así: nvapi-****1234 o gsk_****1234
++- Guardar la key en local, encriptada.
++- No borrar la key antigua hasta que la nueva APK ya esté probada y funcionando.
++- Si la key antigua ya no funciona, avisar: "Tu key antigua ya no jala, genera una nueva en la página oficial y pégala aquí" y no inventar otra.
++- No pedir descargar modelos, ni NIM, ni Docker, ni nada. Solo usar la key.
 +
-+2. ULTRON pregunta solo 3 cosas si faltan:
-+   - ¿Para qué es? (post, flyer, historia)
-+   - ¿Qué quieres que diga? (texto principal)
-+   - ¿Qué colores? Si no dice, usa los colores del negocio guardados.
++## Conexión
++- Si es NVIDIA: Base URL https://integrate.api.nvidia.com/v1
++- Si es Groq: Base URL https://api.groq.com/openai/v1
++- Si es Gemini: Usar su endpoint de Google AI Studio
++- Modelo principal para NVIDIA: nvidia/nemotron-3.5-lightning-30b-a3b
++- Respaldo automático: si falla, pasar a Groq, luego a Gemini, sin dejar a ULTRON sin respuesta.
 +
-+3. ULTRON genera:
-+   - Título grande y llamativo
-+   - Texto corto para vender
-+   - Llamado a la acción: "Pide por WhatsApp", "Visítanos hoy"
-+   - Paleta de colores
-+   - Sugerencia de imagen
++## Respuesta para el usuario
++Cuando ya quede puesta, decir:
++"Listo. Ya puse tu key antigua del APK. No tienes que hacer nada más, ya jala con esa."
 +
-+4. ULTRON abre Canva:
-+   - Si Canva está instalada, abre la app en "Crear diseño" con el tamaño correcto.
-+   - Si no está instalada, abre canva.com en el navegador.
-+   - Muestra el texto ya copiado para pegar: "Ya te dejé el texto copiado. Solo pégalo en Canva."
-+
-+## Frases de voz
-+- "ULTRON, hazme un diseño para mi negocio"
-+- "ULTRON, hazme un flyer de oferta"
-+- "ULTRON, hazme un post para Instagram"
-+- "ULTRON, hazme un logo para [nombre]"
-+
-+Respuestas:
-+- "Listo. Te preparé un post para Instagram. Título: [Título]. Texto: [Texto]. Ya te abrí Canva, solo pega el texto."
-+- "¿Qué tamaño quieres? ¿Post, historia o flyer?"
-+
-+## Pantalla en ULTRON
-+En pantalla principal > Botón Canva / Diseños:
-+- Botón: "Nuevo diseño"
-+- Guardar mis diseños: Título, texto, colores, fecha
-+- Botón: "Abrir en Canva"
-+- Mis colores del negocio: guardar 3 colores para usar siempre
-+
-+## Reglas
-+- Nunca inventar precios. Usar solo los que el usuario diga.
-+- Texto corto, grande, fácil de leer. Sin mucho texto.
-+- Tono profesional, sin slang.
-+- Si Canva pide iniciar sesión, avisar: "Inicia sesión en Canva para continuar."
-+- No tocar TV, Bocinas, Alarma, Internet ni Negocio.
++Entrega: APK 6.9 con la key antigua del archivo ya puesta y funcionando, sin tocar TV, Bocinas, Alarma, Internet, Negocio ni Canva.
 +
 +## Cómo está hecho
-+- `Canva.kt` (qué dices, qué se escribe, cómo se abre) y `CanvaActivity.kt` (la pantalla). Lo suyo se guarda aparte, en las preferencias "canva".
-+- Comandos.kt lo llama antes que a Negocio y al diseñador; MainActivity pone el botón con `Canva.principal(this)`.
-+- Lo que sigue siendo de otras skills: "modo diseñador", páginas, pantallas de app, tarjetas y todo lo neon (disenador-ultron); "logo de un dragón" (imagen con IA); "una historia de terror" (cuento).
-+- Si el cerebro pone una cifra o una oferta que el usuario no dijo, su texto se tira y sale el de `deFabrica`.
-+- ULTRON no puede ver si Canva pide sesión: lo avisa la primera vez que la abre.
-+- El código de Bocinas, Alarmas e Internet no está en el repo. Para no perderlos, el APK se hace metiendo Canva en el último APK del usuario: `ultron-voz/parche/canva.sh`.
-diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
-index b9e44d3..97c28b8 100644
---- a/ultron-voz/app/src/main/AndroidManifest.xml
-+++ b/ultron-voz/app/src/main/AndroidManifest.xml
-@@ -127,6 +127,14 @@
-             android:screenOrientation="portrait"
-             android:windowSoftInputMode="adjustResize" />
- 
-+        <activity
-+            android:name=".CanvaActivity"
-+            android:exported="false"
-+            android:label="Canva y diseños"
-+            android:launchMode="singleTop"
-+            android:screenOrientation="portrait"
-+            android:windowSoftInputMode="adjustResize" />
-+
-         <activity
-             android:name=".ManualActivity"
-             android:exported="false"
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Canva.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Canva.kt
++- `KeyVieja.kt`. La key nunca estuvo dentro del APK: ULTRON la guarda en la memoria del cel. Por eso no se copia del archivo, se pasa sola al instalar la versión nueva encima de la vieja.
++- La única key que las versiones viejas guardaban sin cifrar es la de Groq (`key_groq`). Al abrir la nueva se cifra en el Android Keystore, se prueba y se avisa. Si no se puede cifrar, se aparta en `key_groq_pendiente` y no se pierde. Si ya hay una key puesta, no la pisa.
++- Instalar encima solo sirve si el APK viejo y el nuevo tienen la misma firma. Si hay que desinstalar, Android borra las keys y hay que pegarlas otra vez.
++- No meter keys en el APK ni en el repo: cualquiera que tenga el archivo podría sacarlas.
+diff --git a/.claude/skills/negocio-ultron/SKILL.md b/.claude/skills/negocio-ultron/SKILL.md
 new file mode 100644
-index 0000000..8965bd9
+index 0000000..2297d9b
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Canva.kt
-@@ -0,0 +1,328 @@
++++ b/.claude/skills/negocio-ultron/SKILL.md
+@@ -0,0 +1,95 @@
++---
++name: negocio-ultron
++description: Modo Negocio de ULTRON. Usar cuando el usuario diga "modo negocio", "negocio", "cuánto gano", "días que puedo trabajar", "mi ingreso", "cuánto gano al día", "gráfica", "cómo voy".
++---
++
++# MODO NEGOCIO ULTRON
++
++## Objetivo
++Que ULTRON sepa qué días puedes trabajar y cuánto ganas al día, para que te organice y te diga cuánto vas a ganar a la semana y al mes, con gráfica.
++
++## Primera vez que se abre
++ULTRON debe preguntar, una por una, no todo junto:
++1. "¿Qué días sí puedes trabajar? Dime como: Lunes a Sábado, o solo Lunes, Miércoles y Viernes"
++2. "¿Cuántas horas trabajas al día?"
++3. "¿Cuánto ganas al día más o menos? Puede ser aproximado, como $300, $500, $800"
++4. "¿Trabajas en algo fijo o varía?"
++
++Guardar eso en Ajustes > Negocio. No volver a preguntar cada vez.
++
++## Pantalla de Negocio en ULTRON
++Mostrar así:
++- Días que trabajo: [Lunes, Martes, Miércoles, Jueves, Viernes, Sábado]
++- Días de descanso: [Domingo]
++- Horas al día: [8]
++- Ingreso diario aproximado: [$___]
++- Esta semana voy a ganar: [$___] - calculado solo
++- Este mes voy a ganar: [$___] - calculado solo
++
++Botones:
++- [Editar mis días]
++- [Editar mi ingreso]
++- [Hoy sí trabajé] / [Hoy no trabajé]
++
++## GRÁFICA DE INGRESOS - OBLIGATORIA
++Arriba de la pantalla de Negocio, poner una gráfica grande y fácil de ver.
++
++### Gráfica 1: Esta semana
++- Tipo: Gráfica de barras, 7 barras, una por día: LUN MAR MIE JUE VIE SAB DOM
++- Si trabajó ese día: barra verde alta con el monto, ej. $500
++- Si no trabajó: barra gris chiquita en $0
++- Si es día futuro: barra gris clarita con "?"
++- Abajo de la gráfica: "Llevas $____ esta semana de $____ que esperabas"
++
++### Gráfica 2: Este mes
++- Tipo: Gráfica de línea que sube cada día
++- Cada día que trabaja, la línea sube. Si no trabaja, queda plana.
++- Botones para cambiar: [Semana] [Mes] [Todo]
++- Cuando le pica a una barra o a un punto, mostrar: "Martes 23: $500 - Sí trabajaste"
++
++### Colores
++- Verde: día trabajado / dinero ganado
++- Gris: día no trabajado / $0
++- Amarillo: día de hoy
++- Fondo oscuro como todo ULTRON, letras blancas grandes
++
++## Cómo calcula ULTRON
++- Ingreso semanal = Ingreso diario x Días que trabajas a la semana
++- Ingreso mensual = Ingreso diario x Días que trabajas al mes
++- Si el usuario marca "Hoy no trabajé", ese día no se suma y la barra queda en $0 gris.
++- Si marca "Hoy sí trabajé", se suma su ingreso diario y la barra se pone verde.
++
++Ejemplo: Si ganas $500 y trabajas 6 días:
++Semana = $500 x 6 = $3,000
++Mes = $500 x 24 = $12,000 aprox.
++
++## Frases de voz
++- "ULTRON, modo negocio"
++- "ULTRON, hoy sí trabajé"
++- "ULTRON, hoy no trabajé"
++- "ULTRON, cuánto voy a ganar esta semana"
++- "ULTRON, muéstrame mi gráfica"
++- "ULTRON, cambia mis días, ahora solo trabajo de Lunes a Viernes"
++
++Respuestas:
++- "Esta semana llevas $____, te faltan __ días para terminar."
++- "Si sigues así, este mes vas a ganar como $____."
++- "Listo, ya te puse que hoy sí trabajaste. Llevas $____ esta semana."
++- "Mira, en la gráfica ya se ve que el martes fue tu mejor día."
++
++## Reglas
++- No inventar el ingreso. Si el usuario no ha dicho cuánto gana, preguntar.
++- Siempre decir "aproximado", nunca decir que es exacto.
++- La gráfica siempre debe estar visible, no escondida en otro menú.
++- No tocar TV, Bocinas, Alarma, Internet, Canva ni NVIDIA.
++- Todo se guarda en el teléfono, no se manda a internet.
++
++Entrega: APK 6.9 con Modo Negocio funcionando, con días de trabajo, cálculo de ingreso diario, semanal y mensual, y gráfica de barras por semana y gráfica de línea por mes.
++
++## Cómo está hecho
++- `Jornada.kt` (días, ingreso, cuentas, voz y la tarjeta de Ajustes), `GraficaView.kt` (las gráficas) y `NegocioActivity.kt` (la pantalla). Se guarda en las preferencias "jornada".
++- La meta de ahorro y los gastos de antes (`Negocio.kt`) siguen abajo, y ahora son opcionales. El ingreso es uno solo para los dos.
++- Un día sin anotar sale con "?" y no suma. "Llevas" es solo lo anotado; "voy a ganar" es lo anotado más los días de trabajo que faltan por anotar.
++- El mes se calcula con los días de trabajo que de verdad tiene ese mes (24 a 27 si son 6 por semana), no con 24 fijos.
++- Al tocar un día que ya pasó, los botones cambian a ese día para corregirlo.
++- "Fue tu mejor día" solo se dice si un día de la semana ganó más que los demás.
+diff --git a/.claude/skills/nvidia-ultron/SKILL.md b/.claude/skills/nvidia-ultron/SKILL.md
+new file mode 100644
+index 0000000..f4bd0ed
+--- /dev/null
++++ b/.claude/skills/nvidia-ultron/SKILL.md
+@@ -0,0 +1,44 @@
++---
++name: nvidia-ultron
++description: ULTRON usa NVIDIA NIM gratis con solo una key. Usar cuando el usuario diga "nvidia", "key de nvidia", "nvapi", "usar nvidia", "no quiero descargar nada", "pon mi key de nvidia".
++---
++
++# NVIDIA ULTRON - SOLO KEY, SIN DESCARGAR NADA
++
++## Idea principal
++El usuario NO tiene que descargar modelos, ni instalar nada pesado, ni tener una computadora con tarjeta NVIDIA.
++Solo pega su key de NVIDIA y ULTRON ya usa la inteligencia de NVIDIA desde internet.
++
++## Cómo saca la key el usuario
++Si no tiene key, ULTRON le explica en 3 pasos:
++1. Entra a build.nvidia.com
++2. Crea cuenta gratis, verifica con SMS
++3. Dale a Generate API Key y copia la que empieza con nvapi-
++
++## Pantalla en ULTRON
++En Ajustes > Keys, agregar campo nuevo:
++- NVIDIA Key: [____________] [Guardar]
++- Botón: "Probar mi key"
++- Si la key es correcta: mostrar "✅ NVIDIA conectada"
++- Si es incorrecta: mostrar "❌ Key incorrecta, revisa que empiece con nvapi-"
++
++Guardar la key en local, encriptada, nunca mostrarla completa. Solo mostrar nvapi-****1234
++
++## Cómo funciona por dentro
++- Base URL: https://integrate.api.nvidia.com/v1
++- Endpoint: /chat/completions
++- Header: Authorization: Bearer {NVIDIA_KEY}
++- Es compatible con OpenAI, usar el mismo formato de chat.
++
++Modelos por defecto, en este orden:
++1. nvidia/nemotron-3.5-lightning-30b-a3b - Rápido para voz y respuestas del día a día
++2. deepseek-ai/deepseek-v4.1-flash - Para código
++3. moonshotai/kimi-k3.1-pro - Para textos largos
++Si un modelo falla o da 429, cambiar automáticamente
++
++## Cómo está hecho
++- `Nvidia.kt`. El campo se arma en Ajustes > Keys con código, sin recursos nuevos. La key va cifrada en `Llaves` ("nvidia").
++- Plática: Nemotron 3.5 Lightning. Código y textos largos: Kimi K3.1 Pro. DeepSeek V4.1 Flash se quitó: NVIDIA lo retiró (ya no sale en `/v1/models`, diciembre 2026).
++- Si un modelo falla o da 429 pasa al otro, y luego a Groq, Gemini, Tavily y ULTRON CODE.
++- Con la key puesta, NVIDIA contesta primero y recibe lo que se pregunta. "Usa Groq" o "usa cerebro local" la apaga.
++- Si se pega la key en el chat, se guarda y no se manda a ningún servicio.
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+index 626623c..3ecfb65 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
+@@ -22,9 +22,10 @@ object Ajustes {
+ 
+     /** Borra lo que ya no se usa: ElevenLabs y la voz de Gemini. La voz es solo Fish. */
+     private fun quitarElevenLabs() {
++        KeyVieja.rescatar()
+         // La key de Gemini de antes estaba sin cifrar: se borra. La de ahora va cifrada (Llaves).
+         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
+-        // La key de Groq de antes estaba sin cifrar: se borra. La de ahora va cifrada (GroqTurbo).
++        // La key de Groq de antes estaba sin cifrar: KeyVieja ya la pasó cifrada (GroqTurbo), aquí se borra la vieja.
+         p.edit().remove("key_groq").apply()
+         // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
+         p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+index 1dfc2b0..f43a758 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+@@ -36,6 +36,9 @@ class AjustesActivity : Activity() {
+         KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
+             "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
+ 
++        Nvidia.ajustes(this)
++        Jornada.ajustes(this)
++
+         // ===== TV =====
+         findViewById<Button>(R.id.btnBuscarTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java).putExtra("buscar", true)) }
+         findViewById<Button>(R.id.btnControlTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java)) }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
+index 766c335..90e47f8 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Cerebro.kt
+@@ -10,8 +10,9 @@ import android.content.Context
+ object Cerebro {
+     enum class Cual { TURBO, LOCAL, NINGUNO }
+ 
++    /** TURBO = en internet, con NVIDIA o con Groq */
+     fun cual(ctx: Context) = when {
+-        GroqTurbo.activo(ctx) -> Cual.TURBO
++        Nvidia.oGroq(ctx) -> Cual.TURBO
+         UltronBrainLocal.disponible(ctx) -> Cual.LOCAL
+         else -> Cual.NINGUNO
+     }
+@@ -21,11 +22,12 @@ object Cerebro {
+     private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
+ 
+     /** Deja de pensar, con el cerebro que sea */
+-    fun callar() { Rescate.callar(); GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
++    fun callar() { Nvidia.callar(); Rescate.callar(); GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
+ 
+     /** Lo que no fue comando: lo piensa y lo dice */
+     fun preguntar(ctx: Context, t: String) {
+         callar()
++        if (Nvidia.atender(ctx, t)) return      // NVIDIA → Groq → Gemini → Tavily → ULTRON CODE
+         if (!GroqTurbo.prendido) { conLocal(ctx, t); return }
+         if (!GroqTurbo.activo(ctx)) {
+             if (Rescate.puede(ctx)) { Historial.agregar("user", t); Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo()) } else sinTurbo(ctx, t, yaEsta = false)
+@@ -117,7 +119,7 @@ object Cerebro {
+     private val CUAL2 = Regex("$YO(?:estas|andas) (?:usando|en|con|hablando con|pensando con) (?:el |tu )?(?:cerebro )?(?:$GROQ|local)$FIN")
+ 
+     /** null = no era de esto. Si no, lo hace y regresa lo que se dice. */
+-    fun comando(ctx: Context, c: String): String? = when {
++    fun comando(ctx: Context, c: String): String? = Nvidia.comando(ctx, c) ?: when {
+         c.matches(USA_GROQ) || c.matches(USA_GROQ2) -> usarGroq(ctx)
+         c.matches(USA_LOCAL) || c.matches(NO_GROQ) -> usarLocal(ctx)
+         c.matches(CUAL) || c.matches(CUAL2) -> decirCual(ctx)
+@@ -125,6 +127,7 @@ object Cerebro {
+     }
+ 
+     fun usarGroq(ctx: Context): String {
++        Nvidia.enVezDeGroq()?.let { return it }
+         if (GroqTurbo.key.isEmpty()) return "${yo()}, falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
+         Ajustes.groqActivo = true
+         if (!UltronBrainLocal.disponible(ctx)) Ajustes.sinCerebro = true      // ya tiene con qué pensar: no tapa el chat pidiendo la descarga
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ChatLocal.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ChatLocal.kt
+index 3e096db..05587c4 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/ChatLocal.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ChatLocal.kt
+@@ -317,7 +317,7 @@ object ChatLocal {
+                 else { usuario(); Comandos.responder("${Cerebro7B.PRIMERO}.") }
+             }
+             c.matches(ONLINE) || c.matches(A_ULTRON) -> { usuario(); Comandos.responder(Cerebro.usarGroq(ctx)) }
+-            hay && !GroqTurbo.activo(ctx) && c.matches(CODIGO) && !NO_CODIGO.containsMatchIn(c) -> { usuario(); if (abrir(ctx, original) == Sistema.ABIERTA) Comandos.responder("Generando el código en ULTRON CODE.") }
++            hay && !Nvidia.oGroq(ctx) && c.matches(CODIGO) && !NO_CODIGO.containsMatchIn(c) -> { usuario(); if (abrir(ctx, original) == Sistema.ABIERTA) Comandos.responder("Generando el código en ULTRON CODE.") }
+             else -> return false
+         }
+         return true
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/GraficaView.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/GraficaView.kt
+new file mode 100644
+index 0000000..ef04f55
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/GraficaView.kt
+@@ -0,0 +1,112 @@
++package mx.ultron.voz
++
++import android.content.Context
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.Paint
++import android.graphics.Path
++import android.graphics.RectF
++import android.graphics.Typeface
++import android.view.MotionEvent
++import android.view.View
++
++/** Las gráficas del Modo Negocio: barras por día (semana) o una línea que sube (mes y todo). Verde = trabajado, gris = $0, amarillo = hoy. */
++class GraficaView(ctx: Context) : View(ctx) {
++    enum class Vista { SEMANA, MES, TODO }
++    var vista = Vista.SEMANA; private set
++    private var dias: List<String> = emptyList()
++    var elegido: String? = null; private set
++    var alElegir: (String) -> Unit = {}
++
++    private val dp = resources.displayMetrics.density
++    private val sp = resources.displayMetrics.scaledDensity
++    private val pincel = Paint(Paint.ANTI_ALIAS_FLAG)
++    private val letra = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER }
++    private var izq = 0f; private var paso = 1f
++
++    fun poner(v: Vista, dias: List<String>, elegido: String?) {
++        vista = v; this.dias = dias; this.elegido = elegido?.takeIf { it in dias }
++        contentDescription = if (v == Vista.SEMANA) "Gráfica de esta semana. " + dias.joinToString(". ") { Jornada.detalle(it) }
++            else "Gráfica de ${if (v == Vista.MES) "este mes" else "todo"}. Llevas aproximadamente ${Jornada.pesos(Jornada.llevas(dias))}."
++        invalidate()
++    }
++
++    private fun escribe(c: Canvas, t: String, x: Float, y: Float, tam: Float, color: Int, ancho: Float = 0f) {
++        letra.textSize = tam * sp; letra.color = color
++        if (ancho > 0) letra.measureText(t).let { if (it > ancho) letra.textSize *= ancho / it }
++        c.drawText(t, x, y, letra)
++    }
++
++    override fun onDraw(c: Canvas) { if (dias.isEmpty()) return; if (vista == Vista.SEMANA) barras(c) else linea(c) }
++
++    private fun barras(c: Canvas) {
++        val hoy = Negocio.clave()
++        izq = 0f; paso = width / 7f
++        val base = height - 34 * dp; val alto = base - 30 * dp
++        val max = maxOf(dias.maxOf { Jornada.ganado(it) ?: 0 }, Jornada.ingreso, 1)
++        for ((i, k) in dias.withIndex()) {
++            val x = paso * i + paso / 2; val g = Jornada.ganado(k); val esHoy = k == hoy
++            val h = when { g != null && g > 0 -> maxOf(alto * g / max, 14 * dp); k > hoy || esHoy && g == null -> if (Jornada.toca(k)) alto * 0.35f else 10 * dp; else -> 10 * dp }
++            val r = RectF(x - paso * 0.36f, base - h, x + paso * 0.36f, base)
++            pincel.style = Paint.Style.FILL
++            pincel.color = when { g != null && g > 0 -> VERDE; g != null -> GRIS; esHoy -> AMARILLO_BAJO; k > hoy -> FUTURO; else -> GRIS }
++            c.drawRoundRect(r, 6 * dp, 6 * dp, pincel)
++            if (esHoy || k == elegido) { pincel.style = Paint.Style.STROKE; pincel.strokeWidth = 2.5f * dp; pincel.color = if (esHoy) AMARILLO else Color.WHITE; c.drawRoundRect(r, 6 * dp, 6 * dp, pincel) }
++            val t = when { g != null -> Jornada.pesos(g); k >= hoy -> "?"; Jornada.toca(k) -> "?"; else -> "\$0" }
++            escribe(c, t, x, r.top - 8 * dp, 15f, Color.WHITE, paso * 0.96f)
++            escribe(c, CORTOS[i], x, height - 12 * dp, 14f, if (esHoy) AMARILLO else Color.WHITE, paso * 0.9f)
++        }
++        pincel.style = Paint.Style.FILL; pincel.color = GRIS; c.drawRect(0f, base, width.toFloat(), base + dp, pincel)
++    }
++
++    private fun linea(c: Canvas) {
++        val hoy = Negocio.clave()
++        val base = height - 34 * dp; val techo = 34 * dp
++        izq = 14 * dp; paso = if (dias.size > 1) (width - 2 * izq) / (dias.size - 1) else 1f
++        pincel.style = Paint.Style.FILL; pincel.color = GRIS; c.drawRect(0f, base, width.toFloat(), base + dp, pincel)
++        val hechos = dias.filter { it <= hoy }
++        var suma = 0L
++        val totales = hechos.map { suma += Jornada.ganado(it) ?: 0; suma }
++        val max = maxOf(suma, if (vista == Vista.MES) Jornada.vasAGanar(dias) else 0, 1)
++        fun y(v: Long) = base - (base - techo) * v / max
++        fun x(i: Int) = if (dias.size > 1) izq + paso * i else width / 2f
++        val camino = Path(); val abajo = Path()
++        for ((i, v) in totales.withIndex()) { if (i == 0) { camino.moveTo(x(0), y(v)); abajo.moveTo(x(0), base); abajo.lineTo(x(0), y(v)) } else { camino.lineTo(x(i), y(v)); abajo.lineTo(x(i), y(v)) } }
++        abajo.lineTo(x(totales.size - 1), base); abajo.close()
++        pincel.color = Color.argb(60, 46, 204, 113); c.drawPath(abajo, pincel)
++        pincel.style = Paint.Style.STROKE; pincel.strokeWidth = 4 * dp; pincel.strokeJoin = Paint.Join.ROUND; pincel.color = VERDE; c.drawPath(camino, pincel)
++        pincel.style = Paint.Style.FILL
++        val chico = if (dias.size > 62) 0f else 3.5f * dp
++        for (i in hechos.indices) {
++            val k = hechos[i]; val esHoy = k == hoy
++            pincel.color = when { k == elegido -> Color.WHITE; esHoy -> AMARILLO; (Jornada.ganado(k) ?: 0) > 0 -> VERDE; else -> GRIS_CLARO }
++            val radio = if (k == elegido || esHoy) 7 * dp else chico
++            if (radio > 0) c.drawCircle(x(i), y(totales[i]), radio, pincel)
++        }
++        // Lo que llevas, junto al punto de hoy, sin salirse
++        val t = Jornada.pesos(suma); letra.textSize = 20 * sp; val medio = letra.measureText(t) / 2
++        escribe(c, t, x(hechos.size - 1).coerceIn(medio + 4 * dp, maxOf(medio + 4 * dp, width - medio - 4 * dp)), y(suma) - 14 * dp, 20f, Color.WHITE)
++        for (i in if (dias.size == 1) listOf(0) else listOf(0, (dias.size - 1) / 2, dias.size - 1).distinct()) {
++            val n = dias[i].split("-"); val e = "${n[2].toInt()} ${MESES[n[1].toInt() - 1]}"
++            letra.textSize = 14 * sp; val m = letra.measureText(e) / 2
++            escribe(c, e, x(i).coerceIn(m, width - m), height - 12 * dp, 14f, if (dias[i] == hoy) AMARILLO else Color.WHITE)
++        }
++    }
++
++    override fun onTouchEvent(e: MotionEvent): Boolean {
++        if (dias.isEmpty()) return false
++        if (e.action == MotionEvent.ACTION_UP) {
++            val i = (if (vista == Vista.SEMANA) (e.x / paso).toInt() else Math.round((e.x - izq) / paso)).coerceIn(0, dias.size - 1)
++            elegido = dias[i]; invalidate(); performClick(); alElegir(dias[i])
++        }
++        return true
++    }
++    override fun performClick(): Boolean { super.performClick(); return true }
++
++    companion object {
++        val VERDE = Color.parseColor("#2ECC71"); val GRIS = Color.parseColor("#666666"); val GRIS_CLARO = Color.parseColor("#999999"); val FUTURO = Color.parseColor("#3A3A3A")
++        val AMARILLO = Color.parseColor("#FFD600"); val AMARILLO_BAJO = Color.parseColor("#5C4D00")
++        private val CORTOS = listOf("LUN", "MAR", "MIE", "JUE", "VIE", "SAB", "DOM")
++        private val MESES = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")
++    }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Jornada.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Jornada.kt
+new file mode 100644
+index 0000000..04a5a1c
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Jornada.kt
+@@ -0,0 +1,244 @@
 +package mx.ultron.voz
 +
 +import android.app.Activity
-+import android.content.ClipData
-+import android.content.ClipboardManager
 +import android.content.Context
 +import android.content.Intent
-+import android.content.res.ColorStateList
 +import android.graphics.Color
-+import android.net.Uri
-+import android.os.Handler
-+import android.os.Looper
-+import android.os.SystemClock
++import android.view.View
 +import android.view.ViewGroup
 +import android.widget.Button
 +import android.widget.LinearLayout
-+import android.widget.Toast
++import android.widget.TextView
 +import org.json.JSONArray
 +import org.json.JSONObject
-+import java.util.Locale
++import java.util.Calendar
 +
 +/**
-+ * SKILL CANVA: prepara el título, el texto, el llamado a la acción, los colores y la idea de imagen, copia el texto y abre Canva.
-+ * Nunca inventa precios ni ofertas: si el cerebro pone una cifra que tú no dijiste, su texto se tira y sale el de aquí.
-+ * No depende de R ni de Ajustes: lo suyo se guarda aparte, en "canva".
++ * MODO NEGOCIO: qué días trabajas, cuánto ganas al día y cuánto llevas. De aquí salen las gráficas.
++ * Todo se queda en el cel. El dinero va en centavos. Un día sin anotar no suma: ULTRON no inventa lo que ganaste.
++ * Los días van de 1 (lunes) a 7 (domingo). La fecha de un día es la clave de Negocio: yyyy-MM-dd.
 + */
-+object Canva {
-+    /** [medida] = lo que hay que poner en Canva > Crear > Tamaño personalizado. El link de POST abre el lienzo en blanco (canva.dev, Deep linking); los demás, la página de ese tamaño. */
-+    enum class Tipo(val nombre: String, val medida: String, val link: String) {
-+        POST("Post", "1080 × 1080 px", "https://www.canva.com/login/?redirect=%2Fdesign%3Fcreate%26type%3DTABQqs5Kbyc"),
-+        HISTORIA("Historia", "1080 × 1920 px", "https://www.canva.com/create/instagram-stories/"),
-+        FLYER("Flyer", "21 × 29.7 cm", "https://www.canva.com/create/flyers/"),
-+        LOGO("Logo", "500 × 500 px", "https://www.canva.com/create/logos/"),
-+        MENU("Menú", "21 × 29.7 cm", "https://www.canva.com/create/restaurant-menus/"),
-+        PORTADA("Portada", "1640 × 924 px", "https://www.canva.com/create/facebook-covers/")
-+    }
-+    class Diseno(val tipo: Tipo, val titulo: String, val texto: String, val llamado: String, val imagen: String, val colores: List<String>, val fecha: Long = System.currentTimeMillis()) {
-+        /** Lo que se pega en Canva */
-+        val paraPegar get() = listOf(titulo, texto, llamado).filter { it.isNotEmpty() }.joinToString("\n")
-+    }
-+
-+    const val PAQUETE = "com.canva.editor"
-+    const val PREGUNTA_TIPO = "¿Qué tamaño quieres? ¿Post, historia o flyer?"
-+    const val PREGUNTA_TEXTO = "¿Qué quieres que diga? Ejemplo: tacos a 25 pesos."
-+    const val PREGUNTA_LOGO = "¿Qué nombre lleva el logo?"
-+    const val PREGUNTA_MENU = "¿Qué productos y precios lleva? Ejemplo: tacos 25, refresco 20."
-+    const val PREGUNTA_COLORES = "¿Qué colores quieres? Si no tienes preferencia, di: los que sean."
-+    const val PEGAR = "Ya te dejé el texto copiado. Solo pégalo en Canva."
-+    private const val ESPERA = "Un momento. La tarea anterior sigue en proceso."
-+    private const val MAXIMO = 50
-+    private const val PACIENCIA_MS = 25_000L
-+    private const val VENCE_MS = 120_000L
-+
-+    private val main = Handler(Looper.getMainLooper())
-+    private fun p(c: Context) = c.applicationContext.getSharedPreferences("canva", Context.MODE_PRIVATE)
++object Jornada {
++    val DIAS = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
++    val PREGUNTAS = listOf(
++        "¿Qué días sí puedes trabajar? Dime como: Lunes a Sábado, o solo Lunes, Miércoles y Viernes",
++        "¿Cuántas horas trabajas al día?",
++        "¿Cuánto ganas al día más o menos? Puede ser aproximado, como \$300, \$500, \$800",
++        "¿Trabajas en algo fijo o varía?")
 +
 +    // ================= Lo guardado =================
-+    fun disenos(c: Context): List<Diseno> = try {
-+        val a = JSONArray(p(c).getString("disenos", "[]"))
-+        (0 until a.length()).mapNotNull { i -> try { a.getJSONObject(i).let { o ->
-+            val k = o.getJSONArray("colores")
-+            Diseno(Tipo.valueOf(o.getString("tipo")), o.getString("titulo"), o.optString("texto"), o.optString("llamado"), o.optString("imagen"), (0 until k.length()).map { k.getString(it) }, o.getLong("fecha"))
-+        } } catch (_: Exception) { null } }
-+    } catch (_: Exception) { emptyList() }
++    private fun p() = Ajustes.ctx.getSharedPreferences("jornada", Context.MODE_PRIVATE)
++    private fun leer(k: String) = try { JSONObject(p().getString(k, "{}") ?: "{}") } catch (_: Exception) { JSONObject() }
 +
-+    private fun poner(c: Context, l: List<Diseno>) = p(c).edit().putString("disenos", JSONArray().apply {
-+        l.take(MAXIMO).forEach { d -> put(JSONObject().put("tipo", d.tipo.name).put("titulo", d.titulo).put("texto", d.texto).put("llamado", d.llamado).put("imagen", d.imagen).put("colores", JSONArray(d.colores)).put("fecha", d.fecha)) }
-+    }.toString()).apply()
-+    /** El más nuevo va primero */
-+    fun guardar(c: Context, d: Diseno) = poner(c, listOf(d) + disenos(c))
-+    fun borrar(c: Context, d: Diseno) = poner(c, disenos(c).filterNot { it.fecha == d.fecha && it.titulo == d.titulo })
++    val dias: Set<Int> get() = leer("plan").optJSONArray("dias")?.let { a -> (0 until a.length()).map { a.getInt(it) }.toSortedSet() } ?: emptySet()
++    val horas: Double get() = leer("plan").optDouble("horas", 0.0)
++    val ingreso: Long get() = leer("plan").optLong("ingreso")
++    val varia: Boolean get() = leer("plan").optBoolean("varia")
++    /** Ya contestaste las preguntas */
++    val lista get() = dias.isNotEmpty() && ingreso > 0
 +
-+    /** Los 3 colores de tu negocio, o vacío si no los has puesto */
-+    fun misColores(c: Context): List<String> = p(c).getString("colores", "")!!.split(",").filter { it.isNotEmpty() }
-+    fun ponerColores(c: Context, l: List<String>) = p(c).edit().putString("colores", l.joinToString(",")).apply()
++    fun guardar(dias: Set<Int>, horas: Double, ingreso: Long, varia: Boolean) {
++        p().edit().putString("plan", JSONObject().put("dias", JSONArray(dias.sorted())).put("horas", horas).put("ingreso", ingreso).put("varia", varia).toString()).commit()
++        Negocio.mismoIngreso(ingreso)
++    }
++    /** Cambió en la meta de ahorro: que no haya dos ingresos distintos */
++    fun mismoIngreso(c: Long) { if (lista && c > 0 && c != ingreso) guardar(dias, horas, c, varia) }
 +
-+    // ================= Colores =================
-+    val COLORES = linkedMapOf("rojo" to "#E53935", "naranja" to "#FB8C00", "amarillo" to "#FDD835", "verde" to "#43A047", "azul" to "#1E63D6", "celeste" to "#4FC3F7", "turquesa" to "#26C6DA",
-+        "morado" to "#8E24AA", "rosa" to "#EC407A", "cafe" to "#6D4C41", "beige" to "#EAD9BD", "dorado" to "#D4AF37", "gris" to "#9E9E9E", "blanco" to "#FFFFFF", "negro" to "#111111")
-+    private val OTROS = mapOf("roja" to "rojo", "rojos" to "rojo", "amarilla" to "amarillo", "anaranjado" to "naranja", "azul cielo" to "celeste", "azul claro" to "celeste", "lila" to "morado", "violeta" to "morado", "purpura" to "morado",
-+        "rosado" to "rosa", "marron" to "cafe", "crema" to "beige", "oro" to "dorado", "plata" to "gris", "plateado" to "gris", "blanca" to "blanco", "negra" to "negro")
-+    private val DE_FABRICA = listOf("#E53935", "#FFFFFF", "#111111")
-+    private val COLOR = (OTROS.keys + COLORES.keys).sortedByDescending { it.length }.joinToString("|")
-+    fun coloresDe(t: String): List<String> = Regex("\\b($COLOR)\\b").findAll(normalizar(t)).map { COLORES[OTROS[it.value] ?: it.value]!! }.distinct().take(3).toList()
-+    fun nombreColor(hex: String) = COLORES.entries.firstOrNull { it.value.equals(hex, true) }?.key?.replace("cafe", "café") ?: hex
++    /** Lo que marcaste ese día. null = nada */
++    fun marcado(clave: String): Long? = leer("marcas").let { if (it.has(clave)) it.getLong(clave) else null }
++    fun poner(clave: String, monto: Long) { p().edit().putString("marcas", leer("marcas").put(clave, monto).toString()).commit() }
++    /** Lo ganado ese día: null = sin anotar, 0 = no trabajaste */
++    fun ganado(clave: String): Long? = marcado(clave) ?: Negocio.dia(clave)?.ingreso
 +
-+    // ================= Lo que dices =================
-+    private const val YO = "^(?:(?:oye|hey|ey|ultron|compa|jefe|por favor|porfa) )*(?:(?:me )?(?:puedes|podrias) |(?:quiero|necesito) que (?:me )?)?"
-+    private const val HAZ = "(?:haz|hazme|hacer|hacerme|hagas|crea|creame|crear|crearme|crees|genera|generame|arma|armame|disena|disename|prepara|preparame|quiero|necesito)"
-+    private const val COSA = "(diseno|post|publicacion|flyer|flayer|volante|anuncio|historia|story|logo|logotipo|menu|lista de precios|portada)"
-+    private val PIDE = Regex("$YO$HAZ (?:un |una |otro |otra |el |la |mi )?(?:nuevo |nueva )?$COSA(?: (?:nuevo|nueva|sencillo|sencilla))?(?: (.+))?$")
-+    private val PARA_NEGOCIO = Regex("$YO(?:un )?diseno para mi negocio$")
-+    private val ABRE = Regex("$YO(?:abre|abreme|abrir|inicia|entra a|entra en) (?:la app de |la |el )?(?:canva|kanva|canba)(?: por favor)?$")
-+    private val PANTALLA = Regex("$YO(?:abre|abreme|muestra|muestrame|ensename|ver|dame) mis disenos(?: de canva)?$")
-+    private val EN_CANVA = Regex("\\b(?:en|con|de) (?:canva|kanva|canba)\\b")
-+    /** Esto lo sigue haciendo el diseñador: pantallas, páginas y código */
-+    private val DEL_DISENADOR = Regex("\\b(?:app|apps|aplicacion|pagina|web|sitio|pantalla|login|interfaz|html|css|svg|codigo|landing|portafolio|tarjeta|tarjetita|invitacion|fondo|wallpaper|neon|cyberpunk|chido|perron|estilo ultron|compose|kotlin)\\b")
-+    private val DE_NEGOCIO = Regex("\\b(?:instagram|insta|facebook|whatsapp|redes|negocio|empresa|marca|tienda|local|puesto|restaurante|oferta|ofertas|promo|promocion|venta|vender|descuento|\\w{3,}[eé]ria)\\b|\\d")
-+    private val MENU_DE_CASA = Regex("\\b(?:semana|semanal|semanales|dieta|saludable|bajar de peso|para cenar|mi familia)\\b")
-+    private val NO = Regex("^(?:no|nel|cancela|cancelar|cancelalo|olvidalo|dejalo|ya no|mejor no|no gracias)$")
-+    private val CUALQUIERA = Regex("^(?:los que sean|las que sean|los que quieras|el que sea|cualquiera|cualquier color|no se|no|me da igual|da igual|tu elige|elige tu|elige|escoge tu|sin preferencia|los mejores)$")
-+    /** Con una pregunta pendiente, esto sigue siendo una orden y no el texto del diseño */
-+    private val ES_ORDEN = Regex("^(?:oye |ultron )*(?:abre|abreme|pon|ponme|apaga|prende|enciende|sube|baja|subele|bajale|manda|mandale|llama|llamale|busca|recuerdame|que hora|duermete|despierta|usa|activa|desactiva|hazme|haz|gaste|cuanto|modo)\\b.*$")
-+    private val HUECO = Regex("^(?:(?:para|de|en|con|sobre|mi|un|una|el|la|los|las|y|negocio|empresa|marca|tienda|local|oferta|ofertas|promo|promocion|venta|ventas|vender|redes|sociales|mis|\\w{3,}eria|restaurante|puesto) ?)*$")
-+
-+    /** Lo que se va juntando mientras te pregunta */
-+    class Pedido(var tipo: Tipo? = null, var tema: String = "", var exacto: Boolean = false, var colores: List<String> = emptyList())
-+    private var pedido: Pedido? = null
-+    private var falta = ""
-+    private var vence = 0L
-+    private var turno = 0
-+
-+    fun tipoDe(c: String): Tipo? = when {
-+        Regex("\\b(?:logo|logotipo)\\b").containsMatchIn(c) -> Tipo.LOGO
-+        Regex("\\b(?:menu|precios)\\b").containsMatchIn(c) -> Tipo.MENU
-+        Regex("\\bportada\\b").containsMatchIn(c) -> Tipo.PORTADA
-+        Regex("\\b(?:historia|historias|story|stories|estado de whatsapp|estados)\\b").containsMatchIn(c) -> Tipo.HISTORIA
-+        Regex("\\b(?:flyer|flayer|volante|anuncio)\\b").containsMatchIn(c) -> Tipo.FLYER
-+        Regex("\\b(?:post|pos|publicacion|instagram|insta|facebook|cuadrado)\\b").containsMatchIn(c) -> Tipo.POST
-+        else -> null
++    fun marcar(clave: String, si: Boolean) {
++        val v = if (!si) 0L else ganado(clave)?.takeIf { it > 0 } ?: ingreso      // si ya dijiste cuánto, se respeta
++        poner(clave, v)
++        Negocio.corregirIngreso(clave, v)
 +    }
 +
-+    /** ¿Es para Canva? null = no era de esto */
-+    fun entender(c: String, original: String): Pedido? {
-+        val enCanva = EN_CANVA.containsMatchIn(c)
-+        if (c.matches(PARA_NEGOCIO)) return Pedido()
-+        val m = PIDE.find(c) ?: return null
-+        val cosa = m.groupValues[1]; val resto = m.groupValues[2]
-+        if (!enCanva) {
-+            if (SkillDiseno.modo || DEL_DISENADOR.containsMatchIn(resto)) return null
-+            // "hazme una historia de terror" es un cuento y "hazme un logo de un dragón" es una imagen
-+            if (cosa == "historia" && !DE_NEGOCIO.containsMatchIn(resto)) return null
-+            if (cosa.startsWith("logo") && resto.matches(Regex("(?:de|con) (?:un|una) .*")) && !DE_NEGOCIO.containsMatchIn(resto)) return null
-+            if (cosa == "menu" && MENU_DE_CASA.containsMatchIn(resto)) return null
++    // ================= Las cuentas =================
++    /** Al mediodía, para que el cambio de horario no brinque un día */
++    fun hoy(): Calendar = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
++    fun numero(c: Calendar) = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1
++    private fun cal(clave: String) = hoy().apply { clave.split("-").map { it.toInt() }.let { set(it[0], it[1] - 1, it[2]) } }
++    private fun desde(c: Calendar, n: Int) = (0 until n).map { i -> Negocio.clave((c.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, i) }.timeInMillis) }
++    fun semana(): List<String> = desde(hoy().apply { add(Calendar.DAY_OF_MONTH, 1 - numero(this)) }, 7)
++    fun mes(): List<String> = hoy().let { h -> val n = h.getActualMaximum(Calendar.DAY_OF_MONTH); desde(h.apply { set(Calendar.DAY_OF_MONTH, 1) }, n) }
++    /** Desde tu primer día anotado hasta hoy */
++    fun todo(): List<String> {
++        val hoy = Negocio.clave()
++        val primero = (leer("marcas").keys().asSequence().toList() + Negocio.dias().filter { it.ingreso != null }.map { it.clave }).filter { it <= hoy }.minOrNull() ?: return listOf(hoy)
++        val dias = ((hoy().timeInMillis - cal(primero).timeInMillis + 43_200_000L) / 86_400_000L).toInt() + 1
++        return desde(cal(primero), dias)
++    }
++
++    fun toca(clave: String) = numero(cal(clave)) in dias
++    fun llevas(l: List<String>) = l.sumOf { ganado(it) ?: 0 }
++    /** Ingreso diario por los días que trabajas */
++    fun esperado(l: List<String>) = ingreso * l.count { toca(it) }
++    /** Lo mismo, pero ya con lo que anotaste: el día que no trabajaste no suma, y el que ganaste otra cantidad va con esa */
++    fun vasAGanar(l: List<String>) = l.sumOf { ganado(it) ?: if (toca(it)) ingreso else 0 }
++    /** Días de trabajo que faltan en la semana, contando hoy si no lo has anotado */
++    fun faltan() = semana().count { it >= Negocio.clave() && toca(it) && ganado(it) == null }
++
++    // ================= Lo que dice =================
++    fun pesos(c: Long) = "$" + Negocio.pesos(c)
++    fun decirHoras(h: Double) = if (h % 1.0 == 0.0) h.toInt().toString() else h.toString()
++    /** "Martes 23" */
++    fun nombre(clave: String) = cal(clave).let { "${DIAS[numero(it) - 1]} ${it.get(Calendar.DAY_OF_MONTH)}" }
++    fun lista(d: Set<Int>) = d.sorted().joinToString(", ") { DIAS[it - 1] }
++
++    /** "Martes 23: $500 - Sí trabajaste" */
++    fun detalle(clave: String): String {
++        val g = ganado(clave); val hoy = Negocio.clave()
++        return "${nombre(clave)}: " + when {
++            g != null && g > 0 -> "${pesos(g)} - Sí trabajaste"
++            g != null -> "\$0 - No trabajaste"
++            clave > hoy -> if (toca(clave)) "todavía no llega. Te toca trabajar" else "todavía no llega. Es día de descanso"
++            !toca(clave) -> "\$0 - Día de descanso"
++            else -> "sin anotar. ¿Trabajaste?"
 +        }
-+        var t = if (resto.isEmpty()) "" else comoLoDijiste(original, resto).trim(' ', '.', ',', '!', '?')
-+        val r = Pedido(if (cosa == "diseno") tipoDe(resto) else tipoDe(cosa))
-+        // "…con colores rojo y negro", "…en rojo y negro"
-+        Regex("(?i)[, ]*(?:\\b(?:con|en|de|usa|usando|y)\\s+)?(?:\\b(?:los|mis)\\s+)?\\bcolor(?:es)?\\b.*$|[, ]*\\b(?:en|de color)\\s+(?:$COLOR|café|púrpura|marrón)\\b.*$").find(t)?.let { k ->
-+            val l = coloresDe(k.value)
-+            if (l.isNotEmpty() || Regex("(?i)mis colores|colores de mi negocio").containsMatchIn(k.value)) { r.colores = l; t = t.substring(0, k.range.first) }
++    }
++
++    fun deSemana(): String {
++        val n = faltan()
++        return "Esta semana llevas aproximadamente ${pesos(llevas(semana()))}, " + (if (n == 0) "ya terminaste tus días." else "te ${if (n == 1) "falta 1 día" else "faltan $n días"} para terminar.") +
++            " En total serían como ${pesos(vasAGanar(semana()))}."
++    }
++    fun deMes() = "Si sigues así, este mes vas a ganar como ${pesos(vasAGanar(mes()))}. Es aproximado."
++
++    /** Solo si de verdad hubo uno mejor que los demás */
++    fun mejorDia(): String? {
++        val l = semana().mapNotNull { k -> ganado(k)?.takeIf { it > 0 }?.let { k to it } }
++        val max = l.maxOfOrNull { it.second } ?: return null
++        return l.singleOrNull { it.second == max }?.takeIf { l.size > 1 }?.let { "Mira, en la gráfica ya se ve que el ${DIAS[numero(cal(it.first)) - 1].lowercase()} fue tu mejor día." }
++    }
++
++    fun marcarYDecir(clave: String, si: Boolean): String {
++        marcar(clave, si)
++        return "Listo, ya te puse que ${Negocio.cuando(clave)} ${if (si) "sí" else "no"} trabajaste. Llevas aproximadamente ${pesos(llevas(semana()))} esta semana." +
++            if (si && varia && ganado(clave) == ingreso && clave == Negocio.clave()) " Si ganaste otra cantidad, dime: hoy gané 600." else ""
++    }
++    fun anotar(clave: String, monto: Long, sumar: Boolean): String {
++        poner(clave, monto + if (sumar) ganado(clave) ?: ingreso else 0)
++        return "Listo. ${Negocio.cuando(clave).replaceFirstChar { it.uppercase() }} ganaste ${pesos(ganado(clave)!!)}. Llevas aproximadamente ${pesos(llevas(semana()))} esta semana."
++    }
++
++    // ================= Entender los días =================
++    private val NOMBRES = listOf("lun(?:es)?", "mar(?:tes)?", "mie(?:rcoles)?", "jue(?:ves)?", "vie(?:rnes)?", "sab(?:ados?)?", "dom(?:ingos?)?")
++    private val UN_DIA = NOMBRES.joinToString("|")
++    private fun cual(t: String) = NOMBRES.indexOfFirst { t.matches(Regex(it)) } + 1
++
++    /** "Lunes a Sábado", "lunes, miércoles y viernes", "todos menos domingo". Vacío = no se entendió. */
++    fun entenderDias(texto: String): Set<Int> {
++        val c = normalizar(texto).replace(Regex("[-–/]"), " ")
++        val partes = c.split(Regex("\\b(?:menos|excepto|salvo|descanso)\\b"), limit = 2)
++        val r = sortedSetOf<Int>()
++        fun leer(t: String): Set<Int> {
++            val s = sortedSetOf<Int>()
++            if (Regex("\\b(?:todos|toda la semana|diario|los siete)\\b").containsMatchIn(t)) s.addAll(1..7)
++            if (Regex("\\bentre semana\\b").containsMatchIn(t)) s.addAll(1..5)
++            if (Regex("\\bfin(?:es)? de semana\\b").containsMatchIn(t)) s.addAll(6..7)
++            val resto = Regex("\\b($UN_DIA) (?:a|al|hasta)(?: el)? ($UN_DIA)\\b").replace(t) { m ->
++                var d = cual(m.groupValues[1]); val fin = cual(m.groupValues[2])
++                while (true) { s.add(d); if (d == fin) break; d = d % 7 + 1 }
++                " "
++            }
++            Regex("\\b(?:$UN_DIA)\\b").findAll(resto).forEach { s.add(cual(it.value)) }
++            return s
 +        }
-+        Regex("(?i)\\bque\\s+(?:diga|ponga)\\b:?\\s*(.+)$").find(t)?.let { r.tema = it.groupValues[1].trim(' ', '"', '“', '”', '.'); r.exacto = true; return r }
-+        t = Regex("(?i)\\s*\\b(?:para|en|con|de)\\s+(?:mi\\s+|una?\\s+)?(?:canva|instagram|insta|facebook|whatsapp|redes(?: sociales)?|post|flyer|historia|story|estados?)\\b(?:\\s+(?:de|en)\\s+(?:instagram|facebook|whatsapp))?").replace(t, " ").trim()
-+        if (!normalizar(t).matches(HUECO)) r.tema = limpiar(t, r.tipo == Tipo.LOGO)
++        r.addAll(leer(partes[0]))
++        if (partes.size > 1) { val fuera = leer(partes[1]); if (fuera.isEmpty()) return r; if (r.isEmpty()) r.addAll(1..7); r.removeAll(fuera) }
 +        return r
 +    }
-+
-+    /** El final de la frase con sus acentos y mayúsculas. "1,500.50" al normalizar son 3 palabras: por eso no se cuentan. */
-+    private fun comoLoDijiste(original: String, resto: String): String {
-+        val l = original.trim().split(Regex("\\s+"))
-+        return l.indices.map { l.drop(it).joinToString(" ") }.firstOrNull { normalizar(it) == resto } ?: resto
++    /** "8", "8 horas y media", "ocho" */
++    fun entenderHoras(t: String): Double? {
++        val c = normalizar(t.replace(',', '.').replace('.', '#'))
++        val n = Regex("\\d{1,2}(?:#\\d)?").find(Negocio.conNumeros(c))?.value?.replace('#', '.')?.toDoubleOrNull() ?: return null
++        return (n + if ("media" in c) 0.5 else 0.0).takeIf { it > 0 && it <= 24 }
 +    }
 +
-+    private fun limpiar(t: String, logo: Boolean): String {
-+        var s = t.trim(' ', ',', '.', '"')
-+        while (true) {
-+            val n = s.replace(Regex("(?i)^(?:y|para|de|sobre|que|anunciando|anunciar|vender|promocionar|mi (?:negocio|empresa|marca|tienda|local|puesto|restaurante|[a-zñ]{3,}er[ií]a))\\b[,:]?\\s*"), "").let { if (logo) it.replace(Regex("(?i)^(?:llamad[oa]|se llama|el nombre|nombre)\\s+"), "") else it }
-+            if (n == s || n.isEmpty()) return s
-+            s = n
-+        }
-+    }
++    // ================= Con la voz o en el chat =================
++    private const val YO = "^(?:(?:oye|hey|ultron|compa|por favor) )*"
++    private const val D = "hoy|ayer|antier|anteayer"
++    private val SI = Regex("$YO(?:($D) (?:ya |si )*trabaje|si trabaje(?: ($D))?|trabaje ($D))$")
++    private val NO = Regex("$YO(?:($D) (?:no (?:trabaje|fui a trabajar|hubo trabajo)|descanse)|no (?:trabaje|fui a trabajar|hubo trabajo)(?: ($D))?|descanse ($D))$")
++    private val DE_SEMANA = Regex("$YO(?:cuanto (?:dinero )?(?:voy a ganar|gano|llevo|he ganado|llevo ganado|gane)(?: ganado)?|como voy)(?: en| a| por)? (?:esta|la) semana$|${YO}como voy(?: en el trabajo| en el negocio| de dinero)?$")
++    private val DE_MES = Regex("$YO(?:cuanto (?:dinero )?(?:voy a ganar|gano|llevo|he ganado|llevo ganado|gane)(?: ganado)?|como voy)(?: en| a| al| por)? (?:(?:este|el) )?mes$")
++    private val AL_DIA = Regex("$YO(?:cuanto gano(?: al dia| por dia| diario)?|(?:cual es |dime )?mi ingreso(?: diario)?)$")
++    private val GRAFICA = Regex("$YO(?:(?:muestrame|ensename|abre|abreme|ver|quiero ver|dame|pon|ponme) )?(?:mi |la |mis |las )?graficas?(?: de (?:mis |mi )?(?:ingresos?|negocio|dinero))?(?: (?:de la |del |de )?(semana|mes|todo))?$")
++    private val MIS_DIAS = Regex("$YO(?:(?:cuales son |dime )?mis dias de trabajo|(?:que|cuales) dias (?:puedo trabajar|trabajo|me toca trabajar)|dias que (?:puedo trabajar|trabajo))$")
++    private val CAMBIA_DIAS = Regex("$YO(?:cambia|cambiame|edita|actualiza|modifica) mis dias(?: de trabajo)?(?: (.+))?$")
++    private val AHORA = Regex("$YO(ahora )?(solo |nomas |nada mas )?(?:trabajo|voy a trabajar|puedo trabajar) (solo |nomas )?((?:(?:de|a|al|y|e|el|los|todos|dias|menos|excepto|entre|semana|fin|fines|hasta|$UN_DIA)(?: |$))+)$")
++    private val CAMBIA_INGRESO = Regex("$YO(?:(?:cambia|cambiame|edita|actualiza|modifica|pon) mi ingreso(?: diario)?(?: (.*))?|(?:ahora )?gano (.*\\d.*?|.*\\b(?:cien\\w*|mil|\\w+cientos)\\b.*?) (?:pesos )?(?:al dia|diarios?|por dia|cada dia)|ahora gano (.*))$")
 +
-+    /** true = era para Canva. Se llama desde Comandos. */
-+    fun comando(ctx: Context, c: String, original: String): Boolean {
-+        val usuario = { Historial.agregar("user", original, local = true) }
-+        if (c.matches(ABRE)) { usuario(); pedido = null; abrirApp(ctx); return true }
-+        if (c.matches(PANTALLA)) { usuario(); val i = Intent(ctx, CanvaActivity::class.java); Comandos.responder("Tus diseños."); Sistema.abrir(ctx, i, "tus diseños"); return true }
-+        entender(c, original)?.let {
-+            usuario()
-+            if (Historial.trabajando != null) Comandos.responder(ESPERA) else { pedido = it; seguir(ctx) }
-+            return true
++    private fun claveDe(d: String) = when (d) { "ayer" -> Negocio.hace(1); "antier", "anteayer" -> Negocio.hace(2); else -> Negocio.clave() }
++
++    /** null = no era de esto. "" = se abrió la pantalla y ella pregunta. */
++    fun comando(ctx: Context, original: String): String? {
++        val c = normalizar(original)
++        val si = SI.find(c); val no = NO.find(c)
++        val dias = CAMBIA_DIAS.find(c)?.let { it.groupValues[1] } ?: AHORA.find(c)?.let { m ->
++            // "trabajo el lunes" solo platica; "ahora solo trabajo…" o "trabajo de lunes a viernes" sí lo cambia
++            m.groupValues[4].takeIf { (m.groupValues[1] + m.groupValues[2] + m.groupValues[3]).isNotEmpty() || entenderDias(it).size > 1 }
 +        }
-+        val q = pedido ?: return false
-+        if (SystemClock.elapsedRealtime() > vence) { pedido = null; return false }
-+        if (falta != "colores" && c.matches(NO) || falta == "colores" && c != "no" && c.matches(NO)) { usuario(); pedido = null; Comandos.responder("Diseño cancelado."); return true }
-+        when (falta) {
-+            "tipo" -> q.tipo = tipoDe(c) ?: return false
-+            "texto" -> {
-+                if (c.isEmpty() || c.matches(ES_ORDEN) || Negocio.gastosDe(original.lowercase(Locale.ROOT)) != null) return false
-+                q.tema = original.trim().replace(Regex("(?i)^que (?:diga|ponga)\\s+"), "").trim(' ', '"', '“', '”', '.'); q.exacto = true
++        val gana = if (GRAFICA.matches(c)) null else CAMBIA_INGRESO.find(c)
++        val pregunta = c.matches(DE_SEMANA) || c.matches(DE_MES) || c.matches(AL_DIA) || c.matches(MIS_DIAS)
++        val grafica = GRAFICA.find(c)
++        if (si == null && no == null && dias == null && gana == null && !pregunta && grafica == null) return null
++        if (!lista) {
++            // Con el Modo Negocio de antes, "hoy no trabajé" ya se anotaba
++            if (Negocio.activo && no != null) return null
++            // "¿Cómo voy?" suelto puede ser de otra cosa: sin datos no se mete
++            if (c.matches(Regex("${YO}como voy$"))) return null
++            abrir(ctx, "")
++            return if (Sistema.appVisible) "" else "Primero dime qué días trabajas y cuánto ganas. Abre Modo Negocio."
++        }
++        return when {
++            si != null -> marcarYDecir(claveDe(si.groupValues.drop(1).joinToString("")), true)
++            no != null -> marcarYDecir(claveDe(no.groupValues.drop(1).joinToString("")), false)
++            dias != null -> {
++                val d = entenderDias(dias)
++                if (d.isEmpty()) { abrir(ctx, "dias"); "" }
++                else { guardar(d, horas, ingreso, varia); "Listo. Ahora trabajas: ${lista(d)}. A la semana serían como ${pesos(esperado(semana()))}, aproximado." }
 +            }
-+            "colores" -> { val l = coloresDe(c); if (l.isEmpty() && !c.matches(CUALQUIERA)) return false; q.colores = l.ifEmpty { DE_FABRICA } }
-+        }
-+        usuario(); seguir(ctx)
-+        return true
-+    }
-+
-+    /** Pregunta lo que falte, de uno en uno, y luego lo hace */
-+    private fun seguir(ctx: Context) {
-+        val q = pedido ?: return
-+        if (q.colores.isEmpty()) q.colores = misColores(ctx)
-+        falta = if (q.tipo == null) "tipo" else if (q.tema.isEmpty()) "texto" else if (q.colores.isEmpty()) "colores" else ""
-+        vence = SystemClock.elapsedRealtime() + VENCE_MS
-+        when (falta) {
-+            "tipo" -> Comandos.responderYEsperar(PREGUNTA_TIPO)
-+            "texto" -> Comandos.responderYEsperar(preguntaTexto(q.tipo!!))
-+            "colores" -> Comandos.responderYEsperar(PREGUNTA_COLORES)
-+            else -> { pedido = null; porVoz(ctx.applicationContext, q) }
-+        }
-+    }
-+    fun preguntaTexto(t: Tipo) = when (t) { Tipo.LOGO -> PREGUNTA_LOGO; Tipo.MENU -> PREGUNTA_MENU; else -> PREGUNTA_TEXTO }
-+
-+    private fun porVoz(ctx: Context, q: Pedido) = preparar(ctx, q) { d ->
-+        val dicho = "Listo. Te preparé ${como(d.tipo)}. Título: ${d.titulo}." + if (d.texto.isEmpty()) "" else " Texto: ${d.texto.replace("\n", ", ").trimEnd('.')}."
-+        Historial.agregar("assistant", dicho + (if (d.llamado.isEmpty()) "" else "\nLlamado: ${d.llamado}") + "\nColores: ${d.colores.joinToString(", ") { nombreColor(it) }}\nImagen: ${d.imagen}", local = true)
-+        when (abrir(ctx, d)) {
-+            Sistema.ABIERTA -> Voz.decir("$dicho Ya te abrí Canva, solo pega el texto.")
-+            Sistema.NO_ABRIO -> Comandos.responder("No se pudo abrir Canva. El texto quedó copiado y el diseño está guardado.")
-+        }      // con notificación o sin permiso, Sistema ya lo dijo
-+    }
-+    private fun como(t: Tipo) = when (t) { Tipo.POST -> "un post para Instagram"; Tipo.HISTORIA -> "una historia"; Tipo.FLYER -> "un flyer"; Tipo.LOGO -> "un logo"; Tipo.MENU -> "un menú"; Tipo.PORTADA -> "una portada" }
-+
-+    // ================= Escribir el diseño =================
-+    /** "tacos a veinticinco pesos" → "Tacos a $25" */
-+    fun bonito(t: String) = Negocio.conNumeros(t).replace(Regex("(?<![\\d$,.])(?:\\$\\s?)?(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:pesos|varos|mxn)\\b", RegexOption.IGNORE_CASE), "\\$$1").replaceFirstChar { it.uppercase() }
-+
-+    private val PROMESA = Regex("\\b(?:gratis|gratuito|gratuita|descuento|descuentos|oferta|ofertas|promocion|promociones|rebaja|rebajas|regalo|regalos|mitad de precio|dos por uno|envio|a domicilio|garantia|garantizado|garantizada|24 horas)\\b|%")
-+    private fun cifras(t: String) = Regex("\\d[\\d,]*(?:\\.\\d+)?").findAll(Negocio.conNumeros(t)).map { it.value.replace(",", "") }.toSet()
-+    private fun promesas(t: String) = PROMESA.findAll(t.lowercase(Locale.ROOT).let { java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "") }).map { it.value.removeSuffix("es").removeSuffix("s") }.toSet()
-+    /** ¿Lo que escribió el cerebro trae cifras o promesas que tú no dijiste? */
-+    fun inventa(tuyo: String, suyo: String) = !cifras(tuyo).containsAll(cifras(suyo)) || !promesas(tuyo).containsAll(promesas(suyo))
-+
-+    private const val SISTEMA = "Escribes anuncios para pequeños negocios de México, en español profesional, claro y sin modismos. Contestas solo con estas 4 líneas, sin nada más:\n" +
-+        "TITULO: máximo 5 palabras, llamativo\nTEXTO: una frase de máximo 12 palabras que ayude a vender\nLLAMADO: \"Pide por WhatsApp\" o \"Visítanos hoy\"\nIMAGEN: qué foto poner, máximo 12 palabras\n" +
-+        "Nunca inventes precios, descuentos, ofertas, envíos, horarios, direcciones ni nombres. Si te dan un precio, ponlo igual en el título o en el texto."
-+
-+    /** Con el cerebro si se puede; sin él, o si inventa, con los textos de aquí. [listo] recibe el diseño ya guardado. */
-+    fun preparar(ctx: Context, q: Pedido, listo: (Diseno) -> Unit) {
-+        val base = deFabrica(q)
-+        val mio = ++turno
-+        var dicho = false
-+        fun fin(d: Diseno) {
-+            if (dicho || mio != turno) return
-+            dicho = true; Historial.trabajando = null
-+            guardar(ctx, d); listo(d)
-+        }
-+        if (q.tipo == Tipo.LOGO || q.tipo == Tipo.MENU) { fin(base); return }      // nombre y precios: tal como los dijiste
-+        Historial.trabajando = "Preparando tu diseño…"
-+        main.postDelayed({ fin(base) }, PACIENCIA_MS)
-+        Cerebro.simple(ctx, SISTEMA, "Diseño: ${q.tipo!!.nombre}. " + (if (q.exacto) "El título ya está: \"${base.titulo}\". " else "") + "Anuncio de: ${bonito(q.tema)}") { r -> fin(r?.let { leer(it, q, base) } ?: base) }
-+    }
-+
-+    /** Sin cerebro: solo lo que tú dijiste, sin agregar nada que no sepa */
-+    private fun deFabrica(q: Pedido): Diseno {
-+        val t = q.tipo!!; val tema = bonito(q.tema)
-+        val cosa = tema.replace(Regex("(?i)\\s*\\b(?:a|por|de|desde)?\\s*\\$\\s?\\d.*$"), "").trim().ifEmpty { "tu producto" }.replaceFirstChar { it.lowercase() }
-+        val colores = q.colores.ifEmpty { DE_FABRICA }
-+        if (t == Tipo.LOGO) return Diseno(t, tema, "", "", "Un ícono sencillo que represente a $tema, de un solo color", colores)
-+        if (t == Tipo.MENU) return Diseno(t, "Menú", productos(q.tema), "Pide por WhatsApp", "Una foto de tus productos, con fondo limpio", colores)
-+        return Diseno(t, tema, if (promesas(tema).isEmpty()) "Te esperamos." else "Aprovecha hoy.", "Pide por WhatsApp", "Foto real y de cerca de $cosa, con buena luz y fondo limpio", colores)
-+    }
-+
-+    /** "tacos 25, refresco 20 y agua 15" → un producto por línea, con su precio */
-+    fun productos(t: String): String = Negocio.conNumeros(t).replace(Regex("(?i)\\s*\\b(?:pesos|varos|mxn)\\b"), "").split(Regex("\\s*[,;\\n]\\s*(?!\\d{3}\\b)|(?<=\\d)\\s+y\\s+")).map { it.trim(' ', '.').removePrefix("y ") }.filter { it.isNotEmpty() }
-+        .joinToString("\n") { l -> l.replace(Regex("(?i)\\s+(?:(?:a|en|cuesta|cuestan|de|por)\\s+)?\\$?\\s?(\\d[\\d,]*(?:\\.\\d{1,2})?)$"), "  \\$$1").replaceFirstChar { it.uppercase() } }
-+
-+    private fun leer(r: String, q: Pedido, base: Diseno): Diseno? {
-+        fun linea(n: String) = Regex("(?im)^[\\s*#\\-]*$n[\\s*]*:[\\s*]*(.+)$").find(r)?.groupValues?.get(1)?.trim(' ', '*', '"', '“', '”', '`').orEmpty()
-+        val titulo = if (q.exacto && base.titulo.length <= 45) base.titulo else linea("T[IÍ]TULO").trimEnd('.')
-+        val texto = linea("TEXTO")
-+        if (titulo.isEmpty() || texto.isEmpty() || titulo.length > 60 || texto.length > 140) return null
-+        val llamado = linea("LLAMADO").let { if (normalizar(it) == "visitanos hoy") "Visítanos hoy" else "Pide por WhatsApp" }
-+        if (inventa(q.tema, "$titulo $texto") || !cifras("$titulo $texto").containsAll(cifras(q.tema))) return null      // ni inventa ni se come tu precio
-+        return Diseno(base.tipo, bonito(titulo), bonito(texto), llamado, linea("IMAGEN").take(140).ifEmpty { base.imagen }, base.colores)
-+    }
-+
-+    // ================= Abrir Canva =================
-+    fun instalada(c: Context) = c.packageManager.getLaunchIntentForPackage(PAQUETE) != null
-+
-+    /** Tú pediste que ULTRON abra Canva: la agrega una vez a Apps permitidas. Si luego la quitas en Ajustes, se respeta. */
-+    private fun permiso(c: Context) {
-+        if (p(c).getBoolean("permiso", false)) return
-+        if (UltronAppPermissions.canOpenPackage(c, PAQUETE) || UltronAppPermissions.agregar(c, PAQUETE)) p(c).edit().putBoolean("permiso", true).apply()
-+    }
-+
-+    fun copiar(c: Context, d: Diseno) = try { c.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("diseño", d.paraPegar)) } catch (_: Exception) { }
-+
-+    /** Copia el texto y abre Canva en ese tamaño: la app si está, si no el navegador */
-+    fun abrir(c: Context, d: Diseno): Int {
-+        copiar(c, d)
-+        val r = lanzar(c, d.tipo.link)
-+        if (r == Sistema.ABIERTA) {
-+            Toast.makeText(c.applicationContext, "$PEGAR\n${d.tipo.nombre}: ${d.tipo.medida}", Toast.LENGTH_LONG).show()
-+            if (!p(c).getBoolean("sesion", false)) {      // ULTRON no puede ver si Canva la pide: lo avisa la primera vez
-+                p(c).edit().putBoolean("sesion", true).apply()
-+                Toast.makeText(c.applicationContext, "Si Canva lo pide: inicia sesión en Canva para continuar.", Toast.LENGTH_LONG).show()
++            gana != null -> {
++                val m = Negocio.monto(gana.groupValues.drop(1).joinToString(""))?.takeIf { it > 0 }
++                if (m == null) { abrir(ctx, "ingreso"); "" }
++                else { guardar(dias(), horas, m, varia); "Listo. Tu ingreso diario aproximado es ${pesos(m)}. A la semana serían como ${pesos(esperado(semana()))}." }
 +            }
-+        }
-+        return r
-+    }
-+
-+    private fun lanzar(c: Context, link: String): Int {
-+        val ver = Intent(Intent.ACTION_VIEW, Uri.parse(link))
-+        val app = c.packageManager.getLaunchIntentForPackage(PAQUETE) ?: return Sistema.abrir(c, ver, "Canva", avisar = false)
-+        permiso(c)
-+        val directo = Intent(ver).setPackage(PAQUETE)
-+        if (c.packageManager.resolveActivity(directo, 0) != null) {
-+            val r = Sistema.abrir(c, directo, "Canva", avisar = false)
-+            if (r != Sistema.NO_ABRIO) return r
-+        }
-+        return Sistema.abrir(c, app, "Canva", avisar = false)
-+    }
-+
-+    private fun abrirApp(c: Context) {
-+        val app = c.packageManager.getLaunchIntentForPackage(PAQUETE)
-+        if (app != null) permiso(c)
-+        when (Sistema.abrir(c, app ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.canva.com/")), "Canva", avisar = false)) {
-+            Sistema.ABIERTA -> Comandos.responder("Abriendo Canva.")
-+            Sistema.NO_ABRIO -> Comandos.responder("No se pudo abrir Canva.")
++            grafica != null -> { val v = grafica.groupValues[1]; abrir(ctx, v.ifEmpty { "semana" }); if (v == "mes") deMes() else mejorDia() ?: deSemana() }
++            c.matches(DE_SEMANA) -> deSemana()
++            c.matches(DE_MES) -> deMes()
++            c.matches(AL_DIA) -> "Ganas aproximadamente ${pesos(ingreso)} al día."
++            else -> "Trabajas: ${lista(dias())}." + if (dias().size == 7) "" else " Descansas: ${lista((1..7).toSet() - dias())}."
 +        }
 +    }
++    private fun dias() = dias
 +
-+    // ================= El botón de la pantalla principal =================
-+    /** Se llama al crear MainActivity. Va arriba de la foto de ULTRON. */
-+    fun principal(a: Activity) {
-+        try {
-+            val ancla = a.findViewById<android.view.View>(a.resources.getIdentifier("caja7B", "id", a.packageName)) ?: return
-+            val caja = ancla.parent as LinearLayout
-+            val dp = a.resources.displayMetrics.density
-+            caja.addView(Button(a).apply {
-+                text = "Canva / Diseños"; isAllCaps = false; textSize = 15f; setTextColor(Color.WHITE); tag = "canva"
-+                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
-+                setOnClickListener { a.startActivity(Intent(a, CanvaActivity::class.java)) }
-+            }, caja.indexOfChild(ancla) + 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (48 * dp).toInt()).apply { marginStart = (8 * dp).toInt(); marginEnd = (8 * dp).toInt() })
-+        } catch (_: Exception) { }
++    private fun abrir(ctx: Context, ver: String) =
++        Sistema.abrir(ctx, Intent(ctx, NegocioActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ver", ver), "Modo Negocio", avisar = false)
++
++    // ================= Ajustes > Negocio =================
++    /** Una tarjeta arriba de KEYS. Con getIdentifier: también corre en el APK que ya trae sus propios recursos. */
++    fun ajustes(a: Activity) {
++        val keys = a.findViewById<View>(a.resources.getIdentifier("cajaGemini", "id", a.packageName))?.parent as? ViewGroup ?: return
++        val padre = keys.parent as? LinearLayout ?: return
++        val dp = a.resources.displayMetrics.density
++        val t = TextView(a).apply { textSize = 16f; setTextColor(Color.WHITE); setPadding(0, (8 * dp).toInt(), 0, (8 * dp).toInt()) }
++        fun pintar() { t.text = if (!lista) "Falta decirme qué días trabajas y cuánto ganas." else "Días: ${lista(dias)}\nHoras al día: ${decirHoras(horas)}\nIngreso diario aproximado: ${pesos(ingreso)}\nTrabajo: ${if (varia) "varía" else "fijo"}" }
++        val caja = LinearLayout(a).apply {
++            orientation = LinearLayout.VERTICAL
++            background = keys.background?.constantState?.newDrawable()?.mutate()
++            setPadding(keys.paddingLeft, keys.paddingTop, keys.paddingRight, keys.paddingBottom)
++            addView(TextView(a).apply { text = "NEGOCIO"; textSize = 18f; setTextColor(Color.parseColor("#FF5A5A")); typeface = android.graphics.Typeface.DEFAULT_BOLD; letterSpacing = 0.2f })
++            addView(t)
++            addView(Button(a).apply { text = "Abrir Modo Negocio"; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); minHeight = (52 * dp).toInt(); backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
++                setOnClickListener { a.startActivity(Intent(a, NegocioActivity::class.java)) } }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
++            addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener { override fun onViewAttachedToWindow(v: View) = pintar(); override fun onViewDetachedFromWindow(v: View) {} })
++            viewTreeObserver.addOnWindowFocusChangeListener { if (it) pintar() }      // regresas de editarlo
++        }
++        pintar()
++        padre.addView(caja, padre.indexOfChild(keys), LinearLayout.LayoutParams(keys.layoutParams as ViewGroup.MarginLayoutParams))
 +    }
 +}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/CanvaActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/CanvaActivity.kt
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/KeyVieja.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/KeyVieja.kt
 new file mode 100644
-index 0000000..10451ba
+index 0000000..ec5d055
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/CanvaActivity.kt
-@@ -0,0 +1,185 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/KeyVieja.kt
+@@ -0,0 +1,40 @@
++package mx.ultron.voz
++
++import android.content.Context
++import android.os.Handler
++import android.os.Looper
++import android.widget.Toast
++
++/**
++ * Tu key de Groq de las versiones viejas (hasta la 5.x se guardaba sin cifrar, en "key_groq").
++ * Al actualizar se pasa sola al almacén cifrado y se prende Groq. La vieja se borra solo cuando la cifrada ya quedó guardada.
++ */
++object KeyVieja {
++    private const val VIEJA = "key_groq"
++    private const val PENDIENTE = "key_groq_pendiente"
++
++    /** Corre antes de que Ajustes borre "key_groq" */
++    fun rescatar() {
++        val p = Ajustes.ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
++        val k = (p.getString(VIEJA, null) ?: p.getString(PENDIENTE, null) ?: return).trim()
++        // Ya pusiste otra: manda la nueva
++        val sirve = k.startsWith("gsk_") && GroqTurbo.key.isEmpty()
++        if (sirve && GroqTurbo.guardar(k) != null) {
++            // El cel no dejó cifrarla ahorita: se aparta y se intenta la próxima vez
++            p.edit().putString(PENDIENTE, k).commit()
++            return
++        }
++        p.edit().remove(VIEJA).remove(PENDIENTE).commit()
++        if (!sirve) return
++        Ajustes.groqActivo = true
++        GroqTurbo.probar { r -> avisar(when {
++            r.startsWith("Groq conectado") -> "Listo. Ya puse tu key antigua (${tapada(k)}) y ya jala."
++            r.startsWith("La key no es válida") -> "Tu key antigua ya no jala. Pon una nueva en Ajustes > Keys."
++            else -> "Ya puse tu key antigua (${tapada(k)}). Falta probarla: Ajustes > Keys."
++        }) }
++    }
++
++    fun tapada(k: String) = "gsk_****" + k.takeLast(4)
++
++    private fun avisar(t: String) { Handler(Looper.getMainLooper()).post { Toast.makeText(Ajustes.ctx, t, Toast.LENGTH_LONG).show() } }
++}
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+index 42165df..ef57771 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+@@ -170,12 +170,13 @@ class MainActivity : Activity() {
+ 
+     /** Arriba del chat: 🟢 TURBO GROQ o 🔵 CEREBRO LOCAL */
+     private fun pintarPuntito() {
++        if (Nvidia.cambioLetrero()) cerebroVisto = null
+         val cual = Cerebro.cual(this)
+         val q = Cerebro7B.activo(this)
+         if (cual == cerebroVisto && q == qwenVisto) return
+         qwenVisto = q
+         val (texto, color) = when (cual) {
+-            Cerebro.Cual.TURBO -> "TURBO GROQ" to "#2ECC71"
++            Cerebro.Cual.TURBO -> Nvidia.letrero() to "#2ECC71"
+             Cerebro.Cual.LOCAL -> "CEREBRO LOCAL" to "#3D9BFF"
+             Cerebro.Cual.NINGUNO -> if (q != null) "QWEN ${q.corto}" to "#3D9BFF" else "SIN CEREBRO" to "#888888"
+         }
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Negocio.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Negocio.kt
+index 91b4f04..f9ee7b2 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Negocio.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Negocio.kt
+@@ -69,13 +69,18 @@ object Negocio {
+             put("plan", JSONObject().put("ingreso", p.ingreso).put("gasto", p.gasto).put("meta", p.meta).put("paraQue", p.paraQue).put("fecha", p.fecha).put("dia", p.dia).put("inicial", p.inicial).put("desde", p.desde))
+         }
+         programar(ctx)
++        Jornada.mismoIngreso(p.ingreso)
+     }
+     /** Ya no pregunta en la noche. Tus datos se quedan. */
+     fun desactivar(ctx: Context) { guardar { put("activo", false) }; Tareas.cancelar(ctx, TIPO) }
++    /** Lo cambiaste en tus días de trabajo: que la meta use el mismo */
++    fun mismoIngreso(c: Long) { if (plan != null && plan!!.ingreso != c) guardar { getJSONObject("plan").put("ingreso", c) } }
++    /** Si ese día ya tenía su ingreso anotado, que diga lo mismo que la gráfica */
++    fun corregirIngreso(clave: String, c: Long) { dia(clave)?.takeIf { it.ingreso != null }?.let { it.ingreso = c; poner(it) } }
+     fun borrarRegistros() = guardar { remove("dias"); remove("ultimo") }
+ 
+     // ================= Las cuentas =================
+-    fun ingreso(d: Dia) = d.ingreso ?: plan?.ingreso ?: 0
++    fun ingreso(d: Dia) = d.ingreso ?: Jornada.marcado(d.clave) ?: plan?.ingreso ?: 0
+     fun gasto(d: Dia) = d.gastos.sumOf { it.monto }
+     fun ahorro(d: Dia) = ingreso(d) - gasto(d)
+     fun guardado() = (plan?.inicial ?: 0) + dias().sumOf { ahorro(it) }
+@@ -155,6 +160,7 @@ object Negocio {
+         val d = dia(clave) ?: Dia(clave)
+         d.ingreso = if (sumar) ingreso(d) + monto else monto
+         poner(d)
++        if (Jornada.lista) Jornada.poner(clave, d.ingreso!!)
+         val c = cuando(clave)
+         return Tono.di("Registrado. Ingreso de $c: ${pesos(ingreso(d))}. Ahorro de $c: ${pesos(ahorro(d))}. ${barra()}.", "Anotado, compa: $c ganaste ${pesos(ingreso(d))}, te guardas ${pesos(ahorro(d))}. ${barra()}.")
+     }
+@@ -262,6 +268,8 @@ object Negocio {
+     private val CIERRA = Regex("$SALUDO(?:desactiva|apaga|quita|cierra|sal\\s+de|sal\\s+del|termina)\\s+$MODO$")
+     const val APAGADO = "El Modo Negocio no está activado. Actívelo con el botón MODO NEGOCIO para registrar gastos."
+ 
++    private const val SIN_META = "Para anotar gastos, pon tu meta de ahorro en Modo Negocio."
++
+     private fun claveDe(d: String) = when (d) { "ayer" -> hace(1); "antier", "anteayer" -> hace(2); else -> clave() }
+ 
+     /** "gasté 100 en comida y 50 en camiones hoy" → el día y sus gastos. null = no dice cuánto. */
+@@ -284,25 +292,30 @@ object Negocio {
+     fun comando(ctx: Context, original: String): String? {
+         val t = original.lowercase(Locale.ROOT).replace(Regex("[¿?¡!\"]"), " ").replace(Regex("\\s+"), " ").trim().trimEnd('.', ',')
+         if (t.matches(ABRE)) return abrir(ctx, cambiar = "meta" in t)
++        Jornada.comando(ctx, original)?.let { return it }
+         if (t.matches(CIERRA)) {
++            if (!activo && Jornada.lista) return "No hay una meta de ahorro activa. Tus días y tu gráfica siguen guardados."
+             if (!activo) return Tono.di("El Modo Negocio no está activado.", "Ni está prendido, compa.")
+             desactivar(ctx)
+             return Tono.di("Modo Negocio desactivado. Sus datos quedan guardados.", "Listo, compa. Apagué el modo negocio, tus datos se quedan guardados.")
+         }
+         val gastos = gastosDe(t)
+         val si = activo
+-        if (gastos != null) return if (si) anotarGastos(gastos.first, gastos.second) else if ("pagu" in t) null else APAGADO
+-        if (!si) return null
+-        NADA.find(t)?.let { return anotarGastos(claveDe(it.groupValues[1] + it.groupValues[2]), listOf(Gasto(0, ""))) }
+-        NO_GANE.find(t)?.let { return anotarIngreso(claveDe(it.groupValues[1] + it.groupValues[2]), 0, false) }
++        if (gastos != null) return if (si) anotarGastos(gastos.first, gastos.second) else if ("pagu" in t) null else if (Jornada.lista) SIN_META else APAGADO
++        val jornada = Jornada.lista
++        if (!si && !jornada) return null
++        if (si) NADA.find(t)?.let { return anotarGastos(claveDe(it.groupValues[1] + it.groupValues[2]), listOf(Gasto(0, ""))) }
++        NO_GANE.find(t)?.let { return anotarIngreso(claveDe(it.groupValues[1] + it.groupValues[2]).let { k -> if (jornada) return Jornada.marcarYDecir(k, false); k }, 0, false) }
+         GANE.find(conNumeros(t))?.let { m ->
+             var extra = m.groupValues[4]; var dia = m.groupValues[1]
+             val c = centavos(m.groupValues[3]) ?: return null
+             Regex("\\s*($DIA)$").find(extra)?.let { dia = it.groupValues[1]; extra = extra.substring(0, it.range.first) }
+             val k = claveDe(dia)
+             val sumar = "extra" in m.groupValues[2] || extra.isNotEmpty() && !Regex("(trabajo|chamba|negocio)$").containsMatchIn(extra) || !m.groupValues[2].startsWith("gan") && dia(k)?.ingreso != null
++            if (!si) return Jornada.anotar(k, c, if (m.groupValues[2].startsWith("gan")) sumar else sumar || Jornada.ganado(k) != null)
+             return anotarIngreso(k, c, sumar)
+         }
++        if (!si) return null
+         if (t.matches(CUANTO_GASTE)) {
+             val d = dia(clave()) ?: return "$FALTA_ANOTAR ${progreso()}"
+             return reporte() + if (d.gastos.size < 2) "" else Tono.di(" Detalle: ", " Se te fue en: ") + d.gastos.joinToString(", ") { pesos(it.monto) + if (it.en.isEmpty()) "" else " en ${it.en}" } + "."
+@@ -316,9 +329,9 @@ object Negocio {
+     private fun abrir(ctx: Context, cambiar: Boolean): String {
+         val hay = activo
+         val i = Intent(ctx, NegocioActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+-        if (cambiar && hay) i.putExtra("cambiar", true)
++        if (cambiar) i.putExtra("cambiar", true)
+         if (Sistema.abrir(ctx, i, "Modo Negocio", avisar = false) != Sistema.ABIERTA) return ""
+-        return if (!hay || cambiar) "" else reporte()      // sin plan, la pantalla hace las preguntas
++        return if (cambiar || !Jornada.lista) "" else Jornada.deSemana() + if (hay) " ${progreso()}" else ""      // sin tus días, la pantalla hace las preguntas
+     }
+ 
+     // ================= Todas las noches =================
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/NegocioActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/NegocioActivity.kt
+index e61b014..4cb3937 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/NegocioActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/NegocioActivity.kt
+@@ -24,7 +24,7 @@ import android.widget.TextView
+ import android.widget.Toast
+ import java.util.Calendar
+ 
+-/** Pantalla del MODO NEGOCIO: primero las 4 preguntas, luego cómo vas, con la barra de tu meta */
++/** Pantalla del MODO NEGOCIO: primero tus días y tu ingreso, luego la gráfica y lo que vas a ganar. Abajo, tu meta de ahorro y tus gastos (otras preguntas, si la quieres). */
+ class NegocioActivity : Activity() {
+     private lateinit var caja: LinearLayout
+     private val dp by lazy { resources.displayMetrics.density }
+@@ -32,6 +32,12 @@ class NegocioActivity : Activity() {
+     private var paso = -1
+     private val dicho = arrayOf("", "", "", "")
+     private var elegida = 0L
++    /** 0 a 3 = la pregunta de tus días de trabajo en la que vas, hasta [fin]. -1 = ninguna. */
++    private var trabajo = -1
++    private var fin = 3
++    private val dichoT = arrayOf("", "", "", "")
++    private var vista = GraficaView.Vista.SEMANA
++    private var picado: String? = null
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+@@ -41,30 +47,144 @@ class NegocioActivity : Activity() {
+         if (savedInstanceState != null) {
+             paso = savedInstanceState.getInt("paso", -1); elegida = savedInstanceState.getLong("elegida")
+             savedInstanceState.getStringArray("dicho")?.copyInto(dicho)
+-        } else if (!Negocio.activo && Negocio.plan != null) Negocio.activar(this)      // ya tenía plan: lo vuelve a prender
+-        if (!Negocio.activo && paso < 0) paso = 0
+-        if (savedInstanceState == null && intent.getBooleanExtra("cambiar", false)) cambiar() else pintar(decir = savedInstanceState == null)
++            trabajo = savedInstanceState.getInt("trabajo", -1); fin = savedInstanceState.getInt("fin", 3); savedInstanceState.getStringArray("dichoT")?.copyInto(dichoT)
++        }
++        if (savedInstanceState != null) pintar() else atender()
++    }
++    override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); setIntent(i); atender() }
++
++    /** Lo que pediste por voz: la gráfica del mes, cambiar tus días, tu ingreso o tu meta */
++    private fun atender() {
++        val ver = intent.getStringExtra("ver").orEmpty(); val meta = intent.getBooleanExtra("cambiar", false)
++        intent.removeExtra("ver"); intent.removeExtra("cambiar")
++        when {
++            !Jornada.lista -> preguntar(0, 3)
++            meta -> cambiar()
++            ver == "dias" -> preguntar(0, 1)
++            ver == "ingreso" -> preguntar(2, 3)
++            else -> { trabajo = -1; paso = -1; vista = when (ver) { "mes" -> GraficaView.Vista.MES; "todo" -> GraficaView.Vista.TODO; "semana" -> GraficaView.Vista.SEMANA; else -> vista }; pintar() }
++        }
+     }
+ 
+-    override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); b.putInt("paso", paso); b.putLong("elegida", elegida); b.putStringArray("dicho", dicho) }
+-    override fun onResume() { super.onResume(); Sistema.appVisible = true; Negocio.asegurar(this); if (paso < 0) pintar() }
++    override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); b.putInt("paso", paso); b.putLong("elegida", elegida); b.putStringArray("dicho", dicho); b.putInt("trabajo", trabajo); b.putInt("fin", fin); b.putStringArray("dichoT", dichoT) }
++    override fun onResume() { super.onResume(); Sistema.appVisible = true; Negocio.asegurar(this); if (paso < 0 && trabajo < 0) pintar() }
+     override fun onPause() { Sistema.appVisible = false; super.onPause() }
+ 
+     @Deprecated("Deprecated in Java")
+     override fun onBackPressed() {
+-        when { paso > 0 -> { paso--; pintar() }; paso == 0 && Negocio.activo -> { paso = -1; pintar() }; else -> @Suppress("DEPRECATION") super.onBackPressed() }
++        val primera = if (fin == 1) 0 else if (Jornada.lista) 2 else 0
++        when { trabajo > primera -> { trabajo--; pintar() }; trabajo >= 0 && Jornada.lista -> { trabajo = -1; pintar() }
++            paso > 1 -> { paso--; pintar() }; paso >= 0 -> { paso = -1; pintar() }; else -> @Suppress("DEPRECATION") super.onBackPressed() }
+     }
+ 
+     private fun pintar(decir: Boolean = false) {
+         caja.removeAllViews()
+         texto("MODO NEGOCIO", 24f, "#FF2A2A", negritas = true).letterSpacing = 0.1f
+-        if (paso >= 0) pregunta(decir) else tablero()
++        if (trabajo >= 0) preguntaTrabajo(decir) else if (paso >= 0) pregunta(decir) else { trabajoYGrafica(); tablero() }
++    }
++
++    // ================= Tus días y tu ingreso =================
++    private fun preguntar(desde: Int, hasta: Int) {
++        if (Jornada.lista) { dichoT[0] = Jornada.lista(Jornada.dias); dichoT[1] = Jornada.decirHoras(Jornada.horas); dichoT[2] = Negocio.pesos(Jornada.ingreso); dichoT[3] = if (Jornada.varia) "varía" else "fijo" }
++        else Negocio.plan?.let { dichoT[2] = Negocio.pesos(it.ingreso) }      // ya lo habías dicho en tu meta
++        trabajo = desde; fin = hasta; paso = -1
++        pintar(decir = true)
++    }
++
++    private fun preguntaTrabajo(decir: Boolean) {
++        val n = trabajo
++        if (fin == 3 && !Jornada.lista) texto("Pregunta ${n + 1} de 4", 14f, "#AAAAAA", arriba = 24)
++        texto(Jornada.PREGUNTAS[n], 24f, negritas = true, arriba = if (Jornada.lista) 24 else 4)
++        if (n == 3) {
++            for ((t, v) in listOf("Es fijo" to "fijo", "Varía" to "varía")) boton(t, rojo = dichoT[3] == v || dichoT[3].isEmpty()) { dichoT[3] = v; seguirTrabajo(v, null) }
++        } else {
++            val e = campo(listOf("Ejemplo: Lunes a Sábado", "Ejemplo: 8", "Ejemplo: 500")[n], dichoT[n], numero = n > 0)
++            e.imeOptions = EditorInfo.IME_ACTION_NEXT
++            e.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_NEXT || id == EditorInfo.IME_ACTION_DONE) { seguirTrabajo(e.text.toString(), e); true } else false }
++            if (n == 0) {
++                texto("También puedes tocarlos:", 15f, "#AAAAAA", arriba = 10)
++                val puestos = Jornada.entenderDias(e.text.toString()).toMutableSet()
++                val b = ArrayList<Button>()
++                fun pinta() = b.forEachIndexed { i, x -> val si = i + 1 in puestos; x.text = (if (si) "✓  " else "     ") + Jornada.DIAS[i]; x.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (si) "#1E8449" else "#333333")); x.contentDescription = "${Jornada.DIAS[i]}: ${if (si) "sí trabajo" else "no trabajo"}" }
++                for (i in 0..6) b.add(boton(Jornada.DIAS[i], rojo = false) { if (!puestos.remove(i + 1)) puestos.add(i + 1); e.setText(Jornada.lista(puestos)); e.setSelection(e.text.length); pinta() })
++                e.addTextChangedListener(object : android.text.TextWatcher {
++                    override fun beforeTextChanged(s: CharSequence?, a: Int, x: Int, y: Int) {}
++                    override fun onTextChanged(s: CharSequence?, a: Int, x: Int, y: Int) {}
++                    override fun afterTextChanged(s: android.text.Editable?) { puestos.clear(); puestos.addAll(Jornada.entenderDias(s.toString())); pinta() }
++                })
++                pinta()
++            }
++            boton(if (n < fin) "Continuar" else "Guardar") { seguirTrabajo(e.text.toString(), e) }
++            if (n > 0) e.requestFocus()
++        }
++        if (n > 0 && !(n == 2 && fin == 3 && Jornada.lista)) boton("Atrás", rojo = false) { trabajo--; pintar() }
++        else if (Jornada.lista) boton("Cancelar", rojo = false) { trabajo = -1; pintar() }
++        if (decir) Voz.decir(Jornada.PREGUNTAS[n])
++    }
++
++    private fun seguirTrabajo(t: String, e: EditText?) {
++        val falta = when (trabajo) {
++            0 -> if (Jornada.entenderDias(t).isEmpty()) "Dime los días. Ejemplo: Lunes a Sábado" else null
++            1 -> if (Jornada.entenderHoras(t) == null) "Escribe las horas. Ejemplo: 8" else null
++            2 -> if ((Negocio.monto(t) ?: 0) <= 0) "Escribe una cantidad. Ejemplo: 500" else null
++            else -> null
++        }
++        if (falta != null) { e?.error = falta; return }
++        dichoT[trabajo] = t.trim()
++        if (trabajo < fin) { trabajo++; pintar(decir = true); return }
++        val primera = !Jornada.lista
++        Jornada.guardar(Jornada.entenderDias(dichoT[0]), Jornada.entenderHoras(dichoT[1])!!, Negocio.monto(dichoT[2])!!, dichoT[3] == "varía")
++        trabajo = -1
++        pintar()
++        Voz.decir("Listo. A la semana vas a ganar aproximadamente ${Jornada.pesos(Jornada.vasAGanar(Jornada.semana()))}, y este mes como ${Jornada.pesos(Jornada.vasAGanar(Jornada.mes()))}." + if (primera) " Cada día dime si trabajaste." else "")
++    }
++
++    /** Siempre arriba: la gráfica, lo que llevas y tus datos */
++    private fun trabajoYGrafica() {
++        val hoy = Negocio.clave()
++        val dias = when (vista) { GraficaView.Vista.SEMANA -> Jornada.semana(); GraficaView.Vista.MES -> Jornada.mes(); else -> Jornada.todo() }
++        if (picado !in dias) picado = null
++        fila(GraficaView.Vista.values().map { v ->
++            Triple(when (v) { GraficaView.Vista.SEMANA -> "Semana"; GraficaView.Vista.MES -> "Mes"; else -> "Todo" }, if (v == vista) "#FF1A1A" else "#330000") { vista = v; picado = null; pintar() }
++        }, 12)
++        val g = GraficaView(this).apply { poner(this@NegocioActivity.vista, dias, picado); alElegir = { picado = it; val s = (caja.parent as ScrollView).scrollY; pintar(); (caja.parent as ScrollView).post { (caja.parent as ScrollView).scrollTo(0, s) } } }
++        caja.addView(g, LinearLayout.LayoutParams(MATCH_PARENT, px(230)).apply { topMargin = px(10) })
++        val llevas = Jornada.pesos(Jornada.llevas(dias))
++        texto(when (vista) {
++            GraficaView.Vista.SEMANA -> "Llevas $llevas esta semana de ${Jornada.pesos(Jornada.esperado(dias))} que esperabas"
++            GraficaView.Vista.MES -> "Llevas $llevas este mes de ${Jornada.pesos(Jornada.esperado(dias))} que esperabas"
++            else -> "Llevas $llevas desde ${Negocio.cuando(dias.first()).let { if (it == "hoy") it else it.removePrefix("el ").let { d -> "el $d" } }}"
++        }, 20f, negritas = true, arriba = 8)
++        texto(picado?.let { Jornada.detalle(it) } ?: "Toca ${if (vista == GraficaView.Vista.SEMANA) "una barra" else "un punto"} para ver ese día.", 17f, if (picado == null) "#AAAAAA" else "#FFD600", arriba = 4)
++
++        // Los botones son de hoy, o del día que tocaste si ya pasó
++        val k = picado?.takeIf { it < hoy } ?: hoy
++        val de = if (k == hoy) "Hoy" else Jornada.nombre(k)
++        val ya = Jornada.ganado(k)
++        fila(listOf(Triple((if ((ya ?: 0) > 0) "✓ " else "") + "$de sí trabajé", "#1E8449") { avisar(Jornada.marcarYDecir(k, true)) },
++            Triple((if (ya == 0L) "✓ " else "") + "$de no trabajé", "#444444") { avisar(Jornada.marcarYDecir(k, false)) }), 10)
++
++        titulo("MI TRABAJO")
++        val d = Jornada.dias
++        texto("Días que trabajo: ${Jornada.lista(d)}\nDías de descanso: ${Jornada.lista((1..7).toSet() - d).ifEmpty { "ninguno" }}\nHoras al día: ${Jornada.decirHoras(Jornada.horas)}\nIngreso diario aproximado: ${Jornada.pesos(Jornada.ingreso)}${if (Jornada.varia) " (varía)" else ""}", 17f).setLineSpacing(0f, 1.25f)
++        texto("Esta semana voy a ganar: ${Jornada.pesos(Jornada.vasAGanar(Jornada.semana()))}\nEste mes voy a ganar: ${Jornada.pesos(Jornada.vasAGanar(Jornada.mes()))}", 19f, negritas = true, arriba = 8).setLineSpacing(0f, 1.25f)
++        texto("Son cantidades aproximadas.", 15f, "#AAAAAA", arriba = 2)
++        fila(listOf(Triple("Editar mis días", "#330000") { preguntar(0, 1) }, Triple("Editar mi ingreso", "#330000") { preguntar(2, 3) }), 10)
++    }
++
++    private fun fila(l: List<Triple<String, String, () -> Unit>>, arriba: Int) {
++        val f = LinearLayout(this)
++        for ((i, x) in l.withIndex()) f.addView(Button(this).apply {
++            text = x.first; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); minHeight = px(54); setPadding(px(6), px(6), px(6), px(6))
++            backgroundTintList = ColorStateList.valueOf(Color.parseColor(x.second)); setOnClickListener { x.third() }
++        }, LinearLayout.LayoutParams(0, MATCH_PARENT, 1f).apply { if (i > 0) marginStart = px(4) })
++        caja.addView(f, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) })
+     }
+ 
+     // ================= Las 4 preguntas =================
+     private fun pregunta(decir: Boolean) {
+         val p = Negocio.PREGUNTAS[paso]
+-        texto("Pregunta ${paso + 1} de 4", 14f, "#AAAAAA", arriba = 24)
++        texto("Meta de ahorro: pregunta $paso de 3", 14f, "#AAAAAA", arriba = 24)
+         texto(p, 24f, negritas = true, arriba = 4)
+         val e = campo(listOf("Ejemplo: 400", "Ejemplo: 200", "Ejemplo: Un celular nuevo de 9,000", "Ejemplo: Para las vacaciones")[paso], dicho[paso], numero = paso < 2)
+         e.imeOptions = if (paso < 3) EditorInfo.IME_ACTION_NEXT else EditorInfo.IME_ACTION_DONE
+@@ -73,8 +193,8 @@ class NegocioActivity : Activity() {
+         if (paso == 1) texto("Incluya comida, transporte y otros gastos del día.", 15f, "#AAAAAA", arriba = 8)
+         if (paso == 2) texto("Escriba qué quiere comprar y cuánto cuesta.", 15f, "#AAAAAA", arriba = 8)
+         if (paso == 3) boton("Elegir el día en el calendario", rojo = false) { calendario { e.setText(FechaVoz.decirDia(it).removePrefix("el ")); elegida = it } }
+-        boton(if (paso < 3) "Continuar" else "Activar Modo Negocio") { seguir(e) }
+-        if (paso > 0) boton("Atrás", rojo = false) { dicho[paso] = e.text.toString(); paso--; pintar() }
++        boton(if (paso < 3) "Continuar" else "Guardar mi meta") { seguir(e) }
++        boton(if (paso > 1) "Atrás" else "Cancelar", rojo = false) { dicho[paso] = e.text.toString(); if (paso > 1) paso-- else paso = -1; pintar() }
+         e.requestFocus()
+         if (decir) Voz.decir(p)
+     }
+@@ -105,7 +225,7 @@ class NegocioActivity : Activity() {
+         paso = -1
+         if (Build.VERSION.SDK_INT >= 33 && !Avisos.permiso(this)) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 21)
+         pintar()
+-        Voz.decir(Tono.di("Modo Negocio activado. ", "Listo, compa. Modo negocio activado. ") + Negocio.tiempo())
++        Voz.decir(Tono.di("Meta guardada. ", "Listo, compa. Ya guardé tu meta. ") + Negocio.tiempo())
+     }
+ 
+     private fun cambiar() {
+@@ -113,14 +233,18 @@ class NegocioActivity : Activity() {
+             dicho[0] = Negocio.pesos(it.ingreso); dicho[1] = Negocio.pesos(it.gasto); dicho[3] = it.fecha; elegida = it.dia
+             dicho[2] = if (it.paraQue.isEmpty()) Negocio.pesos(it.meta) else "${it.paraQue} de ${Negocio.pesos(it.meta)}"
+         }
+-        paso = 0
+-        pintar()
++        // Lo que ganas ya está en MI TRABAJO: aquí no se vuelve a preguntar
++        dicho[0] = Negocio.pesos(Jornada.ingreso)
++        trabajo = -1; paso = 1
++        pintar(decir = true)
+     }
+ 
+     // ================= Cómo vas =================
+     private fun tablero() {
+-        val p = Negocio.plan ?: return
+-        texto(p.paraQue.ifEmpty { "Meta de ahorro" }, 20f, negritas = true, arriba = 16)
++        val p = Negocio.plan.takeIf { Negocio.activo }
++        titulo("MI META DE AHORRO")
++        if (p == null) { texto("Pon una meta para llevar tus gastos y saber cuándo la juntas. Es opcional.", 16f); boton("Poner una meta de ahorro", rojo = false) { cambiar() }; return }
++        texto(p.paraQue.ifEmpty { "Meta de ahorro" }, 20f, negritas = true)
+         if (p.fecha.isNotEmpty()) texto("Fecha: ${p.fecha}", 15f, "#AAAAAA")
+         caja.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+             id = R.id.barraMeta; max = 100; progress = Negocio.porciento()
+@@ -163,11 +287,11 @@ class NegocioActivity : Activity() {
+             TimePickerDialog(this, { _, h, m -> Negocio.ponerHora(this, h, m); pintar() }, Negocio.hora.substringBefore(":").toInt(), Negocio.hora.substringAfter(":").toInt(), false).show()
+         }
+         if (!Ajustes.notificaciones || !Avisos.permiso(this)) texto("Las notificaciones de ULTRON están apagadas. Actívelas en Ajustes para recibir el recordatorio.", 15f, "#FFB74D", arriba = 6)
+-        boton("Cambiar plan o meta", rojo = false) { cambiar() }
++        boton("Cambiar mi meta", rojo = false) { cambiar() }
+         boton("Corregir el total guardado", rojo = false) { cantidad("Total guardado", "Cantidad real que tiene guardada", Negocio.pesos(Negocio.guardado())) { avisar(Negocio.tengo(it)) } }
+-        boton("Desactivar Modo Negocio", rojo = false) {
+-            AlertDialog.Builder(this).setTitle("¿Desactivar el Modo Negocio?").setMessage("Se detiene el recordatorio diario. Sus datos quedan guardados.")
+-                .setPositiveButton("Desactivar") { _, _ -> Negocio.desactivar(this); finish() }.setNegativeButton("Cancelar", null).show()
++        boton("Quitar mi meta de ahorro", rojo = false) {
++            AlertDialog.Builder(this).setTitle("¿Quitar la meta de ahorro?").setMessage("Se detiene el recordatorio diario. Tus días, tu gráfica y tus gastos quedan guardados.")
++                .setPositiveButton("Quitar") { _, _ -> Negocio.desactivar(this); pintar() }.setNegativeButton("Cancelar", null).show()
+         }
+     }
+ 
+@@ -175,7 +299,7 @@ class NegocioActivity : Activity() {
+     private fun paraLaFecha(p: Negocio.Plan): String? {
+         val dias = (p.dia - System.currentTimeMillis()) / 86_400_000L + 1
+         if (p.dia <= 0 || Negocio.falta() == 0L) return null
+-        if (p.dia < System.currentTimeMillis()) return "La fecha de la meta ya pasó. Puede cambiarla en Cambiar plan o meta."
++        if (p.dia < System.currentTimeMillis()) return "La fecha de la meta ya pasó. Puede cambiarla en Cambiar mi meta."
+         return "Para llegar a la fecha (${if (dias == 1L) "1 día" else "$dias días"}) se necesita ahorrar ${Negocio.pesos((Negocio.falta() / 100 + dias - 1) / dias * 100)} al día."
+     }
+ 
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt
+new file mode 100644
+index 0000000..347db26
+--- /dev/null
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt
+@@ -0,0 +1,307 @@
 +package mx.ultron.voz
 +
 +import android.app.Activity
-+import android.app.AlertDialog
-+import android.content.res.ColorStateList
-+import android.graphics.Color
-+import android.graphics.Typeface
-+import android.graphics.drawable.GradientDrawable
-+import android.os.Bundle
-+import android.text.InputType
-+import android.view.Gravity
++import android.content.Context
++import android.content.Intent
++import android.os.Handler
++import android.os.Looper
++import android.os.SystemClock
++import android.text.method.PasswordTransformationMethod
++import android.util.Log
 +import android.view.View
-+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
++import android.view.ViewGroup
 +import android.widget.Button
 +import android.widget.EditText
 +import android.widget.LinearLayout
-+import android.widget.ScrollView
 +import android.widget.TextView
 +import android.widget.Toast
-+import java.text.SimpleDateFormat
-+import java.util.Date
-+import java.util.Locale
++import org.json.JSONArray
++import org.json.JSONObject
++import java.util.concurrent.Executors
++import kotlin.concurrent.thread
 +
-+/** Pantalla CANVA Y DISEÑOS: haces uno nuevo, guardas los colores de tu negocio y abres los que ya tienes */
-+class CanvaActivity : Activity() {
-+    private lateinit var caja: LinearLayout
-+    private lateinit var scroll: ScrollView
-+    private val dp by lazy { resources.displayMetrics.density }
-+    private var nuevo = false
-+    private var haciendo = false
-+    private var tipo = Canva.Tipo.POST
-+    private var dicho = ""
-+    private var colores = listOf<String>()
++/**
++ * NVIDIA: contesta desde internet con solo TU key (nvapi-…), sin descargar nada. Con la key puesta, contesta primero.
++ * Si un modelo falla o da 429 sigue el otro; si fallan los dos, sigue Groq, luego Gemini, y al final lo que haya en el cel.
++ * La key va cifrada en Llaves, solo viaja a integrate.api.nvidia.com y nunca se enseña completa.
++ */
++object Nvidia {
++    const val ID = "nvidia"
++    private const val DIRECCION = "https://integrate.api.nvidia.com/v1/chat/completions"
++    private const val RAPIDO = "nvidia/nemotron-3.5-lightning-30b-a3b"
++    /** Código y textos largos. deepseek-ai/deepseek-v4.1-flash ya no está: NVIDIA lo retiró (revisado en /v1/models el 23 dic 2026). */
++    private const val GRANDE = "moonshotai/kimi-k3.1-pro"
++    const val PASOS = "1. Entra a build.nvidia.com\n2. Crea tu cuenta gratis y verifica con SMS\n3. Dale a Generate API Key y copia la que empieza con nvapi-"
++    const val MALA = "❌ Key incorrecta, revisa que empiece con nvapi-"
 +
-+    override fun onCreate(b: Bundle?) {
-+        super.onCreate(b)
-+        Ajustes.init(this)
-+        caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(20), px(16), px(20), px(24)) }
-+        scroll = ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true; addView(caja, MATCH_PARENT, WRAP_CONTENT) }
-+        setContentView(scroll)
-+        if (b != null) { nuevo = b.getBoolean("nuevo"); tipo = Canva.Tipo.valueOf(b.getString("tipo") ?: "POST"); dicho = b.getString("dicho") ?: ""; colores = b.getStringArrayList("colores") ?: listOf() }
++    private enum class Tarea(val modelos: List<String>, val tokens: Int, val segundos: Int) {
++        PLATICA(listOf(RAPIDO, GRANDE), 1500, 40),
++        CODIGOS(listOf(GRANDE, RAPIDO), 6000, 150),
++        TEXTO(listOf(GRANDE, RAPIDO), 6000, 150)
++    }
++    private class NoPudo(val dicho: String, val mala: Boolean = false) : Exception(dicho)
++
++    private val hilo = Executors.newCachedThreadPool()
++    private val main = Handler(Looper.getMainLooper())
++    @Volatile private var turno = 0
++    @Volatile private var keyMala = false
++    @Volatile private var pausa = 0L            // hasta cuándo se deja descansar
++    private var saltar = false                  // esta pregunta ya pasó por aquí: que siga Groq
++    private var avisado = false
++    private var letreroVisto = ""
++
++    private fun p() = Ajustes.ctx.getSharedPreferences("nvidia", Context.MODE_PRIVATE)
++    var activo: Boolean
++        get() = p().getBoolean("activo", true)
++        set(v) = p().edit().putBoolean("activo", v).apply()
++    val hay get() = Llaves.de(ID).isNotEmpty()
++    fun tapada(k: String) = "nvapi-****" + k.takeLast(4)
++
++    private fun hayOtro(ctx: Context) = GroqTurbo.prendido || Gemini.hay || UltronBrainLocal.disponible(ctx) || Cerebro7B.instalado(ctx)
++
++    /** Va a contestar NVIDIA. Si acaba de fallar descansa un minuto, siempre que haya otro que conteste. */
++    fun lista(ctx: Context) = hay && activo && hayInternet(ctx) && ((!keyMala && SystemClock.elapsedRealtime() >= pausa) || !hayOtro(ctx))
++
++    // ================= La key =================
++    /** null = guardada */
++    fun guardar(texto: String): String? {
++        val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
++        if (k.isEmpty()) return "Pega tu key primero."
++        if (!k.matches(Regex("nvapi-[A-Za-z0-9_-]{20,200}"))) return MALA
++        Llaves.guardar(ID, k)?.let { return it }
++        prender()
++        return null
++    }
++
++    private fun prender() {
++        activo = true; keyMala = false; pausa = 0; avisado = false
++        // Ya tiene con qué pensar: no tapa el chat pidiendo la descarga
++        if (!UltronBrainLocal.disponible(Ajustes.ctx)) Ajustes.sinCerebro = true
++    }
++
++    // ================= Contestar =================
++    fun callar() { turno++ }
++
++    private val DE_CODIGO = Regex("\\b(codigo|programame|programa en|script|python|javascript|html|css|kotlin|java|sql|c\\+\\+|funcion en|bug)\\b")
++    private val DE_TEXTO = Regex("\\b(ensayo|articulo|redacta|redactame|texto largo|carta larga|cuento largo|historia larga|resumen largo|a detalle|detalladamente|muy completo)\\b")
++    private val KEY_EN_CHAT = Regex("nvapi-[A-Za-z0-9_-]{20,200}")
++
++    /** true = NVIDIA se encarga. false = que siga el camino de siempre. */
++    fun atender(ctx: Context, t: String): Boolean {
++        if (saltar) { saltar = false; return false }
++        // Pegaste la key en el chat: se guarda y no se le manda a nadie
++        KEY_EN_CHAT.find(t)?.let {
++            Historial.agregar("user", t.replace(KEY_EN_CHAT) { m -> tapada(m.value) }, local = true)
++            Comandos.responder(guardar(it.value) ?: "Listo. Guardé tu key de NVIDIA. Ya puedes preguntarme.")
++            return true
++        }
++        if (!lista(ctx)) return false
++        val c = ctx.applicationContext
++        val mio = ++turno
++        val sigue = { mio == turno }
++        val n = normalizar(t)
++        val tarea = if (DE_CODIGO.containsMatchIn(n)) Tarea.CODIGOS else if (t.length > 1200 || DE_TEXTO.containsMatchIn(n)) Tarea.TEXTO else Tarea.PLATICA
++        val platica = GroqTurbo.loUltimo()
++        val conGroq = GroqTurbo.prendido
++        Historial.agregar("user", t)
++        Historial.pensando = true
++        hilo.execute {
++            var r: String? = null
++            var falla: String? = null
++            var mala = false
++            try { r = pensar(sistema(tarea), platica, t.take(12000), tarea, sigue) }
++            catch (e: NoPudo) { falla = e.dicho; mala = e.mala }
++            catch (e: Exception) { Log.w("ULTRON", "NVIDIA: ${e.javaClass.simpleName}"); falla = "NVIDIA no respondió correctamente" }
++            val dijo = r
++            if (r != null && Rescate.juzgar(t, r) == Rescate.Que.NO_SABE) r = null
++            // Sin Groq prendido, sigue Gemini
++            if (r == null && !conGroq && Gemini.hay && sigue()) r = try {
++                val g = Gemini.pensar(UltronBrainLocal.personalidad(turbo = true, completa = true), platica, t.take(4000), sigue)
++                g.texto.takeIf { it.isNotEmpty() && Rescate.juzgar(t, it) != Rescate.Que.NO_SABE }
++            } catch (_: Gemini.NoPudo) { null }
++            main.post {
++                if (!sigue()) return@post
++                if (falla == null) avisado = false else { keyMala = mala; pausa = SystemClock.elapsedRealtime() + 60_000 }
++                Historial.pensando = false
++                if (r != null) { avisar(falla, "Gemini"); entregar(t, r!!, tarea) } else seguir(c, t, dijo, falla)
++            }
++        }
++        return true
++    }
++
++    /** NVIDIA no pudo o no supo: la misma pregunta, con Groq y su cadena de siempre (o lo que haya en el cel) */
++    private fun seguir(ctx: Context, t: String, dijo: String?, falla: String?) {
++        if (!GroqTurbo.prendido && !UltronBrainLocal.disponible(ctx) && !Cerebro7B.instalado(ctx)) {
++            Comandos.responder(if (dijo != null) "No encontré respuesta. Reformula la pregunta para intentar de nuevo." else "${falla!!.replaceFirstChar { it.uppercase() }}. " +
++                if (keyMala) "Revisa tu key en Ajustes, en Keys." else "Intenta de nuevo en un momento.")
++            return
++        }
++        Historial.quitarUltimoSiEsUsuario()      // el que sigue la vuelve a poner
++        saltar = true
++        try { Cerebro.preguntar(ctx, t) } finally { saltar = false }
++        avisar(falla, if (GroqTurbo.prendido) "Groq" else "el cerebro local")
++    }
++
++    /** Una vez, no en cada pregunta. Solo se escribe, para no estorbarle a la respuesta. */
++    private fun avisar(falla: String?, con: String) {
++        if (falla == null || avisado) return
++        avisado = true
++        Historial.agregar("assistant", "${falla.replaceFirstChar { it.uppercase() }}. Continúo con $con.", local = true)
++    }
++
++    private fun entregar(t: String, r: String, tarea: Tarea) {
++        val codigo = "```" in r
++        val limpio = if (codigo) r else r.replace(Regex("\\*\\*|__|^#+ ", RegexOption.MULTILINE), "").trim()
++        val dicho = if (tarea == Tarea.PLATICA && !codigo) UltronBrainLocal.recortar(limpio, 700) else limpio
++        GroqTurbo.recordar(t, dicho)
++        UltronBrainLocal.platicaNueva()
++        Historial.agregar("assistant", dicho)
++        Voz.decir(if (codigo) "El código está listo." else if (tarea == Tarea.PLATICA) dicho else UltronBrainLocal.recortar(dicho, 700, corta = true))
++    }
++
++    private fun sistema(q: Tarea) = when (q) {
++        Tarea.PLATICA -> UltronBrainLocal.personalidad(turbo = true)
++        Tarea.CODIGOS -> "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, en un solo bloque con ```, y una explicación corta en español de México. Tono profesional."
++        Tarea.TEXTO -> "Eres ULTRON, un asistente profesional. Escribe en español de México, completo, claro y bien ordenado en párrafos, sin asteriscos ni gatos. No inventes datos: si algo no lo sabes, dilo."
++    }
++
++    private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)
++
++    /** Fuera del hilo principal. Prueba los modelos en orden. */
++    private fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, q: Tarea, sigue: () -> Boolean): String {
++        val k = Llaves.de(ID)
++        val msgs = JSONArray().put(mensaje("system", sistema))
++        for ((yo, el) in platica) msgs.put(mensaje("user", yo)).put(mensaje("assistant", el))
++        msgs.put(mensaje("user", pregunta))
++        val fin = SystemClock.elapsedRealtime() + q.segundos * 1000L
++        var dicho = "NVIDIA no respondió correctamente"
++        var negadas = 0
++        for (m in q.modelos) {
++            // Que piense menos y conteste rápido. Si el modelo no acepta esa opción (400 o 422), va otra vez sin ella.
++            for (directo in listOf(true, false)) {
++                if (!sigue()) throw NoPudo("lo cancelaste")
++                val queda = fin - SystemClock.elapsedRealtime()
++                if (queda < 3000) throw NoPudo("NVIDIA tardó demasiado")
++                val j = JSONObject().put("model", m).put("messages", msgs).put("temperature", if (q == Tarea.CODIGOS) 0.3 else Ajustes.temperatura).put("max_tokens", q.tokens).put("stream", false)
++                if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false).put("thinking", false))
++                val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), minOf(queda, if (q == Tarea.PLATICA) 18_000L else 80_000L).toInt()) }
++                    catch (e: java.net.SocketTimeoutException) { Log.w("ULTRON", "NVIDIA $m tardó"); dicho = "NVIDIA tardó demasiado"; break }
++                    catch (e: Exception) { Log.w("ULTRON", "NVIDIA sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no hubo conexión con NVIDIA") }      // sin el mensaje: podría traer la key
++                if (r.codigo in 200..299) {
++                    val t = try { JSONObject(r.cuerpo).getJSONArray("choices").getJSONObject(0).getJSONObject("message").let { if (it.isNull("content")) "" else it.optString("content") } } catch (_: Exception) { "" }
++                        .replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
++                    if (t.isNotEmpty()) return t
++                    Log.w("ULTRON", "NVIDIA $m contestó vacío")
++                    break
++                }
++                Log.w("ULTRON", "NVIDIA $m error ${r.codigo}")
++                if (directo && (r.codigo == 400 || r.codigo == 422)) continue
++                if (r.codigo == 401 || (r.codigo == 403 && "Authorization failed" in r.cuerpo)) throw NoPudo("la key de NVIDIA no es válida", mala = true)
++                if (r.codigo == 403) negadas++
++                if (r.codigo == 429) dicho = "la cuota de NVIDIA se agotó por ahora"
++                break
++            }
++        }
++        if (negadas == q.modelos.size) throw NoPudo("la key de NVIDIA no es válida", mala = true)
++        throw NoPudo(dicho)
++    }
++
++    /** [Probar mi key]. Fuera del hilo principal. */
++    fun probar(): String = try { pensar("Contesta corto.", emptyList(), "Hola", Tarea.PLATICA) { true }; keyMala = false; pausa = 0; "✅ NVIDIA conectada" }
++        catch (e: NoPudo) { if (e.mala) MALA else "${e.dicho.replaceFirstChar { it.uppercase() }}. Tu key sigue guardada, intenta más tarde." }
++
++    // ================= Por voz =================
++    private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
++    // Así escribe el teléfono "NVIDIA" cuando lo dices
++    private const val NV = "(?:(?:a|al|el|la|con|de|en|cerebro|modo|inteligencia) )*(?:nvidia|n vidia|en vidia|envidia|nvidea|invidia)"
++    private const val VERBO = "(?:usa|usar|activa|prende|enciende|cambia|cambiate|pasa|pasate|ponte|pon|piensa|habla|conecta|conectate|quiero usar)"
++    private val USA = Regex("$YO$VERBO $NV(?: por favor)?$")
++    private val NO_USES = Regex("$YO(?:apaga|quita|desactiva|desconecta|ya no uses|no uses|deja de usar) $NV(?: por favor)?$")
++    private val LA_KEY = Regex("$YO(?:(?:pon|ponle|agrega|guarda|pega|cambia|donde|como|saco|sacar|consigo|quiero|necesito|tengo) )*(?:(?:una|la|mi|tu) )*(?:key|kei|clave|llave|api key) $NV$|$YO(?:nvidia|nvapi|no quiero descargar nada)$")
++    private val USA_OTRO = Regex("$YO$VERBO (?:(?:a|al|el|la|tu|de|con|en|cerebro|modo|turbo) )*(groq|grok|groc|grock|grog|croq|turbo|local|qwen)(?: (?:turbo|groq|grok|otra vez|por favor|ultron))*$")
++    private val CUAL = Regex("$YO(?:y )?(?:dime )?(?:con )?(?:que|cual) cerebro (?:estas|andas|usas|traes|hablas|piensas|tienes)\\b.*$")
++
++    /** null = no era de esto */
++    fun comando(ctx: Context, c: String): String? {
++        USA_OTRO.find(c)?.let {
++            // Pediste otro cerebro: NVIDIA se apaga y contesta el de siempre
++            if (it.groupValues[1] in listOf("local", "qwen") || GroqTurbo.key.isNotEmpty()) { activo = false; callar() }
++            return null
++        }
++        return when {
++            c.matches(NO_USES) -> { activo = false; callar(); "NVIDIA desactivada." }
++            c.matches(USA) -> if (!hay) pideKey(ctx) else { prender(); if (hayInternet(ctx)) "NVIDIA activada." else "NVIDIA activada. En este momento no hay internet." }
++            c.matches(LA_KEY) -> if (hay) "Tu key de NVIDIA ya está guardada. Para cambiarla, ve a Ajustes, en Keys." else pideKey(ctx)
++            c.matches(CUAL) && lista(ctx) -> "Con NVIDIA, en internet."
++            else -> null
++        }
++    }
++
++    private fun pideKey(ctx: Context): String {
++        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Ajustes", avisar = false)
++        return "No tienes que descargar nada, solo falta tu key.\n$PASOS\nDespués pégala en Ajustes, en Keys, donde dice NVIDIA."
++    }
++
++    /** "usa ULTRON" sin key de Groq: si hay NVIDIA, es esa. null = lo de siempre */
++    fun enVezDeGroq(): String? = if (hay && GroqTurbo.key.isEmpty()) { prender(); "NVIDIA activada." } else null
++
++    /** Para el código: con NVIDIA o con Groq no hace falta ULTRON CODE */
++    fun oGroq(ctx: Context) = lista(ctx) || GroqTurbo.activo(ctx)
++
++    // ================= El puntito de arriba del chat =================
++    fun letrero() = if (lista(Ajustes.ctx)) "NVIDIA" else "TURBO GROQ"
++    fun cambioLetrero(): Boolean { val x = letrero(); return (x != letreroVisto).also { letreroVisto = x } }
++
++    // ================= Ajustes > Keys =================
++    /** Va arriba de Gemini. Con getIdentifier: también corre en el APK que ya trae sus propios recursos. */
++    fun ajustes(a: Activity) {
++        fun id(n: String, tipo: String = "id") = a.resources.getIdentifier(n, tipo, a.packageName)
++        val gemini = a.findViewById<View>(id("cajaGemini")) ?: return
++        val padre = gemini.parent as? LinearLayout ?: return
++        val dp = a.resources.displayMetrics.density
++        val caja = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
++        a.layoutInflater.inflate(id("bloque_key", "layout"), caja, true)
++        padre.addView(caja, padre.indexOfChild(gemini), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = (24 * dp).toInt() })
++        fun texto(n: String) = caja.findViewById<TextView>(id(n))
++        val campo = caja.findViewById<EditText>(id("campoKey"))
++        val ojito = caja.findViewById<Button>(id("btnVerKey"))
++        val probar = caja.findViewById<Button>(id("btnProbarKey"))
++        val interruptor = Button(a).apply { background = probar.background.constantState?.newDrawable()?.mutate() ?: background; backgroundTintList = probar.backgroundTintList; setTextColor(probar.textColors) }
++        fun ver(si: Boolean) {
++            campo.transformationMethod = if (si) null else PasswordTransformationMethod.getInstance()
++            campo.setSelection(campo.text.length)
++            ojito.text = if (si) "🙈" else "👁"; ojito.contentDescription = if (si) "Ocultar key" else "Ver key"
++        }
++        fun probado(t: String) { texto("pruebaKey").text = t; texto("pruebaKey").visibility = if (t.isEmpty()) View.GONE else View.VISIBLE }
++        fun pintar() {
++            val k = Llaves.de(ID)
++            texto("estadoKey").text = if (k.isEmpty()) "✗ sin key" else "✓ key guardada: ${tapada(k)}"
++            interruptor.text = if (activo) "NVIDIA: prendida" else "NVIDIA: apagada"
++            interruptor.visibility = if (k.isEmpty()) View.GONE else View.VISIBLE
++        }
++        texto("tituloKey").text = "NVIDIA · solo key, sin descargar nada"
++        texto("paraKey").text = "Contesta primero. Si falla, sigue Groq y luego Gemini.\n\nPara sacar tu key:\n$PASOS\n\nLa versión gratis es de prueba y tiene límite de uso. NVIDIA recibe lo que preguntas."
++        campo.hint = "nvapi-…"; campo.contentDescription = "Tu key de NVIDIA"; campo.isSaveEnabled = false
++        ver(false)
++        ojito.setOnClickListener { ver(campo.transformationMethod is PasswordTransformationMethod) }
++        caja.findViewById<Button>(id("btnGuardarKey")).setOnClickListener {
++            val f = guardar(campo.text.toString())
++            if (f == null) { campo.setText(""); ver(false); probado("") } else probado(f)
++            Toast.makeText(a, f ?: "Key de NVIDIA guardada", Toast.LENGTH_LONG).show()
++            pintar()
++        }
++        probar.text = "Probar mi key"
++        probar.setOnClickListener {
++            if (campo.text.isNotBlank()) { probado("Primero toca Guardar Key."); return@setOnClickListener }
++            if (!hay) { probado("Primero guarda tu key."); return@setOnClickListener }
++            if (!hayInternet()) { probado("No hay internet para probar."); return@setOnClickListener }
++            probar.isEnabled = false
++            probado("Probando…")
++            thread { val r = probar(); a.runOnUiThread { probar.isEnabled = true; probado(r) } }
++        }
++        caja.findViewById<Button>(id("btnBorrarKey")).setOnClickListener { campo.setText(""); Llaves.borrar(ID); callar(); probado(""); pintar(); Toast.makeText(a, "Key de NVIDIA borrada", Toast.LENGTH_LONG).show() }
++        interruptor.setOnClickListener { if (activo) { activo = false; callar() } else prender(); pintar() }
++        caja.addView(interruptor, caja.indexOfChild(probar) + 1, probar.layoutParams.let { LinearLayout.LayoutParams(it as ViewGroup.MarginLayoutParams) })
 +        pintar()
 +    }
-+    override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); b.putBoolean("nuevo", nuevo); b.putString("tipo", tipo.name); b.putString("dicho", dicho); b.putStringArrayList("colores", ArrayList(colores)) }
-+    override fun onResume() { super.onResume(); Sistema.appVisible = true; if (!nuevo) pintar() }
-+    override fun onPause() { Sistema.appVisible = false; super.onPause() }
-+
-+    @Deprecated("Deprecated in Java")
-+    override fun onBackPressed() { if (nuevo) { nuevo = false; pintar() } else @Suppress("DEPRECATION") super.onBackPressed() }
-+
-+    private fun pintar() {
-+        caja.removeAllViews()
-+        texto("CANVA Y DISEÑOS", 24f, "#FF2A2A", negritas = true).letterSpacing = 0.1f
-+        if (nuevo) formulario() else inicio()
-+    }
-+
-+    // ================= Mis diseños =================
-+    private fun inicio() {
-+        boton("Nuevo diseño", arriba = 16) { nuevo = true; dicho = ""; colores = Canva.misColores(this); pintar(); scroll.scrollTo(0, 0) }
-+
-+        titulo("MIS COLORES DEL NEGOCIO")
-+        val mios = Canva.misColores(this)
-+        texto(if (mios.isEmpty()) "Elige 3 colores. ULTRON los usará siempre." else "ULTRON los usa si no dices otros. Toca uno para cambiarlo.", 15f, "#AAAAAA")
-+        tresColores(mios) { l -> Canva.ponerColores(this, l); pintar() }
-+
-+        titulo("MIS DISEÑOS")
-+        val l = Canva.disenos(this)
-+        if (l.isEmpty()) texto("Aún no hay diseños. También puedes decir: \"ULTRON, hazme un post para vender tacos a 25 pesos\".", 16f, "#AAAAAA", arriba = 4)
-+        for (d in l) tarjeta(d)
-+    }
-+
-+    private fun tarjeta(d: Canva.Diseno) {
-+        texto("${d.tipo.nombre} · ${SimpleDateFormat("d MMM yyyy", Locale("es", "MX")).format(Date(d.fecha))}", 14f, "#AAAAAA", arriba = 14)
-+        val fondo = d.colores.first()
-+        caja.addView(LinearLayout(this).apply {
-+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(px(18), px(22), px(18), px(22))
-+            background = GradientDrawable().apply { setColor(Color.parseColor(fondo)); cornerRadius = px(12).toFloat(); setStroke(px(1), Color.parseColor("#444444")) }
-+            val letra = encima(fondo, d.colores.drop(1))
-+            fun renglon(t: String, tam: Float, negritas: Boolean, color: Int = letra, forma: String? = null) = addView(TextView(this@CanvaActivity).apply {
-+                text = t; textSize = tam; gravity = Gravity.CENTER; setTextColor(color); if (negritas) typeface = Typeface.DEFAULT_BOLD
-+                if (forma != null) { background = GradientDrawable().apply { setColor(Color.parseColor(forma)); cornerRadius = px(20).toFloat() }; setPadding(px(16), px(6), px(16), px(6)) }
-+            }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { if (childCount > 0) topMargin = px(8) })
-+            renglon(d.titulo, 26f, true)
-+            if (d.texto.isNotEmpty()) renglon(d.texto, 16f, false)
-+            val pastilla = d.colores.lastOrNull { contraste(Color.parseColor(it), Color.parseColor(fondo)) >= 1.6 } ?: "#111111"
-+            if (d.llamado.isNotEmpty()) renglon(d.llamado, 15f, true, encima(pastilla, emptyList()), pastilla)
-+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(4) })
-+        texto("Colores: ${d.colores.joinToString(", ") { Canva.nombreColor(it) }}\nImagen sugerida: ${d.imagen}\nTamaño: ${d.tipo.medida}", 14f, "#AAAAAA", arriba = 6)
-+        boton("Abrir en Canva") {
-+            if (Canva.abrir(this, d) == Sistema.NO_ABRIO) aviso("No se pudo abrir Canva. El texto quedó copiado.")
-+        }
-+        val fila = LinearLayout(this)
-+        caja.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-+        chico(fila, "Copiar texto") { Canva.copiar(this, d); aviso("Texto copiado.") }
-+        chico(fila, "Borrar") {
-+            AlertDialog.Builder(this).setTitle("¿Borrar este diseño?").setMessage(d.titulo).setPositiveButton("Borrar") { _, _ -> Canva.borrar(this, d); pintar() }.setNegativeButton("Cancelar", null).show()
-+        }
-+    }
-+
-+    // ================= Nuevo diseño =================
-+    private fun formulario() {
-+        titulo("¿PARA QUÉ ES?")
-+        Canva.Tipo.values().toList().chunked(3).forEach { tres ->
-+            val fila = LinearLayout(this)
-+            caja.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-+            for (t in tres) chico(fila, t.nombre, rojo = t == tipo) { tipo = t; pintar() }.contentDescription = t.nombre + if (t == tipo) ", elegido" else ""
-+        }
-+        titulo(when (tipo) { Canva.Tipo.LOGO -> "NOMBRE DEL LOGO"; Canva.Tipo.MENU -> "PRODUCTOS Y PRECIOS"; else -> "¿QUÉ QUIERES QUE DIGA?" })
-+        val e = EditText(this).apply {
-+            hint = when (tipo) { Canva.Tipo.LOGO -> "Ejemplo: Tacos Don Beto"; Canva.Tipo.MENU -> "Ejemplo: tacos 25, refresco 20"; else -> "Ejemplo: tacos a 25 pesos" }
-+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-+            textSize = 18f; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#999999")); minHeight = px(52); maxLines = 5
-+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A")); setText(dicho); setSelection(text.length)
-+            addTextChangedListener(object : android.text.TextWatcher {
-+                override fun afterTextChanged(s: android.text.Editable) { dicho = s.toString() }
-+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { }
-+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { }
-+            })
-+        }
-+        caja.addView(e, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-+        texto("Escribe el precio si quieres que salga. ULTRON no inventa precios.", 14f, "#AAAAAA", arriba = 4)
-+        titulo("COLORES")
-+        tresColores(colores) { colores = it; pintar() }
-+        boton(if (haciendo) "Preparando tu diseño…" else "Crear diseño", arriba = 20) {
-+            if (haciendo) return@boton
-+            if (dicho.isBlank()) { e.error = "Escribe qué quieres que diga."; e.requestFocus(); return@boton }
-+            if (Historial.trabajando != null) { aviso("Un momento. La tarea anterior sigue en proceso."); return@boton }
-+            haciendo = true
-+            val q = Canva.Pedido(tipo, dicho.trim(), exacto = true, colores = colores.filter { it.isNotEmpty() })
-+            pintar()
-+            Canva.preparar(applicationContext, q) { haciendo = false; nuevo = false; if (!isDestroyed) { pintar(); scroll.scrollTo(0, 0); aviso("Diseño listo. Toca Abrir en Canva.") } }
-+        }
-+        boton("Cancelar", rojo = false) { nuevo = false; pintar() }
-+    }
-+
-+    // ================= Piezas =================
-+    /** Tres cuadros de color. Se guardan los que haya, en orden. */
-+    private fun tresColores(ya: List<String>, usar: (List<String>) -> Unit) {
-+        val fila = LinearLayout(this)
-+        caja.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(8) })
-+        for (i in 0 until 3) {
-+            val hex = ya.getOrNull(i)
-+            fila.addView(TextView(this).apply {
-+                text = if (hex == null) "+ Color ${i + 1}" else Canva.nombreColor(hex).replaceFirstChar { it.uppercase() }
-+                textSize = 15f; gravity = Gravity.CENTER; setTextColor(if (hex == null) Color.WHITE else encima(hex, emptyList()))
-+                contentDescription = "Color ${i + 1}: " + (hex?.let { Canva.nombreColor(it) } ?: "sin elegir")
-+                background = GradientDrawable().apply { setColor(Color.parseColor(hex ?: "#1A1A1A")); cornerRadius = px(10).toFloat(); setStroke(px(1), Color.parseColor("#777777")) }
-+                setOnClickListener { elegir(i, ya, usar) }
-+            }, LinearLayout.LayoutParams(0, px(56), 1f).apply { if (i > 0) marginStart = px(8) })
-+        }
-+    }
-+    private fun elegir(i: Int, ya: List<String>, usar: (List<String>) -> Unit) {
-+        val nombres = Canva.COLORES.keys.toList()
-+        AlertDialog.Builder(this).setTitle("Color ${i + 1}").setAdapter(object : android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, nombres) {
-+            override fun getView(n: Int, v: View?, g: android.view.ViewGroup): View = (super.getView(n, v, g) as TextView).apply {
-+                val hex = Canva.COLORES[nombres[n]]!!
-+                text = Canva.nombreColor(hex).replaceFirstChar { it.uppercase() }; setBackgroundColor(Color.parseColor(hex)); setTextColor(encima(hex, emptyList()))
-+            }
-+        }) { _, n -> val l = ya.toMutableList(); val hex = Canva.COLORES[nombres[n]]!!; if (i < l.size) l[i] = hex else l.add(hex); usar(l.distinct()) }.setNegativeButton("Cancelar", null).show()
-+    }
-+
-+    private fun canal(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
-+    private fun luz(c: Int) = 0.2126 * canal(Color.red(c)) + 0.7152 * canal(Color.green(c)) + 0.0722 * canal(Color.blue(c))
-+    private fun contraste(a: Int, b: Int): Double { val x = luz(a); val y = luz(b); return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05) }
-+    /** Uno de tus colores que sí se lea sobre [fondo]; si ninguno, blanco o negro */
-+    private fun encima(fondo: String, otros: List<String>): Int {
-+        val f = Color.parseColor(fondo)
-+        return otros.map { Color.parseColor(it) }.firstOrNull { contraste(it, f) >= 4.0 } ?: if (contraste(Color.WHITE, f) >= 3.5) Color.WHITE else Color.BLACK
-+    }
-+
-+    private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
-+    private fun px(n: Int) = (n * dp).toInt()
-+    private fun texto(t: String, tam: Float, color: String = "#FFFFFF", negritas: Boolean = false, arriba: Int = 0) = TextView(this).apply {
-+        text = t; textSize = tam; setTextColor(Color.parseColor(color)); if (negritas) typeface = Typeface.DEFAULT_BOLD
-+        caja.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) })
-+    }
-+    private fun titulo(t: String) = texto(t, 14f, "#FF5A5A", negritas = true, arriba = 24).apply { letterSpacing = 0.1f }
-+    private fun vestir(b: Button, t: String, rojo: Boolean, alTocar: () -> Unit) = b.apply {
-+        text = t; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); minHeight = px(52)
-+        backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (rojo) "#FF1A1A" else "#330000")); setOnClickListener { alTocar() }
-+    }
-+    private fun boton(t: String, rojo: Boolean = true, arriba: Int = 6, alTocar: () -> Unit) = vestir(Button(this), t, rojo, alTocar).also { caja.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) }) }
-+    private fun chico(fila: LinearLayout, t: String, rojo: Boolean = false, alTocar: () -> Unit) = vestir(Button(this), t, rojo, alTocar).also { fila.addView(it, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)) }
 +}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index 0caa265..2bafbb1 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ -258,6 +258,9 @@ object Comandos {
-         // ----- "apaga la TV", "sube el volumen", "abre Netflix en la TV" -----
-         ControlTv.comando(ctx, c, original)?.let { usuario(); it(); return true }
- 
-+        // ----- "hazme un post para vender tacos a 25 pesos", "abre Canva" -----
-+        if (Canva.comando(ctx, c, original)) return true
-+
-         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
-         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
- 
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-index fc34e72..42165df 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-@@ -98,6 +98,7 @@ class MainActivity : Activity() {
-             }
-             btnEscucha.postDelayed({ pintarEstado() }, 400)
-         }
-+        Canva.principal(this)
-         pedirPermisos()
-     }
- 
 diff --git a/ultron-voz/build-local.sh b/ultron-voz/build-local.sh
-index cf693a1..323d632 100755
+index 323d632..3ffbbb2 100755
 --- a/ultron-voz/build-local.sh
 +++ b/ultron-voz/build-local.sh
 @@ -27,7 +27,7 @@ baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1
  
  rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/lib build/aar
  cp -r app/src/main/res/* build/res/
--sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="40" android:versionName="6.8">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="41" android:versionName="6.9">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="41" android:versionName="6.9">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="42" android:versionName="6.9">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
  javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
  unzip -p "$LIBS/litertlm.aar" classes.jar > build/aar/litertlm.jar
 diff --git a/ultron-voz/parche/canva.sh b/ultron-voz/parche/canva.sh
-new file mode 100755
-index 0000000..6e17b5a
---- /dev/null
+index 6e17b5a..599cc61 100755
+--- a/ultron-voz/parche/canva.sh
 +++ b/ultron-voz/parche/canva.sh
-@@ -0,0 +1,56 @@
-+#!/bin/bash
-+# Mete la skill Canva en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
-+# Solo cambia: Comandos (1 llamada), MainActivity (1 llamada), el manifest (la pantalla y la versión) y agrega un dex con Canva.
-+# Uso: canva.sh BASE.apk SALIDA.apk   (primero corre build-local.sh: de ahí salen las clases de Canva)
-+set -e
-+BASE=$(realpath "$1"); SALE=$(realpath -m "$2"); AQUI=$(cd "$(dirname "$0")/.." && pwd)
-+: ${APKTOOL:?ruta a apktool.jar} ${FW:?ruta a android-all.jar} ${LIBS:?carpeta de build-local.sh} ${KS:?llave para firmar} ${KOTLINC:?ruta a kotlinc/}
-+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-+java -jar "$APKTOOL" d -f -q -o "$W/u" "$BASE"
-+python3 -I - "$W/u" <<'P'
-+import sys,re,glob
-+u=sys.argv[1]
-+def cambia(f,viejo,nuevo):
-+    s=open(f,encoding='utf8').read(); assert len(re.findall(viejo,s))==1,(f,viejo); open(f,'w',encoding='utf8').write(re.sub(viejo,lambda m:nuevo(m),s))
-+c=glob.glob(u+'/smali*/mx/ultron/voz/Comandos.smali')[0]; a=glob.glob(u+'/smali*/mx/ultron/voz/MainActivity.smali')[0]
-+assert 'voz/Canva;' not in open(c).read(),'ya trae Canva'
-+# Después de TV, Bocinas, Alarmas e Internet; antes de Negocio
-+cambia(c,r'(hogar/Dispositivos;->comando\([^\n]*\n\s*move-result v4\n\s*if-eqz v4, (:cond_\w+)\n\s*const/4 v4, 0x1\n\s*return v4\n(?:\s*\.line \d+\n)?\s*\2\n)',lambda m:m[1]+'''
-+    sget-object v4, Lmx/ultron/voz/Canva;->INSTANCE:Lmx/ultron/voz/Canva;
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+-# Mete la skill Canva en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
+-# Solo cambia: Comandos (1 llamada), MainActivity (1 llamada), el manifest (la pantalla y la versión) y agrega un dex con Canva.
++# Mete las skills Canva, NVIDIA y Modo Negocio con gráficas, y el rescate de la key vieja de Groq, en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
++# Solo cambia: Comandos, MainActivity, Ajustes, AjustesActivity, Cerebro y ChatLocal (llamadas sueltas), el manifest (la pantalla y la versión) y agrega un dex con Canva, KeyVieja y Nvidia.
+ # Uso: canva.sh BASE.apk SALIDA.apk   (primero corre build-local.sh: de ahí salen las clases de Canva)
+ set -e
+ BASE=$(realpath "$1"); SALE=$(realpath -m "$2"); AQUI=$(cd "$(dirname "$0")/.." && pwd)
+@@ -39,13 +39,38 @@ cambia(a,r'(    invoke-static/range \{p0 \.\. p0\}, Lmx/ultron/voz/hogar/Disposi
+     invoke-virtual {p1, v0}, Lmx/ultron/voz/Canva;->principal(Landroid/app/Activity;)V
+ 
+ '''+m[1])
++# La key de Groq de las versiones viejas se pasa cifrada antes de que Ajustes la borre
++j=glob.glob(u+'/smali*/mx/ultron/voz/Ajustes.smali')[0]
++cambia(j,r'(\.method private final quitarElevenLabs\(\)V\n\s*\.locals \d+\n)',lambda m:m[1]+'''
++    sget-object v0, Lmx/ultron/voz/KeyVieja;->INSTANCE:Lmx/ultron/voz/KeyVieja;
 +
-+    invoke-virtual {v4, v1, v2, v3}, Lmx/ultron/voz/Canva;->comando(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
-+
-+    move-result v4
-+
-+    if-eqz v4, :canva_no
-+
-+    const/4 v4, 0x1
-+
-+    return v4
-+
-+    :canva_no
++    invoke-virtual {v0}, Lmx/ultron/voz/KeyVieja;->rescatar()V
 +''')
-+cambia(a,r'(    invoke-static/range \{p0 \.\. p0\}, Lmx/ultron/voz/hogar/Dispositivos;->principal\(Landroid/app/Activity;\)V\n)',lambda m:'''    sget-object p1, Lmx/ultron/voz/Canva;->INSTANCE:Lmx/ultron/voz/Canva;
-+
-+    move-object/from16 v0, p0
-+
-+    check-cast v0, Landroid/app/Activity;
-+
-+    invoke-virtual {p1, v0}, Lmx/ultron/voz/Canva;->principal(Landroid/app/Activity;)V
-+
-+'''+m[1])
-+m=u+'/AndroidManifest.xml'
-+cambia(m,r'(<activity [^>]*android:name="\.NegocioActivity"[^>]*/>)',lambda x:x[1]+'\n        '+x[1].replace('.NegocioActivity','.CanvaActivity').replace('Modo Negocio','Canva y diseños'))
-+y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 41',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
-+P
-+java -jar "$APKTOOL" b -q -o "$W/b.apk" "$W/u"
-+mkdir "$W/d" "$W/x"
-+java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class
-+unzip -q "$W/b.apk" AndroidManifest.xml classes.dex -d "$W/x"
-+cp "$W/d/classes.dex" "$W/x/classes3.dex"
-+unzip -l "$BASE" | grep -q classes3.dex && { echo "El APK ya trae classes3.dex"; exit 1; }
-+# Todo lo demás se queda byte por byte como venía
-+cp "$BASE" "$W/n.apk"; (cd "$W/x" && zip -q "$W/n.apk" AndroidManifest.xml classes.dex classes3.dex)
-+zipalign -f -p 4 "$W/n.apk" "$W/z.apk"
-+apksigner sign --ks "$KS" --ks-pass pass:${CLAVE:-ultron123} --out "$SALE" "$W/z.apk"; rm -f "$SALE.idsig"
-+apksigner verify "$SALE" && echo "APK listo: $SALE"
++# NVIDIA: contesta antes que Groq
++N='Lmx/ultron/voz/Nvidia;'
++S=lambda reg:'    sget-object %s, %s->INSTANCE:%s\n\n'%(reg,N,N)
++b=glob.glob(u+'/smali*/mx/ultron/voz/Cerebro.smali')[0]; X='Landroid/content/Context;'; T='Ljava/lang/String;'
++def entrada(f,firma,codigo): cambia(f,r'(\.method [^\n]*'+re.escape(firma)+r'\n\s*\.locals [1-9]\d*\n)',lambda m:m[1]+'\n'+codigo)
++def da(regs,llama,si): return S('v0')+'    invoke-virtual {v0, %s}, %s->%s\n\n    %s v0\n\n    if-eqz v0, :nvidia_no\n\n    %s\n\n    :nvidia_no\n'%(regs,N,llama,'move-result' if llama.endswith('Z') else 'move-result-object',si)
++entrada(b,' callar()V',S('v0')+'    invoke-virtual {v0}, %s->callar()V\n'%N)
++entrada(b,' comando(%s%s)%s'%(X,T,T),da('p1, p2','comando(%s%s)%s'%(X,T,T),'return-object v0'))
++entrada(b,' usarGroq(%s)%s'%(X,T),da('p1','enVezDeGroq()'+T,'return-object v0').replace('{v0, p1}','{v0}'))
++cambia(b,r'(\.method public final preguntar\(Landroid/content/Context;Ljava/lang/String;\)V\n(?:(?!\.end method).*\n)*?    invoke-virtual \{p0\}, Lmx/ultron/voz/Cerebro;->callar\(\)V\n)',lambda m:m[1]+'\n'+da('p1, p2','atender(%s%s)Z'%(X,T),'return-void'))
++def ogroq(f,antes=''): cambia(f,'('+antes+r')    sget-object (\w+), Lmx/ultron/voz/GroqTurbo;->INSTANCE:Lmx/ultron/voz/GroqTurbo;\n\s*invoke-virtual \{\2, (\w+)\}, Lmx/ultron/voz/GroqTurbo;->activo\(Landroid/content/Context;\)Z\n',lambda m:m[1]+S(m[2])+'    invoke-virtual {%s, %s}, %s->oGroq(%s)Z\n'%(m[2],m[3],N,X))
++ogroq(b,r'\.method public final cual\([^\n]*\n\s*\.locals \d+\n\s*(?:\.line \d+\n)?'); ogroq(glob.glob(u+'/smali*/mx/ultron/voz/ChatLocal.smali')[0])
++cambia(a,r'    const-string (\w+), "TURBO GROQ"\n',lambda m:S(m[1])+'    invoke-virtual {%s}, %s->letrero()%s\n\n    move-result-object %s\n'%(m[1],N,T,m[1]))
++entrada(a,' pintarPuntito()V',S('v0')+'    invoke-virtual {v0}, %s->cambioLetrero()Z\n\n    move-result v0\n\n    if-eqz v0, :nvidia_no\n\n    const/4 v0, 0x0\n\n    iput-object v0, p0, Lmx/ultron/voz/MainActivity;->cerebroVisto:Lmx/ultron/voz/Cerebro$Cual;\n\n    :nvidia_no\n'%N)
++cambia(glob.glob(u+'/smali*/mx/ultron/voz/AjustesActivity.smali')[0],r'(const-string v3, "tavily"\n(?:(?!\.end method).*\n)*?    invoke-direct/range \{v0 \.\. v8\}, Lmx/ultron/voz/KeyAjustes;-><init>[^\n]*\n)(\s*const p1,)',lambda m:m[1]+'\n'+S('p1')+'    invoke-virtual {p1, p0}, %s->ajustes(Landroid/app/Activity;)V\n\n'%N+(S('p1')+'    invoke-virtual {p1, p0}, %s->ajustes(Landroid/app/Activity;)V\n'%N).replace('Nvidia','Jornada')+m[2])
++# Modo Negocio: se cambia completo por el de este repo (era idéntico al del APK 6.8)
++import os
++for x in glob.glob(u+'/smali*/mx/ultron/voz/Negocio*.smali'): os.remove(x)
+ m=u+'/AndroidManifest.xml'
+ cambia(m,r'(<activity [^>]*android:name="\.NegocioActivity"[^>]*/>)',lambda x:x[1]+'\n        '+x[1].replace('.NegocioActivity','.CanvaActivity').replace('Modo Negocio','Canva y diseños'))
+-y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 41',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
++y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 42',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
+ P
+ java -jar "$APKTOOL" b -q -o "$W/b.apk" "$W/u"
+ mkdir "$W/d" "$W/x"
+-java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class
++java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class "$AQUI"/build/obj/mx/ultron/voz/KeyVieja*.class "$AQUI"/build/obj/mx/ultron/voz/Nvidia*.class "$AQUI"/build/obj/mx/ultron/voz/{Negocio,Jornada,GraficaView}*.class
+ unzip -q "$W/b.apk" AndroidManifest.xml classes.dex -d "$W/x"
+ cp "$W/d/classes.dex" "$W/x/classes3.dex"
+ unzip -l "$BASE" | grep -q classes3.dex && { echo "El APK ya trae classes3.dex"; exit 1; }

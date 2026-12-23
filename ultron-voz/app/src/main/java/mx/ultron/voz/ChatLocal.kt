@@ -317,7 +317,7 @@ object ChatLocal {
                 else { usuario(); Comandos.responder("${Cerebro7B.PRIMERO}.") }
             }
             c.matches(ONLINE) || c.matches(A_ULTRON) -> { usuario(); Comandos.responder(Cerebro.usarGroq(ctx)) }
-            hay && !GroqTurbo.activo(ctx) && c.matches(CODIGO) && !NO_CODIGO.containsMatchIn(c) -> { usuario(); if (abrir(ctx, original) == Sistema.ABIERTA) Comandos.responder("Generando el código en ULTRON CODE.") }
+            hay && !Nvidia.oGroq(ctx) && c.matches(CODIGO) && !NO_CODIGO.containsMatchIn(c) -> { usuario(); if (abrir(ctx, original) == Sistema.ABIERTA) Comandos.responder("Generando el código en ULTRON CODE.") }
             else -> return false
         }
         return true

@@ -10,8 +10,9 @@ import android.content.Context
 object Cerebro {
     enum class Cual { TURBO, LOCAL, NINGUNO }
 
+    /** TURBO = en internet, con NVIDIA o con Groq */
     fun cual(ctx: Context) = when {
-        GroqTurbo.activo(ctx) -> Cual.TURBO
+        Nvidia.oGroq(ctx) -> Cual.TURBO
         UltronBrainLocal.disponible(ctx) -> Cual.LOCAL
         else -> Cual.NINGUNO
     }
@@ -21,11 +22,12 @@ object Cerebro {
     private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
 
     /** Deja de pensar, con el cerebro que sea */
-    fun callar() { Rescate.callar(); GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
+    fun callar() { Nvidia.callar(); Rescate.callar(); GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
 
     /** Lo que no fue comando: lo piensa y lo dice */
     fun preguntar(ctx: Context, t: String) {
         callar()
+        if (Nvidia.atender(ctx, t)) return      // NVIDIA → Groq → Gemini → Tavily → ULTRON CODE
         if (!GroqTurbo.prendido) { conLocal(ctx, t); return }
         if (!GroqTurbo.activo(ctx)) {
             if (Rescate.puede(ctx)) { Historial.agregar("user", t); Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo()) } else sinTurbo(ctx, t, yaEsta = false)
@@ -117,7 +119,7 @@ object Cerebro {
     private val CUAL2 = Regex("$YO(?:estas|andas) (?:usando|en|con|hablando con|pensando con) (?:el |tu )?(?:cerebro )?(?:$GROQ|local)$FIN")
 
     /** null = no era de esto. Si no, lo hace y regresa lo que se dice. */
-    fun comando(ctx: Context, c: String): String? = when {
+    fun comando(ctx: Context, c: String): String? = Nvidia.comando(ctx, c) ?: when {
         c.matches(USA_GROQ) || c.matches(USA_GROQ2) -> usarGroq(ctx)
         c.matches(USA_LOCAL) || c.matches(NO_GROQ) -> usarLocal(ctx)
         c.matches(CUAL) || c.matches(CUAL2) -> decirCual(ctx)
@@ -125,6 +127,7 @@ object Cerebro {
     }
 
     fun usarGroq(ctx: Context): String {
+        Nvidia.enVezDeGroq()?.let { return it }
         if (GroqTurbo.key.isEmpty()) return "${yo()}, falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
         Ajustes.groqActivo = true
         if (!UltronBrainLocal.disponible(ctx)) Ajustes.sinCerebro = true      // ya tiene con qué pensar: no tapa el chat pidiendo la descarga

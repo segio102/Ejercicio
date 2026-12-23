@@ -22,9 +22,10 @@ object Ajustes {
 
     /** Borra lo que ya no se usa: ElevenLabs y la voz de Gemini. La voz es solo Fish. */
     private fun quitarElevenLabs() {
+        KeyVieja.rescatar()
         // La key de Gemini de antes estaba sin cifrar: se borra. La de ahora va cifrada (Llaves).
         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
-        // La key de Groq de antes estaba sin cifrar: se borra. La de ahora va cifrada (GroqTurbo).
+        // La key de Groq de antes estaba sin cifrar: KeyVieja ya la pasó cifrada (GroqTurbo), aquí se borra la vieja.
         p.edit().remove("key_groq").apply()
         // Spotify ya no usa tu cuenta: borra el token y lo demás que se guardaba
         p.edit().remove("spotify_client_id").remove("spotify_token").remove("spotify_refresh").remove("spotify_expira")
