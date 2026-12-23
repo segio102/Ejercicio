@@ -18,7 +18,6 @@ object Cerebro {
     }
 
     /** "Se me acabó el turbo" se dice una vez, no en cada pregunta. Cuando Groq vuelve a contestar, se olvida. */
-    private var avisado = false
     private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
 
     /** Deja de pensar, con el cerebro que sea */
@@ -30,7 +29,7 @@ object Cerebro {
         if (Nvidia.atender(ctx, t)) return      // NVIDIA → Groq → Gemini → Tavily → ULTRON CODE
         if (!GroqTurbo.prendido) { conLocal(ctx, t); return }
         if (!GroqTurbo.activo(ctx)) {
-            if (Rescate.puede(ctx)) { Historial.agregar("user", t); Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo()) } else sinTurbo(ctx, t, yaEsta = false)
+            if (Rescate.puede(ctx)) { Historial.agregar("user", t); Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo()) } else Rescate.sinGroq(ctx, t, yaEsta = false)
             return
         }
         Historial.agregar("user", t)
@@ -39,8 +38,7 @@ object Cerebro {
             Historial.pensando = false
             val supo = r != null && Rescate.juzgar(t, r) == Rescate.Que.BIEN
             if (!supo && Rescate.puede(ctx)) { Rescate.pasar(ctx, t, r, GroqTurbo.loUltimo()); return@preguntar }      // Groq → Gemini → Tavily → ULTRON CODE
-            if (r == null) { sinTurbo(ctx, t, yaEsta = true); return@preguntar }
-            avisado = false
+            if (r == null) { Rescate.sinGroq(ctx, t, yaEsta = true); return@preguntar }
             if (!supo) {
                 // No hay a quién pasársela: que por lo menos sepas qué ponerle
                 val x = if (Rescate.juzgar(t, r) == Rescate.Que.NO_QUIERE) r else "No encontré respuesta, ${yo()}. Agrega tu key de Gemini o de Tavily en Ajustes, en Keys, para ampliar la búsqueda."
@@ -53,25 +51,7 @@ object Cerebro {
         }
     }
 
-    /** El turbo no pudo: avisa (una vez) y la contesta el cerebro local. [yaEsta] = la pregunta ya salió en el chat */
-    private fun sinTurbo(ctx: Context, t: String, yaEsta: Boolean) {
-        if (avisado) { conLocal(ctx, t, yaEsta); return }
-        avisado = true
-        if (!UltronBrainLocal.disponible(ctx)) {
-            if (!yaEsta) Historial.agregar("user", t, local = true)
-            Comandos.responder("${yo()}, se agotó la cuota de Groq y el cerebro local no está instalado. ${UltronComandos.sinCerebro(t)}")
-            return
-        }
-        if (!yaEsta) Historial.agregar("user", t)
-        val aviso = "${yo()}, se agotó la cuota de Groq. Continúo con el cerebro local."
-        Historial.agregar("assistant", aviso, local = true)
-        // La respuesta espera a que termine de decir el aviso, para no cortarlo
-        var espera: String? = null
-        Voz.decir(aviso) { espera?.let { Voz.decir(it) } }
-        conLocal(ctx, t, yaEsta = true, callado = true) { r -> if (Voz.hablando) espera = r else Voz.decir(r) }
-    }
-
-    private fun conLocal(ctx: Context, t: String, yaEsta: Boolean = false, callado: Boolean = false, decir: (String) -> Unit = { Voz.decir(it) }) {
+    private fun conLocal(ctx: Context, t: String, yaEsta: Boolean = false) {
         if (!UltronBrainLocal.disponible(ctx)) {
             if (!yaEsta) Historial.agregar("user", t, local = true)
             Comandos.responder(if (ChatLocal.preguntar(ctx, t)) "Procesando tu pregunta." else UltronComandos.sinCerebro(t))
@@ -82,13 +62,13 @@ object Cerebro {
             Comandos.responder("Un momento, ${yo()}. ULTRON CODE está respondiendo.")
             return
         }
-        if (!callado && !UltronBrainLocal.estaListo()) Voz.decir("El cerebro local está iniciando, ${yo()}. Un momento.")
+        if (!UltronBrainLocal.estaListo()) Voz.decir("El cerebro local está iniciando, ${yo()}. Un momento.")
         UltronBrainLocal.preguntar(ctx, t, yaEsta) { r ->
-            if (r != null) decir(r)
+            if (r != null) Voz.decir(r)
             else {
                 val x = if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Ocurrió un error, ${yo()}. Repite la pregunta."
                 Historial.agregar("assistant", x, local = true)
-                decir(x)
+                Voz.decir(x)
             }
         }
     }
@@ -131,9 +111,8 @@ object Cerebro {
         if (GroqTurbo.key.isEmpty()) return "${yo()}, falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
         Ajustes.groqActivo = true
         if (!UltronBrainLocal.disponible(ctx)) Ajustes.sinCerebro = true      // ya tiene con qué pensar: no tapa el chat pidiendo la descarga
-        avisado = false
         GroqTurbo.olvidarFallas()
-        return if (hayInternet(ctx)) "Turbo de Groq activado." else { avisado = true; "Turbo de Groq activado. En este momento no hay internet. ${mientras(ctx)}" }
+        return if (hayInternet(ctx)) "Turbo de Groq activado." else "Turbo de Groq activado. En este momento no hay internet. ${mientras(ctx)}"
     }
 
     fun usarLocal(ctx: Context): String {

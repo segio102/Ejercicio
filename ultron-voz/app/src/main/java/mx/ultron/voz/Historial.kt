@@ -38,6 +38,18 @@ object Historial {
         if (lista.isNotEmpty() && lista.last().rol == "user" && !lista.last().local) { lista.removeAt(lista.size - 1); guardar(); avisar() }
     }
 
+    /** Regresó el internet: la pregunta en pausa y su aviso se quitan, porque vuelve a salir con su respuesta */
+    fun quitarPausa(t: String) {
+        cargar()
+        while (true) {
+            val i = lista.indexOfLast { it.rol == "user" && it.local && normalizar(it.texto) == normalizar(t) }
+            if (i < 0) break
+            lista.removeAt(i)
+            if (lista.getOrNull(i)?.let { it.rol == "assistant" && it.texto.startsWith("Sin internet, en pausa.") } == true) lista.removeAt(i)
+        }
+        guardar(); avisar()
+    }
+
     fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
 
     /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
@@ -68,6 +80,9 @@ object Historial {
     fun repintar() = avisar()
     private fun avisar() { for (f in oyentes.toList()) f() }
 
+    /** Lo que las versiones de antes dejaban escrito al cambiar de cerebro. Ya no se enseña. */
+    private val RASTRO = Regex("La pregunta fue transferida a |Buscando en internet con Tavily\\.$|se la pasé a (?:Gemini|ULTRON CODE)\\.|lo estoy buscando en internet\\.\\.\\.$|sigo con mi cerebro local\\.\\.\\.$|Continúo con (?:Groq|Gemini|el cerebro local|tu pregunta)\\.$|^No se encontró respuesta\\. Resultado: ")
+
     private fun cargar() {
         if (cargado) return
         cargado = true
@@ -75,6 +90,7 @@ object Historial {
             val a = JSONArray(Ajustes.historialJson)
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
+                if (o.optBoolean("local") && o.getString("rol") == "assistant" && RASTRO.containsMatchIn(o.getString("texto"))) continue
                 lista.add(Mensaje(o.getString("rol"), o.getString("texto"), o.optBoolean("local"), media = o.optString("media")))
             }
         } catch (_: Exception) { }

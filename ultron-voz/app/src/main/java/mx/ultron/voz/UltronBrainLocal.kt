@@ -160,7 +160,8 @@ Reglas:
 - Si te pide un chiste, cuéntalo completo, con su remate.
 - Si está triste, solo, enfermo o le fue mal, apóyalo en serio, con calidez.
 ${if (turbo) """- Si pregunta algo de su vida, de sus mensajes o de lo que tiene en el celular, di ${Tono.di("\"Ese dato es personal, $n. Si me lo dices, lo anoto.\"", "\"Eso es tuyo, $n. Cuéntamelo y te lo apunto.\"")} y no inventes.
-- Si no lo sabes, no estás seguro, o cambia con el tiempo (noticias, clima, precios, resultados, estrenos, quién tiene un cargo), contesta solamente ${Rescate.NO_SE}. Nada más esa palabra: otro cerebro la contesta. Nunca digas "no sé" ni "no tengo esa información"."""
+- Si no lo sabes, no estás seguro, o cambia con el tiempo (noticias, clima, precios, resultados, estrenos, quién tiene un cargo), contesta solamente ${Rescate.NO_SE}. Nada más esa palabra: otro cerebro la contesta. Nunca digas "no sé" ni "no tengo esa información".
+- ${Enlaces.REGLA}"""
         else "- Si no sabes algo, o es de su vida, de sus mensajes, de noticias o del clima, di \"${Tono.di("No tengo esa información", "No sé eso")}, $n.\" y no inventes."}
 - Aquí solo conversas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.
 Hoy es $hoy."""
@@ -179,6 +180,13 @@ Hoy es $hoy."""
             if (r != null) Historial.agregar("assistant", r)
             if (vigente) listo(r)
         }
+    }
+
+    /** La pregunta ya está en el chat y quien llama decide si la respuesta sirve: aquí no se escribe nada */
+    fun callada(ctx: Context, texto: String, listo: (String?) -> Unit) {
+        val antes = Historial.paraCerebro().dropLast(1).takeLast(4)
+        Historial.pensando = true
+        pensar(ctx, { m -> conPlatica(m, antes) }, texto, MAX_LETRAS, 90) { r, vigente -> if (vigente) listo(r) }
     }
 
     /** Tarea suelta (el cuestionario): sin personalidad ni historial */
@@ -250,6 +258,11 @@ Hoy es $hoy."""
     internal fun recortar(t: String, max: Int, corta: Boolean = false): String {
         val s = t.replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
         if (max > MAX_LETRAS && !corta) return s
+        if (!corta) Enlaces.cortar(s, max) { x, n -> alPunto(x, n) }?.let { return it }
+        return alPunto(s, max)
+    }
+
+    private fun alPunto(s: String, max: Int): String {
         val l = Voz.limpiar(s)
         if (l.length <= max) return l
         val corte = Regex("[.!?](?=\\s|$)").findAll(l.take(max)).lastOrNull()?.range?.last

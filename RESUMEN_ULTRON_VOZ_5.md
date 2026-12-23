@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 6.9.1
+# Resumen ULTRON Voz: de la 4.5 a la 6.9.2
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.9.1 (versionCode 43), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
+- **Versión actual:** 6.9.2 (versionCode 44), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -48,6 +48,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.9 | **Canva y Diseños** (skill `.claude/skills/canva-ultron`; `Canva.kt` y `CanvaActivity.kt`). "Hazme un post para vender tacos a $25": prepara título, texto, llamado, colores e idea de imagen, copia el texto y abre Canva (la app, o canva.com si no está). Pregunta solo lo que falte. Nunca pone un precio ni una oferta que no se dijo. Botón "Canva / Diseños" en la pantalla principal: nuevo diseño, mis diseños y 3 colores del negocio. **El APK se armó sobre la 6.8 de Sergio que trae Bocinas, Alarmas e Internet, cuyo código no está en este repo** (`ultron-voz/parche/canva.sh`): no compilar un APK nuevo solo con este código, porque se perderían. |
 | 6.9 (42) | **Key vieja, NVIDIA y Modo Negocio con gráficas.** **Key vieja** (`KeyVieja.kt`): al instalar encima de una versión vieja, la key de Groq se pasa cifrada y se prueba. **NVIDIA** (`Nvidia.kt`): campo en Ajustes > Keys, solo pegar la key; contesta primero y si falla sigue Groq, Gemini, Tavily y ULTRON CODE. Nemotron 3.5 Lightning para platicar y Kimi K3.1 Pro para código y textos largos. **Modo Negocio** (`Jornada.kt`, `GraficaView.kt`): pregunta días, horas, ingreso y si es fijo; gráfica de barras de la semana, línea del mes y de todo; "voy a ganar" por semana y mes. La meta de ahorro y los gastos siguen abajo. |
 | 6.9.1 | **2 keys: NVIDIA para código y META para todo lo demás** (skill `.claude/skills/ultron-nvidia-meta`). ULTRON decide solo a quién le toca; "hazme el código y explícame" usa los dos. Si el que toca falla: Groq → Gemini. Con una key puesta ya no salen los botones de descarga. "Probar mis keys" hace una llamada real. Sin internet, la pregunta queda en pausa y se contesta sola al regresar, aunque se cierre ULTRON. |
+| 6.9.2 | **Links clicables y cambio de cerebro en silencio** (`Enlaces.kt`). `[Ver set en Cults](https://…)` se ve como "Ver set en Cults" en azul y abre la página; cualquier `https://` suelto también. La voz dice el nombre, no la dirección. Las fuentes de Tavily son links reales de la búsqueda. Si un cerebro falla, el que sigue contesta sin avisar: solo se ve "Pensando…" y la respuesta. Si se va el internet: "Sin internet, en pausa. Guardé tu pregunta." |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 

@@ -324,6 +324,7 @@ class MainActivity : Activity() {
             setTextColor(Color.WHITE)
             textSize = 17f
             setTextIsSelectable(true)
+            Enlaces.poner(this)
             setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
             maxWidth = (resources.displayMetrics.widthPixels * 0.8).toInt()
             background = GradientDrawable().apply {

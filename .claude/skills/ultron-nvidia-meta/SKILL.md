@@ -71,8 +71,24 @@ Body: {"model": "muse-spark-1.3", "messages": [{"role": "user", "content": "ping
 - NO reintentar en bucle
 - Guardar pregunta en `pending_question`
 - Avisar:
-> "Sin internet, en pausa. Guardé tu pregunta, en cuanto regrese sigo donde me quedé."
+> "Sin internet, en pausa. Guardé tu pregunta."
 - Al regresar, mandar la pregunta guardada sola, con el proveedor que le toca (código = NVIDIA, info = META).
+
+## v7 - Links clicables + Cambio silencioso
+
+### 1. Links siempre clicables
+Cuando ULTRON escriba un link, NUNCA dejarlo como texto plano.
+- Enlace directo, azul y clicable, que al picarle abra la página.
+- Formato: `[Nombre de la página](https://link.com)`. Bien: `[Ver set en Cults](https://cults3d.com/...)`. Mal: "En Cults tienes disponible..." sin link.
+- Si menciona una página, SIEMPRE poner su link al final de la frase.
+- Cualquier `https://` que salga en la respuesta debe ser clicable.
+
+### 2. Cambio de key en silencio, prohibido avisar
+PROHIBIDO mostrar "transferida a...", "buscando en...", "cambiando a..." o cualquier mensaje intermedio.
+1. Si Groq falla, sigue Gemini en silencio. Si Gemini falla, sigue Tavily o META en silencio.
+2. No dejar en pantalla el intento fallido ni el rastro de los intentos.
+3. Mostrar SOLO la respuesta final, como si siempre hubiera sido ese proveedor.
+4. Solo si TODOS fallan: "Sin internet, en pausa. Guardé tu pregunta."
 
 ## Prohibido
 - No usar NVIDIA para info general
@@ -84,6 +100,11 @@ Body: {"model": "muse-spark-1.3", "messages": [{"role": "user", "content": "ping
 - Todo está en `Nvidia.kt`; `Quien` son los 2 servicios. En el cel no hay variables de entorno: las keys se guardan en Ajustes > Keys, cifradas en `Llaves` ("nvidia" y "meta").
 - **Router:** `toca()` decide y `losDos()` ve si pidió código y explicación. Después de un código, "agrégale un botón" o "no jala" sigue en NVIDIA. "Qué es python" va a META.
 - **Si el que toca falla:** Groq → Gemini → Tavily → lo que haya en el cel. NVIDIA y META nunca se cubren entre sí. Si falta una key y no hay Groq ni Gemini, dice cuál falta.
+- **Links:** `Enlaces.kt`. `poner()` va en cada burbuja (URLSpan + LinkMovementMethod; `autoLink` no entiende `[Nombre](link)`). La voz dice el nombre, no la dirección. `main.py`, correos y lo que va dentro de un código no se tocan. Si el nombre dice "banco.com" y abre otra página, se enseña la verdadera.
+- **Links de Tavily:** solo se quedan los que sí salieron en la búsqueda (`soloDe`); las fuentes también son links. Los demás cerebros escriben la dirección de memoria: se les pide la página principal si no están seguros.
+- **Silencio:** mientras, solo se ve "Pensando…". Al abrir, `Historial` quita los avisos que dejaron las versiones de antes.
+- **Todos fallan con internet** (key mala, cuota): no se dice "Sin internet", porque sería falso y la pregunta nunca se reanudaría. Dice "No pude contestar en este momento" y qué hacer, sin contar los intentos.
+- **Al regresar el internet**, la pregunta en pausa y su aviso se quitan y vuelve a salir abajo con su respuesta.
 - **Key mala en NVIDIA:** 401 sin key y **403** con una falsa (revisado el 23 dic 2026). Los dos cuentan como mala.
 - **Key mala en META:** 401 en el chat y también en su `/v1/models` (revisado el 23 dic 2026). Que los modelos `muse` contesten falta verlo con una key real.
 - **META 403** puede ser la key o que no den servicio en tu país: el mensaje dice las dos cosas. 402 = sin saldo.

@@ -73,17 +73,23 @@ estatico('UltronComandos','Para responder eso se necesita el cerebro local.','si
 cambia(v('ManualActivity'),r'(    const-string \w+, "En la pantalla principal est[^\n]*\n(?:(?!\.end method).*\n)*?    invoke-virtual \{\w+\}, Ljava/lang/StringBuilder;->toString\(\)Ljava/lang/String;\n\s*move-result-object (\w+)\n)',lambda m:m[1]+'\n    invoke-static {%s}, %s->manual(%s)%s\n\n    move-result-object %s\n'%(m[2],N,T,T,m[2]))
 cambia(v('Panel7B'),r'(    iget-object (\w+), p0, Lmx/ultron/voz/Panel7B;->boton:Landroid/widget/Button;\n(?:(?!\.end method|    iget-object).*\n)*?)    invoke-virtual \{\2, (\w+)\}, Landroid/widget/Button;->setVisibility\(I\)V\n',lambda m:m[1]+'    invoke-static {%s, %s}, %s->verDescarga(Landroid/view/View;I)V\n'%(m[2],m[3],N))
 cambia(v('CerebroAjustes'),r'    invoke-virtual \{\w+\}, Lmx/ultron/voz/ModeloCerebro\$Companion;->sePuede\(\)Z\n(?=(?:(?!\.end method|sePuede).*\n)*?    const-string \w+, "VER DESCARGA")',lambda m:'    invoke-static {}, %s->ofreceDescarga()Z\n'%N)
-cambia(v('Rescate'),r'(\.method private final nadie\((?:(?!\.end method).*\n)*?)    sget-object (\w+), Lmx/ultron/voz/Cerebro7B;->INSTANCE:Lmx/ultron/voz/Cerebro7B;\n((?:(?!\.end method).*\n)*?)    invoke-virtual \{\2, (\w+)\}, Lmx/ultron/voz/Cerebro7B;->instalado\(Landroid/content/Context;\)Z\n',lambda m:m[1]+S(m[2])+m[3]+'    invoke-virtual {%s, %s}, %s->oInstalado(%s)Z\n'%(m[2],m[4],N,X))
 # Modo Negocio: se cambia completo por el de este repo (era idéntico al del APK 6.8)
 import os
 for x in glob.glob(u+'/smali*/mx/ultron/voz/Negocio*.smali'): os.remove(x)
+# Links clicables y cambio de cerebro en silencio: estos también eran idénticos, entran completos
+for n in 'Rescate Tavily UltronBrainLocal GroqTurbo Voz Historial'.split():
+    l=glob.glob(u+'/smali*/mx/ultron/voz/'+n+'.smali')+glob.glob(u+'/smali*/mx/ultron/voz/'+n+'$*.smali')
+    if not l: raise SystemExit('Falta '+n)
+    for x in l: os.remove(x)
+entrada(b,' sinTurbo(%s%sZ)V'%(X,T),'    sget-object v0, Lmx/ultron/voz/Rescate;->INSTANCE:Lmx/ultron/voz/Rescate;\n\n    invoke-virtual {v0, p1, p2, p3}, Lmx/ultron/voz/Rescate;->sinGroq(%s%sZ)V\n\n    return-void\n'%(X,T))
+for n in ('MainActivity','ChatLocalActivity'): cambia(v(n),r'(\.method private final burbuja\((?:(?!\.end method).*\n)*?    invoke-virtual \{(\w+), \w+\}, Landroid/widget/TextView;->setTextIsSelectable\(Z\)V\n)',lambda m:m[1]+'\n    invoke-static {%s}, Lmx/ultron/voz/Enlaces;->poner(Landroid/widget/TextView;)V\n'%m[2])
 m=u+'/AndroidManifest.xml'
 cambia(m,r'(<activity [^>]*android:name="\.NegocioActivity"[^>]*/>)',lambda x:x[1]+'\n        '+x[1].replace('.NegocioActivity','.CanvaActivity').replace('Modo Negocio','Canva y diseños'))
-y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 43',s); s=re.sub(r'versionName: \S+','versionName: 6.9.1',s); open(y,'w').write(s)
+y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 44',s); s=re.sub(r'versionName: \S+','versionName: 6.9.2',s); open(y,'w').write(s)
 P
 java -jar "$APKTOOL" b -q -o "$W/b.apk" "$W/u"
 mkdir "$W/d" "$W/x"
-java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class "$AQUI"/build/obj/mx/ultron/voz/KeyVieja*.class "$AQUI"/build/obj/mx/ultron/voz/Nvidia*.class "$AQUI"/build/obj/mx/ultron/voz/{Negocio,Jornada,GraficaView}*.class
+java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class "$AQUI"/build/obj/mx/ultron/voz/KeyVieja*.class "$AQUI"/build/obj/mx/ultron/voz/Nvidia*.class "$AQUI"/build/obj/mx/ultron/voz/{Negocio,Jornada,GraficaView}*.class "$AQUI"/build/obj/mx/ultron/voz/{Enlaces,Rescate,Tavily,UltronBrainLocal,GroqTurbo,Voz,Historial}{,\$*}.class
 unzip -q "$W/b.apk" AndroidManifest.xml classes.dex -d "$W/x"
 cp "$W/d/classes.dex" "$W/x/classes3.dex"
 unzip -l "$BASE" | grep -q classes3.dex && { echo "El APK ya trae classes3.dex"; exit 1; }

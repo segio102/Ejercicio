@@ -49,7 +49,7 @@ object Voz {
 
     /** Sin markdown, sin *, sin emojis, sin corchetes: solo lo que va a sonar */
     fun limpiar(t: String): String =
-        limpiarMarkdown(t)
+        limpiarMarkdown(Enlaces.hablado(t))
             .replace(Regex("\\[[^\\]]*\\]|\\{[^}]*\\}"), " ")
             .replace(Regex("[\\[\\]{}()<>*_#`~|\\\\]"), " ")
             .replace(Regex("[\\p{So}\\p{Cn}\\x{1F000}-\\x{1FFFF}\\x{2600}-\\x{27BF}\\x{FE0F}\\x{200D}]"), "")

@@ -15,7 +15,7 @@ object Tavily {
     val hay get() = Llaves.de(ID).isNotEmpty()
 
     class NoPudo(val dicho: String) : Exception(dicho)
-    class Pagina(val titulo: String, val sitio: String, val texto: String)
+    class Pagina(val titulo: String, val sitio: String, val texto: String, val url: String)
     /** [resumen] = lo que Tavily entendió. Puede venir en inglés. */
     class Hallado(val resumen: String, val paginas: List<Pagina>)
 
@@ -39,7 +39,7 @@ object Tavily {
         val paginas = (0 until (l?.length() ?: 0)).mapNotNull { l!!.optJSONObject(it) }.map {
             val sitio = try { URL(it.optString("url")).host.removePrefix("www.") } catch (_: Exception) { "" }
             val fecha = if (it.isNull("published_date")) "" else it.optString("published_date").take(40)
-            Pagina(it.optString("title").take(150) + if (fecha.isEmpty()) "" else " [$fecha]", sitio, it.optString("content").take(1500))
+            Pagina(it.optString("title").take(150) + if (fecha.isEmpty()) "" else " [$fecha]", sitio, it.optString("content").take(1500), it.optString("url"))
         }.filter { it.texto.isNotBlank() }
         val resumen = if (o.isNull("answer")) "" else o.optString("answer").trim()
         if (paginas.isEmpty() && resumen.isEmpty()) throw NoPudo("en internet no hubo resultados")

@@ -231,7 +231,7 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
 
     private fun burbuja(t: String, mio: Boolean) = TextView(this).apply {
-        text = t; setTextColor(Color.WHITE); textSize = 17f; setTextIsSelectable(true)
+        text = t; setTextColor(Color.WHITE); textSize = 17f; setTextIsSelectable(true); Enlaces.poner(this)
         setPadding(dp(14), dp(10), dp(14), dp(10))
         maxWidth = (resources.displayMetrics.widthPixels * 0.85).toInt()
         background = GradientDrawable().apply {

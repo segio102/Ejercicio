@@ -31,7 +31,7 @@ import kotlin.concurrent.thread
  */
 object Nvidia {
     const val ID = "nvidia"
-    const val PAUSA = "Sin internet, en pausa. Guardé tu pregunta, en cuanto regrese sigo donde me quedé."
+    const val PAUSA = "Sin internet, en pausa. Guardé tu pregunta."
     private const val PRUEBA_DICHA = "prueba mis keys"
     private const val HORA = 60 * 60_000L
     const val PASOS = "1. Entra a build.nvidia.com\n2. Crea tu cuenta gratis\n3. Dale a Generate API Key y copia la que empieza con nvapi-"
@@ -48,7 +48,6 @@ object Nvidia {
 
         @Volatile internal var keyMala = false
         @Volatile internal var pausa = 0L            // hasta cuándo se deja descansar
-        internal var avisado = false
         val hay get() = Llaves.de(id).isNotEmpty()
         private val llave get() = if (this == NVIDIA) "activo" else "activo_$id"
         var activo: Boolean
@@ -78,6 +77,7 @@ object Nvidia {
     /** Hay una de las 2 keys: ya no se ofrece descargar nada */
     private val alguna get() = Quien.values().any { it.hay }
     private val algunaLista get() = Quien.values().any { it.listo }
+    val conKeyMala get() = Quien.values().any { it.listo && it.keyMala }
     fun tapada(k: String) = k.take(if (k.startsWith("nvapi-")) 6 else 4) + "****" + k.takeLast(4)
 
     private fun hayOtro(ctx: Context) = GroqTurbo.prendido || Gemini.hay || UltronBrainLocal.disponible(ctx) || Cerebro7B.instalado(ctx)
@@ -100,7 +100,7 @@ object Nvidia {
     }
 
     private fun prender(q: Quien) {
-        q.activo = true; q.keyMala = false; q.pausa = 0; q.avisado = false
+        q.activo = true; q.keyMala = false; q.pausa = 0
         if (GroqTurbo.key.isNotEmpty()) Ajustes.groqActivo = true      // el que sigue si falla
         noTapar()
     }
@@ -139,7 +139,7 @@ object Nvidia {
 
     // ================= Sin internet: en pausa =================
     /** No hay internet ni un cerebro en el cel que conteste */
-    private fun sinRed(ctx: Context) = alguna && (algunaLista || GroqTurbo.prendido) && !hayInternet(ctx) && !UltronBrainLocal.disponible(ctx) && !Cerebro7B.instalado(ctx)
+    private fun sinRed(ctx: Context) = (algunaLista || GroqTurbo.prendido) && !hayInternet(ctx) && !UltronBrainLocal.disponible(ctx) && !Cerebro7B.instalado(ctx)
 
     /** Para la pantalla y las pruebas: "" o PAUSADO_SIN_INTERNET */
     val estado: String get() = p().getString("estado", "") ?: ""
@@ -161,6 +161,12 @@ object Nvidia {
         Historial.agregar("user", t, local = true)
         encolar(t)
         Comandos.responder(PAUSA)
+    }
+    /** true = no hay internet y nadie pudo: se quedó guardada. La pregunta ya está en el chat. */
+    fun quedaEnPausa(ctx: Context, t: String): Boolean {
+        if (hayInternet(ctx) || !(algunaLista || GroqTurbo.prendido)) return false
+        Historial.quitarUltimoSiEsUsuario(); pausar(t)
+        return true
     }
     private fun encolar(t: String) {
         val l = cola().filter { it.first != t }; val x = t to System.currentTimeMillis()
@@ -196,7 +202,7 @@ object Nvidia {
         cola(l.drop(1))
         if (t == PRUEBA_DICHA) { probarConVoz(Quien.values().filter { it.hay }); luego(3000); return }
         reanudada = t
-        Historial.agregar("assistant", "Regresó el internet. Continúo con tu pregunta.", local = true)
+        Historial.quitarPausa(t)      // vuelve a salir abajo, ya con su respuesta
         Cerebro.preguntar(ctx, t)
         luego(3000)
     }
@@ -248,7 +254,6 @@ object Nvidia {
         val sigue = { mio == turno }
         val explica = va && tarea == Tarea.CODIGOS && Quien.META.listo && losDos(t)
         val platica = GroqTurbo.loUltimo()
-        val conGroq = GroqTurbo.prendido
         Historial.agregar("user", t)
         Historial.pensando = true
         hilo.execute {
@@ -265,18 +270,13 @@ object Nvidia {
             val dijo = r
             if (r != null && !explica && Rescate.juzgar(t, r) == Rescate.Que.NO_SABE) r = null
             if (r != null && explica) r = "Código, hecho por NVIDIA:\n${if ("```" in r) r else "```\n$r\n```"}\n\n" + explicar(t, r, sigue)
-            // Sin Groq prendido, sigue Gemini
-            if (r == null && !conGroq && Gemini.hay && sigue()) r = try {
-                val g = Gemini.pensar(UltronBrainLocal.personalidad(turbo = true, completa = true), platica, t.take(4000), sigue)
-                g.texto.takeIf { it.isNotEmpty() && Rescate.juzgar(t, it) != Rescate.Que.NO_SABE }
-            } catch (_: Gemini.NoPudo) { null }
             main.post {
                 if (!sigue()) return@post
                 // Se fue a media respuesta: no se pierde
                 if (r == null && sinRed(c)) { Historial.quitarUltimoSiEsUsuario(); pausar(t); return@post }
-                if (va) { if (falla == null) q.avisado = false else { q.keyMala = mala; q.pausa = SystemClock.elapsedRealtime() + 60_000 } }
+                if (va && falla != null) { q.keyMala = mala; q.pausa = SystemClock.elapsedRealtime() + 60_000 }
                 Historial.pensando = false
-                if (r != null) { avisar(q, falla, "Gemini"); entregar(t, r!!, tarea) } else seguir(c, t, dijo, falla, q)
+                if (r != null) entregar(t, r!!, tarea) else seguir(c, t, dijo, falla, q)
             }
         }
         return true
@@ -285,34 +285,34 @@ object Nvidia {
     /** La segunda mitad de "hazme el código y explícame": si META no puede, el código no se pierde */
     private fun explicar(t: String, codigo: String, sigue: () -> Boolean): String {
         val pide = "El usuario pidió: \"${t.take(2000)}\". Otro ya hizo este código:\n\n${codigo.take(12000)}\n\nEscribe solo la explicación que pidió, clara y en orden. No repitas el código."
-        val falla = try { return "Explicación, hecha por META:\n" + pensar(sistema(Tarea.TEXTO), emptyList(), pide, Tarea.TEXTO, sigue).replace(Regex("\\*\\*|__|^#+ ", RegexOption.MULTILINE), "") }
-            catch (e: NoPudo) { if (e.mala) Quien.META.keyMala = true; e.dicho } catch (_: Exception) { "META no respondió correctamente" }
-        return "Falta la explicación: $falla. Di: explícamelo."
+        val sistema = sistema(Tarea.TEXTO)
+        try { return "Explicación, hecha por META:\n" + Enlaces.limpiar(pensar(sistema, emptyList(), pide, Tarea.TEXTO, sigue)) }
+        catch (e: NoPudo) { if (e.mala) Quien.META.keyMala = true } catch (_: Exception) { }
+        val otro = GroqTurbo.unaVez(sistema, pide) ?: if (sigue() && Gemini.hay) try { Gemini.pensar(sistema, emptyList(), pide, sigue).texto.ifEmpty { null } } catch (_: Gemini.NoPudo) { null } else null
+        return if (otro != null) "Explicación:\n" + Enlaces.limpiar(otro) else "La explicación no salió. Di: explícamelo."
+    }
+
+    /** Una tarea suelta con META, fuera del hilo principal. null = no pudo. */
+    fun unaVez(sistema: String, texto: String, sigue: () -> Boolean): String? = Quien.META.let { q ->
+        if (!q.listo || q.keyMala || SystemClock.elapsedRealtime() < q.pausa) null
+        else try { pensar(sistema, emptyList(), texto, Tarea.PLATICA, sigue) } catch (_: Exception) { null }
     }
 
     /** No pudo o no supo: la misma pregunta, con Groq y su cadena de siempre (o lo que haya en el cel) */
     private fun seguir(ctx: Context, t: String, dijo: String?, falla: String?, q: Quien) {
-        if (!GroqTurbo.prendido && !UltronBrainLocal.disponible(ctx) && !Cerebro7B.instalado(ctx)) {
-            Comandos.responder(if (dijo != null) "No encontré respuesta. Reformula la pregunta para intentar de nuevo." else "${falla!!.replaceFirstChar { it.uppercase() }}. " +
-                if (!q.hay) "Pégala en Ajustes, en Keys." else if (!q.activo) "Di: usa ${q.nombre}." else if (q.keyMala) "Revisa tu key en Ajustes, en Keys." else "Intenta de nuevo en un momento.")
-            return
+        if (GroqTurbo.prendido) {
+            Historial.quitarUltimoSiEsUsuario()      // el que sigue la vuelve a poner
+            saltar = true
+            try { Cerebro.preguntar(ctx, t) } finally { saltar = false }
         }
-        Historial.quitarUltimoSiEsUsuario()      // el que sigue la vuelve a poner
-        saltar = true
-        try { Cerebro.preguntar(ctx, t) } finally { saltar = false }
-        avisar(q, falla, if (GroqTurbo.prendido) "Groq" else "el cerebro local")
-    }
-
-    /** Una vez, no en cada pregunta. Solo se escribe, para no estorbarle a la respuesta. */
-    private fun avisar(q: Quien, falla: String?, con: String) {
-        if (falla == null || q.avisado) return
-        q.avisado = true
-        Historial.agregar("assistant", "${falla.replaceFirstChar { it.uppercase() }}. Continúo con $con.", local = true)
+        else if (Rescate.puede(ctx) || UltronBrainLocal.disponible(ctx)) Rescate.pasar(ctx, t, dijo, GroqTurbo.loUltimo())
+        else Comandos.responder(if (dijo != null) "No encontré respuesta. Reformula la pregunta para intentar de nuevo." else "${falla!!.replaceFirstChar { it.uppercase() }}. " +
+            if (!q.hay) "Pégala en Ajustes, en Keys." else if (!q.activo) "Di: usa ${q.nombre}." else if (q.keyMala) "Revisa tu key en Ajustes, en Keys." else "Intenta de nuevo en un momento.")
     }
 
     private fun entregar(t: String, r: String, tarea: Tarea) {
         val codigo = "```" in r
-        val limpio = if (codigo) r else r.replace(Regex("\\*\\*|__|^#+ ", RegexOption.MULTILINE), "").trim()
+        val limpio = if (codigo) r else Enlaces.limpiar(r)
         val dicho = if (tarea == Tarea.PLATICA && !codigo) UltronBrainLocal.recortar(limpio, 700) else limpio
         GroqTurbo.recordar(t, dicho)
         UltronBrainLocal.platicaNueva()
@@ -324,7 +324,7 @@ object Nvidia {
     private fun sistema(q: Tarea) = when (q) {
         Tarea.PLATICA -> UltronBrainLocal.personalidad(turbo = true)
         Tarea.CODIGOS -> "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, en un solo bloque con ```, y una explicación corta en español de México. Tono profesional."
-        Tarea.TEXTO -> "Eres ULTRON, un asistente profesional. Escribe en español de México, completo, claro y bien ordenado en párrafos, sin asteriscos ni gatos. No inventes datos: si algo no lo sabes, dilo."
+        Tarea.TEXTO -> "Eres ULTRON, un asistente profesional. Escribe en español de México, completo, claro y bien ordenado en párrafos, sin asteriscos ni gatos. No inventes datos: si algo no lo sabes, dilo. ${Enlaces.REGLA}"
     }
 
     private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)

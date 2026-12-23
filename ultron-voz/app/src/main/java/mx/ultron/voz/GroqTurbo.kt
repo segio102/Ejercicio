@@ -87,6 +87,7 @@ object GroqTurbo {
     private val pausa = ConcurrentHashMap<String, Long>()    // modelo → hasta cuándo se deja descansar
     @Volatile private var ultimaFalla: Motivo? = null
     @Volatile private var keyMala = false
+    val conKeyMala get() = prendido && keyMala
 
     private fun descansa(modelo: String) = SystemClock.elapsedRealtime() < (pausa[modelo] ?: 0L)
     private fun pausar(modelo: String, segundos: Long) { pausa[modelo] = SystemClock.elapsedRealtime() + segundos * 1000 }
