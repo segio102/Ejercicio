@@ -10,9 +10,7 @@ import java.io.File
 import java.io.IOException
 
 /** Un servicio que hace videos con TU key. Se le pide, contesta un número de trabajo, y se le pregunta cómo va. */
-abstract class ServicioVideo(val id: String, val nombre: String, val donde: String, private val prefijo: String?) {
-    /** ¿Esta key es de aquí? (por cómo empieza). null = no se sabe */
-    fun esMia(key: String): Boolean? = prefijo?.let { key.startsWith(it) }
+abstract class ServicioVideo(val id: String, val nombre: String, /** No cobra: si falla, se le pide al siguiente sin miedo a pagar doble */ val gratis: Boolean = false) {
 
     class Pedido(val que: String, val segundos: Int, val horizontal: Boolean, val foto: File?)
     /** El servicio dijo que no. [otro] = no cobró nada, se puede intentar con el siguiente */
@@ -52,7 +50,30 @@ abstract class ServicioVideo(val id: String, val nombre: String, val donde: Stri
     }
 }
 
-private object Pollinations : ServicioVideo("pollinations", "Pollinations", "enter.pollinations.ai", "sk_") {
+/** Zhipu (BigModel): su CogVideoX-Flash es gratis, con o sin foto */
+private object Zhipu : ServicioVideo("zhipu", "Zhipu", gratis = true) {
+    private const val Z = "https://open.bigmodel.cn/api/paas/v4"
+    private fun h(k: String) = mapOf("Authorization" to "Bearer $k")
+    override fun crear(key: String, p: Pedido): String {
+        val j = JSONObject().put("model", "cogvideox-flash").put("prompt", p.que.ifEmpty { "画面自然流畅地动起来" }.take(500))
+        if (p.foto != null) j.put("image_url", dataUri(p.foto))
+        val completo = JSONObject(j.toString()).put("quality", "speed").put("duration", p.segundos)
+        if (p.foto == null) completo.put("size", if (p.horizontal) "1920x1080" else "1080x1920")
+        // Si el modelo gratis no acepta duración o tamaño, se le pide sencillo
+        val r = Red.postSkill("$Z/videos/generations", h(key), completo.toString().toByteArray())
+        return trabajo(if (r.codigo == 400) post("$Z/videos/generations", h(key), j) else json(r), "id")
+    }
+    override fun revisar(key: String, trabajo: String): Estado {
+        val o = ver("$Z/async-result/$trabajo", h(key))
+        return when (o.optString("task_status")) {
+            "SUCCESS" -> Estado(listo = o.optJSONArray("video_result")?.optJSONObject(0)?.optString("url") ?: "")
+            "FAIL" -> Estado(falla = "Zhipu no pudo hacerlo")
+            else -> Estado()
+        }
+    }
+}
+
+private object Pollinations : ServicioVideo("pollinations", "Pollinations") {
     private const val G = "https://gen.pollinations.ai"
     private fun h(k: String) = mapOf("Authorization" to "Bearer $k")
     override fun crear(key: String, p: Pedido): String {
@@ -73,7 +94,7 @@ private object Pollinations : ServicioVideo("pollinations", "Pollinations", "ent
     override fun paraBajar(key: String) = h(key)
 }
 
-private object Runway : ServicioVideo("runway", "Runway", "dev.runwayml.com", "key_") {
+private object Runway : ServicioVideo("runway", "Runway") {
     private const val R = "https://api.dev.runwayml.com/v1"
     private fun h(k: String) = mapOf("Authorization" to "Bearer $k", "X-Runway-Version" to "2024-11-06")
     override fun crear(key: String, p: Pedido): String {
@@ -93,7 +114,7 @@ private object Runway : ServicioVideo("runway", "Runway", "dev.runwayml.com", "k
     }
 }
 
-private object Replicate : ServicioVideo("replicate", "Replicate", "replicate.com/account/api-tokens", "r8_") {
+private object Replicate : ServicioVideo("replicate", "Replicate") {
     private const val R = "https://api.replicate.com/v1"
     private const val MODELO = "kwaivgi/kling-v2.5-turbo-pro"      // de 5 o 10 segundos, con o sin foto
     private fun h(k: String) = mapOf("Authorization" to "Bearer $k")
@@ -112,7 +133,7 @@ private object Replicate : ServicioVideo("replicate", "Replicate", "replicate.co
     }
 }
 
-private object Pika : ServicioVideo("pika", "Pika", "dev.pika.art", null) {
+private object Pika : ServicioVideo("pika", "Pika") {
     private const val P = "https://api.dev.pika.art/v1/media"
     private fun h(k: String) = mapOf("X-API-Key" to k)
     override fun crear(key: String, p: Pedido): String {
@@ -146,7 +167,7 @@ private object Pika : ServicioVideo("pika", "Pika", "dev.pika.art", null) {
  * El trabajo se apunta: si cierras ULTRON a la mitad, al abrirlo otra vez lo sigue esperando y no se paga doble.
  */
 object SkillVideo {
-    val SERVICIOS: List<ServicioVideo> = listOf(Pollinations, Runway, Replicate, Pika)
+    val SERVICIOS: List<ServicioVideo> = listOf(Zhipu, Pollinations, Runway, Replicate, Pika)
     const val SIN_KEY = "Jefe, ponme la API Key de video en Ajustes > Skills > Video y te los genero"
     const val GENERANDO = "Generando tu video, jefe... 🔥"
     private const val CADA = 6000L
@@ -183,27 +204,33 @@ object SkillVideo {
         val mio = ++turno
         Historial.trabajando = GENERANDO
         Voz.decir("Va, jefe. Generando tu video de ${if (orden[0] === Pika) 5 else seg} segundos.")
-        Skills.hilo.execute {
-            val fallas = ArrayList<String>()
-            for (s in orden) {
-                if (mio != turno) return@execute
-                try {
-                    val id = s.crear(Llaves.de(s.id), p)
-                    val o = JSONObject().put("servicio", s.id).put("trabajo", id).put("que", que).put("desde", System.currentTimeMillis())
-                    Skills.main.post { if (mio == turno) { Ajustes.videoPendiente = o.toString(); esperar(c, mio) } }
-                    return@execute
-                } catch (e: ServicioVideo.Falla) {
-                    fallas.add(e.dicho); if (!e.otro) break
-                } catch (e: Exception) {
-                    Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}")
-                    fallas.add("no pude llegar a ${s.nombre}")
-                    // Si ya se había mandado, tal vez sí lo está haciendo: no se le pide a otro para no pagar doble
-                    if (e !is java.net.UnknownHostException && e !is java.net.ConnectException) break
-                }
-            }
-            Skills.main.post { if (mio == turno) terminar(c, "No salió tu video, jefe: ${fallas.joinToString(", y ")}.") }
-        }
+        Skills.hilo.execute { intentar(c, mio, p, foto, orden, ArrayList()) }
     }
+
+    /** Fuera del hilo principal: se lo pide al primero que quiera de [orden] */
+    private fun intentar(c: Context, mio: Int, p: ServicioVideo.Pedido, foto: String?, orden: List<ServicioVideo>, fallas: ArrayList<String>) {
+        for ((n, s) in orden.withIndex()) {
+            if (mio != turno) return
+            try {
+                val id = s.crear(Llaves.de(s.id), p)
+                val o = JSONObject().put("servicio", s.id).put("trabajo", id).put("que", p.que).put("desde", System.currentTimeMillis())
+                    .put("segundos", p.segundos).put("horizontal", p.horizontal).put("foto", foto ?: "").put("fallas", JSONArray(fallas))
+                    .put("quedan", JSONArray(orden.drop(n + 1).map { it.id }))
+                Skills.main.post { if (mio == turno) { Ajustes.videoPendiente = o.toString(); esperar(c, mio) } }
+                return
+            } catch (e: ServicioVideo.Falla) {
+                fallas.add(e.dicho); if (!e.otro && !s.gratis) break
+            } catch (e: Exception) {
+                Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}")
+                fallas.add("no pude llegar a ${s.nombre}")
+                // Si ya se había mandado, tal vez sí lo está haciendo: no se le pide a otro para no pagar doble
+                if (!s.gratis && e !is java.net.UnknownHostException && e !is java.net.ConnectException) break
+            }
+        }
+        Skills.main.post { if (mio == turno) terminar(c, "No salió tu video, jefe: ${fallas.joinToString(", y ")}.") }
+    }
+
+    private fun lista(o: JSONObject, campo: String) = o.optJSONArray(campo)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
 
     /** Al abrir ULTRON: si quedó un video en camino, lo sigue esperando */
     fun retomar(ctx: Context) {
@@ -225,17 +252,27 @@ object SkillVideo {
             while (mio == turno && System.currentTimeMillis() < limite) {
                 try {
                     val e = s.revisar(key, id)
-                    if (e.falla != null) { falla = "No salió tu video, jefe: ${e.falla}."; break }
+                    if (e.falla != null) { falla = e.falla; break }
                     if (e.listo != null) {
-                        if (!e.listo.startsWith("https://")) { falla = "No salió tu video, jefe: ${s.nombre} no me dio el archivo."; break }
+                        val link = e.listo.replaceFirst("http://", "https://")
+                        if (!link.startsWith("https://")) { falla = "${s.nombre} no me dio el archivo"; break }
                         val tmp = Skills.nuevo("video", "tmp")
-                        val r = try { Red.bajar(e.listo, s.paraBajar(key), tmp, MAXIMO, 60_000) } catch (x: IOException) { tmp.delete(); throw x }
+                        val r = try { Red.bajar(link, s.paraBajar(key), tmp, MAXIMO, 60_000) } catch (x: IOException) { tmp.delete(); throw x }
                         if (r.codigo in 200..299 && tmp.length() > 1000) { val mp4 = File(tmp.path.removeSuffix("tmp") + "mp4"); if (tmp.renameTo(mp4)) { f = mp4; break } }
                         tmp.delete()
                     }
-                } catch (e: ServicioVideo.Falla) { falla = "No salió tu video, jefe: ${e.dicho}."; break }
+                } catch (e: ServicioVideo.Falla) { falla = e.dicho; break }
                 catch (e: Exception) { Log.w("ULTRON", "Video, ${s.nombre}: ${e.javaClass.simpleName}") }     // se fue el internet un rato: sigue esperando
                 Thread.sleep(CADA)
+            }
+            val fallas = ArrayList(lista(o, "fallas"))
+            falla?.let { fallas.add(it) }
+            // El gratis no pudo: se lo pide al que sigue
+            val siguen = if (falla != null && s.gratis) lista(o, "quedan").mapNotNull { q -> SERVICIOS.firstOrNull { it.id == q && Llaves.de(q).isNotEmpty() } } else emptyList()
+            if (siguen.isNotEmpty() && mio == turno) {
+                val foto = o.optString("foto").ifEmpty { null }
+                val p = ServicioVideo.Pedido(o.optString("que"), o.optInt("segundos", 5), o.optBoolean("horizontal"), foto?.let { Skills.archivo(it) }?.takeIf { it.exists() })
+                if (foto == null || p.foto != null) { Ajustes.videoPendiente = ""; intentar(c, mio, p, foto, siguen, fallas); return@execute }
             }
             val video = f
             val guardado = video != null && mio == turno && Galeria.guardar(c, video, video = true)
@@ -247,7 +284,7 @@ object SkillVideo {
                     return@post
                 }
                 Ajustes.videoPendiente = ""
-                if (video == null) { terminar(c, falla!!); return@post }
+                if (video == null) { terminar(c, "No salió tu video, jefe: ${fallas.joinToString(", y ")}."); return@post }
                 Historial.trabajando = null
                 Historial.agregarMedia("assistant", o.optString("que").ifEmpty { "Tu foto animada" }, video.name)
                 Skills.avisar(c, "Tu video está listo 🔥", o.optString("que"))
@@ -257,6 +294,7 @@ object SkillVideo {
     }
 
     private fun terminar(c: Context, dicho: String) {
+        Ajustes.videoPendiente = ""
         Historial.trabajando = null
         Skills.avisar(c, "ULTRON", dicho)
         Skills.alCallar { Comandos.responder(dicho) }

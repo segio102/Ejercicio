@@ -5,11 +5,14 @@ description: ULTRON dibuja lo que Sergio le pida y se lo enseña en el chat. Ús
 
 # Skill Imagen
 
-Código: `Skills.kt` (entiende lo que dice), `SkillImagen.kt` (la hace), `EstiloUltron.kt` (estilo ULTRON sin internet), `Galeria.kt` (la guarda), `ChatMedia.kt` (la enseña).
+Código: `Skills.kt` (entiende lo que dice), `SkillImagen.kt` (la hace), `Pintores.kt` (Cloudflare y Pollinations con key), `EstiloUltron.kt` (estilo ULTRON sin internet), `Galeria.kt` (la guarda), `ChatMedia.kt` (la enseña).
 
 ## Qué hacer
 1. Saca el prompt de lo que pidió, con sus palabras. "Hazme una imagen de ULTRON rojo en CDMX de noche" → `ULTRON rojo en CDMX de noche`. Si no dijo de qué, pregunta: "¿De qué la quieres, jefe?"
-2. Llama a la API gratis de Pollinations, sin key: `https://image.pollinations.ai/prompt/{prompt}`. Si está llena, insiste (hasta 4 veces). Si hay key de Pollinations en Ajustes, la usa cuando la gratis no contesta.
+2. Intenta en este orden y pasa al siguiente si falla:
+   1. Cloudflare, si hay token y Account ID en Ajustes. Gratis hasta acabarse las neuronas del día.
+   2. Pollinations sin key: `https://image.pollinations.ai/prompt/{prompt}`. Si está llena, insiste (hasta 4 veces).
+   3. Pollinations con key, si hay. Gasta su saldo.
 3. Muestra la imagen en el chat en grande. Al picarle se ve en toda la pantalla.
 4. Guárdala en la Galería, carpeta `ULTRON`.
 5. Pregunta: "¿Te la hago otra vez o te la cambio, jefe?"
@@ -18,7 +21,7 @@ Código: `Skills.kt` (entiende lo que dice), `SkillImagen.kt` (la hace), `Estilo
 
 ## Con una foto suya
 La manda con el botón 🖼 del chat y dice "hazla estilo ULTRON".
-- Con key de Pollinations: se manda la foto a Pollinations y la rehace con IA.
+- Con key de Cloudflare o de Pollinations: se le manda la foto y la rehace con IA. Si ninguna puede, se hace en el cel.
 - Sin key: se hace en el cel con un filtro negro y rojo. La foto no sale del teléfono.
 
 ## Qué NO hacer

@@ -120,10 +120,11 @@
                 style="@style/Etiqueta"
                 android:minHeight="48dp"
                 android:text="Imagen" />
+            <TextView android:id="@+id/estadoSkillImagen" style="@style/Etiqueta" android:layout_marginTop="0dp" />
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="0dp"
-                android:text="&quot;Hazme una imagen de un dragón rojo&quot;. Gratis y sin key, con internet. Se guarda en tu Galería, en ULTRON."
+                android:text="&quot;Hazme una imagen de un dragón rojo&quot;. Con internet. Sin key también jala; con la de Cloudflare hace menos fila. Se guarda en tu Galería, en ULTRON."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
             <Switch
@@ -135,7 +136,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="&quot;Hazme un video de un dragón volando&quot;. Ocupa tu API Key, y el servicio te cobra cada video."
+                android:text="&quot;Hazme un video de un dragón volando&quot;. Ocupa una API Key. Con Zhipu es gratis; los demás te cobran."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 
@@ -169,10 +170,17 @@
                     android:textColor="#FFFFFF"
                     android:textSize="18sp" />
             </LinearLayout>
+            <EditText
+                android:id="@+id/cuentaSkill"
+                style="@style/Caja"
+                android:hint="Account ID"
+                android:importantForAutofill="no"
+                android:inputType="textNoSuggestions|textVisiblePassword"
+                android:singleLine="true" />
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Se guarda cifrada en tu cel y solo se la mando a su servicio. Si me pides animar una foto, esa foto se le manda. La de Pollinations también rehace tus fotos con IA (también se le mandan)."
+                android:text="Se guarda cifrada en tu cel y solo se la mando a su servicio. Ojo: si pides animar una foto, o ponerle estilo ULTRON con key de Cloudflare o Pollinations, esa foto se le manda a ese servicio."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
             <Button android:id="@+id/btnGuardarSkill" style="@style/BotonPrin" android:text="Guardar Key" />

@@ -136,6 +136,19 @@ object Red {
         } finally { c.disconnect() }
     }
 
+    /** Un formulario con archivo, como lo piden los que rehacen fotos. Regresa el cuerpo y su tipo. */
+    fun formulario(campos: Map<String, String>, nombre: String, foto: ByteArray?): Pair<ByteArray, String> {
+        val raya = "ultron" + java.util.UUID.randomUUID().toString().replace("-", "")
+        val o = java.io.ByteArrayOutputStream()
+        for ((k, v) in campos) o.write("--$raya\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n".toByteArray())
+        if (foto != null) {
+            o.write("--$raya\r\nContent-Disposition: form-data; name=\"$nombre\"; filename=\"foto.jpg\"\r\nContent-Type: image/jpeg\r\n\r\n".toByteArray())
+            o.write(foto); o.write("\r\n".toByteArray())
+        }
+        o.write("--$raya--\r\n".toByteArray())
+        return o.toByteArray() to "multipart/form-data; boundary=$raya"
+    }
+
     fun getSkill(url: String, headers: Map<String, String>): Respuesta {
         val c = abrir(url, "GET", headers)
         try {

@@ -9,7 +9,7 @@ Código: `Skills.kt` (entiende lo que dice), `SkillVideo.kt` (los servicios y la
 
 ## Qué hacer
 1. Saca el prompt del video, con sus palabras.
-2. Usa el servicio que tenga key en Ajustes > Skills, en este orden: Pollinations, Runway, Replicate, Pika. Si uno lo rechaza, intenta con el siguiente. Si no se sabe si ya lo empezó, no se le pide a otro: se pagaría doble.
+2. Usa el servicio que tenga key en Ajustes > Skills, en este orden: Zhipu (gratis), Pollinations, Runway, Replicate, Pika. Si uno lo rechaza, intenta con el siguiente. Zhipu no cobra, así que si falla en cualquier momento pasa al siguiente. Con los que cobran, si no se sabe si ya lo empezaron, no se le pide a otro: se pagaría doble.
 3. Mientras se genera, muestra "Generando tu video, jefe... 🔥" con el loto en llamas.
 4. Cuando termine, muéstralo en el chat con botón Play y botón Guardar.
 5. Guárdalo en la Galería, `ULTRON / Videos`.
