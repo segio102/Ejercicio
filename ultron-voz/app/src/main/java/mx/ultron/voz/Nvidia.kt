@@ -94,6 +94,7 @@ object Nvidia {
         Quien.values().firstOrNull { it != q && k.matches(it.forma) }?.let { return "Esa es la key de ${it.nombre}, no la de ${q.nombre}." }
         if (!k.matches(q.forma)) return q.mala
         Llaves.guardar(q.id, k)?.let { return it }
+        repintarDescarga()
         prender(q)
         return null
     }
@@ -111,7 +112,10 @@ object Nvidia {
     /** Lo que decía "descárgalo": con la key puesta ya no se pide */
     @JvmStatic fun sinDescargar(t: String) = if (!alguna) t else if (algunaLista) "Intenta de nuevo en un momento." else "Tus keys están guardadas. Di: usa META, o usa NVIDIA."
     /** El botón "Descargar ULTRON CODE" ni se ve: con la key, solo se baja si lo pides con la voz */
-    @JvmStatic fun verDescarga(v: View, como: Int) { v.visibility = if (alguna) View.GONE else como }
+    @JvmStatic fun verDescarga(v: View, como: Int) { descarga = java.lang.ref.WeakReference(v) to como; v.visibility = if (alguna) View.GONE else como }
+    private var descarga: Pair<java.lang.ref.WeakReference<View>, Int>? = null
+    /** Pusiste o borraste una key con la pantalla abierta: el botón cambia ahí mismo, sin salir y volver a entrar */
+    private fun repintarDescarga() { main.post { descarga?.let { (v, como) -> v.get()?.let { verDescarga(it, como) } } } }
     /** Lo mismo con "DESCARGAR CEREBRO" en Ajustes. Si ya va bajando, sí se ve. */
     @JvmStatic fun ofreceDescarga() = ModeloCerebro.sePuede() && (!alguna || DescargaCerebro.activa())
     @JvmStatic fun manual(t: String) = if (!alguna) t else if (t.startsWith("Al terminar")) "Ya tienes tu key: no hay que descargar nada. ULTRON piensa por internet: META para información y NVIDIA para código. Si falla, sigue con Groq y Gemini. Sin internet, guarda tu pregunta y la contesta cuando regrese. La Key de Fish Audio, para hablar con la voz de Gojo, es opcional."
@@ -490,7 +494,7 @@ object Nvidia {
                 val q = cual(BORRA, c) ?: conKey.singleOrNull()
                 if (q == null) "Tienes dos. Di: borrar key de NVIDIA, o borrar key de META."
                 else if (!q.hay) "No hay key de ${q.nombre}."
-                else { Llaves.borrar(q.id); callar(); "Listo. Borré tu key de ${q.nombre}." }
+                else { Llaves.borrar(q.id); callar(); repintarDescarga(); "Listo. Borré tu key de ${q.nombre}." }
             }
             c.matches(CANCELA) && cola().isNotEmpty() -> { cola(emptyList()); "Listo. Ya no hay preguntas en pausa." }
             c.matches(CUAL) && sinRed(ctx) -> "No hay internet. Lo que preguntes queda en pausa."
@@ -515,7 +519,7 @@ object Nvidia {
     fun oGroq(ctx: Context) = lista(ctx) || GroqTurbo.activo(ctx) || sinRed(ctx)
 
     // ================= El puntito de arriba del chat =================
-    fun letrero() = if (sinRed(Ajustes.ctx)) "PAUSADO SIN INTERNET" else Quien.values().filter { puede(it, Ajustes.ctx) }.joinToString(" + ") { it.nombre }.ifEmpty { "TURBO GROQ" }
+    fun letrero() = if (sinRed(Ajustes.ctx)) "PAUSADO\nSIN INTERNET" else Quien.values().filter { puede(it, Ajustes.ctx) }.joinToString(" + ") { it.nombre }.ifEmpty { "TURBO GROQ" }
     fun color() = if (sinRed(Ajustes.ctx)) "#FFC107" else "#2ECC71"
     /** La pantalla principal pasa por aquí al abrir y cuando cambia la red: también sigue con lo que estaba en pausa */
     fun cambioLetrero(): Boolean {
@@ -575,7 +579,7 @@ object Nvidia {
             probado("Probando…")
             thread { val r = probar(q); a.runOnUiThread { probar.isEnabled = true; probado(r) } }
         }
-        caja.findViewById<Button>(id("btnBorrarKey")).setOnClickListener { campo.setText(""); Llaves.borrar(q.id); callar(); probado(""); pintar(); Toast.makeText(a, "Key de ${q.nombre} borrada", Toast.LENGTH_LONG).show() }
+        caja.findViewById<Button>(id("btnBorrarKey")).setOnClickListener { campo.setText(""); Llaves.borrar(q.id); callar(); repintarDescarga(); probado(""); pintar(); Toast.makeText(a, "Key de ${q.nombre} borrada", Toast.LENGTH_LONG).show() }
         interruptor.setOnClickListener { if (q.activo) { q.activo = false; callar() } else prender(q); pintar() }
         caja.addView(interruptor, caja.indexOfChild(probar) + 1, probar.layoutParams.let { LinearLayout.LayoutParams(it as ViewGroup.MarginLayoutParams) })
         pintar()

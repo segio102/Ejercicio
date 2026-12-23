@@ -216,7 +216,7 @@ index 048df03..926c584 100644
                  boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
                  boton("PONER MIS KEYS") { irAjustes("groq") }
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt
-index 347db26..51a25d8 100644
+index 347db26..a9c871b 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Nvidia.kt
 @@ -3,6 +3,9 @@ package mx.ultron.voz
@@ -229,7 +229,7 @@ index 347db26..51a25d8 100644
  import android.os.Handler
  import android.os.Looper
  import android.os.SystemClock
-@@ -21,86 +24,225 @@ import java.util.concurrent.Executors
+@@ -21,86 +24,229 @@ import java.util.concurrent.Executors
  import kotlin.concurrent.thread
  
  /**
@@ -329,6 +329,7 @@ index 347db26..51a25d8 100644
 +        Quien.values().firstOrNull { it != q && k.matches(it.forma) }?.let { return "Esa es la key de ${it.nombre}, no la de ${q.nombre}." }
 +        if (!k.matches(q.forma)) return q.mala
 +        Llaves.guardar(q.id, k)?.let { return it }
++        repintarDescarga()
 +        prender(q)
 +        return null
 +    }
@@ -346,7 +347,10 @@ index 347db26..51a25d8 100644
 +    /** Lo que decía "descárgalo": con la key puesta ya no se pide */
 +    @JvmStatic fun sinDescargar(t: String) = if (!alguna) t else if (algunaLista) "Intenta de nuevo en un momento." else "Tus keys están guardadas. Di: usa META, o usa NVIDIA."
 +    /** El botón "Descargar ULTRON CODE" ni se ve: con la key, solo se baja si lo pides con la voz */
-+    @JvmStatic fun verDescarga(v: View, como: Int) { v.visibility = if (alguna) View.GONE else como }
++    @JvmStatic fun verDescarga(v: View, como: Int) { descarga = java.lang.ref.WeakReference(v) to como; v.visibility = if (alguna) View.GONE else como }
++    private var descarga: Pair<java.lang.ref.WeakReference<View>, Int>? = null
++    /** Pusiste o borraste una key con la pantalla abierta: el botón cambia ahí mismo, sin salir y volver a entrar */
++    private fun repintarDescarga() { main.post { descarga?.let { (v, como) -> v.get()?.let { verDescarga(it, como) } } } }
 +    /** Lo mismo con "DESCARGAR CEREBRO" en Ajustes. Si ya va bajando, sí se ve. */
 +    @JvmStatic fun ofreceDescarga() = ModeloCerebro.sePuede() && (!alguna || DescargaCerebro.activa())
 +    @JvmStatic fun manual(t: String) = if (!alguna) t else if (t.startsWith("Al terminar")) "Ya tienes tu key: no hay que descargar nada. ULTRON piensa por internet: META para información y NVIDIA para código. Si falla, sigue con Groq y Gemini. Sin internet, guarda tu pregunta y la contesta cuando regrese. La Key de Fish Audio, para hablar con la voz de Gojo, es opcional."
@@ -495,7 +499,7 @@ index 347db26..51a25d8 100644
          val platica = GroqTurbo.loUltimo()
          val conGroq = GroqTurbo.prendido
          Historial.agregar("user", t)
-@@ -109,11 +251,16 @@ object Nvidia {
+@@ -109,11 +255,16 @@ object Nvidia {
              var r: String? = null
              var falla: String? = null
              var mala = false
@@ -516,7 +520,7 @@ index 347db26..51a25d8 100644
              // Sin Groq prendido, sigue Gemini
              if (r == null && !conGroq && Gemini.hay && sigue()) r = try {
                  val g = Gemini.pensar(UltronBrainLocal.personalidad(turbo = true, completa = true), platica, t.take(4000), sigue)
-@@ -121,31 +268,41 @@ object Nvidia {
+@@ -121,31 +272,41 @@ object Nvidia {
              } catch (_: Gemini.NoPudo) { null }
              main.post {
                  if (!sigue()) return@post
@@ -567,7 +571,7 @@ index 347db26..51a25d8 100644
          Historial.agregar("assistant", "${falla.replaceFirstChar { it.uppercase() }}. Continúo con $con.", local = true)
      }
  
-@@ -156,9 +313,10 @@ object Nvidia {
+@@ -156,9 +317,10 @@ object Nvidia {
          GroqTurbo.recordar(t, dicho)
          UltronBrainLocal.platicaNueva()
          Historial.agregar("assistant", dicho)
@@ -579,7 +583,7 @@ index 347db26..51a25d8 100644
      private fun sistema(q: Tarea) = when (q) {
          Tarea.PLATICA -> UltronBrainLocal.personalidad(turbo = true)
          Tarea.CODIGOS -> "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, en un solo bloque con ```, y una explicación corta en español de México. Tono profesional."
-@@ -167,94 +325,209 @@ object Nvidia {
+@@ -167,94 +329,209 @@ object Nvidia {
  
      private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)
  
@@ -774,7 +778,7 @@ index 347db26..51a25d8 100644
 +                val q = cual(BORRA, c) ?: conKey.singleOrNull()
 +                if (q == null) "Tienes dos. Di: borrar key de NVIDIA, o borrar key de META."
 +                else if (!q.hay) "No hay key de ${q.nombre}."
-+                else { Llaves.borrar(q.id); callar(); "Listo. Borré tu key de ${q.nombre}." }
++                else { Llaves.borrar(q.id); callar(); repintarDescarga(); "Listo. Borré tu key de ${q.nombre}." }
 +            }
 +            c.matches(CANCELA) && cola().isNotEmpty() -> { cola(emptyList()); "Listo. Ya no hay preguntas en pausa." }
 +            c.matches(CUAL) && sinRed(ctx) -> "No hay internet. Lo que preguntes queda en pausa."
@@ -806,7 +810,7 @@ index 347db26..51a25d8 100644
      // ================= El puntito de arriba del chat =================
 -    fun letrero() = if (lista(Ajustes.ctx)) "NVIDIA" else "TURBO GROQ"
 -    fun cambioLetrero(): Boolean { val x = letrero(); return (x != letreroVisto).also { letreroVisto = x } }
-+    fun letrero() = if (sinRed(Ajustes.ctx)) "PAUSADO SIN INTERNET" else Quien.values().filter { puede(it, Ajustes.ctx) }.joinToString(" + ") { it.nombre }.ifEmpty { "TURBO GROQ" }
++    fun letrero() = if (sinRed(Ajustes.ctx)) "PAUSADO\nSIN INTERNET" else Quien.values().filter { puede(it, Ajustes.ctx) }.joinToString(" + ") { it.nombre }.ifEmpty { "TURBO GROQ" }
 +    fun color() = if (sinRed(Ajustes.ctx)) "#FFC107" else "#2ECC71"
 +    /** La pantalla principal pasa por aquí al abrir y cuando cambia la red: también sigue con lo que estaba en pausa */
 +    fun cambioLetrero(): Boolean {
@@ -823,7 +827,7 @@ index 347db26..51a25d8 100644
          fun id(n: String, tipo: String = "id") = a.resources.getIdentifier(n, tipo, a.packageName)
          val gemini = a.findViewById<View>(id("cajaGemini")) ?: return
          val padre = gemini.parent as? LinearLayout ?: return
-@@ -274,33 +547,36 @@ object Nvidia {
+@@ -274,33 +551,36 @@ object Nvidia {
          }
          fun probado(t: String) { texto("pruebaKey").text = t; texto("pruebaKey").visibility = if (t.isEmpty()) View.GONE else View.VISIBLE }
          fun pintar() {
@@ -868,7 +872,7 @@ index 347db26..51a25d8 100644
          }
 -        caja.findViewById<Button>(id("btnBorrarKey")).setOnClickListener { campo.setText(""); Llaves.borrar(ID); callar(); probado(""); pintar(); Toast.makeText(a, "Key de NVIDIA borrada", Toast.LENGTH_LONG).show() }
 -        interruptor.setOnClickListener { if (activo) { activo = false; callar() } else prender(); pintar() }
-+        caja.findViewById<Button>(id("btnBorrarKey")).setOnClickListener { campo.setText(""); Llaves.borrar(q.id); callar(); probado(""); pintar(); Toast.makeText(a, "Key de ${q.nombre} borrada", Toast.LENGTH_LONG).show() }
++        caja.findViewById<Button>(id("btnBorrarKey")).setOnClickListener { campo.setText(""); Llaves.borrar(q.id); callar(); repintarDescarga(); probado(""); pintar(); Toast.makeText(a, "Key de ${q.nombre} borrada", Toast.LENGTH_LONG).show() }
 +        interruptor.setOnClickListener { if (q.activo) { q.activo = false; callar() } else prender(q); pintar() }
          caja.addView(interruptor, caja.indexOfChild(probar) + 1, probar.layoutParams.let { LinearLayout.LayoutParams(it as ViewGroup.MarginLayoutParams) })
          pintar()
