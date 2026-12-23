@@ -26,16 +26,14 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Baja el cerebro local UNA vez (4.68 GB) a la carpeta interna de ULTRON. Lo que ya bajó nunca se vuelve a bajar:
+ * Baja el cerebro local UNA vez a la carpeta interna de ULTRON: el ligero o el completo, según la RAM (skill ultron-gama-baja). Lo que ya bajó nunca se vuelve a bajar:
  * se puede pausar, se puede ir el internet o apagarse el cel, y sigue donde iba. No manda nada tuyo.
  */
 object Descarga7B {
     enum class Paso { NADA, BAJANDO, ESPERANDO, PAUSADA, REVISANDO, LISTO, FALLO }
 
     private const val SOBRA = 600_000_000L          // para que el cel no se quede lleno
-    @JvmField var url = Cerebro7B.URL               // estas dos se cambian en las pruebas
-    @JvmField var sha256 = Cerebro7B.SHA256
-    @JvmField var ESPERA = 5000L
+    @JvmField var ESPERA = 5000L                    // se cambia en las pruebas
 
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var hilo: Thread? = null
@@ -45,25 +43,26 @@ object Descarga7B {
     @Volatile private var revisado = -1             // % de la revisión, -1 = no está revisando
     @Volatile private var falla = ""
 
-    fun temporal(ctx: Context) = File(Cerebro7B.carpeta(ctx), "descarga.part")
-    fun bajado(ctx: Context) = temporal(ctx).length()
+    /** El que se está bajando, o el último que se bajó */
+    fun cual() = Qwen.values().firstOrNull { it.name == Ajustes.bajaQwen } ?: Qwen.Q7
+    fun bajado(ctx: Context) = cual().temporal(ctx).length()
     private fun libre(ctx: Context) = try { StatFs(Cerebro7B.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
 
     fun paso(ctx: Context) = when {
-        Cerebro7B.instalado(ctx) -> Paso.LISTO
         revisado >= 0 -> Paso.REVISANDO
         falla.isNotEmpty() -> Paso.FALLO
         Ajustes.bajando7B && espera.isNotEmpty() -> Paso.ESPERANDO
         Ajustes.bajando7B -> Paso.BAJANDO
-        bajado(ctx) > 0 -> Paso.PAUSADA
+        bajado(ctx) > 0 && !cual().instalado(ctx) -> Paso.PAUSADA
+        Cerebro7B.instalado(ctx) -> Paso.LISTO
         else -> Paso.NADA
     }
-    fun pct(ctx: Context) = if (revisado >= 0) revisado else (bajado(ctx) * 100 / Cerebro7B.bytes).toInt().coerceIn(0, 100)
+    fun pct(ctx: Context) = if (revisado >= 0) revisado else (bajado(ctx) * 100 / cual().bytes).toInt().coerceIn(0, 100)
 
     private fun mb(b: Long) = "%,d".format(java.util.Locale.US, b / 1_000_000)
     /** "37% · 1,732 MB de 4,683 MB" */
     fun texto(ctx: Context): String {
-        val cuanto = "${pct(ctx)}% · ${mb(bajado(ctx))} MB de ${mb(Cerebro7B.bytes)} MB"
+        val cuanto = "${pct(ctx)}% · ${mb(bajado(ctx))} MB de ${mb(cual().bytes)} MB"
         return when (paso(ctx)) {
             Paso.BAJANDO -> cuanto
             Paso.ESPERANDO -> "$espera\n$cuanto"
@@ -75,10 +74,14 @@ object Descarga7B {
     }
 
     /** null = ya va. Si no, por qué no se puede. Si ya llevaba algo, sigue de ahí. */
-    fun empezar(ctx: Context): String? {
-        if (Cerebro7B.instalado(ctx)) return "Ya lo tienes, compa."
-        Cerebro7B.porQueNo()?.let { return it }
-        val ocupa = Cerebro7B.bytes - bajado(ctx) + SOBRA
+    fun empezar(ctx: Context, q: Qwen = cual()): String? {
+        if (q.instalado(ctx)) { Ajustes.bajando7B = false; return "Ya lo tienes, compa." }
+        // Primero la RAM: el 7B nunca se baja a huevo
+        Cerebro7B.porQueNo(ctx, q)?.let { if (q == cual()) Ajustes.bajando7B = false; return it }
+        if (q != cual() && !cual().instalado(ctx) && bajado(ctx) > 0 || q != cual() && Ajustes.bajando7B)
+            return "Tienes a medias el cerebro ${cual().apodo}. Cancélalo primero en la pantalla principal, compa."
+        Ajustes.bajaQwen = q.name
+        val ocupa = q.bytes - bajado(ctx) + SOBRA
         if (libre(ctx) < ocupa) return "No cabe. Necesita ${ModeloCerebro.decirPeso(ocupa)} libres y tienes ${ModeloCerebro.decirPeso(libre(ctx))}."
         falla = ""
         Ajustes.bajando7B = true
@@ -88,10 +91,10 @@ object Descarga7B {
     fun pausar() { Ajustes.bajando7B = false; parar() }
 
     /** Borra lo que llevaba */
-    fun cancelar(ctx: Context) { pausar(); falla = ""; Ajustes.datos7B = false; temporal(ctx).delete() }
+    fun cancelar(ctx: Context) { pausar(); falla = ""; Ajustes.datos7B = false; cual().temporal(ctx).delete() }
 
     /** Al abrir ULTRON: si se estaba bajando y se cortó, le sigue */
-    fun retomar(ctx: Context) { if (Ajustes.bajando7B && hilo == null && !Cerebro7B.instalado(ctx)) empezar(ctx) }
+    fun retomar(ctx: Context) { if (Ajustes.bajando7B && hilo == null) empezar(ctx) }
 
     internal fun parar() { seguir = false; espera = ""; hilo?.interrupt(); val c = conexion; if (c != null) Skills.hilo.execute { try { c.disconnect() } catch (_: Exception) { } } }
 
@@ -102,7 +105,7 @@ object Descarga7B {
         seguir = true
         hilo = Thread {
             try { antes?.join(15_000) } catch (_: InterruptedException) { }
-            try { bajar(c) } catch (e: Exception) { Log.e("ULTRON", "descarga 7B", e); if (seguir) fallar("Se cortó la descarga. Pícale para seguir donde iba.") }
+            try { bajar(c) } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); if (seguir) fallar("Se cortó la descarga. Pícale para seguir donde iba.") }
             val yo = Thread.currentThread()
             main.post { if (hilo === yo) { hilo = null; alAcabar() } }
         }.also { it.start() }
@@ -117,23 +120,24 @@ object Descarga7B {
         val gratis = try { cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true } catch (_: Exception) { true }
         return if (gratis) null else "Esperando WiFi, para no gastar tus datos"
     }
-    /** Está en datos móviles: hay que preguntar antes de gastar 4.68 GB */
+    /** Está en datos móviles: hay que preguntar antes de gastar gigas */
     fun enDatos(ctx: Context) = hayInternet(ctx) && red(ctx) != null
 
     private fun dormir(ms: Long) { try { Thread.sleep(ms) } catch (_: InterruptedException) { } }
 
     private fun bajar(ctx: Context) {
-        val t = temporal(ctx)
-        val total = Cerebro7B.bytes
+        val q = cual()
+        val t = q.temporal(ctx)
+        val total = q.bytes
         var fallas = 0
         while (seguir && t.length() < total) {
             val no = red(ctx)
             if (no != null) { espera = no; dormir(ESPERA); continue }
             val antes = t.length()
-            try { pedir(t, total) ; espera = "" }
+            try { pedir(q.url, t, total) ; espera = "" }
             catch (e: IOException) {
                 if (!seguir) return
-                Log.w("ULTRON", "descarga 7B en ${t.length()}: ${e.javaClass.simpleName}")
+                Log.w("ULTRON", "descarga del cerebro en ${t.length()}: ${e.javaClass.simpleName}")
                 if (t.length() == 0L && libre(ctx) < SOBRA / 4 || (e.message ?: "").contains("ENOSPC")) { fallar("Se llenó tu cel. Borra algo y pícale para seguir donde iba."); return }
                 fallas = if (t.length() > antes) 0 else fallas + 1
                 if (fallas >= 60) { fallar("No pude conectarme para bajarlo. Pícale para seguir donde iba."); return }
@@ -142,11 +146,11 @@ object Descarga7B {
             }
             if (falla.isNotEmpty()) { Ajustes.bajando7B = false; return }
         }
-        if (seguir) revisar(ctx, t)
+        if (seguir) revisar(ctx, q, t)
     }
 
     /** Pide desde donde se quedó */
-    private fun pedir(t: File, total: Long) {
+    private fun pedir(url: String, t: File, total: Long) {
         val hay = t.length()
         val c = URL(url).openConnection() as HttpURLConnection
         conexion = c
@@ -183,20 +187,24 @@ object Descarga7B {
     }
 
     /** Compara la huella antes de usarlo: un archivo dañado cerraría a ULTRON */
-    private fun revisar(ctx: Context, t: File) {
+    private fun revisar(ctx: Context, q: Qwen, t: File) {
         revisado = 0
         try {
             val d = MessageDigest.getInstance("SHA-256")
             var van = 0L
             t.inputStream().use { i ->
                 val b = ByteArray(1 shl 20)
-                while (seguir) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n); van += n; revisado = (van * 100 / Cerebro7B.bytes).toInt() }
+                while (seguir) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n); van += n; revisado = (van * 100 / q.bytes).toInt() }
             }
             if (!seguir) return
-            if (d.digest().joinToString("") { "%02x".format(it) } != sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo otra vez."); return }
-            if (!t.renameTo(Cerebro7B.archivo(ctx))) { fallar("No pude guardarlo. Intenta otra vez."); return }
+            if (d.digest().joinToString("") { "%02x".format(it) } != q.sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo otra vez."); return }
+            if (!t.renameTo(q.archivo(ctx))) { fallar("No pude guardarlo. Intenta otra vez."); return }
             Ajustes.bajando7B = false; Ajustes.datos7B = false
-            main.post { Skills.avisar(ctx, "Tu cerebro local está listo 🧠", "Ya puedes usar ULTRON sin internet, compa."); Skills.alCallar { Voz.decir("Listo, compa. Ya tengo mi cerebro local.") } }
+            main.post {
+                Cerebro7B.usar(q)
+                Skills.avisar(ctx, "Tu cerebro ${q.apodo} está listo 🧠", "Qwen ${q.corto}. Ya puedes usar ULTRON sin internet, compa.")
+                Skills.alCallar { Comandos.responder(Cerebro7B.puesto(ctx, q)) }
+            }
         } finally { revisado = -1 }
     }
 }
@@ -207,7 +215,7 @@ class Descarga7BService : Service() {
         private const val ID = 7007
         private const val CANAL = "descarga_cerebro"
         private const val PAUSAR = "mx.ultron.voz.PAUSAR_7B"
-        fun iniciar(ctx: Context) = try { ctx.startForegroundService(Intent(ctx, Descarga7BService::class.java)); true } catch (e: Exception) { Log.e("ULTRON", "descarga 7B", e); false }
+        fun iniciar(ctx: Context) = try { ctx.startForegroundService(Intent(ctx, Descarga7BService::class.java)); true } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); false }
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -221,7 +229,7 @@ class Descarga7BService : Service() {
         Ajustes.init(this)
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, aviso(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, aviso())
-        } catch (e: Exception) { Log.e("ULTRON", "descarga 7B", e); stopSelf(); return START_NOT_STICKY }
+        } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); stopSelf(); return START_NOT_STICKY }
         if (i?.action == PAUSAR) Descarga7B.pausar()
         if (!Ajustes.bajando7B) { acabar(); return START_NOT_STICKY }
         if (despierto == null) {
@@ -238,7 +246,7 @@ class Descarga7BService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CANAL, "Descarga del cerebro local", NotificationManager.IMPORTANCE_LOW))
         val abrir = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val pausa = PendingIntent.getService(this, 1, Intent(this, Descarga7BService::class.java).setAction(PAUSAR), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Descargando cerebro local")
+        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle("Descargando cerebro ${Descarga7B.cual().apodo}")
             .setContentText(Descarga7B.texto(this).replace("\n", " · ")).setProgress(100, Descarga7B.pct(this), false).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(abrir)
             .addAction(Notification.Action.Builder(null, "Pausar", pausa).build()).build()
     }

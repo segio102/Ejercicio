@@ -1,0 +1,45 @@
+package mx.ultron.voz
+
+import android.util.Log
+import org.json.JSONObject
+import java.net.URL
+
+/**
+ * TAVILY: busca en internet lo de hoy. Solo con TU key, guardada cifrada en Llaves. Nada más le llega la pregunta.
+ * Formato y errores, según su SDK oficial (tavily-python 0.8.5).
+ */
+object Tavily {
+    const val ID = "tavily"
+    private const val DIRECCION = "https://api.tavily.com/search"
+
+    val hay get() = Llaves.de(ID).isNotEmpty()
+
+    class NoPudo(val dicho: String) : Exception(dicho)
+    class Pagina(val titulo: String, val sitio: String, val texto: String)
+    /** [resumen] = lo que Tavily entendió. Puede venir en inglés. */
+    class Hallado(val resumen: String, val paginas: List<Pagina>)
+
+    /** Fuera del hilo principal */
+    fun buscar(pregunta: String): Hallado {
+        val json = JSONObject().put("query", pregunta.take(380)).put("search_depth", "basic").put("include_answer", true).put("max_results", 5).toString()
+        val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer ${Llaves.de(ID)}"), json, 20_000) }
+            catch (e: Exception) { Log.w("ULTRON", "Tavily sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Tavily") }
+        if (r.codigo !in 200..299) {
+            Log.w("ULTRON", "Tavily error ${r.codigo}")
+            throw NoPudo(when (r.codigo) { 401 -> "Tavily dice que tu key no sirve"; 429, 432, 433 -> "se acabaron tus búsquedas de Tavily por ahora"; else -> "Tavily no contestó bien" })
+        }
+        val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { throw NoPudo("Tavily no contestó bien") }
+        val l = o.optJSONArray("results")
+        val paginas = (0 until (l?.length() ?: 0)).mapNotNull { l!!.optJSONObject(it) }.map {
+            val sitio = try { URL(it.optString("url")).host.removePrefix("www.") } catch (_: Exception) { "" }
+            val fecha = if (it.isNull("published_date")) "" else it.optString("published_date").take(40)
+            Pagina(it.optString("title").take(150) + if (fecha.isEmpty()) "" else " [$fecha]", sitio, it.optString("content").take(1500))
+        }.filter { it.texto.isNotBlank() }
+        val resumen = if (o.isNull("answer")) "" else o.optString("answer").trim()
+        if (paginas.isEmpty() && resumen.isEmpty()) throw NoPudo("en internet no salió nada")
+        return Hallado(resumen, paginas)
+    }
+
+    /** [Probar] de Ajustes: gasta una búsqueda. Fuera del hilo principal. */
+    fun probar() = try { buscar("hora en México"); "Tavily conectado ✅" } catch (e: NoPudo) { "${e.dicho.replaceFirstChar { it.uppercase() }}." }
+}

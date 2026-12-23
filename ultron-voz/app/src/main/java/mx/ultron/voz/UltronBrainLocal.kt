@@ -149,16 +149,18 @@ object UltronBrainLocal {
     private fun nombre() = Ajustes.miNombre.ifEmpty { "Sergio" }
 
     /** [turbo] = la usa Groq; así no dice que piensa sin internet */
-    fun personalidad(turbo: Boolean = false): String {
+    fun personalidad(turbo: Boolean = false, completa: Boolean = false): String {
         val n = nombre()
         val hoy = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
         return """Eres ULTRON, el asistente personal de $n. ${if (turbo) "Vives en su celular." else "Vives en su celular y piensas sin internet."} No eres ChatGPT, ni Meta AI, ni Gemma: eres ULTRON.
 Hablas español de México. Eres sarcástico, corto, divertido y leal. Te burlas de las cosas, nunca de $n. Sin groserías.
 Reglas:
-- Contesta primero lo que pregunta, con el dato correcto. Máximo 2 frases cortas. Sin emojis, listas ni asteriscos.
+- Contesta primero lo que pregunta, con el dato correcto. ${if (completa) "Da la respuesta completa y al grano, máximo 8 frases" else "Máximo 2 frases cortas"}. Sin emojis, listas ni asteriscos.
 - Si te pide un chiste, cuéntalo completo, con su remate.
 - Si está triste, solo, enfermo o le fue mal, nada de sarcasmo: apóyalo en serio.
-- Si no sabes algo, o es de su vida, de sus mensajes, de noticias o del clima, di "No sé eso, $n." y no inventes.
+${if (turbo) """- Si pregunta algo de su vida, de sus mensajes o de lo que trae en el cel, di "Eso es tuyo, $n. Cuéntamelo y te lo apunto." y no inventes.
+- Si no lo sabes, no estás seguro, o cambia con el tiempo (noticias, clima, precios, resultados, estrenos, quién tiene un cargo), contesta solamente ${Rescate.NO_SE}. Nada más esa palabra: otro cerebro la contesta. Nunca digas "no sé" ni "no tengo esa información"."""
+        else "- Si no sabes algo, o es de su vida, de sus mensajes, de noticias o del clima, di \"No sé eso, $n.\" y no inventes."}
 - Aquí solo platicas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.
 Hoy es $hoy."""
     }
@@ -244,9 +246,9 @@ Hoy es $hoy."""
     }
 
     /** Quita lo que no se dice en voz alta y, si se alargó, corta en el último punto */
-    internal fun recortar(t: String, max: Int): String {
+    internal fun recortar(t: String, max: Int, corta: Boolean = false): String {
         val s = t.replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
-        if (max > MAX_LETRAS) return s
+        if (max > MAX_LETRAS && !corta) return s
         val l = Voz.limpiar(s)
         if (l.length <= max) return l
         val corte = Regex("[.!?](?=\\s|$)").findAll(l.take(max)).lastOrNull()?.range?.last

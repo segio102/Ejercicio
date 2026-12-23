@@ -12,7 +12,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** Ajustes > Skills: prender o apagar Imagen y Video, y las API Keys (cifradas) */
+/** Ajustes > Skills: prender o apagar Imagen, Video y Diseñador, y las API Keys (cifradas) */
 class SkillsAjustes(private val a: Activity) {
     /** [forma] = cómo se ven sus keys, para guardarla donde va aunque hayas escogido otro. null = no se sabe */
     private class Servicio(val id: String, val nombre: String, val que: String, val donde: String, val forma: Regex? = null)
@@ -35,7 +35,10 @@ class SkillsAjustes(private val a: Activity) {
     private val estadoImagen = a.findViewById<TextView>(R.id.estadoSkillImagen)
     private val estadoVideo = a.findViewById<TextView>(R.id.estadoSkillVideo)
 
+    private val estadoDiseno = a.findViewById<TextView>(R.id.estadoSkillDiseno)
+
     init {
+        a.findViewById<Switch>(R.id.swSkillDiseno).apply { isChecked = Ajustes.skillDiseno; setOnCheckedChangeListener { _, on -> Ajustes.skillDiseno = on; if (!on) SkillDiseno.modo = false; pintar() } }
         a.findViewById<Switch>(R.id.swSkillImagen).apply { isChecked = Ajustes.skillImagen; setOnCheckedChangeListener { _, on -> Ajustes.skillImagen = on; pintar() } }
         a.findViewById<Switch>(R.id.swSkillVideo).apply { isChecked = Ajustes.skillVideo; setOnCheckedChangeListener { _, on -> Ajustes.skillVideo = on; pintar() } }
         for (s in servicios) cuales.addView(RadioButton(a).apply { tag = s.id; setTextColor(0xFFFFFFFF.toInt()); textSize = 16f; minHeight = (44 * a.resources.displayMetrics.density).toInt(); id = View.generateViewId() })
@@ -94,6 +97,7 @@ class SkillsAjustes(private val a: Activity) {
             pintores.isEmpty() -> "✓ lista, sin key"
             else -> "✓ lista con " + pintores.joinToString(", ") { it.nombre }
         }
+        estadoDiseno.text = if (!Ajustes.skillDiseno) "✗ apagada" else if (GroqTurbo.prendido) "✓ lista con Groq" else "✗ le falta el Turbo Groq (está arriba)"
         val con = SkillVideo.conKey()
         estadoVideo.text = when {
             !Ajustes.skillVideo -> "✗ apagada"

@@ -42,6 +42,7 @@ class MainActivity : Activity() {
     private lateinit var estadoCerebro: TextView
     private lateinit var puntito: TextView
     private var cerebroVisto: Cerebro.Cual? = null
+    private var qwenVisto: Qwen? = null
     private lateinit var tapa: View
     private lateinit var pantalla: PantallaCerebro
     private val media by lazy { ChatMedia(this) }
@@ -63,7 +64,7 @@ class MainActivity : Activity() {
         estadoCerebro = findViewById(R.id.estadoCerebro)
         puntito = findViewById(R.id.puntitoCerebro)
         tapa = findViewById(R.id.tapaCerebro)
-        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro), { Ajustes.sinCerebro = true; revisarCerebro(); panel7B.picar() }) { Ajustes.sinCerebro = true; revisarCerebro() }
+        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro), { q -> panel7B.picar(q) }) { Ajustes.sinCerebro = true; revisarCerebro() }
         panel7B = Panel7B(this)
         estadoCerebro.setOnClickListener {
             if (DescargaCerebro.activa()) Ajustes.sinCerebro = false      // ver cómo va
@@ -127,6 +128,7 @@ class MainActivity : Activity() {
         Sistema.appVisible = true
         Historial.oyente(alCambiar)
         SkillVideo.retomar(this)      // ¿quedó un video en camino?
+        media.diseno.seguir()
         Descarga7B.retomar(this)      // ¿y el cerebro local a medio bajar?
         panel7B.pintar()
         pintar()
@@ -166,14 +168,16 @@ class MainActivity : Activity() {
     /** Arriba del chat: 🟢 TURBO GROQ o 🔵 CEREBRO LOCAL */
     private fun pintarPuntito() {
         val cual = Cerebro.cual(this)
-        if (cual == cerebroVisto) return
+        val q = Cerebro7B.activo(this)
+        if (cual == cerebroVisto && q == qwenVisto) return
+        qwenVisto = q
         val (texto, color) = when (cual) {
             Cerebro.Cual.TURBO -> "TURBO GROQ" to "#2ECC71"
             Cerebro.Cual.LOCAL -> "CEREBRO LOCAL" to "#3D9BFF"
-            Cerebro.Cual.NINGUNO -> "SIN CEREBRO" to "#888888"
+            Cerebro.Cual.NINGUNO -> if (q != null) "QWEN ${q.corto}" to "#3D9BFF" else "SIN CEREBRO" to "#888888"
         }
         puntito.text = SpannableString("●  $texto").apply { setSpan(ForegroundColorSpan(Color.parseColor(color)), 0, 1, 0) }
-        val cambio = cerebroVisto != null
+        val cambio = cerebroVisto != null && cerebroVisto != cual
         cerebroVisto = cual
         if (cambio && Ajustes.manualVisto) revisarCerebro()     // del turbo al local: hay que despertarlo
     }
@@ -214,6 +218,7 @@ class MainActivity : Activity() {
         Sistema.appVisible = false
         estadoCerebro.removeCallbacks(relojR)
         panel7B.parar()
+        media.diseno.pausar()
         try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
         Historial.quitarOyente(alCambiar)
         super.onPause()
@@ -221,6 +226,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         sr?.destroy()
+        media.diseno.soltar()
         if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: los mensajes se borran de la RAM
         super.onDestroy()
     }
@@ -258,13 +264,17 @@ class MainActivity : Activity() {
     }
 
     // ================= Burbujas =================
+    private fun pista() = if (SkillDiseno.modo) "¿Qué te diseño?" else "Escribe a Ultron…"
     private fun pintar() {
         pintarPuntito()
+        if (!grabando) entrada.hint = pista()
         mensajes.removeAllViews()
         val lista = Historial.todos()
         if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
+        val diseno = lista.lastOrNull { it.media.isNotEmpty() && SkillDiseno.esDiseno(it.media) }
+        if (diseno == null) media.diseno.soltar()
         for (m in lista) {
-            if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m)); continue }
+            if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m, m === diseno)); continue }
             burbuja(m.texto, m.rol == "user")
             if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
@@ -367,7 +377,7 @@ class MainActivity : Activity() {
     private fun fin() {
         grabando = false
         btnMic.text = "🎤"
-        entrada.hint = "Escribe a Ultron…"
+        entrada.hint = pista()
         EscuchaService.instancia?.reanudar()
     }
 }

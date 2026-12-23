@@ -33,7 +33,7 @@
             android:textSize="18sp" />
     </LinearLayout>
 
-    <!-- Con quién hablas: Online (Groq) o Local (Qwen 7B, sin internet) -->
+    <!-- Con quién hablas: ULTRON (Groq, con internet) o ULTRON CODE (Qwen, sin internet, para código) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -46,15 +46,16 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="end"
-            android:text="ULTRON Online\n(Groq)"
+            android:text="ULTRON"
             android:textColor="#AAAAAA"
-            android:textSize="13sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <Switch
             android:id="@+id/swModo"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:contentDescription="Cambiar entre ULTRON Online y ULTRON Local"
+            android:contentDescription="Cambiar entre ULTRON y ULTRON CODE"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
 
@@ -62,9 +63,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="ULTRON Local\n(Qwen 7B)"
+            android:text="ULTRON CODE"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <!-- "Se está calentando" o "poca memoria" -->
@@ -116,7 +118,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Escríbele a tu cerebro local…"
+            android:hint="Escríbele a ULTRON CODE…"
             android:imeOptions="actionSend"
             android:inputType="textCapSentences|textMultiLine"
             android:maxLines="5"

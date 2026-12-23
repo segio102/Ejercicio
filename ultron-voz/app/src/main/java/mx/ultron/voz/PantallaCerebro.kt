@@ -13,9 +13,11 @@ import android.widget.ProgressBar
 import android.widget.TextView
 
 /** "ULTRON no tiene cerebro todavía": elegir, descargar y ver cómo va. Sale en vez del chat. */
-class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, private val con7B: () -> Unit, private val sinCerebro: () -> Unit) {
+class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, private val conQwen: (Qwen) -> Unit, private val sinCerebro: () -> Unit) {
     private val dp = a.resources.displayMetrics.density
-    private var elegido = ModeloCerebro.recomendado(a)
+    /** Los de voz son aparte del Qwen. En gama baja no se ofrece el que no aguanta: con 4 GB solo Gemma (1.3 GB de RAM), con menos ninguno. */
+    private val deVoz = when { Cerebro7B.gb(a) <= 3 -> emptyList(); Cerebro7B.gamaBaja(a) -> listOf(ModeloCerebro.LISTO); else -> ModeloCerebro.values().toList() }
+    private var elegido = ModeloCerebro.recomendado(a).takeIf { it in deVoz } ?: ModeloCerebro.LISTO
     private var error = ""
     private var pintado = ""
     private var barra: ProgressBar? = null
@@ -28,7 +30,7 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
     }.also { caja.addView(it) }
 
     private fun boton(t: String, fondo: String, alto: Int, click: () -> Unit) = caja.addView(Button(a).apply {
-        text = t; setTextColor(Color.WHITE); textSize = if (alto > 60) 19f else 15f
+        text = t; setTextColor(Color.WHITE); textSize = if (alto > 66) 19f else 15f; isAllCaps = false
         backgroundTintList = ColorStateList.valueOf(Color.parseColor(fondo))
         setOnClickListener { click() }
     }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (alto * dp).toInt()).apply { topMargin = (14 * dp).toInt() })
@@ -53,7 +55,9 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
             return
         }
         val m = if (bajando) ModeloCerebro.values().firstOrNull { it.name == Ajustes.descargaModelo } ?: elegido else elegido
-        txt("Descarga su cerebro una sola vez. Pesa ${m.pesa}. Después ya no necesita internet.", 17f, "#DDDDDD")
+        val baja = Cerebro7B.gamaBaja(a)
+        txt(if (bajando || !baja) "Descarga su cerebro una sola vez. Pesa ${m.pesa}. Después ya no necesita internet." else "Descarga su cerebro una sola vez. Después ya no necesita internet.", 17f, "#DDDDDD")
+        if (!bajando && baja) qwen()
         if (bajando) {
             barra = ProgressBar(a, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100; scaleY = 3f; progressTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A"))
@@ -63,14 +67,24 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
             txt("Déjalo en WiFi. Puedes salirte de ULTRON, sigue solo.", 14f, "#AAAAAA")
             if (!revisando) boton("Cancelar descarga", "#330000", 52) { DescargaCerebro.cancelar(a); pintar() }
         } else {
-            for (x in ModeloCerebro.values()) opcion(x)
+            if (baja && deVoz.isNotEmpty()) txt("O el de siempre, para platicar con la voz:", 15f, "#DDDDDD", arriba = 22)
+            for (x in deVoz) opcion(x)
             if (aviso.isNotEmpty()) txt("⚠️ $aviso", 15f, "#FFB74D")
-            boton("DESCARGAR CEREBRO", "#FF1A1A", 68) { error = DescargaCerebro.empezar(a, elegido) ?: ""; pintar() }
-            txt("¿Tu cel tiene 8 GB de RAM? También hay uno más grande, para código:", 15f, "#DDDDDD")
-            boton("Descargar Cerebro Local", "#550000", 60) { con7B() }
+            if (deVoz.isNotEmpty()) boton("DESCARGAR CEREBRO", if (baja) "#550000" else "#FF1A1A", 68) { error = DescargaCerebro.empezar(a, elegido) ?: ""; pintar() }
+            if (!baja) { qwen() }
         }
         txt("No necesita key. No se conecta a internet. Todo se queda en tu cel.", 14f, "#AAAAAA")
         boton("USAR MODO SIN CEREBRO", "#330000", 56) { sinCerebro() }
+    }
+
+    /** Los dos botones de la skill ultron-gama-baja */
+    private fun qwen() {
+        val ligero = Cerebro7B.recomendado(a).ligero
+        txt("Descargar ULTRON CODE", 20f, negrita = true, arriba = 22)
+        txt("El de tu cel: sin internet y bueno para código.", 15f, "#DDDDDD", arriba = 2)
+        boton("CEREBRO LIGERO\n(Para gama baja)", if (ligero) "#FF1A1A" else "#550000", 64) { conQwen(Cerebro7B.ligero(a)) }
+        boton("CEREBRO COMPLETO\n(Para gama media / alta)", if (ligero) "#550000" else "#FF1A1A", 64) { conQwen(Qwen.Q7) }
+        txt(Panel7B.detalle(a), 15f, "#DDDDDD")
     }
 
     private fun opcion(x: ModeloCerebro) {

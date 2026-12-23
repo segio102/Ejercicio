@@ -52,18 +52,22 @@ class ChatMedia(private val a: Activity) {
     private val ancho = a.resources.displayMetrics.widthPixels - (24 * dp).toInt()
     private fun px(x: Int) = (x * dp).toInt()
 
-    private fun redondear(v: View) {
+    internal fun redondear(v: View) {
         v.outlineProvider = object : ViewOutlineProvider() { override fun getOutline(v: View, o: Outline) = o.setRoundRect(0, 0, v.width, v.height, 18 * dp) }
         v.clipToOutline = true
     }
-    private fun texto(t: String, color: String, tam: Float) = TextView(a).apply { text = t; setTextColor(Color.parseColor(color)); textSize = tam }
-    private fun boton(t: String, hacer: () -> Unit) = Button(a).apply {
+    internal fun texto(t: String, color: String, tam: Float) = TextView(a).apply { text = t; setTextColor(Color.parseColor(color)); textSize = tam }
+    internal fun boton(t: String, hacer: () -> Unit) = Button(a).apply {
         text = t; setTextColor(Color.WHITE); textSize = 14f; isAllCaps = false
         backgroundTintList = ColorStateList.valueOf(Color.parseColor("#550000"))
         setOnClickListener { hacer() }
     }
 
-    fun tarjeta(m: Mensaje): View {
+    val diseno = DisenoVista(a, this)
+
+    /** [ultimo] = es el último diseño del chat: ese se ve en vivo */
+    fun tarjeta(m: Mensaje, ultimo: Boolean = false): View {
+        if (SkillDiseno.esDiseno(m.media)) return diseno.tarjeta(m, ultimo)
         val f = Skills.archivo(m.media)
         val video = m.media.endsWith(".mp4")
         val mia = m.rol == "user"
@@ -145,7 +149,7 @@ class ChatMedia(private val a: Activity) {
         }
     }
 
-    private fun pantalla(v: View, alCerrar: () -> Unit = {}) = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
+    internal fun pantalla(v: View, alCerrar: () -> Unit = {}) = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
         setContentView(FrameLayout(a).apply {
             setBackgroundColor(Color.BLACK)
             addView(v, FrameLayout.LayoutParams(-1, -1, Gravity.CENTER))
@@ -188,22 +192,29 @@ class ChatMedia(private val a: Activity) {
             addView(boton("Cancelar") { Skills.cancelar() }, LinearLayout.LayoutParams(-2, px(48)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = px(8) })
         }
     }
-    /** Siempre es la misma tarjeta: el loto no vuelve a empezar cada vez que se pinta el chat */
+    /** El principio de un código, en letra de máquina. Se recorre de lado. */
+    internal fun muestra(t: String, renglones: Int = RENGLONES): View {
+        val corto = t.lines().take(renglones).joinToString("\n").take(6000)
+        return android.widget.HorizontalScrollView(a).apply {
+            setBackgroundColor(Color.parseColor("#0A0000")); redondear(this)
+            addView(texto(corto + if (corto.length < t.length) "\n…" else "", "#FFD0D0", 13f).apply { typeface = android.graphics.Typeface.MONOSPACE; setPadding(px(12), px(10), px(12), px(10)); setTextIsSelectable(true); maxWidth = ancho * 3 })
+        }
+    }
+
     /** Un código: letra de máquina, se recorre de lado, y su botón Copiar */
     fun codigo(t: String): View = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) }
-        val tira = android.widget.HorizontalScrollView(a).apply { setBackgroundColor(Color.parseColor("#0A0000")); redondear(this) }
         // En el chat se ve el principio; Copiar se lleva todo
-        val renglones = t.lines()
-        val corto = renglones.take(RENGLONES).joinToString("\n").take(6000)
-        tira.addView(texto(corto + if (corto.length < t.length) "\n…" else "", "#FFD0D0", 13f).apply { typeface = android.graphics.Typeface.MONOSPACE; setPadding(px(12), px(10), px(12), px(10)); setTextIsSelectable(true) })
-        addView(tira, LinearLayout.LayoutParams(-1, -2))
-        addView(boton("Copiar" + if (corto.length < t.length) " todo (${renglones.size} renglones)" else "") {
+        val renglones = t.lines().size
+        addView(muestra(t), LinearLayout.LayoutParams(-1, -2))
+        DisenoVista.seVe(t)?.let { tipo -> addView(boton("Ver") { diseno.ver(tipo, t) }, LinearLayout.LayoutParams(-1, px(48))) }
+        addView(boton("Copiar" + if (renglones > RENGLONES || t.length > 6000) " todo ($renglones renglones)" else "") {
             a.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("código", t))
             Toast.makeText(a, "Copiado", Toast.LENGTH_SHORT).show()
         }, LinearLayout.LayoutParams(-1, px(48)))
     }
 
+    /** Siempre es la misma tarjeta: el loto no vuelve a empezar cada vez que se pinta el chat */
     fun esperando(t: String): View { dicho.text = t; (espera.parent as? ViewGroup)?.removeView(espera); return espera }
 }

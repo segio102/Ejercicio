@@ -52,13 +52,28 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
-        <!-- ===== CEREBRO TURBO GROQ: opcional, con TU key ===== -->
+        <!-- ===== KEYS: Gemini, Groq y Tavily. Las tres opcionales, con TUS keys, cifradas. ===== -->
         <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="Cerebro Turbo Groq" android:textAllCaps="true" />
+            <TextView android:id="@+id/tituloKeys" style="@style/Titulo" android:text="KEYS" />
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="8dp"
-                android:text="Opcional. Con internet piensa más rápido. Si falla o se acaba, ULTRON sigue solo con su cerebro local. La key se saca en console.groq.com, en API Keys."
+                android:text="Si Groq no sabe o se le acaba, la pregunta pasa sola: GROQ → GEMINI → TAVILY → ULTRON CODE. El que no tenga key se brinca. Las keys se quedan cifradas en tu cel y cada una solo viaja a su servicio."
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/cajaGemini"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical" />
+
+            <TextView style="@style/Titulo" android:layout_marginTop="32dp" android:text="GROQ · para lo rápido" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="8dp"
+                android:text="Es el que te contesta primero. La key es gratis, se saca en console.groq.com, en API Keys."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
             <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" />
@@ -107,9 +122,16 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Prendido: lo que platicas con ULTRON se manda a Groq para que conteste. Apagado: todo lo piensa tu cel."
+                android:text="Prendido: lo que platicas con ULTRON se manda a Groq para que conteste, y si no sabe, a Gemini y a Tavily. Apagado: todo lo piensa tu cel y no sale nada."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/cajaTavily"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:orientation="vertical" />
         </LinearLayout>
 
         <!-- ===== SKILLS: imagen y video ===== -->
@@ -137,6 +159,19 @@
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
                 android:text="&quot;Hazme un video de un dragón volando&quot;. Ocupa una API Key. Con Zhipu es gratis; los demás te cobran."
+                android:textColor="#AAAAAA"
+                android:textSize="13sp" />
+
+            <Switch
+                android:id="@+id/swSkillDiseno"
+                style="@style/Etiqueta"
+                android:minHeight="48dp"
+                android:text="Diseñador" />
+            <TextView android:id="@+id/estadoSkillDiseno" style="@style/Etiqueta" android:layout_marginTop="0dp" />
+            <TextView
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:text="&quot;Modo diseñador&quot; o &quot;hazme un diseño de un login&quot;. Usa tu key de Groq. Si le mandas una captura para revisarla, esa foto se va a Groq."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 

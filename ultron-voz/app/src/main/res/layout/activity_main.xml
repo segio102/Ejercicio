@@ -67,7 +67,7 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
-    <!-- Con quién hablas: Online (Groq) o Local (Qwen 7B, sin internet) -->
+    <!-- Con quién hablas: ULTRON (Groq, con internet) o ULTRON CODE (Qwen, sin internet, para código) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -80,15 +80,16 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="end"
-            android:text="ULTRON Online\n(Groq)"
+            android:text="ULTRON"
             android:textColor="#FFFFFF"
-            android:textSize="13sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <Switch
             android:id="@+id/swModo"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
-            android:contentDescription="Cambiar entre ULTRON Online y ULTRON Local"
+            android:contentDescription="Cambiar entre ULTRON y ULTRON CODE"
             android:paddingStart="12dp"
             android:paddingEnd="12dp" />
 
@@ -96,20 +97,21 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="ULTRON Local\n(Qwen 7B)"
+            android:text="ULTRON CODE"
             android:textColor="#AAAAAA"
-            android:textSize="13sp" />
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Skill cerebro-local-ultron -->
+    <!-- Abre los dos botones de la skill ultron-gama-baja: CEREBRO LIGERO y CEREBRO COMPLETO -->
     <Button
-        android:id="@+id/btnDescargar7B"
+        android:id="@+id/btnDescargarCode"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
         android:backgroundTint="#FF1A1A"
-        android:text="Descargar Cerebro Local"
+        android:text="Descargar ULTRON CODE"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="16sp" />

@@ -7,7 +7,7 @@ import androidx.security.crypto.MasterKey
 import java.io.File
 
 /**
- * Las API Keys de las skills, cifradas en el cel (EncryptedSharedPreferences), igual que la de Groq.
+ * Las API Keys de Gemini, de Tavily y de las skills, cifradas en el cel (EncryptedSharedPreferences), igual que la de Groq.
  * No van en el código ni en el log, y cada una solo viaja a su servicio.
  */
 object Llaves {
@@ -39,6 +39,13 @@ object Llaves {
         if (!bien) return "Tu cel no me dejó guardarla cifrada, así que no la guardé."
         leidas[id] = k
         return null
+    }
+
+    /** Pegaste la key de otro: no se guarda donde no va, porque se le mandaría al servicio equivocado */
+    fun deOtro(texto: String, para: String): String? {
+        val k = texto.trim()
+        val de = when { k.startsWith("gsk_") -> "Groq"; k.startsWith("tvly-") -> "Tavily"; k.startsWith("AIza") || k.startsWith("AQ.") -> "Gemini"; else -> return null }
+        return if (de == para) null else "Esa es la key de $de, no la de $para."
     }
 
     @Synchronized fun borrar(id: String) {

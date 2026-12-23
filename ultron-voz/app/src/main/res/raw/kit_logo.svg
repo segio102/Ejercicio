@@ -1,0 +1,10 @@
+<!-- KIT NEON DE ULTRON -->
+<defs>
+  <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#19e6ff"/><stop offset=".5" stop-color="#1f6bff"/><stop offset="1" stop-color="#8b2bff"/></linearGradient>
+  <linearGradient id="acero" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8fb4ff"/></linearGradient>
+  <radialGradient id="nucleo"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#19e6ff"/><stop offset="1" stop-color="#1f6bff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fondo" cy=".35"><stop offset="0" stop-color="#141b46"/><stop offset="1" stop-color="#04050d"/></radialGradient>
+  <filter id="brillo" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <style>.late{animation:late 2.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}.gira{animation:gira 14s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes late{50%{transform:scale(1.07)}}@keyframes gira{to{transform:rotate(360deg)}}</style>
+</defs>
+<!-- FIN DEL KIT -->

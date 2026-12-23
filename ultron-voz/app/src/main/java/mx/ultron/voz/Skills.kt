@@ -175,12 +175,13 @@ object Skills {
             main.post {
                 if (!bien) { Comandos.responder("No pude abrir esa foto, jefe. Escoge otra."); return@post }
                 Historial.agregarMedia("user", "", f.name)
+                if (SkillDiseno.modo && Ajustes.skillDiseno) { SkillDiseno.criticar(c, f.name); return@post }
                 Comandos.responderYEsperar(PREGUNTA_FOTO)
             }
         }
     }
 
-    fun cancelar() { SkillImagen.cancelar(); SkillVideo.cancelar(); Historial.trabajando = null }
+    fun cancelar() { SkillImagen.cancelar(); SkillVideo.cancelar(); SkillDiseno.cancelar(); Historial.trabajando = null }
 
     /** Lo que se terminó de hacer no le corta la palabra ni pisa un "¿Se lo mando?": espera su turno */
     fun alCallar(intento: Int = 0, hacer: () -> Unit) {

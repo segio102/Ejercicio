@@ -6,7 +6,7 @@ import org.json.JSONObject
 /** rol: "user" o "assistant". local = mensaje de comandos (se ve en el chat, pero no se manda al cerebro) */
 data class Mensaje(val rol: String, val texto: String, val local: Boolean = false, val efimero: Boolean = false, val hora: Long = 0L, val leer: String = "",
                    val eventoId: Long = 0L, val eventoInicio: Long = 0L,
-                   /** Imagen o video en Skills.carpeta. Los videos terminan en .mp4 */ val media: String = "")
+                   /** Imagen, video o diseño en Skills.carpeta. Los videos terminan en .mp4; los diseños, en .html, .svg, .kt o .txt */ val media: String = "")
 
 /** Historial del chat. Úsalo solo desde el hilo principal. */
 object Historial {
@@ -65,6 +65,7 @@ object Historial {
 
     fun oyente(f: () -> Unit) { oyentes.add(f) }
     fun quitarOyente(f: () -> Unit) { oyentes.remove(f) }
+    fun repintar() = avisar()
     private fun avisar() { for (f in oyentes.toList()) f() }
 
     private fun cargar() {

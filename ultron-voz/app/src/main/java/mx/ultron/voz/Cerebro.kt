@@ -21,19 +21,30 @@ object Cerebro {
     private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
 
     /** Deja de pensar, con el cerebro que sea */
-    fun callar() { GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
+    fun callar() { Rescate.callar(); GroqTurbo.callar(); UltronBrainLocal.callar(); Historial.pensando = false }
 
     /** Lo que no fue comando: lo piensa y lo dice */
     fun preguntar(ctx: Context, t: String) {
         callar()
         if (!GroqTurbo.prendido) { conLocal(ctx, t); return }
-        if (!GroqTurbo.activo(ctx)) { sinTurbo(ctx, t, yaEsta = false); return }
+        if (!GroqTurbo.activo(ctx)) {
+            if (Rescate.puede(ctx)) { Historial.agregar("user", t); Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo()) } else sinTurbo(ctx, t, yaEsta = false)
+            return
+        }
         Historial.agregar("user", t)
         Historial.pensando = true
         GroqTurbo.preguntar(t) { r ->
             Historial.pensando = false
+            val supo = r != null && Rescate.juzgar(t, r) == Rescate.Que.BIEN
+            if (!supo && Rescate.puede(ctx)) { Rescate.pasar(ctx, t, r, GroqTurbo.loUltimo()); return@preguntar }      // Groq → Gemini → Tavily → ULTRON CODE
             if (r == null) { sinTurbo(ctx, t, yaEsta = true); return@preguntar }
             avisado = false
+            if (!supo) {
+                // No hay a quién pasársela: que por lo menos sepas qué ponerle
+                val x = if (Rescate.juzgar(t, r) == Rescate.Que.NO_QUIERE) r else "Esa no me la sé, ${yo()}. Ponme tu key de Gemini o la de Tavily en Ajustes, en Keys, y la próxima te la busco."
+                Historial.agregar("assistant", x, local = true); Voz.decir(x)
+                return@preguntar
+            }
             UltronBrainLocal.platicaNueva()      // el local no oyó esto: que empiece de lo último del chat
             Historial.agregar("assistant", r)
             Voz.decir(r)
@@ -61,12 +72,12 @@ object Cerebro {
     private fun conLocal(ctx: Context, t: String, yaEsta: Boolean = false, callado: Boolean = false, decir: (String) -> Unit = { Voz.decir(it) }) {
         if (!UltronBrainLocal.disponible(ctx)) {
             if (!yaEsta) Historial.agregar("user", t, local = true)
-            Comandos.responder(UltronComandos.sinCerebro(t))
+            Comandos.responder(if (ChatLocal.preguntar(ctx, t)) "Déjame pensar, compa." else UltronComandos.sinCerebro(t))
             return
         }
         if (Cerebro7B.trabajando) {      // los dos cerebros juntos no caben en la RAM
             if (!yaEsta) Historial.agregar("user", t, local = true)
-            Comandos.responder("Espérame tantito, ${yo()}. Estoy contestando en el chat local.")
+            Comandos.responder("Espérame tantito, ${yo()}. Estoy contestando en ULTRON CODE.")
             return
         }
         if (!callado && !UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${yo()}. Espérame tantito.")
@@ -130,6 +141,7 @@ object Cerebro {
 
     private fun mientras(ctx: Context) = when {
         UltronBrainLocal.disponible(ctx) -> "Mientras uso mi cerebro local."
+        Cerebro7B.instalado(ctx) -> "Mientras te contesto con ULTRON CODE."
         ModeloCerebro.sePuede() -> "Me falta mi cerebro local: descárgalo en Ajustes, en Cerebro."
         else -> "Tu cel no puede correr mi cerebro local."
     }
@@ -137,6 +149,6 @@ object Cerebro {
     private fun decirCual(ctx: Context): String = when (cual(ctx)) {
         Cual.TURBO -> "Con Groq, mi cerebro turbo."
         Cual.LOCAL -> "Con mi cerebro local, el que vive en tu cel." + if (GroqTurbo.prendido) " El turbo está en pausa: ${GroqTurbo.porQueNo(ctx)}." else ""
-        Cual.NINGUNO -> "Con ninguno, solo con mis reglas. ${mientras(ctx)}"
+        Cual.NINGUNO -> Cerebro7B.activo(ctx)?.let { "Con el cerebro ${it.apodo}, Qwen ${it.corto}. Vive en tu cel." } ?: "Con ninguno, solo con mis reglas. ${mientras(ctx)}"
     }
 }

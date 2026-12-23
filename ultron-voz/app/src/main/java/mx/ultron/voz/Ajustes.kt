@@ -20,9 +20,9 @@ object Ajustes {
         }
     }
 
-    /** Borra lo que ya no se usa: ElevenLabs y Gemini. La voz es solo Fish. */
+    /** Borra lo que ya no se usa: ElevenLabs y la voz de Gemini. La voz es solo Fish. */
     private fun quitarElevenLabs() {
-        // Gemini ya no se usa (ni voz ni cerebro): borra su key y lo de la voz de Gemini
+        // La key de Gemini de antes estaba sin cifrar: se borra. La de ahora va cifrada (Llaves).
         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
         // La key de Groq de antes estaba sin cifrar: se borra. La de ahora va cifrada (GroqTurbo).
         p.edit().remove("key_groq").apply()
@@ -62,7 +62,15 @@ object Ajustes {
         get() = p.getBoolean("groq_activo", false)
         set(v) = p.edit().putBoolean("groq_activo", v).apply()
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
-    // ===== Cerebro local (Qwen 7B) =====
+    // ===== Cerebro local (Qwen) =====
+    /** Con cuál Qwen piensa el chat local: Q15, Q3 o Q7 */
+    var qwen: String
+        get() = p.getString("qwen", "") ?: ""
+        set(v) = p.edit().putString("qwen", v).apply()
+    /** Cuál se está bajando */
+    var bajaQwen: String
+        get() = p.getString("baja_qwen", "") ?: ""
+        set(v) = p.edit().putString("baja_qwen", v).apply()
     /** Se está bajando: si se corta o se apaga el cel, le sigue */
     var bajando7B: Boolean
         get() = p.getBoolean("bajando_7b", false)
@@ -82,6 +90,9 @@ object Ajustes {
     var skillVideo: Boolean
         get() = p.getBoolean("skill_video", true)
         set(v) = p.edit().putBoolean("skill_video", v).apply()
+    var skillDiseno: Boolean
+        get() = p.getBoolean("skill_diseno", true)
+        set(v) = p.edit().putBoolean("skill_diseno", v).apply()
     /** El video que ya se pidió y sigue en camino (JSON, sin key). "" = ninguno */
     var videoPendiente: String
         get() = s("video_pendiente", "")

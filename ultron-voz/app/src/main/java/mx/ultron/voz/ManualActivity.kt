@@ -40,10 +40,13 @@ class ManualActivity : Activity() {
             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
             "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
             "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro",
+            "Oye ULTRON, ¿quién ganó ayer?" to "si Groq no sabe se la pasa a Gemini, luego busca en internet con Tavily, y al final intenta ULTRON CODE",
             "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
             "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
             "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
-            "Oye ULTRON, usa el cerebro local" to "abre el chat sin internet con Qwen 7B (hay que descargarlo antes)",
+            "Oye ULTRON, usa ULTRON CODE" to "abre el chat sin internet, bueno para código (hay que descargarlo antes)",
+            "Oye ULTRON, modo gama baja" to "ve la RAM de tu cel y baja el cerebro ligero, para que no se trabe",
+            "Oye ULTRON, modo diseñador" to "te hace páginas, logos, tarjetas, pantallas de apps y fondos, bien neon (con Groq)",
             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -135,11 +138,11 @@ class ManualActivity : Activity() {
             }
             3 -> {
                 txt("4. TU CEREBRO", 20f, negrita = true)
-                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablarte con la voz de Gojo, y la Key de Groq, para pensar más rápido (Turbo). Sin ellas uso la voz de tu cel y mi cerebro local.")
-                txt("¿Tu cel tiene 8 GB de RAM? En la pantalla principal está \"Descargar Cerebro Local\" (Qwen 7B, 4.68 GB): un chat aparte, sin internet, bueno para código chiquito e ideas.", 15f)
-                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido), 15f, "#CCCCCC")
+                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablarte con la voz de Gojo, y las Keys de Groq, Gemini y Tavily, para pensar más y buscar lo de hoy. Sin ellas uso la voz de tu cel y mi cerebro local.")
+                txt("En la pantalla principal está Descargar ULTRON CODE, un chat aparte sin internet y bueno para código. Trae CEREBRO LIGERO (celes de 2 a 6 GB de RAM) y CEREBRO COMPLETO (8 GB o más). ${Cerebro7B.consejo(this)}.", 15f)
+                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido) + "\n" + estado("Gemini (opcional)", Gemini.hay) + "\n" + estado("Tavily (opcional)", Tavily.hay), 15f, "#CCCCCC")
                 boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
-                boton("PONER EL TURBO GROQ") { irAjustes("groq") }
+                boton("PONER MIS KEYS") { irAjustes("groq") }
             }
             4 -> {
                 txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)

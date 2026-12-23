@@ -29,7 +29,7 @@ object SkillImagen {
     fun conKey() = PINTORES.filter { it.listo() }
 
     /** La última foto o imagen del chat, si todavía existe */
-    fun fotoDelChat(): String? = Historial.todos().lastOrNull { it.media.isNotEmpty() && !it.media.endsWith(".mp4") && Skills.archivo(it.media).exists() }?.media
+    fun fotoDelChat(): String? = Historial.todos().lastOrNull { it.media.isNotEmpty() && !it.media.endsWith(".mp4") && !SkillDiseno.esDiseno(it.media) && Skills.archivo(it.media).exists() }?.media
 
     private fun semilla() = Random.nextInt(1, 1_000_000_000)
     fun pedir(ctx: Context, que: String) = hacer(ctx, Pedido(que, semilla()))

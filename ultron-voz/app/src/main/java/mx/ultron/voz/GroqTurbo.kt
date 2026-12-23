@@ -67,6 +67,7 @@ object GroqTurbo {
     fun guardar(texto: String): String? {
         val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
         if (k.isEmpty()) return "Pega tu key primero."
+        Llaves.deOtro(k, "Groq")?.let { return it }
         if (!k.matches(Regex("[A-Za-z0-9_-]{20,200}"))) return "Esa no parece una key de Groq. Cópiala completa."
         val bien = try { caja()?.edit()?.putString("key", k)?.commit() == true } catch (e: Exception) { Log.w("ULTRON", "No guardé la key: ${e.javaClass.simpleName}"); false }
         if (!bien) return "Tu cel no me dejó guardarla cifrada, así que no la guardé."
@@ -113,10 +114,22 @@ object GroqTurbo {
         val pregunta = texto.take(1200)
         msgs.put(mensaje("user", pregunta))
         pedir(msgs, 900, 20) { r ->
+            // No supo: así como lo dijo, para que Rescate se la pase a otro
+            if (r != null && Rescate.juzgar(texto, r) != Rescate.Que.BIEN) { listo(r); return@pedir }
             val dicho = r?.let { UltronBrainLocal.recortar(it, UltronBrainLocal.MAX_LETRAS) }?.ifEmpty { null }
-            if (dicho != null) { platica.addLast(pregunta to dicho); while (platica.size > 3) platica.removeFirst() }
+            if (dicho != null) recordar(pregunta, dicho)
             listo(dicho)
         }
+    }
+
+    /** También lo que contestó otro cerebro por él */
+    fun recordar(pregunta: String, dicho: String) { platica.addLast(pregunta.take(1200) to dicho.take(1500)); while (platica.size > 3) platica.removeFirst() }
+    fun loUltimo() = platica.toList()
+
+    /** Una tarea, fuera del hilo principal y sin esperar turno. null = no pudo. */
+    fun unaVez(sistema: String, texto: String): String? {
+        if (!prendido || keyMala || MODELOS.all { descansa(it) }) return null
+        return try { mandar(JSONArray().put(mensaje("system", sistema)).put(mensaje("user", texto)), key, 1500) } catch (e: Falla) { null }
     }
 
     /** Tarea suelta (el cuestionario): sin personalidad ni plática */
@@ -157,6 +170,45 @@ object GroqTurbo {
                 }
             main.post { listo(r) }
         }
+    }
+
+    // ================= Trabajos largos (modo diseñador) =================
+    class NoPudo(val dicho: String) : Exception(dicho)
+    class Largo(val texto: String, val cortado: Boolean)
+    /** El único de Groq que ve fotos. reasoning_effort none = contesta directo. */
+    private const val CON_OJOS = "qwen/qwen3.8-27b"
+    private const val AGUANTO = 45L
+
+    /** Fuera del hilo principal. Si Groq pide esperar un poco, espera: el modelo grande diseña mejor que el chico. */
+    fun pensarLargo(msgs: JSONArray, maxTokens: Int, foto: Boolean, sigue: () -> Boolean, avisa: (String) -> Unit): Largo {
+        val k = key
+        var motivo = Motivo.OTRO
+        val modelos = if (foto) listOf(CON_OJOS) else MODELOS
+        for (m in modelos) {
+            for (vez in 0..1) {
+                if (!sigue()) throw NoPudo("lo cancelaste")
+                val json = JSONObject().put("model", m).put("messages", msgs).put("temperature", 0.6).put("max_completion_tokens", maxTokens)
+                if (foto) json.put("reasoning_effort", "none") else json.put("reasoning_effort", "low").put("include_reasoning", false)
+                val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json.toString(), 90_000) }
+                    catch (e: Exception) { Log.w("ULTRON", "Groq sin conexión: ${e.javaClass.simpleName}"); throw NoPudo(if (hayInternet()) Motivo.SIN_RED.dicho else "se fue el internet") }
+                if (r.codigo in 200..299) {
+                    val o = try { JSONObject(r.cuerpo).getJSONArray("choices").getJSONObject(0) } catch (_: Exception) { null }
+                    val t = o?.optJSONObject("message")?.optString("content").orEmpty().replace(Regex("<think>[\\s\\S]*?</think>"), "").trim()
+                    if (t.isNotEmpty() && t != "null") { ultimaFalla = null; return Largo(t, o?.optString("finish_reason") == "length") }
+                    break
+                }
+                Log.w("ULTRON", "Groq $m error ${r.codigo}")
+                if (r.codigo == 401) { keyMala = true; throw NoPudo(fallo(Motivo.KEY_MALA).motivo.dicho) }
+                if (r.codigo != 429) { motivo = if (r.codigo == 413) Motivo.CUOTA else Motivo.OTRO; break }
+                motivo = Motivo.CUOTA
+                val seg = (r.espera ?: 60L).coerceAtLeast(1)
+                pausar(m, seg.coerceAtMost(6 * 3600))      // el chat usa el otro modelo mientras
+                if (vez == 1 || seg > AGUANTO) break
+                for (i in seg downTo 1) { if (!sigue()) throw NoPudo("lo cancelaste"); avisa("Groq me pidió esperar $i segundos... ⏳"); Thread.sleep(1000) }
+                avisa("")
+            }
+        }
+        throw NoPudo(if (foto && motivo == Motivo.OTRO) "Groq no me dejó usar los ojos ahorita" else motivo.dicho)
     }
 
     private fun fallo(m: Motivo): Falla { ultimaFalla = m; return Falla(m) }

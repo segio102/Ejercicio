@@ -9,7 +9,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** Ajustes > Cerebro Turbo Groq: tu key (cifrada), probarla, borrarla y prender o apagar el turbo */
+/** Ajustes > Keys > Groq: tu key (cifrada), probarla, borrarla y prender o apagar el turbo */
 class GroqAjustes(private val a: Activity) {
     private val campo = a.findViewById<EditText>(R.id.keyGroq)
     private val ojito = a.findViewById<Button>(R.id.btnVerGroq)

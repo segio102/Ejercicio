@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 6.5
+# Resumen ULTRON Voz: de la 4.5 a la 6.6
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.5 (versionCode 37), la "V4" con cerebro en el cel, Qwen 7B local, Turbo Groq opcional y skills de imagen y video
+- **Versión actual:** 6.6 (versionCode 38), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -42,6 +42,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.3 | **Skills de imagen y video** (`ultron-voz/skills/imagen/SKILL.md` y `skills/video/SKILL.md` dicen qué hace cada una). **Imagen:** "hazme una imagen de…" con Pollinations gratis y sin key; sale en grande en el chat, se guarda en Galería > ULTRON y pregunta "¿Te la hago otra vez o te la cambio, jefe?". Botón 🖼 para mandar una foto: "hazla estilo ULTRON" se hace en el cel (`EstiloUltron`), o con IA si hay key de Pollinations. **Video:** "hazme un video de…" y "anímame esto" con la key de Pollinations, Runway, Replicate o Pika; 5 s, o 10 si pide más; loto en llamas mientras se hace, Play y Guardar, y se guarda en ULTRON > Videos. Si se cierra la app a la mitad, al abrirla lo sigue esperando y no se paga doble. **Ajustes > Skills:** interruptor para cada una y las API Keys cifradas (`Llaves`). Los servicios no se pudieron probar en vivo desde la compu: solo con servidores de mentiras hechos según su documentación. |
 | 6.4 | **Keys gratis para imagen y video.** **Imagen:** Cloudflare primero (token y Account ID; gratis hasta 10,000 neuronas al día, unas 95 imágenes con `flux-2-klein-4b`), luego Pollinations sin key y al final Pollinations con key. Cloudflare también rehace tus fotos estilo ULTRON; si ninguna IA puede, se hace en el cel. **Video:** Zhipu primero (`cogvideox-flash`), con o sin foto; si falla, aunque sea a la mitad, pasa solo al siguiente que tenga key. **Ajustes > Skills:** seis servicios, cuáles son gratis y cuáles cobran, dónde se saca cada key, y con qué quedó lista cada skill. Código nuevo en `Pintores.kt`. También la skill para Claude `.claude/skills/generar-media/SKILL.md`, con las keys en variables de entorno. Igual que en la 6.3, los servicios solo se probaron con servidores de mentiras. |
 | 6.5 | **Cerebro local Qwen 7B** dentro del cel, con llama.cpp (skill `.claude/skills/cerebro-local-ultron`). Botón "Descargar Cerebro Local" en la pantalla principal: baja 4.68 GB a la carpeta interna, con % y MB, pausa, y sigue donde iba si se corta. Switch entre "ULTRON Online (Groq)" y "ULTRON Local (Qwen 7B)". El chat local no usa internet y guarda su historial en el cel. 4 hilos, 4096 tokens, temperatura 0.2, máximo 6 GB de RAM; avisa a 42° y para a 46°. |
+| 6.6 | **Rescate de cerebros** (`Rescate.kt`, `Gemini.kt`, `Tavily.kt`): si Groq no sabe, falla, se traba o se le acaba la cuota, la pregunta pasa sola: GROQ → GEMINI → TAVILY → ULTRON CODE. Avisa ("Compa, Groq no supo, se la pasé a Gemini...") y se brinca al que no tenga key. Gemini usa los modelos con versión gratis: `gemini-helium`, `gemini-4-hydrogen` y `gemini-3.5-flash-lite`. Lo de Tavily lo escribe en español Groq o Gemini, y dice de qué páginas salió. Si nadie sabe, dice qué pasó con cada uno. Con el turbo apagado no sale nada del cel. **Ajustes > Keys:** Gemini, Groq y Tavily juntas; cada una se pega, se cambia, se prueba y se borra. Van cifradas. **Nombres:** el switch dice "ULTRON" y "ULTRON CODE", y el botón "Descargar ULTRON CODE". **Skill `ultron-gama-baja`:** mira la RAM y ofrece CEREBRO LIGERO (Qwen 1.5B o 3B) o CEREBRO COMPLETO (7B); con 4 GB o menos no deja bajar el 7B. Trae otro motor para procesadores viejos. **Skill `disenador-ultron`:** "modo diseñador" hace páginas, logos SVG, tarjetas, pantallas de Compose y prompts de fondos, revisa capturas y se ve en el chat. Usa Groq. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -60,7 +61,8 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Escuela:** "hazme un cuestionario de historia"
 - **Imágenes:** "hazme una imagen de un dragón rojo", "dibújame…", y luego "otra vez" o "ponle lentes"; con una foto del 🖼, "hazla estilo ULTRON"
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
-- **Cerebro local:** "descarga el cerebro local", "usa el cerebro local", "usa Qwen", "usa ULTRON online"
+- **ULTRON CODE:** "descarga ULTRON CODE", "usa ULTRON CODE", "usa ULTRON", "modo gama baja", "usa el cerebro ligero", "usa el cerebro completo"
+- **Diseños:** "modo diseñador", "hazme un diseño de un login", "ponle más neon", "sal del modo diseñador"
 - **Despertador:** "despiértame mañana a las 6 con mi resumen"
 - **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"
 - **Anti-Robo:** "probar alarma", "probar bloqueo", "probar cara", "cambiar frase", "cambiar alarma", "me robaron"
@@ -72,7 +74,10 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - Nada de screenshots. La huella de voz y las notas se quedan en el cel; los mensajes también, y solo en memoria.
 - Nunca inventa contactos, mensajes, eventos ni ubicación.
 - Skills: a internet solo sale lo que pides dibujar o animar. Una foto tuya solo sale si pides animarla, o si pides el estilo ULTRON teniendo key de Cloudflare o de Pollinations (esta la sube a un link suyo). Las keys van cifradas y cada una solo a su servicio.
-- Cerebro local Qwen 7B: lo que escribes ahí no sale del cel. Solo la descarga usa internet, y pregunta antes de gastar datos.
+- Keys de Gemini, Groq y Tavily: cifradas en el cel, nunca en el código ni en el log, y cada una solo viaja a su servicio.
+- Con el turbo prendido, tu pregunta va a Groq, y si no supo, a Gemini y a Tavily. En la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.
+- Diseñador: una captura solo se manda a Groq si pides revisarla o estás en modo diseñador.
+- ULTRON CODE: lo que escribes ahí no sale del cel. Solo la descarga usa internet, y pregunta antes de gastar datos.
 - El Anti-Robo es solo para tu cel:
   - Todo se ve en pantalla.
   - No toma fotos, no borra datos (para eso está Encontrar mi dispositivo de Google) y no impide apagar.

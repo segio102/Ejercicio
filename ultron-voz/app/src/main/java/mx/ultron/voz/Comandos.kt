@@ -123,6 +123,9 @@ object Comandos {
     /** Solo dijiste "Oye ULTRON": contesta y espera el comando 10 segundos (contados al terminar de hablar) */
     fun esperarComando() = Voz.decir(A_SUS_ORDENES, alTerminar = esperar())
 
+    /** Contestaste de otra forma (una foto, un botón): ya no espera tu voz */
+    fun yaContesto() { esperandoComando = false }
+
     /** Contesta y te escucha 10 segundos sin que repitas la palabra clave: "¿Te la hago otra vez o te la cambio, jefe?" */
     fun responderYEsperar(t: String) = responder(t, esperar())
 
@@ -138,7 +141,7 @@ object Comandos {
     }
 
     /** Pregunta ("¿Se lo mando a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
-    private fun preguntar(pregunta: String, siNo: String = "No lo mandé.", alCorregir: ((String) -> Unit)? = null, accion: () -> Unit) {
+    internal fun preguntar(pregunta: String, siNo: String = "No lo mandé.", alCorregir: ((String) -> Unit)? = null, accion: () -> Unit) {
         esperandoComando = false
         confirmar = accion
         corregir = alCorregir
@@ -226,6 +229,7 @@ object Comandos {
             responder(rapido)
             return
         }
+        if (SkillDiseno.libre(ctx, t)) return
         // Lo demás lo piensa el cerebro: el del cel, o Groq si tú prendiste el turbo
         Cerebro.preguntar(ctx, t)
     }
@@ -256,6 +260,9 @@ object Comandos {
 
         // ----- "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" -----
         Cerebro.comando(ctx, c)?.let { usuario(); responder(it); return true }
+
+        // ----- "modo diseñador", "hazme un diseño de…", "métele más neon" -----
+        if (SkillDiseno.comando(ctx, c, original)) return true
 
         // ----- "hazme una imagen de…", "hazme un video de…", "hazla estilo ULTRON", "anímame esto" -----
         if (Skills.comando(ctx, original)) return true

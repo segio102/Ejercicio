@@ -17,7 +17,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** ULTRON Local (Qwen 7B): el chat sin internet. Sin el cerebro descargado no se puede entrar. */
+/** ULTRON CODE (Qwen): el chat sin internet. Sin el cerebro descargado no se puede entrar. */
 class ChatLocalActivity : Activity() {
     private lateinit var mensajes: LinearLayout
     private lateinit var scroll: ScrollView
@@ -34,7 +34,6 @@ class ChatLocalActivity : Activity() {
         Ajustes.init(this)
         if (!Cerebro7B.instalado(this)) { Toast.makeText(this, Cerebro7B.PRIMERO, Toast.LENGTH_LONG).show(); finish(); return }
         setContentView(R.layout.activity_chat_local)
-        findViewById<TextView>(R.id.tituloLocal).text = Cerebro7B.TITULO
         mensajes = findViewById(R.id.mensajesLocal); scroll = findViewById(R.id.scrollLocal); entrada = findViewById(R.id.entradaLocal)
         enviar = findViewById(R.id.btnEnviarLocal); estado = findViewById(R.id.estadoLocal); aviso = findViewById(R.id.avisoLocal)
         enviar.setOnClickListener { if (ChatLocal.parcial != null) ChatLocal.parar() else mandar() }
@@ -57,6 +56,7 @@ class ChatLocalActivity : Activity() {
         if (isFinishing) return
         Sistema.appVisible = true
         pintados = -1
+        titulo()
         ChatLocal.oyente = { pintar() }
         ChatLocal.entrar(this)
     }
@@ -68,9 +68,11 @@ class ChatLocalActivity : Activity() {
         super.onPause()
     }
 
-    /** De regreso a ULTRON Online. Con key de Groq guardada, lo prende. */
+    private fun titulo() { findViewById<TextView>(R.id.tituloLocal).text = Cerebro7B.titulo(this) }
+
+    /** De regreso a ULTRON, el de Groq. Con key de Groq guardada, lo prende. */
     private fun online() {
-        val m = if (GroqTurbo.key.isNotEmpty()) Cerebro.usarGroq(this) else "Para el Online guarda tu key de Groq en Ajustes, compa."
+        val m = if (GroqTurbo.key.isNotEmpty()) Cerebro.usarGroq(this) else "Para ULTRON guarda tu key de Groq en Ajustes, en Keys, compa."
         Toast.makeText(this, m, Toast.LENGTH_LONG).show()
         finish()
     }
@@ -83,11 +85,14 @@ class ChatLocalActivity : Activity() {
     }
 
     private fun borrar() {
-        AlertDialog.Builder(this).setTitle("¿Qué borro?").setItems(arrayOf("Este chat", "El cerebro local (libera 4.7 GB)")) { _, n ->
+        val q = Cerebro7B.activo(this) ?: return
+        val otro = Qwen.values().firstOrNull { it != q && it.instalado(this) }
+        AlertDialog.Builder(this).setTitle("¿Qué hago?").setItems(listOfNotNull("Borrar este chat", "Borrar el cerebro ${q.apodo} (libera ${q.pesa})", otro?.let { "Cambiar al cerebro ${it.apodo} (Qwen ${it.corto})" }).toTypedArray()) { _, n ->
             if (ChatLocal.parcial != null) { Toast.makeText(this, "Espera a que acabe, o párame primero.", Toast.LENGTH_SHORT).show(); return@setItems }
             if (n == 0) { HistorialLocal.borrar(this); pintados = -1; pintar() }
-            else AlertDialog.Builder(this).setTitle("¿Borrar el cerebro local?").setMessage("Para usarlo otra vez tendrías que bajar 4.7 GB.")
-                .setPositiveButton("Borrar") { _, _ -> Cerebro7B.dormir(); Cerebro7B.archivo(this).delete(); finish() }.setNegativeButton("Cancelar", null).show()
+            else if (n == 2) { Cerebro7B.usar(otro!!); titulo(); ChatLocal.entrar(this) }
+            else AlertDialog.Builder(this).setTitle("¿Borrar el cerebro ${q.apodo}?").setMessage("Para usarlo otra vez tendrías que bajar ${q.pesa}.")
+                .setPositiveButton("Borrar") { _, _ -> Cerebro7B.dormir(); q.archivo(this).delete(); if (otro == null) finish() else { titulo(); ChatLocal.entrar(this) } }.setNegativeButton("Cancelar", null).show()
         }.show()
     }
 
