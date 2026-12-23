@@ -43,6 +43,8 @@ class ManualActivity : Activity() {
             "Oye ULTRON, ¿quién ganó ayer?" to "si Groq no encuentra respuesta pasa a Gemini, luego a internet con Tavily y al final a ULTRON CODE",
             "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
             "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
+            "Oye ULTRON, enciende la TV" to "controla tu TV Vios por WiFi",
+            "Oye ULTRON, abre Netflix en la TV" to "también sube el volumen, escribe en la TV y más",
             "Oye ULTRON, hoy gasté 150 en comida" to "lo registra en Modo Negocio",
             "Oye ULTRON, ¿cuánto llevo guardado?" to "dice el progreso de tu meta",
             "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",

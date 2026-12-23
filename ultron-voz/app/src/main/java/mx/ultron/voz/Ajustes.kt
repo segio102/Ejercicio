@@ -65,6 +65,10 @@ object Ajustes {
     var negocio: String
         get() = s("negocio", "{}")
         set(v) { p.edit().putString("negocio", v).commit() }
+    /** La TV emparejada (JSON: nombre, dirección, MAC y huella). La llave va cifrada en Llaves. */
+    var tv: String
+        get() = p.getString("tv", "") ?: ""
+        set(v) { p.edit().putString("tv", v).commit() }
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
     // ===== Cerebro local (Qwen) =====
     /** Con cuál Qwen piensa el chat local: Q15, Q3, Q4 o Q7 */

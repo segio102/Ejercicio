@@ -36,6 +36,10 @@ class AjustesActivity : Activity() {
         KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
             "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
 
+        // ===== TV =====
+        findViewById<Button>(R.id.btnBuscarTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java).putExtra("buscar", true)) }
+        findViewById<Button>(R.id.btnControlTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java)) }
+
         // ===== KEY DE FISH (solo para hablar) =====
         val keyFish = findViewById<EditText>(R.id.keyFish)
         val estadoFish = findViewById<TextView>(R.id.estadoFish)
@@ -169,6 +173,9 @@ class AjustesActivity : Activity() {
         Sistema.appVisible = true
         pintarPermisos()
         pintarSpotify()
+        val tv = ControlTv.tv
+        findViewById<TextView>(R.id.estadoTv).text = if (tv == null) "Controle su TV Vios (Android TV o Google TV) por WiFi. El celular y la TV deben estar en la misma red." else "TV emparejada: ${tv.nombre}"
+        findViewById<View>(R.id.btnControlTv).visibility = if (tv == null) View.GONE else View.VISIBLE
         antiRobo?.pintar()
         apagado?.pintar()
         apps?.pintar()

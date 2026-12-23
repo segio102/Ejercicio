@@ -3,4 +3,6 @@
     <item type="id" name="nombreArchivo" />
     <item type="id" name="barraMeta" />
     <item type="id" name="gastoHoy" />
+    <item name="codigoTv" type="id" />
+    <item name="textoTv" type="id" />
 </resources>

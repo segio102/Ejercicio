@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 6.7
+# Resumen ULTRON Voz: de la 4.5 a la 6.8
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.7 (versionCode 39), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
+- **Versión actual:** 6.8 (versionCode 40), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -44,6 +44,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.5 | **Cerebro local Qwen 7B** dentro del cel, con llama.cpp (skill `.claude/skills/cerebro-local-ultron`). Botón "Descargar Cerebro Local" en la pantalla principal: baja 4.68 GB a la carpeta interna, con % y MB, pausa, y sigue donde iba si se corta. Switch entre "ULTRON Online (Groq)" y "ULTRON Local (Qwen 7B)". El chat local no usa internet y guarda su historial en el cel. 4 hilos, 4096 tokens, temperatura 0.2, máximo 6 GB de RAM; avisa a 42° y para a 46°. |
 | 6.6 | **Rescate de cerebros** (`Rescate.kt`, `Gemini.kt`, `Tavily.kt`): si Groq no sabe, falla, se traba o se le acaba la cuota, la pregunta pasa sola: GROQ → GEMINI → TAVILY → ULTRON CODE. Avisa ("Compa, Groq no supo, se la pasé a Gemini...") y se brinca al que no tenga key. Gemini usa los modelos con versión gratis: `gemini-helium`, `gemini-4-hydrogen` y `gemini-3.5-flash-lite`. Lo de Tavily lo escribe en español Groq o Gemini, y dice de qué páginas salió. Si nadie sabe, dice qué pasó con cada uno. Con el turbo apagado no sale nada del cel. **Ajustes > Keys:** Gemini, Groq y Tavily juntas; cada una se pega, se cambia, se prueba y se borra. Van cifradas. **Nombres:** el switch dice "ULTRON" y "ULTRON CODE", y el botón "Descargar ULTRON CODE". **Skill `ultron-gama-baja`:** mira la RAM y ofrece CEREBRO LIGERO (Qwen 1.5B o 3B) o CEREBRO COMPLETO (7B); con 4 GB o menos no deja bajar el 7B. Trae otro motor para procesadores viejos. **Skill `disenador-ultron`:** "modo diseñador" hace páginas, logos SVG, tarjetas, pantallas de Compose y prompts de fondos, revisa capturas y se ve en el chat. Usa Groq. |
 | 6.7 | **ULTRON CODE con 3 cerebros y archivos.** **Cerebros** (`ElegirCerebro.kt`): LIGERO 1.5B (1.1 GB), MEDIANO Qwen3 4B Instruct 2507 (2.5 GB, el de fábrica) y COMPLETO 7B (4.7 GB). Con 4 GB de RAM o menos recomienda el ligero. El 3B se quitó de la lista, pero jala si ya estaba. Se cambian con el botón ⚙️ de ULTRON CODE. **Archivos** (`Archivos.kt`): abajo de cada código, "Guardar como archivo" pregunta el nombre y lo guarda en Descargas/ULTRON; si ya hay uno igual, pregunta antes de cambiarlo. "Abre mi archivo juego.py y arréglalo" lo lee y lo devuelve completo. Los archivos de otras apps se escogen en el selector de Android, sin pedir permiso. **Modo Negocio / Modo Ahorro** (`Negocio.kt`, `NegocioActivity.kt`): botón en la pantalla principal con el % de la meta. Hace 4 preguntas (ingreso, gasto, meta y fecha) y luego lleva la cuenta: ingreso, gasto, ahorro, progreso y días que faltan. Anota lo que le dices ("hoy gasté 150 en comida"), alerta si te pasas y a las 9 de la noche manda un recordatorio (la hora se cambia). Un día sin registrar no suma ahorro. Todo se queda en el cel. **Tono profesional en toda la app** (`Tono.kt`): directo, claro, sin bromas ni slang. Solo con la Creatividad al máximo contesta relajado. |
+| 6.8 | **Control de TV Vios por WiFi** (Android TV / Google TV, protocolo Android TV Remote v2, sin infrarrojo). `TvRed.kt`: mensajes, certificado propio y emparejamiento. `ControlTv.kt`: buscar, conexión, Wake-on-LAN y voz. `TvActivity.kt`: la pantalla del control. En Ajustes > TV, "Buscar TV": se elige la TV, se ingresa el código que muestra y queda guardada. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -64,6 +65,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
 - **ULTRON CODE:** "descarga ULTRON CODE", "usa ULTRON CODE", "usa ULTRON", "modo gama baja", "usa el cerebro ligero", "usa el cerebro mediano", "usa el cerebro completo", "crea un archivo juego.py", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo"
 - **Modo Negocio:** "activa el modo negocio", "hoy gasté 150 en comida", "ayer gasté 80", "hoy gané 500", "¿cuánto gasté hoy?", "¿cuánto llevo guardado?", "borra el último gasto", "cambia mi meta"
+- **TV:** "enciende la TV", "apaga la TV", "sube el volumen", "silencio", "sube canal", "inicio", "atrás en la TV", "flecha arriba", "abre Netflix en la TV", "escribe en la TV: gatos", "abre el control de la TV". "Atrás", "OK", "arriba" y "abajo" solos son para la TV hasta un minuto después de usarla
 - **Diseños:** "modo diseñador", "hazme un diseño de un login", "ponle más neon", "sal del modo diseñador"
 - **Despertador:** "despiértame mañana a las 6 con mi resumen"
 - **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"
@@ -81,6 +83,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - Diseñador: una captura solo se manda a Groq si pides revisarla o estás en modo diseñador.
 - ULTRON CODE: lo que escribes ahí no sale del cel. Solo la descarga usa internet, y pregunta antes de gastar datos.
 - Modo Negocio: tu ingreso, tus gastos y tu meta se quedan en el cel. Lo que anotas ahí no se manda a Groq, Gemini ni Tavily.
+- TV: todo va directo del cel a la TV por tu WiFi, cifrado y sin internet. La llave del emparejamiento se guarda cifrada en el cel.
 - El Anti-Robo es solo para tu cel:
   - Todo se ve en pantalla.
   - No toma fotos, no borra datos (para eso está Encontrar mi dispositivo de Google) y no impide apagar.

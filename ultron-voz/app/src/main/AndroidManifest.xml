@@ -40,6 +40,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Buscar la TV en tu WiFi -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Pantalla de bloqueo: vibra poquito al pulsar cada tecla -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Pantalla de bloqueo: desbloquear con tu cara / huella (la biometría de Android, sin fotos) -->
@@ -116,6 +118,7 @@
             android:foregroundServiceType="dataSync" />
 
         <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
+        <activity android:name=".TvActivity" android:exported="false" android:label="Control de TV" android:launchMode="singleTop" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".NegocioActivity"
             android:exported="false"

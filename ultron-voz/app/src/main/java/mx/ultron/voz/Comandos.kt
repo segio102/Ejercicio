@@ -255,6 +255,9 @@ object Comandos {
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
 
+        // ----- "apaga la TV", "sube el volumen", "abre Netflix en la TV" -----
+        ControlTv.comando(ctx, c, original)?.let { usuario(); it(); return true }
+
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 

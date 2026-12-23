@@ -41,6 +41,13 @@ object Llaves {
         return null
     }
 
+    /** Algo propio de ULTRON, no una key que pegas (la llave de la TV). false = no se pudo cifrar, y no se guarda. */
+    @Synchronized fun secreto(id: String, texto: String): Boolean {
+        val bien = try { caja()?.edit()?.putString(id, texto)?.commit() == true } catch (e: Exception) { false }
+        if (bien) leidas[id] = texto
+        return bien
+    }
+
     /** Pegaste la key de otro: no se guarda donde no va, porque se le mandaría al servicio equivocado */
     fun deOtro(texto: String, para: String): String? {
         val k = texto.trim()

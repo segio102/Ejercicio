@@ -222,6 +222,14 @@
             <Button android:id="@+id/btnBorrarSkill" style="@style/BotonSec" android:text="Borrar Key" />
         </LinearLayout>
 
+        <!-- ===== TV: control por WiFi ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="TV" />
+            <TextView android:id="@+id/estadoTv" style="@style/Etiqueta" />
+            <Button android:id="@+id/btnBuscarTv" style="@style/BotonPrin" android:text="Buscar TV" />
+            <Button android:id="@+id/btnControlTv" style="@style/BotonSec" android:text="Abrir control de TV" android:visibility="gone" />
+        </LinearLayout>
+
         <!-- ===== AVISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="AVISOS" />
