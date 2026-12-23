@@ -8,40 +8,41 @@ description: ULTRON en celes de gama baja sin que se trabe ni se cierre. Mira la
 Primero la RAM, luego la descarga. El 7B nunca se baja a huevo.
 
 ## Qué cerebro va en cada cel
-| RAM | Recomendado | ¿Y el 7B? |
-|---|---|---|
-| 2 y 3 GB | Qwen 1.5B | No: se traba |
-| 4 GB | Qwen 3B | No: se cierra solo |
-| 6 GB | Qwen 3B | Si lo escoge, con aviso de que va justo |
-| 8 GB o más | Qwen 7B | Sí. Es el del G34 de Sergio |
+| RAM | Recomendado | ¿Y el mediano 4B? | ¿Y el completo 7B? |
+|---|---|---|---|
+| 2 y 3 GB | Ligero 1.5B | No: se traba | No |
+| 4 GB | Ligero 1.5B | Si lo escoge, con aviso de que va justo | No: se cierra solo |
+| 6 GB | Mediano 4B | Sí | Si lo escoge, con aviso de que va justo |
+| 8 GB o más | Mediano 4B. Es el del G34 de Sergio | Sí | Sí |
 
 Android siempre dice menos RAM que la caja (uno de 8 dice 7.5): `Cerebro7B.gb()` lo redondea.
 
 ## Los modelos
-Todos `Qwen2.5-Coder-XB-Instruct`, Q4_K_M, del Hugging Face oficial `Qwen/Qwen2.5-Coder-XB-Instruct-GGUF`. No agregues otros sin preguntarle a Sergio.
+Todos Q4_K_M, de Hugging Face. De dónde sale cada uno: skill cerebro-local-ultron. No agregues otros sin preguntarle a Sergio.
 
-| | 1.5B | 3B | 7B |
+| | Ligero 1.5B | Mediano 4B | Completo 7B |
 |---|---|---|---|
-| Pesa | 1,117,320,768 (1.1 GB) | 2,104,932,800 (2.1 GB) | 4,683,073,536 (4.7 GB) |
-| Hilos | 2 | 2 | 4 |
-| Contexto | 2048 | 2048 | 4096 |
+| Pesa | 1,117,320,768 (1.1 GB) | 2,497,281,120 (2.5 GB) | 4,683,073,536 (4.7 GB) |
+| Hilos | 2 | 4 | 4 |
+| Contexto | 2048 | 4096 | 4096 |
 | Temperatura | 0.2 | 0.2 | 0.2 |
-| RAM máxima | 1.5 GB | 2.5 GB | 6 GB |
-| Para qué | Preguntas simples, notas, código muy chiquito | Platicar, ideas, código chiquito | Código chiquito e ideas, mejor hechas |
+| RAM máxima | 1.5 GB | 4.5 GB | 6 GB |
+| Para qué | Preguntas simples, notas, código muy chiquito | Código chiquito, ideas y arreglar archivos | Lo mismo, en celes con más RAM |
 
-- El tope del 1.5B y del 3B cuenta solo lo que gasta el cerebro. El del 7B cuenta a ULTRON entero.
-- La licencia del 3B es de investigación (no comercial). La del 1.5B y la del 7B es Apache 2.0.
+- El tope del ligero cuenta solo lo que gasta el cerebro. El del mediano y el del completo cuentan a ULTRON entero.
+- Los tres son Apache 2.0.
+- El 3B se quitó de la lista. Si alguien ya lo tenía, sigue jalando como "ligero".
 
 ## Lo que se ve
-El botón "Descargar ULTRON CODE" abre dos: "CEREBRO LIGERO (Para gama baja)" y "CEREBRO COMPLETO (Para gama media / alta)". Abajo: "Tu cel tiene X GB de RAM, te recomiendo el cerebro ligero / completo, compa".
+El botón "Descargar ULTRON CODE" abre los tres: LIGERO, MEDIANO y COMPLETO, con lo que pesa cada uno. El que le conviene a ese cel va en rojo fuerte. Abajo: "Tu cel tiene X GB de RAM, te recomiendo el cerebro mediano, compa". Ya con uno puesto, se cambia con el botón ⚙️ de ULTRON CODE.
 
 ## Lo que dice
 - Gama baja: "Compa, vi que tu cel tiene 3GB, te puse el cerebro ligero para que no se trabe. Jala sin internet igual."
-- Insiste con el 7B en 4 GB o menos: "Compa, tu cel no aguanta el 7B, se te va a trabar. Mejor baja el ligero." Y no lo baja.
+- Insiste con el 7B en 4 GB o menos (o con el 4B en 3 GB o menos): "Compa, tu cel no aguanta el 7B, se te va a trabar. Mejor baja el ligero." Y no lo baja.
 - Pide algo pesado: "Compa, eso mejor lo hacemos con el cerebro online, tu 1.5B no aguanta eso."
 
 ## Con la voz
-"modo gama baja", "baja el cerebro ligero", "baja el cerebro completo", "usa el cerebro ligero", "usa el cerebro completo", "quita el modo gama baja".
+"modo gama baja", "baja el cerebro ligero", "baja el cerebro mediano", "baja el cerebro completo", "usa el cerebro ligero", "usa el cerebro mediano", "usa el cerebro completo", "quita el modo gama baja".
 
 ## Dónde está
 Los mismos archivos de cerebro-local-ultron, en `ultron-voz/app/src/main/java/mx/ultron/voz/`:
@@ -50,7 +51,7 @@ Los mismos archivos de cerebro-local-ultron, en `ultron-voz/app/src/main/java/mx
 |---|---|
 | `Cerebro7B.kt` | La tabla `Qwen`, la RAM, qué le toca a cada cel y qué es muy pesado |
 | `Descarga7B.kt` | Revisa la RAM antes de bajar. Cada modelo guarda aparte lo que lleva bajado |
-| `Panel7B.kt`, `PantallaCerebro.kt` | Los 2 botones |
+| `ElegirCerebro.kt`, `Panel7B.kt`, `PantallaCerebro.kt` | Los 3 botones |
 | `ChatLocal.kt` | Los comandos de voz |
 | `Calor.kt` | Igual para todos: a 42° avisa, a 46° deja de pensar |
 

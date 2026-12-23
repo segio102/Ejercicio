@@ -22,6 +22,19 @@ object ChatLocal {
     /** La pregunta la hiciste con la voz: la respuesta también se dice */
     private var enVoz = false
 
+    /** La pantalla del chat, para preguntarte cosas de tus archivos */
+    interface Pantalla {
+        /** Te pregunta el nombre (o usa [nombre]) y lo guarda */
+        fun guardar(p: ChatMedia.Parte, pedido: String, nombre: String?)
+        /** Para que escojas un archivo que no guardó ULTRON. false = no se pudo. */
+        fun escoger(): Boolean
+    }
+    var pantalla: Pantalla? = null
+    /** Está buscando tu archivo */
+    private var abriendo = false
+    /** Lo que pediste, mientras escoges el archivo */
+    private var pide: String? = null
+
     private fun avisar() { oyente?.invoke() }
     private fun nota(ctx: Context, t: String) = HistorialLocal.agregar(ctx, "assistant", t, local = true)
 
@@ -49,20 +62,107 @@ object ChatLocal {
     fun salir() { Cerebro7B.enChat = false }
 
     fun mandar(ctx: Context, t: String) {
-        if (parcial != null) return
+        if (parcial != null || abriendo) return
         val c = ctx.applicationContext
-        if (Cerebro7B.muyPesado(t, Cerebro7B.activo(c) ?: return)) { HistorialLocal.agregar(c, "user", t, local = true); nota(c, Cerebro7B.noAguanta(c)); if (enVoz) Voz.decir(Cerebro7B.noAguanta(c)); enVoz = false; avisar(); return }
-        if (Calor.nivel(c) == Calor.Nivel.MUCHO) { HistorialLocal.agregar(c, "user", t, local = true); nota(c, Calor.alto(c).replace("Lo paré, compa: tu", "Ahorita no, compa: tu")); avisar(); return }
+        if (Archivos.pideGuardar(t)) {
+            val (p, pedido) = ultimoCodigo(c) ?: return decir(c, t, "No tengo ningún código que guardar, compa. Pídeme uno.")
+            pantalla?.guardar(p, pedido, Archivos.nombreEn(t))
+            return
+        }
+        val a = Archivos.pideAbrir(t)
+        if (a != null) buscar(c, t, a) else pensar(c, t, t)
+    }
+
+    /** [t] es lo que lee el cerebro, con todo y archivo. [dicho] es lo que tú escribiste. */
+    private fun pensar(c: Context, t: String, dicho: String) {
+        if (Cerebro7B.muyPesado(dicho, Cerebro7B.activo(c) ?: return)) { HistorialLocal.agregar(c, "user", dicho, local = true); nota(c, Cerebro7B.noAguanta(c)); if (enVoz) Voz.decir(Cerebro7B.noAguanta(c)); enVoz = false; avisar(); return }
+        if (Calor.nivel(c) == Calor.Nivel.MUCHO) { HistorialLocal.agregar(c, "user", dicho, local = true); nota(c, Calor.alto(c).replace("Lo paré, compa: tu", "Ahorita no, compa: tu")); avisar(); return }
         HistorialLocal.agregar(c, "user", t)
         parcial = ""; estado = "Leyendo tu mensaje…"; porCalor = false
         Ajustes.pensando7B = true
         main.postDelayed(termometro, 5000)
         avisar()
-        Cerebro7B.preguntar(c, HistorialLocal.paraCerebro(c), object : Cerebro7B.Oye {
+        val l = HistorialLocal.paraCerebro(c)
+        // Con un archivo abierto, lo de antes estorba: ocupa el espacio para volver a escribirlo completo
+        val archivo = l.indexOfLast { it.rol == "user" && Archivos.deArchivo(it.texto) != null }
+        Cerebro7B.preguntar(c, l, if (l.size - archivo <= 5) maxOf(archivo, 0) else 0, object : Cerebro7B.Oye {
             override fun leyendo(pct: Int) { if (parcial != null) { estado = "Leyendo tu mensaje… $pct%"; avisar() } }
             override fun escribiendo(texto: String, rapidez: Double) { if (parcial != null) { parcial = texto; estado = "Escribiendo…" + if (rapidez > 0) " %.1f tokens por segundo".format(java.util.Locale.US, rapidez) else ""; avisar() } }
             override fun fin(como: Cerebro7B.Fin, texto: String) = acabo(c, como, texto)
         })
+    }
+
+    // ================= Tus archivos =================
+    /** Contesta ULTRON, sin gastar el cerebro */
+    private fun decir(c: Context, t: String, r: String) { HistorialLocal.agregar(c, "user", t, local = true); nota(c, r); avisar() }
+
+    private fun buscar(c: Context, t: String, a: Archivos.Pedido) {
+        abriendo = true; estado = "Abriendo tu archivo…"; avisar()
+        Skills.hilo.execute {
+            val r = runCatching { a.nombre?.let { Archivos.buscar(c, it) } }
+            main.post {
+                abriendo = false; estado = ""
+                val f = r.getOrNull()
+                when {
+                    f != null -> conArchivo(c, t, f)
+                    r.exceptionOrNull() is Archivos.NoSePudo -> decir(c, t, r.exceptionOrNull()!!.message!!)
+                    else -> {      // Android no deja ver los de otras apps: ese lo escoges tú
+                        pide = t
+                        if (a.nombre != null) android.widget.Toast.makeText(c, "No veo ${a.nombre}, compa. Escógelo tú.", android.widget.Toast.LENGTH_LONG).show()
+                        if (pantalla?.escoger() != true) { pide = null; decir(c, t, "No encontré ese archivo, compa.") } else avisar()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Escogiste un archivo, o null si te saliste sin escoger */
+    fun escogido(ctx: Context, u: android.net.Uri?) {
+        val c = ctx.applicationContext
+        val t = pide ?: "Abre mi archivo"
+        pide = null
+        if (u == null) { decir(c, t, "Va, no abrí nada, compa."); return }
+        if (parcial != null) return
+        abriendo = true
+        Skills.hilo.execute {
+            val r = runCatching { Archivos.leer(c, u) }
+            main.post { abriendo = false; r.fold({ conArchivo(c, t, it) }, { decir(c, t, it.message ?: "No pude abrirlo, compa.") }) }
+        }
+    }
+
+    private fun conArchivo(c: Context, t: String, a: Archivos.Abierto) {
+        if (parcial != null) return
+        if (!Archivos.cabe(a, t, Cerebro7B.activo(c) ?: return)) { decir(c, t, Archivos.noCabe(a)); return }
+        val todo = Archivos.pegar(t, a)
+        if (Archivos.pideAbrir(t)?.hacer == true) { pensar(c, todo, t); return }
+        HistorialLocal.agregar(c, "user", todo)
+        HistorialLocal.agregar(c, "assistant", "Ya abrí ${a.nombre}, compa. ¿Qué le hago?")
+        avisar()
+    }
+
+    /** El último código que te dio y lo que le habías pedido */
+    private fun ultimoCodigo(c: Context): Pair<ChatMedia.Parte, String>? {
+        val l = HistorialLocal.todos(c)
+        for (i in l.indices.reversed()) if (l[i].rol != "user") {
+            val p = ChatMedia.partes(l[i].texto).filter { it.codigo }.maxByOrNull { it.texto.length } ?: continue
+            return p to (l.take(i).lastOrNull { it.rol == "user" }?.texto ?: "")
+        }
+        return null
+    }
+
+    /** Ya quedó: te avisa en el chat */
+    fun guardado(c: Context, nombre: String) { nota(c, Archivos.yaQuedo(nombre) + "."); avisar() }
+
+    /** "Guárdalo como juego.py", con la voz */
+    private fun guardarConVoz(ctx: Context, t: String, p: ChatMedia.Parte, pedido: String) {
+        val c = ctx.applicationContext
+        if (!Galeria.puedeGuardar(c)) { Comandos.responder("Pícale a Guardar como archivo en ULTRON CODE, para que me des permiso, compa."); return }
+        val n = Archivos.nombreEn(t) ?: Archivos.sugerido(pedido, p.lengua, p.texto)
+        fun ya() = Skills.hilo.execute {
+            val r = Archivos.guardar(c, n, p.texto)
+            main.post { if (r != null) guardado(c, r); Comandos.responder(if (r != null) Archivos.yaQuedo(r) + "." else "No pude guardarlo, compa.") }
+        }
+        Skills.hilo.execute { val hay = Archivos.repetido(c, n); main.post { if (hay == null) ya() else Comandos.preguntar("Ya tienes un $hay, compa. ¿Lo cambio por este?", "Va, lo dejo como está.") { ya() } } }
     }
 
     /** No hay otro cerebro para contestar lo que preguntaste con la voz: lo contesta este, y te lo dice */
@@ -89,7 +189,7 @@ object ChatLocal {
         Ajustes.pensando7B = true
         main.postDelayed(termometro, 5000)
         avisar()
-        Cerebro7B.preguntar(c, listOf(Mensaje("user", t, false)), object : Cerebro7B.Oye {
+        Cerebro7B.preguntar(c, listOf(Mensaje("user", t, false)), oye = object : Cerebro7B.Oye {
             override fun leyendo(pct: Int) { }
             override fun escribiendo(texto: String, rapidez: Double) { }      // esta respuesta sale en el chat de ULTRON, no aquí
             override fun fin(como: Cerebro7B.Fin, texto: String) {
@@ -148,6 +248,7 @@ object ChatLocal {
     private const val USAR = "(?:usa|usar|cambia|cambiate|pasa|pasate|activa|prende)"
     private val LIGERO = Regex("$YO($BAJAR|$USAR) (?:(?:a|al|el|tu|mi|un|de) )*(?:cerebro )?(?:local )?(?:ligero|(?:$QWEN )?(?:tres b|3b|uno punto cinco|1 5b))$FIN")
     private val COMPLETO = Regex("$YO($BAJAR|$USAR) (?:(?:a|al|el|tu|mi|un|de) )*(?:cerebro (?:local )?completo|(?:cerebro )?(?:$QWEN )?(?:7b|siete b))$FIN")
+    private val MEDIANO = Regex("$YO($BAJAR|$USAR) (?:(?:a|al|el|tu|mi|un|de) )*(?:cerebro (?:local )?(?:mediano|de en ?medio|del medio)|(?:cerebro )?(?:$QWEN )?(?:3 )?(?:4b|cuatro b))$FIN")
     private val GAMA_BAJA = Regex("$YO(?:(?:activa|prende|pon|ponte|usa|entra) )?(?:(?:el|en|al) )?(?:(?:modo|skill|ultron) )*(?:(?:para|de) )?gama baja$FIN")
     private val NO_GAMA_BAJA = Regex("$YO(?:(?:quita|apaga|desactiva|sal de|salte de|sal del) (?:el )?modo gama baja|(?:(?:activa|prende|pon|ponte en|usa) )?(?:el )?modo gama alta)$FIN")
     private const val CODE = "ultron (?:code|cod|kode|kod|coud|cold)"
@@ -160,14 +261,14 @@ object ChatLocal {
     private val NO_CODIGO = Regex("\\bcodigo (?:postal|qr|de barras|penal|civil)\\b")
 
     /** El ligero que ya tengas, o el que le toca a tu RAM */
-    private fun elLigero(ctx: Context) = Qwen.values().lastOrNull { it.ligero && it.instalado(ctx) } ?: Cerebro7B.ligero(ctx)
+    private fun elLigero(ctx: Context) = Qwen.values().lastOrNull { it.ligero && it.instalado(ctx) } ?: Qwen.Q15
 
-    /** "Modo gama baja": ve cuánta RAM hay y pone el ligero. Con 8 GB o más pregunta, porque ese cel sí aguanta el completo. */
+    /** "Modo gama baja": ve cuánta RAM hay y pone el ligero. Con más de 4 GB pregunta, porque ese cel aguanta uno mejor. */
     private fun modoGamaBaja(ctx: Context) {
         val q = elLigero(ctx)
         if (q.instalado(ctx)) { Cerebro7B.usar(q); Comandos.responder(Cerebro7B.puesto(ctx, q)); return }
         if (Cerebro7B.recomendado(ctx).ligero || bajando(ctx)) { poner(ctx, q, bajarlo = true); return }
-        Comandos.preguntar("Compa, tu cel tiene ${Cerebro7B.gb(ctx)} GB, sí aguanta el completo. ¿Te bajo de todos modos el ligero? Pesa ${q.pesa}.", "Va, compa. Lo dejo como está.") { poner(ctx, q, bajarlo = true) }
+        Comandos.preguntar("Compa, tu cel tiene ${Cerebro7B.gb(ctx)} GB, sí aguanta el ${Cerebro7B.recomendado(ctx).apodo}. ¿Te bajo de todos modos el ligero? Pesa ${q.pesa}.", "Va, compa. Lo dejo como está.") { poner(ctx, q, bajarlo = true) }
     }
 
     private fun bajando(ctx: Context) = Descarga7B.paso(ctx) in listOf(Descarga7B.Paso.BAJANDO, Descarga7B.Paso.ESPERANDO, Descarga7B.Paso.REVISANDO)
@@ -178,7 +279,7 @@ object ChatLocal {
             q.instalado(ctx) -> { Cerebro7B.usar(q); if (bajarlo) "Ya lo tienes, compa. Ya estoy usando el cerebro ${q.apodo}." else "Listo, compa. Ya uso el cerebro ${q.apodo}." }
             bajando(ctx) && Descarga7B.cual() == q -> "Ya lo estoy bajando, compa. Va en ${Descarga7B.pct(ctx)} por ciento."
             !bajarlo -> Cerebro7B.porQueNo(ctx, q) ?: "No tienes el cerebro ${q.apodo}, compa. Di: baja el cerebro ${q.apodo}."
-            else -> Descarga7B.empezar(ctx, q) ?: ((if (Cerebro7B.gamaBaja(ctx)) "Compa, vi que tu cel tiene ${Cerebro7B.gb(ctx)}GB, te bajo el cerebro ligero para que no se trabe. " else "Va, compa. ") +
+            else -> Descarga7B.empezar(ctx, q) ?: ((if (Cerebro7B.gamaBaja(ctx) && q.ligero) "Compa, vi que tu cel tiene ${Cerebro7B.gb(ctx)}GB, te bajo el cerebro ligero para que no se trabe. " else "Va, compa. ") +
                 (if (Descarga7B.enDatos(ctx)) "Empiezo en cuanto tengas WiFi, porque pesa ${q.pesa}." else "Estoy bajando el cerebro ${q.apodo}: pesa ${q.pesa}."))
         })
     }
@@ -188,11 +289,19 @@ object ChatLocal {
         val usuario = { Historial.agregar("user", original, local = true) }
         val hay = Cerebro7B.instalado(ctx)
         val m = ABRE.find(c)
-        val pideLigero = LIGERO.find(c); val pideCompleto = COMPLETO.find(c)
+        val pideLigero = LIGERO.find(c); val pideCompleto = COMPLETO.find(c); val pideMediano = MEDIANO.find(c)
+        val codigo = if (Archivos.pideGuardar(original) && !NO_CODIGO.containsMatchIn(c)) ultimoCodigo(ctx) else null
         when {
+            codigo != null -> { usuario(); guardarConVoz(ctx, original, codigo.first, codigo.second) }
+            Archivos.esDeArchivos(original) -> {
+                usuario()
+                if (abrir(ctx, original) == Sistema.ABIERTA) Comandos.responder(if (Archivos.pideAbrir(original) != null) "Va, compa. Lo abro en ULTRON CODE." else "Va, compa. Te lo hago en ULTRON CODE.")
+                else if (!hay) Comandos.responder("${Cerebro7B.PRIMERO}.")
+            }
             c.matches(GAMA_BAJA) -> { usuario(); modoGamaBaja(ctx) }
             c.matches(NO_GAMA_BAJA) -> { usuario(); poner(ctx, Qwen.Q7, bajarlo = false) }
             pideLigero != null -> { usuario(); poner(ctx, elLigero(ctx), pideLigero.groupValues[1].matches(Regex(BAJAR))) }
+            pideMediano != null -> { usuario(); poner(ctx, Qwen.Q4, pideMediano.groupValues[1].matches(Regex(BAJAR))) }
             pideCompleto != null -> { usuario(); poner(ctx, Qwen.Q7, pideCompleto.groupValues[1].matches(Regex(BAJAR))) }
             c.matches(BAJA) || c.matches(BAJA_CODE) -> {
                 usuario()

@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 6.6
+# Resumen ULTRON Voz: de la 4.5 a la 6.7
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 6.6 (versionCode 38), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
+- **Versión actual:** 6.7 (versionCode 39), la "V4" con cerebro en el cel, ULTRON CODE (Qwen local), Groq con rescate de Gemini y Tavily, y skills de imagen, video, diseño y gama baja
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz). **Nada se ha probado en un cel de verdad.**
@@ -43,6 +43,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.4 | **Keys gratis para imagen y video.** **Imagen:** Cloudflare primero (token y Account ID; gratis hasta 10,000 neuronas al día, unas 95 imágenes con `flux-2-klein-4b`), luego Pollinations sin key y al final Pollinations con key. Cloudflare también rehace tus fotos estilo ULTRON; si ninguna IA puede, se hace en el cel. **Video:** Zhipu primero (`cogvideox-flash`), con o sin foto; si falla, aunque sea a la mitad, pasa solo al siguiente que tenga key. **Ajustes > Skills:** seis servicios, cuáles son gratis y cuáles cobran, dónde se saca cada key, y con qué quedó lista cada skill. Código nuevo en `Pintores.kt`. También la skill para Claude `.claude/skills/generar-media/SKILL.md`, con las keys en variables de entorno. Igual que en la 6.3, los servicios solo se probaron con servidores de mentiras. |
 | 6.5 | **Cerebro local Qwen 7B** dentro del cel, con llama.cpp (skill `.claude/skills/cerebro-local-ultron`). Botón "Descargar Cerebro Local" en la pantalla principal: baja 4.68 GB a la carpeta interna, con % y MB, pausa, y sigue donde iba si se corta. Switch entre "ULTRON Online (Groq)" y "ULTRON Local (Qwen 7B)". El chat local no usa internet y guarda su historial en el cel. 4 hilos, 4096 tokens, temperatura 0.2, máximo 6 GB de RAM; avisa a 42° y para a 46°. |
 | 6.6 | **Rescate de cerebros** (`Rescate.kt`, `Gemini.kt`, `Tavily.kt`): si Groq no sabe, falla, se traba o se le acaba la cuota, la pregunta pasa sola: GROQ → GEMINI → TAVILY → ULTRON CODE. Avisa ("Compa, Groq no supo, se la pasé a Gemini...") y se brinca al que no tenga key. Gemini usa los modelos con versión gratis: `gemini-helium`, `gemini-4-hydrogen` y `gemini-3.5-flash-lite`. Lo de Tavily lo escribe en español Groq o Gemini, y dice de qué páginas salió. Si nadie sabe, dice qué pasó con cada uno. Con el turbo apagado no sale nada del cel. **Ajustes > Keys:** Gemini, Groq y Tavily juntas; cada una se pega, se cambia, se prueba y se borra. Van cifradas. **Nombres:** el switch dice "ULTRON" y "ULTRON CODE", y el botón "Descargar ULTRON CODE". **Skill `ultron-gama-baja`:** mira la RAM y ofrece CEREBRO LIGERO (Qwen 1.5B o 3B) o CEREBRO COMPLETO (7B); con 4 GB o menos no deja bajar el 7B. Trae otro motor para procesadores viejos. **Skill `disenador-ultron`:** "modo diseñador" hace páginas, logos SVG, tarjetas, pantallas de Compose y prompts de fondos, revisa capturas y se ve en el chat. Usa Groq. |
+| 6.7 | **ULTRON CODE con 3 cerebros y archivos.** **Cerebros** (`ElegirCerebro.kt`): LIGERO 1.5B (1.1 GB), MEDIANO Qwen3 4B Instruct 2507 (2.5 GB, el de fábrica) y COMPLETO 7B (4.7 GB). Con 4 GB de RAM o menos recomienda el ligero. El 3B se quitó de la lista, pero jala si ya estaba. Se cambian con el botón ⚙️ de ULTRON CODE. **Archivos** (`Archivos.kt`): abajo de cada código, "Guardar como archivo" pregunta el nombre y lo guarda en Descargas/ULTRON; si ya hay uno igual, pregunta antes de cambiarlo. "Abre mi archivo juego.py y arréglalo" lo lee y lo devuelve completo. Los archivos de otras apps se escogen en el selector de Android, sin pedir permiso. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -61,7 +62,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Escuela:** "hazme un cuestionario de historia"
 - **Imágenes:** "hazme una imagen de un dragón rojo", "dibújame…", y luego "otra vez" o "ponle lentes"; con una foto del 🖼, "hazla estilo ULTRON"
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
-- **ULTRON CODE:** "descarga ULTRON CODE", "usa ULTRON CODE", "usa ULTRON", "modo gama baja", "usa el cerebro ligero", "usa el cerebro completo"
+- **ULTRON CODE:** "descarga ULTRON CODE", "usa ULTRON CODE", "usa ULTRON", "modo gama baja", "usa el cerebro ligero", "usa el cerebro mediano", "usa el cerebro completo", "crea un archivo juego.py", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo"
 - **Diseños:** "modo diseñador", "hazme un diseño de un login", "ponle más neon", "sal del modo diseñador"
 - **Despertador:** "despiértame mañana a las 6 con mi resumen"
 - **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"

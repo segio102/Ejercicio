@@ -139,7 +139,7 @@ class ManualActivity : Activity() {
             3 -> {
                 txt("4. TU CEREBRO", 20f, negrita = true)
                 txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablarte con la voz de Gojo, y las Keys de Groq, Gemini y Tavily, para pensar más y buscar lo de hoy. Sin ellas uso la voz de tu cel y mi cerebro local.")
-                txt("En la pantalla principal está Descargar ULTRON CODE, un chat aparte sin internet y bueno para código. Trae CEREBRO LIGERO (celes de 2 a 6 GB de RAM) y CEREBRO COMPLETO (8 GB o más). ${Cerebro7B.consejo(this)}.", 15f)
+                txt("En la pantalla principal está Descargar ULTRON CODE, un chat aparte sin internet y bueno para código. Escoges uno de tres cerebros: LIGERO (rápido, para celes de 4 GB de RAM o menos), MEDIANO (el bueno) y COMPLETO (para los que tienen más RAM). Guarda el código como archivo en Descargas, y si le dices \"abre mi archivo juego.py y arréglalo\", lo hace. ${Cerebro7B.consejo(this)}.", 15f)
                 txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido) + "\n" + estado("Gemini (opcional)", Gemini.hay) + "\n" + estado("Tavily (opcional)", Tavily.hay), 15f, "#CCCCCC")
                 boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
                 boton("PONER MIS KEYS") { irAjustes("groq") }

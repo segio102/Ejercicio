@@ -28,8 +28,8 @@
             android:layout_width="52dp"
             android:layout_height="52dp"
             android:backgroundTint="#0F2740"
-            android:contentDescription="Borrar el chat o el cerebro"
-            android:text="🗑"
+            android:contentDescription="Cambiar de cerebro o borrar el chat"
+            android:text="⚙️"
             android:textSize="18sp" />
     </LinearLayout>
 

@@ -63,7 +63,7 @@ object Ajustes {
         set(v) = p.edit().putBoolean("groq_activo", v).apply()
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
     // ===== Cerebro local (Qwen) =====
-    /** Con cuál Qwen piensa el chat local: Q15, Q3 o Q7 */
+    /** Con cuál Qwen piensa el chat local: Q15, Q3, Q4 o Q7 */
     var qwen: String
         get() = p.getString("qwen", "") ?: ""
         set(v) = p.edit().putString("qwen", v).apply()

@@ -54,6 +54,6 @@ Está en `ultron-voz/app/src/main/java/mx/ultron/voz/`:
 | `DisenoKit.kt` | Las instrucciones del cerebro, y mete el kit: el cerebro solo escribe una marca (`/*KIT*/`) y la app pone lo demás. Así sale completo y gasta poco |
 | `DisenoVista.kt` | La tarjeta del chat: vista en vivo sin internet, Ver, Copiar y Guardar |
 
-- Ocupa el turbo de Groq con la key de Sergio. Sin Groq, el Qwen 7B hace páginas chiquitas en ULTRON CODE.
+- Ocupa el turbo de Groq con la key de Sergio. Sin Groq, el Qwen 4B o el 7B hace páginas chiquitas en ULTRON CODE.
 - La captura solo sale del cel si la manda en modo diseñador o si pregunta qué está mal.
 - Fuera del modo diseñador, "hazme un logo de…" sigue siendo imagen. Con "diséñame" o "en SVG" es código.

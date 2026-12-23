@@ -13,26 +13,29 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * Los cerebros locales: Qwen2.5-Coder Instruct, Q4_K_M, del Hugging Face oficial de Qwen. Cada cel usa el que aguanta (skill ultron-gama-baja).
- * Solo estos tres. El de 32B no cabe en un cel, así que ni aparece aquí.
+ * Los cerebros locales, todos Q4_K_M y sacados de Hugging Face. Se escogen tres: ligero (1.5B), mediano (Qwen3 4B, el de fábrica) y completo (7B).
+ * El de 3B ya no se ofrece, pero sigue jalando si ya lo tenías. El de 32B no cabe en un cel, así que ni aparece aquí.
  */
-enum class Qwen(val corto: String, val archivo: String, commit: String,
-                /** Estos tres se cambian en las pruebas, para usar modelos chiquitos */
+enum class Qwen(val corto: String, val apodo: String, val para: String, val archivo: String, repo: String, commit: String,
+                /** Estos dos y el link se cambian en las pruebas, para usar modelos chiquitos */
                 @JvmField var bytes: Long, @JvmField var sha256: String,
                 val ramMaxima: Long, val hilos: Int, val contexto: Int,
                 /** Lo que se le deja para contestar. Lo demás es la plática. */
                 val paraContestar: Int, private val parte: String) {
-    Q15("1.5B", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    Q15("1.5B", "ligero", "Para que vaya súper rápido", "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
         1_117_320_768L, "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046", 1_500_000_000L, 2, 2048, 700, "ligero15.part"),
-    Q3("3B", "qwen2.5-coder-3b-instruct-q4_k_m.gguf", "f74adce6aa16316c625447af059dbebe4983757c",
+    Q3("3B", "ligero", "El ligero de antes", "qwen2.5-coder-3b-instruct-q4_k_m.gguf", "Qwen/Qwen2.5-Coder-3B-Instruct-GGUF", "f74adce6aa16316c625447af059dbebe4983757c",
         2_104_932_800L, "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7", 2_500_000_000L, 2, 2048, 700, "ligero3.part"),
-    Q7("7B", "qwen2.5-coder-7b-instruct-q4_k_m.gguf", "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
+    // El Qwen3 4B que contesta directo, sin ponerse a "pensar" antes: el otro tarda más y programa peor
+    Q4("4B", "mediano", "El bueno: más listo y no tan lento", "Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "unsloth/Qwen3-4B-Instruct-2507-GGUF", "a06e946bb6b655725eafa393f4a9745d460374c9",
+        2_497_281_120L, "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597", 4_500_000_000L, 4, 4096, 1200, "mediano4.part"),
+    Q7("7B", "completo", "Para los cel con más RAM", "qwen2.5-coder-7b-instruct-q4_k_m.gguf", "Qwen/Qwen2.5-Coder-7B-Instruct-GGUF", "13fb94bfda8c8cf22497dc57b78f391a9acb426a",
         4_683_073_536L, "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c", 6_000_000_000L, 4, 4096, 1200, "descarga.part");
 
-    @JvmField var url = "https://huggingface.co/Qwen/Qwen2.5-Coder-$corto-Instruct-GGUF/resolve/$commit/$archivo"
-    val ligero get() = this != Q7
+    @JvmField var url = "https://huggingface.co/$repo/resolve/$commit/$archivo"
+    /** De los chiquitos: leen y contestan la mitad */
+    val ligero get() = this == Q15 || this == Q3
     val pesa get() = ModeloCerebro.decirPeso(bytes)
-    val apodo get() = if (ligero) "ligero" else "completo"
 
     fun archivo(ctx: Context) = File(Cerebro7B.carpeta(ctx), archivo)
     fun instalado(ctx: Context) = archivo(ctx).length() == bytes
@@ -49,7 +52,7 @@ object Cerebro7B {
     private const val OCIO_MS = 5 * 60_000L
 
     const val PRIMERO = "Primero descarga ULTRON CODE, compa"
-    const val NO_AGUANTA = "Compa, tu cel no aguanta el 7B, se te va a trabar. Mejor baja el ligero."
+    fun noPuede(q: Qwen) = "Compa, tu cel no aguanta el ${q.corto}, se te va a trabar. Mejor baja el ligero."
 
     // ================= Qué cerebro le toca a este cel =================
     private fun memoria(ctx: Context) = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
@@ -59,9 +62,10 @@ object Cerebro7B {
         if (r <= 0) return 4      // no dijo: mejor no arriesgar
         return intArrayOf(1, 2, 3, 4, 6, 8, 12, 16).firstOrNull { r <= it + 0.05 } ?: 24
     }
-    /** 2 y 3 GB: el de 1.5B. De 4 para arriba: el de 3B. */
-    fun ligero(ctx: Context) = if (gb(ctx) <= 3) Qwen.Q15 else Qwen.Q3
-    fun recomendado(ctx: Context) = if (gb(ctx) >= 8) Qwen.Q7 else ligero(ctx)
+    /** De fábrica, el mediano. Con 4 GB o menos no cabe bien: el ligero. */
+    fun recomendado(ctx: Context) = if (gamaBaja(ctx)) Qwen.Q15 else Qwen.Q4
+    /** Sí se puede, pero apretado */
+    fun justo(ctx: Context, q: Qwen) = q == Qwen.Q7 && gb(ctx) < 8 || q == Qwen.Q4 && gamaBaja(ctx)
     fun gamaBaja(ctx: Context) = gb(ctx) <= 4
     fun consejo(ctx: Context) = "Tu cel tiene ${gb(ctx)} GB de RAM, te recomiendo el cerebro ${recomendado(ctx).apodo}, compa"
     fun puesto(ctx: Context, q: Qwen) =
@@ -72,7 +76,7 @@ object Cerebro7B {
     fun porQueNo(ctx: Context, q: Qwen): String? = when {
         Build.SUPPORTED_64_BIT_ABIS.isEmpty() -> "Tu cel es de 32 bits y el cerebro local solo corre en los de 64. ULTRON sí jala con comandos."
         gb(ctx) < 2 -> "Compa, tu cel tiene muy poca RAM para un cerebro local. ULTRON sí jala con comandos."
-        q == Qwen.Q7 && gamaBaja(ctx) -> NO_AGUANTA
+        q == Qwen.Q7 && gamaBaja(ctx) || q == Qwen.Q4 && gb(ctx) <= 3 -> noPuede(q)
         else -> null
     }
 
@@ -80,13 +84,13 @@ object Cerebro7B {
     /** Carpeta interna de ULTRON: ninguna otra app la ve y no sale en Descargas */
     fun carpeta(ctx: Context) = File(ctx.noBackupFilesDir, "cerebro7b").apply { mkdirs() }
     /** El que se usa: el último que escogiste, o el que haya. null = ninguno. */
-    fun activo(ctx: Context): Qwen? = Qwen.values().filter { it.instalado(ctx) }.let { l -> l.firstOrNull { it.name == Ajustes.qwen } ?: l.lastOrNull() }
+    fun activo(ctx: Context): Qwen? = Qwen.values().filter { it.instalado(ctx) }.let { l -> l.firstOrNull { it.name == Ajustes.qwen } ?: l.firstOrNull { it == Qwen.Q4 } ?: l.lastOrNull() }
     fun instalado(ctx: Context) = activo(ctx) != null
     fun usar(q: Qwen) { Ajustes.qwen = q.name; if (!trabajando) dormir() }
 
     private fun actual(ctx: Context) = activo(ctx) ?: recomendado(ctx)
     fun titulo(ctx: Context) = "ULTRON CODE - Qwen ${actual(ctx).corto} - Sin Internet - Ilimitado"
-    fun noAguanta(ctx: Context) = actual(ctx).let { "Compa, eso mejor lo hacemos con el cerebro online, tu " + if (it.ligero) "${it.corto} no aguanta eso." else "7b no aguanta eso" }
+    fun noAguanta(ctx: Context) = actual(ctx).let { "Compa, eso mejor lo hacemos con el cerebro online, tu " + if (it == Qwen.Q7) "7b no aguanta eso" else "${it.corto} no aguanta eso." }
 
     /** Aviso antes de prenderlo, o null */
     fun pocaMemoria(ctx: Context) = memoria(ctx).availMem.let { if (it < actual(ctx).ramMaxima / 3) "Tu cel tiene poca memoria libre (${ModeloCerebro.decirPeso(it)}). Cierra otras apps para que no vaya tan lento." else null }
@@ -175,15 +179,15 @@ object Cerebro7B {
 
     fun parar() { pararlo = true; val x = h; if (x != 0L && trabajando) Llama.parar(x) }
 
-    /** Contesta el último mensaje de [platica]. Todo lo de [oye] llega en el hilo principal. */
-    fun preguntar(ctx: Context, platica: List<Mensaje>, oye: Oye) {
+    /** Contesta el último mensaje de [platica]. De lo de antes de [piso] ni se acuerda. Todo lo de [oye] llega en el hilo principal. */
+    fun preguntar(ctx: Context, platica: List<Mensaje>, piso: Int = 0, oye: Oye) {
         val c = ctx.applicationContext
         trabajando = true; pararlo = false
         main.removeCallbacks(dormirR)
         if (estado == Estado.DORMIDO) UltronBrainLocal.dormir()
         hilo.execute {
             val sb = java.io.ByteArrayOutputStream()
-            val como = try { if (prender(c)) contestar(cargado!!, platica, sb, oye) else Fin.FALLO } catch (e: Throwable) { Log.e("ULTRON", "El cerebro local se trabó", e); Fin.FALLO }
+            val como = try { if (prender(c)) contestar(cargado!!, platica, piso, sb, oye) else Fin.FALLO } catch (e: Throwable) { Log.e("ULTRON", "El cerebro local se trabó", e); Fin.FALLO }
             trabajando = false
             val t = entero(sb.toByteArray()).trim()
             if (como == Fin.SIN_RAM) dormir()
@@ -191,8 +195,9 @@ object Cerebro7B {
         }
     }
 
-    private fun contestar(q: Qwen, platica: List<Mensaje>, sb: java.io.ByteArrayOutputStream, oye: Oye): Fin {
+    private fun contestar(q: Qwen, platica: List<Mensaje>, piso: Int, sb: java.io.ByteArrayOutputStream, oye: Oye): Fin {
         if (desde >= platica.size) desde = 0
+        desde = maxOf(desde, piso)
         var texto = armar(platica.drop(desde), q).toByteArray()
         val cabe = q.contexto - q.paraContestar
         if (Llama.cuenta(h, texto) > cabe) {
@@ -203,9 +208,14 @@ object Cerebro7B {
                 while (desde < platica.size - 1 && platica[desde].rol != "user") desde++
                 texto = armar(platica.drop(desde), q).toByteArray()
             } while (Llama.cuenta(h, texto) > cabe / 2)
+            // Solo quedó lo que acabas de decir. "Ahora ponle colores" ocupa el código que te acaba de dar, si cabe.
+            if (desde == platica.size - 1 && platica[desde - 1].rol != "user") {
+                val con = armar(platica.drop(desde - 1), q).toByteArray()
+                if (Llama.cuenta(h, con) <= cabe) { desde--; texto = con }
+            }
         }
         var t0 = 0L; var n = 0; var avise = 0L; var pasado = false
-        // El del 7B es de todo ULTRON junto. El de los ligeros es de lo que gasta el puro cerebro: la app sola ya trae lo suyo.
+        // El del 4B y el 7B es de todo ULTRON junto. El de los ligeros es de lo que gasta el puro cerebro: la app sola ya trae lo suyo.
         val tope = q.ramMaxima + if (q.ligero) antes else 0L
         val r = Llama.pensar(h, texto, q.contexto, TEMPERATURA, object : Llama.Oye {
             override fun leyendo(va: Int, de: Int) { if (de > 0) main.post { oye.leyendo(va * 100 / de) } }
@@ -236,13 +246,13 @@ object Cerebro7B {
     internal fun armar(l: List<Mensaje>, q: Qwen = Qwen.Q7): String {
         val marcas = Regex("<\\|[a-z_]+\\|>")
         val sb = StringBuilder("<|im_start|>system\n${reglas()}${if (!q.ligero && l.any { it.rol == "user" && SkillDiseno.esPedido(it.texto) }) DisenoKit.reglasCortas() else ""}<|im_end|>\n")
-        for (m in l) sb.append("<|im_start|>${if (m.rol == "user") "user" else "assistant"}\n${DisenoKit.encoger(DisenoKit.Tipo.WEB, m.texto).replace(marcas, "")}<|im_end|>\n")
+        for (m in l) sb.append("<|im_start|>${if (m.rol == "user") "user" else "assistant"}\n${DisenoKit.encoger(DisenoKit.Tipo.WEB, if (m.rol == "user") Archivos.paraElCerebro(m.texto) else m.texto).replace(marcas, "")}<|im_end|>\n")
         return sb.append("<|im_start|>assistant\n").toString()
     }
 
-    /** Cortitas a propósito: el cel las tiene que leer cada vez que prende */
+    /** Cortitas a propósito: el cel las tiene que leer cada vez que prende. Nada de "tú no guardas archivos": con eso contesta que no puede hacerlos. */
     private fun reglas() = "Eres ULTRON, el asistente de ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Hablas español de México, directo y corto. " +
-        "Los códigos van completos en un bloque ``` con su lenguaje. Si no sabes algo, dilo; no inventes."
+        "Los códigos van completos en un bloque ``` con su lenguaje. ${Ajustes.miNombre.ifEmpty { "Sergio" }} los guarda como archivo con un botón. Si no sabes algo, dilo; no inventes."
 
     // ================= Lo que no aguanta =================
     private const val COSA = "(app|aplicacion|juego|videojuego|pagina|pagina web|sitio|sitio web|tienda|sistema|programa|red social|plataforma|proyecto|software)"

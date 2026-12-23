@@ -220,10 +220,10 @@ object SkillDiseno {
         return Triple(dicho.replace(Regex("[*`_#]"), "").trim().take(300), codigo, m.groupValues[2].isEmpty())
     }
 
-    /** Sin Groq: el 7B sí puede con uno chiquito, en el chat local */
+    /** Sin Groq: el 4B y el 7B sí pueden con uno chiquito, en el chat local */
     private fun sinGroq(ctx: Context, t: Tipo, titulo: String, sobre: Mensaje?) {
         val porQue = if (GroqTurbo.prendido) "Ahorita no hay internet, compa." else SIN_CEREBRO
-        if (t != Tipo.WEB || sobre != null || Cerebro7B.activo(ctx) != Qwen.Q7) { Comandos.responder(porQue); return }
+        if (t != Tipo.WEB || sobre != null || Cerebro7B.activo(ctx)?.ligero != false) { Comandos.responder(porQue); return }
         if (ChatLocal.abrir(ctx, titulo) == Sistema.ABIERTA) Comandos.responder("Va, compa. Sin Groq te lo hago en ULTRON CODE. Va a tardar.")
     }
 

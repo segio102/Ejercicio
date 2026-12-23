@@ -27,22 +27,25 @@ import java.io.File
 
 /** Las imágenes y los videos dentro del chat, y el loto mientras se hacen */
 class ChatMedia(private val a: Activity) {
+    /** Un pedazo de un mensaje. [entero] = al código no le falta el final. */
+    data class Parte(val texto: String, val codigo: Boolean, val lengua: String = "", val entero: Boolean = true)
+
     companion object {
         const val PEDIR_FOTO = 42
         const val PEDIR_ALMACEN = 43
         private const val RENGLONES = 60
-        private val CERCA = Regex("```[\\w+#.-]*[ \\t]*\\n?([\\s\\S]*?)(?:```|$)")
+        private val CERCA = Regex("```([\\w+#.-]*)[ \\t]*\\n?([\\s\\S]*?)(```|$)")
 
-        /** Parte un mensaje en (texto, ¿es código?) */
-        fun partes(t: String): List<Pair<String, Boolean>> {
-            val r = ArrayList<Pair<String, Boolean>>()
+        /** Parte un mensaje en texto y códigos */
+        fun partes(t: String): List<Parte> {
+            val r = ArrayList<Parte>()
             var i = 0
             for (m in CERCA.findAll(t)) {
-                t.substring(i, m.range.first).trim().let { if (it.isNotEmpty()) r.add(it to false) }
-                m.groupValues[1].trim('\n').let { if (it.isNotBlank()) r.add(it to true) }
+                t.substring(i, m.range.first).trim().let { if (it.isNotEmpty()) r.add(Parte(it, false)) }
+                m.groupValues[2].trim('\n').let { if (it.isNotBlank()) r.add(Parte(it, true, m.groupValues[1], m.groupValues[3].isNotEmpty())) }
                 i = m.range.last + 1
             }
-            if (i < t.length) t.substring(i).trim().let { if (it.isNotEmpty()) r.add(it to false) }
+            if (i < t.length) t.substring(i).trim().let { if (it.isNotEmpty()) r.add(Parte(it, false)) }
             return r
         }
         private val chicas = LruCache<String, Bitmap>(8)
@@ -201,8 +204,8 @@ class ChatMedia(private val a: Activity) {
         }
     }
 
-    /** Un código: letra de máquina, se recorre de lado, y su botón Copiar */
-    fun codigo(t: String): View = LinearLayout(a).apply {
+    /** Un código: letra de máquina, se recorre de lado, y sus botones Copiar y Guardar como archivo */
+    fun codigo(t: String, guardar: (() -> Unit)? = null): View = LinearLayout(a).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) }
         // En el chat se ve el principio; Copiar se lleva todo
@@ -213,6 +216,7 @@ class ChatMedia(private val a: Activity) {
             a.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("código", t))
             Toast.makeText(a, "Copiado", Toast.LENGTH_SHORT).show()
         }, LinearLayout.LayoutParams(-1, px(48)))
+        if (guardar != null) addView(boton("Guardar como archivo", guardar).apply { backgroundTintList = ColorStateList.valueOf(Color.parseColor("#B00000")) }, LinearLayout.LayoutParams(-1, px(48)))
     }
 
     /** Siempre es la misma tarjeta: el loto no vuelve a empezar cada vez que se pinta el chat */

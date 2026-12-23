@@ -26,7 +26,7 @@ import java.net.URL
 import java.security.MessageDigest
 
 /**
- * Baja el cerebro local UNA vez a la carpeta interna de ULTRON: el ligero o el completo, según la RAM (skill ultron-gama-baja). Lo que ya bajó nunca se vuelve a bajar:
+ * Baja el cerebro local UNA vez a la carpeta interna de ULTRON: el ligero, el mediano o el completo, según la RAM (skill ultron-gama-baja). Lo que ya bajó nunca se vuelve a bajar:
  * se puede pausar, se puede ir el internet o apagarse el cel, y sigue donde iba. No manda nada tuyo.
  */
 object Descarga7B {

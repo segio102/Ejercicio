@@ -77,14 +77,12 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
         boton("USAR MODO SIN CEREBRO", "#330000", 56) { sinCerebro() }
     }
 
-    /** Los dos botones de la skill ultron-gama-baja */
+    /** Los 3 cerebros de ULTRON CODE */
     private fun qwen() {
-        val ligero = Cerebro7B.recomendado(a).ligero
         txt("Descargar ULTRON CODE", 20f, negrita = true, arriba = 22)
         txt("El de tu cel: sin internet y bueno para código.", 15f, "#DDDDDD", arriba = 2)
-        boton("CEREBRO LIGERO\n(Para gama baja)", if (ligero) "#FF1A1A" else "#550000", 64) { conQwen(Cerebro7B.ligero(a)) }
-        boton("CEREBRO COMPLETO\n(Para gama media / alta)", if (ligero) "#550000" else "#FF1A1A", 64) { conQwen(Qwen.Q7) }
-        txt(Panel7B.detalle(a), 15f, "#DDDDDD")
+        for (q in ElegirCerebro.TODOS) boton(ElegirCerebro.letrero(a, q), ElegirCerebro.color(a, q), 66) { conQwen(q) }
+        txt(Cerebro7B.consejo(a), 15f, "#DDDDDD")
     }
 
     private fun opcion(x: ModeloCerebro) {
