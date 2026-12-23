@@ -20,7 +20,7 @@ import android.graphics.drawable.Drawable
 import android.os.PowerManager
 import android.os.SystemClock
 import android.util.AttributeSet
-import android.view.View
+import android.widget.FrameLayout
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
@@ -28,9 +28,10 @@ import kotlin.random.Random
 
 /**
  * El fondo del chat: circuitos rojos con pulsos de energía que los recorren, luces que parpadean, anillos que giran, código que cae y una línea de escaneo.
+ * Es el contenedor de la pantalla, no una vista más: Hogar busca sus lugares por posición.
  * No se aplasta ni brinca cuando sale el teclado: se mide con la pantalla. Solo se mueve mientras se ve, y se queda quieto con el ahorro de batería.
  */
-class FondoVivo @JvmOverloads constructor(c: Context, at: AttributeSet? = null) : View(c, at) {
+class FondoVivo @JvmOverloads constructor(c: Context, at: AttributeSet? = null) : FrameLayout(c, at) {
     private class Pulso(var ruta: Int, var sale: Long, var alReves: Boolean)
 
     private val img: Bitmap? by lazy { BitmapFactory.decodeResource(resources, R.drawable.fondo_chat) }
@@ -52,7 +53,7 @@ class FondoVivo @JvmOverloads constructor(c: Context, at: AttributeSet? = null) 
     private var vivo = false
 
     init {
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        setWillNotDraw(false)
         fun pares(l: String) = l.drop(2).split(' ').map { x -> x.split(',').map { it.toFloat() } }
         for (l in resources.openRawResource(R.raw.circuitos).bufferedReader().readLines()) when (l.firstOrNull()) {
             'p' -> PathMeasure(Path().apply { pares(l).forEachIndexed { i, q -> if (i == 0) moveTo(q[0], q[1]) else lineTo(q[0], q[1]) } }, false).let { if (it.length > 90) rutas.add(it) }

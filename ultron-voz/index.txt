@@ -1128,7 +1128,7 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
 +import android.os.PowerManager
 +import android.os.SystemClock
 +import android.util.AttributeSet
-+import android.view.View
++import android.widget.FrameLayout
 +import kotlin.math.max
 +import kotlin.math.min
 +import kotlin.math.sin
@@ -1136,9 +1136,10 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
 +
 +/**
 + * El fondo del chat: circuitos rojos con pulsos de energía que los recorren, luces que parpadean, anillos que giran, código que cae y una línea de escaneo.
++ * Es el contenedor de la pantalla, no una vista más: Hogar busca sus lugares por posición.
 + * No se aplasta ni brinca cuando sale el teclado: se mide con la pantalla. Solo se mueve mientras se ve, y se queda quieto con el ahorro de batería.
 + */
-+class FondoVivo @JvmOverloads constructor(c: Context, at: AttributeSet? = null) : View(c, at) {
++class FondoVivo @JvmOverloads constructor(c: Context, at: AttributeSet? = null) : FrameLayout(c, at) {
 +    private class Pulso(var ruta: Int, var sale: Long, var alReves: Boolean)
 +
 +    private val img: Bitmap? by lazy { BitmapFactory.decodeResource(resources, R.drawable.fondo_chat) }
@@ -1160,7 +1161,7 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
 +    private var vivo = false
 +
 +    init {
-+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
++        setWillNotDraw(false)
 +        fun pares(l: String) = l.drop(2).split(' ').map { x -> x.split(',').map { it.toFloat() } }
 +        for (l in resources.openRawResource(R.raw.circuitos).bufferedReader().readLines()) when (l.firstOrNull()) {
 +            'p' -> PathMeasure(Path().apply { pares(l).forEachIndexed { i, q -> if (i == 0) moveTo(q[0], q[1]) else lineTo(q[0], q[1]) } }, false).let { if (it.length > 90) rutas.add(it) }
@@ -2345,18 +2346,15 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
          <!-- ===== SEGUNDO PLANO ===== -->
 
 ===== CAMBIA: ultron-voz/app/src/main/res/layout/activity_main.xml
-@@ línea 5
- 
-+<!-- Los circuitos que se mueven atrás -->
-+<mx.ultron.voz.FondoVivo
-+    android:layout_width="match_parent"
-+    android:layout_height="match_parent" />
-+
- <LinearLayout
-@@ línea 13
+@@ línea 1
+ <?xml version="1.0" encoding="utf-8"?>
++<!-- Los circuitos que se mueven atrás. El LinearLayout va primero: ahí mete Hogar los botones de TV, Bocinas, Alarmas e Internet -->
++<mx.ultron.voz.FondoVivo xmlns:android="http://schemas.android.com/apk/res/android"
+     android:layout_width="match_parent"
+@@ línea 9
      android:layout_height="match_parent"
      android:orientation="vertical">
-@@ línea 26
+@@ línea 22
              android:layout_width="0dp"
 +            android:layout_height="40dp"
              android:layout_weight="1"
@@ -2369,16 +2367,16 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
              android:text="ULTRON"
              android:textColor="#FF2A2A"
              android:textStyle="bold" />
-@@ línea 77
+@@ línea 73
  
      <LinearLayout
-@@ línea 81
+@@ línea 77
          android:background="#0A0000"
          android:orientation="horizontal"
-@@ línea 85
+@@ línea 81
  
          <!-- Modo Negocio / Modo Ahorro: con plan, trae el % de tu meta -->
-@@ línea 88
+@@ línea 84
              android:id="@+id/btnNegocio"
 +            android:layout_width="0dp"
              android:layout_height="48dp"
@@ -2403,15 +2401,15 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
              android:textColor="#FFFFFF"
 +            android:textSize="13sp" />
      </LinearLayout>
-@@ línea 114
+@@ línea 110
      <FrameLayout
 +        android:id="@+id/cajaFoto"
          android:layout_width="match_parent"
-@@ línea 128
+@@ línea 124
  
 +        <!-- El que está trabajando: ● NVIDIA, ● GROQ… -->
          <TextView
-@@ línea 134
+@@ línea 130
              android:layout_gravity="top|start"
 +            android:layout_margin="8dp"
 +            android:background="#CC0A0000"
@@ -2420,12 +2418,12 @@ No vienen aquí por pesados: assets/ritmo (la app del Entrenador) y hogar.dex. N
 +            android:paddingEnd="10dp"
 +            android:paddingBottom="5dp"
              android:textColor="#DDDDDD"
-@@ línea 145
+@@ línea 141
  
      <ScrollView
-@@ línea 210
+@@ línea 206
  </LinearLayout>
- </FrameLayout>
++</mx.ultron.voz.FondoVivo>
 
 ===== NUEVO: ultron-voz/app/src/main/res/raw/circuitos.txt
 @@ línea 1

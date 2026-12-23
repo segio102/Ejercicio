@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Los circuitos que se mueven atrás. El LinearLayout va primero: ahí mete Hogar los botones de TV, Bocinas, Alarmas e Internet -->
+<mx.ultron.voz.FondoVivo xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-
-<!-- Los circuitos que se mueven atrás -->
-<mx.ultron.voz.FondoVivo
-    android:layout_width="match_parent"
-    android:layout_height="match_parent" />
 
 <LinearLayout
     android:layout_width="match_parent"
@@ -208,4 +204,4 @@
             android:textSize="20sp" />
     </LinearLayout>
 </LinearLayout>
-</FrameLayout>
+</mx.ultron.voz.FondoVivo>
