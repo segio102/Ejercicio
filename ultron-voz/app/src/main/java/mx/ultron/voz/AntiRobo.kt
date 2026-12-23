@@ -200,7 +200,7 @@ object AntiRobo {
         val n = Notification.Builder(ctx, CANAL)
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentTitle("🔒 Modo Protegido - ULTRON")
-            .setContentText("Celular protegido por ULTRON. Pon tu PIN.")
+            .setContentText("Celular protegido por ULTRON. Ingresa tu PIN.")
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_ALARM)
             .setContentIntent(pi)
@@ -235,7 +235,7 @@ object AntiRobo {
         val espera = when {
             n >= 10 -> { sonar(ctx, 60); 60 * 60_000L }
             n >= 6 -> 5 * 60_000L
-            n >= 3 -> { if (n == 3) avisarConfianza(ctx, "🚨 ULTRON: pusieron mal el PIN 3 veces en tu celular.", conUbicacion = true); 30_000L }
+            n >= 3 -> { if (n == 3) avisarConfianza(ctx, "🚨 ULTRON: se ingresó un PIN incorrecto 3 veces en tu celular.", conUbicacion = true); 30_000L }
             else -> 0L
         }
         if (espera > 0) Ajustes.esperaHasta = System.currentTimeMillis() + espera
@@ -282,7 +282,7 @@ object AntiRobo {
                 prepare(); start()
             }
         } catch (e: Exception) {
-            Log.e("ULTRON", "alarma propia falló, uso la del cel", e)
+            Log.e("ULTRON", "alarma propia falló, uso la del celular", e)
             try {
                 val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
                 mp = MediaPlayer().apply { setAudioAttributes(attrs); setDataSource(ctx, uri); isLooping = true; prepare(); start() }
@@ -295,7 +295,7 @@ object AntiRobo {
         val b = Notification.Builder(ctx, CANAL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("🔊 ULTRON está sonando la alarma")
-            .setContentText(if (segundos > 0) "Alarma de ULTRON Anti-Robo (${segundos} s)." else "Suena hasta que pongas tu PIN o mandes tu frase de desbloqueo.")
+            .setContentText(if (segundos > 0) "Alarma de ULTRON Anti-Robo (${segundos} s)." else "Suena hasta que ingreses tu PIN o mandes tu frase de desbloqueo.")
             .setOngoing(true)
         // Bloqueado: no se puede parar desde la notificación (solo con PIN + voz)
         if (!Ajustes.bloqueado) b.addAction(Notification.Action.Builder(null, "PARAR", parar).build())

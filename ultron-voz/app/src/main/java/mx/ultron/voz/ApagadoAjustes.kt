@@ -32,7 +32,7 @@ class ApagadoAjustes(private val a: Activity, private val caja: LinearLayout) {
             text = "Apagado programado"; setTextColor(Color.WHITE); textSize = 16f
             minHeight = (48 * dp).toInt(); isChecked = Ajustes.apagadoActivo
             setOnCheckedChangeListener { _, on ->
-                if (on) { val c = Apagado.programar(a, hh, mm, Ajustes.apagadoRepetir); aviso("Te apago el cel ${FechaVoz.decirCuando(c)}.") }
+                if (on) { val c = Apagado.programar(a, hh, mm, Ajustes.apagadoRepetir); aviso("El celular se apagará ${FechaVoz.decirCuando(c)}.") }
                 else Apagado.cancelar(a)
                 pintar()
             }
@@ -65,8 +65,8 @@ class ApagadoAjustes(private val a: Activity, private val caja: LinearLayout) {
 
         boton("Probar ahora (abre el menú de apagar)") { Apagado.abrirMenuYApagar(a, picar = false) }
         txt((if (UltronAccessibilityService.activo(a)) "✓ " else "✗ ") +
-            "Para que ULTRON pueda picarle a Apagar solo, prende ULTRON ver y usar el cel en Accesibilidad.", "#CCCCCC")
-        txt("5 minutos antes te aviso. Si tu cel pide confirmar, te dejo el botón para que tú le des el último toque.")
+            "Para que ULTRON pueda tocar Apagar solo, activa ULTRON ver y usar el celular en Accesibilidad.", "#CCCCCC")
+        txt("Recibirás un aviso 5 minutos antes. Si el celular pide confirmación, el último toque es tuyo.")
     }
 
     private fun aviso(t: String) = Toast.makeText(a, t, Toast.LENGTH_LONG).show()

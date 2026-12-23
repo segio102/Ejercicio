@@ -12,7 +12,7 @@ import java.util.Calendar
  */
 object Avisos {
     const val TITULO = "ULTRON te avisa"
-    const val PRUEBA = "¿Ves? Así te voy a avisar, Sergio"
+    const val PRUEBA = "Notificación de prueba. Los avisos funcionan correctamente."
 
     private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
 
@@ -45,7 +45,7 @@ object Avisos {
         if (!cosa.startsWith("que ")) return "te toca $cosa"
         val verbo = cosa.split(" ").drop(1).firstOrNull { normalizar(it) !in PRONOMBRE } ?: ""
         val orden = verbo.endsWith("es") || verbo.endsWith("as")
-        return (if (orden && verbo !in YO_A_TU.values) "te toca " else "acuérdate ") + cosa
+        return (if (orden && verbo !in YO_A_TU.values) "te toca " else "recuerda ") + cosa
     }
 
     private fun laHora(ms: Long, atrasada: Boolean): String {
@@ -56,7 +56,7 @@ object Avisos {
 
     /** "Sergio, ya son las 8, te toca tomar agua" */
     fun texto(t: Tarea, atrasada: Boolean) =
-        "${yo()}, ${laHora(t.cuando, atrasada)}, ${toca(t.texto)}" + if (atrasada) " (tu cel estaba apagado)" else ""
+        "${yo()}, ${laHora(t.cuando, atrasada)}, ${toca(t.texto)}" + if (atrasada) " (tu celular estaba apagado)" else ""
 
     // ================= Cuando suena =================
     /** ¿Lo dice con la voz de Gojo? Ocupa internet, la key de Fish y que el cel no esté en silencio. Si no: sonido normal. */
@@ -69,8 +69,8 @@ object Avisos {
 
     /** Lo que hay que saber si el aviso no va a salir, o "" */
     fun pero(ctx: Context) = when {
-        !Ajustes.notificaciones -> " Ojo: apagaste mis notificaciones en Ajustes, te lo digo cuando me abras."
-        !permiso(ctx) -> " Ojo: dame permiso de Notificaciones en Ajustes o no lo vas a ver."
+        !Ajustes.notificaciones -> " Importante: las notificaciones están apagadas en Ajustes. Recibirás el aviso al abrir ULTRON."
+        !permiso(ctx) -> " Importante: sin el permiso de Notificaciones no verás el aviso. Actívalo en Ajustes."
         else -> ""
     }
 

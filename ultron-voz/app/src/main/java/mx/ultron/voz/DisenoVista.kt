@@ -52,7 +52,7 @@ class DisenoVista(private val a: Activity, private val media: ChatMedia) {
             when (t) {
                 Tipo.WEB, Tipo.LOGO -> pon(media.boton("Ver") { ver(t, codigo) })
                 Tipo.APP -> pon(media.boton("Ver") { SkillDiseno.verCompose(a, m) })
-                Tipo.PROMPT -> pon(media.boton("Hacerlo aquí") { if (Historial.trabajando == null) { if (Ajustes.skillImagen) SkillImagen.pedir(a, codigo) else aviso("Prende la skill de Imagen en Ajustes, en Skills.") } })
+                Tipo.PROMPT -> pon(media.boton("Hacerlo aquí") { if (Historial.trabajando == null) { if (Ajustes.skillImagen) SkillImagen.pedir(a, codigo) else aviso("Activa la skill de Imagen en Ajustes, en Skills.") } })
             }
             pon(media.boton(copiar) { a.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("diseño", codigo)); aviso("Copiado completo") })
             if (t != Tipo.PROMPT) pon(media.boton("Guardar") { guardar(m, t, codigo) })

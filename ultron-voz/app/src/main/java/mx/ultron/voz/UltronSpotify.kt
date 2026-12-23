@@ -31,19 +31,19 @@ object UltronSpotify {
             Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com/search/$q")).setPackage(PAQUETE))
         for (i in planes) when (Sistema.abrir(ctx, i, "Spotify", avisar = false)) {
             Sistema.ABIERTA -> {
-                Comandos.responder("Listo ${yo()}, abrí Spotify buscando $nombre, dale play" + if (playlist) " a la playlist" else "")
+                Comandos.responder("Spotify abierto con $nombre. Toca reproducir" + if (playlist) " en la playlist" else "")
                 return
             }
             Sistema.CON_TOQUE -> return      // Android no dejó abrirla sola: quedó la notificación y ya lo dijo
             else -> { }                      // no se pudo: el que sigue
         }
         // Ni con el link: por lo menos la abre
-        if (Sistema.abrir(ctx, app, "Spotify") == Sistema.ABIERTA) Comandos.responder("Abrí Spotify, pero no me dejó buscar $nombre.")
+        if (Sistema.abrir(ctx, app, "Spotify") == Sistema.ABIERTA) Comandos.responder("Spotify se abrió, pero no permitió buscar $nombre.")
     }
 
     /** "Pon música": Spotify en Inicio */
     fun abrir(ctx: Context) {
         val app = inicio(ctx) ?: return
-        if (Sistema.abrir(ctx, app, "Spotify") == Sistema.ABIERTA) Comandos.responder("Listo ${yo()}, abrí Spotify, dale play")
+        if (Sistema.abrir(ctx, app, "Spotify") == Sistema.ABIERTA) Comandos.responder("Spotify abierto. Toca reproducir")
     }
 }

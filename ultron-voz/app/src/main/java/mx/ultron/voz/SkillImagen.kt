@@ -14,7 +14,7 @@ import kotlin.random.Random
  */
 object SkillImagen {
     private const val GRATIS = "https://image.pollinations.ai/prompt/"
-    private const val OTRA = Skills.PREGUNTA
+    private val OTRA get() = Skills.PREGUNTA
     /** En este orden se usan los que tengan key */
     val PINTORES: List<Pintor> = listOf(Cloudflare, PollinationsImagen)
 
@@ -39,7 +39,7 @@ object SkillImagen {
     fun cambiar(ctx: Context, cambio: String) {
         val u = ultimo ?: return
         if (u.foto != null && conKey().isEmpty()) {
-            Comandos.responder("A tu foto le pongo el estilo ULTRON aquí en el cel. Para cambiarle más cosas, ponme una key de Cloudflare, que es gratis, en Ajustes, en Skills. $OTRA")
+            Comandos.responder("El estilo ULTRON se aplica dentro del celular. Para otros cambios, agrega una key de Cloudflare, que es gratis, en Ajustes, en Skills. $OTRA")
             return
         }
         hacer(ctx, Pedido(if (u.que.isEmpty()) cambio else "${u.que}, $cambio", u.semilla, u.foto))
@@ -50,38 +50,38 @@ object SkillImagen {
         val aqui = p.foto != null && p.que.isEmpty() && (conKey().isEmpty() || !hayInternet(c))       // estilo ULTRON en el cel
         ultimo = p
         if (!aqui && !hayInternet(c)) {
-            Comandos.responder("Para dibujar ocupo internet, jefe, y ahorita no hay. En cuanto regrese me dices \"otra imagen\" y la hago.")
+            Comandos.responder("Para crear imágenes se necesita internet, y en este momento no hay. Cuando regrese, di \"otra imagen\".")
             return
         }
         val mio = ++turno
         val sigue = { mio == turno }
-        Historial.trabajando = if (p.foto != null) "Haciéndola estilo ULTRON, jefe... 🔥" else "Haciendo tu imagen, jefe... 🔥"
+        Historial.trabajando = if (p.foto != null) "Aplicando el estilo ULTRON..." else "Generando tu imagen..."
         Skills.hilo.execute {
             var falla = ""
             var nota = ""
             val f: File? = try {
                 if (p.foto == null) dibujar(p, sigue)
-                else if (!Skills.archivo(p.foto).exists()) throw Pintor.Falla("esa foto ya no está, mándamela otra vez")
+                else if (!Skills.archivo(p.foto).exists()) throw Pintor.Falla("la foto ya no está disponible; envíala de nuevo")
                 else if (aqui) EstiloUltron.hacer(Skills.archivo(p.foto), p.semilla)
                 else {
                     val fallas = ArrayList<String>()
                     conLlave(p, conKey(), fallas, sigue) ?: run {
                         if (!sigue() || p.que.isNotEmpty()) throw Pintor.Falla(fallas.joinToString(", y "))
                         // Ninguna IA quiso: de todos modos te la hace, aquí en el cel
-                        nota = "La hice aquí en el cel, porque ${fallas.joinToString(", y ")}. "
+                        nota = "Se hizo dentro del celular, porque ${fallas.joinToString(", y ")}. "
                         EstiloUltron.hacer(Skills.archivo(p.foto), p.semilla)
                     }
                 }
             } catch (e: Pintor.Falla) { falla = e.dicho; null }
-            catch (e: Throwable) { Log.e("ULTRON", "Imagen: ${e.javaClass.simpleName}"); falla = if (sinInternet(e)) "se fue el internet" else "algo falló"; null }
+            catch (e: Throwable) { Log.e("ULTRON", "Imagen: ${e.javaClass.simpleName}"); falla = if (sinInternet(e)) "se perdió la conexión" else "algo falló"; null }
             val guardada = f != null && sigue() && Galeria.guardar(c, f, video = false)
             Skills.main.post {
                 if (!sigue()) { f?.delete(); return@post }
                 Historial.trabajando = null
-                if (f == null) { Skills.alCallar { Comandos.responderYEsperar("No me salió, jefe: $falla. $OTRA") }; return@post }
+                if (f == null) { Skills.alCallar { Comandos.responderYEsperar("No se pudo generar: $falla. $OTRA") }; return@post }
                 Historial.agregarMedia("assistant", p.que.ifEmpty { "Estilo ULTRON" }, f.name)
-                Skills.avisar(c, "Tu imagen está lista 🔥", p.que)
-                Skills.alCallar { Comandos.responderYEsperar("Lista${if (guardada) ", ya está en tu Galería" else ""}. $nota$OTRA") }
+                Skills.avisar(c, "Tu imagen está lista", p.que)
+                Skills.alCallar { Comandos.responderYEsperar("Imagen lista${if (guardada) ", ya está en tu Galería" else ""}. $nota$OTRA") }
             }
         }
     }
@@ -92,7 +92,7 @@ object SkillImagen {
             if (!sigue()) return null
             try { return s.hacer(p) }
             catch (e: Pintor.Falla) { fallas.add(e.dicho) }
-            catch (e: IOException) { Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}"); fallas.add(if (hayInternet()) "${s.nombre} no contesta" else "se fue el internet") }
+            catch (e: IOException) { Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}"); fallas.add(if (hayInternet()) "${s.nombre} no contesta" else "se perdió la conexión") }
         }
         return null
     }
@@ -111,7 +111,7 @@ object SkillImagen {
     private fun sinKey(p: Pedido, insiste: Boolean, fallas: MutableList<String>, sigue: () -> Boolean): File? {
         val (w, h) = Pintor.medidas(p.que)
         val url = "$GRATIS${Uri.encode(p.que.take(900))}?width=$w&height=$h&seed=${p.semilla}&nologo=true&private=true&safe=true"
-        var dicho = "Pollinations está lleno ahorita"
+        var dicho = "Pollinations está saturado en este momento"
         for (seg in if (insiste) intArrayOf(8, 15, 20, 0) else intArrayOf(0)) {
             if (!sigue()) return null
             var pausa = seg
@@ -121,14 +121,14 @@ object SkillImagen {
                 if (r.codigo in 200..299) Pintor.comoImagen(tmp)?.let { return it }
                 Log.w("ULTRON", "Pollinations dijo ${r.codigo}")
                 when (r.codigo) {
-                    400, 403, 422, 451 -> { fallas.add("Pollinations no quiso hacer esa, dímela de otra forma"); return null }
-                    404, 410 -> { fallas.add("Pollinations ya no la da gratis; ponme una key de Cloudflare en Ajustes, en Skills"); return null }
+                    400, 403, 422, 451 -> { fallas.add("Pollinations rechazó la solicitud; descríbela de otra forma"); return null }
+                    404, 410 -> { fallas.add("Pollinations ya no la ofrece gratis; agrega una key de Cloudflare en Ajustes, en Skills"); return null }
                 }
                 r.espera?.let { pausa = it.coerceIn(3, 30).toInt() }
             } catch (e: IOException) {
                 Log.w("ULTRON", "Pollinations: ${e.javaClass.simpleName}")
-                if (!hayInternet()) { fallas.add("se fue el internet"); return null }
-                dicho = "Pollinations no contesta"
+                if (!hayInternet()) { fallas.add("se perdió la conexión"); return null }
+                dicho = "Pollinations no responde"
             } finally { tmp.delete() }
             if (seg > 0) for (i in 0 until pausa) { if (!sigue()) return null; Thread.sleep(1000) }
         }

@@ -25,7 +25,7 @@ class Panel7B(private val a: Activity) {
         boton.setOnClickListener { elegir() }
         pausa.setOnClickListener { if (Descarga7B.paso(a) == Paso.PAUSADA || Descarga7B.paso(a) == Paso.FALLO) picar(Descarga7B.cual()) else { Descarga7B.pausar(); pintar() } }
         a.findViewById<Button>(R.id.btnCancelar7B).setOnClickListener {
-            AlertDialog.Builder(a).setTitle("¿Cancelar la descarga?").setMessage("Se borra lo que ya bajó. Si solo quieres parar un rato, usa Pausar.")
+            AlertDialog.Builder(a).setTitle("¿Cancelar la descarga?").setMessage("Se borrará lo descargado. Para detenerla solo un momento, usa Pausar.")
                 .setPositiveButton("Borrar") { _, _ -> Descarga7B.cancelar(a); pintar() }.setNegativeButton("No", null).show()
         }
         sw.setOnCheckedChangeListener { _, local ->
@@ -50,10 +50,10 @@ class Panel7B(private val a: Activity) {
         if (p != Paso.NADA && p != Paso.LISTO) {
             barra.progress = Descarga7B.pct(a)
             texto.text = Descarga7B.texto(a)
-            pausa.text = when (p) { Paso.PAUSADA -> "Seguir"; Paso.FALLO -> "Intentar otra vez"; else -> "Pausar" }
+            pausa.text = when (p) { Paso.PAUSADA -> "Seguir"; Paso.FALLO -> "Intentar de nuevo"; else -> "Pausar" }
             if (Sistema.appVisible) boton.postDelayed(relojR, 1000)
         }
-        if (visto != null && visto != Paso.LISTO && p == Paso.LISTO) Toast.makeText(a, "Listo, compa. Pícale al switch para usar ULTRON CODE.", Toast.LENGTH_LONG).show()
+        if (visto != null && visto != Paso.LISTO && p == Paso.LISTO) Toast.makeText(a, "Descarga completa. Usa el switch para activar ULTRON CODE.", Toast.LENGTH_LONG).show()
         visto = p
     }
 

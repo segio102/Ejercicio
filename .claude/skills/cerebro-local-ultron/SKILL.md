@@ -46,9 +46,10 @@ Todo en `ultron-voz/`; el Kotlin, en `app/src/main/java/mx/ultron/voz/`.
 - A 42° avisa; a 46° deja de pensar.
 
 ## Reglas
+- ULTRON habla profesional: directo, claro, sin bromas ni slang. El "compa" solo sale con la Creatividad al máximo. Todo texto que cambie con eso va en `Tono.di(profesional, relajado)`.
 - NUNCA bajes el de 32B: el cel no lo aguanta. Tampoco agregues otros modelos sin que el usuario lo pida: solo están el de 1.5B, el de 4B y el de 7B.
-- Sin el modelo no se entra al chat: "Primero descarga ULTRON CODE, compa".
-- Si piden algo muy pesado: "Compa, eso mejor lo hacemos con el cerebro online, tu 7b no aguanta eso".
+- Sin el modelo no se entra al chat: "Primero descarga ULTRON CODE".
+- Si piden algo muy pesado: "Esa tarea supera la capacidad del cerebro 7B. Usa ULTRON con internet."
 - El chat local nunca abre una conexión. Solo la descarga usa internet, y pregunta antes de gastar datos.
 - Sirve para código chiquito, ideas, prompts cortos y cuando no haya internet.
 - Arriba siempre dice: "ULTRON CODE - Qwen 4B - Sin Internet - Ilimitado", con el que esté usando.
@@ -57,7 +58,7 @@ Todo en `ultron-voz/`; el Kotlin, en `app/src/main/java/mx/ultron/voz/`.
 
 ## Archivos
 - Abajo de cada código sale "Guardar como archivo". Pregunta "¿Cómo se llama?", con juego.py, juego.html y pagina.html a un toque.
-- Va a Descargas/ULTRON y avisa: "Compa, ya guardé tu archivo juego.py en Descargas". Si ya hay uno con ese nombre, pregunta antes de cambiarlo.
+- Va a Descargas/ULTRON y avisa: "Archivo juego.py guardado en Descargas". Si ya hay uno con ese nombre, pregunta antes de cambiarlo.
 - "Crea un archivo juego.py", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo", "ponle colores a mi archivo juego.py".
 - Android solo le deja ver los que guardó ULTRON. Los de otras apps los escoge el usuario en el selector: no pidas permiso para ver todos los archivos.
 - Nunca le digas al cerebro "tú no guardas archivos": contesta que no puede hacerlos. Las palabras que sí jalan están en `Archivos.paraElCerebro`.

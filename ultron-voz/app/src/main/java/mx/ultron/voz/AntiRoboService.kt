@@ -76,7 +76,7 @@ class AntiRoboService : Service() {
         return Notification.Builder(this, "antirobo_fondo")
             .setSmallIcon(android.R.drawable.ic_lock_lock)
             .setContentTitle("🛡️ ULTRON Anti-Robo activo")
-            .setContentText(if (Ajustes.bloqueado) "Celular protegido. Pon tu PIN." else "Protegiendo tu celular (SIM y comandos con PIN).")
+            .setContentText(if (Ajustes.bloqueado) "Celular protegido. Ingresa tu PIN." else "Protegiendo tu celular (SIM y comandos con PIN).")
             .setOngoing(true)
             .setContentIntent(pi)
             .build()

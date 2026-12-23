@@ -29,7 +29,7 @@ object Oido {
         val raro = e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER || e == SpeechRecognizer.ERROR_CLIENT
         if (raro) fallas++
         if (!sinPaquete && fallas < 2) return false
-        Log.w("ULTRON", "Sin español sin internet en este cel (error $e)")
+        Log.w("ULTRON", "Sin español sin internet en este celular (error $e)")
         faltaPaquete = true
         return true
     }

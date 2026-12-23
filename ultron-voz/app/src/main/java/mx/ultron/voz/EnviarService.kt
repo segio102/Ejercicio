@@ -63,13 +63,13 @@ class EnviarService : AccessibilityService() {
                         campo.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
                     }
                     escritoIg = null
-                    Comandos.responder("Te dejé el mensaje listo para enviar.")
+                    Comandos.responder("El mensaje quedó listo para enviar.")
                     return
                 }
             }
             if (System.currentTimeMillis() > p.limite) {
                 escritoIg = null
-                Comandos.responder("No encontré dónde escribir en Instagram. El mensaje está copiado: pégalo y dale enviar.")
+                Comandos.responder("No encontré dónde escribir en Instagram. El mensaje está copiado: pégalo y toca Enviar.")
                 return
             }
             h.postDelayed(this, 400)
@@ -103,13 +103,13 @@ class EnviarService : AccessibilityService() {
                 }
                 if (boton != null && clic(boton)) {
                     pedido = null
-                    Comandos.responder("Ya se lo mandé a ${p.nombre}.")   // Paso 4
+                    Comandos.responder("Mensaje enviado a ${p.nombre}.")   // Paso 4
                     return
                 }
             }
             if (System.currentTimeMillis() > p.limite) {
                 pedido = null
-                Comandos.responder("No encontré el botón de enviar. Te dejé el mensaje escrito.")
+                Comandos.responder("No encontré el botón de enviar. El mensaje quedó escrito.")
                 return
             }
             h.postDelayed(this, 300)

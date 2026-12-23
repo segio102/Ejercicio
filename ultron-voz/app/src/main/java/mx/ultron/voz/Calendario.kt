@@ -218,8 +218,8 @@ object Calendario {
     class Evento(val id: Long, val titulo: String, val inicio: Long, val fin: Long, val descripcion: String,
                  val ubicacion: String, val todoElDia: Boolean = false)
 
-    const val SIN_PERMISO = "Prende Calendario en Ajustes para que te ponga eventos."
-    const val SIN_CALENDARIO = "No tienes calendario en tu cel."
+    const val SIN_PERMISO = "Activa Calendario en Ajustes para agregar eventos."
+    const val SIN_CALENDARIO = "No tienes calendario en tu celular."
     private val ctx get() = Ajustes.ctx
 
     fun permiso(c: Context = ctx) =

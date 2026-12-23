@@ -34,9 +34,9 @@ object Llaves {
     @Synchronized fun guardar(id: String, texto: String): String? {
         val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
         if (k.isEmpty()) return "Pega tu key primero."
-        if (!k.matches(Regex("[\\x21-\\x7E]{16,400}"))) return "Esa no parece una API Key. Cópiala completa."
+        if (!k.matches(Regex("[\\x21-\\x7E]{16,400}"))) return "El texto no parece una API Key. Cópiala completa."
         val bien = try { caja()?.edit()?.putString(id, k)?.commit() == true } catch (e: Exception) { false }
-        if (!bien) return "Tu cel no me dejó guardarla cifrada, así que no la guardé."
+        if (!bien) return "El celular no permitió guardarla cifrada. No se guardó."
         leidas[id] = k
         return null
     }

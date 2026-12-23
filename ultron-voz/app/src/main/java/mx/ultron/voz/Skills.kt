@@ -16,11 +16,11 @@ object Skills {
     val hilo = Executors.newCachedThreadPool()!!
     val main = Handler(Looper.getMainLooper())
 
-    const val PREGUNTA = "¿Te la hago otra vez o te la cambio, jefe?"
-    const val PREGUNTA_FOTO = "¿La hago estilo ULTRON o te la animo, jefe?"
-    private const val IMAGEN_OFF = "La skill de imagen está apagada, jefe. Préndela en Ajustes, en Skills."
-    private const val VIDEO_OFF = "La skill de video está apagada, jefe. Préndela en Ajustes, en Skills."
-    private const val ESPERA = "Espérame tantito, jefe, todavía estoy haciendo lo otro."
+    val PREGUNTA get() = Tono.di("¿Genero otra versión o aplico un cambio?", "¿Te la hago otra vez o te la cambio, jefe?")
+    val PREGUNTA_FOTO get() = Tono.di("¿Aplico el estilo ULTRON o la animo?", "¿La hago estilo ULTRON o te la animo, jefe?")
+    private const val IMAGEN_OFF = "La skill de imagen está apagada. Actívala en Ajustes, en Skills."
+    private const val VIDEO_OFF = "La skill de video está apagada. Actívala en Ajustes, en Skills."
+    private const val ESPERA = "Un momento. La tarea anterior sigue en proceso."
 
     // ================= Los archivos del chat =================
     private const val MAXIMO = 40
@@ -79,7 +79,7 @@ object Skills {
 
         if (corto.matches(PARALE)) {
             if (Historial.trabajando == null && Ajustes.videoPendiente.isEmpty()) return false
-            usuario(); cancelar(); Comandos.responder("Va, ya no lo hago."); return true
+            usuario(); cancelar(); Comandos.responder("Solicitud cancelada."); return true
         }
 
         // ----- Contestando "¿Te la hago otra vez o te la cambio, jefe?" -----
@@ -90,14 +90,14 @@ object Skills {
         }
         if (corto.matches(ESTILO) || corto.matches(ESTILO_SOLO)) {
             usuario()
-            if (foto == null) Comandos.responder("Mándame la foto, jefe: pícale al 🖼 de abajo y luego dime \"hazla estilo ULTRON\".")
+            if (foto == null) Comandos.responder("Envía la foto: toca el 🖼 de abajo y luego di \"hazla estilo ULTRON\".")
             else imagen { SkillImagen.estiloUltron(ctx, foto) }
             return true
         }
         (ANIMA.find(c) ?: ANIMA_SOLO.find(corto)?.takeIf { foto != null })?.let { m ->
             usuario()
             val que = if (m.groupValues[1].isEmpty()) "" else suyo(m.groupValues[1])
-            if (foto == null) Comandos.responder("Mándame la foto, jefe: pícale al 🖼 de abajo y luego dime \"anímame esto\".")
+            if (foto == null) Comandos.responder("Envía la foto: toca el 🖼 de abajo y luego di \"anímame esto\".")
             else video { SkillVideo.pedir(ctx, que, foto) }
             return true
         }
@@ -105,7 +105,7 @@ object Skills {
             usuario()
             val que = m.groupValues[1]
             video {
-                if (que.isEmpty() || SkillVideo.sinTema(que)) Comandos.preguntarCual("¿De qué quieres el video, jefe?", "Bueno, luego me dices.") { _, t -> SkillVideo.pedir(ctx, limpia("$que $t"), null) }
+                if (que.isEmpty() || SkillVideo.sinTema(que)) Comandos.preguntarCual("¿Qué debe mostrar el video?", "Solicitud cancelada.") { _, t -> SkillVideo.pedir(ctx, limpia("$que $t"), null) }
                 else SkillVideo.pedir(ctx, suyo(que), null)
             }
             return true
@@ -116,7 +116,7 @@ object Skills {
             // "imagen" y "foto" sobran; "logo", "póster" o "dibujo" sí le dicen cómo hacerla
             fun con(t: String) = if (cosa == "imagen" || cosa.startsWith("foto")) t else if (cosa.startsWith("fondo") || cosa == "wallpaper") "$t, fondo de pantalla vertical" else "$cosa de $t"
             imagen {
-                if (que.isEmpty()) Comandos.preguntarCual("¿De qué la quieres, jefe?", "Bueno, luego me dices.") { _, t -> SkillImagen.pedir(ctx, con(limpia(t))) }
+                if (que.isEmpty()) Comandos.preguntarCual("¿Qué debe mostrar la imagen?", "Solicitud cancelada.") { _, t -> SkillImagen.pedir(ctx, con(limpia(t))) }
                 else SkillImagen.pedir(ctx, con(suyo(que)))
             }
             return true
@@ -124,7 +124,7 @@ object Skills {
         DIBUJA.find(c)?.let { m ->
             usuario()
             imagen {
-                if (m.groupValues[1].isEmpty()) Comandos.preguntarCual("¿Qué te dibujo, jefe?", "Bueno, luego me dices.") { _, t -> SkillImagen.pedir(ctx, "dibujo de " + limpia(t)) }
+                if (m.groupValues[1].isEmpty()) Comandos.preguntarCual("¿Qué dibujo necesitas?", "Solicitud cancelada.") { _, t -> SkillImagen.pedir(ctx, "dibujo de " + limpia(t)) }
                 else SkillImagen.pedir(ctx, "dibujo de " + suyo(m.groupValues[1]))
             }
             return true
@@ -133,10 +133,10 @@ object Skills {
         if (!meContesta) return false
         if (corto.matches(CAMBIA_SOLO)) {
             usuario()
-            Comandos.preguntarCual("¿Qué le cambio, jefe?", "Bueno, así la dejo.") { n, t -> imagen { cambiar(ctx, n) { orillas(Comandos.mensajeOriginal(t, it)) } } }
+            Comandos.preguntarCual("¿Qué cambio aplico?", "Sin cambios.") { n, t -> imagen { cambiar(ctx, n) { orillas(Comandos.mensajeOriginal(t, it)) } } }
             return true
         }
-        if (corto.matches(YA)) { usuario(); Comandos.responder("Va, jefe."); return true }
+        if (corto.matches(YA)) { usuario(); Comandos.responder("Entendido."); return true }
         if (c.matches(CAMBIA) && !NO_ES_CAMBIO.containsMatchIn(c)) { usuario(); imagen { cambiar(ctx, c) { tal(it) } }; return true }
         return false
     }
@@ -173,7 +173,7 @@ object Skills {
                 f.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 92, it) }
             } catch (e: Throwable) { f.delete(); false }
             main.post {
-                if (!bien) { Comandos.responder("No pude abrir esa foto, jefe. Escoge otra."); return@post }
+                if (!bien) { Comandos.responder("No se pudo abrir la foto. Elige otra."); return@post }
                 Historial.agregarMedia("user", "", f.name)
                 if (SkillDiseno.modo && Ajustes.skillDiseno) { SkillDiseno.criticar(c, f.name); return@post }
                 Comandos.responderYEsperar(PREGUNTA_FOTO)

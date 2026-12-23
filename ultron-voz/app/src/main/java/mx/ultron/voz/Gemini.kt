@@ -32,7 +32,7 @@ object Gemini {
         val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistema)))).put("contents", l)
             // Lo que piensa también cuenta en el máximo
             .put("generationConfig", JSONObject().put("maxOutputTokens", 6000).put("thinkingConfig", JSONObject().put("thinkingLevel", "low"))).toString()
-        var dicho = "Gemini no contestó bien"
+        var dicho = "Gemini no respondió correctamente"
         for (m in MODELOS) {
             if (!sigue()) throw NoPudo("lo cancelaste")
             val r = try { Red.postRapido("$DIRECCION$m:generateContent", mapOf("x-goog-api-key" to k), json, 40_000) }
@@ -48,8 +48,8 @@ object Gemini {
                 continue
             }
             Log.w("ULTRON", "Gemini $m error ${r.codigo}")
-            if (r.codigo in listOf(400, 401, 403) && ("API_KEY" in r.cuerpo || "API key" in r.cuerpo || r.codigo != 400)) throw NoPudo("Gemini dice que tu key no sirve")
-            dicho = if (r.codigo == 429) "se acabó tu cuota de Gemini por ahora" else "Gemini no contestó bien"
+            if (r.codigo in listOf(400, 401, 403) && ("API_KEY" in r.cuerpo || "API key" in r.cuerpo || r.codigo != 400)) throw NoPudo("la key de Gemini no es válida")
+            dicho = if (r.codigo == 429) "la cuota de Gemini se agotó por ahora" else "Gemini no respondió correctamente"
         }
         throw NoPudo(dicho)
     }

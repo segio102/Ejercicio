@@ -32,9 +32,9 @@ class AjustesActivity : Activity() {
         cerebro = CerebroAjustes(this, findViewById(R.id.cajaCerebro), findViewById(R.id.cajaAvisos))
         groq = GroqAjustes(this)
         KeyAjustes(this, findViewById(R.id.cajaGemini), Gemini.ID, "Gemini", "GEMINI · para lo más potente",
-            "Entra cuando Groq no supo. La key es gratis, se saca en aistudio.google.com, en Get API key. Ojo: en la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.", "Pega aquí tu key de Gemini", Gemini::probar)
+            "Se usa cuando Groq no encuentra respuesta. La key es gratis, se saca en aistudio.google.com, en Get API key. Importante: en la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.", "Pega aquí tu key de Gemini", Gemini::probar)
         KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
-            "Entra cuando Groq y Gemini no supieron, o preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Le llega tu pregunta.", "tvly-…", Tavily::probar)
+            "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
 
         // ===== KEY DE FISH (solo para hablar) =====
         val keyFish = findViewById<EditText>(R.id.keyFish)
@@ -87,7 +87,7 @@ class AjustesActivity : Activity() {
         swAuto.isChecked = Ajustes.autoEnviar
         swAuto.setOnCheckedChangeListener { _, on ->
             Ajustes.autoEnviar = on
-            if (on && !EnviarService.activo(this)) aviso("Falta prender la Accesibilidad de ULTRON en PERMISOS.")
+            if (on && !EnviarService.activo(this)) aviso("Falta activar la Accesibilidad de ULTRON en PERMISOS.")
         }
 
         // ===== VER MI PANTALLA (apagado por default) =====
@@ -98,7 +98,7 @@ class AjustesActivity : Activity() {
             if (!on) UltronAccessibilityService.instancia?.apagar()          // apagado → se apaga el servicio
             else if (!UltronAccessibilityService.activo(this)) {
                 // Android NO deja prenderlo con un switch: hay que prender "ULTRON ver y usar el cel" a mano
-                aviso("Prende \"ULTRON ver y usar el cel\" en Accesibilidad. Solo lee y pica cuando tú lo pides.")
+                aviso("Activa \"ULTRON ver y usar el celular\" en Accesibilidad. Solo lee y toca cuando tú lo pides.")
                 abrirPantalla(UltronAccessibilityService.intentAjustes(this), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             } else UltronAccessibilityService.instancia?.actualizarAviso()
             pintarPermisos()
@@ -107,7 +107,7 @@ class AjustesActivity : Activity() {
         // ===== MODO FOCO =====
         findViewById<Switch>(R.id.swFoco).setOnCheckedChangeListener { v, on ->
             if (!v.isPressed) return@setOnCheckedChangeListener
-            if (on) { if (!Foco.activar(this, 60)) aviso("Modo foco 1 hora. Para silenciar el cel activa No molestar en PERMISOS.") }
+            if (on) { if (!Foco.activar(this, 60)) aviso("Modo foco 1 hora. Para silenciar el celular activa No molestar en PERMISOS.") }
             else Foco.desactivar(this)
             pintarFoco()
         }
@@ -221,11 +221,11 @@ class AjustesActivity : Activity() {
     private fun pintarMiVoz(extra: String = "") {
         val t = findViewById<TextView>(R.id.estadoMiVoz)
         t.text = when {
-            !Ajustes.soloYo -> "Modo fiesta: le hace caso a cualquiera que diga \"${Ajustes.palabraClave}\"."
+            !Ajustes.soloYo -> "Modo fiesta: responde a cualquiera que diga \"${Ajustes.palabraClave}\"."
             Build.VERSION.SDK_INT < 33 -> "Tu Android es menor a 13: solo se usa la palabra clave, no se puede verificar la voz."
-            Ajustes.audioPropioNoJala -> "El reconocedor de voz de tu cel no deja verificar la voz: solo se usa la palabra clave."
-            !MiVoz.entrenada() -> "Falta entrenar tu voz. Mientras, le hace caso a cualquiera que diga la palabra clave."
-            else -> "✓ Voz entrenada: solo te hace caso a ti."
+            Ajustes.audioPropioNoJala -> "El reconocedor de voz de tu celular no permite verificar la voz: solo se usa la palabra clave."
+            !MiVoz.entrenada() -> "Falta entrenar tu voz. Mientras tanto, responde a cualquiera que diga la palabra clave."
+            else -> "✓ Voz entrenada: solo responde a tu voz."
         } + extra
         findViewById<Button>(R.id.btnEntrenarVoz).text = if (MiVoz.entrenada()) "Volver a entrenar mi voz" else "Entrenar mi voz"
     }
@@ -250,17 +250,17 @@ class AjustesActivity : Activity() {
                 Thread.sleep(500)
                 val (pcm, n) = try { MiVoz.grabar(2500) } catch (e: Exception) { ShortArray(0) to 0 }
                 val h = MiVoz.huella(pcm, n)
-                if (h == null) { runOnUiThread { estado.text = "No te oí bien. Otra vez, un poco más fuerte…" }; Thread.sleep(1200) }
+                if (h == null) { runOnUiThread { estado.text = "No se escuchó bien. Repite un poco más fuerte…" }; Thread.sleep(1200) }
                 else tomas.add(h)
             }
             runOnUiThread {
                 entrenando = false
                 EscuchaService.instancia?.reanudar()
-                if (tomas.size < 3) { pintarMiVoz("\nNo se pudo entrenar: busca un lugar sin ruido e intenta otra vez."); return@runOnUiThread }
+                if (tomas.size < 3) { pintarMiVoz("\nNo se pudo entrenar: busca un lugar sin ruido e intenta de nuevo."); return@runOnUiThread }
                 val propio = MiVoz.guardar(tomas)
                 Ajustes.audioPropioNoJala = false   // con voz nueva se vuelve a intentar
                 EscuchaService.instancia?.actualizarEscucha()
-                pintarMiVoz("\nTe pareces a ti mismo ${(propio * 100).toInt()}% entre las 3 tomas.")
+                pintarMiVoz("\nCoincidencia entre las 3 tomas: ${(propio * 100).toInt()}%.")
             }
         }.start()
     }
@@ -295,31 +295,31 @@ class AjustesActivity : Activity() {
             if (Build.VERSION.SDK_INT >= 33) pedir(Manifest.permission.POST_NOTIFICATIONS)
         }
         fila(caja, "Alarmas exactas", Sistema.alarmasExactas(this),
-            "Para que alarmas, timers y recordatorios suenen al minuto exacto, aunque el cel esté dormido.") {
+            "Para que alarmas, timers y recordatorios suenen al minuto exacto, aunque el celular esté dormido.") {
             abrirPantalla(Sistema.pantallaAlarmasExactas(this), Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
         }
         fila(caja, "Batería sin restricciones", Sistema.bateriaLibre(this),
             "Para que Android no cierre a ULTRON cuando apagas la pantalla.") {
             abrirPantalla(Sistema.pantallaBateria(this), Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
-        fila(caja, "Inicio al prender el celular", Ajustes.inicioAlPrender,
-            "Ya viene incluido. Al prender el cel reprograma tus alarmas y recordatorios. Android 14 o más nuevo no deja prender el micrófono solo: te deja una notificación para tocarla.") {
+        fila(caja, "Inicio al encender el celular", Ajustes.inicioAlPrender,
+            "Ya viene incluido. Al encender el celular reprograma tus alarmas y recordatorios. Android 14 o posterior no permite activar el micrófono solo: te deja una notificación para tocarla.") {
             findViewById<Switch>(R.id.swInicio).isChecked = true
         }
         fila(caja, "Leer notificaciones", NotisService.activo(this),
-            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides. Solo en tu cel, no se guarda.") {
+            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides. Solo en tu celular, no se guarda.") {
             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
         fila(caja, "Accesibilidad (auto-enviar WhatsApp)", EnviarService.activo(this),
-            "Se usa solo cuando tú lo pides: le da enviar a WhatsApp y en Instagram solo deja el mensaje escrito, sin enviarlo. No lee ni toca nada más.") {
+            "Se usa solo cuando tú lo pides: envía en WhatsApp y en Instagram solo deja el mensaje escrito, sin enviarlo. No lee ni toca nada más.") {
             abrirPantalla(Intent(Settings.ACTION_ACCESSIBILITY_DETAILS_SETTINGS)
                 .putExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName(this, EnviarService::class.java).flattenToString()),
                 Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        if (Ajustes.verPantalla) fila(caja, "Accesibilidad (ver y usar el cel)", UltronAccessibilityService.activo(this),
-            "Para \"¿qué dice aquí?\", \"pícale a…\", \"escribe…\", \"bájale\" y \"regrésate\". Solo cuando tú lo pides, todo en el cel, sin screenshots.") {
+        if (Ajustes.verPantalla) fila(caja, "Accesibilidad (ver y usar el celular)", UltronAccessibilityService.activo(this),
+            "Para \"¿qué dice aquí?\", \"presiona…\", \"escribe…\", \"bájale\" y \"regrésate\". Solo cuando tú lo pides, todo en el celular, sin capturas de pantalla.") {
             abrirPantalla(UltronAccessibilityService.intentAjustes(this), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         fila(caja, "Mostrar sobre otras apps", Settings.canDrawOverlays(this),
@@ -335,7 +335,7 @@ class AjustesActivity : Activity() {
             pedir(Manifest.permission.CALL_PHONE)
         }
         fila(caja, "Calendario", Calendario.permiso(this),
-            "Para ponerte eventos y decirte qué tienes hoy. Solo en tu cel") {
+            "Para agregar eventos y decirte qué tienes hoy. Solo en tu celular") {
             val p = Manifest.permission.READ_CALENDAR
             if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
@@ -343,7 +343,7 @@ class AjustesActivity : Activity() {
             Ajustes.calendarioPedido = true
         }
         fila(caja, "No molestar (Modo Foco)", Foco.permisoNoMolestar(this),
-            "Para que el modo foco silencie el cel. Solo pasan alarmas, la voz de ULTRON y llamadas de tus favoritos; ULTRON te avisa si te escribe tu mamá o tu contacto de confianza.") {
+            "Para que el modo foco silencie el celular. Solo pasan alarmas, la voz de ULTRON y llamadas de tus favoritos; ULTRON te avisa si te escribe tu mamá o tu contacto de confianza.") {
             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), Intent(Settings.ACTION_SETTINGS))
         }
         // Anti-Robo
@@ -352,13 +352,13 @@ class AjustesActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS), 5)
         }
         fila(caja, "Teléfono (Anti-Robo)", concedido(Manifest.permission.READ_PHONE_STATE),
-            "Para darse cuenta si cambian la SIM y bloquear el cel.") {
+            "Para detectar un cambio de SIM y bloquear el celular.") {
             pedir(Manifest.permission.READ_PHONE_STATE)
         }
         val ubi = concedido(Manifest.permission.ACCESS_FINE_LOCATION)
         val ubiSiempre = Build.VERSION.SDK_INT < 29 || concedido(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         fila(caja, "Ubicación (lugares y Anti-Robo)", ubi && ubiSiempre,
-            "Solo para avisarte cuando llegues a un lugar que tú me pediste. No se manda a internet. En Anti-Robo, solo se manda a tu contacto de confianza cuando lo pides con PIN. Pon \"Permitir todo el tiempo\" para que jale con el cel guardado.") {
+            "Solo para avisarte cuando llegues a un lugar que tú me pediste. No se manda a internet. En Anti-Robo, solo se manda a tu contacto de confianza cuando lo pides con PIN. Pon \"Permitir todo el tiempo\" para que funcione con el celular guardado.") {
             if (!ubi) requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 5)
             else if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 5)
         }

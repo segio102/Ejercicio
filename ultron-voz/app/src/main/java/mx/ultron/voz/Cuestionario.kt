@@ -59,13 +59,13 @@ object Cuestionario {
         val bien = i == p.correcta
         if (bien) aciertos++
         actual++
-        val r = if (bien) "Bien." else "Mal, la correcta es la ${LETRAS[p.correcta]}: ${p.opciones[p.correcta]}."
+        val r = if (bien) "Bien." else "Incorrecto. La correcta es la ${LETRAS[p.correcta]}: ${p.opciones[p.correcta]}."
         if (actual < preguntas.size) return "$r ${decirActual()}"
         val total = preguntas.size
-        val fin = "$r Terminaste, sacaste $aciertos de $total" + when {
+        val fin = "$r Cuestionario terminado. Resultado: $aciertos de $total" + when {
             aciertos == total -> ", perfecto."
-            aciertos * 2 > total -> ", bien hecho."
-            else -> ". Échale otra repasada a $tema."
+            aciertos * 2 > total -> ", buen resultado."
+            else -> ". Conviene repasar $tema."
         }
         preguntas = emptyList()
         return fin

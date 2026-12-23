@@ -119,7 +119,7 @@ class EscuchaService : Service() {
             val umbral = listOf(15, 10, 5).firstOrNull { pct <= it && it < ultimoAviso } ?: return
             if (pct > umbral) return
             ultimoAviso = listOf(15, 10, 5).filter { pct <= it }.minOrNull() ?: umbral
-            Sistema.notificar(c, "🔋 Te queda $pct% de batería", "Dile a ULTRON \"sí\" para apagar la escucha y que te dure (alarmas y Anti-Robo siguen).")
+            Sistema.notificar(c, "🔋 Te queda $pct% de batería", "Dile a ULTRON \"sí\" para desactivar la escucha y ahorrar energía (alarmas y Anti-Robo siguen).")
             Comandos.preguntarBateria(c, pct)
         }
     }
@@ -182,8 +182,8 @@ class EscuchaService : Service() {
         @Suppress("DEPRECATION")
         return Notification.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (despierto) "🟢 ULTRON escuchando \"${Ajustes.palabraClave}\"" else "ULTRON dormido")
-            .setContentText(if (despierto) (if (verificarVoz()) "Solo te hace caso a ti" else "Di \"${Ajustes.palabraClave}\" y tu comando")
+            .setContentTitle(if (despierto) "🟢 ULTRON escuchando \"${Ajustes.palabraClave}\"" else "ULTRON en reposo")
+            .setContentText(if (despierto) (if (verificarVoz()) "Solo responde a tu voz" else "Di \"${Ajustes.palabraClave}\" y tu comando")
                 else "Di \"${Ajustes.palabraClave}, despierta\"")
             .setOngoing(true)
             .setContentIntent(abrir)
@@ -372,7 +372,7 @@ class EscuchaService : Service() {
         }
         fun rechazar() {
             val nombre = Ajustes.miNombre
-            Comandos.responder(if (nombre.isNotEmpty()) "No eres $nombre, no te hago caso." else "Esa no es la voz de mi jefe, no te hago caso.")
+            Comandos.responder(if (nombre.isNotEmpty()) "Voz no reconocida. Solo respondo a $nombre." else "Voz no reconocida.")
         }
 
         // 1) ¿Esperaba un "sí" o "no", o el comando después de "Oye ULTRON"? Va sin la palabra clave.

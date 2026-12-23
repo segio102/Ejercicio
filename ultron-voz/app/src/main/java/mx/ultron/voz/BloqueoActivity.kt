@@ -202,7 +202,7 @@ class BloqueoActivity : Activity() {
             setOnClickListener { cambiarModo() }
         }
         col.addView(btnCambiar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * dp).toInt()))
-        txt("Si eres el dueño pon tu PIN y luego di \"Oye ULTRON, soy yo\".", 12f, Color.parseColor("#BBBBBB"))
+        txt("Si eres el propietario, ingresa tu PIN y luego di \"Oye ULTRON, soy yo\".", 12f, Color.parseColor("#BBBBBB"))
 
         setContentView(raiz)
         pintar()
@@ -224,7 +224,7 @@ class BloqueoActivity : Activity() {
 
     private fun escanearCara() {
         if (ocupado || despidiendo || escaneando || esperaMs() > 0 || Build.VERSION.SDK_INT < 30) return
-        if (System.currentTimeMillis() < caraBloqueadaHasta) { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "Cara no reconocida, pon tu PIN"; return }
+        if (System.currentTimeMillis() < caraBloqueadaHasta) { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "Cara no reconocida, ingresa tu PIN"; return }
         escaneando = true
         estiloCara(true); vibrar()
         val cs = CancellationSignal()
@@ -254,12 +254,12 @@ class BloqueoActivity : Activity() {
                         BiometricPrompt.BIOMETRIC_ERROR_CANCELED, BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED,
                         BiometricPrompt.BIOMETRIC_ERROR_NEGATIVE_BUTTON -> { }
                         BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT, BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT -> bloquearCara()
-                        else -> { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "${msg ?: "No se pudo usar la cara"}. Pon tu PIN." }
+                        else -> { estado.setTextColor(Color.parseColor("#FF5252")); estado.text = "${msg ?: "No se pudo usar la cara"}. Ingresa tu PIN." }
                     }
                 }
             })
         } catch (_: Exception) {
-            finEscaneo(); estado.text = "No se pudo usar la cara. Pon tu PIN."
+            finEscaneo(); estado.text = "No se pudo usar la cara. Ingresa tu PIN."
         }
     }
 
@@ -273,7 +273,7 @@ class BloqueoActivity : Activity() {
         caraBloqueadaHasta = System.currentTimeMillis() + 30_000
         AntiRobo.registrar("Cara no reconocida 3 veces")
         estado.setTextColor(Color.parseColor("#FF5252"))
-        estado.text = "Cara no reconocida, pon tu PIN"
+        estado.text = "Cara no reconocida, ingresa tu PIN"
         ticCara()
     }
 
@@ -284,7 +284,7 @@ class BloqueoActivity : Activity() {
         val ms = caraBloqueadaHasta - System.currentTimeMillis()
         if (ms > 0) {
             b.isEnabled = false; b.alpha = 0.45f
-            b.text = "Cara bloqueada: pon tu PIN (${(ms + 999) / 1000} s)"
+            b.text = "Cara bloqueada: ingresa tu PIN (${(ms + 999) / 1000} s)"
             h.postDelayed(ticCaraRun, 1000)
         } else { b.isEnabled = true; b.alpha = 1f; b.text = TXT_CARA }
     }
@@ -450,7 +450,7 @@ class BloqueoActivity : Activity() {
                 ocupado = false
                 estado.setTextColor(Color.parseColor("#FF5252"))
                 if (p >= MiVoz.UMBRAL) AntiRobo.desbloquear(this)
-                else fallo(if (hu == null) "No se oyó tu voz" else "Esa no es la voz de mi jefe (${(p * 100).toInt()}%)")
+                else fallo(if (hu == null) "No se escuchó tu voz" else "Voz no reconocida (${(p * 100).toInt()}%)")
             }
         }.start()
     }

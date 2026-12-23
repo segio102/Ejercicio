@@ -14,7 +14,7 @@ fun normalizar(s: String): String =
         .trim()
 
 /** Lo que se dice cuando pides algo que sí ocupa internet */
-const val SIN_INTERNET = "Para eso sí ocupo internet, y ahorita no hay."
+const val SIN_INTERNET = "Esa función necesita internet, y en este momento no hay."
 const val SIN_INTERNET_VOZ = "Sin internet uso la voz del celular."
 
 /** ¿Hay internet ahorita? (WiFi o datos con salida a internet) */

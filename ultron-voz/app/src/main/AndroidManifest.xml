@@ -117,6 +117,14 @@
 
         <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
         <activity
+            android:name=".NegocioActivity"
+            android:exported="false"
+            android:label="Modo Negocio"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ManualActivity"
             android:exported="false"
             android:label="Manual ULTRON"

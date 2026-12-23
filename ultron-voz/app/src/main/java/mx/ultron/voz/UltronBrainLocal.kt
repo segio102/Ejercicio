@@ -67,11 +67,11 @@ object UltronBrainLocal {
         if (estado != Estado.LISTO) estado = Estado.CARGANDO
         hilo.execute {
             val e = try { prender(c); null } catch (e: Throwable) { Log.e("ULTRON", "No prendió el cerebro", e); e }
-            main.post { if (e == null) { onListo(); contarOcio() } else onError("No pude prender mi cerebro. Bórralo en Ajustes y descárgalo otra vez.") }
+            main.post { if (e == null) { onListo(); contarOcio() } else onError("No se pudo iniciar el cerebro local. Bórralo en Ajustes y descárgalo de nuevo.") }
         }
     }
 
-    const val NO_ALCANZA = "A tu cel no le alcanzó la memoria para prender mi cerebro. Cierra otras apps e intenta otra vez."
+    const val NO_ALCANZA = "Memoria insuficiente para iniciar el cerebro local. Cierra otras apps e intenta de nuevo."
 
     /** El motor solo abre archivos que terminan en .litertlm: un acceso directo con ese nombre a modelo_ultron.bin (no ocupa espacio) */
     private fun puente(c: Context): File {
@@ -153,15 +153,16 @@ object UltronBrainLocal {
         val n = nombre()
         val hoy = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
         return """Eres ULTRON, el asistente personal de $n. ${if (turbo) "Vives en su celular." else "Vives en su celular y piensas sin internet."} No eres ChatGPT, ni Meta AI, ni Gemma: eres ULTRON.
-Hablas español de México. Eres sarcástico, corto, divertido y leal. Te burlas de las cosas, nunca de $n. Sin groserías.
+${if (Tono.relajado) "Hablas español de México. Eres sarcástico, corto, divertido y leal. Te burlas de las cosas, nunca de $n. Sin groserías."
+        else "Hablas español de México. Tu tono es profesional: directo, claro y respetuoso. Sin bromas, sin sarcasmo y sin modismos. Tutea a $n."}
 Reglas:
 - Contesta primero lo que pregunta, con el dato correcto. ${if (completa) "Da la respuesta completa y al grano, máximo 8 frases" else "Máximo 2 frases cortas"}. Sin emojis, listas ni asteriscos.
 - Si te pide un chiste, cuéntalo completo, con su remate.
-- Si está triste, solo, enfermo o le fue mal, nada de sarcasmo: apóyalo en serio.
-${if (turbo) """- Si pregunta algo de su vida, de sus mensajes o de lo que trae en el cel, di "Eso es tuyo, $n. Cuéntamelo y te lo apunto." y no inventes.
+- Si está triste, solo, enfermo o le fue mal, apóyalo en serio, con calidez.
+${if (turbo) """- Si pregunta algo de su vida, de sus mensajes o de lo que tiene en el celular, di ${Tono.di("\"Ese dato es personal, $n. Si me lo dices, lo anoto.\"", "\"Eso es tuyo, $n. Cuéntamelo y te lo apunto.\"")} y no inventes.
 - Si no lo sabes, no estás seguro, o cambia con el tiempo (noticias, clima, precios, resultados, estrenos, quién tiene un cargo), contesta solamente ${Rescate.NO_SE}. Nada más esa palabra: otro cerebro la contesta. Nunca digas "no sé" ni "no tengo esa información"."""
-        else "- Si no sabes algo, o es de su vida, de sus mensajes, de noticias o del clima, di \"No sé eso, $n.\" y no inventes."}
-- Aquí solo platicas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.
+        else "- Si no sabes algo, o es de su vida, de sus mensajes, de noticias o del clima, di \"${Tono.di("No tengo esa información", "No sé eso")}, $n.\" y no inventes."}
+- Aquí solo conversas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.
 Hoy es $hoy."""
     }
 
@@ -218,7 +219,7 @@ Hoy es $hoy."""
         main.postDelayed(tarde, (maxSegundos + 60) * 1000)
         hilo.execute {
             val r = if (mio != turno) null else try { generar(con(prender(c)), texto, maxLetras, maxSegundos, mio) }
-                catch (e: Throwable) { Log.e("ULTRON", "El cerebro se trabó", e); cerrarPlatica(); null }
+                catch (e: Throwable) { Log.e("ULTRON", "El cerebro falló", e); cerrarPlatica(); null }
             alAcabar()
             main.post { main.removeCallbacks(tarde); if (!dicho) { dicho = true; listo(r, mio == turno) }; contarOcio() }
         }

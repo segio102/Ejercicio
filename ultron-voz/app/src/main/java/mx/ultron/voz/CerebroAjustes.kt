@@ -39,14 +39,14 @@ class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout,
         val m = ModeloCerebro.instalado(a)
         val v = if (DescargaCerebro.activa()) DescargaCerebro.avance(a) else null
         return "Estado: " + when {
-            !ModeloCerebro.sePuede() -> "tu cel es de 32 bits, no lo puede correr"
+            !ModeloCerebro.sePuede() -> "tu celular es de 32 bits, no es compatible"
             v != null -> "descargando… ${v.texto}"
             m == null -> "No descargado"
             else -> when (UltronBrainLocal.estado(a)) {
                 UltronBrainLocal.Estado.CARGANDO -> "Cargando…"
-                UltronBrainLocal.Estado.FALLO -> "Descargado, pero no prendió. ${UltronBrainLocal.NO_ALCANZA}"
-                UltronBrainLocal.Estado.LISTO -> "Descargado y despierto"
-                else -> "Descargado (dormido, despierta cuando le hablas)"
+                UltronBrainLocal.Estado.FALLO -> "Descargado, pero no inició. ${UltronBrainLocal.NO_ALCANZA}"
+                UltronBrainLocal.Estado.LISTO -> "Descargado y activo"
+                else -> "Descargado (en reposo, se activa al hablarle)"
             } + "\n${m.nombre} · ${m.quien} · ${m.pesa}"
         }
     }
@@ -63,14 +63,14 @@ class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout,
         estado = txt(cerebro, "")
         if (ModeloCerebro.instalado(a) != null) boton(cerebro, "BORRAR CEREBRO") {
             AlertDialog.Builder(a).setTitle("¿Borrar el cerebro?")
-                .setMessage("Libera espacio, pero para que vuelva a pensar hay que descargarlo otra vez.")
+                .setMessage("Libera espacio. Para volver a usarlo hay que descargarlo de nuevo.")
                 .setPositiveButton("Borrar") { _, _ -> UltronBrainLocal.borrar(a); aviso("Cerebro borrado"); pintar() }
                 .setNegativeButton("Cancelar", null).show()
         } else if (ModeloCerebro.sePuede()) boton(cerebro, if (DescargaCerebro.activa()) "VER DESCARGA" else "DESCARGAR CEREBRO", rojo = true) {
             Ajustes.sinCerebro = false
             a.startActivity(Intent(a, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
-        val nombres = listOf("Serio (0.2)", "Normal (0.7)", "Loco (1.0)")
+        val nombres = listOf("Mínima (0.2)", "Normal (0.7)", "Máxima (1.0): habla relajado y con bromas")
         val t = txt(cerebro, "Creatividad: ${nombres[Ajustes.creatividad]}")
         cerebro.addView(SeekBar(a).apply {
             max = 2; progress = Ajustes.creatividad; minimumHeight = (48 * dp).toInt()
@@ -82,10 +82,10 @@ class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout,
                 override fun onStopTrackingTouch(s: SeekBar) {}
             })
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        interruptor(cerebro, "Cerebro local: piensa en el cel, sin internet", si = true, se = false) { }
-        txt(cerebro, "Siempre prendido, no se puede apagar. Sin key y sin cuenta. Si prendes el Turbo Groq, este se queda de respaldo.", 14f, "#AAAAAA")
-        if (Oido.faltaPaquete) txt(cerebro, "⚠️ Tu cel no tiene el español para escuchar sin internet, así que Google convierte tu voz a texto en línea. " +
-            "Para que tampoco eso salga del cel: Ajustes del cel > Idioma > Reconocimiento de voz de Google > Sin conexión > Español (México).", 14f, "#FFB74D")
+        interruptor(cerebro, "Cerebro local: piensa en el celular, sin internet", si = true, se = false) { }
+        txt(cerebro, "Siempre activado, no se puede apagar. Sin key y sin cuenta. Si activas el Turbo Groq, este queda como respaldo.", 14f, "#AAAAAA")
+        if (Oido.faltaPaquete) txt(cerebro, "⚠️ Tu celular no tiene el español para escuchar sin internet, así que Google convierte tu voz a texto en línea. " +
+            "Para que tampoco eso salga del celular: Ajustes del celular > Idioma > Reconocimiento de voz de Google > Sin conexión > Español (México).", 14f, "#FFB74D")
 
         avisos.removeAllViews()
         interruptor(avisos, "ULTRON puede mandarme notificaciones", Ajustes.notificaciones) { on ->
@@ -96,13 +96,13 @@ class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout,
             "Las alarmas y timers suenan siempre.", 14f, "#AAAAAA")
         boton(avisos, "Probar aviso") {
             when {
-                !Ajustes.notificaciones -> aviso("Primero prende \"ULTRON puede mandarme notificaciones\".")
-                !Avisos.permiso(a) -> { aviso("Dale permiso de Notificaciones y pícale otra vez.")
+                !Ajustes.notificaciones -> aviso("Primero activa \"ULTRON puede mandarme notificaciones\".")
+                !Avisos.permiso(a) -> { aviso("Da el permiso de Notificaciones y toca de nuevo.")
                     if (Build.VERSION.SDK_INT >= 33) a.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 11) }
                 else -> {
                     Tareas.cancelar(a, "prueba")
                     val exacta = Tareas.programar(a, "prueba", System.currentTimeMillis() + 10_000, Avisos.PRUEBA)
-                    aviso("Te aviso en 10 segundos. Puedes salirte." + if (exacta) "" else " Puede tardar más: prende Alarmas exactas en PERMISOS.")
+                    aviso("El aviso llegará en 10 segundos. Puedes salir de la app." + if (exacta) "" else " Puede tardar más: activa Alarmas exactas en PERMISOS.")
                 }
             }
         }

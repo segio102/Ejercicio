@@ -56,7 +56,7 @@ object Redes {
         if (!deja(ctx, "youtube", YOUTUBE)) return
         if (!hayInternet(ctx)) {
             abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
-            Comandos.responder("Sin internet no puedo poner el video, pero te abrí YouTube con $texto.")
+            Comandos.responder("Sin internet no se puede reproducir el video. YouTube quedó abierto con $texto.")
             return
         }
         hilo.execute {
@@ -68,10 +68,10 @@ object Redes {
             main.post {
                 if (id == null) {
                     abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
-                    Comandos.responder("No pude sacar el primer video. Te abrí la búsqueda de $texto en YouTube.")
+                    Comandos.responder("No se pudo abrir el primer video. La búsqueda de $texto quedó abierta en YouTube.")
                 } else {
                     abrirUrl(ctx, "https://www.youtube.com/watch?v=$id", YOUTUBE, "YouTube")
-                    Comandos.responder("Poniendo $texto en YouTube.")
+                    Comandos.responder("Reproduciendo $texto en YouTube.")
                 }
             }
         }
@@ -93,18 +93,18 @@ object Redes {
     private fun sesionYouTube(ctx: Context) = NotisService.sesiones(ctx).firstOrNull { it.packageName == YOUTUBE }
 
     fun pausarYouTube(ctx: Context) {
-        if (!NotisService.activo(ctx)) { Comandos.responder("Prende Leer notificaciones en Ajustes."); return }
+        if (!NotisService.activo(ctx)) { Comandos.responder("Activa Leer notificaciones en Ajustes."); return }
         val s = sesionYouTube(ctx)
-        if (s == null || s.playbackState?.state != PlaybackState.STATE_PLAYING) { Comandos.responder("YouTube no está sonando."); return }
+        if (s == null || s.playbackState?.state != PlaybackState.STATE_PLAYING) { Comandos.responder("YouTube no está en reproducción."); return }
         s.transportControls.pause()
         Comandos.responder("Video en pausa.")
     }
 
     fun siguienteYouTube(ctx: Context) {
-        if (!NotisService.activo(ctx)) { Comandos.responder("Prende Leer notificaciones en Ajustes."); return }
+        if (!NotisService.activo(ctx)) { Comandos.responder("Activa Leer notificaciones en Ajustes."); return }
         val s = sesionYouTube(ctx) ?: run { Comandos.responder("YouTube no está abierto."); return }
         if ((s.playbackState?.actions ?: 0L) and PlaybackState.ACTION_SKIP_TO_NEXT == 0L) {
-            Comandos.responder("YouTube no deja pasar al siguiente en este video."); return
+            Comandos.responder("YouTube no permite pasar al siguiente en este video."); return
         }
         s.transportControls.skipToNext()
         Comandos.responder("Siguiente video.")
@@ -137,11 +137,11 @@ object Redes {
         if (!deja(ctx, "instagram", INSTAGRAM)) return
         existeInstagram(usuario) {
             val enApp = abrirUrl(ctx, "https://ig.me/m/$usuario", INSTAGRAM, "Instagram")
-            if (mensaje.isBlank()) { Comandos.responder("Te abrí el chat de Instagram con $quien."); return@existeInstagram }
+            if (mensaje.isBlank()) { Comandos.responder("Chat de Instagram abierto con $quien."); return@existeInstagram }
             copiar(ctx, mensaje)
             val env = EnviarService.instancia
             if (enApp && env != null) env.escribirInstagram(mensaje)   // responde "Te dejé el mensaje listo para enviar"
-            else Comandos.responder("Te abrí el chat con $quien. El mensaje está copiado: pégalo y dale enviar.")
+            else Comandos.responder("Chat abierto con $quien. El mensaje está copiado: pégalo y toca Enviar.")
         }
     }
 

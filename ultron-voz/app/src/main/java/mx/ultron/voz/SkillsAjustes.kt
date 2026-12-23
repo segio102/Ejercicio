@@ -59,11 +59,11 @@ class SkillsAjustes(private val a: Activity) {
     private fun guardar() {
         val k = campo.text.toString().trim()
         val suyo = servicios.firstOrNull { it.forma?.matches(k) == true } ?: cual
-        if (k.isNotEmpty() && suyo.forma?.matches(k) == false) { aviso("Esa no parece una key de ${suyo.nombre}. Revisa cuál escogiste."); return }
+        if (k.isNotEmpty() && suyo.forma?.matches(k) == false) { aviso("El texto no parece una key de ${suyo.nombre}. Revisa cuál elegiste."); return }
         if (suyo.id == Cloudflare.id) {
             val id = cuenta.text.toString().trim().lowercase()
             if (id.isEmpty() && Llaves.de(Cloudflare.CUENTA).isEmpty()) { aviso("A Cloudflare también le falta el Account ID."); return }
-            if (id.isNotEmpty() && !id.matches(Regex("[0-9a-f]{32}"))) { aviso("Ese no parece un Account ID: son 32 letras y números."); return }
+            if (id.isNotEmpty() && !id.matches(Regex("[0-9a-f]{32}"))) { aviso("El texto no parece un Account ID: son 32 letras y números."); return }
             // Solo corriges el Account ID: el token ya estaba
             val falla = (if (k.isEmpty() && Llaves.de(suyo.id).isNotEmpty()) null else Llaves.guardar(suyo.id, k)) ?: if (id.isEmpty()) null else Llaves.guardar(Cloudflare.CUENTA, id)
             terminar(suyo, falla)

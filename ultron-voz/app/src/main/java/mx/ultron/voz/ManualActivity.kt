@@ -31,22 +31,24 @@ class ManualActivity : Activity() {
             "Oye ULTRON, pon en YouTube shorts de gatos" to "abre Shorts",
             "Oye ULTRON, pon en Spotify Bad Bunny" to "pone música",
             "Oye ULTRON, ¿qué dice aquí?" to "lee tu pantalla",
-            "Oye ULTRON, pícale a Enviar" to "pica el botón",
+            "Oye ULTRON, presiona Enviar" to "toca el botón",
             "Oye ULTRON, ¿qué hora es?" to "dice la hora sin internet",
             "Oye ULTRON, léeme mis mensajes" to "te lee los últimos 3 con texto completo",
             "Oye ULTRON, ¿qué me dijo Pedro?" to "te lee lo que te dijo Pedro",
-            "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "te lo pone y te avisa 15 min antes",
+            "Oye ULTRON, pon en mi calendario tarea mañana a las 5" to "lo agrega y avisa 15 min antes",
             "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
-            "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "te pone recordatorio",
+            "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "programa un recordatorio",
             "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
-            "Oye ULTRON, cuéntame un chiste" to "lo piensa su cerebro",
-            "Oye ULTRON, ¿quién ganó ayer?" to "si Groq no sabe se la pasa a Gemini, luego busca en internet con Tavily, y al final intenta ULTRON CODE",
+            "Oye ULTRON, cuéntame un chiste" to "lo responde su cerebro",
+            "Oye ULTRON, ¿quién ganó ayer?" to "si Groq no encuentra respuesta pasa a Gemini, luego a internet con Tavily y al final a ULTRON CODE",
             "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
             "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
+            "Oye ULTRON, hoy gasté 150 en comida" to "lo registra en Modo Negocio",
+            "Oye ULTRON, ¿cuánto llevo guardado?" to "dice el progreso de tu meta",
             "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
             "Oye ULTRON, usa ULTRON CODE" to "abre el chat sin internet, bueno para código (hay que descargarlo antes)",
-            "Oye ULTRON, modo gama baja" to "ve la RAM de tu cel y baja el cerebro ligero, para que no se trabe",
-            "Oye ULTRON, modo diseñador" to "te hace páginas, logos, tarjetas, pantallas de apps y fondos, bien neon (con Groq)",
+            "Oye ULTRON, modo gama baja" to "revisa la RAM del celular y descarga el cerebro ligero",
+            "Oye ULTRON, modo diseñador" to "crea páginas, logos, tarjetas, pantallas de apps y fondos en estilo neon (con Groq)",
             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -77,7 +79,7 @@ class ManualActivity : Activity() {
         when {
             paso > 0 -> { paso--; pintar() }
             Ajustes.manualVisto -> super.onBackPressed()
-            else -> Toast.makeText(this, "Termina el manual primero 🙂", Toast.LENGTH_SHORT).show()
+            else -> Toast.makeText(this, "Primero termina el manual", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -104,7 +106,7 @@ class ManualActivity : Activity() {
         when (paso) {
             0 -> {
                 txt("1. PERMISOS", 20f, negrita = true)
-                txt("Ajustes > Apps > ULTRON > Permisos. Prende Micrófono, Notificaciones, Teléfono y Lectura de notificaciones para que te lea lo que dice el mensaje, no solo quién te escribió. Si no, no te escucho.")
+                txt("Ajustes > Apps > ULTRON > Permisos. Activa Micrófono, Notificaciones, Teléfono y Lectura de notificaciones para que te lea lo que dice el mensaje, no solo quién te escribió. Sin esos permisos no puede escucharte.")
                 val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
                 txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" +
                     estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)) + "\n" +
@@ -113,20 +115,20 @@ class ManualActivity : Activity() {
                 boton("ABRIR PERMISOS") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
                 txt("Leer notificaciones: para que pueda leerte lo que dice el mensaje, no solo quién te escribió. Solo lo lee cuando tú le dices 'léeme mis mensajes'.", 14f, "#AAAAAA")
                 boton("ACTIVAR LEER NOTIFICACIONES") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                txt("Calendario: para que te ponga eventos, te recuerde y te diga qué tienes hoy. Solo en tu cel, no se manda a internet.", 14f, "#AAAAAA")
+                txt("Calendario: para agregar eventos, recordarlos y decirte qué tienes hoy. Solo en tu celular, no se manda a internet.", 14f, "#AAAAAA")
                 boton("ACTIVAR CALENDARIO") { pedirCalendario() }
             }
             1 -> {
-                txt("2. VER Y USAR EL CEL", 20f, negrita = true)
-                txt("Para que pueda picarle a Enviar, escribir y leer tu pantalla: Ajustes > Accesibilidad > ULTRON > Prender. Google te va a pedir permiso, ponle Permitir.")
-                txt("⚠️ Android no deja prenderlo solo, tú lo tienes que prender manual.", 15f, "#FFB74D")
-                txt(estado("ULTRON ver y usar el cel", UltronAccessibilityService.activo(this)) + "\n" +
+                txt("2. VER Y USAR EL CELULAR", 20f, negrita = true)
+                txt("Para que pueda tocar Enviar, escribir y leer tu pantalla: Ajustes > Accesibilidad > ULTRON > Activar. Cuando Google pida permiso, toca Permitir.")
+                txt("⚠️ Android no permite activarlo de forma automática: hay que hacerlo manualmente.", 15f, "#FFB74D")
+                txt(estado("ULTRON ver y usar el celular", UltronAccessibilityService.activo(this)) + "\n" +
                     estado("ULTRON auto-enviar WhatsApp", EnviarService.activo(this)), 15f, "#CCCCCC")
                 boton("ABRIR ACCESIBILIDAD") { Ajustes.verPantalla = true; abrir(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             }
             2 -> {
                 txt("3. QUE NO SE APAGUE", 20f, negrita = true)
-                txt("Ajustes > Apps > ULTRON > Batería > Sin restricciones. Si no, Android me mata y dejo de escucharte.")
+                txt("Ajustes > Apps > ULTRON > Batería > Sin restricciones. Si no, Android cierra ULTRON y deja de escucharte.")
                 val sinRestriccion = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
                 txt(estado("Batería sin restricciones", sinRestriccion), 15f, "#CCCCCC")
                 boton("ABRIR BATERÍA") {
@@ -138,22 +140,22 @@ class ManualActivity : Activity() {
             }
             3 -> {
                 txt("4. TU CEREBRO", 20f, negrita = true)
-                txt("Al terminar este manual te pido descargar mi cerebro: una sola vez y con WiFi. Después pienso dentro de tu cel, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablarte con la voz de Gojo, y las Keys de Groq, Gemini y Tavily, para pensar más y buscar lo de hoy. Sin ellas uso la voz de tu cel y mi cerebro local.")
-                txt("En la pantalla principal está Descargar ULTRON CODE, un chat aparte sin internet y bueno para código. Escoges uno de tres cerebros: LIGERO (rápido, para celes de 4 GB de RAM o menos), MEDIANO (el bueno) y COMPLETO (para los que tienen más RAM). Guarda el código como archivo en Descargas, y si le dices \"abre mi archivo juego.py y arréglalo\", lo hace. ${Cerebro7B.consejo(this)}.", 15f)
+                txt("Al terminar este manual se descarga el cerebro local: una sola vez y con WiFi. Después funciona dentro de tu celular, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablar con la voz de Gojo, y las Keys de Groq, Gemini y Tavily, para respuestas más completas e información actual. Sin ellas se usa la voz del celular y el cerebro local.")
+                txt("En la pantalla principal está Descargar ULTRON CODE, un chat aparte, sin internet, para código. Hay tres cerebros: LIGERO (rápido, para celulares de 4 GB de RAM o menos), MEDIANO (el recomendado) y COMPLETO (para los que tienen más RAM). Guarda el código como archivo en Descargas, y si le dices \"abre mi archivo juego.py y arréglalo\", lo hace. ${Cerebro7B.consejo(this)}.", 15f)
                 txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido) + "\n" + estado("Gemini (opcional)", Gemini.hay) + "\n" + estado("Tavily (opcional)", Tavily.hay), 15f, "#CCCCCC")
                 boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
                 boton("PONER MIS KEYS") { irAjustes("groq") }
             }
             4 -> {
                 txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)
-                txt("En Ajustes > Anti-Robo: Pon tu PIN de 4 a 6 dígitos, tu contacto de confianza y entrena tu voz diciendo 3 veces Oye ULTRON. Si te roban, manda desde otro cel: ULTRON BLOQUEAR + tu PIN")
+                txt("En Ajustes > Anti-Robo: crea tu PIN de 4 a 6 dígitos, tu contacto de confianza y entrena tu voz diciendo 3 veces Oye ULTRON. Si te roban, manda desde otro celular: ULTRON BLOQUEAR + tu PIN")
                 txt(estado("PIN", AntiRobo.hayPin()) + "\n" + estado("Contacto de confianza", Ajustes.contactoConfianza.isNotBlank()) + "\n" +
-                    estado("Voz entrenada", MiVoz.entrenada()) + "\n" + estado("Anti-Robo prendido", Ajustes.antiRobo), 15f, "#CCCCCC")
+                    estado("Voz entrenada", MiVoz.entrenada()) + "\n" + estado("Anti-Robo activado", Ajustes.antiRobo), 15f, "#CCCCCC")
                 boton("IR A ANTI-ROBO") { irAjustes("antirobo") }
             }
             else -> {
                 txt("CÓMO USARLO", 20f, negrita = true)
-                txt("Dime \"${Ajustes.palabraClave}\" y luego lo que quieres. Pícale \"Probar\" para mandarlo al chat:", 15f, "#CCCCCC")
+                txt("Dime \"${Ajustes.palabraClave}\" y luego tu comando. Toca \"Probar\" para mandarlo al chat:", 15f, "#CCCCCC")
                 for ((frase, hace) in EJEMPLOS) {
                     txt("\"$frase\"\n→ $hace", 15f)
                     boton("Probar") { terminar(frase.substringAfter(", ")) }
@@ -188,7 +190,7 @@ class ManualActivity : Activity() {
     private fun estado(que: String, listo: Boolean) = (if (listo) "✓ " else "✗ ") + que
 
     private fun abrir(i: Intent, avisar: Boolean = true): Boolean = try { startActivity(i); true } catch (_: Exception) {
-        if (avisar) Toast.makeText(this, "No pude abrir esa pantalla. Búscala en Ajustes del cel.", Toast.LENGTH_LONG).show()
+        if (avisar) Toast.makeText(this, "No se pudo abrir esa pantalla. Búscala en Ajustes del celular.", Toast.LENGTH_LONG).show()
         false
     }
 

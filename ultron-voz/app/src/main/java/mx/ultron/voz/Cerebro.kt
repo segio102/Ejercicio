@@ -41,7 +41,7 @@ object Cerebro {
             avisado = false
             if (!supo) {
                 // No hay a quién pasársela: que por lo menos sepas qué ponerle
-                val x = if (Rescate.juzgar(t, r) == Rescate.Que.NO_QUIERE) r else "Esa no me la sé, ${yo()}. Ponme tu key de Gemini o la de Tavily en Ajustes, en Keys, y la próxima te la busco."
+                val x = if (Rescate.juzgar(t, r) == Rescate.Que.NO_QUIERE) r else "No encontré respuesta, ${yo()}. Agrega tu key de Gemini o de Tavily en Ajustes, en Keys, para ampliar la búsqueda."
                 Historial.agregar("assistant", x, local = true); Voz.decir(x)
                 return@preguntar
             }
@@ -57,11 +57,11 @@ object Cerebro {
         avisado = true
         if (!UltronBrainLocal.disponible(ctx)) {
             if (!yaEsta) Historial.agregar("user", t, local = true)
-            Comandos.responder("${yo()}, se me acabó el turbo de Groq y no tengo mi cerebro local. ${UltronComandos.sinCerebro(t)}")
+            Comandos.responder("${yo()}, se agotó la cuota de Groq y el cerebro local no está instalado. ${UltronComandos.sinCerebro(t)}")
             return
         }
         if (!yaEsta) Historial.agregar("user", t)
-        val aviso = "${yo()}, se me acabó el turbo de Groq, sigo con mi cerebro local."
+        val aviso = "${yo()}, se agotó la cuota de Groq. Continúo con el cerebro local."
         Historial.agregar("assistant", aviso, local = true)
         // La respuesta espera a que termine de decir el aviso, para no cortarlo
         var espera: String? = null
@@ -72,19 +72,19 @@ object Cerebro {
     private fun conLocal(ctx: Context, t: String, yaEsta: Boolean = false, callado: Boolean = false, decir: (String) -> Unit = { Voz.decir(it) }) {
         if (!UltronBrainLocal.disponible(ctx)) {
             if (!yaEsta) Historial.agregar("user", t, local = true)
-            Comandos.responder(if (ChatLocal.preguntar(ctx, t)) "Déjame pensar, compa." else UltronComandos.sinCerebro(t))
+            Comandos.responder(if (ChatLocal.preguntar(ctx, t)) "Procesando tu pregunta." else UltronComandos.sinCerebro(t))
             return
         }
         if (Cerebro7B.trabajando) {      // los dos cerebros juntos no caben en la RAM
             if (!yaEsta) Historial.agregar("user", t, local = true)
-            Comandos.responder("Espérame tantito, ${yo()}. Estoy contestando en ULTRON CODE.")
+            Comandos.responder("Un momento, ${yo()}. ULTRON CODE está respondiendo.")
             return
         }
-        if (!callado && !UltronBrainLocal.estaListo()) Voz.decir("Todavía estoy despertando mi cerebro, ${yo()}. Espérame tantito.")
+        if (!callado && !UltronBrainLocal.estaListo()) Voz.decir("El cerebro local está iniciando, ${yo()}. Un momento.")
         UltronBrainLocal.preguntar(ctx, t, yaEsta) { r ->
             if (r != null) decir(r)
             else {
-                val x = if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Me trabé, ${yo()}. Repíteme eso."
+                val x = if (Ajustes.cargasMuertas >= 2) UltronBrainLocal.NO_ALCANZA else "Ocurrió un error, ${yo()}. Repite la pregunta."
                 Historial.agregar("assistant", x, local = true)
                 decir(x)
             }
@@ -125,30 +125,30 @@ object Cerebro {
     }
 
     fun usarGroq(ctx: Context): String {
-        if (GroqTurbo.key.isEmpty()) return "${yo()}, me falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
+        if (GroqTurbo.key.isEmpty()) return "${yo()}, falta tu key de Groq. Pégala en Ajustes, en Cerebro Turbo Groq."
         Ajustes.groqActivo = true
         if (!UltronBrainLocal.disponible(ctx)) Ajustes.sinCerebro = true      // ya tiene con qué pensar: no tapa el chat pidiendo la descarga
         avisado = false
         GroqTurbo.olvidarFallas()
-        return if (hayInternet(ctx)) "Listo, ya uso el turbo de Groq." else { avisado = true; "Turbo prendido, pero ahorita no hay internet. ${mientras(ctx)}" }
+        return if (hayInternet(ctx)) "Turbo de Groq activado." else { avisado = true; "Turbo de Groq activado. En este momento no hay internet. ${mientras(ctx)}" }
     }
 
     fun usarLocal(ctx: Context): String {
         Ajustes.groqActivo = false
         callar(); GroqTurbo.olvidarPlatica()
-        return if (UltronBrainLocal.disponible(ctx)) "Listo, ya uso mi cerebro local." else "Listo, apagué el turbo. ${mientras(ctx)}"
+        return if (UltronBrainLocal.disponible(ctx)) "Cerebro local activado." else "Turbo de Groq desactivado. ${mientras(ctx)}"
     }
 
     private fun mientras(ctx: Context) = when {
-        UltronBrainLocal.disponible(ctx) -> "Mientras uso mi cerebro local."
-        Cerebro7B.instalado(ctx) -> "Mientras te contesto con ULTRON CODE."
-        ModeloCerebro.sePuede() -> "Me falta mi cerebro local: descárgalo en Ajustes, en Cerebro."
-        else -> "Tu cel no puede correr mi cerebro local."
+        UltronBrainLocal.disponible(ctx) -> "Mientras tanto uso el cerebro local."
+        Cerebro7B.instalado(ctx) -> "Mientras tanto respondo con ULTRON CODE."
+        ModeloCerebro.sePuede() -> "Falta el cerebro local: descárgalo en Ajustes, en Cerebro."
+        else -> "Este celular no puede ejecutar el cerebro local."
     }
 
     private fun decirCual(ctx: Context): String = when (cual(ctx)) {
-        Cual.TURBO -> "Con Groq, mi cerebro turbo."
-        Cual.LOCAL -> "Con mi cerebro local, el que vive en tu cel." + if (GroqTurbo.prendido) " El turbo está en pausa: ${GroqTurbo.porQueNo(ctx)}." else ""
-        Cual.NINGUNO -> Cerebro7B.activo(ctx)?.let { "Con el cerebro ${it.apodo}, Qwen ${it.corto}. Vive en tu cel." } ?: "Con ninguno, solo con mis reglas. ${mientras(ctx)}"
+        Cual.TURBO -> "Con Groq, en internet."
+        Cual.LOCAL -> "Con el cerebro local, dentro de tu celular." + if (GroqTurbo.prendido) " El turbo está en pausa: ${GroqTurbo.porQueNo(ctx)}." else ""
+        Cual.NINGUNO -> Cerebro7B.activo(ctx)?.let { "Con el cerebro ${it.apodo}, Qwen ${it.corto}. Funciona dentro de tu celular." } ?: "Con ninguno, solo con comandos. ${mientras(ctx)}"
     }
 }

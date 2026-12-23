@@ -58,7 +58,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="8dp"
-                android:text="Si Groq no sabe o se le acaba, la pregunta pasa sola: GROQ → GEMINI → TAVILY → ULTRON CODE. El que no tenga key se brinca. Las keys se quedan cifradas en tu cel y cada una solo viaja a su servicio."
+                android:text="Si Groq no encuentra respuesta o se agota su cuota, la pregunta se transfiere: GROQ → GEMINI → TAVILY → ULTRON CODE. El servicio sin key se omite. Las keys se quedan cifradas en tu celular y cada una solo viaja a su servicio."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
 
@@ -105,7 +105,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Tu key solo se queda en tu cel, no se sube a ningún lado"
+                android:text="Tu key solo se queda en tu celular, no se sube a ningún lado"
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 
@@ -122,7 +122,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Prendido: lo que platicas con ULTRON se manda a Groq para que conteste, y si no sabe, a Gemini y a Tavily. Apagado: todo lo piensa tu cel y no sale nada."
+                android:text="Activado: lo que conversas con ULTRON se envía a Groq y, si no encuentra respuesta, a Gemini y a Tavily. Apagado: todo se procesa en tu celular y nada sale de él."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 
@@ -146,7 +146,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="0dp"
-                android:text="&quot;Hazme una imagen de un dragón rojo&quot;. Con internet. Sin key también jala; con la de Cloudflare hace menos fila. Se guarda en tu Galería, en ULTRON."
+                android:text="&quot;Hazme una imagen de un dragón rojo&quot;. Con internet. Sin key también funciona; con la de Cloudflare es más rápido. Se guarda en tu Galería, en ULTRON."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
             <Switch
@@ -158,7 +158,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="&quot;Hazme un video de un dragón volando&quot;. Ocupa una API Key. Con Zhipu es gratis; los demás te cobran."
+                android:text="&quot;Hazme un video de un dragón volando&quot;. Requiere una API Key. Con Zhipu es gratis; los demás tienen costo."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 
@@ -215,7 +215,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Se guarda cifrada en tu cel y solo se la mando a su servicio. Ojo: si pides animar una foto, o ponerle estilo ULTRON con key de Cloudflare o Pollinations, esa foto se le manda a ese servicio."
+                android:text="Se guarda cifrada en tu celular y solo se envía a su servicio. Importante: si pides animar una foto, o ponerle estilo ULTRON con key de Cloudflare o Pollinations, esa foto se envía a ese servicio."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
             <Button android:id="@+id/btnGuardarSkill" style="@style/BotonPrin" android:text="Guardar Key" />
@@ -238,7 +238,7 @@
 
             <TextView
                 style="@style/Etiqueta"
-                android:text="Con internet, Fish Audio dice las respuestas con la voz de Gojo (le llega lo que ULTRON contesta, no lo que tú dices). Sin key o sin internet habla con la voz de tu cel."
+                android:text="Con internet, Fish Audio dice las respuestas con la voz de Gojo (le llega lo que ULTRON contesta, no lo que tú dices). Sin key o sin internet habla con la voz de tu celular."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
             <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
@@ -290,14 +290,14 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Cuando dices &quot;mándale a…&quot;, ULTRON le da enviar solo. Ocupa la Accesibilidad de ULTRON (ver PERMISOS)."
+                android:text="Cuando dices &quot;mándale a…&quot;, ULTRON envía el mensaje de forma automática. Requiere la Accesibilidad de ULTRON (ver PERMISOS)."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
             <Switch
                 android:id="@+id/swInicio"
                 style="@style/Etiqueta"
                 android:minHeight="48dp"
-                android:text="Iniciar al prender el celular" />
+                android:text="Iniciar al encender el celular" />
         </LinearLayout>
 
         <!-- ===== MI VOZ: palabra clave y solo responderme a mí ===== -->
@@ -324,7 +324,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="Compara tu voz (tono y timbre) cada que dicen la palabra clave. Todo en el cel: no graba conversaciones, no guarda audio, no sube nada. Apagado = modo fiesta, le hace caso a cualquiera."
+                android:text="Compara tu voz (tono y timbre) cada vez que dicen la palabra clave. Todo en el celular: no graba conversaciones, no guarda audio, no sube nada. Apagado = modo fiesta: responde a cualquiera."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
             <TextView android:id="@+id/estadoMiVoz" style="@style/Etiqueta" android:text="Voz: sin entrenar" />
@@ -377,7 +377,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="ULTRON ve y usa el cel solo cuando tú lo pides: &quot;¿qué dice aquí?&quot;, &quot;pícale a Enviar&quot;, &quot;escribe hola&quot;, &quot;bájale&quot;, &quot;súbele&quot;, &quot;regrésate&quot;. Todo en el cel: sin screenshots, nada a internet, nunca contraseñas. Mientras está prendido ves &quot;● ULTRON está viendo&quot;. Al prenderlo te lleva a Accesibilidad para prender &quot;ULTRON ver y usar el cel&quot; (Android no deja hacerlo solo)."
+                android:text="ULTRON ve y usa el celular solo cuando tú lo pides: &quot;¿qué dice aquí?&quot;, &quot;presiona Enviar&quot;, &quot;escribe hola&quot;, &quot;bájale&quot;, &quot;súbele&quot;, &quot;regrésate&quot;. Todo en el celular: sin capturas de pantalla, nada a internet, nunca contraseñas. Mientras está activado ves &quot;● ULTRON está viendo&quot;. Al activarlo te lleva a Accesibilidad para activar &quot;ULTRON ver y usar el celular&quot; (Android no deja hacerlo solo)."
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
         </LinearLayout>
@@ -441,7 +441,7 @@
         <!-- ===== CONTACTOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="CONTACTOS (WHATSAPP Y LLAMADAS)" />
-            <TextView style="@style/Etiqueta" android:text="Opcional: ya busca en los contactos del cel. Aquí van los que quieras forzar, uno por línea: nombre=5512345678" />
+            <TextView style="@style/Etiqueta" android:text="Opcional: ya busca en los contactos del celular. Agrega aquí los que quieras fijar, uno por línea: nombre=5512345678" />
             <EditText
                 android:id="@+id/contactos"
                 style="@style/Caja"

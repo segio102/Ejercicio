@@ -81,7 +81,7 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
 
     /** De regreso a ULTRON, el de Groq. Con key de Groq guardada, lo prende. */
     private fun online() {
-        val m = if (GroqTurbo.key.isNotEmpty()) Cerebro.usarGroq(this) else "Para ULTRON guarda tu key de Groq en Ajustes, en Keys, compa."
+        val m = if (GroqTurbo.key.isNotEmpty()) Cerebro.usarGroq(this) else "ULTRON necesita tu key de Groq. Guárdala en Ajustes, en Keys."
         Toast.makeText(this, m, Toast.LENGTH_LONG).show()
         finish()
     }
@@ -99,15 +99,15 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
         l.add("Cambiar de cerebro" to { ElegirCerebro(this) { titulo(); if (Cerebro7B.estado != Cerebro7B.Estado.CARGANDO) ChatLocal.entrar(this) }.mostrar() })
         l.add("Borrar este chat" to { HistorialLocal.borrar(this); pintados = -1; pintar() })
         for (q in Qwen.values().filter { it.instalado(this) }) l.add("Borrar el cerebro ${q.apodo} ${q.corto} (libera ${q.pesa})" to {
-            AlertDialog.Builder(this).setTitle("¿Borrar el cerebro ${q.apodo}?").setMessage("Para usarlo otra vez tendrías que bajar ${q.pesa}.")
+            AlertDialog.Builder(this).setTitle("¿Borrar el cerebro ${q.apodo}?").setMessage("Para volver a usarlo hay que descargar ${q.pesa}.")
                 .setPositiveButton("Borrar") { _, _ ->
                     if (Cerebro7B.activo(this) == q) Cerebro7B.dormir()
                     q.archivo(this).delete()
                     if (!Cerebro7B.instalado(this)) finish() else { titulo(); ChatLocal.entrar(this) }
                 }.setNegativeButton("Cancelar", null).show()
         })
-        AlertDialog.Builder(this).setTitle("¿Qué hago?").setItems(l.map { it.first }.toTypedArray()) { _, n ->
-            if (ChatLocal.parcial != null) Toast.makeText(this, "Espera a que acabe, o párame primero.", Toast.LENGTH_SHORT).show() else l[n].second()
+        AlertDialog.Builder(this).setTitle("Opciones").setItems(l.map { it.first }.toTypedArray()) { _, n ->
+            if (ChatLocal.parcial != null) Toast.makeText(this, "Espera a que termine o detén la respuesta.", Toast.LENGTH_SHORT).show() else l[n].second()
         }.show()
     }
 
@@ -126,13 +126,13 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
         val caja = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0)
             addView(campo); addView(fila)
-            if (!p.entero) addView(media.texto("Ojo: a este código le falta el final.", "#FFB74D", 14f))
+            if (!p.entero) addView(media.texto("Importante: el código está incompleto.", "#FFB74D", 14f))
         }
         val d = AlertDialog.Builder(this).setTitle("¿Cómo se llama?").setView(caja).setPositiveButton("Guardar", null).setNegativeButton("Cancelar", null).create()
         d.setOnShowListener {
             d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val n = Archivos.limpiar(campo.text.toString(), ext)
-                if (n == null) Toast.makeText(this, "Ponle un nombre, compa.", Toast.LENGTH_SHORT).show() else { d.dismiss(); revisar(n, p.texto) }
+                if (n == null) Toast.makeText(this, "Escribe un nombre.", Toast.LENGTH_SHORT).show() else { d.dismiss(); revisar(n, p.texto) }
             }
         }
         d.show()
@@ -149,7 +149,7 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 if (hay == null) escribir(n, codigo, false)
-                else AlertDialog.Builder(this).setTitle("Ya tienes un $hay").setItems(arrayOf("Cambiarlo por este", "Guardar este aparte", "Cancelar")) { _, i -> if (i < 2) escribir(hay, codigo, i == 1) }.show()
+                else AlertDialog.Builder(this).setTitle("Ya existe $hay").setItems(arrayOf("Reemplazar", "Guardar como copia", "Cancelar")) { _, i -> if (i < 2) escribir(hay, codigo, i == 1) }.show()
             }
         }
     }
@@ -159,7 +159,7 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
         Skills.hilo.execute {
             val r = Archivos.guardar(c, if (aparte) Archivos.otroNombre(c, n) else n, codigo)
             Skills.main.post {
-                Toast.makeText(c, if (r != null) Archivos.yaQuedo(r) else "No pude guardarlo, compa.", Toast.LENGTH_LONG).show()
+                Toast.makeText(c, if (r != null) Archivos.yaQuedo(r) else "No se pudo guardar.", Toast.LENGTH_LONG).show()
                 if (r != null) ChatLocal.guardado(c, r)
             }
         }
@@ -169,7 +169,7 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val (n, codigo) = falta ?: return
         falta = null
-        if (Galeria.puedeGuardar(this)) revisar(n, codigo) else Toast.makeText(this, "Sin ese permiso no puedo guardarlo, compa.", Toast.LENGTH_LONG).show()
+        if (Galeria.puedeGuardar(this)) revisar(n, codigo) else Toast.makeText(this, "Sin ese permiso no se puede guardar.", Toast.LENGTH_LONG).show()
     }
 
     /** El selector de archivos de Android: ULTRON solo ve el que escoges */
@@ -207,7 +207,7 @@ class ChatLocalActivity : Activity(), ChatLocal.Pantalla {
         if (l.size != pintados || (escribe == null) != (ultimo == null)) {
             pintados = l.size; ultimo = null
             mensajes.removeAllViews()
-            if (l.isEmpty()) burbuja("Aquí pienso sin internet, compa. Soy bueno para código chiquito, ideas y textos cortos. Voy despacito, tenme paciencia.", false)
+            if (l.isEmpty()) burbuja("ULTRON CODE funciona sin internet. Es adecuado para código breve, ideas y textos cortos. Las respuestas pueden tardar.", false)
             var pedido = ""
             for (m in l.takeLast(80)) {
                 if (m.rol == "user") {

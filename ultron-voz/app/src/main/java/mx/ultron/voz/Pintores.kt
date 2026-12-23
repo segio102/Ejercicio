@@ -22,17 +22,17 @@ abstract class Pintor(val id: String, val nombre: String) {
     protected fun falla(r: Red.Respuesta): Falla {
         Log.w("ULTRON", "$nombre dijo ${r.codigo}")
         return Falla(when (r.codigo) {
-            401, 403 -> "tu key de $nombre no sirve"
-            402 -> "se acabó tu saldo de $nombre"
-            429 -> "$nombre está lleno ahorita"
-            400, 422 -> "$nombre no quiso hacer esa, dímela de otra forma"
-            else -> "$nombre no contestó bien"
+            401, 403 -> "la key de $nombre no es válida"
+            402 -> "el saldo de $nombre se agotó"
+            429 -> "$nombre está saturado en este momento"
+            400, 422 -> "$nombre rechazó la solicitud; descríbela de otra forma"
+            else -> "$nombre no respondió correctamente"
         })
     }
     protected fun deBase64(b64: String): File {
         val tmp = Skills.nuevo("imagen", "tmp")
         try { tmp.writeBytes(Base64.decode(b64.substringAfter("base64,"), Base64.DEFAULT)) } catch (e: IllegalArgumentException) { tmp.delete() }
-        return comoImagen(tmp) ?: throw Falla("$nombre no contestó bien")
+        return comoImagen(tmp) ?: throw Falla("$nombre no respondió correctamente")
     }
 
     companion object {
@@ -77,7 +77,7 @@ object Cloudflare : Pintor("cloudflare", "Cloudflare") {
         val campos = linkedMapOf("prompt" to orden(p).take(2000), "seed" to p.semilla.toString())
         var chica: ByteArray? = null
         if (p.foto != null) {
-            val b = BitmapFactory.decodeFile(Skills.archivo(p.foto).path) ?: throw Falla("no pude abrir esa foto")
+            val b = BitmapFactory.decodeFile(Skills.archivo(p.foto).path) ?: throw Falla("no se pudo abrir la foto")
             val k = 1024f / maxOf(b.width, b.height)
             fun de16(x: Int) = (Math.round(x * k / 16) * 16).coerceIn(256, 1920)
             campos["width"] = de16(b.width).toString(); campos["height"] = de16(b.height).toString()
@@ -92,9 +92,9 @@ object Cloudflare : Pintor("cloudflare", "Cloudflare") {
             if (img.isNotEmpty()) return deBase64(img)
         }
         throw when {
-            cuentaMala(r) -> Falla("tu Account ID de Cloudflare no sirve")
-            r.codigo == 401 || r.codigo == 403 -> Falla("tu token de Cloudflare no sirve")
-            r.codigo == 429 && "3036" in r.cuerpo -> Falla("ya se acabaron las gratis de hoy en Cloudflare")
+            cuentaMala(r) -> Falla("el Account ID de Cloudflare no es válido")
+            r.codigo == 401 || r.codigo == 403 -> Falla("el token de Cloudflare no es válido")
+            r.codigo == 429 && "3036" in r.cuerpo -> Falla("se agotaron las imágenes gratis de hoy en Cloudflare")
             else -> falla(r)
         }
     }
@@ -127,11 +127,11 @@ object PollinationsImagen : Pintor("pollinations", "Pollinations") {
             val m = Red.formulario(mapOf("prompt" to orden(p), "seed" to p.semilla.toString(), "response_format" to "b64_json"), "image", Skills.archivo(p.foto).readBytes())
             val r = Red.postSkill("$G/v1/images/edits", h, m.first, m.second, 180_000)
             if (r.codigo !in 200..299) throw falla(r)
-            val d = try { JSONObject(r.cuerpo).getJSONArray("data").getJSONObject(0) } catch (e: org.json.JSONException) { throw Falla("$nombre no contestó bien") }
+            val d = try { JSONObject(r.cuerpo).getJSONArray("data").getJSONObject(0) } catch (e: org.json.JSONException) { throw Falla("$nombre no respondió correctamente") }
             if (d.optString("b64_json").isNotEmpty()) return deBase64(d.getString("b64_json"))
             tmp = Skills.nuevo("imagen", "tmp")
             Red.bajar(d.optString("url"), emptyMap(), tmp, MAXIMO, 60_000)
         }
-        return comoImagen(tmp) ?: throw Falla("$nombre no contestó bien")
+        return comoImagen(tmp) ?: throw Falla("$nombre no respondió correctamente")
     }
 }

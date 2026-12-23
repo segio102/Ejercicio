@@ -32,9 +32,9 @@ object Tavily {
             catch (e: Exception) { Log.w("ULTRON", "Tavily sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Tavily") }
         if (r.codigo !in 200..299) {
             Log.w("ULTRON", "Tavily error ${r.codigo}")
-            throw NoPudo(when (r.codigo) { 401 -> "Tavily dice que tu key no sirve"; 429, 432, 433 -> "se acabaron tus búsquedas de Tavily por ahora"; else -> "Tavily no contestó bien" })
+            throw NoPudo(when (r.codigo) { 401 -> "la key de Tavily no es válida"; 429, 432, 433 -> "las búsquedas de Tavily se agotaron por ahora"; else -> "Tavily no respondió correctamente" })
         }
-        val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { throw NoPudo("Tavily no contestó bien") }
+        val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { throw NoPudo("Tavily no respondió correctamente") }
         val l = o.optJSONArray("results")
         val paginas = (0 until (l?.length() ?: 0)).mapNotNull { l!!.optJSONObject(it) }.map {
             val sitio = try { URL(it.optString("url")).host.removePrefix("www.") } catch (_: Exception) { "" }
@@ -42,7 +42,7 @@ object Tavily {
             Pagina(it.optString("title").take(150) + if (fecha.isEmpty()) "" else " [$fecha]", sitio, it.optString("content").take(1500))
         }.filter { it.texto.isNotBlank() }
         val resumen = if (o.isNull("answer")) "" else o.optString("answer").trim()
-        if (paginas.isEmpty() && resumen.isEmpty()) throw NoPudo("en internet no salió nada")
+        if (paginas.isEmpty() && resumen.isEmpty()) throw NoPudo("en internet no hubo resultados")
         return Hallado(resumen, paginas)
     }
 

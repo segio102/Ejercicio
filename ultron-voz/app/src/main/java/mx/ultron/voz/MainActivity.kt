@@ -79,6 +79,7 @@ class MainActivity : Activity() {
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
+        findViewById<Button>(R.id.btnNegocio).setOnClickListener { startActivity(Intent(this, NegocioActivity::class.java)) }
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
         // Primera vez: el Manual va antes que todo
         if (!Ajustes.manualVisto) startActivity(Intent(this, ManualActivity::class.java))
@@ -131,6 +132,7 @@ class MainActivity : Activity() {
         media.diseno.seguir()
         Descarga7B.retomar(this)      // ¿y el cerebro local a medio bajar?
         panel7B.pintar()
+        Negocio.asegurar(this)
         pintar()
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
@@ -191,7 +193,7 @@ class MainActivity : Activity() {
     private fun despertarCerebro() {
         if (UltronBrainLocal.estaListo()) { estadoCerebro.visibility = View.GONE; palido(false); return }
         if (UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO) return   // ya va
-        estadoCerebro.text = "🧠 Despertando mi cerebro…"
+        estadoCerebro.text = "🧠 Iniciando el cerebro local…"
         estadoCerebro.visibility = View.VISIBLE
         palido(true)
         UltronBrainLocal.iniciar(this, onListo = {
@@ -201,11 +203,11 @@ class MainActivity : Activity() {
             Reactor.encender()
             if (!yaSaludo && Sistema.appVisible) {
                 yaSaludo = true
-                val saludo = "Listo ${Ajustes.miNombre.ifEmpty { "Sergio" }}, ya tengo cerebro. Y no necesito key."
+                val saludo = "Cerebro local activo, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Funciona sin key y sin internet."
                 if (Ajustes.cerebroNuevo) { Ajustes.cerebroNuevo = false; Historial.agregar("assistant", saludo, local = true) }
                 if (!Voz.hablando && !Historial.pensando) Voz.decir(saludo)
             }
-        }, onError = { palido(false); estadoCerebro.text = "🧠 $it Toca aquí para intentar otra vez."; estadoCerebro.visibility = View.VISIBLE })
+        }, onError = { palido(false); estadoCerebro.text = "🧠 $it Toca aquí para intentar de nuevo."; estadoCerebro.visibility = View.VISIBLE })
     }
 
     private fun palido(si: Boolean) {
@@ -264,13 +266,18 @@ class MainActivity : Activity() {
     }
 
     // ================= Burbujas =================
-    private fun pista() = if (SkillDiseno.modo) "¿Qué te diseño?" else "Escribe a Ultron…"
+    private fun pista() = if (SkillDiseno.modo) "¿Qué diseño necesitas?" else "Escribe a ULTRON…"
     private fun pintar() {
         pintarPuntito()
+        findViewById<Button>(R.id.btnNegocio).apply {
+            text = if (Negocio.activo) "NEGOCIO\n${Negocio.porciento()}%" else "MODO\nNEGOCIO"
+            backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(if (Negocio.activo) "#FF1A1A" else "#330000"))
+            contentDescription = if (Negocio.activo) "Modo Negocio. ${Negocio.barra()}" else "Activar Modo Negocio"
+        }
         if (!grabando) entrada.hint = pista()
         mensajes.removeAllViews()
         val lista = Historial.todos()
-        if (lista.isEmpty()) burbuja("Ultron en línea. Escribe o toca el micrófono.", false)
+        if (lista.isEmpty()) burbuja("ULTRON en línea. Escribe o toca el micrófono.", false)
         val diseno = lista.lastOrNull { it.media.isNotEmpty() && SkillDiseno.esDiseno(it.media) }
         if (diseno == null) media.diseno.soltar()
         for (m in lista) {
@@ -303,7 +310,7 @@ class MainActivity : Activity() {
         b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
         b("Borrar") {   // sin preguntar: solo llamadas y WhatsApp piden "sí"
             if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
-            else Toast.makeText(this, "No pude borrarlo", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "No se pudo eliminar", Toast.LENGTH_SHORT).show()
         }
         mensajes.addView(fila)
     }

@@ -60,8 +60,8 @@ object Apagado {
 
     // ================= A la hora =================
     fun avisoAntes(ctx: Context) {
-        val t = "En 5 minutos apago tu cel. Di: Ultron, cancela apagado, si no quieres."
-        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu cel en 5 min", "Di \"Ultron, cancela apagado\" si no quieres.", siempre = true)
+        val t = "El celular se apagará en 5 minutos. Para cancelar, di: Ultron, cancela apagado."
+        Sistema.notificar(ctx, "⏻ ULTRON va a apagar tu celular en 5 min", "Para cancelar, di \"Ultron, cancela apagado\".", siempre = true)
         Historial.agregarEfimero("assistant", t); Voz.decir(t)
     }
 
@@ -81,8 +81,8 @@ object Apagado {
         if (!picar) return
         h.postDelayed({
             val ok = picarApagar(s)
-            val t = if (ok) "Ya le piqué Apagar. Si tu cel pide confirmar, dale tú el último toque."
-                else "Te abrí el menú de apagar, pero no encontré el botón. Dale tú a Apagar."
+            val t = if (ok) "Se tocó Apagar. Si el celular pide confirmación, falta tu último toque."
+                else "El menú de apagado está abierto, pero no encontré el botón. Toca Apagar."
             Sistema.notificar(ctx, "⏻ Apagado programado", t)
             Historial.agregarEfimero("assistant", t)
         }, 1500)
@@ -114,8 +114,8 @@ object Apagado {
             val nm = ctx.getSystemService(NotificationManager::class.java)
             if (nm.isNotificationPolicyAccessGranted) dnd = try { nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); true } catch (_: Exception) { false }
         }
-        val t = "No pude abrir el menú de apagar porque no tienes prendido ULTRON ver y usar el cel en Accesibilidad." +
-            if (picar) (if (dnd) " Te puse No molestar." else "") + " Bloquearlo y modo avión Android no me deja sin esa Accesibilidad." else ""
+        val t = "No pude abrir el menú de apagar porque ULTRON ver y usar el celular no está activado en Accesibilidad." +
+            if (picar) (if (dnd) " Activé No molestar." else "") + " Android no permite bloquearlo ni activar el modo avión sin esa Accesibilidad." else ""
         Sistema.notificar(ctx, "⏻ Apagado programado", t)
         Historial.agregarEfimero("assistant", t)
         Voz.decir(t)

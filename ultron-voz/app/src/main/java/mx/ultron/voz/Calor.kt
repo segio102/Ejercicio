@@ -30,6 +30,6 @@ object Calor {
     }
 
     private fun cuanto(ctx: Context) = grados(ctx).let { if (it > 0) " (${it.toInt()}°)" else "" }
-    fun aviso(ctx: Context) = "Compa, tu cel se está calentando${cuanto(ctx)}. Dale un descanso o quítale la funda."
-    fun alto(ctx: Context) = "Lo paré, compa: tu cel está muy caliente${cuanto(ctx)}. Espérate unos minutos."
+    fun aviso(ctx: Context) = "La temperatura del celular está subiendo${cuanto(ctx)}. Conviene hacer una pausa o quitarle la funda."
+    fun alto(ctx: Context) = "Proceso detenido: el celular está muy caliente${cuanto(ctx)}. Espera unos minutos."
 }

@@ -43,7 +43,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.4 | **Keys gratis para imagen y video.** **Imagen:** Cloudflare primero (token y Account ID; gratis hasta 10,000 neuronas al día, unas 95 imágenes con `flux-2-klein-4b`), luego Pollinations sin key y al final Pollinations con key. Cloudflare también rehace tus fotos estilo ULTRON; si ninguna IA puede, se hace en el cel. **Video:** Zhipu primero (`cogvideox-flash`), con o sin foto; si falla, aunque sea a la mitad, pasa solo al siguiente que tenga key. **Ajustes > Skills:** seis servicios, cuáles son gratis y cuáles cobran, dónde se saca cada key, y con qué quedó lista cada skill. Código nuevo en `Pintores.kt`. También la skill para Claude `.claude/skills/generar-media/SKILL.md`, con las keys en variables de entorno. Igual que en la 6.3, los servicios solo se probaron con servidores de mentiras. |
 | 6.5 | **Cerebro local Qwen 7B** dentro del cel, con llama.cpp (skill `.claude/skills/cerebro-local-ultron`). Botón "Descargar Cerebro Local" en la pantalla principal: baja 4.68 GB a la carpeta interna, con % y MB, pausa, y sigue donde iba si se corta. Switch entre "ULTRON Online (Groq)" y "ULTRON Local (Qwen 7B)". El chat local no usa internet y guarda su historial en el cel. 4 hilos, 4096 tokens, temperatura 0.2, máximo 6 GB de RAM; avisa a 42° y para a 46°. |
 | 6.6 | **Rescate de cerebros** (`Rescate.kt`, `Gemini.kt`, `Tavily.kt`): si Groq no sabe, falla, se traba o se le acaba la cuota, la pregunta pasa sola: GROQ → GEMINI → TAVILY → ULTRON CODE. Avisa ("Compa, Groq no supo, se la pasé a Gemini...") y se brinca al que no tenga key. Gemini usa los modelos con versión gratis: `gemini-helium`, `gemini-4-hydrogen` y `gemini-3.5-flash-lite`. Lo de Tavily lo escribe en español Groq o Gemini, y dice de qué páginas salió. Si nadie sabe, dice qué pasó con cada uno. Con el turbo apagado no sale nada del cel. **Ajustes > Keys:** Gemini, Groq y Tavily juntas; cada una se pega, se cambia, se prueba y se borra. Van cifradas. **Nombres:** el switch dice "ULTRON" y "ULTRON CODE", y el botón "Descargar ULTRON CODE". **Skill `ultron-gama-baja`:** mira la RAM y ofrece CEREBRO LIGERO (Qwen 1.5B o 3B) o CEREBRO COMPLETO (7B); con 4 GB o menos no deja bajar el 7B. Trae otro motor para procesadores viejos. **Skill `disenador-ultron`:** "modo diseñador" hace páginas, logos SVG, tarjetas, pantallas de Compose y prompts de fondos, revisa capturas y se ve en el chat. Usa Groq. |
-| 6.7 | **ULTRON CODE con 3 cerebros y archivos.** **Cerebros** (`ElegirCerebro.kt`): LIGERO 1.5B (1.1 GB), MEDIANO Qwen3 4B Instruct 2507 (2.5 GB, el de fábrica) y COMPLETO 7B (4.7 GB). Con 4 GB de RAM o menos recomienda el ligero. El 3B se quitó de la lista, pero jala si ya estaba. Se cambian con el botón ⚙️ de ULTRON CODE. **Archivos** (`Archivos.kt`): abajo de cada código, "Guardar como archivo" pregunta el nombre y lo guarda en Descargas/ULTRON; si ya hay uno igual, pregunta antes de cambiarlo. "Abre mi archivo juego.py y arréglalo" lo lee y lo devuelve completo. Los archivos de otras apps se escogen en el selector de Android, sin pedir permiso. |
+| 6.7 | **ULTRON CODE con 3 cerebros y archivos.** **Cerebros** (`ElegirCerebro.kt`): LIGERO 1.5B (1.1 GB), MEDIANO Qwen3 4B Instruct 2507 (2.5 GB, el de fábrica) y COMPLETO 7B (4.7 GB). Con 4 GB de RAM o menos recomienda el ligero. El 3B se quitó de la lista, pero jala si ya estaba. Se cambian con el botón ⚙️ de ULTRON CODE. **Archivos** (`Archivos.kt`): abajo de cada código, "Guardar como archivo" pregunta el nombre y lo guarda en Descargas/ULTRON; si ya hay uno igual, pregunta antes de cambiarlo. "Abre mi archivo juego.py y arréglalo" lo lee y lo devuelve completo. Los archivos de otras apps se escogen en el selector de Android, sin pedir permiso. **Modo Negocio / Modo Ahorro** (`Negocio.kt`, `NegocioActivity.kt`): botón en la pantalla principal con el % de la meta. Hace 4 preguntas (ingreso, gasto, meta y fecha) y luego lleva la cuenta: ingreso, gasto, ahorro, progreso y días que faltan. Anota lo que le dices ("hoy gasté 150 en comida"), alerta si te pasas y a las 9 de la noche manda un recordatorio (la hora se cambia). Un día sin registrar no suma ahorro. Todo se queda en el cel. **Tono profesional en toda la app** (`Tono.kt`): directo, claro, sin bromas ni slang. Solo con la Creatividad al máximo contesta relajado. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -54,7 +54,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **WhatsApp:** "mándale a Pedro que…", "contéstale…", "léeme mis mensajes", "¿qué me dijo Pedro?"
 - **Llamar:** "llama a mamá"
 - **Música y videos:** "pon mi playlist de gym", "pon en YouTube shorts de gatos", "abre TikTok"
-- **Pantalla:** "¿qué dice aquí?", "pícale a Enviar", "escribe hola", "bájale", "regrésate"
+- **Pantalla:** "¿qué dice aquí?", "presiona Enviar", "escribe hola", "bájale", "regrésate"
 - **Calendario:** "pon en mi calendario tarea mañana a las 5", "¿qué tengo hoy?", "borra tarea de mate"
 - **Recordatorios:** "recuérdame llamar a Pedro en 10 minutos", "cuando llegue a la escuela recuérdame…"
 - **Notas:** "apúntame…", "¿qué me apuntaste?"
@@ -63,6 +63,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Imágenes:** "hazme una imagen de un dragón rojo", "dibújame…", y luego "otra vez" o "ponle lentes"; con una foto del 🖼, "hazla estilo ULTRON"
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
 - **ULTRON CODE:** "descarga ULTRON CODE", "usa ULTRON CODE", "usa ULTRON", "modo gama baja", "usa el cerebro ligero", "usa el cerebro mediano", "usa el cerebro completo", "crea un archivo juego.py", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo"
+- **Modo Negocio:** "activa el modo negocio", "hoy gasté 150 en comida", "ayer gasté 80", "hoy gané 500", "¿cuánto gasté hoy?", "¿cuánto llevo guardado?", "borra el último gasto", "cambia mi meta"
 - **Diseños:** "modo diseñador", "hazme un diseño de un login", "ponle más neon", "sal del modo diseñador"
 - **Despertador:** "despiértame mañana a las 6 con mi resumen"
 - **Apagado:** "apaga mi cel a las 11 de la noche", "cancela apagado"
@@ -79,6 +80,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - Con el turbo prendido, tu pregunta va a Groq, y si no supo, a Gemini y a Tavily. En la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.
 - Diseñador: una captura solo se manda a Groq si pides revisarla o estás en modo diseñador.
 - ULTRON CODE: lo que escribes ahí no sale del cel. Solo la descarga usa internet, y pregunta antes de gastar datos.
+- Modo Negocio: tu ingreso, tus gastos y tu meta se quedan en el cel. Lo que anotas ahí no se manda a Groq, Gemini ni Tavily.
 - El Anti-Robo es solo para tu cel:
   - Todo se ve en pantalla.
   - No toma fotos, no borra datos (para eso está Encontrar mi dispositivo de Google) y no impide apagar.
@@ -89,7 +91,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 
 - **IA local, ML Kit, FusedLocation y EncryptedSharedPreferences:** se bajan de `dl.google.com`, que está bloqueado aquí. En su lugar se usó lo que ya trae Android: modo sin internet ligero, alertas de proximidad para los lugares y el PIN guardado con PBKDF2.
 - **Bloqueo a prueba de todo:** Android no deja bloquear el botón de apagado ni el modo seguro. El respaldo de verdad es Encontrar mi dispositivo de Google.
-- **Que no se pueda salir del bloqueo y el apagado programado** necesitan que prendas "ULTRON ver y usar el cel" en Accesibilidad.
+- **Que no se pueda salir del bloqueo y el apagado programado** necesitan que prendas "ULTRON ver y usar el celular" en Accesibilidad.
 - **Plan B del apagado:** sin la Accesibilidad solo puede poner No molestar. Android no deja bloquear la pantalla, poner modo avión ni bajar el brillo.
 - **Modo foco:** las llamadas solo pasan de tus favoritos ⭐. Android no deja escoger personas sueltas.
 - **Recordatorio por lugar:** "la escuela" sola no se puede buscar en el mapa. Hay que decir "este lugar es la escuela" estando ahí, o dar la dirección.

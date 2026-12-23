@@ -102,7 +102,7 @@ object Comandos {
     private var limiteComando = Long.MAX_VALUE
     private var confirmar: (() -> Unit)? = null
     private var limiteConfirmar = Long.MAX_VALUE
-    /** Solo en "¿Se lo mando a X?": si contestas otro nombre, cambia el destinatario y vuelve a preguntar */
+    /** Solo en "¿Lo envío a X?": si contestas otro nombre, cambia el destinatario y vuelve a preguntar */
     private var corregir: ((String) -> Unit)? = null
     /** "¿Cuál? ¿Pedro García o Pedro López?": recibe lo que contestas */
     private var elegirResp: ((String, String) -> Unit)? = null
@@ -140,8 +140,8 @@ object Comandos {
         }
     }
 
-    /** Pregunta ("¿Se lo mando a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
-    internal fun preguntar(pregunta: String, siNo: String = "No lo mandé.", alCorregir: ((String) -> Unit)? = null, accion: () -> Unit) {
+    /** Pregunta ("¿Lo envío a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
+    internal fun preguntar(pregunta: String, siNo: String = "No se envió.", alCorregir: ((String) -> Unit)? = null, accion: () -> Unit) {
         esperandoComando = false
         confirmar = accion
         corregir = alCorregir
@@ -156,7 +156,7 @@ object Comandos {
     }
 
     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
-    fun preguntarCual(pregunta: String, siNo: String = "No lo mandé.", alContestar: (String, String) -> Unit) {
+    fun preguntarCual(pregunta: String, siNo: String = "No se envió.", alContestar: (String, String) -> Unit) {
         esperandoComando = false
         confirmar = null; corregir = null
         elegirResp = alContestar
@@ -189,7 +189,7 @@ object Comandos {
         val c = normalizar(t)
         esperandoComando = false
         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
-        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado, pon tu PIN."); return }
+        if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado. Ingresa tu PIN."); return }
 
         // ¿Contestando "¿Cuál?"?
         val cual = elegirResp
@@ -211,7 +211,7 @@ object Comandos {
                 nuevo != null -> corr!!(nuevo)               // "a Sergio": cambia el destinatario y vuelve a preguntar
                 c.matches(NO) -> responder("Cancelado.")
                 c.matches(SI) -> pendiente()
-                else -> preguntar("No te entendí. $preguntaActual Di sí o no.", siNoActual, corr, pendiente)
+                else -> preguntar("No entendí la respuesta. $preguntaActual Di sí o no.", siNoActual, corr, pendiente)
             }
             return
         }
@@ -219,7 +219,7 @@ object Comandos {
         if (Cuestionario.activo) {
             val op = Cuestionario.opcionDicha(c)
             if (op >= 0) { Historial.agregar("user", t, local = true); responder(Cuestionario.contestar(op)); return }
-            if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Listo, paré el cuestionario."); return }
+            if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Cuestionario terminado."); return }
         }
         if (ejecutar(ctx, c, t)) return
         // Reglas rápidas (hola, quién eres, cuentas): al instante, sin IA
@@ -255,6 +255,9 @@ object Comandos {
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
 
+        // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
+        Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
+
         // ----- "descarga el cerebro local", "usa Qwen", "hazme un código de…" -----
         if (ChatLocal.comando(ctx, c, original)) return true
 
@@ -271,7 +274,7 @@ object Comandos {
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
             usuario(); Ajustes.escuchaActiva = false
             EscuchaService.instancia?.actualizarEscucha()
-            responder("Me duermo. Di ${Ajustes.palabraClave}, despierta.")
+            responder("Escucha desactivada. Para activarla di ${Ajustes.palabraClave}, despierta.")
             return true
         }
         if (c.matches(Regex("^(despierta|despiertate|enciendete|prendete|activate)\\b.*"))) {
@@ -321,8 +324,8 @@ object Comandos {
             if (!UltronAppPermissions.deja("whatsapp")) return true
             when {
                 n == null -> faltaNotis()
-                w == null -> responder("No tengo un mensaje para contestar.")
-                else -> preguntar("¿Se lo mando a ${w.quien}?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, msg) }) {
+                w == null -> responder("No hay un mensaje para contestar.")
+                else -> preguntar("¿Lo envío a ${w.quien}?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, msg) }) {
                     responder(if (n.contestar(w, msg)) "Mensaje enviado." else "No pude contestar desde la notificación.")
                 }
             }
@@ -382,7 +385,7 @@ object Comandos {
             val tipo = when { m.groupValues[3].startsWith("alarma") -> "alarma"; m.groupValues[3].startsWith("record") || m.groupValues[3].startsWith("aviso") -> "recordatorio"
                 m.groupValues[3].startsWith("pend") -> null; else -> "timer" }
             val n = Tareas.cancelar(ctx, tipo)
-            responder(if (n == 0) "No había nada que cancelar." else "Listo, cancelé $n.")
+            responder(if (n == 0) "No había nada que cancelar." else "Cancelados: $n.")
             return true
         }
 
@@ -395,7 +398,7 @@ object Comandos {
             val v = m.groupValues[1]
             val prender = when { v.startsWith("apag") || v == "quita" -> false; v.isEmpty() -> null; else -> true }
             val r = Sistema.linterna(ctx, prender)
-            responder(when (r) { null -> "No pude usar la linterna."; true -> "Linterna prendida."; false -> "Linterna apagada." })
+            responder(when (r) { null -> "No pude usar la linterna."; true -> "Linterna encendida."; false -> "Linterna apagada." })
             return true
         }
         WIFI_BT.find(c)?.let { m ->
@@ -404,7 +407,7 @@ object Comandos {
             val nombre = if (wifi) "WiFi" else "Bluetooth"
             // Android no deja a ninguna app prenderlos sola: hay que abrir el panel
             // Sin preguntar (solo llamadas y WhatsApp piden "sí")
-            responder("Android no me deja cambiar el $nombre solo. Toca la notificación para abrir el panel.")
+            responder("Android no permite cambiar el $nombre directamente. Toca la notificación para abrir el panel.")
             val i = if (wifi) Intent(Settings.Panel.ACTION_WIFI) else Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
             Sistema.ofrecerAjustes(ctx, i, "el panel de $nombre")
             return true
@@ -531,21 +534,21 @@ object Comandos {
         when (accion) {
             "ver" -> {
                 val leido = s.leer()
-                if (leido == null) { responder("No veo texto en la pantalla. Si estás en ULTRON, abre la otra app y pregúntame desde ahí."); return true }
+                if (leido == null) { responder("No hay texto en la pantalla. Si estás en ULTRON, abre la otra app y pregunta desde ahí."); return true }
                 val (app, texto) = leido
-                val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Y hay más." else texto
+                val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Hay más texto." else texto
                 responder("En $app dice: " + corto.replace("\n", ". "))
             }
-            "abajo" -> responder(if (s.scrollAbajo()) "Listo." else "No pude bajarle.")
-            "arriba" -> responder(if (s.scrollArriba()) "Listo." else "No pude subirle.")
+            "abajo" -> responder(if (s.scrollAbajo()) "Listo." else "No se pudo bajar.")
+            "arriba" -> responder(if (s.scrollArriba()) "Listo." else "No se pudo subir.")
             "atras" -> { s.presionarAtras(); responder("Listo.") }
             "picale" -> {
                 val que = mensajeOriginal(original, PICALE.find(c)!!.groupValues[5])
-                responder(if (s.clickPorTexto(que)) "Listo, le piqué a $que." else "No encontré $que en la pantalla.")
+                responder(if (s.clickPorTexto(que)) "Se tocó $que." else "No encontré $que en la pantalla.")
             }
             "escribe" -> {
                 val txt = mensajeOriginal(original, ESCRIBE.find(c)!!.groupValues[2])
-                responder(if (s.escribir(txt)) "Listo, escribí $txt." else "No encontré dónde escribir. Toca la caja de texto y vuelve a pedírmelo.")
+                responder(if (s.escribir(txt)) "Texto escrito: $txt." else "No encontré dónde escribir. Toca el campo de texto y repite el comando.")
             }
         }
         return true
@@ -559,7 +562,7 @@ object Comandos {
         val s = UltronAccessibilityService.instancia
         if (Ajustes.verPantalla && s != null && UltronAccessibilityService.activo(ctx)) return s
         Ajustes.verPantalla = true   // tú lo pediste: al prender ULTRON en Accesibilidad ya queda listo
-        responder("Dame permiso para ver tu pantalla. Toca la notificación y prende ULTRON ver y usar el cel.")
+        responder("Falta el permiso para ver tu pantalla. Toca la notificación y activa ULTRON ver y usar el celular.")
         Sistema.ofrecerAjustes(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
         return null
     }
@@ -587,7 +590,7 @@ object Comandos {
         if (c.matches(IG_ABRE)) { usuario(); if (!UltronAppPermissions.deja("instagram")) return true; Redes.abrirInstagram(ctx, null); return true }
 
         if (c.matches(TT_DM)) {
-            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; responder("TikTok no deja que otras apps manden mensajes. Te abro tu bandeja de TikTok.")
+            usuario(); if (!UltronAppPermissions.deja("tiktok")) return true; responder("TikTok no permite que otras apps envíen mensajes. Abriendo tu bandeja de TikTok.")
             Redes.abrirInboxTikTok(ctx); return true
         }
         (TT_BUSCA.find(c)?.groupValues?.get(3) ?: TT_BUSCA2.find(c)?.groupValues?.get(2))?.let { q ->
@@ -624,7 +627,7 @@ object Comandos {
         fun preguntarArroba(p: String) {
             preguntarCual(p, "Cancelado.") { c, _ ->
                 val u = Redes.limpiarUsuario(c)
-                if (u == null) preguntarArroba("Ese @ no se oye bien. ¿Cuál es el @ de $quien en $red? Puedes decir punto y guion bajo.")
+                if (u == null) preguntarArroba("El @ no se escuchó con claridad. ¿Cuál es el @ de $quien en $red? Puedes decir punto y guion bajo.")
                 else { Redes.guardar(quien, red, u); usar(u, quien) }
             }
         }
@@ -696,7 +699,7 @@ object Comandos {
             when {
                 ev != null -> {
                     avisoExacta(ctx, Tareas.programar(ctx, "alarma", ev.inicio, ev.titulo),
-                        "Listo, alarma para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.")
+                        "Alarma programada para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.")
                     burbujaEvento(ev)
                 }
                 !Calendario.permiso(ctx) && !plan.tieneHora -> responder(Calendario.SIN_PERMISO)
@@ -719,7 +722,7 @@ object Comandos {
             val (ms, cuando) = diaPedido
             val l = Calendario.eventosDe(ms)
             val Cuando = cuando.replaceFirstChar { it.uppercase() }
-            if (l.isEmpty()) responderLocal(if (cuando == "hoy") "Hoy no tienes nada en tu calendario, día libre." else "$Cuando no tienes nada en tu calendario.")
+            if (l.isEmpty()) responderLocal(if (cuando == "hoy") "Hoy no tienes eventos en tu calendario." else "$Cuando no tienes eventos en tu calendario.")
             else {
                 val partes = l.map { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" }
                 val lista = if (partes.size == 1) partes[0] else partes.dropLast(1).joinToString(", ") + " y " + partes.last()
@@ -732,7 +735,7 @@ object Comandos {
             usuario()
             if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
             val e = Calendario.proximoEvento()
-            if (e == null) responderLocal("No tienes nada próximo en tu calendario.") else { responderLocal("Lo que sigue: ${decirEvento(e)}."); burbujaEvento(e) }
+            if (e == null) responderLocal("No tienes eventos próximos en tu calendario.") else { responderLocal("Próximo evento: ${decirEvento(e)}."); burbujaEvento(e) }
             return true
         }
         // ----- ¿Cuándo tengo dentista? -----
@@ -773,14 +776,14 @@ object Comandos {
         val hora = (System.currentTimeMillis() + 30 * 60_000L + cinco - 1) / cinco * cinco
         val cosa = "que revises si $quien ya terminó"
         fun poner(cuando: Long) =
-            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", cuando, cosa), "Listo, te aviso a las ${FechaVoz.decirHora(cuando)} $cosa." + Avisos.pero(ctx))
-        preguntarCual("No puedo ver lo que hace $quien, ${Ajustes.miNombre.ifEmpty { "Sergio" }}, pero si quieres te aviso a las ${FechaVoz.decirHora(hora)} que revises si ya terminó.",
-            siNo = "Va, no te aviso.") { c, o ->
+            avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", cuando, cosa), "Aviso programado a las ${FechaVoz.decirHora(cuando)}: $cosa." + Avisos.pero(ctx))
+        preguntarCual("No tengo acceso a lo que hace $quien, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. ¿Programo un aviso a las ${FechaVoz.decirHora(hora)} para que revises si ya terminó?",
+            siNo = "Aviso no programado.") { c, o ->
             val otra = FechaVoz.entender(o).inicio()
             when {
                 otra != null -> poner(otra)
                 c.matches(SI) -> poner(hora)
-                else -> responder("Va, no te aviso.")
+                else -> responder("Aviso no programado.")
             }
         }
     }
@@ -793,16 +796,16 @@ object Comandos {
         val cosa = Avisos.cosa(plan.titulo, dijoQue = n.startsWith("que ") || n.contains("que " + normalizar(plan.titulo)))
         val titulo = cosa.removePrefix("que ")
         if (!plan.tieneHora) {
-            preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no te lo recuerdo.") { c2, o ->
+            preguntarCual("¿A qué hora lo programo?", siNo = "Recordatorio no programado.") { c2, o ->
                 val extra = if (Regex("^(a las|a la|en |al |dentro de|manana|hoy|el |pasado)").containsMatchIn(c2)) o else "a las $o"
-                if (!FechaVoz.entender(extra).tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: en 10 minutos o a las 5."); return@preguntarCual }
+                if (!FechaVoz.entender(extra).tieneHora) { responderLocal("No entendí la hora. Di por ejemplo: en 10 minutos o a las 5."); return@preguntarCual }
                 recordar(ctx, "$que $extra")
             }
             return
         }
         val cuando = plan.inicio() ?: return
         val exacta = Tareas.programar(ctx, "recordatorio", cuando, cosa)
-        val texto = "Listo, te ${if (cosa.startsWith("que ")) "aviso" else "recuerdo"} $cosa ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}." + Avisos.pero(ctx)
+        val texto = "${if (cosa.startsWith("que ")) "Aviso programado:" else "Recordatorio programado:"} $cosa ${if (plan.exacto != null && cuando - System.currentTimeMillis() < 3 * 3_600_000L) "a las " + FechaVoz.decirHora(cuando) else FechaVoz.decirCuando(cuando)}." + Avisos.pero(ctx)
         if (exacta) responderLocal(texto) else responderLocal("$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
         if (Calendario.permiso(ctx)) Calendario.agregarEvento(titulo, cuando, cuando + 30 * 60_000L, "Recordatorio de ULTRON", -1)?.let { id ->
             burbujaEvento(Calendario.Evento(id, titulo, cuando, cuando + 30 * 60_000L, "", ""))
@@ -812,21 +815,21 @@ object Comandos {
     private fun borrarDelCalendario(e: Calendario.Evento) {
         // Sin preguntar (solo llamadas y WhatsApp piden "sí"): lo borra y te dice cuál fue
         val cuando = if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")
-        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Listo, borré ${e.titulo} $cuando.") }
-        else responderLocal("No pude borrarlo.")
+        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Evento eliminado: ${e.titulo} $cuando.") }
+        else responderLocal("No se pudo eliminar.")
     }
 
     /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
     private fun agregarAlCalendario(ctx: Context, plan: FechaVoz.Plan, alarma: Boolean) {
         val titulo = plan.titulo.ifEmpty { "Evento" }
         if (!plan.tieneHora) {
-            if (plan.dia == null) preguntarCual("¿Para cuándo lo pongo? ¿Hoy, mañana o qué día?", siNo = "Va, no lo puse.") { _, o ->
+            if (plan.dia == null) preguntarCual("¿Para qué día lo programo?", siNo = "No se guardó.") { _, o ->
                 val p = FechaVoz.entender(o)
-                if (!p.tieneHora && p.dia == null) { responderLocal("No te entendí la fecha. Di por ejemplo: mañana a las 5."); return@preguntarCual }
+                if (!p.tieneHora && p.dia == null) { responderLocal("No entendí la fecha. Di por ejemplo: mañana a las 5."); return@preguntarCual }
                 agregarAlCalendario(ctx, FechaVoz.Plan(titulo, p.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = p.diaSemana }, alarma)
-            } else preguntarCual("¿A qué hora lo pongo?", siNo = "Va, no lo puse.") { c2, o ->
+            } else preguntarCual("¿A qué hora lo programo?", siNo = "No se guardó.") { c2, o ->
                 val p = FechaVoz.entender(if (Regex("^(a las|a la|en |al |para las)").containsMatchIn(c2)) o else "a las $o")
-                if (!p.tieneHora) { responderLocal("No te entendí la hora. Di por ejemplo: a las 5."); return@preguntarCual }
+                if (!p.tieneHora) { responderLocal("No entendí la hora. Di por ejemplo: a las 5."); return@preguntarCual }
                 agregarAlCalendario(ctx, FechaVoz.Plan(titulo, plan.dia, p.hh, p.mm, p.exacto).also { it.diaSemana = plan.diaSemana }, alarma)
             }
             return
@@ -836,8 +839,8 @@ object Comandos {
         val id = Calendario.agregarEvento(titulo, inicio, inicio + 3_600_000L, "Lo puso ULTRON", if (alarma) -1 else 15)
         if (id == null) { responderLocal(Calendario.SIN_CALENDARIO); return }
         val cuando = FechaVoz.decirCuando(inicio)
-        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Listo, ya te puse $titulo $cuando en tu calendario con alarma.")
-        else responderLocal("Listo, ya te puse $titulo $cuando en tu calendario, te aviso 15 minutos antes.")
+        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Evento agregado a tu calendario con alarma: $titulo $cuando.")
+        else responderLocal("Evento agregado a tu calendario: $titulo $cuando. Recibirás un aviso 15 minutos antes.")
         burbujaEvento(Calendario.Evento(id, titulo, inicio, inicio + 3_600_000L, "", ""))
     }
 
@@ -871,7 +874,7 @@ object Comandos {
         val t = c.removePrefix("ultron ").trim()
         when {
             t.matches(Regex("^(probar|prueba|prueba la|probar la) alarma( del anti ?robo)?$")) -> {
-                usuario(); responder("Ahí va tu alarma, 5 segundos."); AntiRobo.sonar(ctx, 5)
+                usuario(); responder("Prueba de alarma, 5 segundos."); AntiRobo.sonar(ctx, 5)
             }
             t.matches(Regex("^(probar|prueba|prueba el|probar el) bloqueo$")) -> {
                 usuario()
@@ -882,8 +885,8 @@ object Comandos {
             t.matches(Regex("^(probar|prueba|prueba la|probar la|probar mi) (cara|huella|desbloqueo facial)$")) -> {
                 usuario()
                 if (!AntiRobo.hayPin()) { responder("Primero crea tu PIN en Ajustes, Anti-Robo."); abrirAntiRobo(ctx); return true }
-                if (BloqueoActivity.puedeCara(ctx)) responder("Bloqueo de prueba con cara. Pícale al botón de tu cara o huella; en 20 segundos se quita solo.")
-                else responder("Tu cel no tiene cara ni huella segura registrada, así que solo sale el PIN. Regístrala en Ajustes del cel, Seguridad. En 20 segundos se quita solo.")
+                if (BloqueoActivity.puedeCara(ctx)) responder("Bloqueo de prueba con cara. Toca el botón de tu cara o huella; en 20 segundos se quita solo.")
+                else responder("Tu celular no tiene cara ni huella segura registrada, así que solo sale el PIN. Regístrala en Ajustes del celular, Seguridad. En 20 segundos se quita solo.")
                 AntiRobo.probarBloqueo(ctx, 20)
             }
             t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase de desbloqueo$")) -> {
@@ -893,23 +896,23 @@ object Comandos {
                 usuario(); cambiarFrase(desbloqueo = false)
             }
             t.matches(Regex("^(cambiar|cambiame) (mi |la )?alarma( del anti ?robo)?$|^cambia (mi |la )?alarma del anti ?robo$")) -> {
-                usuario(); responder("Elige tu audio: tu voz, una sirena o el que quieras."); abrirAntiRobo(ctx, elegirAlarma = true)
+                usuario(); responder("Elige tu audio: tu voz, una sirena u otro."); abrirAntiRobo(ctx, elegirAlarma = true)
             }
             t.matches(Regex("^(activa|activar|prende|prender|enciende) (el |mi )?anti ?robo$")) -> {
                 usuario()
                 val falta = faltaAntiRobo()
-                if (falta != null) { responder("Para prender el Anti-Robo me falta $falta. Te abro Ajustes."); abrirAntiRobo(ctx) }
-                else { AntiRobo.activar(ctx); responder("Listo, Anti-Robo prendido. Si te roban, manda ${Ajustes.fraseBloqueo} desde tu número de confianza.") }
+                if (falta != null) { responder("Para activar el Anti-Robo falta $falta. Abriendo Ajustes."); abrirAntiRobo(ctx) }
+                else { AntiRobo.activar(ctx); responder("Anti-Robo activado. Si te roban, manda ${Ajustes.fraseBloqueo} desde tu número de confianza.") }
             }
             t.matches(Regex("^(configura|configurar|configurame) (el |mi )?anti ?robo$")) -> {
                 usuario()
                 val falta = faltaAntiRobo()
-                responder(if (falta == null) "Ya está todo. Ahí puedes cambiar tus frases y tu alarma." else "Te falta $falta. También puedes cambiar tus frases y tu alarma.")
+                responder(if (falta == null) "La configuración está completa. Ahí puedes cambiar tus frases y tu alarma." else "Falta $falta. También puedes cambiar tus frases y tu alarma.")
                 abrirAntiRobo(ctx)
             }
             t.matches(Regex("^(me robaron|me lo robaron|me robaron el cel|me robaron el celular|me robaron mi cel|me robaron mi celular)$")) -> {
                 usuario()
-                responder("Desde tu número de confianza manda ${Ajustes.fraseBloqueo} por SMS o WhatsApp: se bloquea, suena tu alarma y te llega la ubicación. Desde otro cel: ULTRON BLOQUEAR y tu PIN. Y entra a Encontrar mi dispositivo de Google.")
+                responder("Desde tu número de confianza manda ${Ajustes.fraseBloqueo} por SMS o WhatsApp: se bloquea, suena tu alarma y te llega la ubicación. Desde otro celular: ULTRON BLOQUEAR y tu PIN. Y entra a Encontrar mi dispositivo de Google.")
             }
             else -> return false
         }
@@ -927,7 +930,7 @@ object Comandos {
             usuario()
             val habia = Ajustes.apagadoActivo
             Apagado.cancelar(ctx)
-            responder(if (habia) "Listo, ya no te apago el cel." else "No tenías apagado programado.")
+            responder(if (habia) "Apagado programado cancelado." else "No había un apagado programado.")
             return true
         }
         if (t.matches(Regex("^(que|cuales) apagados? (tengo|hay)( programados?)?$|^(tengo|hay) (algun )?apagado( programado)?$"))) {
@@ -952,26 +955,26 @@ object Comandos {
             val cuando = Apagado.proxima(hh, mm, Apagado.HOY)
             if (FechaVoz.decirDia(cuando) == "hoy") "hoy" else "mañana"
         } else Apagado.repetirTexto(repetir)
-        preguntar("¿Te apago tu cel $dia a las ${Apagado.bonita(hh, mm)}?", "Va, no lo programé.") {
+        preguntar("¿Programo el apagado del celular $dia a las ${Apagado.bonita(hh, mm)}?", "Apagado no programado.") {
             Apagado.programar(ctx, hh, mm, repetir)
-            val extra = if (!UltronAccessibilityService.activo(ctx)) " Prende ULTRON ver y usar el cel en Accesibilidad para que le pueda picar a Apagar." else ""
-            responder("Listo, te apago el cel $dia a las ${Apagado.bonita(hh, mm)}. 5 minutos antes te aviso.$extra")
+            val extra = if (!UltronAccessibilityService.activo(ctx)) " Activa ULTRON ver y usar el celular en Accesibilidad para que ULTRON pueda tocar Apagar." else ""
+            responder("Apagado programado $dia a las ${Apagado.bonita(hh, mm)}. Recibirás un aviso 5 minutos antes.$extra")
         }
         return true
     }
 
     private fun cambiarFrase(desbloqueo: Boolean) {
         val cual = if (desbloqueo) "desbloqueo" else "bloqueo"
-        preguntarCual("¿Cuál es tu nueva frase de $cual?", "Va, la dejo igual.") { _, o ->
+        preguntarCual("¿Cuál es tu nueva frase de $cual?", "Sin cambios.") { _, o ->
             val f = AntiRobo.limpiarFrase(o)
             val otra = if (desbloqueo) Ajustes.fraseBloqueo else Ajustes.fraseDesbloqueo
             when {
-                !AntiRobo.fraseValida(f) -> responder("Esa frase está muy corta o muy larga. Usa de 6 a 40 letras.")
+                !AntiRobo.fraseValida(f) -> responder("La frase es muy corta o muy larga. Usa de 6 a 40 letras.")
                 f == otra -> responder("No puede ser igual a tu frase de ${if (desbloqueo) "bloqueo" else "desbloqueo"}.")
                 else -> {
                     if (desbloqueo) Ajustes.fraseDesbloqueo = f else Ajustes.fraseBloqueo = f
                     AntiRobo.registrar("Frase de $cual cambiada")
-                    responder("Listo, tu frase de $cual es $f. Solo jala si la mandas desde tu número de confianza.")
+                    responder("Frase de $cual guardada: $f. Solo funciona desde tu número de confianza.")
                 }
             }
         }
@@ -983,21 +986,21 @@ object Comandos {
             val txt = tramo(original, c, m.groups[3]!!.range)
             if (txt.isBlank()) return@let
             usuario(); Notas.agregar(txt)
-            responder("Listo, ya te apunté: $txt.")
+            responder("Nota guardada: $txt.")
             return true
         }
         if (c.matches(NOTA_LEE)) {
             usuario()
             val l = Notas.todas()
-            responder(if (l.isEmpty()) "No tienes notas apuntadas."
+            responder(if (l.isEmpty()) "No tienes notas guardadas."
                 else "Tienes ${l.size} ${if (l.size == 1) "nota" else "notas"}: " + l.mapIndexed { i, n -> "${i + 1}. ${n.texto}" }.joinToString(", ") + ".")
             return true
         }
         if (c.matches(NOTA_BORRA_TODAS)) {
             usuario()
             val n = Notas.todas().size
-            if (n == 0) responder("No tienes notas apuntadas.")
-            else preguntar("¿Borro todas tus notas? Son $n.", "No las borré.") { Notas.borrarTodas(); responder("Listo, borré todas tus notas.") }
+            if (n == 0) responder("No tienes notas guardadas.")
+            else preguntar("¿Borro todas tus notas? Son $n.", "No se borraron.") { Notas.borrarTodas(); responder("Se borraron todas tus notas.") }
             return true
         }
         NOTA_BORRA.find(c)?.let { m ->
@@ -1005,7 +1008,7 @@ object Comandos {
             val que = m.groupValues[4]
             val nota = Notas.buscar(que).firstOrNull()
             if (nota == null) responder("No tienes ninguna nota de $que.")
-            else preguntar("¿Borro la nota ${nota.texto}?", "No la borré.") { Notas.borrar(nota.id); responder("Listo, borré la nota.") }
+            else preguntar("¿Borro la nota ${nota.texto}?", "No se borró.") { Notas.borrar(nota.id); responder("Nota borrada.") }
             return true
         }
         // ----- Modo foco -----
@@ -1016,15 +1019,15 @@ object Comandos {
             usuario()
             val dnd = Foco.activar(ctx, min)
             val tiempo = if (min % 60 == 0) (if (min == 60) "1 hora" else "${min / 60} horas") else "$min minutos"
-            if (dnd) responder("Listo, modo foco por $tiempo. Solo te aviso si te escribe tu mamá o tu contacto de confianza.")
+            if (dnd) responder("Modo foco activado por $tiempo. Solo recibirás avisos de tu mamá o de tu contacto de confianza.")
             else {
-                responder("Listo, modo foco por $tiempo: solo te aviso de tu mamá o tu contacto de confianza. Para silenciar todo el cel dame permiso de No molestar: toca la notificación.")
+                responder("Modo foco activado por $tiempo: solo recibirás avisos de tu mamá o de tu contacto de confianza. Para silenciar todo el celular falta el permiso de No molestar: toca la notificación.")
                 Sistema.ofrecerAjustes(ctx, Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS), "No molestar")
             }
             return true
         }
         if (c.matches(FOCO_OFF)) {
-            usuario(); Foco.desactivar(ctx); responder("Listo, ya quité modo foco.")
+            usuario(); Foco.desactivar(ctx); responder("Modo foco desactivado.")
             return true
         }
         // ----- Recordatorio por lugar -----
@@ -1032,9 +1035,9 @@ object Comandos {
             if (m.groupValues[1] == "estoy en" || m.groupValues[1] == "este es") return@let   // muy común en plática
             usuario()
             val nombre = tramo(original, c, m.groups[3]!!.range)
-            if (!Lugares.permiso(ctx)) { responder("Prende Ubicación en Ajustes para guardar lugares."); return true }
+            if (!Lugares.permiso(ctx)) { responder("Activa Ubicación en Ajustes para guardar lugares."); return true }
             Lugares.guardarAqui(ctx, nombre) { ok ->
-                responder(if (ok) "Listo, ya sé dónde es $nombre." else "No pude saber dónde estás. Prende el GPS e intenta otra vez.")
+                responder(if (ok) "Ubicación guardada: $nombre." else "No se pudo obtener tu ubicación. Activa el GPS e intenta otra vez.")
             }
             return true
         }
@@ -1055,7 +1058,7 @@ object Comandos {
         }
         if (c.matches(Regex("^(cancela|borra|quita) (los |mis )?recordatorios (por|de) lugar(es)?$"))) {
             usuario(); val n = Lugares.cancelarTodos(ctx)
-            responder(if (n == 0) "No tenías recordatorios por lugar." else "Listo, quité $n.")
+            responder(if (n == 0) "No tenías recordatorios por lugar." else "Recordatorios eliminados: $n.")
             return true
         }
         // ----- Cuestionario -----
@@ -1063,11 +1066,11 @@ object Comandos {
             val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
             usuario()
             if (!Cerebro.puedeCuestionario(ctx)) {
-                responder("Para el cuestionario ocupo el cerebro LISTO. Se descarga en Ajustes, en Cerebro."); return true
+                responder("Para el cuestionario necesito el cerebro LISTO. Se descarga en Ajustes, en Cerebro."); return true
             }
-            responder("Va, te hago 5 preguntas de $tema. Dame tantito para pensarlas.")
+            responder("Preparando 5 preguntas de $tema. Un momento.")
             Cuestionario.generarCuestionario(ctx, tema) { primera ->
-                if (primera == null) responder("No pude armar el cuestionario. Intenta otra vez.")
+                if (primera == null) responder("No se pudo crear el cuestionario. Intenta de nuevo.")
                 else responder("$primera Contesta A, B o C.")
             }
             return true
@@ -1078,22 +1081,22 @@ object Comandos {
             usuario()
             val cuando = Tareas.proxima(hm.first, hm.second, manana = m.groupValues[2].isNotEmpty())
             avisoExacta(ctx, Tareas.programar(ctx, "resumen", cuando, ""),
-                "Listo, te despierto ${FechaVoz.decirCuando(cuando)} con tu resumen: calendario, notas y mensajes.")
+                "Despertador programado ${FechaVoz.decirCuando(cuando)} con tu resumen: calendario, notas y mensajes.")
             return true
         }
         return false
     }
 
     private fun recordarEnLugar(ctx: Context, donde: String, que: String, salir: Boolean) {
-        if (!Lugares.permiso(ctx)) { responder("Prende Ubicación en Ajustes para recordarte cosas por lugar."); return }
-        val aviso = { if (!Lugares.permisoSiempre(ctx)) " Ojo: prende Ubicación todo el tiempo en Ajustes para que jale con el cel guardado." else "" }
+        if (!Lugares.permiso(ctx)) { responder("Activa Ubicación en Ajustes para usar recordatorios por lugar."); return }
+        val aviso = { if (!Lugares.permisoSiempre(ctx)) " Importante: activa Ubicación todo el tiempo en Ajustes para que funcione con el celular guardado." else "" }
         val listo = { lat: Double, lon: Double ->
             Lugares.agregar(ctx, que, donde, lat, lon, salir)
-            responder("Listo, cuando ${if (salir) "salgas de" else "llegues a"} $donde te recuerdo $que." + aviso())
+            responder("Recordatorio guardado. Cuando ${if (salir) "salgas de" else "llegues a"} $donde recibirás: $que." + aviso())
         }
         Lugares.lugarGuardado(donde)?.let { (lat, lon) -> listo(lat, lon); return }
         val pedirDireccion = {
-            preguntarCual("¿Qué lugar es? Dime la dirección. O cuando estés ahí dime: este lugar es $donde.", "Va, no lo puse.") { _, dir ->
+            preguntarCual("¿Qué lugar es? Dime la dirección. O cuando estés ahí dime: este lugar es $donde.", "No se guardó.") { _, dir ->
                 Lugares.buscarDireccion(ctx, dir) { r -> if (r == null) responder("No encontré esa dirección.") else listo(r.first, r.second) }
             }
         }
@@ -1105,15 +1108,15 @@ object Comandos {
 
     /** EscuchaService: batería baja. Pregunta y SOLO apaga la escucha si dices "sí". */
     fun preguntarBateria(ctx: Context, pct: Int) {
-        preguntar("Te queda $pct% de batería, ¿apago la escucha para que te dure? Dime sí o no.", "Va, sigo escuchando.") {
+        preguntar("Te queda $pct% de batería, ¿desactivo la escucha para ahorrar energía? Di sí o no.", "La escucha sigue activa.") {
             Ajustes.segundoPlano = false
             EscuchaService.detener(ctx)
-            responder("Listo, apagué la escucha. Las alarmas y el Anti-Robo siguen.")
+            responder("Escucha desactivada. Las alarmas y el Anti-Robo siguen.")
         }
     }
 
-    private fun faltaNotis() = responder("Prende Leer notificaciones en Ajustes para que te lea los mensajes.")
-    private fun faltaNotisMensajes() = responder("No tengo mensajes nuevos guardados, prende Lectura de notificaciones en Ajustes para que te lea los mensajes.")
+    private fun faltaNotis() = responder("Activa Leer notificaciones en Ajustes para leer tus mensajes.")
+    private fun faltaNotisMensajes() = responder("No hay mensajes nuevos guardados. Activa Lectura de notificaciones en Ajustes para leerlos.")
 
     // ================= Leer mensajes de WhatsApp (solo cuando tú lo pides, nunca inventa) =================
     private val LEER_ULTIMO = Regex("^(leelo|leemelo|lee el mensaje|leeme el mensaje|que dice el mensaje|que me dijo|que me dijeron)$")
@@ -1151,7 +1154,7 @@ object Comandos {
                     todos.size == 1 -> "Sí, tienes 1: " + lista(l)
                     else -> "Sí, tienes ${todos.size}: " + l.dropLast(1).also { it.forEach { m -> m.leido = true } }
                         .joinToString(", ") { it.decir().trimEnd('.') } + " y " + lista(listOf(l.last())) +
-                        (if (todos.size > 3) " Los demás, ábrelos en WhatsApp." else "")
+                        (if (todos.size > 3) " El resto está en WhatsApp." else "")
                 })
                 return true
             }
@@ -1167,8 +1170,8 @@ object Comandos {
         when {
             !NotisService.activo(ctx) -> faltaNotisMensajes()
             msg != null -> { msg.leido = true; responder(msg.decir()) }
-            !UltronAppPermissions.canOpen("whatsapp") -> responder("No veo ningún mensaje nuevo de $nombre.")
-            else -> preguntar("No veo ningún mensaje nuevo de $nombre, ¿quieres que abra WhatsApp?", siNo = "Va, no lo abro.") {
+            !UltronAppPermissions.canOpen("whatsapp") -> responder("No hay mensajes nuevos de $nombre.")
+            else -> preguntar("No hay mensajes nuevos de $nombre, ¿quieres que abra WhatsApp?", siNo = "WhatsApp no se abrió.") {
                 val i = ctx.packageManager.getLaunchIntentForPackage("com.whatsapp")
                 if (i == null) responder("No tienes WhatsApp.") else { Sistema.abrir(ctx, i, "WhatsApp"); responder("Abriendo WhatsApp.") }
             }
@@ -1223,8 +1226,8 @@ object Comandos {
         val n = NotisService.instancia
         val chat = n?.chatDe(nombreDicho)
         if (n != null && chat != null) {
-            preguntar("¿Se lo mando a $nombreDicho?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
-                responder(if (n.contestar(chat, mensaje)) "Ya se lo mandé a $nombreDicho." else "No pude mandarlo desde la notificación.")
+            preguntar("¿Lo envío a $nombreDicho?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
+                responder(if (n.contestar(chat, mensaje)) "Mensaje enviado a $nombreDicho." else "No se pudo enviar desde la notificación.")
             }
             return
         }
@@ -1238,8 +1241,8 @@ object Comandos {
         when {
             // Nunca inventa destinatario: pregunta "¿A quién?" (di "no" para cancelar)
             lista.isEmpty() ->
-                if (Contactos.permiso()) preguntarCual("No tengo a ese contacto. ¿A quién se lo mando?") { _, original -> conContacto(original, usar) }
-                else responder("No tengo a ese contacto. Dame permiso de contactos en Ajustes.")
+                if (Contactos.permiso()) preguntarCual("No encontré ese contacto. ¿A quién lo envío?") { _, original -> conContacto(original, usar) }
+                else responder("No encontré ese contacto. Activa el permiso de contactos en Ajustes.")
             lista.size == 1 -> usar(lista[0])
             else -> {
                 val opciones = lista.take(4)
@@ -1248,7 +1251,7 @@ object Comandos {
                 fun preguntarOtraVez(p: String) {
                     preguntarCual(p) { c, _ ->
                         val elegido = Contactos.elegir(c, opciones)
-                        if (elegido != null) usar(elegido) else preguntarOtraVez("No te entendí. $pregunta")
+                        if (elegido != null) usar(elegido) else preguntarOtraVez("No entendí la respuesta. $pregunta")
                     }
                 }
                 preguntarOtraVez(pregunta)
@@ -1259,7 +1262,7 @@ object Comandos {
     private fun confirmarWhatsApp(ctx: Context, contacto: Contactos.Contacto, mensaje: String) {
         val quien = contacto.nombre
         val numero = contacto.numero
-        preguntar("¿Se lo mando a $quien?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
+        preguntar("¿Lo envío a $quien?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
             val texto = URLEncoder.encode(mensaje, "UTF-8").replace("+", "%20")
             val wa = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$numero?text=$texto")).setPackage("com.whatsapp")
             val env = EnviarService.instancia
@@ -1268,7 +1271,7 @@ object Comandos {
                 env.enviar(quien, mensaje)
             } else {
                 Sistema.abrir(ctx, wa, "WhatsApp")
-                responder("Te dejé el mensaje escrito. Prende el auto-enviar en Ajustes.")
+                responder("El mensaje quedó escrito. Activa el auto-enviar en Ajustes.")
             }
         }
     }
@@ -1281,7 +1284,7 @@ object Comandos {
     }
 
     private fun marcar(ctx: Context, dicho: String, num: String) {
-        preguntar("Esto ocupa abrir el teléfono. ¿Le llamo a $dicho?", "Cancelado.") {
+        preguntar("Esto requiere abrir el teléfono. ¿Le llamo a $dicho?", "Cancelado.") {
             val directo = ctx.checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
             val i = Intent(if (directo) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:$num"))
             responder("Llamando.") { Sistema.abrir(ctx, i, "el teléfono") }
@@ -1292,12 +1295,12 @@ object Comandos {
     private fun controlarMusica(ctx: Context, accion: String) {
         val mc = NotisService.reproductor(ctx)
         if (accion == "cual") {
-            if (!NotisService.activo(ctx)) { responder("Prende Leer notificaciones en Ajustes para que te diga qué suena."); return }
+            if (!NotisService.activo(ctx)) { responder("Activa Leer notificaciones en Ajustes para saber qué se reproduce."); return }
             val md = mc?.metadata
             val titulo = md?.getString(MediaMetadata.METADATA_KEY_TITLE)
             val artista = md?.getString(MediaMetadata.METADATA_KEY_ARTIST)
             responder(when {
-                titulo.isNullOrBlank() -> "No está sonando nada ahorita."
+                titulo.isNullOrBlank() -> "No hay nada en reproducción."
                 artista.isNullOrBlank() -> "Es $titulo."
                 else -> "Es $titulo, de $artista."
             })

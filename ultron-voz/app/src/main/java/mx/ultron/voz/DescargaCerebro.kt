@@ -31,7 +31,7 @@ object DescargaCerebro {
     fun empezar(ctx: Context, m: ModeloCerebro): String? {
         cancelar(ctx)
         val hay = ModeloCerebro.libre(ctx)
-        if (hay < m.espacio) return "No cabe. Necesita ${ModeloCerebro.decirPeso(m.espacio)} libres y tienes ${ModeloCerebro.decirPeso(hay)}."
+        if (hay < m.espacio) return "Espacio insuficiente. Necesita ${ModeloCerebro.decirPeso(m.espacio)} libres y tienes ${ModeloCerebro.decirPeso(hay)}."
         return try {
             val r = DownloadManager.Request(Uri.parse(m.url))
                 .setTitle("Cerebro de ULTRON")
@@ -42,7 +42,7 @@ object DescargaCerebro {
             Ajustes.descargaModelo = m.name
             Ajustes.descargaId = dm(ctx).enqueue(r)
             null
-        } catch (e: Exception) { Log.e("ULTRON", "descarga", e); "No pude empezar la descarga. ¿Está apagado el Administrador de descargas del cel?" }
+        } catch (e: Exception) { Log.e("ULTRON", "descarga", e); "No se pudo iniciar la descarga. ¿Está apagado el Administrador de descargas del celular?" }
     }
 
     fun cancelar(ctx: Context) {
@@ -54,10 +54,10 @@ object DescargaCerebro {
 
     /** Cómo va. También es quien nota que ya acabó, así que se llama seguido mientras se ve la pantalla. Hilo principal. */
     fun avance(ctx: Context): Avance {
-        if (revisando) return Avance(Paso.REVISANDO, 100, "Revisando que llegó completo…")
+        if (revisando) return Avance(Paso.REVISANDO, 100, "Verificando la descarga…")
         if (falla.isNotEmpty()) return Avance(Paso.FALLO, 0, falla)
         if (!activa()) return Avance(if (ModeloCerebro.instalado(ctx) != null) Paso.LISTO else Paso.NADA)
-        val m = modelo() ?: return fallar(ctx, "Algo salió mal. Intenta otra vez.")
+        val m = modelo() ?: return fallar(ctx, "Ocurrió un error. Intenta de nuevo.")
         dm(ctx).query(DownloadManager.Query().setFilterById(Ajustes.descargaId))?.use { c ->
             if (!c.moveToFirst()) return@use
             fun col(n: String) = c.getLong(c.getColumnIndexOrThrow(n))
@@ -66,14 +66,14 @@ object DescargaCerebro {
             val cuanto = "$pct% · ${ModeloCerebro.decirPeso(bajado)} de ${m.pesa}"
             val razon = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
             return when (c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))) {
-                DownloadManager.STATUS_SUCCESSFUL -> { revisar(ctx, m); Avance(Paso.REVISANDO, 100, "Revisando que llegó completo…") }
+                DownloadManager.STATUS_SUCCESSFUL -> { revisar(ctx, m); Avance(Paso.REVISANDO, 100, "Verificando la descarga…") }
                 DownloadManager.STATUS_FAILED -> fallar(ctx, when (razon) {
-                    DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Se llenó tu cel. Borra algo e intenta otra vez."
-                    404, 401, 403 -> "El link del cerebro ya no jala (error $razon). Dile a Claude."
+                    DownloadManager.ERROR_INSUFFICIENT_SPACE -> "Almacenamiento lleno. Libera espacio e intenta de nuevo."
+                    404, 401, 403 -> "El enlace del cerebro ya no funciona (error $razon). ULTRON necesita una actualización."
                     else -> "Se cortó la descarga (error $razon). Intenta otra vez."
                 })
                 DownloadManager.STATUS_PAUSED -> Avance(Paso.ESPERANDO, pct,
-                    if (razon == DownloadManager.PAUSED_QUEUED_FOR_WIFI) "Esperando WiFi (no uso tus datos) · $cuanto" else "Sin internet, espero y le sigo · $cuanto")
+                    if (razon == DownloadManager.PAUSED_QUEUED_FOR_WIFI) "Esperando WiFi (no uso tus datos) · $cuanto" else "Sin internet, la descarga continuará sola · $cuanto")
                 DownloadManager.STATUS_PENDING -> Avance(Paso.ESPERANDO, pct, if (hayInternet(ctx)) "Empezando… conéctate a WiFi" else "Conéctate a WiFi para empezar")
                 else -> Avance(Paso.BAJANDO, pct, cuanto)
             }
@@ -99,7 +99,7 @@ object DescargaCerebro {
                     Ajustes.descargaId = -1
                     Ajustes.sinCerebro = false
                     Ajustes.cerebroNuevo = true
-                } else fallar(ctx, "El archivo llegó dañado. Descárgalo otra vez.")
+                } else fallar(ctx, "El archivo llegó dañado. Descárgalo de nuevo.")
             }
         }.start()
     }

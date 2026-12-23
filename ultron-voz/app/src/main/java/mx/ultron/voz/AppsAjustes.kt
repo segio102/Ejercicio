@@ -24,7 +24,7 @@ class AppsAjustes(private val a: Activity, private val caja: LinearLayout, priva
             setOnCheckedChangeListener { _, on -> cambiar(on) }
         })
         caja.addView(TextView(a).apply {
-            text = "ULTRON solo abre las prendidas. Si no está aquí, no la abre."
+            text = "ULTRON solo abre las activadas. Si no está aquí, no la abre."
             setTextColor(Color.parseColor("#AAAAAA")); textSize = 14f; setPadding(0, (8 * dp).toInt(), 0, 0)
         })
         for (clave in UltronAppPermissions.allowedApps.keys)

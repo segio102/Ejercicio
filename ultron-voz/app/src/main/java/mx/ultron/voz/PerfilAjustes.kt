@@ -32,7 +32,7 @@ class PerfilAjustes(private val a: Activity) {
             a.runOnUiThread {
                 if (bien) FotoUltron.cambio()
                 pintar()
-                aviso(if (bien) "Foto cambiada" else "No pude abrir esa foto. Escoge otra.")
+                aviso(if (bien) "Foto cambiada" else "No se pudo abrir la foto. Elige otra.")
             }
         }.start()
     }

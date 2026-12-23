@@ -112,7 +112,7 @@ object Archivos {
             return comoSeLlama(ctx, uri) ?: nombre
         } catch (e: Exception) { Log.e("ULTRON", "No pude guardar el archivo", e); return null }
     }
-    fun yaQuedo(nombre: String) = "Compa, ya guardé tu archivo $nombre en Descargas"
+    fun yaQuedo(nombre: String) = Tono.di("Archivo $nombre guardado en Descargas", "Compa, ya guardé tu archivo $nombre en Descargas")
 
     // ================= Abrir =================
     class Abierto(val nombre: String, val codigo: String)
@@ -132,10 +132,10 @@ object Archivos {
     fun leer(ctx: Context, u: Uri, como: String? = null): Abierto {
         val nombre = como ?: comoSeLlama(ctx, u) ?: u.lastPathSegment?.substringAfterLast('/') ?: "archivo.txt"
         val b = try { ctx.contentResolver.openInputStream(u)!!.use { i -> val o = java.io.ByteArrayOutputStream(); val t = ByteArray(16_384); while (o.size() <= MAXIMO) { val n = i.read(t); if (n < 0) break; o.write(t, 0, n) }; o.toByteArray() } }
-            catch (e: Exception) { Log.e("ULTRON", "No pude abrir el archivo", e); throw NoSePudo("No pude abrir $nombre, compa.") }
-        if (b.any { it == 0.toByte() }) throw NoSePudo("$nombre no es de texto ni de código, compa. Ese no lo sé leer.")
+            catch (e: Exception) { Log.e("ULTRON", "No pude abrir el archivo", e); throw NoSePudo("No se pudo abrir $nombre.") }
+        if (b.any { it == 0.toByte() }) throw NoSePudo("$nombre no es un archivo de texto ni de código. No se puede leer.")
         val t = String(b, Charsets.UTF_8).let { if ('\uFFFD' in it) String(b, Charsets.ISO_8859_1) else it }.removePrefix("\uFEFF").replace("\r\n", "\n").trim('\n')
-        if (t.isBlank()) throw NoSePudo("$nombre está vacío, compa.")
+        if (t.isBlank()) throw NoSePudo("$nombre está vacío.")
         return Abierto(nombre, t)
     }
 
@@ -181,7 +181,7 @@ object Archivos {
     fun deArchivo(t: String): Pair<String, String>? = CON_ARCHIVO.find(t)?.let { it.groupValues[2] to it.groupValues[3] }
     /** Lo que te cabe pegar: para arreglarlo lo tiene que leer y volver a escribir completo */
     fun cabe(a: Abierto, pide: String, q: Qwen) = a.codigo.length <= q.contexto * if (CAMBIAR.containsMatchIn(normalizar(pide)) || pideAbrir(pide)?.hacer != true) 1.45 else 2.0
-    fun noCabe(a: Abierto) = "Compa, ${a.nombre} tiene ${a.codigo.lines().size} renglones y ULTRON CODE no aguanta tanto de un jalón. Pégame aquí solo el pedazo que falla."
+    fun noCabe(a: Abierto) = "${a.nombre} tiene ${a.codigo.lines().size} líneas y supera el límite de ULTRON CODE. Pega aquí solo el fragmento que falla."
 
     /** Le aclara al cerebro qué hacer con el archivo. En el chat se ve lo que tú escribiste. */
     fun paraElCerebro(t: String): String {

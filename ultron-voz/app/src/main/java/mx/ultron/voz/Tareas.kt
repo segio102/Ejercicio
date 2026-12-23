@@ -72,7 +72,7 @@ object Tareas {
     /** Borra las de ese tipo (o todas). Devuelve cuántas. */
     fun cancelar(ctx: Context, tipo: String?): Int {
         val am = ctx.getSystemService(AlarmManager::class.java)
-        val (fuera, quedan) = lista().partition { tipo == null || it.tipo == tipo }
+        val (fuera, quedan) = lista().partition { if (tipo == null) it.tipo != Negocio.TIPO else it.tipo == tipo }
         for (t in fuera) am.cancel(pi(ctx, t.id))
         guardar(quedan)
         return fuera.size
@@ -92,13 +92,14 @@ object Tareas {
         guardar(lista().filter { it.id != id })
         if (t.tipo == "recordatorio" || t.tipo == "prueba") { avisar(ctx, t, atrasada, alTerminar); return }
         alTerminar()
+        if (t.tipo == Negocio.TIPO) { Negocio.noche(ctx, t.cuando); return }
         // Apagado programado
         if (t.tipo == "apagado_aviso") { if (!atrasada) Apagado.avisoAntes(ctx); return }
         if (t.tipo == "apagado") { if (!atrasada) Apagado.ejecutar(ctx) else if (Ajustes.apagadoRepetir != Apagado.HOY) Apagado.horaDe(Ajustes.apagadoHora)?.let { (hh, mm) -> Apagado.programar(ctx, hh, mm, Ajustes.apagadoRepetir) } else Ajustes.apagadoActivo = false; return }
         // Modo foco: se acabó el tiempo
         if (t.tipo == "foco") {
             Foco.desactivar(ctx)
-            Sistema.notificar(ctx, "🎯 Se acabó el modo foco", "Ya te llegan tus notificaciones normal.")
+            Sistema.notificar(ctx, "🎯 Se acabó el modo foco", "Tus notificaciones vuelven a llegar de forma normal.")
             if (!atrasada) { Historial.agregarEfimero("assistant", "Se acabó el modo foco."); Voz.decir("Se acabó el modo foco.") }
             return
         }
@@ -107,7 +108,7 @@ object Tareas {
             Intent(ctx, AlarmaReceiver::class.java).setAction(AlarmaReceiver.DETENER).putExtra("id", id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val accion = Notification.Action.Builder(null, "DETENER", detener).build()
-        val extra = if (atrasada) " (con el cel apagado)" else ""
+        val extra = if (atrasada) " (con el celular apagado)" else ""
         val (titulo, texto, voz) = when (t.tipo) {
             "alarma" -> Triple("⏰ Alarma$extra", t.texto.ifEmpty { "Es hora." }, "Es hora. " + t.texto)
             // Despertador con resumen: calendario + notas + mensajes de verdad, nunca inventados
@@ -163,13 +164,13 @@ object Resumen {
         val p = StringBuilder("Ya son las ${FechaVoz.decirHora(ahora.timeInMillis)}, buenos días.")
         if (Calendario.permiso(ctx)) {
             val ev = Calendario.eventosDeHoy()
-            if (ev.isEmpty()) p.append(" Hoy no tienes nada en tu calendario.")
-            else p.append(" Hoy tienes ${ev.size} ${if (ev.size == 1) "cosa" else "cosas"} en tu calendario: " +
+            if (ev.isEmpty()) p.append(" Hoy no tienes eventos en tu calendario.")
+            else p.append(" Hoy tienes ${ev.size} ${if (ev.size == 1) "evento" else "eventos"} en tu calendario: " +
                 ev.joinToString(", ") { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" } + ".")
         }
         val notas = Notas.todas()
-        if (notas.isEmpty()) p.append(" No tienes notas apuntadas.")
-        else p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota apuntada" else "notas apuntadas"}: " +
+        if (notas.isEmpty()) p.append(" No tienes notas guardadas.")
+        else p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota guardada" else "notas guardadas"}: " +
             notas.take(5).mapIndexed { i, n -> "${i + 1}, ${n.texto}" }.joinToString(". ") + ".")
         val msgs = NotificacionesService.noLeidos().size
         p.append(if (msgs == 0) " No tienes mensajes sin leer." else " Tienes $msgs ${if (msgs == 1) "mensaje" else "mensajes"} sin leer.")

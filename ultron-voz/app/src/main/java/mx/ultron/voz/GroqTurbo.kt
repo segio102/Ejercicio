@@ -29,8 +29,8 @@ object GroqTurbo {
     private val MODELOS = listOf("openai/gpt-oss-120b", "openai/gpt-oss-20b")
 
     private enum class Motivo(val dicho: String) {
-        SIN_RED("no pude llegar a Groq"), KEY_MALA("Groq dice que tu key no sirve"),
-        CUOTA("se acabó tu cuota de Groq por ahora"), OTRO("Groq no contestó bien")
+        SIN_RED("no hubo conexión con Groq"), KEY_MALA("la key de Groq no es válida"),
+        CUOTA("la cuota de Groq se agotó por ahora"), OTRO("Groq no respondió correctamente")
     }
     private class Falla(val motivo: Motivo) : Exception(motivo.dicho)
 
@@ -68,9 +68,9 @@ object GroqTurbo {
         val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
         if (k.isEmpty()) return "Pega tu key primero."
         Llaves.deOtro(k, "Groq")?.let { return it }
-        if (!k.matches(Regex("[A-Za-z0-9_-]{20,200}"))) return "Esa no parece una key de Groq. Cópiala completa."
+        if (!k.matches(Regex("[A-Za-z0-9_-]{20,200}"))) return "El texto no parece una key de Groq. Cópiala completa."
         val bien = try { caja()?.edit()?.putString("key", k)?.commit() == true } catch (e: Exception) { Log.w("ULTRON", "No guardé la key: ${e.javaClass.simpleName}"); false }
-        if (!bien) return "Tu cel no me dejó guardarla cifrada, así que no la guardé."
+        if (!bien) return "El celular no permitió guardarla cifrada. No se guardó."
         leida = k
         olvidarFallas()
         return null
@@ -162,10 +162,10 @@ object GroqTurbo {
             val r = try { mandar(JSONArray().put(mensaje("user", "Hola")), k, 300); "Groq conectado ✅" }
                 catch (e: Falla) {
                     when (e.motivo) {
-                        Motivo.CUOTA -> "Tu key sirve, pero se acabó tu cuota por ahora. Intenta al rato."
-                        Motivo.KEY_MALA -> "Groq dice que esa key no sirve. Cópiala otra vez."
-                        Motivo.SIN_RED -> "No pude llegar a Groq. Revisa tu internet."
-                        Motivo.OTRO -> "Groq no contestó bien. Intenta al rato."
+                        Motivo.CUOTA -> "La key es válida, pero la cuota se agotó por ahora. Intenta más tarde."
+                        Motivo.KEY_MALA -> "La key no es válida. Cópiala de nuevo."
+                        Motivo.SIN_RED -> "No hubo conexión con Groq. Revisa tu internet."
+                        Motivo.OTRO -> "Groq no respondió correctamente. Intenta más tarde."
                     }
                 }
             main.post { listo(r) }
@@ -204,11 +204,11 @@ object GroqTurbo {
                 val seg = (r.espera ?: 60L).coerceAtLeast(1)
                 pausar(m, seg.coerceAtMost(6 * 3600))      // el chat usa el otro modelo mientras
                 if (vez == 1 || seg > AGUANTO) break
-                for (i in seg downTo 1) { if (!sigue()) throw NoPudo("lo cancelaste"); avisa("Groq me pidió esperar $i segundos... ⏳"); Thread.sleep(1000) }
+                for (i in seg downTo 1) { if (!sigue()) throw NoPudo("lo cancelaste"); avisa("Groq pidió esperar $i segundos..."); Thread.sleep(1000) }
                 avisa("")
             }
         }
-        throw NoPudo(if (foto && motivo == Motivo.OTRO) "Groq no me dejó usar los ojos ahorita" else motivo.dicho)
+        throw NoPudo(if (foto && motivo == Motivo.OTRO) "Groq no puede ver imágenes en este momento" else motivo.dicho)
     }
 
     private fun fallo(m: Motivo): Falla { ultimaFalla = m; return Falla(m) }

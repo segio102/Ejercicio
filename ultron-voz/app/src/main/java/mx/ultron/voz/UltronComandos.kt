@@ -41,9 +41,9 @@ object UltronComandos {
     fun detectar(mensaje: String): String? {
         val m = normalizar(mensaje)
         return when {
-            m.matches(HOLA) -> "Hola ${yo()}, te estaba esperando."
-            m.matches(QUIEN) -> "Soy ULTRON, tu asistente. No necesito internet ni key para pensar."
-            m.matches(GRACIAS) -> "De nada, ${yo()}. Para eso estoy."
+            m.matches(HOLA) -> "Hola, ${yo()}. ¿En qué puedo ayudar?"
+            m.matches(QUIEN) -> "Soy ULTRON, tu asistente. Funciono sin internet y sin key."
+            m.matches(GRACIAS) -> "De nada, ${yo()}."
             m.matches(HORA) -> "Son las " + SimpleDateFormat("h:mm a", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
             m.matches(FECHA) -> "Hoy es " + SimpleDateFormat("EEEE d 'de' MMMM", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
             else -> cuenta(m)
@@ -55,12 +55,12 @@ object UltronComandos {
         detectar(mensaje)?.let { return it }
         val m = normalizar(mensaje)
         return when {
-            m.contains("probando") -> "Sí te escucho, ${yo()}."
-            m.contains(Regex("\\b(como estas|como te va|como andas|que haces)\\b")) -> "Aquí al cien, listo para lo que ocupes."
+            m.contains("probando") -> "Te escucho, ${yo()}."
+            m.contains(Regex("\\b(como estas|como te va|como andas|que haces)\\b")) -> "En funcionamiento y a tu disposición."
             m.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
-                "Puedo mandar WhatsApp, abrir apps, poner alarmas y recordatorios, prender la linterna, controlar la música, hacerte imágenes y videos, y decirte la hora."
+                "Puedo enviar WhatsApp, abrir apps, programar alarmas y recordatorios, encender la linterna, controlar la música, crear imágenes y videos, registrar gastos y decirte la hora."
             m.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
-            else -> if (ModeloCerebro.sePuede()) "Para eso ocupo mi cerebro. Descárgalo en Ajustes, en Cerebro." else "Eso no lo sé, ${yo()}. Dime qué abro o a quién le mando."
+            else -> if (ModeloCerebro.sePuede()) "Para responder eso se necesita el cerebro local. Descárgalo en Ajustes, en Cerebro." else "No tengo esa respuesta, ${yo()}. Puedo abrir apps o enviar mensajes."
         }
     }
 

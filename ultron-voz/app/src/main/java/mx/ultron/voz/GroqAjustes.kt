@@ -30,7 +30,7 @@ class GroqAjustes(private val a: Activity) {
         }
         val probar = a.findViewById<Button>(R.id.btnProbarGroq)
         probar.setOnClickListener {
-            if (campo.text.isNotBlank()) { probado("Primero pícale a Guardar Key."); return@setOnClickListener }
+            if (campo.text.isNotBlank()) { probado("Primero toca Guardar Key."); return@setOnClickListener }
             probar.isEnabled = false
             probado("Probando…")
             GroqTurbo.probar { probar.isEnabled = true; probado(it); pintar() }
@@ -63,7 +63,7 @@ class GroqAjustes(private val a: Activity) {
         if (turbo.isChecked != Ajustes.groqActivo) turbo.isChecked = Ajustes.groqActivo
         estado.text = if (k.isEmpty()) "✗ sin key" else "✓ key guardada (…${k.takeLast(4)}) · " + when {
             !Ajustes.groqActivo -> "turbo apagado"
-            GroqTurbo.activo(a) -> "turbo prendido"
+            GroqTurbo.activo(a) -> "turbo activado"
             else -> "turbo en pausa: ${GroqTurbo.porQueNo(a)}"
         }
     }

@@ -39,7 +39,7 @@ class KeyAjustes(private val a: Activity, private val caja: ViewGroup, private v
         val probar = caja.findViewById<Button>(R.id.btnProbarKey)
         probar.text = "Probar $nombre"
         probar.setOnClickListener {
-            if (campo.text.isNotBlank()) { probado("Primero pícale a Guardar Key."); return@setOnClickListener }
+            if (campo.text.isNotBlank()) { probado("Primero toca Guardar Key."); return@setOnClickListener }
             if (Llaves.de(id).isEmpty()) { probado("Primero guarda tu key."); return@setOnClickListener }
             if (!hayInternet()) { probado("No hay internet para probar."); return@setOnClickListener }
             probar.isEnabled = false

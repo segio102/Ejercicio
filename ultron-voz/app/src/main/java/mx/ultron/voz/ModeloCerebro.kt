@@ -15,11 +15,11 @@ enum class ModeloCerebro(val nombre: String, val quien: String, val url: String,
     LISTO("LISTO", "Gemma 4 E2B, de Google",
         "https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/c6a1202a829ddd234650c1adaebfa7215c935c8b/gemma-4-E2B-it.litertlm",
         2_481_831_936L, "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415", 800_000_000L,
-        "El más inteligente, y el que menos memoria (RAM) gasta."),
+        "El más capaz y el que menos memoria (RAM) usa."),
     LIGERO("CHICO", "LFM2.5 1.2B, de Liquid AI",
         "https://huggingface.co/litert-community/LFM2.5-1.2B-Instruct/resolve/c223e2e7893b9ff418d5bc01a6804379f2e4bc44/LFM2.5-1.2B-Instruct_int8_v0200.litertlm",
         1_248_985_088L, "1daff49ce91983f18e7f55eaa55e61e370ca960435d390dad2d962fb75bc8f30", 10_000_000L,
-        "Solo si no te cabe el otro: se equivoca más y gasta más RAM.");
+        "Solo si no hay espacio para el otro: comete más errores y usa más RAM.");
 
     /** Espacio libre que ocupa para descargarse y funcionar */
     val espacio get() = bytes + extra + 300_000_000L

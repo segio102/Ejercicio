@@ -26,15 +26,15 @@ abstract class ServicioVideo(val id: String, val nombre: String, /** No cobra: s
     protected fun dataUri(f: File) = "data:image/jpeg;base64," + Base64.encodeToString(f.readBytes(), Base64.NO_WRAP)
 
     protected fun json(r: Red.Respuesta): JSONObject {
-        if (r.codigo in 200..299) return try { JSONObject(r.cuerpo) } catch (e: Exception) { throw Falla("$nombre contestó algo raro") }
+        if (r.codigo in 200..299) return try { JSONObject(r.cuerpo) } catch (e: Exception) { throw Falla("$nombre envió una respuesta no válida") }
         Log.w("ULTRON", "$nombre dijo ${r.codigo}")
         val b = r.cuerpo.lowercase()
         throw Falla(when {
-            r.codigo == 401 || r.codigo == 403 -> "tu key de $nombre no sirve"
-            r.codigo == 402 || "credit" in b || "balance" in b || "billing" in b -> "se acabó tu saldo en $nombre"
-            r.codigo == 429 -> "$nombre está lleno ahorita"
+            r.codigo == 401 || r.codigo == 403 -> "la key de $nombre no es válida"
+            r.codigo == 402 || "credit" in b || "balance" in b || "billing" in b -> "el saldo de $nombre se agotó"
+            r.codigo == 429 -> "$nombre está saturado en este momento"
             r.codigo in 400..499 -> "$nombre no aceptó ese video"
-            else -> "$nombre no contestó bien"
+            else -> "$nombre no respondió correctamente"
         }, otro = r.codigo < 500)      // si tronó de su lado, tal vez sí lo empezó
     }
     protected fun post(url: String, h: Map<String, String>, j: JSONObject) = json(Red.postSkill(url, h, j.toString().toByteArray()))
@@ -46,7 +46,7 @@ abstract class ServicioVideo(val id: String, val nombre: String, /** No cobra: s
     }
     protected fun trabajo(o: JSONObject, vararg campos: String): String {
         for (c in campos) o.optString(c).let { if (it.isNotEmpty() && it.matches(Regex("[A-Za-z0-9_.:-]{3,200}"))) return it }
-        throw Falla("$nombre contestó algo raro", otro = false)
+        throw Falla("$nombre envió una respuesta no válida", otro = false)
     }
 }
 
@@ -107,7 +107,7 @@ private object Runway : ServicioVideo("runway", "Runway") {
         val o = ver("$R/tasks/$trabajo", h(key))
         return when (o.optString("status")) {
             "SUCCEEDED" -> Estado(listo = o.optJSONArray("output")?.optString(0) ?: "")
-            "FAILED" -> Estado(falla = if (o.optString("failureCode").startsWith("SAFETY")) "Runway no quiso hacer ese, dímelo de otra forma" else "Runway no pudo hacerlo")
+            "FAILED" -> Estado(falla = if (o.optString("failureCode").startsWith("SAFETY")) "Runway rechazó la solicitud; descríbela de otra forma" else "Runway no pudo hacerlo")
             "CANCELLED" -> Estado(falla = "Runway lo canceló")
             else -> Estado()
         }
@@ -168,8 +168,8 @@ private object Pika : ServicioVideo("pika", "Pika") {
  */
 object SkillVideo {
     val SERVICIOS: List<ServicioVideo> = listOf(Zhipu, Pollinations, Runway, Replicate, Pika)
-    const val SIN_KEY = "Jefe, ponme la API Key de video en Ajustes > Skills > Video y te los genero"
-    const val GENERANDO = "Generando tu video, jefe... 🔥"
+    const val SIN_KEY = "Agrega la API Key de video en Ajustes > Skills > Video para generar videos"
+    const val GENERANDO = "Generando tu video..."
     private const val CADA = 6000L
     private const val PACIENCIA = 15 * 60_000L
     private const val MAXIMO = 300L * 1024 * 1024
@@ -196,14 +196,14 @@ object SkillVideo {
         val con = conKey()
         if (con.isEmpty()) { Comandos.responder(SIN_KEY); return }
         val c = ctx.applicationContext
-        if (!hayInternet(c)) { Comandos.responder("Para el video ocupo internet, jefe, y ahorita no hay."); return }
+        if (!hayInternet(c)) { Comandos.responder("Para crear videos se necesita internet, y en este momento no hay."); return }
         val (seg, que) = duracion(dicho)
         val p = ServicioVideo.Pedido(que, seg, Regex("\\b(horizontal|panoramico|para la tele|para youtube)\\b").containsMatchIn(normalizar(que)), foto?.let { Skills.archivo(it) })
         // Con foto, Pollinations va al final: para usarla hay que subirla a un link suyo
         val orden = if (p.foto != null) con.sortedBy { it === Pollinations } else con
         val mio = ++turno
         Historial.trabajando = GENERANDO
-        Voz.decir("Va, jefe. Generando tu video de ${if (orden[0] === Pika) 5 else seg} segundos.")
+        Voz.decir("Generando tu video de ${if (orden[0] === Pika) 5 else seg} segundos.")
         Skills.hilo.execute { intentar(c, mio, p, foto, orden, ArrayList()) }
     }
 
@@ -222,12 +222,12 @@ object SkillVideo {
                 fallas.add(e.dicho); if (!e.otro && !s.gratis) break
             } catch (e: Exception) {
                 Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}")
-                fallas.add("no pude llegar a ${s.nombre}")
+                fallas.add("no hubo conexión con ${s.nombre}")
                 // Si ya se había mandado, tal vez sí lo está haciendo: no se le pide a otro para no pagar doble
                 if (!s.gratis && e !is java.net.UnknownHostException && e !is java.net.ConnectException) break
             }
         }
-        Skills.main.post { if (mio == turno) terminar(c, "No salió tu video, jefe: ${fallas.joinToString(", y ")}.") }
+        Skills.main.post { if (mio == turno) terminar(c, "No se pudo generar el video: ${fallas.joinToString(", y ")}.") }
     }
 
     private fun lista(o: JSONObject, campo: String) = o.optJSONArray(campo)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
@@ -255,7 +255,7 @@ object SkillVideo {
                     if (e.falla != null) { falla = e.falla; break }
                     if (e.listo != null) {
                         val link = e.listo.replaceFirst("http://", "https://")
-                        if (!link.startsWith("https://")) { falla = "${s.nombre} no me dio el archivo"; break }
+                        if (!link.startsWith("https://")) { falla = "${s.nombre} no entregó el archivo"; break }
                         val tmp = Skills.nuevo("video", "tmp")
                         val r = try { Red.bajar(link, s.paraBajar(key), tmp, MAXIMO, 60_000) } catch (x: IOException) { tmp.delete(); throw x }
                         if (r.codigo in 200..299 && tmp.length() > 1000) { val mp4 = File(tmp.path.removeSuffix("tmp") + "mp4"); if (tmp.renameTo(mp4)) { f = mp4; break } }
@@ -280,15 +280,15 @@ object SkillVideo {
                 if (mio != turno) { video?.delete(); return@post }
                 if (video == null && falla == null) {       // ni sí ni no: se queda apuntado
                     Historial.trabajando = null
-                    Skills.alCallar { Comandos.responder("${s.nombre} sigue haciendo tu video, jefe. Ábreme al rato y lo reviso.") }
+                    Skills.alCallar { Comandos.responder("${s.nombre} sigue generando tu video. Abre ULTRON más tarde para revisarlo.") }
                     return@post
                 }
                 Ajustes.videoPendiente = ""
-                if (video == null) { terminar(c, "No salió tu video, jefe: ${fallas.joinToString(", y ")}."); return@post }
+                if (video == null) { terminar(c, "No se pudo generar el video: ${fallas.joinToString(", y ")}."); return@post }
                 Historial.trabajando = null
                 Historial.agregarMedia("assistant", o.optString("que").ifEmpty { "Tu foto animada" }, video.name)
-                Skills.avisar(c, "Tu video está listo 🔥", o.optString("que"))
-                Skills.alCallar { Comandos.responder(if (guardado) "Tu video está listo, jefe. Ya está en tu Galería, en ULTRON, Videos." else "Tu video está listo, jefe.") }
+                Skills.avisar(c, "Tu video está listo", o.optString("que"))
+                Skills.alCallar { Comandos.responder(if (guardado) "Tu video está listo. Se guardó en tu Galería, en ULTRON, Videos." else "Tu video está listo.") }
             }
         }
     }

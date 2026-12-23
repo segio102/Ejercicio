@@ -80,7 +80,7 @@ class ChatMedia(private val a: Activity) {
         }
         val w = if (mia) ancho * 55 / 100 else ancho
         if (!f.exists()) {
-            caja.addView(texto(if (mia) "🖼 Foto" else "Ya no está en el chat. Búscala en tu Galería, carpeta ULTRON.", "#888888", 14f))
+            caja.addView(texto(if (mia) "🖼 Foto" else "La imagen ya no está en el chat. Búscala en tu Galería, carpeta ULTRON.", "#888888", 14f))
             return caja
         }
         val marco = FrameLayout(a).apply { setBackgroundColor(Color.parseColor("#0A0000")); redondear(this) }
@@ -148,7 +148,7 @@ class ChatMedia(private val a: Activity) {
         val c = a.applicationContext
         Skills.hilo.execute {
             val bien = Galeria.guardar(c, f, video)
-            Skills.main.post { Toast.makeText(c, if (!bien) "No pude guardarlo" else if (video) "Está en tu Galería, en ULTRON > Videos" else "Está en tu Galería, en ULTRON", Toast.LENGTH_LONG).show() }
+            Skills.main.post { Toast.makeText(c, if (!bien) "No se pudo guardar" else if (video) "Está en tu Galería, en ULTRON > Videos" else "Está en tu Galería, en ULTRON", Toast.LENGTH_LONG).show() }
         }
     }
 
@@ -177,7 +177,7 @@ class ChatMedia(private val a: Activity) {
         val marco = FrameLayout(a).apply { addView(v, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER)) }
         val d = pantalla(marco) { v.stopPlayback(); EscuchaService.instancia?.reanudar() }
         v.setMediaController(MediaController(a).apply { setAnchorView(v) })
-        v.setOnErrorListener { _, _, _ -> Toast.makeText(a, "Tu cel no pudo abrir ese video. Búscalo en tu Galería.", Toast.LENGTH_LONG).show(); d.dismiss(); true }
+        v.setOnErrorListener { _, _, _ -> Toast.makeText(a, "Tu celular no pudo abrir ese video. Búscalo en tu Galería.", Toast.LENGTH_LONG).show(); d.dismiss(); true }
         v.setOnPreparedListener { it.isLooping = true }
         v.setVideoPath(f.path)
         v.start()

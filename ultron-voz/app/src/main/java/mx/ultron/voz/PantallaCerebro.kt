@@ -12,7 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 
-/** "ULTRON no tiene cerebro todavía": elegir, descargar y ver cómo va. Sale en vez del chat. */
+/** "El cerebro de ULTRON no está instalado": elegir, descargar y ver cómo va. Sale en vez del chat. */
 class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, private val conQwen: (Qwen) -> Unit, private val sinCerebro: () -> Unit) {
     private val dp = a.resources.displayMetrics.density
     /** Los de voz son aparte del Qwen. En gama baja no se ofrece el que no aguanta: con 4 GB solo Gemma (1.3 GB de RAM), con menos ninguno. */
@@ -48,9 +48,9 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
 
     private fun armar(bajando: Boolean, revisando: Boolean, aviso: String) {
         caja.removeAllViews(); barra = null; como = null
-        txt("ULTRON no tiene cerebro todavía", 25f, "#FF2A2A", negrita = true, arriba = 4)
+        txt("El cerebro de ULTRON no está instalado", 25f, "#FF2A2A", negrita = true, arriba = 4)
         if (!ModeloCerebro.sePuede()) {
-            txt("Tu cel es de 32 bits y el cerebro solo corre en los de 64. ULTRON sí jala sin cerebro: abre apps, manda WhatsApp, pone alarmas y contesta lo básico.", 17f, "#DDDDDD")
+            txt("Tu celular es de 32 bits y el cerebro solo funciona en los de 64. Sin él, ULTRON abre apps, envía WhatsApp, programa alarmas y responde lo básico.", 17f, "#DDDDDD")
             boton("USAR MODO SIN CEREBRO", "#FF1A1A", 64) { sinCerebro() }
             return
         }
@@ -64,30 +64,30 @@ class PantallaCerebro(private val a: Activity, private val caja: LinearLayout, p
                 progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#552222"))
             }.also { caja.addView(it, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (28 * dp).toInt()).apply { topMargin = (22 * dp).toInt() }) }
             como = txt("", 17f, arriba = 6)
-            txt("Déjalo en WiFi. Puedes salirte de ULTRON, sigue solo.", 14f, "#AAAAAA")
+            txt("Mantén el WiFi activo. Puedes salir de ULTRON: la descarga continúa.", 14f, "#AAAAAA")
             if (!revisando) boton("Cancelar descarga", "#330000", 52) { DescargaCerebro.cancelar(a); pintar() }
         } else {
-            if (baja && deVoz.isNotEmpty()) txt("O el de siempre, para platicar con la voz:", 15f, "#DDDDDD", arriba = 22)
+            if (baja && deVoz.isNotEmpty()) txt("O el cerebro local, para conversar por voz:", 15f, "#DDDDDD", arriba = 22)
             for (x in deVoz) opcion(x)
             if (aviso.isNotEmpty()) txt("⚠️ $aviso", 15f, "#FFB74D")
             if (deVoz.isNotEmpty()) boton("DESCARGAR CEREBRO", if (baja) "#550000" else "#FF1A1A", 68) { error = DescargaCerebro.empezar(a, elegido) ?: ""; pintar() }
             if (!baja) { qwen() }
         }
-        txt("No necesita key. No se conecta a internet. Todo se queda en tu cel.", 14f, "#AAAAAA")
+        txt("No necesita key. No se conecta a internet. Todo se queda en tu celular.", 14f, "#AAAAAA")
         boton("USAR MODO SIN CEREBRO", "#330000", 56) { sinCerebro() }
     }
 
     /** Los 3 cerebros de ULTRON CODE */
     private fun qwen() {
         txt("Descargar ULTRON CODE", 20f, negrita = true, arriba = 22)
-        txt("El de tu cel: sin internet y bueno para código.", 15f, "#DDDDDD", arriba = 2)
+        txt("Dentro de tu celular: sin internet y para código.", 15f, "#DDDDDD", arriba = 2)
         for (q in ElegirCerebro.TODOS) boton(ElegirCerebro.letrero(a, q), ElegirCerebro.color(a, q), 66) { conQwen(q) }
         txt(Cerebro7B.consejo(a), 15f, "#DDDDDD")
     }
 
     private fun opcion(x: ModeloCerebro) {
         val si = x == elegido
-        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  el bueno para ti" else ""
+        val nota = if (x == ModeloCerebro.recomendado(a)) "  ·  recomendado" else ""
         caja.addView(TextView(a).apply {
             text = "${if (si) "◉" else "○"}  ${x.nombre} · ${x.pesa}$nota\n${x.para}\nEs ${x.quien}. Necesita ${ModeloCerebro.decirPeso(x.espacio)} libres."
             textSize = 15f; setTextColor(Color.parseColor(if (si) "#FFFFFF" else "#BBBBBB"))

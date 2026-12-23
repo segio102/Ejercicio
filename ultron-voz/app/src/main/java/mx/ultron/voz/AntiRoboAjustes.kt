@@ -46,7 +46,7 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
             val falta = when {
                 !AntiRobo.hayPin() -> "Primero crea tu PIN de ULTRON."
                 !MiVoz.entrenada() -> "Primero entrena tu voz en MI VOZ."
-                Ajustes.contactoConfianza.isBlank() -> "Primero pon tu contacto de confianza."
+                Ajustes.contactoConfianza.isBlank() -> "Primero agrega tu contacto de confianza."
                 else -> null
             }
             if (falta != null) { v.isChecked = false; aviso(falta); return@setOnCheckedChangeListener }
@@ -73,11 +73,11 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
         caja.addView(num)
         boton("Guardar contacto") {
             val n = num.text.toString().filter { it.isDigit() || it == '+' }
-            if (n.length < 10) { aviso("Pon un número de 10 dígitos."); return@boton }
+            if (n.length < 10) { aviso("Escribe un número de 10 dígitos."); return@boton }
             Ajustes.contactoConfianza = n; aviso("Contacto guardado"); pintar()
         }
         // ----- Tus frases -----
-        caja.addView(txt("Tu frase de BLOQUEO (solo jala si la mandas desde tu número de confianza):", "#FFFFFF", 15f))
+        caja.addView(txt("Tu frase de BLOQUEO (solo funciona si la mandas desde tu número de confianza):", "#FFFFFF", 15f))
         val fb = EditText(a).apply { setText(Ajustes.fraseBloqueo); setTextColor(Color.WHITE); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS }
         caja.addView(fb)
         caja.addView(txt("Tu frase de DESBLOQUEO:", "#FFFFFF", 15f))
@@ -94,9 +94,9 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
 
         // ----- Tu alarma -----
         caja.addView(txt("Alarma: " + if (AntiRobo.tieneAlarmaPropia(a)) "🎵 tu audio" else "🚨 sirena de ULTRON", "#FFFFFF", 15f))
-        boton("Elegir mi alarma (mi voz, sirena o la que quiera)") { elegirAlarma() }
+        boton("Elegir mi alarma (mi voz, sirena u otro audio)") { elegirAlarma() }
         if (AntiRobo.tieneAlarmaPropia(a)) boton("Usar la sirena de ULTRON") {
-            java.io.File(a.filesDir, "alarma_personalizada.mp3").delete(); aviso("Listo, vuelve la sirena de ULTRON"); pintar()
+            java.io.File(a.filesDir, "alarma_personalizada.mp3").delete(); aviso("Sirena de ULTRON restablecida"); pintar()
         }
         caja.addView(Switch(a).apply {
             text = "Que la alarma diga \"Este celular es de ULTRON\""; setTextColor(Color.WHITE); textSize = 15f
@@ -109,13 +109,13 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
             AntiRobo.probarBloqueo(a)
         }
         caja.addView(txt((if (UltronAccessibilityService.activo(a)) "✓" else "✗") +
-            " Para que no se pueda salir del bloqueo con Inicio, Recientes o la barra, prende \"ULTRON ver y usar el cel\" en Accesibilidad (PERMISOS). Sin eso, la pantalla de PIN regresa en 2 segundos.", "#CCCCCC"))
+            " Para que no se pueda salir del bloqueo con Inicio, Recientes o la barra, activa \"ULTRON ver y usar el celular\" en Accesibilidad (PERMISOS). Sin eso, la pantalla de PIN regresa en 2 segundos.", "#CCCCCC"))
         boton("Encontrar mi dispositivo (Google)") {
             try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AntiRobo.ENCONTRAR))) } catch (_: Exception) { aviso("No encontré navegador.") }
         }
-        caja.addView(txt("Si te roban, desde tu número de confianza manda \"${Ajustes.fraseBloqueo}\" (SMS o WhatsApp): se bloquea, suena tu alarma sin parar y te llega la ubicación. Para quitarlo manda \"${Ajustes.fraseDesbloqueo}\". Desde cualquier otro cel: ULTRON BLOQUEAR + tu PIN (también ULTRON UBICACION, ULTRON SONAR, ULTRON DESBLOQUEAR + PIN). Sin tu número o sin el PIN correcto no hace nada."))
-        caja.addView(txt("Si cambian la SIM se bloquea solo. Al prender el cel pide el PIN de ULTRON. No toma fotos, no borra nada y no impide apagar."))
-        caja.addView(txt("Esta protección es para tu propio celular. Usa Encontrar mi dispositivo de Google como respaldo (ahí se borra el cel si hace falta).", "#FFB74D"))
+        caja.addView(txt("Si te roban, desde tu número de confianza manda \"${Ajustes.fraseBloqueo}\" (SMS o WhatsApp): se bloquea, suena tu alarma sin parar y te llega la ubicación. Para quitarlo manda \"${Ajustes.fraseDesbloqueo}\". Desde cualquier otro celular: ULTRON BLOQUEAR + tu PIN (también ULTRON UBICACION, ULTRON SONAR, ULTRON DESBLOQUEAR + PIN). Sin tu número o sin el PIN correcto no hace nada."))
+        caja.addView(txt("Si cambian la SIM se bloquea solo. Al encender el celular pide el PIN de ULTRON. No toma fotos, no borra nada y no impide apagar."))
+        caja.addView(txt("Esta protección es para tu propio celular. Usa Encontrar mi dispositivo de Google como respaldo (ahí se borra el celular si hace falta).", "#FFB74D"))
 
         caja.addView(txt("REGISTRO DE INTENTOS", "#FF5555", 15f))
         val reg = AntiRobo.registro()
@@ -140,8 +140,8 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
                     while (true) { val n = inp.read(buf); if (n <= 0) break; total += n; if (total > 15_000_000) break; out.write(buf, 0, n) }
                 }
             }
-            if (total > 15_000_000 || total == 0L) { dest.delete(); aviso("Ese audio está muy grande o vacío (máximo 15 MB).") }
-            else { AntiRobo.registrar("Alarma cambiada"); aviso("Listo, esa es tu alarma. Pícale Probar alarma.") }
+            if (total > 15_000_000 || total == 0L) { dest.delete(); aviso("El audio está vacío o es muy grande (máximo 15 MB).") }
+            else { AntiRobo.registrar("Alarma cambiada"); aviso("Alarma guardada. Toca Probar alarma.") }
         } catch (_: Exception) { aviso("No pude usar ese audio.") }
         pintar()
     }
@@ -152,7 +152,7 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
             .filter { a.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
         if (faltan.isNotEmpty()) a.requestPermissions(faltan.toTypedArray(), 7)
         else if (Build.VERSION.SDK_INT >= 29 && a.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) != PackageManager.PERMISSION_GRANTED)
-            aviso("En PERMISOS activa \"Ubicación todo el tiempo\" para mandar tu ubicación con el cel guardado.")
+            aviso("En PERMISOS activa \"Ubicación todo el tiempo\" para mandar tu ubicación con el celular guardado.")
     }
 
     // ================= PIN =================
@@ -170,7 +170,7 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
         pedirTexto("PIN nuevo de ULTRON") { p1 ->
             if (!AntiRobo.pinValido(p1)) { aviso("El PIN es de 4 a 6 números."); return@pedirTexto }
             pedirTexto("Confírmalo") { p2 ->
-                if (p1 != p2) { aviso("No coinciden. Intenta otra vez."); return@pedirTexto }
+                if (p1 != p2) { aviso("No coinciden. Intenta de nuevo."); return@pedirTexto }
                 AntiRobo.guardarPin(p1)
                 AntiRobo.registrar("PIN creado/cambiado")
                 aviso("PIN guardado ✓"); pintar()
@@ -183,7 +183,7 @@ class AntiRoboAjustes(private val a: Activity, private val caja: LinearLayout) {
         pedirTexto("PIN actual") { viejo ->
             if (!AntiRobo.pinCorrecto(viejo)) { AntiRobo.intentoFallido(a, "PIN incorrecto al cambiar PIN"); aviso("PIN incorrecto. Intento registrado."); pintar(); return@pedirTexto }
             if (!MiVoz.entrenada()) { nuevoPin(); return@pedirTexto }
-            verificarVoz(1, MiVoz.UMBRAL) { ok -> if (ok) nuevoPin() else aviso("Esa no es la voz de mi jefe.") }
+            verificarVoz(1, MiVoz.UMBRAL) { ok -> if (ok) nuevoPin() else aviso("Voz no reconocida.") }
         }
     }
 

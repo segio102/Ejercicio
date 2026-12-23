@@ -53,7 +53,7 @@ object Ajustes {
         set(v) = put("codigo_fish", v.trim())
 
     // ===== Cerebro en el cel =====
-    /** Creatividad: 0 = serio, 1 = normal, 2 = loco */
+    /** Creatividad: 0 = mínima, 1 = normal, 2 = máxima. Al máximo, ULTRON habla relajado (Tono) */
     var creatividad: Int
         get() = p.getInt("creatividad", 1)
         set(v) = p.edit().putInt("creatividad", v.coerceIn(0, 2)).apply()
@@ -61,6 +61,10 @@ object Ajustes {
     var groqActivo: Boolean
         get() = p.getBoolean("groq_activo", false)
         set(v) = p.edit().putBoolean("groq_activo", v).apply()
+    /** Modo Negocio (JSON): el plan y lo de cada día. commit: que quede aunque cierres la app en ese momento. */
+    var negocio: String
+        get() = s("negocio", "{}")
+        set(v) { p.edit().putString("negocio", v).commit() }
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
     // ===== Cerebro local (Qwen) =====
     /** Con cuál Qwen piensa el chat local: Q15, Q3, Q4 o Q7 */

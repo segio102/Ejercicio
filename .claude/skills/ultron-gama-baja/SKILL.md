@@ -34,12 +34,13 @@ Todos Q4_K_M, de Hugging Face. De dónde sale cada uno: skill cerebro-local-ultr
 - El 3B se quitó de la lista. Si alguien ya lo tenía, sigue jalando como "ligero".
 
 ## Lo que se ve
-El botón "Descargar ULTRON CODE" abre los tres: LIGERO, MEDIANO y COMPLETO, con lo que pesa cada uno. El que le conviene a ese cel va en rojo fuerte. Abajo: "Tu cel tiene X GB de RAM, te recomiendo el cerebro mediano, compa". Ya con uno puesto, se cambia con el botón ⚙️ de ULTRON CODE.
+El botón "Descargar ULTRON CODE" abre los tres: LIGERO, MEDIANO y COMPLETO, con lo que pesa cada uno. El que le conviene a ese cel va en rojo fuerte. Abajo: "Tu celular tiene X GB de RAM. Cerebro recomendado: mediano". Ya con uno puesto, se cambia con el botón ⚙️ de ULTRON CODE.
 
 ## Lo que dice
-- Gama baja: "Compa, vi que tu cel tiene 3GB, te puse el cerebro ligero para que no se trabe. Jala sin internet igual."
-- Insiste con el 7B en 4 GB o menos (o con el 4B en 3 GB o menos): "Compa, tu cel no aguanta el 7B, se te va a trabar. Mejor baja el ligero." Y no lo baja.
-- Pide algo pesado: "Compa, eso mejor lo hacemos con el cerebro online, tu 1.5B no aguanta eso."
+Con la Creatividad al máximo lo dice relajado, con "compa" (`Tono.kt`). Si no, así:
+- Gama baja: "Tu celular tiene 3 GB de RAM. Se activó el cerebro ligero para mantener el rendimiento. Funciona sin internet."
+- Insiste con el 7B en 4 GB o menos (o con el 4B en 3 GB o menos): "La RAM de este celular no es suficiente para el 7B. Descarga el ligero." Y no lo baja.
+- Pide algo pesado: "Esa tarea supera la capacidad del cerebro 1.5B. Usa ULTRON con internet."
 
 ## Con la voz
 "modo gama baja", "baja el cerebro ligero", "baja el cerebro mediano", "baja el cerebro completo", "usa el cerebro ligero", "usa el cerebro mediano", "usa el cerebro completo", "quita el modo gama baja".
