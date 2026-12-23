@@ -10,11 +10,22 @@ Internet solo se ocupa para bajarlos; después jalan sin internet.
 
 ## Regla #1: TÚ ELIGES CUÁLES INSTALAR, NUNCA ASUMAS
 - NUNCA instales todos a huevo.
-- SIEMPRE pregunta primero: "Compa, ¿cuáles quieres instalar? ¿1 y 2, 3 y 4, o solo el de código?"
+- ANTES de preguntar, checa cuáles ya tiene (Paso 1). Luego pregunta según lo que salga.
 - Cuando te diga cuáles, instala SOLO esos, con `&` para que se bajen a la vez.
 - NUNCA mezcles parejas al usarlos: si usas pesado los 2 son pesados, si usas ligero los 2 son ligeros. Solo se puede mezclar si el usuario lo pidió así.
 
-## Catálogo: elige cuáles instalar
+## Paso 1: checa cuáles ya tiene
+```bash
+ollama list
+```
+Compara la columna NAME con los 4 del catálogo:
+
+- **Tiene uno o más:** enséñale SOLO esos, con su número y nombre, y pregunta: "Compa, ya tienes estos: … ¿Cuál quieres usar?" No le enseñes los que le faltan ni le ofrezcas bajar otros, a menos que él lo pida.
+- **No tiene ninguno:** enséñale los 4 y pregunta: "Compa, ¿cuáles quieres instalar? ¿1 y 2, 3 y 4, o solo el de código?"
+- **`ollama` no existe:** no tiene ninguno. Enséñale los 4 y dile que primero baje Ollama de ollama.com. No lo instales sin su permiso.
+- **Sale error de conexión:** Ollama está apagado, eso no quiere decir que no tenga. Dile que lo abra y vuelve a checar.
+
+## Catálogo: los 4 que hay
 - [ ] 1. Platicar Pesado: `qwen3:32b` - 20GB - 32GB RAM
 - [ ] 2. Código Pesado: `qwen3-coder:30b` - 19GB - 32GB RAM
 - [ ] 3. Platicar Ligero: `qwen2.5:7b` - 4.7GB - 8GB RAM
@@ -29,8 +40,7 @@ La RAM es para usar uno a la vez. Los pesados no caben en 16GB: el puro archivo 
 | LIGERA (8GB RAM o más) | `qwen2.5:7b` | `qwen2.5-coder:7b` | ~10GB |
 
 ## Antes de bajar
-1. `ollama --version`. Si no está, dile que lo baje de ollama.com. No lo instales sin su permiso.
-2. Revisa la RAM y el disco libre. Si lo que eligió no cabe, díselo y que él decida.
+Revisa la RAM y el disco libre. Si lo que eligió no cabe, díselo y que él decida.
 
 ## Cómo bajar los que elija, a la vez
 ```bash
