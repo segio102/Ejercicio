@@ -143,6 +143,7 @@ object ChatLocal {
 
     /** El último código que te dio y lo que le habías pedido */
     private fun ultimoCodigo(c: Context): Pair<ChatMedia.Parte, String>? {
+        Nvidia.ultimoCodigo(c)?.let { return it }
         val l = HistorialLocal.todos(c)
         for (i in l.indices.reversed()) if (l[i].rol != "user") {
             val p = ChatMedia.partes(l[i].texto).filter { it.codigo }.maxByOrNull { it.texto.length } ?: continue
@@ -287,6 +288,7 @@ object ChatLocal {
 
     /** true = era de esto */
     fun comando(ctx: Context, c: String, original: String): Boolean {
+        if (Nvidia.haceArchivo(ctx, original)) return false
         val usuario = { Historial.agregar("user", original, local = true) }
         val hay = Cerebro7B.instalado(ctx)
         val m = ABRE.find(c)

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Mete las skills Canva, NVIDIA y Modo Negocio con gráficas, y el rescate de la key vieja de Groq, en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
-# Solo cambia: Comandos, MainActivity, Ajustes, AjustesActivity, Cerebro y ChatLocal (llamadas sueltas), el manifest (la pantalla y la versión) y agrega un dex con Canva, KeyVieja y Nvidia.
+# Solo cambia: Comandos, MainActivity, Ajustes, AjustesActivity, Cerebro, ChatLocal, Cerebro7B, Panel7B, Rescate, UltronComandos, CerebroAjustes y ManualActivity (llamadas sueltas), el manifest (la pantalla y la versión) y agrega un dex con Canva, KeyVieja y Nvidia.
 # Uso: canva.sh BASE.apk SALIDA.apk   (primero corre build-local.sh: de ahí salen las clases de Canva)
 set -e
 BASE=$(realpath "$1"); SALE=$(realpath -m "$2"); AQUI=$(cd "$(dirname "$0")/.." && pwd)
@@ -61,12 +61,25 @@ ogroq(b,r'\.method public final cual\([^\n]*\n\s*\.locals \d+\n\s*(?:\.line \d+\
 cambia(a,r'    const-string (\w+), "TURBO GROQ"\n',lambda m:S(m[1])+'    invoke-virtual {%s}, %s->letrero()%s\n\n    move-result-object %s\n'%(m[1],N,T,m[1]))
 entrada(a,' pintarPuntito()V',S('v0')+'    invoke-virtual {v0}, %s->cambioLetrero()Z\n\n    move-result v0\n\n    if-eqz v0, :nvidia_no\n\n    const/4 v0, 0x0\n\n    iput-object v0, p0, Lmx/ultron/voz/MainActivity;->cerebroVisto:Lmx/ultron/voz/Cerebro$Cual;\n\n    :nvidia_no\n'%N)
 cambia(glob.glob(u+'/smali*/mx/ultron/voz/AjustesActivity.smali')[0],r'(const-string v3, "tavily"\n(?:(?!\.end method).*\n)*?    invoke-direct/range \{v0 \.\. v8\}, Lmx/ultron/voz/KeyAjustes;-><init>[^\n]*\n)(\s*const p1,)',lambda m:m[1]+'\n'+S('p1')+'    invoke-virtual {p1, p0}, %s->ajustes(Landroid/app/Activity;)V\n\n'%N+(S('p1')+'    invoke-virtual {p1, p0}, %s->ajustes(Landroid/app/Activity;)V\n'%N).replace('Nvidia','Jornada')+m[2])
+# Con la key de NVIDIA no se pide descargar ULTRON CODE, y sin internet se queda en pausa
+v=lambda n:glob.glob(u+'/smali*/mx/ultron/voz/'+n+'.smali')[0]
+cambia(a,r'(->letrero\(\)Ljava/lang/String;\n\s*move-result-object \w+\n\s*)const-string (\w+), "#2ECC71"\n',lambda m:m[1]+S(m[2]).lstrip()+'    invoke-virtual {%s}, %s->color()%s\n\n    move-result-object %s\n'%(m[2],N,T,m[2]))
+entrada(v('Cerebro7B'),' getPRIMERO()'+T,da('p0','enVezDeCode()'+T,'return-object v0').replace('{v0, p0}','{v0}'))
+P='Lkotlin/Pair;'
+entrada(v('ChatLocal'),' ultimoCodigo(%s)%s'%(X,P),da('p1','ultimoCodigo(%s)%s'%(X,P),'return-object v0'))
+entrada(v('ChatLocal'),' comando(%s%s%s)Z'%(X,T,T),(S('v0')+'    move-object/from16 v1, p1\n\n    move-object/from16 v2, p3\n\n    invoke-virtual {v0, v1, v2}, %s->haceArchivo(%s%s)Z\n\n    move-result v0\n\n    if-eqz v0, :nvidia_no\n\n    const/4 v0, 0x0\n\n    return v0\n\n    :nvidia_no\n'%(N,X,T)))
+def estatico(f,texto,metodo): cambia(v(f),r'    const-string (\w+), "'+re.escape(texto)+r'[^"]*"\n',lambda m:m[0]+'\n    invoke-static {%s}, %s->%s(%s)%s\n\n    move-result-object %s\n'%(m[1],N,metodo,T,T,m[1]))
+estatico('UltronComandos','Para responder eso se necesita el cerebro local.','sinDescargar'); estatico('Cerebro','Falta el cerebro local: desc','sinDescargar'); estatico('ManualActivity','Al terminar este manual se descarga','manual')
+cambia(v('ManualActivity'),r'(    const-string \w+, "En la pantalla principal est[^\n]*\n(?:(?!\.end method).*\n)*?    invoke-virtual \{\w+\}, Ljava/lang/StringBuilder;->toString\(\)Ljava/lang/String;\n\s*move-result-object (\w+)\n)',lambda m:m[1]+'\n    invoke-static {%s}, %s->manual(%s)%s\n\n    move-result-object %s\n'%(m[2],N,T,T,m[2]))
+cambia(v('Panel7B'),r'(    iget-object (\w+), p0, Lmx/ultron/voz/Panel7B;->boton:Landroid/widget/Button;\n(?:(?!\.end method|    iget-object).*\n)*?)    invoke-virtual \{\2, (\w+)\}, Landroid/widget/Button;->setVisibility\(I\)V\n',lambda m:m[1]+'    invoke-static {%s, %s}, %s->verDescarga(Landroid/view/View;I)V\n'%(m[2],m[3],N))
+cambia(v('CerebroAjustes'),r'    invoke-virtual \{\w+\}, Lmx/ultron/voz/ModeloCerebro\$Companion;->sePuede\(\)Z\n(?=(?:(?!\.end method|sePuede).*\n)*?    const-string \w+, "VER DESCARGA")',lambda m:'    invoke-static {}, %s->ofreceDescarga()Z\n'%N)
+cambia(v('Rescate'),r'(\.method private final nadie\((?:(?!\.end method).*\n)*?)    sget-object (\w+), Lmx/ultron/voz/Cerebro7B;->INSTANCE:Lmx/ultron/voz/Cerebro7B;\n((?:(?!\.end method).*\n)*?)    invoke-virtual \{\2, (\w+)\}, Lmx/ultron/voz/Cerebro7B;->instalado\(Landroid/content/Context;\)Z\n',lambda m:m[1]+S(m[2])+m[3]+'    invoke-virtual {%s, %s}, %s->oInstalado(%s)Z\n'%(m[2],m[4],N,X))
 # Modo Negocio: se cambia completo por el de este repo (era idéntico al del APK 6.8)
 import os
 for x in glob.glob(u+'/smali*/mx/ultron/voz/Negocio*.smali'): os.remove(x)
 m=u+'/AndroidManifest.xml'
 cambia(m,r'(<activity [^>]*android:name="\.NegocioActivity"[^>]*/>)',lambda x:x[1]+'\n        '+x[1].replace('.NegocioActivity','.CanvaActivity').replace('Modo Negocio','Canva y diseños'))
-y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 42',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
+y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 43',s); s=re.sub(r'versionName: \S+','versionName: 6.9.1',s); open(y,'w').write(s)
 P
 java -jar "$APKTOOL" b -q -o "$W/b.apk" "$W/u"
 mkdir "$W/d" "$W/x"

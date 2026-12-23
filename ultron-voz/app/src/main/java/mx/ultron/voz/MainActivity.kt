@@ -176,7 +176,7 @@ class MainActivity : Activity() {
         if (cual == cerebroVisto && q == qwenVisto) return
         qwenVisto = q
         val (texto, color) = when (cual) {
-            Cerebro.Cual.TURBO -> Nvidia.letrero() to "#2ECC71"
+            Cerebro.Cual.TURBO -> Nvidia.letrero() to Nvidia.color()
             Cerebro.Cual.LOCAL -> "CEREBRO LOCAL" to "#3D9BFF"
             Cerebro.Cual.NINGUNO -> if (q != null) "QWEN ${q.corto}" to "#3D9BFF" else "SIN CEREBRO" to "#888888"
         }

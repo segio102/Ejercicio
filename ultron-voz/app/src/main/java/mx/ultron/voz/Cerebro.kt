@@ -145,7 +145,7 @@ object Cerebro {
     private fun mientras(ctx: Context) = when {
         UltronBrainLocal.disponible(ctx) -> "Mientras tanto uso el cerebro local."
         Cerebro7B.instalado(ctx) -> "Mientras tanto respondo con ULTRON CODE."
-        ModeloCerebro.sePuede() -> "Falta el cerebro local: descárgalo en Ajustes, en Cerebro."
+        ModeloCerebro.sePuede() -> Nvidia.sinDescargar("Falta el cerebro local: descárgalo en Ajustes, en Cerebro.")
         else -> "Este celular no puede ejecutar el cerebro local."
     }
 

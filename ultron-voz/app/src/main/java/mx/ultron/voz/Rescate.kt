@@ -141,7 +141,7 @@ object Rescate {
 
     /** Ya se intentó con todos. Dice la verdad: qué pasó con cada uno y qué falta poner. */
     private fun nadie(c: Context, groqDijo: String?, fallas: List<String>, sigue: () -> Boolean) {
-        val falta = listOfNotNull("la key de Gemini".takeIf { !Gemini.hay }, "la key de Tavily".takeIf { !Tavily.hay }, "ULTRON CODE".takeIf { !Cerebro7B.instalado(c) })
+        val falta = listOfNotNull("la key de Gemini".takeIf { !Gemini.hay }, "la key de Tavily".takeIf { !Tavily.hay }, "ULTRON CODE".takeIf { !Nvidia.oInstalado(c) })
         if (!sigue()) return
         val t = "No se encontró respuesta. Resultado: ${(listOf(if (groqDijo == null) "Groq falló" else "Groq no encontró respuesta") + fallas).joinToString(", ")}." +
             (if (falta.isNotEmpty()) " Para ampliar la búsqueda falta ${falta.joinToString(" y ")}." else "") + " Reformula la pregunta para intentar de nuevo."

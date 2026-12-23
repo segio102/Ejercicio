@@ -38,7 +38,7 @@ Si un modelo falla o da 429, cambiar automáticamente
 
 ## Cómo está hecho
 - `Nvidia.kt`. El campo se arma en Ajustes > Keys con código, sin recursos nuevos. La key va cifrada en `Llaves` ("nvidia").
-- Plática: Nemotron 3.5 Lightning. Código y textos largos: Kimi K3.1 Pro. DeepSeek V4.1 Flash se quitó: NVIDIA lo retiró (ya no sale en `/v1/models`, diciembre 2026).
+- Modelos, prueba de la key y pausa sin internet: manda la skill `ultron-nvidia-meta`. Los de arriba ya no se usan.
 - Si un modelo falla o da 429 pasa al otro, y luego a Groq, Gemini, Tavily y ULTRON CODE.
 - Con la key puesta, NVIDIA contesta primero y recibe lo que se pregunta. "Usa Groq" o "usa cerebro local" la apaga.
 - Si se pega la key en el chat, se guarda y no se manda a ningún servicio.

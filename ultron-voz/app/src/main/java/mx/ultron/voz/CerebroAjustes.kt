@@ -66,7 +66,7 @@ class CerebroAjustes(private val a: Activity, private val cerebro: LinearLayout,
                 .setMessage("Libera espacio. Para volver a usarlo hay que descargarlo de nuevo.")
                 .setPositiveButton("Borrar") { _, _ -> UltronBrainLocal.borrar(a); aviso("Cerebro borrado"); pintar() }
                 .setNegativeButton("Cancelar", null).show()
-        } else if (ModeloCerebro.sePuede()) boton(cerebro, if (DescargaCerebro.activa()) "VER DESCARGA" else "DESCARGAR CEREBRO", rojo = true) {
+        } else if (Nvidia.ofreceDescarga()) boton(cerebro, if (DescargaCerebro.activa()) "VER DESCARGA" else "DESCARGAR CEREBRO", rojo = true) {
             Ajustes.sinCerebro = false
             a.startActivity(Intent(a, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }

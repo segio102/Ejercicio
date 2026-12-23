@@ -51,7 +51,7 @@ object Cerebro7B {
     const val TEMPERATURA = 0.2f
     private const val OCIO_MS = 5 * 60_000L
 
-    val PRIMERO get() = Tono.di("Primero descarga ULTRON CODE", "Primero descarga ULTRON CODE, compa")
+    val PRIMERO get() = Nvidia.enVezDeCode() ?: Tono.di("Primero descarga ULTRON CODE", "Primero descarga ULTRON CODE, compa")
     fun noPuede(q: Qwen) = Tono.di("La RAM de este celular no es suficiente para el ${q.corto}. Descarga el ligero.", "Compa, tu cel no aguanta el ${q.corto}, se te va a trabar. Mejor baja el ligero.")
 
     // ================= Qué cerebro le toca a este cel =================

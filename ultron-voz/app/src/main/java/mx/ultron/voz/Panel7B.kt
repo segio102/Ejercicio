@@ -44,7 +44,7 @@ class Panel7B(private val a: Activity) {
         if (sw.isChecked) sw.isChecked = false      // aquí siempre es ULTRON; ULTRON CODE es la otra pantalla
         // Con otro cerebro puesto, aquí mismo está el que le conviene a tu cel
         val falta = p == Paso.LISTO && !Cerebro7B.recomendado(a).instalado(a)
-        boton.visibility = if (p == Paso.NADA || falta) View.VISIBLE else View.GONE
+        Nvidia.verDescarga(boton, if (p == Paso.NADA || falta) View.VISIBLE else View.GONE)
         boton.text = if (falta) "Cambiar cerebro de ULTRON CODE" else "Descargar ULTRON CODE"
         caja.visibility = if (p == Paso.NADA || p == Paso.LISTO) View.GONE else View.VISIBLE
         if (p != Paso.NADA && p != Paso.LISTO) {

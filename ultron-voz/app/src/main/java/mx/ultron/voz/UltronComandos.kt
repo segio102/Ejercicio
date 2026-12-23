@@ -60,7 +60,7 @@ object UltronComandos {
             m.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
                 "Puedo enviar WhatsApp, abrir apps, programar alarmas y recordatorios, encender la linterna, controlar la música, crear imágenes y videos, registrar gastos y decirte la hora."
             m.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
-            else -> if (ModeloCerebro.sePuede()) "Para responder eso se necesita el cerebro local. Descárgalo en Ajustes, en Cerebro." else "No tengo esa respuesta, ${yo()}. Puedo abrir apps o enviar mensajes."
+            else -> if (ModeloCerebro.sePuede()) Nvidia.sinDescargar("Para responder eso se necesita el cerebro local. Descárgalo en Ajustes, en Cerebro.") else "No tengo esa respuesta, ${yo()}. Puedo abrir apps o enviar mensajes."
         }
     }
 
