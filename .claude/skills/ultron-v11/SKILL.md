@@ -38,7 +38,7 @@ Correcto: "Oye que es la nasa" → "La NASA es la agencia espacial de Estados Un
 - El puntito verde de arriba solo cambia de nombre: "● NVIDIA".
 - El texto de un intento fallido se borra. Solo queda la respuesta final.
 - NVIDIA no contesta información general.
-- Si todos fallan: "Sin internet, en pausa. Guardé tu pregunta."
+- Si todos fallan: contesta el cerebro local, si está descargado. Si no está o no sabe: "Sin internet, en pausa. Guardé tu pregunta."
 
 ## 4. Solo si no hay key
 - No inventar respuesta.
@@ -65,7 +65,8 @@ Una abajo de otra, mismo diseño, en este orden: NVIDIA, Groq, Gemini, Tavily, F
 - La mascota es ULTRON, negro, rojo y metal. No regresar al tigre.
 
 ## 8. Solo existe un ULTRON
-Una sola pestaña de chat. No agregar otra, ni switches, ni descargas para contestar.
+Una sola pestaña de chat. No agregar otra, ni switches.
+El cerebro local (skill `ultron-models`) contesta en ese mismo chat, solo cuando no hay internet, no hay keys o todas fallaron. La descarga es opcional.
 
 ## 9. Fondo del chat
 - Circuitos rojos de neón, como la imagen del usuario (`ultron-voz/graficos/fondo-chat/original.webp`).

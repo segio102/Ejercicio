@@ -19,7 +19,7 @@ baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1
 
 rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/aar
 cp -r app/src/main/res/* build/res/
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="47" android:versionName="7.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="48" android:versionName="7.2">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -A app/src/main/assets -I "$FW" -F build/sin_firmar.apk
 javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
 unzip -p "$LIBS/seguridad.aar" classes.jar > build/aar/seguridad.jar
@@ -28,7 +28,9 @@ unzip -p "$LIBS/seguridad.aar" classes.jar > build/aar/seguridad.jar
 # app/hogar/hogar.dex: TV, Bocinas, Alarmas e Internet, ya compilados
 java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --output build/dex $(find build/obj -name '*.class') \
   app/hogar/hogar.dex build/aar/seguridad.jar "$KOTLINC/lib/kotlin-stdlib.jar" "$LIBS"/{tink,collection}.jar
-(cd build && zip -qj sin_firmar.apk dex/*.dex)
+# El motor del cerebro local (nativo/compila.sh). En 32 bits no corre: libnada.so solo es para que Android deje instalar ULTRON.
+cp -r app/src/main/jniLibs build/lib
+(cd build && zip -qj sin_firmar.apk dex/*.dex && zip -qr sin_firmar.apk lib)
 zipalign -f 4 build/sin_firmar.apk build/alineado.apk
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass ultron123 -keypass ultron123 -alias ultron -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ULTRON" >/dev/null 2>&1
 apksigner sign --ks "$KS" --ks-pass pass:ultron123 --key-pass pass:ultron123 --out "${SALE:=ULTRON-Voz.apk}" build/alineado.apk

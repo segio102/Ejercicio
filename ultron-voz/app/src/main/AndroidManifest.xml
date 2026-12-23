@@ -4,11 +4,13 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- INTERNET es para pensar con tus keys (NVIDIA, Groq, Gemini, Tavily), la voz de Fish y lo que tú pidas buscar -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Saber si hay internet: sin internet la pregunta se queda en pausa -->
+    <!-- Saber si hay internet: sin internet contesta el cerebro local o la pregunta se queda en pausa -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Escucha permanente -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Descargar el cerebro local, solo con WiFi -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- "llama a [nombre]" marca directo -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
@@ -92,6 +94,7 @@
 
     <application
         android:allowBackup="false"
+        android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -125,6 +128,17 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Panel CEREBRO y su descarga -->
+        <activity
+            android:name=".CerebroActivity"
+            android:exported="false"
+            android:label="Cerebro"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <service
+            android:name=".BajaCerebroService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <activity
             android:name=".NegocioActivity"
             android:exported="false"

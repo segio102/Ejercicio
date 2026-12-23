@@ -92,8 +92,9 @@ object Nvidia {
         encolar(t, conRed)
         if (otra) Historial.agregar("assistant", PAUSA, local = true) else Comandos.responder(PAUSA)
     }
-    /** Fallaron todos. La pregunta ya está en el chat. */
-    fun nadiePudo(ctx: Context, t: String) { Historial.quitarUltimoSiEsUsuario(); pausar(t, conRed = hayInternet(ctx)) }
+    /** Fallaron todos. La pregunta ya está en el chat. La contesta el cerebro del cel; si no hay o no supo, se guarda. */
+    fun nadiePudo(ctx: Context, t: String, manda: String, q: Cerebro.Pide) { if (t == reanudada || !Cerebro.local(ctx, t, manda, q, yaEsta = true) { aPausa(ctx, t) }) aPausa(ctx, t) }
+    private fun aPausa(ctx: Context, t: String) { Historial.quitarUltimoSiEsUsuario(); pausar(t, conRed = hayInternet(ctx)) }
 
     private fun encolar(t: String, conRed: Boolean = false) {
         val l = cola().filter { it.t != t }; val x = Pendiente(t, System.currentTimeMillis(), if (conRed) System.currentTimeMillis() else 0)
@@ -109,7 +110,12 @@ object Nvidia {
     private fun otraVez(desde: Long = Long.MAX_VALUE) { val l = cola(); if (l.any { it.falla in 1..desde }) cola(l.map { if (it.falla in 1..desde) Pendiente(it.t, it.hora, 0) else it }) }
 
     /** Abriste ULTRON: sigue con lo que quedó en pausa. Lo que falló con internet, solo si ya pasaron 10 minutos. */
-    fun alAbrir() { if (cola().isEmpty()) return; otraVez(System.currentTimeMillis() - 10 * 60_000L); vigilar(); luego(1500) }
+    fun alAbrir() {
+        // Android cerró ULTRON mientras contestaba el cerebro del cel: la pregunta no se pierde
+        val t = Ajustes.localPregunta
+        if (t.isNotEmpty() && !CerebroLocal.trabajando) { Ajustes.localPregunta = ""; if (hay || hayPlatica) aPausa(Ajustes.ctx, t) }
+        if (cola().isEmpty()) return; otraVez(System.currentTimeMillis() - 10 * 60_000L); vigilar(); luego(1500)
+    }
     /** Guardaste una key: con esa a lo mejor ya sale */
     fun keyNueva() { if (cola().isEmpty()) return; otraVez(); luego(1500) }
 
@@ -178,7 +184,7 @@ object Nvidia {
             keyNueva()
             return true
         }
-        if (sinRed(ctx)) { pausar(t); return true }
+        if (sinRed(ctx)) { if (!Cerebro.local(ctx, t, manda, q) { aPausa(ctx, t) }) pausar(t); return true }
         if (q != Cerebro.Pide.CODIGO || !puede(ctx)) return false
         val c = ctx.applicationContext
         val mio = ++turno
@@ -203,7 +209,7 @@ object Nvidia {
             if (r != null && explica) r = (if ("```" in r) r else "```\n$r\n```") + "\n\n" + explicar(t, r, sigue)
             main.post {
                 if (!sigue()) return@post
-                if (r == null && sinRed(c)) { nadiePudo(c, t); return@post }      // se fue a media respuesta: no se pierde
+                if (r == null && sinRed(c)) { nadiePudo(c, t, manda, q); return@post }      // se fue a media respuesta: no se pierde
                 if (falla != null) { keyMala = mala; pausa = SystemClock.elapsedRealtime() + 60_000 }
                 if (r != null) Cerebro.entregar(c, t, r!!) else Cerebro.seguir(c, t, manda, q, dijo)
             }
@@ -399,7 +405,7 @@ object Nvidia {
             else { q.borrar(); "Listo. Borré tu key de ${q.nombre}." }
         }
         c.matches(CANCELA) && cola().isNotEmpty() -> { cola(emptyList()); "Listo. Ya no hay preguntas en pausa." }
-        c.matches(CUAL) -> if (sinRed(ctx)) "No hay internet. Lo que preguntes queda en pausa." else ELIJO
+        c.matches(CUAL) -> if (!sinRed(ctx)) ELIJO else if (CerebroLocal.puede(ctx)) "No hay internet: contesto con el cerebro del celular." else "No hay internet. Lo que preguntes queda en pausa."
         c.matches(NO_USES) -> deCual(NO_USES, c)!!.let { if (it.de().isEmpty()) falta(it) else "Para quitarla, di: borrar key de ${it.nombre}." }
         c.matches(USA) -> deCual(USA, c)!!.let { if (it.de().isEmpty()) falta(it) else ELIJO }
         c.matches(LA_KEY) -> deCual(LA_KEY, c)!!.let { pideKey(ctx, it) }
@@ -407,7 +413,7 @@ object Nvidia {
     }
 
     /** Dónde se saca cada una, gratis */
-    private val SITIOS = mapOf("NVIDIA" to "build.nvidia.com", "Groq" to "console.groq.com", "Gemini" to "aistudio.google.com", "Tavily" to "app.tavily.com", "Fish Audio" to "fish.audio")
+    private val SITIOS = mapOf("NVIDIA" to "build.nvidia.com", "Groq" to "console.groq.com", "Gemini" to "aistudio.google.com", "Tavily" to "app.tavily.com", "Fish Audio" to "fish.audio/app/api-keys")
     private fun pideKey(ctx: Context, u: Keys.Una?): String {
         Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "keys"), "Ajustes", avisar = false)
         return if (u == null) "No hay keys guardadas. Pégalas en Ajustes, en Keys." else "Pégala aquí, en Keys, y toca GUARDAR KEYS. Se saca en ${Enlaces.md(SITIOS.getValue(u.nombre), "https://${SITIOS.getValue(u.nombre)}")}."
@@ -416,6 +422,7 @@ object Nvidia {
     // ================= El puntito de arriba del chat =================
     /** El que está trabajando. Cambia solo, sin escribir nada en el chat. */
     fun letrero(ctx: Context) = when {
+        CerebroLocal.trabajando || (!hayInternet(ctx) || !hay && !hayPlatica) && CerebroLocal.puede(ctx) -> "LOCAL" to "#2ECC71"
         !hay && !hayPlatica -> "FALTA UNA KEY" to "#888888"
         !hayInternet(ctx) -> "PAUSADO\nSIN INTERNET" to "#FFC107"
         (hay && keyMala) || GroqTurbo.conKeyMala -> "REVISA\nTUS KEYS" to "#FFC107"

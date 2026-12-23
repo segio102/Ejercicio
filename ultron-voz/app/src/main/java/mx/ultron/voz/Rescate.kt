@@ -79,7 +79,7 @@ object Rescate {
             } catch (e: Exception) { Log.e("ULTRON", "Rescate: ${e.javaClass.simpleName}") }
             main.post {
                 if (!sigue()) return@post
-                if (r != null) Cerebro.entregar(c, pregunta, r!!, fuentes) else nadie(c, pregunta, q, dijo, noSupo)
+                if (r != null) Cerebro.entregar(c, pregunta, r!!, fuentes) else nadie(c, pregunta, manda, q, dijo, noSupo)
             }
         }
     }
@@ -137,8 +137,8 @@ object Rescate {
     private const val NO_PUEDO = "No puedo ayudar con esa solicitud."
 
     /** Ya se intentó con todos. Si fallaron, la pregunta queda guardada. Si contestaron pero no supieron, se dice qué hacer. */
-    private fun nadie(c: Context, pregunta: String, q: Cerebro.Pide, dijo: String?, noSupo: Boolean) {
-        if (!noSupo || !hayInternet(c)) { Nvidia.nadiePudo(c, pregunta); return }
+    private fun nadie(c: Context, pregunta: String, manda: String, q: Cerebro.Pide, dijo: String?, noSupo: Boolean) {
+        if (!noSupo || !hayInternet(c)) { Nvidia.nadiePudo(c, pregunta, manda, q); return }
         Historial.pensando = false
         val t = if (dijo != null && juzgar(pregunta, dijo) == Que.NO_QUIERE) Persona.recortar(dijo, Persona.MAX_LETRAS).ifEmpty { NO_PUEDO }
             else if (q == Cerebro.Pide.BUSCAR && !Tavily.hay) Cerebro.falta("Tavily")

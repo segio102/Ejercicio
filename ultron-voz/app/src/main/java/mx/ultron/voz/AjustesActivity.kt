@@ -44,7 +44,8 @@ class AjustesActivity : Activity() {
         val codigo = findViewById<EditText>(R.id.codigoFish)
         if (Ajustes.codigoFish != FISH_CODIGO_DEFAULT) codigo.setText(Ajustes.codigoFish)
         findViewById<Button>(R.id.btnGuardarCodigo).setOnClickListener {
-            val nuevo = codigo.text.toString().trim().ifEmpty { FISH_CODIGO_DEFAULT }
+            // También sirve el link completo: fish.audio/m/<id>
+            val nuevo = codigo.text.toString().trim().let { x -> Regex("fish\\.audio/(?:[a-z-]+/)?m/([A-Za-z0-9]+)").find(x)?.groupValues?.get(1) ?: x }.ifEmpty { FISH_CODIGO_DEFAULT }
             val anterior = Ajustes.codigoFish
             if (nuevo != anterior) { Voz.borrarCacheFish(anterior); Ajustes.codigoFish = nuevo }
             pintarVoz()

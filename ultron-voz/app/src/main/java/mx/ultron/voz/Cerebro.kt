@@ -5,6 +5,7 @@ import android.content.Context
 /**
  * UN SOLO ULTRON. Lee lo que pides, escoge la key solo y contesta. Nunca pregunta cuál usar ni avisa cuál usó: la autorizaste al pegarla en Ajustes.
  * CÓDIGO → NVIDIA → Groq → Gemini. BUSCAR → Tavily → Groq → Gemini. INFO (todo lo demás) → Groq → Gemini → Tavily.
+ * Sin internet, sin keys o si todas fallaron: CerebroLocal, el que está dentro del cel, si ya lo descargaste.
  * Mientras se ve "Pensando…" y en el chat queda solo la respuesta final.
  */
 object Cerebro {
@@ -29,7 +30,7 @@ object Cerebro {
     fun va(n: String) = Skills.main.post { if (quien != n) { quien = n; Historial.repintar() } }
 
     /** Deja de pensar */
-    fun callar() { Nvidia.callar(); Rescate.callar(); GroqTurbo.callar(); Historial.pensando = false }
+    fun callar() { Nvidia.callar(); Rescate.callar(); GroqTurbo.callar(); CerebroLocal.callar(); Historial.pensando = false }
 
     private fun hayPara(q: Pide) = GroqTurbo.prendido || Gemini.hay || when (q) { Pide.CODIGO -> Nvidia.hay; else -> Tavily.hay }
     fun falta(u: String) = "Te falta pegar la key de $u en Ajustes."
@@ -40,12 +41,29 @@ object Cerebro {
         val q = que(t, manda)
         if (Nvidia.atender(ctx, t, manda, q)) return
         if (!hayPara(q)) {
+            val ya = UltronComandos.sinKey(t)
+            if (ya == null && local(ctx, t, manda, q) { Historial.agregar("assistant", falta(keyDe(q)), local = true); Rescate.decir(falta(keyDe(q))) }) return
             Historial.agregar("user", t, local = true)
-            Comandos.responder(UltronComandos.sinKey(t) ?: falta(when (q) { Pide.CODIGO -> "NVIDIA"; Pide.BUSCAR -> "Tavily"; Pide.INFO -> "Groq" }))
+            Comandos.responder(ya ?: falta(keyDe(q)))
             return
         }
         Historial.agregar("user", t)
         if (q == Pide.BUSCAR && Tavily.hay) Rescate.buscar(ctx, t, GroqTurbo.loUltimo()) else seguir(ctx, t, manda, q, null)
+    }
+
+    private fun keyDe(q: Pide) = when (q) { Pide.CODIGO -> "NVIDIA"; Pide.BUSCAR -> "Tavily"; Pide.INFO -> "Groq" }
+
+    /** Lo contesta el cerebro que está dentro del cel. [siNo] = no supo o no pudo. false = no está, o hay que buscar en internet. */
+    fun local(ctx: Context, t: String, manda: String, q: Pide, yaEsta: Boolean = false, siNo: () -> Unit): Boolean {
+        if (q == Pide.BUSCAR || !CerebroLocal.puede(ctx)) return false
+        if (!yaEsta) Historial.agregar("user", t)
+        Historial.pensando = true
+        va("LOCAL")
+        CerebroLocal.preguntar(ctx, t, manda, q == Pide.CODIGO) { r ->
+            if (r != null && Rescate.juzgar(t, r) != Rescate.Que.NO_SABE) entregar(ctx, t, r)
+            else { Historial.pensando = false; siNo() }
+        }
+        return true
     }
 
     /** La pregunta ya está en el chat. [dijo] = lo que contestó el anterior si no supo. [busco] = Tavily ya lo intentó. */

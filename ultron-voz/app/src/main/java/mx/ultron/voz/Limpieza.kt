@@ -13,7 +13,7 @@ object Limpieza {
     private fun peso(f: File): Long = if (f.isDirectory) f.listFiles()?.sumOf { peso(it) } ?: 0 else f.length()
     /** Lo pesado que hay en las carpetas de ULTRON. Tus imágenes y videos no cuentan. */
     private fun viejos(a: Activity): List<File> = listOfNotNull(a.filesDir, a.noBackupFilesDir, a.getExternalFilesDir(null))
-        .flatMap { it.listFiles()?.toList() ?: emptyList() }.filter { it != Skills.carpeta && peso(it) >= PESADO }
+        .flatMap { it.listFiles()?.toList() ?: emptyList() }.filter { it != Skills.carpeta && it != CerebroLocal.carpeta(a) && peso(it) >= PESADO }
 
     fun alAbrir(a: Activity) {
         // Keys de servicios que ya no existen

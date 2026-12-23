@@ -81,7 +81,7 @@ object Historial {
     private fun avisar() { for (f in oyentes.toList()) f() }
 
     /** Avisos de versiones de antes que ya no aplican: el cambio de key va en silencio, y ya no se dice "usa tal key". */
-    private val RASTRO = Regex("La pregunta fue transferida a |^Buscando |se la pasé a |lo estoy buscando en internet|sigo con mi cerebro|^Continúo con |^No se encontró respuesta\\. Resultado: |ULTRON [A-Z]{4}\\b|[Cc]erebro (?!digital)|[Tt]urbo\\b|\\bDi: usa |[Kk]ey de \\S+ (?:ya )?está guardada|\\b[A-Z]{4}\\b.{0,40}\\b(?:conectada|activada)|[Kk]ey de (?!NVIDIA|Groq|Gemini|Tavily|Fish|Cloudflare|Zhipu|Pollinations|Runway|Replicate|Pika)")
+    private val RASTRO = Regex("La pregunta fue transferida a |^Buscando |se la pasé a |lo estoy buscando en internet|sigo con mi cerebro|^Continúo con |^No se encontró respuesta\\. Resultado: |ULTRON [A-Z]{4}\\b|[Cc]erebro (?!digital|está|del cel|ya)|[Tt]urbo\\b|\\bDi: usa |[Kk]ey de \\S+ (?:ya )?está guardada|\\b[A-Z]{4}\\b.{0,40}\\b(?:conectada|activada)|[Kk]ey de (?!NVIDIA|Groq|Gemini|Tavily|Fish|Cloudflare|Zhipu|Pollinations|Runway|Replicate|Pika)")
     /** "Explicación, hecha por…:" ya no dice quién */
     private val HECHA = Regex("(?m)^(Código|Explicación), hech[oa] por \\S+:")
     /** Una key pegada en el chat que ya no se usa: quedó tapada con **** */

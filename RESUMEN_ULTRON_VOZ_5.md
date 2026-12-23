@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 7.1
+# Resumen ULTRON Voz: de la 4.5 a la 7.2
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 7.1 (versionCode 47): auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
+- **Versión actual:** 7.2 (versionCode 48): auto-router con NVIDIA, Groq, Gemini y Tavily, cerebro local para cuando no hay internet, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz, router, pantallas en un Android de mentiras). **Nada se ha probado en un cel de verdad.**
@@ -50,6 +50,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.9.2 | **Links clicables y cambio de cerebro en silencio** (`Enlaces.kt`). `[Ver set en Cults](https://…)` se ve como "Ver set en Cults" en azul y abre la página; cualquier `https://` suelto también. La voz dice el nombre, no la dirección. Las fuentes de Tavily son links reales de la búsqueda. Si un cerebro falla, el que sigue contesta sin avisar: solo se ve "Pensando…" y la respuesta. Si se va el internet: "Sin internet, en pausa. Guardé tu pregunta." |
 | 6.9.3 | **Todas las keys iguales** (`Keys.kt`): NVIDIA, Groq, Gemini, Tavily y Fish Audio en una sola tarjeta hasta arriba de Ajustes, con el mismo diseño y un solo GUARDAR KEYS, que además las prueba. |
 | 7.1 (47) | **Auto-router** (skill `.claude/skills/ultron-v11`; `Cerebro.kt`). ULTRON lee el mensaje y elige la key solo, sin preguntar ni avisar: código → NVIDIA, Groq, Gemini; buscar → Tavily, Groq, Gemini; lo demás → Groq, Gemini, Tavily. Sin key dice solo "Te falta pegar la key de Groq en Ajustes.". **"Dame el archivo"** (`Entrega.kt`): código completo, guardado en Descargas/ULTRON, con link para abrirlo. **Modo Entrenador** (`EntrenadorActivity.kt`, `assets/ritmo/`): Ritmo completo sin internet, con ULTRON de mascota y colores negro, rojo y metal. **Fondo del chat** (`FondoChat.kt`): circuitos rojos como la imagen del usuario, animados (pulsos, luces, anillos, código y escaneo; quietos con ahorro de batería), con globos negros de orilla neón roja; lo suyo a la izquierda y ULTRON a la derecha. Se rehace con `graficos/fondo-chat/`. Ya no hay nada que descargar para contestar: el APK bajó a 8.7 MB. TV, Bocinas, Alarmas e Internet ahora vienen en `app/hogar/hogar.dex`, así que el APK ya se compila limpio con `build-local.sh`. |
+| 7.2 (48) | **Cerebro local** (skill `.claude/skills/ultron-models`): el modelo Normal, `Qwen2.5-7B-Instruct` Q4_K_M, 4.68 GB. Pantalla CEREBRO con su descarga (`CerebroActivity.kt`, `BajaCerebro.kt`): solo con WiFi, sigue donde iba y revisa el archivo antes de usarlo. Contesta en el mismo chat cuando no hay internet, no hay keys o todas fallaron (`CerebroLocal.kt`, `Cerebro.local`); se ve mientras escribe. Lo que hay que buscar en internet sigue en pausa. Fish Audio: el link va directo a la página de las keys y el código de voz acepta el link `fish.audio/m/…`. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -70,6 +71,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
 - **Archivos:** "crea un archivo juego.py", "guárdalo como juego.py". "Dame el archivo" lo entrega completo con su link.
 - **Mi trabajo:** "hoy sí trabajé", "hoy no trabajé", "ayer sí trabajé", "¿cuánto voy a ganar esta semana?", "¿cuánto voy a ganar este mes?", "muéstrame mi gráfica", "ahora solo trabajo de lunes a viernes", "cambia mi ingreso a 600"
+- **Cerebro local:** "descarga el cerebro", "usa el cerebro local", "abre el cerebro", "borra el cerebro"
 - **NVIDIA:** "usa NVIDIA", "usa Groq", "crea un archivo juego.py", "guárdalo como juego.py", "probar mis keys", "borrar key de groq", "cancela las preguntas en pausa"
 - **Modo Negocio:** "activa el modo negocio", "hoy gasté 150 en comida", "ayer gasté 80", "hoy gané 500", "¿cuánto gasté hoy?", "¿cuánto llevo guardado?", "borra el último gasto", "cambia mi meta"
 - **TV:** "enciende la TV", "apaga la TV", "sube el volumen", "silencio", "sube canal", "inicio", "atrás en la TV", "flecha arriba", "abre Netflix en la TV", "escribe en la TV: gatos", "abre el control de la TV". "Atrás", "OK", "arriba" y "abajo" solos son para la TV hasta un minuto después de usarla
@@ -87,6 +89,7 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - Nunca inventa contactos, mensajes, eventos ni ubicación.
 - Skills: a internet solo sale lo que pides dibujar o animar. Una foto tuya solo sale si pides animarla, o si pides el estilo ULTRON teniendo key de Cloudflare o de Pollinations (esta la sube a un link suyo). Las keys van cifradas y cada una solo a su servicio.
 - Keys de Gemini, Groq y Tavily: cifradas en el cel, nunca en el código ni en el log, y cada una solo viaja a su servicio.
+- Cerebro local: lo que contesta él no sale del cel. De internet solo baja el modelo, de Hugging Face, y no manda nada tuyo.
 - Tu pregunta va a Groq, y si no supo, a Gemini y a Tavily, solo si pusiste su key. En la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.
 - Diseñador: una captura solo se manda a Gemini si pides revisarla o estás en modo diseñador.
 - Lo de código va a NVIDIA y lo que pides buscar a Tavily. Las preguntas en pausa sin internet se guardan solo en el cel.

@@ -1,0 +1,262 @@
+package mx.ultron.voz
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.wifi.WifiManager
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.PowerManager
+import android.os.StatFs
+import android.util.Log
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.MessageDigest
+
+/**
+ * Baja el cerebro local UNA vez y SOLO con WiFi. Si se va el WiFi, lo pausas o se apaga el cel, sigue donde iba. No manda nada tuyo.
+ */
+object BajaCerebro {
+    enum class Paso { NADA, BAJANDO, BUSCANDO_WIFI, CORTADA, PAUSADA, REVISANDO, LISTO, FALLO }
+
+    private const val SOBRA = 600_000_000L          // para que el cel no se quede lleno
+    @JvmField var ESPERA = 5000L                    // se cambia en las pruebas
+
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var hilo: Thread? = null
+    @Volatile private var conexion: HttpURLConnection? = null
+    @Volatile private var seguir = false
+    @Volatile private var espera: Paso? = null      // por qué está esperando
+    @Volatile private var revisado = -1             // % de la revisión, -1 = no está revisando
+    @Volatile private var falla = ""
+    /** Mientras espera el WiFi, el cel puede dormir */
+    internal var despierto: ((Boolean) -> Unit)? = null
+
+    private fun temporal(ctx: Context) = File(CerebroLocal.carpeta(ctx), "bajando.part")
+    fun bajado(ctx: Context) = temporal(ctx).length()
+    private fun libre(ctx: Context) = try { StatFs(CerebroLocal.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
+
+    fun paso(ctx: Context) = when {
+        revisado >= 0 -> Paso.REVISANDO
+        falla.isNotEmpty() -> Paso.FALLO
+        Ajustes.cerebroBajando -> espera ?: if (hayWifi(ctx)) Paso.BAJANDO else Paso.BUSCANDO_WIFI
+        CerebroLocal.instalado(ctx) -> Paso.LISTO
+        bajado(ctx) > 0 -> Paso.PAUSADA
+        else -> Paso.NADA
+    }
+    fun pct(ctx: Context) = if (revisado >= 0) revisado else (bajado(ctx) * 100 / CerebroLocal.bytes).toInt().coerceIn(0, 100)
+
+    private fun mb(b: Long) = "%,d".format(java.util.Locale.US, b / 1_000_000)
+    /** "1,732 MB de 4,683 MB" */
+    fun cuanto(ctx: Context) = "${mb(bajado(ctx))} MB de ${mb(CerebroLocal.bytes)} MB"
+    /** "Descargando... 37%" */
+    fun estado(ctx: Context) = when (paso(ctx)) {
+        Paso.NADA -> "No descargado"
+        Paso.BAJANDO -> "Descargando... ${pct(ctx)}%"
+        Paso.BUSCANDO_WIFI -> "Buscando WiFi"
+        Paso.CORTADA -> "Conexión interrumpida. Sigue sola"
+        Paso.PAUSADA -> "En pausa · ${pct(ctx)}%"
+        Paso.REVISANDO -> "Verificando... $revisado%"
+        Paso.LISTO -> "Descargado"
+        Paso.FALLO -> falla
+    }
+
+    /** Sin WiFi no se descarga: los datos móviles no cuentan */
+    fun hayWifi(ctx: Context) = try {
+        val cm = ctx.getSystemService(ConnectivityManager::class.java)
+        cm.getNetworkCapabilities(cm.activeNetwork)?.let { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) && (it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) } == true
+    } catch (_: Exception) { false }
+
+    /** Abriste CEREBRO: si falta, se descarga sola en cuanto haya WiFi. Si la cancelaste, espera a que tú le des. */
+    fun alVer(ctx: Context) { if (paso(ctx) == Paso.NADA && !Ajustes.cerebroNo) empezar(ctx) }
+
+    /** Si ya llevaba algo, sigue de ahí. Lo que no se pueda, queda dicho en [estado]. */
+    fun empezar(ctx: Context) {
+        falla = ""
+        if (CerebroLocal.instalado(ctx)) { Ajustes.cerebroBajando = false; return }
+        val ocupa = CerebroLocal.bytes - bajado(ctx) + SOBRA
+        val no = CerebroLocal.porQueNo(ctx) ?: if (libre(ctx) < ocupa) "Falta espacio: necesita %.1f GB libres y tienes %.1f GB.".format(java.util.Locale.US, ocupa / 1e9, libre(ctx) / 1e9) else null
+        if (no != null) { fallar(no); return }
+        Ajustes.cerebroNo = false
+        Ajustes.cerebroBajando = true
+        if (!BajaCerebroService.iniciar(ctx)) fallar("Android no permitió iniciar la descarga. Abre ULTRON e intenta de nuevo.")
+    }
+
+    fun pausar() { Ajustes.cerebroBajando = false; parar() }
+    /** Borra lo que llevaba */
+    fun cancelar(ctx: Context) { pausar(); falla = ""; Ajustes.cerebroNo = true; temporal(ctx).delete() }
+    /** Al abrir ULTRON: si se estaba bajando y se cortó, le sigue */
+    fun retomar(ctx: Context) { if (Ajustes.cerebroBajando && hilo == null) empezar(ctx) }
+
+    internal fun parar() { seguir = false; espera = null; hilo?.interrupt(); val c = conexion; if (c != null) Skills.hilo.execute { try { c.disconnect() } catch (_: Exception) { } } }
+
+    /** Lo llama el servicio */
+    internal fun correr(ctx: Context, alAcabar: () -> Unit) {
+        val c = ctx.applicationContext
+        val antes = hilo
+        seguir = true
+        hilo = Thread {
+            try { antes?.join(15_000) } catch (_: InterruptedException) { }
+            try { bajar(c) } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); if (seguir) fallar("Se cortó la descarga. Lo que llevas no se pierde.") }
+            val yo = Thread.currentThread()
+            main.post { if (hilo === yo) { hilo = null; alAcabar() } }
+        }.also { it.start() }
+    }
+
+    private fun fallar(por: String) { falla = por; Ajustes.cerebroBajando = false }
+    private fun dormir() { try { Thread.sleep(ESPERA) } catch (_: InterruptedException) { } }
+
+    private fun bajar(ctx: Context) {
+        val t = temporal(ctx)
+        val total = CerebroLocal.bytes
+        var fallas = 0
+        while (seguir && t.length() < total) {
+            if (!hayWifi(ctx)) { espera = Paso.BUSCANDO_WIFI; despierto?.invoke(false); dormir(); continue }
+            despierto?.invoke(true)
+            val antes = t.length()
+            try { pedir(ctx, t, total); espera = null }
+            catch (e: IOException) {
+                if (!seguir) return
+                Log.w("ULTRON", "descarga del cerebro en ${t.length()}: ${e.javaClass.simpleName}")
+                if (libre(ctx) < SOBRA / 4 || (e.message ?: "").contains("ENOSPC")) { fallar("Almacenamiento lleno. Libera espacio: lo que llevas no se pierde."); return }
+                fallas = if (t.length() > antes) 0 else fallas + 1
+                if (fallas >= 60) { fallar("No se pudo conectar para descargarlo. Lo que llevas no se pierde."); return }
+                espera = if (hayWifi(ctx)) Paso.CORTADA else Paso.BUSCANDO_WIFI
+                dormir()
+            }
+            if (falla.isNotEmpty()) { Ajustes.cerebroBajando = false; return }
+        }
+        if (seguir) revisar(ctx, t)
+    }
+
+    /** Pide desde donde se quedó */
+    private fun pedir(ctx: Context, t: File, total: Long) {
+        val hay = t.length()
+        val c = URL(CerebroLocal.url).openConnection() as HttpURLConnection
+        conexion = c
+        try {
+            c.connectTimeout = 20_000; c.readTimeout = 30_000
+            c.setRequestProperty("Range", "bytes=$hay-")
+            c.setRequestProperty("Accept-Encoding", "identity")
+            val r = c.responseCode
+            when {
+                r == 206 -> {
+                    val m = Regex("bytes (\\d+)-\\d+/(\\d+)").find(c.getHeaderField("Content-Range") ?: "")
+                    if (m == null || m.groupValues[1].toLong() != hay) throw IOException("Content-Range raro")
+                    if (m.groupValues[2].toLong() != total) { falla = "El archivo del cerebro cambió en internet. ULTRON necesita una actualización."; return }
+                }
+                r == 200 -> if (hay > 0) t.delete()      // no quiso seguir: desde cero
+                r in listOf(401, 403, 404, 410) -> { falla = "El enlace del cerebro ya no funciona (error $r). ULTRON necesita una actualización."; return }
+                else -> throw IOException("HTTP $r")
+            }
+            espera = null
+            FileOutputStream(t, true).use { o ->
+                c.inputStream.use { i ->
+                    val b = ByteArray(256 * 1024)
+                    var van = t.length(); var mire = van
+                    while (seguir) {
+                        val n = i.read(b)
+                        if (n < 0) break
+                        if (van + n > total) throw IOException("llegó de más")
+                        o.write(b, 0, n); van += n
+                        // Cada 8 MB ve si sigue el WiFi: nunca se pasa a tus datos
+                        if (van - mire > 8_000_000) { mire = van; if (!hayWifi(ctx)) break }
+                    }
+                }
+                o.fd.sync()
+            }
+        } finally { conexion = null; c.disconnect() }
+    }
+
+    /** Compara la huella antes de usarlo: un archivo dañado cerraría a ULTRON */
+    private fun revisar(ctx: Context, t: File) {
+        revisado = 0
+        try {
+            val d = MessageDigest.getInstance("SHA-256")
+            var van = 0L
+            t.inputStream().use { i ->
+                val b = ByteArray(1 shl 20)
+                while (seguir) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n); van += n; revisado = (van * 100 / CerebroLocal.bytes).toInt() }
+            }
+            if (!seguir) return
+            if (d.digest().joinToString("") { "%02x".format(it) } != CerebroLocal.sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo de nuevo."); return }
+            if (!t.renameTo(CerebroLocal.archivo(ctx))) { fallar("No se pudo guardar. Intenta de nuevo."); return }
+            Ajustes.cerebroBajando = false
+            main.post {
+                Historial.repintar()
+                Skills.avisar(ctx, "Cerebro listo", "ULTRON ya contesta sin internet.")
+                Skills.alCallar { Comandos.responder("El cerebro está listo. Ya contesto sin internet.") }
+            }
+        } finally { revisado = -1 }
+    }
+}
+
+/** Mantiene la descarga viva aunque salgas de ULTRON, con su notificación y el botón Pausar */
+class BajaCerebroService : Service() {
+    companion object {
+        private const val ID = 7007
+        private const val CANAL = "descarga_cerebro"
+        private const val PAUSAR = "mx.ultron.voz.PAUSAR_CEREBRO"
+        fun iniciar(ctx: Context) = try { ctx.startForegroundService(Intent(ctx, BajaCerebroService::class.java)); true } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); false }
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private var cpu: PowerManager.WakeLock? = null
+    private var wifi: WifiManager.WifiLock? = null
+    private val reloj = object : Runnable { override fun run() { getSystemService(NotificationManager::class.java).notify(ID, aviso()); main.postDelayed(this, 2000) } }
+
+    override fun onBind(i: Intent?): IBinder? = null
+
+    override fun onStartCommand(i: Intent?, flags: Int, id: Int): Int {
+        Ajustes.init(this)
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(ID, aviso(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, aviso())
+        } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); stopSelf(); return START_NOT_STICKY }
+        if (i?.action == PAUSAR) BajaCerebro.pausar()
+        if (!Ajustes.cerebroBajando) { acabar(); return START_NOT_STICKY }
+        if (cpu == null) {
+            cpu = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:cerebro").apply { setReferenceCounted(false) }
+            @Suppress("DEPRECATION")
+            wifi = applicationContext.getSystemService(WifiManager::class.java).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "ultron:cerebro").apply { setReferenceCounted(false) }
+            BajaCerebro.despierto = ::despierto
+            main.post(reloj)
+        }
+        BajaCerebro.correr(this) { acabar() }
+        return START_STICKY          // si Android lo cierra, lo vuelve a abrir y sigue donde iba
+    }
+
+    @Synchronized private fun despierto(si: Boolean) {
+        try { if (si) { cpu?.acquire(12 * 3600_000L); wifi?.acquire() } else { cpu?.release(); if (wifi?.isHeld == true) wifi?.release() } } catch (_: Exception) { }
+    }
+
+    private fun aviso(): Notification {
+        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CANAL, "Descarga del cerebro", NotificationManager.IMPORTANCE_LOW))
+        val abrir = PendingIntent.getActivity(this, 70, Intent(this, CerebroActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val pausa = PendingIntent.getService(this, 71, Intent(this, BajaCerebroService::class.java).setAction(PAUSAR), PendingIntent.FLAG_IMMUTABLE)
+        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(BajaCerebro.estado(this)).setContentText("Cerebro de ULTRON · ${BajaCerebro.cuanto(this)}")
+            .setProgress(100, BajaCerebro.pct(this), false).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(abrir)
+            .addAction(Notification.Action.Builder(null, "Pausar", pausa).build()).build()
+    }
+
+    private fun acabar() { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+
+    override fun onDestroy() {
+        main.removeCallbacks(reloj)
+        BajaCerebro.despierto = null
+        BajaCerebro.parar()
+        despierto(false)
+        super.onDestroy()
+    }
+}

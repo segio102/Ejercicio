@@ -272,6 +272,9 @@ object Comandos {
         // ----- "dame el archivo", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo" -----
         if (Entrega.comando(ctx, original)) return true
 
+        // ----- "descarga el cerebro", "usa el cerebro local", "borra el cerebro" -----
+        CerebroLocal.comando(ctx, c)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
+
         // ----- "prueba mis keys", "borrar key de Groq" -----
         Nvidia.comando(ctx, c)?.let { usuario(); responder(it); return true }
 

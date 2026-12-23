@@ -39,6 +39,8 @@ class MainActivity : Activity() {
     private val alCambiar: () -> Unit = { pintar() }
     private lateinit var ojo: AvatarView
     private lateinit var puntito: TextView
+    private lateinit var btnCerebro: Button
+    private var pensando: TextView? = null
     private val media by lazy { ChatMedia(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +55,8 @@ class MainActivity : Activity() {
         aviso = findViewById(R.id.aviso)
         ojo = findViewById(R.id.ojo)
         puntito = findViewById(R.id.puntitoCerebro)
+        btnCerebro = findViewById(R.id.btnCerebro)
+        btnCerebro.setOnClickListener { startActivity(Intent(this, CerebroActivity::class.java)) }
 
         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
         findViewById<Button>(R.id.btnFoto).setOnClickListener {
@@ -127,7 +131,30 @@ class MainActivity : Activity() {
         Avisos.alAbrir()
         Nvidia.alAbrir()      // lo que quedó en pausa sin internet
         Limpieza.alAbrir(this)
+        BajaCerebro.retomar(this)
+        CerebroLocal.alEscribir = { pintarParcial() }
         Hogar.alAbrir(this)
+    }
+
+    /** El botón CEREBRO dice cómo va su descarga */
+    private val cerebroR = Runnable { pintarCerebro() }
+    private fun pintarCerebro() {
+        btnCerebro.removeCallbacks(cerebroR)
+        val p = BajaCerebro.paso(this)
+        val como = when (p) {
+            BajaCerebro.Paso.NADA, BajaCerebro.Paso.LISTO -> ""
+            BajaCerebro.Paso.BUSCANDO_WIFI -> "\nBuscando WiFi"
+            BajaCerebro.Paso.FALLO -> "\nRevisar"
+            else -> "\n${BajaCerebro.pct(this)}%"
+        }
+        btnCerebro.text = "🧠 CEREBRO$como"
+        if (como.isNotEmpty() && Sistema.appVisible) btnCerebro.postDelayed(cerebroR, 2000)
+    }
+
+    /** Lo que va escribiendo el cerebro del cel */
+    private fun pintarParcial() {
+        pensando?.text = CerebroLocal.parcial.ifEmpty { "Pensando…" }
+        scroll.post { scroll.scrollTo(0, mensajes.height) }
     }
 
     /** Arriba del chat: "● NVIDIA", "● GROQ"… el que está trabajando. Cambia solo, sin escribir nada en el chat. */
@@ -146,6 +173,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         Sistema.appVisible = false
+        CerebroLocal.alEscribir = null
+        btnCerebro.removeCallbacks(cerebroR)
         if (Entrega.pantalla === this) Entrega.pantalla = null
         media.diseno.pausar()
         try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
@@ -197,6 +226,7 @@ class MainActivity : Activity() {
     private fun pista() = if (SkillDiseno.modo) "¿Qué diseño necesitas?" else "Escribe a ULTRON…"
     private fun pintar() {
         pintarPuntito()
+        pintarCerebro()
         findViewById<Button>(R.id.btnNegocio).apply {
             text = if (Negocio.activo) "NEGOCIO ${Negocio.porciento()}%" else "MODO NEGOCIO"
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(if (Negocio.activo) "#FF1A1A" else "#330000"))
@@ -223,7 +253,7 @@ class MainActivity : Activity() {
                 setOnClickListener { Voz.decir(m.leer) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
-        if (Historial.pensando) burbuja("Pensando…", false)
+        pensando = if (Historial.pensando) burbuja(CerebroLocal.parcial.ifEmpty { "Pensando…" }, false) else null
         Historial.trabajando?.let { mensajes.addView(media.esperando(it)) }
         scroll.post { scroll.smoothScrollTo(0, mensajes.height) }      // fullScroll le quitaba el foco a lo que escribes
     }
@@ -256,7 +286,7 @@ class MainActivity : Activity() {
     }
 
     /** Lo tuyo a la izquierda y lo de ULTRON a la derecha */
-    private fun burbuja(texto: String, mio: Boolean) {
+    private fun burbuja(texto: String, mio: Boolean): TextView {
         val dp = resources.displayMetrics.density
         val tv = TextView(this).apply {
             text = texto
@@ -273,6 +303,7 @@ class MainActivity : Activity() {
             topMargin = (6 * dp).toInt()
         }
         mensajes.addView(tv, lp)
+        return tv
     }
 
     private fun pintarEstado() {

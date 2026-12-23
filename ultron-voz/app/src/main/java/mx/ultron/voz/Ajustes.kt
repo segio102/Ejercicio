@@ -164,6 +164,19 @@ object Ajustes {
         get() = p.getBoolean("llaves_limpias", false)
         set(v) = p.edit().putBoolean("llaves_limpias", v).apply()
 
+    /** El cerebro local se está bajando: si se corta o se apaga el cel, le sigue */
+    var cerebroBajando: Boolean
+        get() = p.getBoolean("cerebro_bajando", false)
+        set(v) = p.edit().putBoolean("cerebro_bajando", v).apply()
+    /** Lo cancelaste o lo borraste: ya no se descarga solo */
+    var cerebroNo: Boolean
+        get() = p.getBoolean("cerebro_no", false)
+        set(v) = p.edit().putBoolean("cerebro_no", v).apply()
+    /** Lo que está contestando el cerebro local. Si al abrir sigue aquí, Android cerró ULTRON a media respuesta. */
+    var localPregunta: String
+        get() = s("local_pregunta")
+        set(v) { p.edit().putString("local_pregunta", v).commit() }
+
     /** Manual de bienvenida: se muestra hasta que le das "Ya entendí" */
     var manualVisto: Boolean
         get() = p.getBoolean("manual_visto", false)
