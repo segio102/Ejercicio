@@ -98,6 +98,7 @@ class MainActivity : Activity() {
             }
             btnEscucha.postDelayed({ pintarEstado() }, 400)
         }
+        Canva.principal(this)
         pedirPermisos()
     }
 

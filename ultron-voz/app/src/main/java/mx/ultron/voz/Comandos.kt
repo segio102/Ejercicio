@@ -258,6 +258,9 @@ object Comandos {
         // ----- "apaga la TV", "sube el volumen", "abre Netflix en la TV" -----
         ControlTv.comando(ctx, c, original)?.let { usuario(); it(); return true }
 
+        // ----- "hazme un post para vender tacos a 25 pesos", "abre Canva" -----
+        if (Canva.comando(ctx, c, original)) return true
+
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 

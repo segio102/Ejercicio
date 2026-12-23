@@ -1,523 +1,453 @@
-ULTRON Voz 6.8 - PARCHE DESDE 6.7 (solo cambios, NO archivos completos)
+ULTRON Voz 6.9 - PARCHE DESDE 6.8 (solo cambios, NO archivos completos)
 
 Cómo leerlo:
 - Las líneas con + se agregan y las que tienen - se quitan.
 
-CONTROL DE TV VIOS POR WIFI:
-- TvRed.kt (NUEVO): el protocolo Android TV Remote, el certificado de ULTRON y el emparejamiento por código
-- ControlTv.kt (NUEVO): busca la TV, guarda el emparejamiento, manda las teclas, Wake-on-LAN y los comandos de voz
-- TvActivity.kt (NUEVO): la pantalla del control
-- activity_ajustes.xml y AjustesActivity.kt: Ajustes > TV, con "Buscar TV"
-- Llaves.kt: guarda cifrada la llave del emparejamiento
-- Comandos.kt, Ajustes.kt, ManualActivity.kt, ids.xml y AndroidManifest.xml: conectan todo
+SKILL CANVA:
+- Canva.kt (NUEVO): entiende el pedido, pregunta lo que falte, prepara el diseño, copia el texto y abre Canva
+- CanvaActivity.kt (NUEVO): la pantalla Canva y Diseños
+- Comandos.kt y MainActivity.kt: una línea cada uno, para la voz y el botón
+- AndroidManifest.xml: la pantalla nueva
+- parche/canva.sh (NUEVO): mete Canva en el APK que ya trae Bocinas, Alarmas e Internet
+- .claude/skills/canva-ultron/SKILL.md (NUEVO)
 
-Ninguna key va en el código.
+TV, Bocinas, Alarmas, Internet y Negocio no se tocaron. Ninguna key va en el código.
 
+diff --git a/.claude/skills/canva-ultron/SKILL.md b/.claude/skills/canva-ultron/SKILL.md
+new file mode 100644
+index 0000000..4f2e41c
+--- /dev/null
++++ b/.claude/skills/canva-ultron/SKILL.md
+@@ -0,0 +1,70 @@
++---
++name: canva-ultron
++description: ULTRON crea diseños en Canva. Usar cuando el usuario pida "hazme un diseño", "hazme un flyer", "hazme un post", "hazme un logo", "diseño para mi negocio", "abre Canva".
++---
++
++# CANVA ULTRON
++
++## Función principal
++ULTRON crea diseños para el negocio del usuario usando Canva, sin que el usuario tenga que pensar qué poner.
++
++## Tipos de diseño que puede hacer
++- Post para Instagram / Facebook / WhatsApp
++- Flyer / Anuncio para negocio
++- Historia
++- Logo sencillo
++- Menú / Precios
++- Portada
++
++## Cómo funciona
++1. Usuario dice: "ULTRON, hazme un diseño para [mi negocio] de [promoción]"
++   Ejemplo: "Hazme un post para vender tacos a $25"
++
++2. ULTRON pregunta solo 3 cosas si faltan:
++   - ¿Para qué es? (post, flyer, historia)
++   - ¿Qué quieres que diga? (texto principal)
++   - ¿Qué colores? Si no dice, usa los colores del negocio guardados.
++
++3. ULTRON genera:
++   - Título grande y llamativo
++   - Texto corto para vender
++   - Llamado a la acción: "Pide por WhatsApp", "Visítanos hoy"
++   - Paleta de colores
++   - Sugerencia de imagen
++
++4. ULTRON abre Canva:
++   - Si Canva está instalada, abre la app en "Crear diseño" con el tamaño correcto.
++   - Si no está instalada, abre canva.com en el navegador.
++   - Muestra el texto ya copiado para pegar: "Ya te dejé el texto copiado. Solo pégalo en Canva."
++
++## Frases de voz
++- "ULTRON, hazme un diseño para mi negocio"
++- "ULTRON, hazme un flyer de oferta"
++- "ULTRON, hazme un post para Instagram"
++- "ULTRON, hazme un logo para [nombre]"
++
++Respuestas:
++- "Listo. Te preparé un post para Instagram. Título: [Título]. Texto: [Texto]. Ya te abrí Canva, solo pega el texto."
++- "¿Qué tamaño quieres? ¿Post, historia o flyer?"
++
++## Pantalla en ULTRON
++En pantalla principal > Botón Canva / Diseños:
++- Botón: "Nuevo diseño"
++- Guardar mis diseños: Título, texto, colores, fecha
++- Botón: "Abrir en Canva"
++- Mis colores del negocio: guardar 3 colores para usar siempre
++
++## Reglas
++- Nunca inventar precios. Usar solo los que el usuario diga.
++- Texto corto, grande, fácil de leer. Sin mucho texto.
++- Tono profesional, sin slang.
++- Si Canva pide iniciar sesión, avisar: "Inicia sesión en Canva para continuar."
++- No tocar TV, Bocinas, Alarma, Internet ni Negocio.
++
++## Cómo está hecho
++- `Canva.kt` (qué dices, qué se escribe, cómo se abre) y `CanvaActivity.kt` (la pantalla). Lo suyo se guarda aparte, en las preferencias "canva".
++- Comandos.kt lo llama antes que a Negocio y al diseñador; MainActivity pone el botón con `Canva.principal(this)`.
++- Lo que sigue siendo de otras skills: "modo diseñador", páginas, pantallas de app, tarjetas y todo lo neon (disenador-ultron); "logo de un dragón" (imagen con IA); "una historia de terror" (cuento).
++- Si el cerebro pone una cifra o una oferta que el usuario no dijo, su texto se tira y sale el de `deFabrica`.
++- ULTRON no puede ver si Canva pide sesión: lo avisa la primera vez que la abre.
++- El código de Bocinas, Alarmas e Internet no está en el repo. Para no perderlos, el APK se hace metiendo Canva en el último APK del usuario: `ultron-voz/parche/canva.sh`.
 diff --git a/ultron-voz/app/src/main/AndroidManifest.xml b/ultron-voz/app/src/main/AndroidManifest.xml
-index e81360f..b9e44d3 100644
+index b9e44d3..97c28b8 100644
 --- a/ultron-voz/app/src/main/AndroidManifest.xml
 +++ b/ultron-voz/app/src/main/AndroidManifest.xml
-@@ -40,6 +40,8 @@
-     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-     <uses-permission android:name="android.permission.WAKE_LOCK" />
-     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-+    <!-- Buscar la TV en tu WiFi -->
-+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
-     <!-- Pantalla de bloqueo: vibra poquito al pulsar cada tecla -->
-     <uses-permission android:name="android.permission.VIBRATE" />
-     <!-- Pantalla de bloqueo: desbloquear con tu cara / huella (la biometría de Android, sin fotos) -->
-@@ -116,6 +118,7 @@
-             android:foregroundServiceType="dataSync" />
+@@ -127,6 +127,14 @@
+             android:screenOrientation="portrait"
+             android:windowSoftInputMode="adjustResize" />
  
-         <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
-+        <activity android:name=".TvActivity" android:exported="false" android:label="Control de TV" android:launchMode="singleTop" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
++        <activity
++            android:name=".CanvaActivity"
++            android:exported="false"
++            android:label="Canva y diseños"
++            android:launchMode="singleTop"
++            android:screenOrientation="portrait"
++            android:windowSoftInputMode="adjustResize" />
++
          <activity
-             android:name=".NegocioActivity"
+             android:name=".ManualActivity"
              android:exported="false"
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-index 870ba79..626623c 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-@@ -65,6 +65,10 @@ object Ajustes {
-     var negocio: String
-         get() = s("negocio", "{}")
-         set(v) { p.edit().putString("negocio", v).commit() }
-+    /** La TV emparejada (JSON: nombre, dirección, MAC y huella). La llave va cifrada en Llaves. */
-+    var tv: String
-+        get() = p.getString("tv", "") ?: ""
-+        set(v) { p.edit().putString("tv", v).commit() }
-     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
-     // ===== Cerebro local (Qwen) =====
-     /** Con cuál Qwen piensa el chat local: Q15, Q3, Q4 o Q7 */
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-index d0c11f3..1dfc2b0 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ -36,6 +36,10 @@ class AjustesActivity : Activity() {
-         KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
-             "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
- 
-+        // ===== TV =====
-+        findViewById<Button>(R.id.btnBuscarTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java).putExtra("buscar", true)) }
-+        findViewById<Button>(R.id.btnControlTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java)) }
-+
-         // ===== KEY DE FISH (solo para hablar) =====
-         val keyFish = findViewById<EditText>(R.id.keyFish)
-         val estadoFish = findViewById<TextView>(R.id.estadoFish)
-@@ -169,6 +173,9 @@ class AjustesActivity : Activity() {
-         Sistema.appVisible = true
-         pintarPermisos()
-         pintarSpotify()
-+        val tv = ControlTv.tv
-+        findViewById<TextView>(R.id.estadoTv).text = if (tv == null) "Controle su TV Vios (Android TV o Google TV) por WiFi. El celular y la TV deben estar en la misma red." else "TV emparejada: ${tv.nombre}"
-+        findViewById<View>(R.id.btnControlTv).visibility = if (tv == null) View.GONE else View.VISIBLE
-         antiRobo?.pintar()
-         apagado?.pintar()
-         apps?.pintar()
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-index d6f3d9e..0caa265 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ -255,6 +255,9 @@ object Comandos {
-     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
-         val usuario = { Historial.agregar("user", original, local = true) }
- 
-+        // ----- "apaga la TV", "sube el volumen", "abre Netflix en la TV" -----
-+        ControlTv.comando(ctx, c, original)?.let { usuario(); it(); return true }
-+
-         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
-         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
- 
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ControlTv.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ControlTv.kt
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Canva.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Canva.kt
 new file mode 100644
-index 0000000..b64ed9a
+index 0000000..8965bd9
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ControlTv.kt
-@@ -0,0 +1,387 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Canva.kt
+@@ -0,0 +1,328 @@
 +package mx.ultron.voz
 +
++import android.app.Activity
++import android.content.ClipData
++import android.content.ClipboardManager
 +import android.content.Context
 +import android.content.Intent
-+import android.net.ConnectivityManager
-+import android.net.Network
-+import android.net.NetworkCapabilities
-+import android.net.nsd.NsdManager
-+import android.net.nsd.NsdServiceInfo
-+import android.net.wifi.WifiManager
++import android.content.res.ColorStateList
++import android.graphics.Color
++import android.net.Uri
 +import android.os.Handler
 +import android.os.Looper
-+import android.util.Base64
-+import android.util.Log
++import android.os.SystemClock
++import android.view.ViewGroup
++import android.widget.Button
++import android.widget.LinearLayout
++import android.widget.Toast
++import org.json.JSONArray
 +import org.json.JSONObject
-+import java.io.IOException
-+import java.net.DatagramPacket
-+import java.net.DatagramSocket
-+import java.net.Inet4Address
-+import java.net.InetAddress
-+import java.net.InetSocketAddress
-+import java.net.Socket
-+import java.util.concurrent.CountDownLatch
-+import java.util.concurrent.Executors
-+import java.util.concurrent.TimeUnit
-+import javax.net.ssl.SSLException
-+import javax.net.ssl.SSLSocket
++import java.util.Locale
 +
 +/**
-+ * CONTROL DE TV: Vios y cualquier Android TV / Google TV, por WiFi, con el protocolo Android TV Remote v2.
-+ * Sin infrarrojo, sin cuenta y sin internet: todo va del cel a la TV por tu red.
-+ * Los avisos regresan en el hilo principal. null = salió bien; si no, el texto de qué pasó.
++ * SKILL CANVA: prepara el título, el texto, el llamado a la acción, los colores y la idea de imagen, copia el texto y abre Canva.
++ * Nunca inventa precios ni ofertas: si el cerebro pone una cifra que tú no dijiste, su texto se tira y sale el de aquí.
++ * No depende de R ni de Ajustes: lo suyo se guarda aparte, en "canva".
 + */
-+object ControlTv {
-+    data class Tv(val nombre: String, val ip: String, val mac: String = "", val huella: String = "")
++object Canva {
++    /** [medida] = lo que hay que poner en Canva > Crear > Tamaño personalizado. El link de POST abre el lienzo en blanco (canva.dev, Deep linking); los demás, la página de ese tamaño. */
++    enum class Tipo(val nombre: String, val medida: String, val link: String) {
++        POST("Post", "1080 × 1080 px", "https://www.canva.com/login/?redirect=%2Fdesign%3Fcreate%26type%3DTABQqs5Kbyc"),
++        HISTORIA("Historia", "1080 × 1920 px", "https://www.canva.com/create/instagram-stories/"),
++        FLYER("Flyer", "21 × 29.7 cm", "https://www.canva.com/create/flyers/"),
++        LOGO("Logo", "500 × 500 px", "https://www.canva.com/create/logos/"),
++        MENU("Menú", "21 × 29.7 cm", "https://www.canva.com/create/restaurant-menus/"),
++        PORTADA("Portada", "1640 × 924 px", "https://www.canva.com/create/facebook-covers/")
++    }
++    class Diseno(val tipo: Tipo, val titulo: String, val texto: String, val llamado: String, val imagen: String, val colores: List<String>, val fecha: Long = System.currentTimeMillis()) {
++        /** Lo que se pega en Canva */
++        val paraPegar get() = listOf(titulo, texto, llamado).filter { it.isNotEmpty() }.joinToString("\n")
++    }
 +
-+    const val NO_HAY = "No se encontró TV Vios. Verifique que el celular y la TV estén en la misma red WiFi y que la TV esté encendida."
-+    const val CON_CONTROL = "Encienda la TV con el control físico para el primer emparejamiento."
-+    const val SIN_TV = "No hay una TV emparejada. Abra Ajustes > TV y toque Buscar TV."
-+    private const val OTRA_VEZ = "La TV ya no reconoce a ULTRON. Abra Ajustes > TV y empareje de nuevo."
-+    private const val NO_ENCENDIO = "La TV no respondió por WiFi. Encienda la TV con el control físico."
-+
-+    // Teclas de Android
-+    const val ENCENDIDO = 26; const val SUBE_VOL = 24; const val BAJA_VOL = 25; const val SILENCIO = 164
-+    const val SUBE_CANAL = 166; const val BAJA_CANAL = 167; const val INICIO = 3; const val ATRAS = 4; const val OK = 23
-+    const val ARRIBA = 19; const val ABAJO = 20; const val IZQUIERDA = 21; const val DERECHA = 22; const val ENTRAR = 66; const val BORRAR = 67
-+    val APPS = mapOf("YouTube" to "com.google.android.youtube.tv", "Netflix" to "com.netflix.ninja")
++    const val PAQUETE = "com.canva.editor"
++    const val PREGUNTA_TIPO = "¿Qué tamaño quieres? ¿Post, historia o flyer?"
++    const val PREGUNTA_TEXTO = "¿Qué quieres que diga? Ejemplo: tacos a 25 pesos."
++    const val PREGUNTA_LOGO = "¿Qué nombre lleva el logo?"
++    const val PREGUNTA_MENU = "¿Qué productos y precios lleva? Ejemplo: tacos 25, refresco 20."
++    const val PREGUNTA_COLORES = "¿Qué colores quieres? Si no tienes preferencia, di: los que sean."
++    const val PEGAR = "Ya te dejé el texto copiado. Solo pégalo en Canva."
++    private const val ESPERA = "Un momento. La tarea anterior sigue en proceso."
++    private const val MAXIMO = 50
++    private const val PACIENCIA_MS = 25_000L
++    private const val VENCE_MS = 120_000L
 +
 +    private val main = Handler(Looper.getMainLooper())
-+    private val hilo = Executors.newSingleThreadExecutor()
-+    private var puerto = TvRed.PUERTO
-+    private var puertoCodigo = TvRed.PUERTO_CODIGO
-+    /** Cuánto se espera a que la TV despierte */
-+    private var espera = 15_000L
++    private fun p(c: Context) = c.applicationContext.getSharedPreferences("canva", Context.MODE_PRIVATE)
 +
-+    // ================= La TV guardada =================
-+    var tv: Tv?
-+        get() = Ajustes.tv.takeIf { it.isNotEmpty() }?.let { t -> try { JSONObject(t).run { Tv(getString("nombre"), getString("ip"), optString("mac"), optString("huella")) } } catch (_: Exception) { null } }
-+        private set(t) { Ajustes.tv = if (t == null) "" else JSONObject().put("nombre", t.nombre).put("ip", t.ip).put("mac", t.mac).put("huella", t.huella).toString() }
++    // ================= Lo guardado =================
++    fun disenos(c: Context): List<Diseno> = try {
++        val a = JSONArray(p(c).getString("disenos", "[]"))
++        (0 until a.length()).mapNotNull { i -> try { a.getJSONObject(i).let { o ->
++            val k = o.getJSONArray("colores")
++            Diseno(Tipo.valueOf(o.getString("tipo")), o.getString("titulo"), o.optString("texto"), o.optString("llamado"), o.optString("imagen"), (0 until k.length()).map { k.getString(it) }, o.getLong("fecha"))
++        } } catch (_: Exception) { null } }
++    } catch (_: Exception) { emptyList() }
 +
-+    fun olvidar() { tv = null; hilo.execute { cerrar() } }
++    private fun poner(c: Context, l: List<Diseno>) = p(c).edit().putString("disenos", JSONArray().apply {
++        l.take(MAXIMO).forEach { d -> put(JSONObject().put("tipo", d.tipo.name).put("titulo", d.titulo).put("texto", d.texto).put("llamado", d.llamado).put("imagen", d.imagen).put("colores", JSONArray(d.colores)).put("fecha", d.fecha)) }
++    }.toString()).apply()
++    /** El más nuevo va primero */
++    fun guardar(c: Context, d: Diseno) = poner(c, listOf(d) + disenos(c))
++    fun borrar(c: Context, d: Diseno) = poner(c, disenos(c).filterNot { it.fecha == d.fecha && it.titulo == d.titulo })
 +
-+    private var yo: TvIdentidad? = null
-+    /** La misma siempre: si cambia, la TV pide código otra vez. Se guarda cifrada. */
-+    private fun identidad(): TvIdentidad = yo ?: run {
-+        val g = Llaves.de("tv_identidad").split("|")
-+        val y = if (g.size == 2) try { TvIdentidad.de(Base64.decode(g[0], 0), Base64.decode(g[1], 0)) } catch (_: Exception) { null } else null
-+        (y ?: TvIdentidad.nueva().also { n ->
-+            if (!Llaves.secreto("tv_identidad", Base64.encodeToString(n.llave.encoded, Base64.NO_WRAP) + "|" + Base64.encodeToString(n.cert.encoded, Base64.NO_WRAP))) throw IOException("sin almacén")
-+        }).also { yo = it }
-+    }
++    /** Los 3 colores de tu negocio, o vacío si no los has puesto */
++    fun misColores(c: Context): List<String> = p(c).getString("colores", "")!!.split(",").filter { it.isNotEmpty() }
++    fun ponerColores(c: Context, l: List<String>) = p(c).edit().putString("colores", l.joinToString(",")).apply()
 +
-+    // ================= Red =================
-+    private fun wifi(ctx: Context): Network? {
-+        val cm = ctx.getSystemService(ConnectivityManager::class.java)
-+        @Suppress("DEPRECATION")
-+        return cm.allNetworks.firstOrNull { cm.getNetworkCapabilities(it)?.run { hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && !hasTransport(NetworkCapabilities.TRANSPORT_VPN) } == true }
-+    }
-+    /** Por el WiFi aunque los datos móviles o una VPN sean la red principal */
-+    private fun conectar(ctx: Context, ip: String, p: Int, ms: Int): Socket {
-+        val s = wifi(ctx)?.socketFactory?.createSocket() ?: Socket()
-+        try { s.connect(InetSocketAddress(ip, p), ms); s.soTimeout = 10_000; s.tcpNoDelay = true; return s } catch (e: Exception) { s.close(); throw e }
-+    }
-+
-+    // ================= Buscar =================
-+    private var busqueda = 0
-+    fun dejarDeBuscar() { busqueda++ }
-+
-+    /** [una] por cada TV; [fin] al acabar, con cuántas hubo */
-+    fun buscar(ctx: Context, una: (Tv) -> Unit, fin: (Int) -> Unit) {
-+        val c = ctx.applicationContext; val v = ++busqueda
-+        Thread {
-+            val vistas = LinkedHashSet<String>()
-+            fun hay(t: Tv) { main.post { if (v == busqueda && vistas.add(t.ip)) una(t) } }
-+            anunciadas(c, 6000) { hay(it) }
-+            val listo = CountDownLatch(1); var n = 0
-+            main.post { n = vistas.size; listo.countDown() }; listo.await()
-+            if (n == 0 && v == busqueda) recorrer(c) { hay(it) }      // hay módems que no dejan pasar los anuncios
-+            main.post { if (v == busqueda) fin(vistas.size) }
-+        }.start()
-+    }
-+
-+    /** Las que se anuncian en la red (mDNS). Bloquea [ms]. */
-+    private fun anunciadas(c: Context, ms: Long, una: (Tv) -> Unit) {
-+        val nsd = c.getSystemService(NsdManager::class.java) ?: return
-+        val candado = try { c.getSystemService(WifiManager::class.java)?.createMulticastLock("ultron_tv")?.apply { setReferenceCounted(false); acquire() } } catch (_: Exception) { null }
-+        val cola = java.util.concurrent.LinkedBlockingQueue<NsdServiceInfo>()
-+        val oye = object : NsdManager.DiscoveryListener {
-+            override fun onServiceFound(s: NsdServiceInfo) { cola.add(s) }
-+            override fun onServiceLost(s: NsdServiceInfo) {}
-+            override fun onDiscoveryStarted(t: String) {}
-+            override fun onDiscoveryStopped(t: String) {}
-+            override fun onStartDiscoveryFailed(t: String, e: Int) { Log.w("ULTRON", "Buscar TV: $e") }
-+            override fun onStopDiscoveryFailed(t: String, e: Int) {}
-+        }
-+        try {
-+            nsd.discoverServices("_androidtvremote2._tcp", NsdManager.PROTOCOL_DNS_SD, oye)
-+            val fin = System.currentTimeMillis() + ms
-+            while (true) {
-+                val queda = fin - System.currentTimeMillis()
-+                val s = (if (queda > 0) cola.poll(queda, TimeUnit.MILLISECONDS) else null) ?: break
-+                // Android resuelve de una en una
-+                val ya = CountDownLatch(1)
-+                @Suppress("DEPRECATION")
-+                nsd.resolveService(s, object : NsdManager.ResolveListener {
-+                    override fun onResolveFailed(i: NsdServiceInfo, e: Int) { ya.countDown() }
-+                    override fun onServiceResolved(i: NsdServiceInfo) { (i.host as? Inet4Address)?.hostAddress?.let { una(Tv(i.serviceName, it)) }; ya.countDown() }
-+                })
-+                ya.await(3, TimeUnit.SECONDS)
-+            }
-+        } catch (e: Exception) { Log.w("ULTRON", "Buscar TV: ${e.javaClass.simpleName}") }
-+        finally { try { nsd.stopServiceDiscovery(oye) } catch (_: Exception) { }; try { candado?.release() } catch (_: Exception) { } }
-+    }
-+
-+    /** Toca el puerto de Android TV en cada equipo de tu red */
-+    private fun recorrer(c: Context, una: (Tv) -> Unit) {
-+        val cm = c.getSystemService(ConnectivityManager::class.java)
-+        val mia = wifi(c)?.let { cm.getLinkProperties(it) }?.linkAddresses?.firstOrNull { it.address is Inet4Address }?.address?.hostAddress ?: return
-+        val base = mia.substringBeforeLast(".")
-+        val varios = Executors.newFixedThreadPool(48)
-+        for (i in 1..254) varios.execute {
-+            val ip = "$base.$i"
-+            if (ip != mia) try {
-+                conectar(c, ip, puertoCodigo, 900).use { s ->
-+                    val (nombre, mac) = TvRed.candado(s, ip, puertoCodigo, identidadSegura()).use { TvRed.nombreYMac(TvRed.certDe(it)) }
-+                    una(Tv(nombre.ifEmpty { "Android TV ($ip)" }, ip, mac))
-+                }
-+            } catch (_: Exception) { }
-+        }
-+        varios.shutdown(); varios.awaitTermination(12, TimeUnit.SECONDS); varios.shutdownNow()
-+    }
-+    @Synchronized private fun identidadSegura() = identidad()
-+
-+    // ================= Emparejar (una sola vez) =================
-+    private var deCodigo: SSLSocket? = null
-+    private var laNueva: Tv? = null
-+
-+    /** null = la TV ya enseña el código */
-+    fun emparejar(ctx: Context, t: Tv, listo: (String?) -> Unit) = enHilo(listo) {
-+        cerrarCodigo()
-+        val c = ctx.applicationContext
-+        val s = try { TvRed.candado(conectar(c, t.ip, puertoCodigo, 5000), t.ip, puertoCodigo, identidadSegura()) } catch (e: Exception) { nota(e); return@enHilo CON_CONTROL }
-+        try {
-+            TvRed.pedirCodigo(s)
-+            val (_, mac) = TvRed.nombreYMac(TvRed.certDe(s))
-+            deCodigo = s; laNueva = t.copy(mac = mac.ifEmpty { t.mac }); null
-+        } catch (e: Exception) { nota(e); s.cerrar(); "La TV no mostró el código. Intente de nuevo." }
-+    }
-+
-+    /** null = emparejada y guardada */
-+    fun codigo(texto: String, listo: (String?) -> Unit) = enHilo(listo) {
-+        val k = texto.uppercase().filter { it.isLetterOrDigit() }.replace('O', '0').replace('I', '1')
-+        val s = deCodigo; val t = laNueva
-+        if (!k.matches(Regex("[0-9A-F]{6}"))) return@enHilo "El código tiene 6 caracteres: números del 0 al 9 y letras de la A a la F."
-+        if (s == null || t == null) return@enHilo "El código venció. Toque Buscar TV para obtener otro."
-+        val secreto = TvRed.secreto(identidadSegura().cert, TvRed.certDe(s), k) ?: return@enHilo "El código no coincide. Revise el que muestra la TV."
-+        try { TvRed.mandarSecreto(s, secreto); cerrar(); tv = t.copy(huella = ""); null }
-+        catch (e: Exception) { nota(e); "El código venció. Toque Buscar TV para obtener otro." }
-+        finally { cerrarCodigo() }
-+    }
-+    fun cancelarCodigo() = hilo.execute { cerrarCodigo() }
-+    private fun cerrarCodigo() { deCodigo?.cerrar(); deCodigo = null; laNueva = null }
-+
-+    // ================= La conexión =================
-+    private class NoReconoce : IOException()
-+
-+    private class Linea(val s: SSLSocket) {
-+        @Volatile var viva = true
-+        @Volatile var encendida = false
-+        @Volatile var campoAbierto = false
-+        @Volatile var ime = 0
-+        @Volatile var campo = 0
-+        @Volatile var algo = false
-+        val lista = CountDownLatch(1)
-+        fun manda(p: Pb) = synchronized(this) { s.outputStream.write(p.conTamano()); s.outputStream.flush() }
-+
-+        fun oir() = Thread {
-+            try {
-+                s.soTimeout = 20_000                 // la TV saluda cada 5 segundos: si calla, ya no está
-+                while (viva) entro(Pb.leer(Pb.recibir(s.inputStream)))
-+            } catch (e: Exception) { nota(e) }
-+            viva = false; s.cerrar(); lista.countDown(); avisar()
-+        }.start()
-+
-+        private fun entro(m: Map<Int, Any>) {
-+            algo = true
-+            when {
-+                1 in m -> manda(Pb().msg(1, Pb().num(1, FUNCIONES and (m.sub(1)?.num(1) ?: 0)).msg(2, Pb().num(3, 1).txt(4, "1").txt(5, "atvremote").txt(6, "1.0.0"))))
-+                2 in m -> manda(Pb().msg(2, Pb().num(1, FUNCIONES)))
-+                8 in m -> manda(Pb().msg(9, Pb().num(1, m.sub(8)!!.num(1))))
-+                20 in m -> { val k = m.sub(20)!!; k.sub(1)?.num(1)?.let { if (it != 0) ime = it }; k.sub(2).let { campoAbierto = it != null; if (it != null) campo = it.num(1) } }
-+                21 in m -> { val k = m.sub(21)!!; if (ime == 0) ime = k.num(1); if (campo == 0) campo = k.num(2); campoAbierto = true }
-+                22 in m -> m.sub(22)?.sub(2)?.let { campo = it.num(1); campoAbierto = true }
-+                40 in m -> { encendida = m.sub(40)!!.num(1) != 0; lista.countDown(); avisar() }
-+            }
-+        }
-+    }
-+    /** ping, teclas, teclado, encendido, volumen y abrir apps */
-+    private const val FUNCIONES = 1 or 2 or 4 or 32 or 64 or 512
-+    @Volatile private var linea: Linea? = null
-+    private var ultima = 0L
-+
-+    /** La pantalla del control se repinta con esto */
-+    var alCambiar: (() -> Unit)? = null
-+    private fun avisar() { main.post { alCambiar?.invoke() } }
-+    /** null = sin conexión */
-+    val encendida: Boolean? get() = linea?.takeIf { it.viva }?.encendida
-+
-+    private fun abrirLinea(c: Context, t: Tv, ms: Int): Linea {
-+        val p = conectar(c, t.ip, puerto, ms)
-+        val s = try { TvRed.candado(p, t.ip, puerto, identidadSegura()) } catch (e: Exception) { p.close(); throw if (e is SSLException) NoReconoce() else e }
-+        val h = TvRed.huella(TvRed.certDe(s))
-+        if (t.huella.isNotEmpty() && t.huella != h) { s.cerrar(); throw NoReconoce() }
-+        val l = Linea(s); l.oir()
-+        val bien = l.lista.await(6, TimeUnit.SECONDS)
-+        // Con TLS 1.3 el "no te conozco" llega ya conectado: cierra sin decir nada
-+        if (!bien || !l.viva) { l.viva = false; s.cerrar(); throw if (!l.algo && bien) NoReconoce() else IOException("sin saludo") }
-+        if (t.huella.isEmpty() && tv?.ip == t.ip) tv = t.copy(huella = h)
-+        linea = l; avisar()
-+        return l
-+    }
-+
-+    private fun conectada(c: Context, ms: Int = 4000): Linea {
-+        linea?.takeIf { it.viva }?.let { return it }
-+        val t = tv ?: throw IOException("sin TV")
-+        try { return abrirLinea(c, t, ms) } catch (e: NoReconoce) { throw e } catch (e: Exception) { nota(e) }
-+        // El módem le pudo cambiar la dirección: se busca por su nombre
-+        var otra: Tv? = null
-+        anunciadas(c, 3500) { if (it.nombre == t.nombre && it.ip != t.ip) otra = it }
-+        val nueva = t.copy(ip = otra?.ip ?: throw IOException("no está"))
-+        val l = abrirLinea(c, nueva, ms)
-+        tv = nueva.copy(huella = TvRed.huella(TvRed.certDe(l.s)))
-+        return l
-+    }
-+    private fun cerrar() { linea?.let { it.viva = false; it.s.cerrar() }; linea = null; avisar() }
-+
-+    /** Deja de estar conectado 2 minutos después de lo último que pediste */
-+    private val soltar = Runnable { if (alCambiar == null) hilo.execute { cerrar() } }
-+    fun soltarLuego() { main.removeCallbacks(soltar); main.postDelayed(soltar, 120_000) }
-+
-+    /** Hace [que] ya conectado */
-+    private fun con(ctx: Context, listo: (String?) -> Unit, que: (Linea) -> String?) {
-+        if (tv == null) { listo(SIN_TV); return }
-+        ultima = android.os.SystemClock.elapsedRealtime(); soltarLuego()
-+        enHilo(listo) {
-+            try {
-+                val l = conectada(ctx.applicationContext)
-+                try { que(l) } catch (e: IOException) { nota(e); cerrar(); que(conectada(ctx.applicationContext)) }      // se había caído: una vez más
-+            } catch (_: NoReconoce) { cerrar(); OTRA_VEZ }
-+            catch (e: Exception) { nota(e); cerrar(); "La TV no responde. Verifique que esté encendida y en la misma red WiFi que el celular." }
-+        }
-+    }
-+
-+    fun conectarse(ctx: Context, listo: (String?) -> Unit) = con(ctx, listo) { null }
-+    fun tecla(ctx: Context, k: Int, veces: Int = 1, listo: (String?) -> Unit) = con(ctx, listo) { l -> repeat(veces) { if (it > 0) Thread.sleep(80); l.pulsa(k) }; null }
-+    private fun Linea.pulsa(k: Int) = manda(Pb().msg(10, Pb().num(1, k).num(2, 3)))
-+    fun app(ctx: Context, paquete: String, listo: (String?) -> Unit) = con(ctx, listo) { it.manda(Pb().msg(90, Pb().txt(1, "market://launch?id=$paquete"))); null }
-+
-+    /** El texto entra donde esté el cursor en la TV */
-+    fun escribir(ctx: Context, t: String, listo: (String?) -> Unit) = con(ctx, listo) { l ->
-+        if (!l.campoAbierto) return@con "Abra primero el campo de búsqueda en la TV y repita el texto."
-+        l.manda(Pb().msg(21, Pb().num(1, l.ime).num(2, l.campo).msg(3, Pb().num(1, 1).msg(2, Pb().num(1, t.length).num(2, t.length).txt(3, t))))); null
-+    }
-+
-+    /** La tecla de encendido es la misma para prender y apagar: primero se ve cómo está. [ya] = ya estaba así. */
-+    fun encender(ctx: Context, si: Boolean, listo: (String?, Boolean) -> Unit) {
-+        val t = tv ?: return listo(SIN_TV, false)
-+        var ya = false
-+        soltarLuego(); ultima = android.os.SystemClock.elapsedRealtime()
-+        enHilo({ listo(it, ya) }) {
-+            val c = ctx.applicationContext
-+            fun pulsar(l: Linea): String? { if (l.encendida == si) ya = true else l.pulsa(ENCENDIDO); return null }
-+            try { return@enHilo pulsar(conectada(c)) } catch (_: NoReconoce) { cerrar(); return@enHilo OTRA_VEZ } catch (e: Exception) { nota(e); cerrar() }
-+            if (!si) return@enHilo "La TV no responde. Es posible que ya esté apagada."
-+            if (t.mac.isEmpty()) return@enHilo NO_ENCENDIO
-+            val fin = System.currentTimeMillis() + espera
-+            while (System.currentTimeMillis() < fin) {
-+                despertar(c, t.mac)
-+                try { val l = abrirLinea(c, tv ?: t, 1500); if (!l.encendida) l.pulsa(ENCENDIDO); return@enHilo null }
-+                catch (_: NoReconoce) { return@enHilo OTRA_VEZ } catch (_: Exception) { Thread.sleep(700) }
-+            }
-+            NO_ENCENDIO
-+        }
-+    }
-+
-+    /** Wake-on-LAN: 6 bytes FF y la MAC 16 veces */
-+    fun paquete(mac: String): ByteArray { val m = mac.split(":").map { it.toInt(16).toByte() }.toByteArray(); return ByteArray(6) { -1 } + ByteArray(96) { m[it % 6] } }
-+    private fun despertar(c: Context, mac: String) {
-+        try {
-+            DatagramSocket().use { s ->
-+                s.broadcast = true; wifi(c)?.bindSocket(s)
-+                val b = paquete(mac); val red = tv?.ip?.substringBeforeLast(".")?.plus(".255")
-+                for (a in listOfNotNull("255.255.255.255", red)) try { s.send(DatagramPacket(b, b.size, InetAddress.getByName(a), 9)) } catch (_: Exception) { }
-+            }
-+        } catch (e: Exception) { nota(e) }
-+    }
-+
-+    private fun enHilo(listo: (String?) -> Unit, que: () -> String?) = hilo.execute {
-+        val r = try { que() } catch (e: Exception) { nota(e); "No se pudo completar la acción en la TV." }
-+        main.post { listo(r) }
-+    }
-+    private fun nota(e: Exception) { Log.w("ULTRON", "TV: ${e.javaClass.simpleName}") }
-+    private fun Socket.cerrar() { try { close() } catch (_: Exception) { } }
++    // ================= Colores =================
++    val COLORES = linkedMapOf("rojo" to "#E53935", "naranja" to "#FB8C00", "amarillo" to "#FDD835", "verde" to "#43A047", "azul" to "#1E63D6", "celeste" to "#4FC3F7", "turquesa" to "#26C6DA",
++        "morado" to "#8E24AA", "rosa" to "#EC407A", "cafe" to "#6D4C41", "beige" to "#EAD9BD", "dorado" to "#D4AF37", "gris" to "#9E9E9E", "blanco" to "#FFFFFF", "negro" to "#111111")
++    private val OTROS = mapOf("roja" to "rojo", "rojos" to "rojo", "amarilla" to "amarillo", "anaranjado" to "naranja", "azul cielo" to "celeste", "azul claro" to "celeste", "lila" to "morado", "violeta" to "morado", "purpura" to "morado",
++        "rosado" to "rosa", "marron" to "cafe", "crema" to "beige", "oro" to "dorado", "plata" to "gris", "plateado" to "gris", "blanca" to "blanco", "negra" to "negro")
++    private val DE_FABRICA = listOf("#E53935", "#FFFFFF", "#111111")
++    private val COLOR = (OTROS.keys + COLORES.keys).sortedByDescending { it.length }.joinToString("|")
++    fun coloresDe(t: String): List<String> = Regex("\\b($COLOR)\\b").findAll(normalizar(t)).map { COLORES[OTROS[it.value] ?: it.value]!! }.distinct().take(3).toList()
++    fun nombreColor(hex: String) = COLORES.entries.firstOrNull { it.value.equals(hex, true) }?.key?.replace("cafe", "café") ?: hex
 +
 +    // ================= Lo que dices =================
-+    private const val LA_TV = "(?:la |mi )?(?:tv|t v|tele|teve|tivi|television|televisor|pantalla vios|vios)"
-+    private const val EN_TV = "(?: (?:de|a|en) (?:$LA_TV|el televisor))"
-+    private const val VEZ = "(?: (?:a |en )?(\\d{1,2})(?: veces| puntos| niveles)?)?"
-+    private const val DALE = "(?:(?:ve |ir |regresa |presiona |pulsa |dale )?(?:a |al |el |la |para |hacia |boton (?:de )?)?)"
-+    private val PRENDE = Regex("^(?:enciende|encender|prende|prender|enciendeme|prendeme) $LA_TV$")
-+    private val APAGA = Regex("^(?:apaga|apagar|apagame) $LA_TV$")
-+    private val VOL = Regex("^(sube|subele|subir|aumenta|baja|bajale|bajar|reduce) (?:el |al )?(?:volumen|sonido)$EN_TV?$VEZ$EN_TV?$")
-+    private val MUDO = Regex("^(?:silencio|silencia|silenciar|mute|pon en silencio|quita el silencio|quitale el silencio|quita el sonido|quitale el sonido)(?: $LA_TV|$EN_TV)?$")
-+    private val CANAL = Regex("^(sube|subele|siguiente|baja|bajale|anterior) (?:el |de |al )?canal$EN_TV?$|^canal (siguiente|anterior|arriba|abajo)$EN_TV?$|^cambia (?:de |el )?canal$EN_TV?$")
-+    private val MUEVE = Regex("^$DALE(?:flecha (?:a la |hacia |para |de |de la )?)?(inicio|home|menu principal|atras|ok|okey|okay|aceptar|seleccionar|enter|arriba|abajo|izquierda|derecha)($EN_TV)?$")
-+    private val APP = Regex("^(?:abre|abreme|abrir|pon|ponme|inicia|lanza) (?:la app de |el |la )?(youtube|you tube|yutub|netflix|netflis|net flix)$EN_TV$")
-+    private val CONTROL = Regex("^(?:abre |abreme |muestra |muestrame |abrir )?(?:el )?control(?: remoto)?$EN_TV$|^(?:abre|abreme) el control remoto$")
-+    private val BUSCA = Regex("^(?:busca|buscar|empareja|conecta|vincula)(?: a)? $LA_TV$")
-+    private val ESCRIBE = Regex("^(?:.{0,12}?\\bultron\\b[,:]?\\s+)?(?:por favor\\s+)?(?:escribe|escribir|busca)\\s+en\\s+(?:la\\s+|mi\\s+)?(?:tv|t\\.\\s?v\\.?|tele|tel[eé]visi[oó]n|televisor)\\b\\s*[:,]?\\s*(.+)$", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-+    private val ESCRIBE_2 = Regex("^(?:.{0,12}?\\bultron\\b[,:]?\\s+)?(?:escribe|escribir)\\s+(.+?)\\s+en\\s+(?:la\\s+|mi\\s+)?(?:tv|tele|televisi[oó]n|televisor)\\.?$", RegexOption.IGNORE_CASE)
++    private const val YO = "^(?:(?:oye|hey|ey|ultron|compa|jefe|por favor|porfa) )*(?:(?:me )?(?:puedes|podrias) |(?:quiero|necesito) que (?:me )?)?"
++    private const val HAZ = "(?:haz|hazme|hacer|hacerme|hagas|crea|creame|crear|crearme|crees|genera|generame|arma|armame|disena|disename|prepara|preparame|quiero|necesito)"
++    private const val COSA = "(diseno|post|publicacion|flyer|flayer|volante|anuncio|historia|story|logo|logotipo|menu|lista de precios|portada)"
++    private val PIDE = Regex("$YO$HAZ (?:un |una |otro |otra |el |la |mi )?(?:nuevo |nueva )?$COSA(?: (?:nuevo|nueva|sencillo|sencilla))?(?: (.+))?$")
++    private val PARA_NEGOCIO = Regex("$YO(?:un )?diseno para mi negocio$")
++    private val ABRE = Regex("$YO(?:abre|abreme|abrir|inicia|entra a|entra en) (?:la app de |la |el )?(?:canva|kanva|canba)(?: por favor)?$")
++    private val PANTALLA = Regex("$YO(?:abre|abreme|muestra|muestrame|ensename|ver|dame) mis disenos(?: de canva)?$")
++    private val EN_CANVA = Regex("\\b(?:en|con|de) (?:canva|kanva|canba)\\b")
++    /** Esto lo sigue haciendo el diseñador: pantallas, páginas y código */
++    private val DEL_DISENADOR = Regex("\\b(?:app|apps|aplicacion|pagina|web|sitio|pantalla|login|interfaz|html|css|svg|codigo|landing|portafolio|tarjeta|tarjetita|invitacion|fondo|wallpaper|neon|cyberpunk|chido|perron|estilo ultron|compose|kotlin)\\b")
++    private val DE_NEGOCIO = Regex("\\b(?:instagram|insta|facebook|whatsapp|redes|negocio|empresa|marca|tienda|local|puesto|restaurante|oferta|ofertas|promo|promocion|venta|vender|descuento|\\w{3,}[eé]ria)\\b|\\d")
++    private val MENU_DE_CASA = Regex("\\b(?:semana|semanal|semanales|dieta|saludable|bajar de peso|para cenar|mi familia)\\b")
++    private val NO = Regex("^(?:no|nel|cancela|cancelar|cancelalo|olvidalo|dejalo|ya no|mejor no|no gracias)$")
++    private val CUALQUIERA = Regex("^(?:los que sean|las que sean|los que quieras|el que sea|cualquiera|cualquier color|no se|no|me da igual|da igual|tu elige|elige tu|elige|escoge tu|sin preferencia|los mejores)$")
++    /** Con una pregunta pendiente, esto sigue siendo una orden y no el texto del diseño */
++    private val ES_ORDEN = Regex("^(?:oye |ultron )*(?:abre|abreme|pon|ponme|apaga|prende|enciende|sube|baja|subele|bajale|manda|mandale|llama|llamale|busca|recuerdame|que hora|duermete|despierta|usa|activa|desactiva|hazme|haz|gaste|cuanto|modo)\\b.*$")
++    private val HUECO = Regex("^(?:(?:para|de|en|con|sobre|mi|un|una|el|la|los|las|y|negocio|empresa|marca|tienda|local|oferta|ofertas|promo|promocion|venta|ventas|vender|redes|sociales|mis|\\w{3,}eria|restaurante|puesto) ?)*$")
 +
-+    /** Un minuto después de lo último, "atrás" u "ok" solos siguen siendo para la TV */
-+    private fun enEso() = alCambiar != null || ultima > 0 && android.os.SystemClock.elapsedRealtime() - ultima < 60_000
++    /** Lo que se va juntando mientras te pregunta */
++    class Pedido(var tipo: Tipo? = null, var tema: String = "", var exacto: Boolean = false, var colores: List<String> = emptyList())
++    private var pedido: Pedido? = null
++    private var falta = ""
++    private var vence = 0L
++    private var turno = 0
 +
-+    /** null = no era de esto. [c] sin acentos; [original] para el texto que se escribe. */
-+    fun comando(ctx: Context, c: String, original: String): (() -> Unit)? {
-+        val di = { t: String -> Comandos.responder(t) }
-+        fun tras(bien: String): (String?) -> Unit = { di(it ?: bien) }
-+        val si = tv != null
-+        fun solo(que: () -> Unit): () -> Unit = if (si) que else ({ di(SIN_TV) })
-+        if (c.matches(PRENDE)) return solo { encender(ctx, true) { e, ya -> di(e ?: if (ya) "La TV ya está encendida." else "Encendiendo la TV.") } }
-+        if (c.matches(APAGA)) return solo { encender(ctx, false) { e, ya -> di(e ?: if (ya) "La TV ya está apagada." else "Apagando la TV.") } }
-+        val dijoTv = Regex("$EN_TV\\b").containsMatchIn(c) || Regex("\\b$LA_TV$").containsMatchIn(c)
-+        VOL.find(c)?.let { m ->
-+            if (!si && !dijoTv) return null
-+            val sube = m.groupValues[1].let { it.startsWith("sub") || it == "aumenta" }
-+            return solo { tecla(ctx, if (sube) SUBE_VOL else BAJA_VOL, (m.groupValues[2].toIntOrNull() ?: 1).coerceIn(1, 30), tras(if (sube) "Volumen de la TV aumentado." else "Volumen de la TV reducido.")) }
++    fun tipoDe(c: String): Tipo? = when {
++        Regex("\\b(?:logo|logotipo)\\b").containsMatchIn(c) -> Tipo.LOGO
++        Regex("\\b(?:menu|precios)\\b").containsMatchIn(c) -> Tipo.MENU
++        Regex("\\bportada\\b").containsMatchIn(c) -> Tipo.PORTADA
++        Regex("\\b(?:historia|historias|story|stories|estado de whatsapp|estados)\\b").containsMatchIn(c) -> Tipo.HISTORIA
++        Regex("\\b(?:flyer|flayer|volante|anuncio)\\b").containsMatchIn(c) -> Tipo.FLYER
++        Regex("\\b(?:post|pos|publicacion|instagram|insta|facebook|cuadrado)\\b").containsMatchIn(c) -> Tipo.POST
++        else -> null
++    }
++
++    /** ¿Es para Canva? null = no era de esto */
++    fun entender(c: String, original: String): Pedido? {
++        val enCanva = EN_CANVA.containsMatchIn(c)
++        if (c.matches(PARA_NEGOCIO)) return Pedido()
++        val m = PIDE.find(c) ?: return null
++        val cosa = m.groupValues[1]; val resto = m.groupValues[2]
++        if (!enCanva) {
++            if (SkillDiseno.modo || DEL_DISENADOR.containsMatchIn(resto)) return null
++            // "hazme una historia de terror" es un cuento y "hazme un logo de un dragón" es una imagen
++            if (cosa == "historia" && !DE_NEGOCIO.containsMatchIn(resto)) return null
++            if (cosa.startsWith("logo") && resto.matches(Regex("(?:de|con) (?:un|una) .*")) && !DE_NEGOCIO.containsMatchIn(resto)) return null
++            if (cosa == "menu" && MENU_DE_CASA.containsMatchIn(resto)) return null
 +        }
-+        if (c == "silencio" && Voz.hablando) return null          // calla a ULTRON, no a la TV
-+        if (c.matches(MUDO)) return if (si || dijoTv) solo { tecla(ctx, SILENCIO, listo = tras("Listo.")) } else null
-+        CANAL.find(c)?.let { m ->
-+            if (!si && !dijoTv) return null
-+            val baja = (m.groupValues[1] + m.groupValues[2]).let { it.startsWith("baj") || it == "anterior" || it == "abajo" }
-+            return solo { tecla(ctx, if (baja) BAJA_CANAL else SUBE_CANAL, listo = tras(if (baja) "Canal anterior." else "Canal siguiente.")) }
++        var t = if (resto.isEmpty()) "" else comoLoDijiste(original, resto).trim(' ', '.', ',', '!', '?')
++        val r = Pedido(if (cosa == "diseno") tipoDe(resto) else tipoDe(cosa))
++        // "…con colores rojo y negro", "…en rojo y negro"
++        Regex("(?i)[, ]*(?:\\b(?:con|en|de|usa|usando|y)\\s+)?(?:\\b(?:los|mis)\\s+)?\\bcolor(?:es)?\\b.*$|[, ]*\\b(?:en|de color)\\s+(?:$COLOR|café|púrpura|marrón)\\b.*$").find(t)?.let { k ->
++            val l = coloresDe(k.value)
++            if (l.isNotEmpty() || Regex("(?i)mis colores|colores de mi negocio").containsMatchIn(k.value)) { r.colores = l; t = t.substring(0, k.range.first) }
 +        }
-+        APP.find(c)?.let { m ->
-+            val n = if (m.groupValues[1].startsWith("n")) "Netflix" else "YouTube"
-+            return solo { app(ctx, APPS.getValue(n), tras("Abriendo $n en la TV.")) }
++        Regex("(?i)\\bque\\s+(?:diga|ponga)\\b:?\\s*(.+)$").find(t)?.let { r.tema = it.groupValues[1].trim(' ', '"', '“', '”', '.'); r.exacto = true; return r }
++        t = Regex("(?i)\\s*\\b(?:para|en|con|de)\\s+(?:mi\\s+|una?\\s+)?(?:canva|instagram|insta|facebook|whatsapp|redes(?: sociales)?|post|flyer|historia|story|estados?)\\b(?:\\s+(?:de|en)\\s+(?:instagram|facebook|whatsapp))?").replace(t, " ").trim()
++        if (!normalizar(t).matches(HUECO)) r.tema = limpiar(t, r.tipo == Tipo.LOGO)
++        return r
++    }
++
++    /** El final de la frase con sus acentos y mayúsculas. "1,500.50" al normalizar son 3 palabras: por eso no se cuentan. */
++    private fun comoLoDijiste(original: String, resto: String): String {
++        val l = original.trim().split(Regex("\\s+"))
++        return l.indices.map { l.drop(it).joinToString(" ") }.firstOrNull { normalizar(it) == resto } ?: resto
++    }
++
++    private fun limpiar(t: String, logo: Boolean): String {
++        var s = t.trim(' ', ',', '.', '"')
++        while (true) {
++            val n = s.replace(Regex("(?i)^(?:y|para|de|sobre|que|anunciando|anunciar|vender|promocionar|mi (?:negocio|empresa|marca|tienda|local|puesto|restaurante|[a-zñ]{3,}er[ií]a))\\b[,:]?\\s*"), "").let { if (logo) it.replace(Regex("(?i)^(?:llamad[oa]|se llama|el nombre|nombre)\\s+"), "") else it }
++            if (n == s || n.isEmpty()) return s
++            s = n
 +        }
-+        (ESCRIBE.find(original.trim()) ?: ESCRIBE_2.find(original.trim()))?.let { m -> val t = m.groupValues[1].trim(); return solo { escribir(ctx, t, tras("Texto enviado a la TV.")) } }
-+        if (c.matches(CONTROL) || c.matches(BUSCA)) return {
-+            val i = Intent(ctx, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("buscar", c.matches(BUSCA) || !si)
-+            if (Sistema.abrir(ctx, i, "Control de TV") == Sistema.ABIERTA) di(if (si && !c.matches(BUSCA)) "Control de TV abierto." else "Buscando TV en la red WiFi.")
++    }
++
++    /** true = era para Canva. Se llama desde Comandos. */
++    fun comando(ctx: Context, c: String, original: String): Boolean {
++        val usuario = { Historial.agregar("user", original, local = true) }
++        if (c.matches(ABRE)) { usuario(); pedido = null; abrirApp(ctx); return true }
++        if (c.matches(PANTALLA)) { usuario(); val i = Intent(ctx, CanvaActivity::class.java); Comandos.responder("Tus diseños."); Sistema.abrir(ctx, i, "tus diseños"); return true }
++        entender(c, original)?.let {
++            usuario()
++            if (Historial.trabajando != null) Comandos.responder(ESPERA) else { pedido = it; seguir(ctx) }
++            return true
 +        }
-+        MUEVE.find(c)?.let { m ->
-+            val q = m.groupValues[1]; val claro = m.groupValues[2].isNotEmpty() || "flecha" in c || q in listOf("inicio", "izquierda", "derecha")
-+            if (m.groupValues[2].isEmpty() && (!si || !claro && !enEso())) return null
-+            val (k, t) = when (q) {
-+                "inicio", "home", "menu principal" -> INICIO to "Inicio de la TV."
-+                "atras" -> ATRAS to "Atrás."; "arriba" -> ARRIBA to "Arriba."; "abajo" -> ABAJO to "Abajo."
-+                "izquierda" -> IZQUIERDA to "Izquierda."; "derecha" -> DERECHA to "Derecha."; else -> OK to "OK."
++        val q = pedido ?: return false
++        if (SystemClock.elapsedRealtime() > vence) { pedido = null; return false }
++        if (falta != "colores" && c.matches(NO) || falta == "colores" && c != "no" && c.matches(NO)) { usuario(); pedido = null; Comandos.responder("Diseño cancelado."); return true }
++        when (falta) {
++            "tipo" -> q.tipo = tipoDe(c) ?: return false
++            "texto" -> {
++                if (c.isEmpty() || c.matches(ES_ORDEN) || Negocio.gastosDe(original.lowercase(Locale.ROOT)) != null) return false
++                q.tema = original.trim().replace(Regex("(?i)^que (?:diga|ponga)\\s+"), "").trim(' ', '"', '“', '”', '.'); q.exacto = true
 +            }
-+            return solo { tecla(ctx, k, listo = tras(t)) }
++            "colores" -> { val l = coloresDe(c); if (l.isEmpty() && !c.matches(CUALQUIERA)) return false; q.colores = l.ifEmpty { DE_FABRICA } }
 +        }
-+        return null
++        usuario(); seguir(ctx)
++        return true
++    }
++
++    /** Pregunta lo que falte, de uno en uno, y luego lo hace */
++    private fun seguir(ctx: Context) {
++        val q = pedido ?: return
++        if (q.colores.isEmpty()) q.colores = misColores(ctx)
++        falta = if (q.tipo == null) "tipo" else if (q.tema.isEmpty()) "texto" else if (q.colores.isEmpty()) "colores" else ""
++        vence = SystemClock.elapsedRealtime() + VENCE_MS
++        when (falta) {
++            "tipo" -> Comandos.responderYEsperar(PREGUNTA_TIPO)
++            "texto" -> Comandos.responderYEsperar(preguntaTexto(q.tipo!!))
++            "colores" -> Comandos.responderYEsperar(PREGUNTA_COLORES)
++            else -> { pedido = null; porVoz(ctx.applicationContext, q) }
++        }
++    }
++    fun preguntaTexto(t: Tipo) = when (t) { Tipo.LOGO -> PREGUNTA_LOGO; Tipo.MENU -> PREGUNTA_MENU; else -> PREGUNTA_TEXTO }
++
++    private fun porVoz(ctx: Context, q: Pedido) = preparar(ctx, q) { d ->
++        val dicho = "Listo. Te preparé ${como(d.tipo)}. Título: ${d.titulo}." + if (d.texto.isEmpty()) "" else " Texto: ${d.texto.replace("\n", ", ").trimEnd('.')}."
++        Historial.agregar("assistant", dicho + (if (d.llamado.isEmpty()) "" else "\nLlamado: ${d.llamado}") + "\nColores: ${d.colores.joinToString(", ") { nombreColor(it) }}\nImagen: ${d.imagen}", local = true)
++        when (abrir(ctx, d)) {
++            Sistema.ABIERTA -> Voz.decir("$dicho Ya te abrí Canva, solo pega el texto.")
++            Sistema.NO_ABRIO -> Comandos.responder("No se pudo abrir Canva. El texto quedó copiado y el diseño está guardado.")
++        }      // con notificación o sin permiso, Sistema ya lo dijo
++    }
++    private fun como(t: Tipo) = when (t) { Tipo.POST -> "un post para Instagram"; Tipo.HISTORIA -> "una historia"; Tipo.FLYER -> "un flyer"; Tipo.LOGO -> "un logo"; Tipo.MENU -> "un menú"; Tipo.PORTADA -> "una portada" }
++
++    // ================= Escribir el diseño =================
++    /** "tacos a veinticinco pesos" → "Tacos a $25" */
++    fun bonito(t: String) = Negocio.conNumeros(t).replace(Regex("(?<![\\d$,.])(?:\\$\\s?)?(\\d[\\d,]*(?:\\.\\d{1,2})?)\\s*(?:pesos|varos|mxn)\\b", RegexOption.IGNORE_CASE), "\\$$1").replaceFirstChar { it.uppercase() }
++
++    private val PROMESA = Regex("\\b(?:gratis|gratuito|gratuita|descuento|descuentos|oferta|ofertas|promocion|promociones|rebaja|rebajas|regalo|regalos|mitad de precio|dos por uno|envio|a domicilio|garantia|garantizado|garantizada|24 horas)\\b|%")
++    private fun cifras(t: String) = Regex("\\d[\\d,]*(?:\\.\\d+)?").findAll(Negocio.conNumeros(t)).map { it.value.replace(",", "") }.toSet()
++    private fun promesas(t: String) = PROMESA.findAll(t.lowercase(Locale.ROOT).let { java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "") }).map { it.value.removeSuffix("es").removeSuffix("s") }.toSet()
++    /** ¿Lo que escribió el cerebro trae cifras o promesas que tú no dijiste? */
++    fun inventa(tuyo: String, suyo: String) = !cifras(tuyo).containsAll(cifras(suyo)) || !promesas(tuyo).containsAll(promesas(suyo))
++
++    private const val SISTEMA = "Escribes anuncios para pequeños negocios de México, en español profesional, claro y sin modismos. Contestas solo con estas 4 líneas, sin nada más:\n" +
++        "TITULO: máximo 5 palabras, llamativo\nTEXTO: una frase de máximo 12 palabras que ayude a vender\nLLAMADO: \"Pide por WhatsApp\" o \"Visítanos hoy\"\nIMAGEN: qué foto poner, máximo 12 palabras\n" +
++        "Nunca inventes precios, descuentos, ofertas, envíos, horarios, direcciones ni nombres. Si te dan un precio, ponlo igual en el título o en el texto."
++
++    /** Con el cerebro si se puede; sin él, o si inventa, con los textos de aquí. [listo] recibe el diseño ya guardado. */
++    fun preparar(ctx: Context, q: Pedido, listo: (Diseno) -> Unit) {
++        val base = deFabrica(q)
++        val mio = ++turno
++        var dicho = false
++        fun fin(d: Diseno) {
++            if (dicho || mio != turno) return
++            dicho = true; Historial.trabajando = null
++            guardar(ctx, d); listo(d)
++        }
++        if (q.tipo == Tipo.LOGO || q.tipo == Tipo.MENU) { fin(base); return }      // nombre y precios: tal como los dijiste
++        Historial.trabajando = "Preparando tu diseño…"
++        main.postDelayed({ fin(base) }, PACIENCIA_MS)
++        Cerebro.simple(ctx, SISTEMA, "Diseño: ${q.tipo!!.nombre}. " + (if (q.exacto) "El título ya está: \"${base.titulo}\". " else "") + "Anuncio de: ${bonito(q.tema)}") { r -> fin(r?.let { leer(it, q, base) } ?: base) }
++    }
++
++    /** Sin cerebro: solo lo que tú dijiste, sin agregar nada que no sepa */
++    private fun deFabrica(q: Pedido): Diseno {
++        val t = q.tipo!!; val tema = bonito(q.tema)
++        val cosa = tema.replace(Regex("(?i)\\s*\\b(?:a|por|de|desde)?\\s*\\$\\s?\\d.*$"), "").trim().ifEmpty { "tu producto" }.replaceFirstChar { it.lowercase() }
++        val colores = q.colores.ifEmpty { DE_FABRICA }
++        if (t == Tipo.LOGO) return Diseno(t, tema, "", "", "Un ícono sencillo que represente a $tema, de un solo color", colores)
++        if (t == Tipo.MENU) return Diseno(t, "Menú", productos(q.tema), "Pide por WhatsApp", "Una foto de tus productos, con fondo limpio", colores)
++        return Diseno(t, tema, if (promesas(tema).isEmpty()) "Te esperamos." else "Aprovecha hoy.", "Pide por WhatsApp", "Foto real y de cerca de $cosa, con buena luz y fondo limpio", colores)
++    }
++
++    /** "tacos 25, refresco 20 y agua 15" → un producto por línea, con su precio */
++    fun productos(t: String): String = Negocio.conNumeros(t).replace(Regex("(?i)\\s*\\b(?:pesos|varos|mxn)\\b"), "").split(Regex("\\s*[,;\\n]\\s*(?!\\d{3}\\b)|(?<=\\d)\\s+y\\s+")).map { it.trim(' ', '.').removePrefix("y ") }.filter { it.isNotEmpty() }
++        .joinToString("\n") { l -> l.replace(Regex("(?i)\\s+(?:(?:a|en|cuesta|cuestan|de|por)\\s+)?\\$?\\s?(\\d[\\d,]*(?:\\.\\d{1,2})?)$"), "  \\$$1").replaceFirstChar { it.uppercase() } }
++
++    private fun leer(r: String, q: Pedido, base: Diseno): Diseno? {
++        fun linea(n: String) = Regex("(?im)^[\\s*#\\-]*$n[\\s*]*:[\\s*]*(.+)$").find(r)?.groupValues?.get(1)?.trim(' ', '*', '"', '“', '”', '`').orEmpty()
++        val titulo = if (q.exacto && base.titulo.length <= 45) base.titulo else linea("T[IÍ]TULO").trimEnd('.')
++        val texto = linea("TEXTO")
++        if (titulo.isEmpty() || texto.isEmpty() || titulo.length > 60 || texto.length > 140) return null
++        val llamado = linea("LLAMADO").let { if (normalizar(it) == "visitanos hoy") "Visítanos hoy" else "Pide por WhatsApp" }
++        if (inventa(q.tema, "$titulo $texto") || !cifras("$titulo $texto").containsAll(cifras(q.tema))) return null      // ni inventa ni se come tu precio
++        return Diseno(base.tipo, bonito(titulo), bonito(texto), llamado, linea("IMAGEN").take(140).ifEmpty { base.imagen }, base.colores)
++    }
++
++    // ================= Abrir Canva =================
++    fun instalada(c: Context) = c.packageManager.getLaunchIntentForPackage(PAQUETE) != null
++
++    /** Tú pediste que ULTRON abra Canva: la agrega una vez a Apps permitidas. Si luego la quitas en Ajustes, se respeta. */
++    private fun permiso(c: Context) {
++        if (p(c).getBoolean("permiso", false)) return
++        if (UltronAppPermissions.canOpenPackage(c, PAQUETE) || UltronAppPermissions.agregar(c, PAQUETE)) p(c).edit().putBoolean("permiso", true).apply()
++    }
++
++    fun copiar(c: Context, d: Diseno) = try { c.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("diseño", d.paraPegar)) } catch (_: Exception) { }
++
++    /** Copia el texto y abre Canva en ese tamaño: la app si está, si no el navegador */
++    fun abrir(c: Context, d: Diseno): Int {
++        copiar(c, d)
++        val r = lanzar(c, d.tipo.link)
++        if (r == Sistema.ABIERTA) {
++            Toast.makeText(c.applicationContext, "$PEGAR\n${d.tipo.nombre}: ${d.tipo.medida}", Toast.LENGTH_LONG).show()
++            if (!p(c).getBoolean("sesion", false)) {      // ULTRON no puede ver si Canva la pide: lo avisa la primera vez
++                p(c).edit().putBoolean("sesion", true).apply()
++                Toast.makeText(c.applicationContext, "Si Canva lo pide: inicia sesión en Canva para continuar.", Toast.LENGTH_LONG).show()
++            }
++        }
++        return r
++    }
++
++    private fun lanzar(c: Context, link: String): Int {
++        val ver = Intent(Intent.ACTION_VIEW, Uri.parse(link))
++        val app = c.packageManager.getLaunchIntentForPackage(PAQUETE) ?: return Sistema.abrir(c, ver, "Canva", avisar = false)
++        permiso(c)
++        val directo = Intent(ver).setPackage(PAQUETE)
++        if (c.packageManager.resolveActivity(directo, 0) != null) {
++            val r = Sistema.abrir(c, directo, "Canva", avisar = false)
++            if (r != Sistema.NO_ABRIO) return r
++        }
++        return Sistema.abrir(c, app, "Canva", avisar = false)
++    }
++
++    private fun abrirApp(c: Context) {
++        val app = c.packageManager.getLaunchIntentForPackage(PAQUETE)
++        if (app != null) permiso(c)
++        when (Sistema.abrir(c, app ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.canva.com/")), "Canva", avisar = false)) {
++            Sistema.ABIERTA -> Comandos.responder("Abriendo Canva.")
++            Sistema.NO_ABRIO -> Comandos.responder("No se pudo abrir Canva.")
++        }
++    }
++
++    // ================= El botón de la pantalla principal =================
++    /** Se llama al crear MainActivity. Va arriba de la foto de ULTRON. */
++    fun principal(a: Activity) {
++        try {
++            val ancla = a.findViewById<android.view.View>(a.resources.getIdentifier("caja7B", "id", a.packageName)) ?: return
++            val caja = ancla.parent as LinearLayout
++            val dp = a.resources.displayMetrics.density
++            caja.addView(Button(a).apply {
++                text = "Canva / Diseños"; isAllCaps = false; textSize = 15f; setTextColor(Color.WHITE); tag = "canva"
++                backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
++                setOnClickListener { a.startActivity(Intent(a, CanvaActivity::class.java)) }
++            }, caja.indexOfChild(ancla) + 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (48 * dp).toInt()).apply { marginStart = (8 * dp).toInt(); marginEnd = (8 * dp).toInt() })
++        } catch (_: Exception) { }
 +    }
 +}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt
-index a0bb85f..fbacb1d 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt
-@@ -41,6 +41,13 @@ object Llaves {
-         return null
-     }
- 
-+    /** Algo propio de ULTRON, no una key que pegas (la llave de la TV). false = no se pudo cifrar, y no se guarda. */
-+    @Synchronized fun secreto(id: String, texto: String): Boolean {
-+        val bien = try { caja()?.edit()?.putString(id, texto)?.commit() == true } catch (e: Exception) { false }
-+        if (bien) leidas[id] = texto
-+        return bien
-+    }
-+
-     /** Pegaste la key de otro: no se guarda donde no va, porque se le mandaría al servicio equivocado */
-     fun deOtro(texto: String, para: String): String? {
-         val k = texto.trim()
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-index a1e8eae..048df03 100644
---- a/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-@@ -43,6 +43,8 @@ class ManualActivity : Activity() {
-             "Oye ULTRON, ¿quién ganó ayer?" to "si Groq no encuentra respuesta pasa a Gemini, luego a internet con Tavily y al final a ULTRON CODE",
-             "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
-             "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
-+            "Oye ULTRON, enciende la TV" to "controla tu TV Vios por WiFi",
-+            "Oye ULTRON, abre Netflix en la TV" to "también sube el volumen, escribe en la TV y más",
-             "Oye ULTRON, hoy gasté 150 en comida" to "lo registra en Modo Negocio",
-             "Oye ULTRON, ¿cuánto llevo guardado?" to "dice el progreso de tu meta",
-             "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/TvActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/TvActivity.kt
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/CanvaActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/CanvaActivity.kt
 new file mode 100644
-index 0000000..6f3e029
+index 0000000..10451ba
 --- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/TvActivity.kt
-@@ -0,0 +1,202 @@
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/CanvaActivity.kt
+@@ -0,0 +1,185 @@
 +package mx.ultron.voz
 +
 +import android.app.Activity
@@ -525,418 +455,282 @@ index 0000000..6f3e029
 +import android.content.res.ColorStateList
 +import android.graphics.Color
 +import android.graphics.Typeface
++import android.graphics.drawable.GradientDrawable
 +import android.os.Bundle
-+import android.text.InputFilter
 +import android.text.InputType
++import android.view.Gravity
 +import android.view.View
 +import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 +import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-+import android.view.WindowManager
-+import android.view.inputmethod.EditorInfo
 +import android.widget.Button
 +import android.widget.EditText
 +import android.widget.LinearLayout
 +import android.widget.ScrollView
 +import android.widget.TextView
++import android.widget.Toast
++import java.text.SimpleDateFormat
++import java.util.Date
++import java.util.Locale
 +
-+/** CONTROL DE TV: buscar, emparejar con el código que enseña la TV y el control con botones */
-+class TvActivity : Activity() {
++/** Pantalla CANVA Y DISEÑOS: haces uno nuevo, guardas los colores de tu negocio y abres los que ya tienes */
++class CanvaActivity : Activity() {
 +    private lateinit var caja: LinearLayout
-+    private var estado: TextView? = null
++    private lateinit var scroll: ScrollView
 +    private val dp by lazy { resources.displayMetrics.density }
-+    private enum class Paso { CONTROL, BUSCANDO, LISTA, CODIGO }
-+    private var paso = Paso.CONTROL
-+    private val vistas = ArrayList<ControlTv.Tv>()
-+    private var elegida: ControlTv.Tv? = null
-+    private var aviso = ""
-+    private var ocupado = false
++    private var nuevo = false
++    private var haciendo = false
++    private var tipo = Canva.Tipo.POST
++    private var dicho = ""
++    private var colores = listOf<String>()
 +
 +    override fun onCreate(b: Bundle?) {
 +        super.onCreate(b)
 +        Ajustes.init(this)
 +        caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(20), px(16), px(20), px(24)) }
-+        setContentView(ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true; addView(caja, MATCH_PARENT, WRAP_CONTENT) })
-+        if (ControlTv.tv == null || intent.getBooleanExtra("buscar", false)) buscar() else pintar()
++        scroll = ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true; addView(caja, MATCH_PARENT, WRAP_CONTENT) }
++        setContentView(scroll)
++        if (b != null) { nuevo = b.getBoolean("nuevo"); tipo = Canva.Tipo.valueOf(b.getString("tipo") ?: "POST"); dicho = b.getString("dicho") ?: ""; colores = b.getStringArrayList("colores") ?: listOf() }
++        pintar()
 +    }
-+    override fun onNewIntent(i: android.content.Intent) { super.onNewIntent(i); if (i.getBooleanExtra("buscar", false) && paso != Paso.CODIGO) buscar() }
-+    override fun onResume() {
-+        super.onResume(); Sistema.appVisible = true
-+        ControlTv.alCambiar = { pintarEstado() }
-+        if (paso == Paso.CONTROL && ControlTv.tv != null) { aviso = ""; ControlTv.conectarse(this) { decir(it) } }
-+    }
-+    override fun onPause() { Sistema.appVisible = false; ControlTv.alCambiar = null; ControlTv.soltarLuego(); super.onPause() }
-+    override fun onDestroy() { ControlTv.dejarDeBuscar(); if (paso == Paso.CODIGO) ControlTv.cancelarCodigo(); super.onDestroy() }
++    override fun onSaveInstanceState(b: Bundle) { super.onSaveInstanceState(b); b.putBoolean("nuevo", nuevo); b.putString("tipo", tipo.name); b.putString("dicho", dicho); b.putStringArrayList("colores", ArrayList(colores)) }
++    override fun onResume() { super.onResume(); Sistema.appVisible = true; if (!nuevo) pintar() }
++    override fun onPause() { Sistema.appVisible = false; super.onPause() }
 +
 +    @Deprecated("Deprecated in Java")
-+    override fun onBackPressed() {
-+        when {
-+            paso == Paso.CODIGO -> { ControlTv.cancelarCodigo(); paso = Paso.LISTA; aviso = ""; pintar() }
-+            paso != Paso.CONTROL && ControlTv.tv != null -> { ControlTv.dejarDeBuscar(); paso = Paso.CONTROL; aviso = ""; pintar() }
-+            else -> @Suppress("DEPRECATION") super.onBackPressed()
-+        }
-+    }
-+
-+    private fun buscar() {
-+        vistas.clear(); aviso = ""; paso = Paso.BUSCANDO; pintar()
-+        ControlTv.buscar(this, { vistas.add(it); pintar() }) { n ->
-+            paso = Paso.LISTA
-+            if (n == 0) { aviso = ControlTv.NO_HAY; Voz.decir(aviso) }
-+            pintar()
-+        }
-+    }
-+
-+    private fun elegir(t: ControlTv.Tv) {
-+        if (ocupado) return
-+        ControlTv.dejarDeBuscar(); ocupado = true; elegida = t; paso = Paso.LISTA; aviso = "Conectando con ${t.nombre}..."; pintar()
-+        ControlTv.emparejar(this, t) { e ->
-+            ocupado = false
-+            if (isDestroyed) { ControlTv.cancelarCodigo(); return@emparejar }
-+            aviso = e.orEmpty()
-+            if (e == null) { paso = Paso.CODIGO; Voz.decir(PIDE) } else Voz.decir(e)
-+            pintar()
-+        }
-+    }
-+
-+    private fun mandarCodigo(e: EditText) {
-+        if (ocupado) return
-+        ocupado = true
-+        ControlTv.codigo(e.text.toString()) { r ->
-+            ocupado = false
-+            if (r != null) { e.error = r; Voz.decir(r) }
-+            else { paso = Paso.CONTROL; aviso = ""; pintar(); Voz.decir("TV emparejada."); ControlTv.conectarse(this) { decir(it) } }
-+        }
-+    }
-+
-+    private fun decir(t: String?) { aviso = t.orEmpty(); pintarEstado() }
-+    private fun pintarEstado() {
-+        val on = ControlTv.encendida
-+        estado?.text = aviso.ifEmpty { when (on) { true -> "Conectada"; false -> "Conectada. La TV está apagada."; null -> "Conectando..." } }
-+        estado?.setTextColor(Color.parseColor(if (aviso.isEmpty()) "#AAAAAA" else "#FFB74D"))
-+    }
++    override fun onBackPressed() { if (nuevo) { nuevo = false; pintar() } else @Suppress("DEPRECATION") super.onBackPressed() }
 +
 +    private fun pintar() {
-+        caja.removeAllViews(); estado = null
-+        texto("CONTROL DE TV", 24f, "#FF2A2A", true).letterSpacing = 0.1f
-+        // El código no debe quedarse en capturas ni en recientes
-+        if (paso == Paso.CODIGO) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-+        when (paso) {
-+            Paso.CONTROL -> control()
-+            Paso.BUSCANDO, Paso.LISTA -> {
-+                texto(if (paso == Paso.BUSCANDO) "Buscando TV en la red WiFi..." else if (vistas.isEmpty()) "Sin resultados" else "Seleccione su TV", 18f, negritas = true, arriba = 20)
-+                if (aviso.isNotEmpty()) texto(aviso, 16f, "#FFB74D", arriba = 8)
-+                for (t in vistas) boton(caja, "📺  ${t.nombre}", alto = 60) { elegir(t) }.apply { isEnabled = !ocupado }
-+                if (paso == Paso.LISTA) boton(caja, "Buscar TV", rojo = vistas.isEmpty()) { buscar() }.isEnabled = !ocupado
-+                texto("El celular y la TV deben estar en la misma red WiFi.", 15f, "#AAAAAA", arriba = 16)
-+            }
-+            Paso.CODIGO -> {
-+                texto(elegida?.nombre.orEmpty(), 16f, "#AAAAAA", arriba = 20)
-+                texto(PIDE, 22f, negritas = true, arriba = 4)
-+                val e = campo("4A7F2C").apply {
-+                    id = R.id.codigoTv; textSize = 26f; letterSpacing = 0.3f; filters = arrayOf(InputFilter.LengthFilter(7), InputFilter.AllCaps())
-+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS; imeOptions = EditorInfo.IME_ACTION_DONE
-+                    setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_DONE) { mandarCodigo(this); true } else false }
-+                    requestFocus()
-+                }
-+                boton(caja, "Emparejar", rojo = true) { mandarCodigo(e) }
-+                boton(caja, "Cancelar") { @Suppress("DEPRECATION") onBackPressed() }
-+            }
++        caja.removeAllViews()
++        texto("CANVA Y DISEÑOS", 24f, "#FF2A2A", negritas = true).letterSpacing = 0.1f
++        if (nuevo) formulario() else inicio()
++    }
++
++    // ================= Mis diseños =================
++    private fun inicio() {
++        boton("Nuevo diseño", arriba = 16) { nuevo = true; dicho = ""; colores = Canva.misColores(this); pintar(); scroll.scrollTo(0, 0) }
++
++        titulo("MIS COLORES DEL NEGOCIO")
++        val mios = Canva.misColores(this)
++        texto(if (mios.isEmpty()) "Elige 3 colores. ULTRON los usará siempre." else "ULTRON los usa si no dices otros. Toca uno para cambiarlo.", 15f, "#AAAAAA")
++        tresColores(mios) { l -> Canva.ponerColores(this, l); pintar() }
++
++        titulo("MIS DISEÑOS")
++        val l = Canva.disenos(this)
++        if (l.isEmpty()) texto("Aún no hay diseños. También puedes decir: \"ULTRON, hazme un post para vender tacos a 25 pesos\".", 16f, "#AAAAAA", arriba = 4)
++        for (d in l) tarjeta(d)
++    }
++
++    private fun tarjeta(d: Canva.Diseno) {
++        texto("${d.tipo.nombre} · ${SimpleDateFormat("d MMM yyyy", Locale("es", "MX")).format(Date(d.fecha))}", 14f, "#AAAAAA", arriba = 14)
++        val fondo = d.colores.first()
++        caja.addView(LinearLayout(this).apply {
++            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(px(18), px(22), px(18), px(22))
++            background = GradientDrawable().apply { setColor(Color.parseColor(fondo)); cornerRadius = px(12).toFloat(); setStroke(px(1), Color.parseColor("#444444")) }
++            val letra = encima(fondo, d.colores.drop(1))
++            fun renglon(t: String, tam: Float, negritas: Boolean, color: Int = letra, forma: String? = null) = addView(TextView(this@CanvaActivity).apply {
++                text = t; textSize = tam; gravity = Gravity.CENTER; setTextColor(color); if (negritas) typeface = Typeface.DEFAULT_BOLD
++                if (forma != null) { background = GradientDrawable().apply { setColor(Color.parseColor(forma)); cornerRadius = px(20).toFloat() }; setPadding(px(16), px(6), px(16), px(6)) }
++            }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { if (childCount > 0) topMargin = px(8) })
++            renglon(d.titulo, 26f, true)
++            if (d.texto.isNotEmpty()) renglon(d.texto, 16f, false)
++            val pastilla = d.colores.lastOrNull { contraste(Color.parseColor(it), Color.parseColor(fondo)) >= 1.6 } ?: "#111111"
++            if (d.llamado.isNotEmpty()) renglon(d.llamado, 15f, true, encima(pastilla, emptyList()), pastilla)
++        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(4) })
++        texto("Colores: ${d.colores.joinToString(", ") { Canva.nombreColor(it) }}\nImagen sugerida: ${d.imagen}\nTamaño: ${d.tipo.medida}", 14f, "#AAAAAA", arriba = 6)
++        boton("Abrir en Canva") {
++            if (Canva.abrir(this, d) == Sistema.NO_ABRIO) aviso("No se pudo abrir Canva. El texto quedó copiado.")
++        }
++        val fila = LinearLayout(this)
++        caja.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++        chico(fila, "Copiar texto") { Canva.copiar(this, d); aviso("Texto copiado.") }
++        chico(fila, "Borrar") {
++            AlertDialog.Builder(this).setTitle("¿Borrar este diseño?").setMessage(d.titulo).setPositiveButton("Borrar") { _, _ -> Canva.borrar(this, d); pintar() }.setNegativeButton("Cancelar", null).show()
 +        }
 +    }
 +
-+    // ================= El control =================
-+    private fun tecla(k: Int) = ControlTv.tecla(this, k) { decir(it) }
-+
-+    private fun control() {
-+        val t = ControlTv.tv ?: return
-+        texto(t.nombre, 18f, negritas = true, arriba = 8)
-+        estado = texto("", 15f); pintarEstado()
-+
-+        fila(8).apply {
-+            boton(this, "Encendido", rojo = true, dice = "Encender o apagar la TV") {
-+                val prender = ControlTv.encendida != true
-+                aviso = if (prender) "Encendiendo la TV..." else ""; pintarEstado()
-+                ControlTv.encender(this@TvActivity, prender) { e, _ -> decir(e) }
-+            }
-+            boton(this, "Atrás") { tecla(ControlTv.ATRAS) }
-+            boton(this, "Inicio") { tecla(ControlTv.INICIO) }
++    // ================= Nuevo diseño =================
++    private fun formulario() {
++        titulo("¿PARA QUÉ ES?")
++        Canva.Tipo.values().toList().chunked(3).forEach { tres ->
++            val fila = LinearLayout(this)
++            caja.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++            for (t in tres) chico(fila, t.nombre, rojo = t == tipo) { tipo = t; pintar() }.contentDescription = t.nombre + if (t == tipo) ", elegido" else ""
 +        }
-+        fila(14).apply { hueco(this); boton(this, "▲", alto = 64, dice = "Arriba") { tecla(ControlTv.ARRIBA) }; hueco(this) }
-+        fila(0).apply {
-+            boton(this, "◀", alto = 64, dice = "Izquierda") { tecla(ControlTv.IZQUIERDA) }
-+            boton(this, "OK", rojo = true, alto = 64) { tecla(ControlTv.OK) }
-+            boton(this, "▶", alto = 64, dice = "Derecha") { tecla(ControlTv.DERECHA) }
++        titulo(when (tipo) { Canva.Tipo.LOGO -> "NOMBRE DEL LOGO"; Canva.Tipo.MENU -> "PRODUCTOS Y PRECIOS"; else -> "¿QUÉ QUIERES QUE DIGA?" })
++        val e = EditText(this).apply {
++            hint = when (tipo) { Canva.Tipo.LOGO -> "Ejemplo: Tacos Don Beto"; Canva.Tipo.MENU -> "Ejemplo: tacos 25, refresco 20"; else -> "Ejemplo: tacos a 25 pesos" }
++            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES or InputType.TYPE_TEXT_FLAG_MULTI_LINE
++            textSize = 18f; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#999999")); minHeight = px(52); maxLines = 5
++            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A")); setText(dicho); setSelection(text.length)
++            addTextChangedListener(object : android.text.TextWatcher {
++                override fun afterTextChanged(s: android.text.Editable) { dicho = s.toString() }
++                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { }
++                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) { }
++            })
 +        }
-+        fila(0).apply { hueco(this); boton(this, "▼", alto = 64, dice = "Abajo") { tecla(ControlTv.ABAJO) }; hueco(this) }
-+
-+        titulo("VOLUMEN")
-+        fila(0).apply {
-+            boton(this, "−", dice = "Bajar volumen") { tecla(ControlTv.BAJA_VOL) }
-+            boton(this, "Silencio") { tecla(ControlTv.SILENCIO) }
-+            boton(this, "+", dice = "Subir volumen") { tecla(ControlTv.SUBE_VOL) }
++        caja.addView(e, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
++        texto("Escribe el precio si quieres que salga. ULTRON no inventa precios.", 14f, "#AAAAAA", arriba = 4)
++        titulo("COLORES")
++        tresColores(colores) { colores = it; pintar() }
++        boton(if (haciendo) "Preparando tu diseño…" else "Crear diseño", arriba = 20) {
++            if (haciendo) return@boton
++            if (dicho.isBlank()) { e.error = "Escribe qué quieres que diga."; e.requestFocus(); return@boton }
++            if (Historial.trabajando != null) { aviso("Un momento. La tarea anterior sigue en proceso."); return@boton }
++            haciendo = true
++            val q = Canva.Pedido(tipo, dicho.trim(), exacto = true, colores = colores.filter { it.isNotEmpty() })
++            pintar()
++            Canva.preparar(applicationContext, q) { haciendo = false; nuevo = false; if (!isDestroyed) { pintar(); scroll.scrollTo(0, 0); aviso("Diseño listo. Toca Abrir en Canva.") } }
 +        }
-+        titulo("CANAL")
-+        fila(0).apply { boton(this, "Bajar canal") { tecla(ControlTv.BAJA_CANAL) }; boton(this, "Subir canal") { tecla(ControlTv.SUBE_CANAL) } }
-+        titulo("APPS")
-+        fila(0).apply { for ((n, p) in ControlTv.APPS) boton(this, n) { ControlTv.app(this@TvActivity, p) { decir(it) } } }
-+
-+        titulo("ESCRIBIR EN LA TV")
-+        val e = campo("Texto para buscar").apply { id = R.id.textoTv; imeOptions = EditorInfo.IME_ACTION_SEND }
-+        fun mandar() { val x = e.text.toString().trim(); if (x.isNotEmpty()) ControlTv.escribir(this, x) { r -> decir(r); if (r == null) e.setText("") else e.error = r } }
-+        e.setOnEditorActionListener { _, a, _ -> if (a == EditorInfo.IME_ACTION_SEND) { mandar(); true } else false }
-+        fila(0).apply {
-+            boton(this, "Enviar", rojo = true) { mandar() }
-+            boton(this, "Borrar") { tecla(ControlTv.BORRAR) }
-+            boton(this, "Buscar") { tecla(ControlTv.ENTRAR) }
-+        }
-+        texto("Seleccione primero el campo de búsqueda en la TV.", 14f, "#AAAAAA", arriba = 4)
-+
-+        titulo("CONEXIÓN")
-+        boton(caja, "Buscar otra TV") { buscar() }
-+        boton(caja, "Olvidar esta TV") {
-+            AlertDialog.Builder(this).setTitle("¿Olvidar ${t.nombre}?").setMessage("Para usarla de nuevo deberá ingresar un código.")
-+                .setPositiveButton("Olvidar") { _, _ -> ControlTv.olvidar(); finish() }.setNegativeButton("Cancelar", null).show()
-+        }
++        boton("Cancelar", rojo = false) { nuevo = false; pintar() }
 +    }
 +
 +    // ================= Piezas =================
++    /** Tres cuadros de color. Se guardan los que haya, en orden. */
++    private fun tresColores(ya: List<String>, usar: (List<String>) -> Unit) {
++        val fila = LinearLayout(this)
++        caja.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(8) })
++        for (i in 0 until 3) {
++            val hex = ya.getOrNull(i)
++            fila.addView(TextView(this).apply {
++                text = if (hex == null) "+ Color ${i + 1}" else Canva.nombreColor(hex).replaceFirstChar { it.uppercase() }
++                textSize = 15f; gravity = Gravity.CENTER; setTextColor(if (hex == null) Color.WHITE else encima(hex, emptyList()))
++                contentDescription = "Color ${i + 1}: " + (hex?.let { Canva.nombreColor(it) } ?: "sin elegir")
++                background = GradientDrawable().apply { setColor(Color.parseColor(hex ?: "#1A1A1A")); cornerRadius = px(10).toFloat(); setStroke(px(1), Color.parseColor("#777777")) }
++                setOnClickListener { elegir(i, ya, usar) }
++            }, LinearLayout.LayoutParams(0, px(56), 1f).apply { if (i > 0) marginStart = px(8) })
++        }
++    }
++    private fun elegir(i: Int, ya: List<String>, usar: (List<String>) -> Unit) {
++        val nombres = Canva.COLORES.keys.toList()
++        AlertDialog.Builder(this).setTitle("Color ${i + 1}").setAdapter(object : android.widget.ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, nombres) {
++            override fun getView(n: Int, v: View?, g: android.view.ViewGroup): View = (super.getView(n, v, g) as TextView).apply {
++                val hex = Canva.COLORES[nombres[n]]!!
++                text = Canva.nombreColor(hex).replaceFirstChar { it.uppercase() }; setBackgroundColor(Color.parseColor(hex)); setTextColor(encima(hex, emptyList()))
++            }
++        }) { _, n -> val l = ya.toMutableList(); val hex = Canva.COLORES[nombres[n]]!!; if (i < l.size) l[i] = hex else l.add(hex); usar(l.distinct()) }.setNegativeButton("Cancelar", null).show()
++    }
++
++    private fun canal(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
++    private fun luz(c: Int) = 0.2126 * canal(Color.red(c)) + 0.7152 * canal(Color.green(c)) + 0.0722 * canal(Color.blue(c))
++    private fun contraste(a: Int, b: Int): Double { val x = luz(a); val y = luz(b); return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05) }
++    /** Uno de tus colores que sí se lea sobre [fondo]; si ninguno, blanco o negro */
++    private fun encima(fondo: String, otros: List<String>): Int {
++        val f = Color.parseColor(fondo)
++        return otros.map { Color.parseColor(it) }.firstOrNull { contraste(it, f) >= 4.0 } ?: if (contraste(Color.WHITE, f) >= 3.5) Color.WHITE else Color.BLACK
++    }
++
++    private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
 +    private fun px(n: Int) = (n * dp).toInt()
 +    private fun texto(t: String, tam: Float, color: String = "#FFFFFF", negritas: Boolean = false, arriba: Int = 0) = TextView(this).apply {
 +        text = t; textSize = tam; setTextColor(Color.parseColor(color)); if (negritas) typeface = Typeface.DEFAULT_BOLD
 +        caja.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) })
 +    }
-+    private fun titulo(t: String) = texto(t, 14f, "#FF5A5A", true, 18).apply { letterSpacing = 0.1f }
-+    private fun fila(arriba: Int) = LinearLayout(this).apply { isBaselineAligned = false; caja.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) }) }
-+    private fun hueco(f: LinearLayout) = f.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-+    private fun boton(donde: LinearLayout, t: String, rojo: Boolean = false, alto: Int = 56, dice: String? = null, alTocar: () -> Unit) = Button(this).apply {
-+        text = t; contentDescription = dice; isAllCaps = false; textSize = if (t.length < 3) 22f else 16f; setTextColor(Color.WHITE); minHeight = px(alto); minWidth = 0; minimumWidth = 0; setPadding(px(4), 0, px(4), 0)
-+        backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (rojo) "#FF1A1A" else "#330000"))
-+        setOnClickListener { alTocar() }
-+        donde.addView(this, if (donde === caja) LinearLayout.LayoutParams(MATCH_PARENT, px(alto)).apply { topMargin = px(6) } else LinearLayout.LayoutParams(0, px(alto), 1f))
++    private fun titulo(t: String) = texto(t, 14f, "#FF5A5A", negritas = true, arriba = 24).apply { letterSpacing = 0.1f }
++    private fun vestir(b: Button, t: String, rojo: Boolean, alTocar: () -> Unit) = b.apply {
++        text = t; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); minHeight = px(52)
++        backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (rojo) "#FF1A1A" else "#330000")); setOnClickListener { alTocar() }
 +    }
-+    private fun campo(ejemplo: String) = EditText(this).apply {
-+        hint = ejemplo; textSize = 18f; setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#999999")); minHeight = px(52); isSingleLine = true
-+        backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A"))
-+        caja.addView(this, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(4) })
-+    }
-+    companion object { const val PIDE = "Ingrese el código que muestra la TV" }
++    private fun boton(t: String, rojo: Boolean = true, arriba: Int = 6, alTocar: () -> Unit) = vestir(Button(this), t, rojo, alTocar).also { caja.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) }) }
++    private fun chico(fila: LinearLayout, t: String, rojo: Boolean = false, alTocar: () -> Unit) = vestir(Button(this), t, rojo, alTocar).also { fila.addView(it, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)) }
 +}
-diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/TvRed.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/TvRed.kt
-new file mode 100644
-index 0000000..f3827ce
---- /dev/null
-+++ b/ultron-voz/app/src/main/java/mx/ultron/voz/TvRed.kt
-@@ -0,0 +1,171 @@
-+package mx.ultron.voz
-+
-+import java.io.ByteArrayOutputStream
-+import java.io.EOFException
-+import java.io.InputStream
-+import java.math.BigInteger
-+import java.net.Socket
-+import java.security.KeyFactory
-+import java.security.KeyPairGenerator
-+import java.security.MessageDigest
-+import java.security.Principal
-+import java.security.PrivateKey
-+import java.security.SecureRandom
-+import java.security.Signature
-+import java.security.cert.CertificateFactory
-+import java.security.cert.X509Certificate
-+import java.security.interfaces.RSAPublicKey
-+import java.security.spec.PKCS8EncodedKeySpec
-+import java.text.SimpleDateFormat
-+import java.util.Date
-+import java.util.Locale
-+import java.util.TimeZone
-+import javax.net.ssl.SSLContext
-+import javax.net.ssl.SSLEngine
-+import javax.net.ssl.SSLSocket
-+import javax.net.ssl.X509ExtendedKeyManager
-+import javax.net.ssl.X509TrustManager
-+
-+/** Protobuf mínimo: lo que ocupa Android TV Remote, sin librería */
-+class Pb {
-+    private val o = ByteArrayOutputStream()
-+    private fun varint(v: Long) { var x = v; while (x and 0x7FL.inv() != 0L) { o.write((x.toInt() and 0x7F) or 0x80); x = x ushr 7 }; o.write(x.toInt()) }
-+    fun num(campo: Int, v: Int) = apply { varint((campo shl 3).toLong()); varint(v.toLong()) }
-+    fun bytes(campo: Int, b: ByteArray) = apply { varint(((campo shl 3) or 2).toLong()); varint(b.size.toLong()); o.write(b) }
-+    fun txt(campo: Int, t: String) = bytes(campo, t.toByteArray())
-+    fun msg(campo: Int, m: Pb) = bytes(campo, m.listo())
-+    fun listo(): ByteArray = o.toByteArray()
-+    /** Con el tamaño adelante, como viaja por la red */
-+    fun conTamano(): ByteArray { val b = listo(); val p = Pb(); p.varint(b.size.toLong()); p.o.write(b); return p.listo() }
-+
-+    companion object {
-+        /** campo → último valor: Long o ByteArray */
-+        fun leer(b: ByteArray): Map<Int, Any> {
-+            val r = HashMap<Int, Any>(); var i = 0
-+            fun v(): Long { var x = 0L; var s = 0; while (true) { val c = b[i++].toInt(); x = x or ((c and 0x7F).toLong() shl s); if (c and 0x80 == 0) return x; s += 7; require(s < 64) } }
-+            while (i < b.size) {
-+                val k = v().toInt(); val campo = k ushr 3
-+                when (k and 7) {
-+                    0 -> r[campo] = v()
-+                    1 -> i += 8
-+                    2 -> { val n = v().toInt(); require(n >= 0 && n <= b.size - i); r[campo] = b.copyOfRange(i, i + n); i += n }
-+                    5 -> i += 4
-+                    else -> throw IllegalArgumentException("protobuf")
-+                }
-+            }
-+            return r
-+        }
-+        fun recibir(e: InputStream): ByteArray {
-+            var n = 0; var s = 0
-+            while (true) { val c = e.read(); if (c < 0) throw EOFException(); n = n or ((c and 0x7F) shl s); if (c and 0x80 == 0) break; s += 7; if (s > 21) throw EOFException() }
-+            if (n > 1_000_000) throw EOFException()
-+            val b = ByteArray(n); var i = 0
-+            while (i < n) { val k = e.read(b, i, n - i); if (k < 0) throw EOFException(); i += k }
-+            return b
-+        }
-+    }
-+}
-+fun Map<Int, Any>.sub(campo: Int): Map<Int, Any>? = (this[campo] as? ByteArray)?.let { Pb.leer(it) }
-+fun Map<Int, Any>.num(campo: Int): Int = (this[campo] as? Long)?.toInt() ?: 0
-+fun Map<Int, Any>.txt(campo: Int): String = (this[campo] as? ByteArray)?.let { String(it) } ?: ""
-+
-+/** La identidad de ULTRON ante la TV: una llave RSA y su certificado, hechos en el cel. La TV la recuerda al emparejar. */
-+class TvIdentidad(val llave: PrivateKey, val cert: X509Certificate) {
-+    companion object {
-+        private fun der(tag: Int, vararg p: ByteArray): ByteArray {
-+            val n = p.sumOf { it.size }; val o = ByteArrayOutputStream(); o.write(tag)
-+            when { n < 128 -> o.write(n); n < 256 -> { o.write(0x81); o.write(n) }; else -> { o.write(0x82); o.write(n shr 8); o.write(n and 255) } }
-+            p.forEach { o.write(it) }; return o.toByteArray()
-+        }
-+        fun nueva(): TvIdentidad {
-+            val k = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
-+            val alg = der(0x30, byteArrayOf(6, 9, 0x2A, 0x86.toByte(), 0x48, 0x86.toByte(), 0xF7.toByte(), 0x0D, 1, 1, 0x0B), byteArrayOf(5, 0))      // SHA256withRSA
-+            val nombre = der(0x30, der(0x31, der(0x30, byteArrayOf(6, 3, 0x55, 4, 3), der(0x0C, "ULTRON".toByteArray()))))
-+            val f = SimpleDateFormat("yyyyMMddHHmmss'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-+            val ya = System.currentTimeMillis()
-+            // Desde un día antes: el reloj de la TV puede andar atrasado. RFC 5280: UTCTime hasta 2049.
-+            fun fecha(ms: Long) = der(0x17, f.format(Date(ms)).drop(2).toByteArray())
-+            val tbs = der(0x30, der(0xA0, byteArrayOf(2, 1, 2)), der(2, BigInteger(64, SecureRandom()).setBit(62).toByteArray()), alg, nombre,
-+                der(0x30, fecha(ya - 86_400_000L), fecha(ya + 15 * 365 * 86_400_000L)), nombre, k.public.encoded)
-+            val firma = Signature.getInstance("SHA256withRSA").apply { initSign(k.private); update(tbs) }.sign()
-+            return TvIdentidad(k.private, leerCert(der(0x30, tbs, alg, der(3, byteArrayOf(0), firma))))
-+        }
-+        private fun leerCert(b: ByteArray) = CertificateFactory.getInstance("X.509").generateCertificate(b.inputStream()) as X509Certificate
-+        fun de(llave: ByteArray, cert: ByteArray) = TvIdentidad(KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(llave)), leerCert(cert))
-+    }
-+}
-+
-+object TvRed {
-+    const val PUERTO = 6466
-+    const val PUERTO_CODIGO = 6467
-+
-+    /** La TV trae certificado propio, sin autoridad: se compara con el que se guardó al emparejar ([ControlTv]) */
-+    private object Acepta : X509TrustManager {
-+        override fun checkClientTrusted(c: Array<out X509Certificate>?, a: String?) {}
-+        override fun checkServerTrusted(c: Array<out X509Certificate>?, a: String?) {}
-+        override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
-+    }
-+    /** Siempre manda el certificado, aunque la TV pida autoridades que no conocemos */
-+    private class Yo(val y: TvIdentidad) : X509ExtendedKeyManager() {
-+        private fun elige(t: Array<out String>?) = if (t == null || t.any { "RSA" in it }) "ultron" else null
-+        override fun chooseClientAlias(t: Array<out String>?, i: Array<out Principal>?, s: Socket?) = elige(t)
-+        override fun chooseEngineClientAlias(t: Array<out String>?, i: Array<out Principal>?, e: SSLEngine?) = elige(t)
-+        override fun getClientAliases(t: String?, i: Array<out Principal>?) = arrayOf("ultron")
-+        override fun getServerAliases(t: String?, i: Array<out Principal>?): Array<String>? = null
-+        override fun chooseServerAlias(t: String?, i: Array<out Principal>?, s: Socket?): String? = null
-+        override fun getCertificateChain(a: String?) = arrayOf(y.cert)
-+        override fun getPrivateKey(a: String?) = y.llave
-+    }
-+
-+    /** Pone el candado sobre [s], ya conectado */
-+    fun candado(s: Socket, ip: String, puerto: Int, y: TvIdentidad): SSLSocket {
-+        val c = SSLContext.getInstance("TLS").apply { init(arrayOf(Yo(y)), arrayOf(Acepta), SecureRandom()) }
-+        return (c.socketFactory.createSocket(s, ip, puerto, true) as SSLSocket).apply { useClientMode = true; startHandshake() }
-+    }
-+    fun certDe(s: SSLSocket) = s.session.peerCertificates[0] as X509Certificate
-+    fun huella(c: X509Certificate) = MessageDigest.getInstance("SHA-256").digest(c.encoded).joinToString("") { "%02x".format(it) }
-+
-+    private val MAC = Regex("(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
-+    /** El certificado de la TV dice "atvremote/…/Nombre/AA:BB:CC:DD:EE:FF" */
-+    fun nombreYMac(c: X509Certificate): Pair<String, String> {
-+        val s = c.subjectX500Principal.name
-+        val cn = Regex("(?:^|,)CN=((?:\\\\.|[^,\\\\])*)").find(s)?.groupValues?.get(1)?.replace(Regex("\\\\(.)"), "$1").orEmpty()
-+        val p = cn.split("/")
-+        return (if (p.size > 2) p[p.size - 2] else "") to (MAC.find(cn)?.value ?: MAC.find(s)?.value ?: "")
-+    }
-+
-+    private fun BigInteger.pelon() = toByteArray().let { if (it[0].toInt() == 0) it.copyOfRange(1, it.size) else it }
-+    /** null = el código no es el de esta TV */
-+    fun secreto(yo: X509Certificate, tv: X509Certificate, codigo: String): ByteArray? {
-+        val b = codigo.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-+        val m = MessageDigest.getInstance("SHA-256")
-+        for (c in listOf(yo, tv)) (c.publicKey as RSAPublicKey).let { m.update(it.modulus.pelon()); m.update(it.publicExponent.pelon()) }
-+        m.update(b, 1, 2)
-+        return m.digest().takeIf { it[0] == b[0] }
-+    }
-+
-+    // ----- Mensajes del emparejamiento -----
-+    private fun sobre() = Pb().num(1, 2).num(2, 200)
-+    private fun hex() = Pb().num(1, 3).num(2, 6)
-+    /** Hasta que la TV enseña el código */
-+    fun pedirCodigo(s: SSLSocket) {
-+        val o = s.outputStream
-+        fun manda(p: Pb) { o.write(p.conTamano()); o.flush() }
-+        manda(sobre().msg(10, Pb().txt(1, "atvremote").txt(2, "ULTRON")))
-+        while (true) {
-+            val m = Pb.leer(Pb.recibir(s.inputStream))
-+            if (m.num(2) != 200) throw java.io.IOException("estado ${m.num(2)}")
-+            when {
-+                11 in m -> manda(sobre().msg(20, Pb().msg(1, hex()).num(3, 1)))
-+                20 in m -> manda(sobre().msg(30, Pb().msg(1, hex()).num(2, 1)))
-+                31 in m -> return
-+                else -> throw java.io.IOException("mensaje raro")
-+            }
-+        }
-+    }
-+    fun mandarSecreto(s: SSLSocket, secreto: ByteArray) {
-+        s.outputStream.write(sobre().msg(40, Pb().bytes(1, secreto)).conTamano()); s.outputStream.flush()
-+        val m = Pb.leer(Pb.recibir(s.inputStream))
-+        if (m.num(2) != 200 || 41 !in m) throw java.io.IOException("estado ${m.num(2)}")
-+    }
-+}
-diff --git a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-index 8c86acb..1f9f500 100644
---- a/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-+++ b/ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-@@ -222,6 +222,14 @@
-             <Button android:id="@+id/btnBorrarSkill" style="@style/BotonSec" android:text="Borrar Key" />
-         </LinearLayout>
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+index 0caa265..2bafbb1 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ -258,6 +258,9 @@ object Comandos {
+         // ----- "apaga la TV", "sube el volumen", "abre Netflix en la TV" -----
+         ControlTv.comando(ctx, c, original)?.let { usuario(); it(); return true }
  
-+        <!-- ===== TV: control por WiFi ===== -->
-+        <LinearLayout style="@style/Tarjeta">
-+            <TextView style="@style/Titulo" android:text="TV" />
-+            <TextView android:id="@+id/estadoTv" style="@style/Etiqueta" />
-+            <Button android:id="@+id/btnBuscarTv" style="@style/BotonPrin" android:text="Buscar TV" />
-+            <Button android:id="@+id/btnControlTv" style="@style/BotonSec" android:text="Abrir control de TV" android:visibility="gone" />
-+        </LinearLayout>
++        // ----- "hazme un post para vender tacos a 25 pesos", "abre Canva" -----
++        if (Canva.comando(ctx, c, original)) return true
 +
-         <!-- ===== AVISOS ===== -->
-         <LinearLayout style="@style/Tarjeta">
-             <TextView style="@style/Titulo" android:text="AVISOS" />
-diff --git a/ultron-voz/app/src/main/res/values/ids.xml b/ultron-voz/app/src/main/res/values/ids.xml
-index 0a3957e..3f91050 100644
---- a/ultron-voz/app/src/main/res/values/ids.xml
-+++ b/ultron-voz/app/src/main/res/values/ids.xml
-@@ -3,4 +3,6 @@
-     <item type="id" name="nombreArchivo" />
-     <item type="id" name="barraMeta" />
-     <item type="id" name="gastoHoy" />
-+    <item name="codigoTv" type="id" />
-+    <item name="textoTv" type="id" />
- </resources>
+         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
+         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
+ 
+diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+index fc34e72..42165df 100644
+--- a/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
++++ b/ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+@@ -98,6 +98,7 @@ class MainActivity : Activity() {
+             }
+             btnEscucha.postDelayed({ pintarEstado() }, 400)
+         }
++        Canva.principal(this)
+         pedirPermisos()
+     }
+ 
 diff --git a/ultron-voz/build-local.sh b/ultron-voz/build-local.sh
-index a1eb7aa..cf693a1 100755
+index cf693a1..323d632 100755
 --- a/ultron-voz/build-local.sh
 +++ b/ultron-voz/build-local.sh
 @@ -27,7 +27,7 @@ baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1
  
  rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/lib build/aar
  cp -r app/src/main/res/* build/res/
--sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="39" android:versionName="6.7">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="40" android:versionName="6.8">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="40" android:versionName="6.8">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="41" android:versionName="6.9">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -I "$FW" -F build/sin_firmar.apk
  javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
  unzip -p "$LIBS/litertlm.aar" classes.jar > build/aar/litertlm.jar
+diff --git a/ultron-voz/parche/canva.sh b/ultron-voz/parche/canva.sh
+new file mode 100755
+index 0000000..6e17b5a
+--- /dev/null
++++ b/ultron-voz/parche/canva.sh
+@@ -0,0 +1,56 @@
++#!/bin/bash
++# Mete la skill Canva en un APK de ULTRON ya compilado (el que trae TV, Bocinas, Alarmas e Internet, cuyo código no está en este repo).
++# Solo cambia: Comandos (1 llamada), MainActivity (1 llamada), el manifest (la pantalla y la versión) y agrega un dex con Canva.
++# Uso: canva.sh BASE.apk SALIDA.apk   (primero corre build-local.sh: de ahí salen las clases de Canva)
++set -e
++BASE=$(realpath "$1"); SALE=$(realpath -m "$2"); AQUI=$(cd "$(dirname "$0")/.." && pwd)
++: ${APKTOOL:?ruta a apktool.jar} ${FW:?ruta a android-all.jar} ${LIBS:?carpeta de build-local.sh} ${KS:?llave para firmar} ${KOTLINC:?ruta a kotlinc/}
++W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
++java -jar "$APKTOOL" d -f -q -o "$W/u" "$BASE"
++python3 -I - "$W/u" <<'P'
++import sys,re,glob
++u=sys.argv[1]
++def cambia(f,viejo,nuevo):
++    s=open(f,encoding='utf8').read(); assert len(re.findall(viejo,s))==1,(f,viejo); open(f,'w',encoding='utf8').write(re.sub(viejo,lambda m:nuevo(m),s))
++c=glob.glob(u+'/smali*/mx/ultron/voz/Comandos.smali')[0]; a=glob.glob(u+'/smali*/mx/ultron/voz/MainActivity.smali')[0]
++assert 'voz/Canva;' not in open(c).read(),'ya trae Canva'
++# Después de TV, Bocinas, Alarmas e Internet; antes de Negocio
++cambia(c,r'(hogar/Dispositivos;->comando\([^\n]*\n\s*move-result v4\n\s*if-eqz v4, (:cond_\w+)\n\s*const/4 v4, 0x1\n\s*return v4\n(?:\s*\.line \d+\n)?\s*\2\n)',lambda m:m[1]+'''
++    sget-object v4, Lmx/ultron/voz/Canva;->INSTANCE:Lmx/ultron/voz/Canva;
++
++    invoke-virtual {v4, v1, v2, v3}, Lmx/ultron/voz/Canva;->comando(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v4
++
++    if-eqz v4, :canva_no
++
++    const/4 v4, 0x1
++
++    return v4
++
++    :canva_no
++''')
++cambia(a,r'(    invoke-static/range \{p0 \.\. p0\}, Lmx/ultron/voz/hogar/Dispositivos;->principal\(Landroid/app/Activity;\)V\n)',lambda m:'''    sget-object p1, Lmx/ultron/voz/Canva;->INSTANCE:Lmx/ultron/voz/Canva;
++
++    move-object/from16 v0, p0
++
++    check-cast v0, Landroid/app/Activity;
++
++    invoke-virtual {p1, v0}, Lmx/ultron/voz/Canva;->principal(Landroid/app/Activity;)V
++
++'''+m[1])
++m=u+'/AndroidManifest.xml'
++cambia(m,r'(<activity [^>]*android:name="\.NegocioActivity"[^>]*/>)',lambda x:x[1]+'\n        '+x[1].replace('.NegocioActivity','.CanvaActivity').replace('Modo Negocio','Canva y diseños'))
++y=u+'/apktool.yml'; s=open(y).read(); s=re.sub(r'versionCode: \S+','versionCode: 41',s); s=re.sub(r'versionName: \S+','versionName: 6.9',s); open(y,'w').write(s)
++P
++java -jar "$APKTOOL" b -q -o "$W/b.apk" "$W/u"
++mkdir "$W/d" "$W/x"
++java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --classpath "$AQUI/build/obj" --classpath "$KOTLINC/lib/kotlin-stdlib.jar" --output "$W/d" "$AQUI"/build/obj/mx/ultron/voz/Canva*.class
++unzip -q "$W/b.apk" AndroidManifest.xml classes.dex -d "$W/x"
++cp "$W/d/classes.dex" "$W/x/classes3.dex"
++unzip -l "$BASE" | grep -q classes3.dex && { echo "El APK ya trae classes3.dex"; exit 1; }
++# Todo lo demás se queda byte por byte como venía
++cp "$BASE" "$W/n.apk"; (cd "$W/x" && zip -q "$W/n.apk" AndroidManifest.xml classes.dex classes3.dex)
++zipalign -f -p 4 "$W/n.apk" "$W/z.apk"
++apksigner sign --ks "$KS" --ks-pass pass:${CLAVE:-ultron123} --out "$SALE" "$W/z.apk"; rm -f "$SALE.idsig"
++apksigner verify "$SALE" && echo "APK listo: $SALE"
