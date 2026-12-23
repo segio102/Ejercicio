@@ -10,8 +10,8 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * EL RESCATE: que ULTRON nunca te deje con un "no sé". Si Groq no sabe, falla o se queda sin cuota, la pregunta pasa sola:
- * GROQ → GEMINI → TAVILY (internet) → ULTRON CODE (el Qwen de tu cel). El que no tenga key se brinca.
+ * EL RESCATE: que ULTRON nunca te deje con un "no sé". Si Groq no sabe, falla o se queda sin cuota, la pregunta pasa sola y en silencio:
+ * GROQ → GEMINI → TAVILY (internet). El que no tenga key se brinca.
  */
 object Rescate {
     /** Lo que se le pide decir a un cerebro cuando no sabe. No se enseña nunca. */
@@ -21,7 +21,6 @@ object Rescate {
     private val hilo = Executors.newCachedThreadPool()
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var turno = 0
-    private var enCode = false
 
     // ================= ¿Supo o no supo? =================
     private const val NO_LETRA = "(?![\\p{L}\\d])"      // \\b falla después de una é
@@ -41,58 +40,79 @@ object Rescate {
     }
 
     // ================= La cadena =================
-    /** ¿Hay a quién pasársela? */
-    fun puede(ctx: Context) = Cerebro7B.instalado(ctx) || (hayInternet(ctx) && (Gemini.hay || Tavily.hay))
-
     /** Preguntaste otra cosa, o dijiste "silencio" */
-    fun callar() { turno++; porDecir = null; if (enCode) { enCode = false; ChatLocal.parar() } }
+    fun callar() { turno++; porDecir = null }
 
     private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
     private fun hoy() = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
 
-    /** La pregunta ya está en el chat. [groqDijo] = lo que dijo Groq, o null si falló. [platica] = lo último, para que entiendan de qué hablas.
+    /** La pregunta ya está en el chat. [dijo] = lo que contestó el anterior, o null si falló. [platica] = lo último, para que entiendan de qué hablas.
      *  Todo en silencio: mientras, "Pensando…"; en el chat solo queda la respuesta final. */
-    fun pasar(ctx: Context, pregunta: String, groqDijo: String?, platica: List<Pair<String, String>>) {
+    fun pasar(ctx: Context, pregunta: String, manda: String, q: Cerebro.Pide, dijo: String?, platica: List<Pair<String, String>>, busco: Boolean = false) {
         val c = ctx.applicationContext
         val mio = ++turno
         porDecir = null
         val sigue = { mio == turno }
         // Si dos cerebros dicen que eso no lo hacen, ahí se queda: no se busca la vuelta con otro
-        var negados = if (groqDijo != null && juzgar(pregunta, groqDijo) == Que.NO_QUIERE) 1 else 0
+        var negados = if (dijo != null && juzgar(pregunta, dijo) == Que.NO_QUIERE) 1 else 0
         val red = hayInternet(c)
+        val codigo = q == Cerebro.Pide.CODIGO
         Historial.pensando = true
         hilo.execute {
-            val fallas = ArrayList<String>()
+            var noSupo = dijo != null      // alguien sí contestó, pero no supo
             var r: String? = null
             var fuentes = ""
             try {
                 if (red && Gemini.hay) try {
-                    val g = Gemini.pensar(UltronBrainLocal.personalidad(turbo = true, completa = true), platica, pregunta.take(4000), sigue)
+                    Cerebro.va("GEMINI")
+                    val g = Gemini.pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), sigue, if (codigo) 24_000 else 6000)
                     val como = if (g.negado) Que.NO_QUIERE else juzgar(pregunta, g.texto)
                     if (como == Que.NO_QUIERE) negados++
-                    if (como == Que.BIEN || negados > 1) r = g.texto.ifEmpty { "No puedo ayudar con esa solicitud." } else fallas.add(NO_SUPO)
-                } catch (e: Gemini.NoPudo) { fallas.add(e.dicho) }
-                if (r == null && red && Tavily.hay && sigue()) try {
-                    val h = Tavily.buscar(conFecha(conTema(pregunta, platica)))
-                    val urls = h.paginas.map { it.url }
-                    r = resumir(pregunta, h, sigue)?.let { Enlaces.soloDe(it, urls) }
-                    if (r != null) fuentes = Enlaces.fuentes(r, urls) else fallas.add(NO_SUPO)
-                } catch (e: Tavily.NoPudo) { fallas.add(e.dicho) }
-            } catch (e: Exception) { Log.e("ULTRON", "Rescate: ${e.javaClass.simpleName}"); fallas.add("ocurrió un error") }
-            if (fallas.isNotEmpty()) Log.i("ULTRON", "Rescate: ${fallas.joinToString(", ")}")
+                    if (como == Que.BIEN || negados > 1) r = g.texto.ifEmpty { NO_PUEDO } else noSupo = true
+                } catch (e: Gemini.NoPudo) { Log.i("ULTRON", "Gemini: ${e.dicho}") }
+                // Buscar en internet no escribe un código
+                if (r == null && red && Tavily.hay && !busco && sigue() && !codigo) try {
+                    val x = enInternet(pregunta, platica, sigue)
+                    r = x?.first; fuentes = x?.second.orEmpty()
+                    if (r == null) noSupo = true
+                } catch (e: Tavily.NoPudo) { Log.i("ULTRON", "Tavily: ${e.dicho}") }
+            } catch (e: Exception) { Log.e("ULTRON", "Rescate: ${e.javaClass.simpleName}") }
             main.post {
                 if (!sigue()) return@post
-                if (r != null) entregar(pregunta, r!!, fuentes) else conCode(c, pregunta, groqDijo, fallas, sigue)
+                if (r != null) Cerebro.entregar(c, pregunta, r!!, fuentes) else nadie(c, pregunta, q, dijo, noSupo)
             }
         }
     }
 
-    /** Groq no pudo y no hay Gemini ni Tavily: el cerebro del cel, si hay. [yaEsta] = la pregunta ya salió en el chat */
-    fun sinGroq(ctx: Context, pregunta: String, yaEsta: Boolean) {
-        if (!yaEsta) Historial.agregar("user", pregunta)
+    /** "Busca en internet quién ganó" → "quién ganó" */
+    private val BUSCA = Regex("^\\s*(?:oye,? )?(?:ultron,? )?(?:busca|búscame|buscame|investiga|googlea)\\b(?: en (?:internet|google|la web))?|\\s+en (?:internet|google)[.?!]*\\s*$", RegexOption.IGNORE_CASE)
+
+    /** Busca y lo resume. (respuesta, fuentes) o null si lo que halló no contesta. Fuera del hilo principal. */
+    private fun enInternet(pregunta: String, platica: List<Pair<String, String>>, sigue: () -> Boolean): Pair<String, String>? {
+        Cerebro.va("TAVILY")
+        val h = Tavily.buscar(conFecha(conTema(BUSCA.replace(pregunta, "").trim().ifEmpty { pregunta }, platica)))
+        val urls = h.paginas.map { it.url }
+        val r = resumir(pregunta, h, sigue)?.let { Enlaces.soloDe(it, urls) } ?: return null
+        return r to Enlaces.fuentes(r, urls)
+    }
+
+    /** "Busca en internet…", "noticias", "cuánto cuesta hoy": primero Tavily. Si no puede, sigue Groq en silencio. La pregunta ya está en el chat. */
+    fun buscar(ctx: Context, pregunta: String, platica: List<Pair<String, String>>) {
+        val c = ctx.applicationContext
         val mio = ++turno
         porDecir = null
-        conCode(ctx.applicationContext, pregunta, null, arrayListOf(), { mio == turno })
+        val sigue = { mio == turno }
+        Historial.pensando = true
+        hilo.execute {
+            var x: Pair<String, String>? = null
+            var hallo = true
+            try { x = enInternet(pregunta, platica, sigue) } catch (e: Exception) { hallo = false; Log.i("ULTRON", "Tavily: ${(e as? Tavily.NoPudo)?.dicho ?: e.javaClass.simpleName}") }
+            main.post {
+                if (!sigue()) return@post
+                val r = x
+                if (r != null) Cerebro.entregar(c, pregunta, r.first, r.second) else Cerebro.seguir(c, pregunta, pregunta, Cerebro.Pide.BUSCAR, if (hallo) NO_SE else null, busco = true)
+            }
+        }
     }
 
     /** "¿Quién ganó ayer?" no dice nada sin la fecha */
@@ -114,56 +134,24 @@ object Rescate {
         return r.takeIf { juzgar("", it) == Que.BIEN }
     }
 
-    /** El último: el Qwen de tu cel. Si no está, el cerebro chico. */
-    private fun conCode(c: Context, pregunta: String, groqDijo: String?, fallas: ArrayList<String>, sigue: () -> Boolean) {
-        if (Cerebro7B.instalado(c)) {
-            Historial.pensando = true
-            enCode = true
-            ChatLocal.deUna(c, pregunta) { r, falla ->
-                if (!sigue()) return@deUna
-                enCode = false
-                if (r != null && juzgar(pregunta, r) == Que.BIEN) entregar(pregunta, r, "")
-                else { fallas.add(falla ?: NO_SUPO); nadie(c, pregunta, groqDijo, fallas) }
-            }
-            return
-        }
-        if (UltronBrainLocal.disponible(c) && !Cerebro7B.trabajando) {
-            UltronBrainLocal.callada(c, pregunta) { r ->
-                if (!sigue()) return@callada
-                if (r != null && juzgar(pregunta, r) == Que.BIEN) { Historial.pensando = false; Historial.agregar("assistant", r); decir(r) }
-                else { fallas.add(if (r == null) "el cerebro local falló" else NO_SUPO); nadie(c, pregunta, groqDijo, fallas) }
-            }
-            return
-        }
-        nadie(c, pregunta, groqDijo, fallas)
-    }
+    private const val NO_PUEDO = "No puedo ayudar con esa solicitud."
 
-    private const val NO_SUPO = "no supo"
-
-    /** Ya se intentó con todos. Sin internet, la pregunta queda en pausa. Con internet no se dice que falta: se dice qué hacer, sin contar los intentos. */
-    private fun nadie(c: Context, pregunta: String, groqDijo: String?, fallas: List<String>) {
-        if (Nvidia.quedaEnPausa(c, pregunta)) return
+    /** Ya se intentó con todos. Si fallaron, la pregunta queda guardada. Si contestaron pero no supieron, se dice qué hacer. */
+    private fun nadie(c: Context, pregunta: String, q: Cerebro.Pide, dijo: String?, noSupo: Boolean) {
+        if (!noSupo || !hayInternet(c)) { Nvidia.nadiePudo(c, pregunta); return }
         Historial.pensando = false
-        val t = if (groqDijo != null || NO_SUPO in fallas) "No encontré respuesta. Reformula la pregunta" + (if (Gemini.hay && Tavily.hay) "." else ", o agrega tu key de ${listOfNotNull("Gemini".takeIf { !Gemini.hay }, "Tavily".takeIf { !Tavily.hay }).joinToString(" y ")} en Ajustes, en Keys.")
-            else "No pude contestar en este momento. " + if (GroqTurbo.conKeyMala || Nvidia.conKeyMala || fallas.any { "no es válida" in it }) "Revisa tus keys en Ajustes, en Keys." else "Intenta de nuevo en un momento."
+        val t = if (dijo != null && juzgar(pregunta, dijo) == Que.NO_QUIERE) Persona.recortar(dijo, Persona.MAX_LETRAS).ifEmpty { NO_PUEDO }
+            else if (q == Cerebro.Pide.BUSCAR && !Tavily.hay) Cerebro.falta("Tavily")
+            else "No encontré respuesta. Reformula la pregunta" + (if (Gemini.hay && Tavily.hay) "." else ", o agrega tu key de ${listOfNotNull("Gemini".takeIf { !Gemini.hay }, "Tavily".takeIf { !Tavily.hay }).joinToString(" y ")} en Ajustes, en Keys.")
         Historial.agregar("assistant", t, local = true)
         decir(t)
-    }
-
-    private fun entregar(pregunta: String, r: String, fuentes: String) {
-        Historial.pensando = false
-        val limpio = Enlaces.limpiar(r.replace(Regex("(?s)<think>.*?(</think>|$)"), ""))
-        GroqTurbo.recordar(pregunta, limpio)          // para que entienda si sigues con "¿y por qué?"
-        UltronBrainLocal.platicaNueva()
-        Historial.agregar("assistant", if (fuentes.isEmpty()) limpio else "$limpio\n\nFuentes: $fuentes")
-        decir(if ("```" in limpio) "El código está listo." else UltronBrainLocal.recortar(limpio, 700, corta = true))
     }
 
     // ================= La voz: primero acaba lo que esté diciendo, luego la respuesta =================
     private var porDecir: String? = null
 
     /** Si llega otra cosa antes de que acabe de hablar, dice la más nueva */
-    private fun decir(t: String) {
+    fun decir(t: String) {
         val esperando = porDecir != null
         val mio = turno
         porDecir = t

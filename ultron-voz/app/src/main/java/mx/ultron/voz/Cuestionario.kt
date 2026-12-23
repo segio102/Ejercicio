@@ -1,6 +1,6 @@
 package mx.ultron.voz
 
-/** Cuestionario de 5 preguntas hecho por el cerebro (el local LISTO, o Groq si está prendido). Todo en RAM. */
+/** Cuestionario de 5 preguntas hecho por el cerebro (Groq o Gemini). Todo en RAM. */
 object Cuestionario {
     class Pregunta(val texto: String, val opciones: List<String>, val correcta: Int)
 

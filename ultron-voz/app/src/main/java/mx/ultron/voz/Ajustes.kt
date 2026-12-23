@@ -53,45 +53,15 @@ object Ajustes {
         get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
         set(v) = put("codigo_fish", v.trim())
 
-    // ===== Cerebro en el cel =====
     /** Creatividad: 0 = mínima, 1 = normal, 2 = máxima. Al máximo, ULTRON habla relajado (Tono) */
     var creatividad: Int
         get() = p.getInt("creatividad", 1)
         set(v) = p.edit().putInt("creatividad", v.coerceIn(0, 2)).apply()
-    /** Interruptor "Usar Groq cuando haya internet". Apagado de fábrica. La key no va aquí: va cifrada en GroqTurbo. */
-    var groqActivo: Boolean
-        get() = p.getBoolean("groq_activo", false)
-        set(v) = p.edit().putBoolean("groq_activo", v).apply()
     /** Modo Negocio (JSON): el plan y lo de cada día. commit: que quede aunque cierres la app en ese momento. */
     var negocio: String
         get() = s("negocio", "{}")
         set(v) { p.edit().putString("negocio", v).commit() }
-    /** La TV emparejada (JSON: nombre, dirección, MAC y huella). La llave va cifrada en Llaves. */
-    var tv: String
-        get() = p.getString("tv", "") ?: ""
-        set(v) { p.edit().putString("tv", v).commit() }
     val temperatura get() = doubleArrayOf(0.2, 0.7, 1.0)[creatividad]
-    // ===== Cerebro local (Qwen) =====
-    /** Con cuál Qwen piensa el chat local: Q15, Q3, Q4 o Q7 */
-    var qwen: String
-        get() = p.getString("qwen", "") ?: ""
-        set(v) = p.edit().putString("qwen", v).apply()
-    /** Cuál se está bajando */
-    var bajaQwen: String
-        get() = p.getString("baja_qwen", "") ?: ""
-        set(v) = p.edit().putString("baja_qwen", v).apply()
-    /** Se está bajando: si se corta o se apaga el cel, le sigue */
-    var bajando7B: Boolean
-        get() = p.getBoolean("bajando_7b", false)
-        set(v) = p.edit().putBoolean("bajando_7b", v).apply()
-    /** Dijiste que sí gastara tus datos en la descarga */
-    var datos7B: Boolean
-        get() = p.getBoolean("datos_7b", false)
-        set(v) = p.edit().putBoolean("datos_7b", v).apply()
-    /** Prendido mientras piensa: si al abrir sigue así, Android cerró ULTRON */
-    var pensando7B: Boolean
-        get() = p.getBoolean("pensando_7b", false)
-        set(v) = p.edit().putBoolean("pensando_7b", v).apply()
     /** Ajustes > Skills. Prendidas de fábrica: solo trabajan cuando les pides algo. */
     var skillImagen: Boolean
         get() = p.getBoolean("skill_imagen", true)
@@ -106,25 +76,6 @@ object Ajustes {
     var videoPendiente: String
         get() = s("video_pendiente", "")
         set(v) = put("video_pendiente", v)
-    /** Picaste "USAR MODO SIN CEREBRO": ya no sale la pantalla de descarga */
-    var sinCerebro: Boolean
-        get() = p.getBoolean("sin_cerebro", false)
-        set(v) = p.edit().putBoolean("sin_cerebro", v).apply()
-    /** Recién descargado: falta presumirlo */
-    var cerebroNuevo: Boolean
-        get() = p.getBoolean("cerebro_nuevo", false)
-        set(v) = p.edit().putBoolean("cerebro_nuevo", v).apply()
-    var descargaId: Long
-        get() = p.getLong("descarga_id", -1)
-        set(v) = p.edit().putLong("descarga_id", v).apply()
-    var descargaModelo: String
-        get() = s("descarga_modelo")
-        set(v) = put("descarga_modelo", v)
-    /** Veces seguidas que Android mató a ULTRON mientras prendía el cerebro. commit: tiene que quedar aunque se muera. */
-    var cargasMuertas: Int
-        get() = p.getInt("cargas_muertas", 0)
-        set(v) = p.edit().putInt("cargas_muertas", v).commit().let { }
-
     // ===== Avisos =====
     /** "ULTRON puede mandarme notificaciones" */
     var notificaciones: Boolean
@@ -203,6 +154,15 @@ object Ajustes {
     var intentosLog: String
         get() = s("intentos_log", "[]")
         set(v) = put("intentos_log", v)
+
+    /** La pregunta "¿Borro los archivos viejos?" se hace una sola vez */
+    var viejosPreguntado: Boolean
+        get() = p.getBoolean("viejos_preguntado", false)
+        set(v) = p.edit().putBoolean("viejos_preguntado", v).apply()
+    /** Ya se quitaron las llaves que no son de ninguno de los servicios de ahora */
+    var llavesLimpias: Boolean
+        get() = p.getBoolean("llaves_limpias", false)
+        set(v) = p.edit().putBoolean("llaves_limpias", v).apply()
 
     /** Manual de bienvenida: se muestra hasta que le das "Ya entendí" */
     var manualVisto: Boolean

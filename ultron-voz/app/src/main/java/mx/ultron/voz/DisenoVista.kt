@@ -40,12 +40,12 @@ class DisenoVista(private val a: Activity, private val media: ChatMedia) {
         return LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8) }
-            if (!f.exists()) { addView(media.texto("Ese diseño ya no está en el chat.", "#888888", 14f)); return@apply }
+            if (!f.exists()) { addView(media.texto("Ese diseño ya no está en el chat.", "#CCCCCC", 14f).apply { setBackgroundColor(Color.parseColor("#CC0A0000")); setPadding(px(8), px(6), px(8), px(6)) }); return@apply }
             val codigo = f.readText()
             val seVe = t == Tipo.WEB || t == Tipo.LOGO
             if (seVe && ultimo) addView(enVivo(f.name, t, codigo), LinearLayout.LayoutParams(-1, px(if (t == Tipo.LOGO) 260 else 380)))
             if (!seVe) addView(media.muestra(if (t == Tipo.APP) DisenoKit.encoger(t, codigo).trim() else codigo, if (t == Tipo.APP) 14 else 60))
-            addView(media.texto("${m.texto} · ${t.nombre}", "#AAAAAA", 13f).apply { setPadding(px(6), px(6), px(6), 0); maxLines = 3 })
+            addView(media.texto("${m.texto} · ${t.nombre}", "#DDDDDD", 13f).apply { setBackgroundColor(Color.parseColor("#CC0A0000")); setPadding(px(8), px(6), px(8), px(6)); maxLines = 3 })
             val fila = LinearLayout(a)
             val copiar = if (t == Tipo.PROMPT) "Copiar prompt" else "Copiar código"
             fun pon(b: Button) = fila.addView(b, LinearLayout.LayoutParams(0, px(50), 1f))

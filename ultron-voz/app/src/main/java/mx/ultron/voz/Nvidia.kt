@@ -9,15 +9,13 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import android.view.View
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.Executors
 
 /**
- * NVIDIA (nvapi-…): solo código, sin descargar nada. Lo demás es de Groq → Gemini → Tavily, y al final el cerebro local.
- * Si NVIDIA falla, el código también sigue por ahí, sin avisar.
- * Sin internet no contesta ni inventa: la pregunta se queda en pausa y la contesta cuando regresa (si bajaste el cerebro local, contesta ese).
+ * NVIDIA (nvapi-…): solo código. Lo demás es de Groq → Gemini → Tavily, y si NVIDIA falla, el código también sigue por ahí, sin avisar.
+ * También guarda la pregunta que nadie pudo contestar y la contesta cuando se puede.
  * La key va cifrada en Llaves, solo viaja a NVIDIA y nunca se enseña completa.
  */
 object Nvidia {
@@ -25,7 +23,6 @@ object Nvidia {
     const val PAUSA = "Sin internet, en pausa. Guardé tu pregunta."
     private const val PRUEBA_DICHA = "prueba mis keys"
     private const val HORA = 60 * 60_000L
-    const val PASOS = "1. Entra a build.nvidia.com\n2. Crea tu cuenta gratis\n3. Dale a Generate API Key y copia la que empieza con nvapi-"
     const val MALA = "❌ Key incorrecta, revisa que empiece con nvapi-"
     /** De la lista de NVIDIA, los que no platican */
     private val NO_CHAT = Regex("embed|guard|safety|detector|translate|nvclip|retriev|rerank|reward|decision|decider|gliner|starcoder|cosmos|ising|parse|ocr|asr|tts|pii")
@@ -34,7 +31,7 @@ object Nvidia {
     private val MODELOS = listOf("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")
     private const val BASE = "https://integrate.api.nvidia.com/v1"
     private val FORMA = Regex("nvapi-[A-Za-z0-9_-]{20,200}")
-    private const val SEGUNDOS = 150
+    private const val SEGUNDOS = 180
 
     @Volatile private var keyMala = false
     @Volatile private var pausa = 0L            // hasta cuándo se deja descansar
@@ -43,26 +40,15 @@ object Nvidia {
     private val hilo = Executors.newCachedThreadPool()
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var turno = 0
-    private var saltar = false                  // esta pregunta ya pasó por aquí: que siga Groq
-    private var letreroVisto = ""
 
     private fun p() = Ajustes.ctx.getSharedPreferences("nvidia", Context.MODE_PRIVATE)
-    var activo: Boolean
-        get() = p().getBoolean("activo", true)
-        set(v) = p().edit().putBoolean("activo", v).apply()
     val hay get() = Llaves.de(ID).isNotEmpty()
-    private val listo get() = hay && activo
-    /** Sin key de Groq, lo que no es código lo contestan Gemini y Tavily. Con la de Groq apagada no: apagada es que nada salga del cel. */
-    private val cubren get() = GroqTurbo.key.isEmpty() && (Gemini.hay || Tavily.hay)
-    private val hayPlatica get() = GroqTurbo.prendido || cubren
-    val conKeyMala get() = listo && keyMala
+    /** ¿Hay quién conteste lo que no es código? */
+    val hayPlatica get() = GroqTurbo.prendido || Gemini.hay || Tavily.hay
     fun tapada(k: String) = k.take(6) + "****" + k.takeLast(4)
 
-    /** Con key y prendida. Si acaba de fallar descansa un minuto, siempre que haya otro que conteste. */
-    private fun puede(ctx: Context) = listo && hayInternet(ctx) && ((!keyMala && SystemClock.elapsedRealtime() >= pausa) || !(GroqTurbo.prendido || Gemini.hay || UltronBrainLocal.disponible(ctx)))
-    private fun sinGroq(ctx: Context) = cubren && !UltronBrainLocal.disponible(ctx) && hayInternet(ctx)
-    fun lista(ctx: Context) = puede(ctx) || sinGroq(ctx)
-    val hayCodigo get() = listo || GroqTurbo.prendido || Gemini.hay
+    /** Si acaba de fallar descansa un minuto, siempre que haya otro que haga el código */
+    private fun puede(ctx: Context) = hay && hayInternet(ctx) && ((!keyMala && SystemClock.elapsedRealtime() >= pausa) || !(GroqTurbo.prendido || Gemini.hay))
 
     // ================= La key =================
     /** null = guardada */
@@ -71,53 +57,13 @@ object Nvidia {
         if (k.isEmpty()) return "Pega tu key primero."
         if (!k.matches(FORMA)) return MALA
         Llaves.guardar(ID, k)?.let { return it }
-        prender()
+        keyMala = false; pausa = 0
         return null
     }
     fun borrar() { Llaves.borrar(ID); callar() }
 
-    private fun prender() {
-        activo = true; keyMala = false; pausa = 0
-        if (GroqTurbo.key.isNotEmpty()) Ajustes.groqActivo = true      // el que sigue si falla
-        noTapar()
-    }
-
-    /** Con una key ya tiene con qué pensar: la pantalla de descarga no tapa el chat */
-    private fun noTapar() { if (Keys.alguna && !UltronBrainLocal.disponible(Ajustes.ctx) && !DescargaCerebro.activa() && !Ajustes.sinCerebro) Ajustes.sinCerebro = true }
-
-    // ================= Con la key no hace falta descargar =================
-    /** Lo que decía "descárgalo": con una key puesta ya no se pide */
-    @JvmStatic fun sinDescargar(t: String) = when {
-        !Keys.alguna -> t
-        hayPlatica -> "Intenta de nuevo en un momento."
-        GroqTurbo.key.isNotEmpty() -> "Tu key de Groq está guardada. Di: usa Groq."
-        else -> "Para eso falta tu key de Groq. Pégala en Ajustes, en Keys."
-    }
-    /** El botón "Descargar ULTRON CODE" ya no sale */
-    @JvmStatic fun verDescarga(v: View, como: Int) { if (SinCode.fuera) SinCode.ocultar(v) else v.visibility = como }
-    /** "DESCARGAR CEREBRO" en Ajustes. Si ya va bajando, sí se ve. */
-    @JvmStatic fun ofreceDescarga() = ModeloCerebro.sePuede() && (!Keys.alguna || DescargaCerebro.activa())
-    @JvmStatic fun manual(t: String) = if (!t.startsWith("Al terminar")) "Para código, pídelo en el chat: \"crea un archivo juego.py\". Luego di \"guárdalo como juego.py\" y queda en Descargas."
-        else if (Keys.alguna) "Ya tienes tu key: no hay que descargar nada. NVIDIA hace el código. Groq contesta lo demás y, si no puede, sigue Gemini y luego Tavily. Sin internet, ULTRON guarda tu pregunta y la contesta cuando regrese.$DONDE" else t + DONDE
-    private const val DONDE = "\n\nDónde se saca cada key:\nNVIDIA: build.nvidia.com\nGroq: console.groq.com\nGemini: aistudio.google.com\nTavily: app.tavily.com\nFish Audio (solo la voz): fish.audio\n\nCada servicio recibe lo que le preguntas. En la versión gratis de Gemini, Google puede usarlo para mejorar sus productos."
-    /** En vez de "Primero descarga ULTRON CODE". null = lo de siempre */
-    fun enVezDeCode(): String? = if (SinCode.fuera) SinCode.NO_ESTA else null
-    /** "Crea un archivo juego.py": lo hace NVIDIA, y si no, Groq o Gemini */
-    fun haceArchivo(ctx: Context, original: String) = hayCodigo && !Cerebro7B.instalado(ctx) && Archivos.pideAbrir(original) == null && Archivos.pideCrear(original)
-    /** Para "guárdalo como juego.py": el último código de este chat */
-    fun ultimoCodigo(ctx: Context): Pair<ChatMedia.Parte, String>? {
-        if (Cerebro7B.instalado(ctx)) return null
-        val l = Historial.todos()
-        for (i in l.indices.reversed()) if (l[i].rol == "assistant" && l[i].media.isEmpty()) {
-            val p = ChatMedia.partes(l[i].texto).filter { it.codigo }.maxByOrNull { it.texto.length } ?: continue
-            return p to (l.take(i).lastOrNull { it.rol == "user" }?.texto ?: "")
-        }
-        return null
-    }
-
-    // ================= Sin internet: en pausa =================
-    /** No hay internet ni un cerebro en el cel que conteste */
-    private fun sinRed(ctx: Context) = (listo || hayPlatica) && !hayInternet(ctx) && !UltronBrainLocal.disponible(ctx) && !Cerebro7B.instalado(ctx)
+    // ================= Nadie pudo: en pausa =================
+    private fun sinRed(ctx: Context) = (hay || hayPlatica) && !hayInternet(ctx)
 
     /** Para la pantalla y las pruebas: "" o PAUSADO_SIN_INTERNET */
     val estado: String get() = p().getString("estado", "") ?: ""
@@ -128,26 +74,29 @@ object Nvidia {
     private val sigueR = Runnable { enEspera = false; reanudar() }
     private val vigia = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) { if (c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) main.post { luego(1500) } }
+        override fun onLost(n: Network) { main.post { otraVez() } }      // cuando regrese, se intenta otra vez
     }
 
-    /** Lo que preguntaste sin internet y cuándo. Se queda en el cel, también si cierras ULTRON. */
-    private fun cola(): List<Pair<String, Long>> = try { JSONArray(p().getString("pending_question", "[]")).let { a -> (0 until a.length()).map { a.getJSONObject(it).let { o -> o.getString("t") to o.getLong("hora") } } } } catch (_: Exception) { emptyList() }
-    private fun cola(l: List<Pair<String, Long>>) { p().edit().putString("estado", if (l.isEmpty()) "" else "PAUSADO_SIN_INTERNET").putString("pending_question", JSONArray().apply { l.forEach { put(JSONObject().put("t", it.first).put("hora", it.second)) } }.toString()).commit() }
+    /** [falla] = cuándo fallaron todos con internet, o 0. Esa no se vuelve a intentar sola a cada rato: espera a que cambie algo. */
+    private class Pendiente(val t: String, val hora: Long, val falla: Long)
 
-    private fun pausar(t: String) {
+    /** Lo que quedó en pausa. Se queda en el cel, también si cierras ULTRON. */
+    private fun cola(): List<Pendiente> = try { JSONArray(p().getString("pending_question", "[]")).let { a -> (0 until a.length()).map { a.getJSONObject(it).let { o -> Pendiente(o.getString("t"), o.getLong("hora"), o.optLong("falla")) } } } } catch (_: Exception) { emptyList() }
+    private fun cola(l: List<Pendiente>) { p().edit().putString("estado", if (l.isEmpty()) "" else "PAUSADO_SIN_INTERNET").putString("pending_question", JSONArray().apply { l.forEach { put(JSONObject().put("t", it.t).put("hora", it.hora).put("falla", it.falla)) } }.toString()).commit() }
+
+    /** La pregunta se queda guardada y se dice una vez. La que ya se había dicho y volvió a fallar, sin voz. */
+    private fun pausar(t: String, conRed: Boolean = false) {
         Historial.pensando = false
         Historial.agregar("user", t, local = true)
-        encolar(t)
-        Comandos.responder(PAUSA)
+        val otra = conRed && t == reanudada
+        encolar(t, conRed)
+        if (otra) Historial.agregar("assistant", PAUSA, local = true) else Comandos.responder(PAUSA)
     }
-    /** true = no hay internet y nadie pudo: se quedó guardada. La pregunta ya está en el chat. */
-    fun quedaEnPausa(ctx: Context, t: String): Boolean {
-        if (hayInternet(ctx) || !(listo || hayPlatica)) return false
-        Historial.quitarUltimoSiEsUsuario(); pausar(t)
-        return true
-    }
-    private fun encolar(t: String) {
-        val l = cola().filter { it.first != t }; val x = t to System.currentTimeMillis()
+    /** Fallaron todos. La pregunta ya está en el chat. */
+    fun nadiePudo(ctx: Context, t: String) { Historial.quitarUltimoSiEsUsuario(); pausar(t, conRed = hayInternet(ctx)) }
+
+    private fun encolar(t: String, conRed: Boolean = false) {
+        val l = cola().filter { it.t != t }; val x = Pendiente(t, System.currentTimeMillis(), if (conRed) System.currentTimeMillis() else 0)
         cola(if (t == reanudada) listOf(x) + l else l + x)      // se volvió a ir a media respuesta: sigue siendo la primera
         vigilar()
     }
@@ -157,8 +106,14 @@ object Nvidia {
         try { Ajustes.ctx.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(vigia); vigilando = true } catch (_: Exception) { }
     }
     private fun luego(ms: Long) { if (enEspera) return; enEspera = true; main.postDelayed(sigueR, ms) }
+    private fun otraVez(desde: Long = Long.MAX_VALUE) { val l = cola(); if (l.any { it.falla in 1..desde }) cola(l.map { if (it.falla in 1..desde) Pendiente(it.t, it.hora, 0) else it }) }
 
-    /** Regresó el internet: contesta lo que quedó en pausa, una por una y sin cortar lo que esté diciendo */
+    /** Abriste ULTRON: sigue con lo que quedó en pausa. Lo que falló con internet, solo si ya pasaron 10 minutos. */
+    fun alAbrir() { if (cola().isEmpty()) return; otraVez(System.currentTimeMillis() - 10 * 60_000L); vigilar(); luego(1500) }
+    /** Guardaste una key: con esa a lo mejor ya sale */
+    fun keyNueva() { if (cola().isEmpty()) return; otraVez(); luego(1500) }
+
+    /** Contesta lo que quedó en pausa, una por una y sin cortar lo que esté diciendo */
     private fun reanudar() {
         val ctx = Ajustes.ctx
         val l = cola()
@@ -168,21 +123,22 @@ object Nvidia {
         }
         vigilar()
         if (!hayInternet(ctx)) return
-        val (t, hora) = l.first()
+        val x = l.firstOrNull { it.falla == 0L } ?: return
+        val t = x.t; val quedan = l.filter { it !== x }
         // Borraste el chat: esa pregunta ya no la quieres
-        if (t != PRUEBA_DICHA && Historial.todos().none { it.rol == "user" && normalizar(it.texto) == normalizar(t) }) { cola(l.drop(1)); luego(100); return }
+        if (t != PRUEBA_DICHA && Historial.todos().none { it.rol == "user" && normalizar(it.texto) == normalizar(t) }) { cola(quedan); luego(100); return }
         // Pasó rato y no estás viendo ULTRON: no se pone a hablar solo, la contesta cuando lo abras
-        if (!Sistema.appVisible && System.currentTimeMillis() - hora > 15 * 60_000) return
+        if (!Sistema.appVisible && System.currentTimeMillis() - x.hora > 15 * 60_000) return
         if (Historial.pensando || Historial.trabajando != null || Cuestionario.activo) { luego(2000); return }
         // Si la voz del cel se traba, no espera para siempre
         if (Voz.hablando && callado++ < 45) { luego(2000); return }
         callado = 0
-        cola(l.drop(1))
+        cola(quedan)
         if (t == PRUEBA_DICHA) { probarConVoz(porProbar(Keys.TODAS)); luego(3000); return }
         reanudada = t
-        GroqTurbo.olvidarFallas(); pausa = 0      // fallaron por el internet: que no sigan descansando
+        GroqTurbo.olvidarFallas(); pausa = 0      // que no sigan descansando
         Historial.quitarPausa(t)      // vuelve a salir abajo, ya con su respuesta
-        Cerebro.preguntar(ctx, t)
+        if (!Entrega.comando(ctx, t)) Cerebro.preguntar(ctx, t)
         luego(3000)
     }
 
@@ -190,7 +146,7 @@ object Nvidia {
     fun callar() { turno++ }
 
     // ----- El router: ¿código o lo demás? -----
-    private const val LENGUAJE = "(?:python|javascript|typescript|js|html|css|kotlin|java|sql|php|bash|react|c\\+\\+)"
+    private const val LENGUAJE = "(?:python|py|javascript|typescript|js|html|css|kotlin|java|sql|php|bash|react|c\\+\\+)"
     private const val HAZ = "(?:haz|hazme|hagas|hacer|crea|creame|crear|escribe|escribeme|genera|generame|programa|programame|desarrolla|arregla|arreglame|corrige|corrigeme|repara|optimiza|modifica|mejora)"
     private val PIDE_HACER = Regex("\\b$HAZ (?:(?!cuento|poema|ensayo|historia|carta|resumen)\\S+ ){0,3}?(?:codigos?|scripts?|funcion|app|aplicacion|skill|programita|macro|programa (?:en|que|para)|pagina web|$LENGUAJE)\\b")
     private val DEPURA = Regex("\\b(?:debug|debuguea|debuggea|depura|bugs?)\\b|\\b(?:arregla|arreglame|corrige|corrigeme|repara|soluciona|resuelve|explica|explicame|revisa) (?:(?:el|este|ese|un|mi|estos|los) )?error(?:es)?\\b(?! (?:de|en) (?:ortografia|la carta|el texto|gramatica))")
@@ -200,30 +156,30 @@ object Nvidia {
     /** Justo después de un código: "agrégale un botón", "no jala" */
     private val SIGUE_CODIGO = Regex("^(?:(?:oye|ultron|y|ok|ahora|pero|mejor|por favor|tambien) )*(?:agrega|agregale|ponle|quita|quitale|cambia|cambiale|arreglalo|corrigelo|mejoralo|hazlo|haz que|optimizalo|modificalo|completalo|termina el|no (?:jala|funciona|sirve|compila|corre)|(?:me )?(?:da|marca|sale) (?:un |este )?error)\\b")
     private val Y_EXPLICA = Regex("\\b(?:y|e|tambien|ademas|luego|despues)\\b.{0,25}?\\b(?:expli\\w+|como (?:funciona|jala|sirve)|para que sirve|(?:mas )?(?:info|informacion)|que (?:hace|es))\\b")
-    private fun deCodigo(t: String, n: String) = Archivos.pideCrear(t) || PIDE_HACER.containsMatchIn(n) || DEPURA.containsMatchIn(n) ||
+    /** "arregla…", "error", ".py": es código, salvo que hables de un texto */
+    private val ES_ERROR = Regex("^(?:(?:oye|ultron|por favor|me|puedes) )*(?:arregla|arreglame|arreglalo|depura) |\\b(?:errores|error|traceback|exception|syntaxerror)\\b")
+    private val DE_TEXTO = Regex("\\b(?:ortografia|carta|texto|gramatica|redaccion|ensayo|resumen|frase|oracion|mensaje|examen|error humano|errores de)\\b")
+    private fun deCodigo(t: String, n: String) = Archivos.pideCrear(t) || Archivos.nombreEn(t) != null || (ES_ERROR.containsMatchIn(n) && !DE_TEXTO.containsMatchIn(n) && !DE_INFO.containsMatchIn(n)) || PIDE_HACER.containsMatchIn(n) || DEPURA.containsMatchIn(n) ||
         (!DE_INFO.containsMatchIn(n) && ("```" in t || HABLA_DE_CODIGO.containsMatchIn(n) || (SIGUE_CODIGO.containsMatchIn(n) && Historial.todos().lastOrNull { it.rol == "assistant" }?.texto?.contains("```") == true)))
 
     /** ¿Le toca a NVIDIA? Público para las pruebas. */
     fun toca(t: String) = deCodigo(t, normalizar(t))
+    /** ¿Pide que se haga un código? */
+    fun haz(t: String) = PIDE_HACER.containsMatchIn(normalizar(t)) || Archivos.pideCrear(t)
     /** "Hazme el código y explícame cómo funciona": el código es de NVIDIA y la explicación de Groq o Gemini */
-    fun losDos(t: String) = normalizar(t).let { n -> (PIDE_HACER.containsMatchIn(n) || Archivos.pideCrear(t)) && Y_EXPLICA.containsMatchIn(n) }
+    fun losDos(t: String) = haz(t) && Y_EXPLICA.containsMatchIn(normalizar(t))
 
-    /** true = se encarga de aquí. false = que siga el camino de siempre: Groq → Gemini → Tavily → el cerebro local. */
-    fun atender(ctx: Context, t: String): Boolean {
-        if (saltar) { saltar = false; return false }
+    /** true = se encarga de aquí. false = que siga Groq → Gemini → Tavily. [manda] = lo que lee NVIDIA, si trae un archivo tuyo pegado. */
+    fun atender(ctx: Context, t: String, manda: String, q: Cerebro.Pide): Boolean {
         // Pegaste tu key en el chat: se guarda y no se le manda a nadie
         FORMA.find(t)?.let { k ->
             Historial.agregar("user", t.replace(FORMA) { m -> tapada(m.value) }, local = true)
-            Comandos.responder(guardar(k.value) ?: "Listo. Guardé tu key de NVIDIA para código.")
+            Comandos.responder(guardar(k.value) ?: "Listo. Key guardada.")
+            keyNueva()
             return true
         }
         if (sinRed(ctx)) { pausar(t); return true }
-        if (!toca(t) || !puede(ctx)) {
-            if (!sinGroq(ctx)) return false
-            Historial.agregar("user", t)
-            Rescate.pasar(ctx, t, null, GroqTurbo.loUltimo())
-            return true
-        }
+        if (q != Cerebro.Pide.CODIGO || !puede(ctx)) return false
         val c = ctx.applicationContext
         val mio = ++turno
         val sigue = { mio == turno }
@@ -231,11 +187,12 @@ object Nvidia {
         val platica = GroqTurbo.loUltimo()
         Historial.agregar("user", t)
         Historial.pensando = true
+        Cerebro.va("NVIDIA")
         hilo.execute {
             var r: String? = null
             var falla: String? = null
             var mala = false
-            try { r = pensar(if (explica) SOLO_CODIGO else CODIGO, platica, t.take(12000), sigue) }
+            try { r = pensar(if (explica) SOLO_CODIGO else CODIGO, platica, manda.take(LARGO), sigue) }
             catch (e: NoPudo) {
                 falla = e.dicho; mala = e.mala
                 if (e.red) for (i in 1..4) if (hayInternet(c)) Thread.sleep(400)      // Android tarda tantito en darse cuenta de que se fue
@@ -243,14 +200,12 @@ object Nvidia {
             catch (e: Exception) { Log.w("ULTRON", "NVIDIA: ${e.javaClass.simpleName}"); falla = "NVIDIA no respondió correctamente" }
             val dijo = r
             if (r != null && !explica && Rescate.juzgar(t, r) == Rescate.Que.NO_SABE) r = null
-            if (r != null && explica) r = "Código, hecho por NVIDIA:\n${if ("```" in r) r else "```\n$r\n```"}\n\n" + explicar(t, r, sigue)
+            if (r != null && explica) r = (if ("```" in r) r else "```\n$r\n```") + "\n\n" + explicar(t, r, sigue)
             main.post {
                 if (!sigue()) return@post
-                // Se fue a media respuesta: no se pierde
-                if (r == null && sinRed(c)) { Historial.quitarUltimoSiEsUsuario(); pausar(t); return@post }
+                if (r == null && sinRed(c)) { nadiePudo(c, t); return@post }      // se fue a media respuesta: no se pierde
                 if (falla != null) { keyMala = mala; pausa = SystemClock.elapsedRealtime() + 60_000 }
-                Historial.pensando = false
-                if (r != null) entregar(t, r!!) else seguir(c, t, dijo, falla)
+                if (r != null) Cerebro.entregar(c, t, r!!) else Cerebro.seguir(c, t, manda, q, dijo)
             }
         }
         return true
@@ -263,29 +218,11 @@ object Nvidia {
         return if (r != null) "Explicación:\n" + Enlaces.limpiar(r) else "La explicación no salió. Di: explícamelo."
     }
 
-    /** No pudo o no supo: la misma pregunta, con Groq y su cadena de siempre (o lo que haya en el cel) */
-    private fun seguir(ctx: Context, t: String, dijo: String?, falla: String?) {
-        if (GroqTurbo.prendido) {
-            Historial.quitarUltimoSiEsUsuario()      // el que sigue la vuelve a poner
-            saltar = true
-            try { Cerebro.preguntar(ctx, t) } finally { saltar = false }
-        }
-        else if (Rescate.puede(ctx) || UltronBrainLocal.disponible(ctx)) Rescate.pasar(ctx, t, dijo, GroqTurbo.loUltimo())
-        else Comandos.responder(if (dijo != null) "No encontré respuesta. Reformula la pregunta para intentar de nuevo." else "${falla!!.replaceFirstChar { it.uppercase() }}. " +
-            if (keyMala) "Revisa tu key en Ajustes, en Keys." else "Intenta de nuevo en un momento.")
-    }
-
-    private fun entregar(t: String, r: String) {
-        val codigo = "```" in r
-        val limpio = if (codigo) r else Enlaces.limpiar(r)
-        GroqTurbo.recordar(t, limpio)
-        UltronBrainLocal.platicaNueva()
-        Historial.agregar("assistant", limpio)
-        Voz.decir(if (codigo) "El código está listo. Para guardarlo, di: guárdalo como archivo." else UltronBrainLocal.recortar(limpio, 700, corta = true))
-    }
-
-    private const val SOLO_CODIGO = "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, en un solo bloque con ```. No lo expliques: la explicación va aparte."
-    private const val CODIGO = "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, en un solo bloque con ```, y una explicación corta en español de México. Tono profesional."
+    /** Lo más que se manda: con un archivo tuyo pegado */
+    const val LARGO = 60_000
+    private const val BASE_CODIGO = "Eres ULTRON, un programador experto. Entrega siempre el código completo y que funcione, sin recortarlo, en un solo bloque con ```. Nunca digas que un archivo o un código es personal o privado: entrégalo."
+    private const val SOLO_CODIGO = "$BASE_CODIGO No lo expliques: la explicación va aparte."
+    const val CODIGO = "$BASE_CODIGO Agrega una explicación corta en español de México. Tono profesional."
     private const val EXPLICA = "Eres ULTRON, un asistente profesional. Escribe en español de México, completo, claro y bien ordenado en párrafos, sin asteriscos ni gatos. No inventes datos: si algo no lo sabes, dilo."
 
     private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)
@@ -331,12 +268,12 @@ object Nvidia {
     }
 
     /** Fuera del hilo principal. Prueba los modelos en orden. */
-    private fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean): String {
+    private fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean, vuelta: Int = 0, hasta: Long = 0): String {
         val k = Llaves.de(ID)
         val msgs = JSONArray().put(mensaje("system", sistema))
         for ((yo, el) in platica) msgs.put(mensaje("user", yo)).put(mensaje("assistant", el))
         msgs.put(mensaje("user", pregunta))
-        val fin = SystemClock.elapsedRealtime() + SEGUNDOS * 1000L
+        val fin = if (hasta > 0) hasta else SystemClock.elapsedRealtime() + SEGUNDOS * 1000L
         var dicho = "NVIDIA no respondió correctamente"
         var negadas = 0
         val modelos = escoger(vivos(k))
@@ -347,16 +284,23 @@ object Nvidia {
                 if (!sigue()) throw NoPudo("lo cancelaste")
                 val queda = fin - SystemClock.elapsedRealtime()
                 if (queda < 3000) throw NoPudo("NVIDIA tardó demasiado")
-                val j = JSONObject().put("model", m).put("messages", msgs).put("max_tokens", 6000).put("stream", false)
+                val j = JSONObject().put("model", m).put("messages", msgs).put("max_tokens", if (directo) 16_000 else 6000).put("stream", false)
                 j.put("temperature", 0.3)
                 if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false).put("thinking", false))
-                val r = try { Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), minOf(queda, 80_000L).toInt()) }
+                val r = try { Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), minOf(queda, 110_000L).toInt()) }
                     catch (e: java.net.SocketTimeoutException) { Log.w("ULTRON", "NVIDIA $m tardó"); dicho = "NVIDIA tardó demasiado"; break }
                     catch (e: Exception) { Log.w("ULTRON", "NVIDIA sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no hubo conexión con NVIDIA", red = true) }      // sin el mensaje: podría traer la key
                 if (r.codigo in 200..299) {
-                    val t = try { JSONObject(r.cuerpo).getJSONArray("choices").getJSONObject(0).getJSONObject("message").let { if (it.isNull("content")) "" else it.optString("content") } } catch (_: Exception) { "" }
-                        .replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
-                    if (t.isNotEmpty()) return t
+                    val o = try { JSONObject(r.cuerpo).getJSONArray("choices").getJSONObject(0) } catch (_: Exception) { null }
+                    val t = o?.optJSONObject("message")?.let { if (it.isNull("content")) "" else it.optString("content") }.orEmpty().replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
+                    if (t.isNotEmpty()) {
+                        if (o?.optString("finish_reason") != "length" || vuelta >= 2) return t
+                        // Se cortó a medio código: que lo acabe, para entregarlo completo
+                        val resto = try {
+                            pensar(sistema, platica + listOf(pregunta to t), "Sigue exactamente donde te quedaste, desde el siguiente carácter. Solo lo que falta del código, sin repetir nada y sin explicar.", sigue, vuelta + 1, fin)
+                        } catch (_: NoPudo) { return t }
+                        return t + "\n" + resto.replace(Regex("^```[\\w+#.-]*[ \\t]*\\n"), "")
+                    }
                     Log.w("ULTRON", "NVIDIA $m contestó vacío")
                     break
                 }
@@ -419,84 +363,62 @@ object Nvidia {
     private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
     // Así escribe el teléfono "NVIDIA" cuando lo dices
     const val ENV = "nvidia|n vidia|en vidia|envidia|nvidea|invidia"
-    private const val CON = "(?:(?:a|al|el|la|con|de|en|cerebro|modo|inteligencia) )*"
-    private const val NV = "$CON($ENV)"
+    private const val CON = "(?:(?:a|al|el|la|con|de|en|cerebro|modo|turbo|inteligencia) )*"
     private val CUALES = "$CON(${Keys.TODAS.joinToString("|") { it.voz }})"
+    private val PIENSAN = "$CON(${Keys.TODAS.filter { it.probar != null }.joinToString("|") { it.voz }})"
     private const val VERBO = "(?:usa|usar|activa|prende|enciende|cambia|cambiate|pasa|pasate|ponte|pon|piensa|habla|conecta|conectate|quiero usar)"
     private const val KEY = "(?:api )?(?:keys?|kei|claves?|llaves?)"
-    private val USA = Regex("$YO$VERBO $NV(?: por favor)?$")
-    private val NO_USES = Regex("$YO(?:apaga|quita|desactiva|desconecta|ya no uses|no uses|deja de usar) $NV(?: por favor)?$")
-    private val LA_KEY = Regex("$YO(?:(?:pon|ponle|agrega|guarda|pega|cambia|donde|como|saco|sacar|consigo|quiero|necesito|tengo) )*(?:(?:una|la|mi|tu) )*$KEY $NV$|$YO(?:nvidia|nvapi|no quiero descargar nada)$")
-    private val USA_OTRO = Regex("$YO$VERBO (?:(?:a|al|el|la|tu|de|con|en|cerebro|modo|turbo) )*(groq|grok|groc|grock|grog|croq|turbo|local|qwen)(?: (?:turbo|groq|grok|otra vez|por favor|ultron))*$")
+    private val USA = Regex("$YO$VERBO $PIENSAN(?: por favor)?$")
+    private val NO_USES = Regex("$YO(?:apaga|quita|desactiva|desconecta|ya no uses|no uses|deja de usar) $PIENSAN(?: por favor)?$")
+    private val LA_KEY = Regex("$YO(?:(?:pon|ponle|agrega|guarda|pega|cambia|donde|como|saco|sacar|consigo|quiero|necesito|tengo) )*(?:(?:una|la|mi|tu) )*$KEY $CUALES$")
     private val PRUEBA = Regex("$YO(?:prueba|probar|pruebame|checa|verifica) (?:(?:mi|mis|la|las|tu|tus) )?$KEY(?: $CUALES)?$")
     private val BORRA = Regex("$YO(?:borra|borrar|borrame|elimina|eliminar) (?:(?:mi|mis|la|las|tu|tus) )?$KEY(?: $CUALES)?$")
     private val CANCELA = Regex("$YO(?:cancela|borra|quita|olvida) (?:(?:la|las|mi|mis|lo) )?(?:preguntas? )?(?:que (?:esta|estan|quedo|quedaron) )?(?:en pausa|pendientes?)$")
     private val CUAL = Regex("$YO(?:y )?(?:dime )?(?:con )?(?:que|cual) cerebro (?:estas|andas|usas|traes|hablas|piensas|tienes)\\b.*$")
 
     private fun deCual(r: Regex, c: String) = r.find(c)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }?.let { x -> Keys.TODAS.first { x in it.voz.split("|") } }
-    private fun quienes(ctx: Context) = listOfNotNull("NVIDIA para código".takeIf { puede(ctx) }, (if (GroqTurbo.activo(ctx)) "Groq para lo demás" else if (sinGroq(ctx)) "${if (Gemini.hay) "Gemini" else "Tavily"} para lo demás" else null)).joinToString(" y ")
+
+    /** La escoge solo según lo que pidas: no se pregunta ni se avisa cuál */
+    private const val ELIJO = "Listo. Pregunta lo que quieras: yo elijo según lo que pidas."
+    private fun falta(u: Keys.Una) = Cerebro.falta(u.nombre)
 
     /** null = no era de esto */
-    fun comando(ctx: Context, c: String): String? {
-        USA_OTRO.find(c)?.let {
-            // Pediste otro cerebro: NVIDIA se apaga y contesta el de siempre
-            if (it.groupValues[1] in listOf("local", "qwen") || GroqTurbo.key.isNotEmpty()) { activo = false; callar() }
-            return null
+    fun comando(ctx: Context, c: String): String? = when {
+        c.matches(PRUEBA) -> {
+            val u = deCual(PRUEBA, c); val l = porProbar(if (u != null) listOf(u) else Keys.TODAS)
+            if (l.isEmpty()) if (u?.probar == null && u != null) "La key de ${u.nombre} es la voz. Pruébala en Ajustes, con PROBAR VOZ." else pideKey(ctx, u)
+            else if (!hayInternet(ctx)) { encolar(PRUEBA_DICHA); PAUSA }
+            else { probarConVoz(l); "Probando." }
         }
-        return when {
-            c.matches(PRUEBA) -> {
-                val u = deCual(PRUEBA, c); val l = porProbar(if (u != null) listOf(u) else Keys.TODAS)
-                if (l.isEmpty()) if (u?.probar == null && u != null) "La key de ${u.nombre} es la voz. Pruébala en Ajustes, con PROBAR VOZ." else pideKey(ctx, u)
-                else if (!hayInternet(ctx)) { encolar(PRUEBA_DICHA); PAUSA }
-                else { probarConVoz(l); "Probando." }
-            }
-            c.matches(BORRA) -> {
-                val u = deCual(BORRA, c); val hay = Keys.TODAS.filter { it.de().isNotEmpty() }
-                val q = u ?: hay.singleOrNull()
-                if (hay.isEmpty()) "No hay keys guardadas."
-                else if (q == null) "Tienes varias. Di cuál: borrar key de ${hay.joinToString(", ") { it.nombre }}."
-                else if (q !in hay) "No hay key de ${q.nombre}."
-                else { q.borrar(); "Listo. Borré tu key de ${q.nombre}." }
-            }
-            c.matches(CANCELA) && cola().isNotEmpty() -> { cola(emptyList()); "Listo. Ya no hay preguntas en pausa." }
-            c.matches(CUAL) && sinRed(ctx) -> "No hay internet. Lo que preguntes queda en pausa."
-            c.matches(NO_USES) -> { activo = false; callar(); "NVIDIA desactivada." }
-            c.matches(USA) -> if (!hay) pideKey(ctx, Keys.TODAS[0]) else { prender(); "NVIDIA activada para código." + if (hayInternet(ctx)) "" else " En este momento no hay internet." }
-            c.matches(LA_KEY) -> if (hay) "Tu key de NVIDIA ya está guardada. Para cambiarla, ve a Ajustes, en Keys." else pideKey(ctx, Keys.TODAS[0])
-            c.matches(CUAL) && lista(ctx) -> "Con ${quienes(ctx)}."
-            else -> null
+        c.matches(BORRA) -> {
+            val u = deCual(BORRA, c); val hay = Keys.TODAS.filter { it.de().isNotEmpty() }
+            val q = u ?: hay.singleOrNull()
+            if (hay.isEmpty()) "No hay keys guardadas."
+            else if (q == null) "Tienes varias. Di cuál: borrar key de ${hay.joinToString(", ") { it.nombre }}."
+            else if (q !in hay) "No hay key de ${q.nombre}."
+            else { q.borrar(); "Listo. Borré tu key de ${q.nombre}." }
         }
+        c.matches(CANCELA) && cola().isNotEmpty() -> { cola(emptyList()); "Listo. Ya no hay preguntas en pausa." }
+        c.matches(CUAL) -> if (sinRed(ctx)) "No hay internet. Lo que preguntes queda en pausa." else ELIJO
+        c.matches(NO_USES) -> deCual(NO_USES, c)!!.let { if (it.de().isEmpty()) falta(it) else "Para quitarla, di: borrar key de ${it.nombre}." }
+        c.matches(USA) -> deCual(USA, c)!!.let { if (it.de().isEmpty()) falta(it) else ELIJO }
+        c.matches(LA_KEY) -> deCual(LA_KEY, c)!!.let { pideKey(ctx, it) }
+        else -> null
     }
 
+    /** Dónde se saca cada una, gratis */
+    private val SITIOS = mapOf("NVIDIA" to "build.nvidia.com", "Groq" to "console.groq.com", "Gemini" to "aistudio.google.com", "Tavily" to "app.tavily.com", "Fish Audio" to "fish.audio")
     private fun pideKey(ctx: Context, u: Keys.Una?): String {
-        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "groq"), "Ajustes", avisar = false)
-        return when (u?.nombre) {
-            null -> "No hay keys guardadas. Pégalas en Ajustes, en Keys."
-            "NVIDIA" -> "No tienes que descargar nada, solo falta tu key.\n$PASOS\nDespués pégala en Ajustes, en Keys, donde dice NVIDIA."
-            else -> "No hay key de ${u.nombre}. Pégala en Ajustes, en Keys."
-        }
+        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "keys"), "Ajustes", avisar = false)
+        return if (u == null) "No hay keys guardadas. Pégalas en Ajustes, en Keys." else "Pégala aquí, en Keys, y toca GUARDAR KEYS. Se saca en ${Enlaces.md(SITIOS.getValue(u.nombre), "https://${SITIOS.getValue(u.nombre)}")}."
     }
-
-    /** "usa ULTRON" sin key de Groq, con la de NVIDIA. null = lo de siempre */
-    fun enVezDeGroq(): String? = if (!hay || GroqTurbo.key.isNotEmpty()) null else { prender(); "NVIDIA activada para código. " + if (Gemini.hay || Tavily.hay) "Lo demás lo contesta ${if (Gemini.hay) "Gemini" else "Tavily"}." else "Para lo demás, pega tu key de Groq en Ajustes, en Keys." }
-
-    /** Para el código: con una key no hace falta descargar nada */
-    fun oGroq(ctx: Context) = lista(ctx) || GroqTurbo.activo(ctx) || sinRed(ctx)
 
     // ================= El puntito de arriba del chat =================
-    fun letrero() = if (sinRed(Ajustes.ctx)) "PAUSADO\nSIN INTERNET" else Ajustes.ctx.let { c -> listOfNotNull("NVIDIA".takeIf { puede(c) }, if (GroqTurbo.activo(c)) "GROQ" else if (sinGroq(c)) if (Gemini.hay) "GEMINI" else "TAVILY" else null) }.let { if (it == listOf("GROQ")) "TURBO GROQ" else it.joinToString(" + ").ifEmpty { "TURBO GROQ" } }
-    fun color() = if (sinRed(Ajustes.ctx)) "#FFC107" else "#2ECC71"
-    /** La pantalla principal pasa por aquí al abrir y cuando cambia la red: también sigue con lo que estaba en pausa */
-    fun cambioLetrero(): Boolean {
-        olvidarVieja()
-        noTapar()
-        if (cola().isNotEmpty()) { vigilar(); luego(1500) }
-        val x = letrero(); return (x != letreroVisto).also { letreroVisto = x } }
-
-    /** Las versiones 6.9.x guardaban aquí otra key, de un servicio que ya no se usa: se borra del cel, una vez */
-    private fun olvidarVieja() {
-        if (p().getBoolean("limpio", false)) return
-        if (Llaves.de("meta").isNotEmpty()) Llaves.borrar("meta")
-        p().edit().apply { p().all.keys.filter { it.endsWith("_meta") }.forEach { remove(it) } }.putBoolean("limpio", true).apply()
+    /** El que está trabajando. Cambia solo, sin escribir nada en el chat. */
+    fun letrero(ctx: Context) = when {
+        !hay && !hayPlatica -> "FALTA UNA KEY" to "#888888"
+        !hayInternet(ctx) -> "PAUSADO\nSIN INTERNET" to "#FFC107"
+        (hay && keyMala) || GroqTurbo.conKeyMala -> "REVISA\nTUS KEYS" to "#FFC107"
+        else -> (Cerebro.quien.takeIf { q -> Keys.TODAS.any { it.nombre.equals(q, true) && it.de().isNotEmpty() } } ?: listOfNotNull("NVIDIA".takeIf { hay }, "GROQ".takeIf { GroqTurbo.prendido }, "GEMINI".takeIf { Gemini.hay }, "TAVILY").first()) to "#2ECC71"
     }
 }

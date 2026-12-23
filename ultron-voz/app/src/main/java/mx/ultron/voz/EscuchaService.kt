@@ -99,6 +99,7 @@ class EscuchaService : Service() {
     override fun onCreate() {
         super.onCreate()
         Ajustes.init(this)
+        Hogar.servicio(this)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CANAL, "ULTRON activo", NotificationManager.IMPORTANCE_MIN))
         nm.deleteNotificationChannel("escucha")
@@ -153,9 +154,9 @@ class EscuchaService : Service() {
             vivo = true
             instancia = this
             Voz.oyente(oyenteVoz)
-            // Si ya está diciendo otra cosa, o va a saludar en cuanto despierte su cerebro, no se encima
+            // Si ya está diciendo otra cosa, no se encima
             if (Ajustes.escuchaActiva && !despertar) h.postDelayed({
-                if (!Voz.hablando && !(Sistema.appVisible && UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO)) Voz.decir("Ultron en línea.")
+                if (!Voz.hablando) Voz.decir("Ultron en línea.")
             }, 800)
             reiniciar(1200)
         }

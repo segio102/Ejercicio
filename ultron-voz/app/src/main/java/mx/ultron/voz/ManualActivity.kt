@@ -39,18 +39,19 @@ class ManualActivity : Activity() {
             "Oye ULTRON, ¿qué tengo hoy?" to "te lee todo lo que tienes hoy",
             "Oye ULTRON, recuérdame llamar a Pedro en 10 minutos" to "programa un recordatorio",
             "Oye ULTRON, avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
-            "Oye ULTRON, cuéntame un chiste" to "lo responde su cerebro",
-            "Oye ULTRON, ¿quién ganó ayer?" to "si Groq no encuentra respuesta pasa a Gemini, y luego a internet con Tavily",
+            "Oye ULTRON, cuéntame un chiste" to "te lo cuenta",
+            "Oye ULTRON, ¿quién ganó ayer?" to "te da el dato, con sus links",
             "Oye ULTRON, hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
             "Oye ULTRON, hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
             "Oye ULTRON, enciende la TV" to "controla tu TV Vios por WiFi",
             "Oye ULTRON, abre Netflix en la TV" to "también sube el volumen, escribe en la TV y más",
+            "Oye ULTRON, modo entrenador" to "abre las lecciones de Ritmo, con racha y puntos",
             "Oye ULTRON, hoy gasté 150 en comida" to "lo registra en Modo Negocio",
             "Oye ULTRON, ¿cuánto llevo guardado?" to "dice el progreso de tu meta",
-            "Oye ULTRON, ¿con qué cerebro estás hablando?" to "dice si usa Groq o su cerebro local",
-            "Oye ULTRON, crea un archivo juego.py" to "escribe el código; luego di guárdalo como juego.py",
+            "Oye ULTRON, crea un archivo juego.py" to "hace el código completo y lo guarda en Descargas, con su link",
+            "Oye ULTRON, dame el archivo" to "te entrega completo el último código",
             "Oye ULTRON, prueba mis keys" to "dice cuáles funcionan",
-            "Oye ULTRON, modo diseñador" to "crea páginas, logos, tarjetas, pantallas de apps y fondos en estilo neon (con Groq)",
+            "Oye ULTRON, modo diseñador" to "crea páginas, logos, tarjetas, pantallas de apps y fondos en estilo neon",
             "Oye ULTRON, apúntame llevar cartulina mañana" to "te lo guarda",
             "Oye ULTRON, ¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -141,12 +142,12 @@ class ManualActivity : Activity() {
                 }
             }
             3 -> {
-                txt("4. TU CEREBRO", 20f, negrita = true)
-                txt(Nvidia.manual("Al terminar este manual se descarga el cerebro local: una sola vez y con WiFi. Después funciona dentro de tu celular, sin internet y sin key. Hay dos cosas opcionales, las dos con internet: la Key de Fish Audio, para hablar con la voz de Gojo, y las Keys de Groq, Gemini y Tavily, para respuestas más completas e información actual. Sin ellas se usa la voz del celular y el cerebro local."))
-                txt(Nvidia.manual("En la pantalla principal está Descargar ULTRON CODE, un chat aparte, sin internet, para código. Hay tres cerebros: LIGERO (rápido, para celulares de 4 GB de RAM o menos), MEDIANO (el recomendado) y COMPLETO (para los que tienen más RAM). Guarda el código como archivo en Descargas, y si le dices \"abre mi archivo juego.py y arréglalo\", lo hace. ${Cerebro7B.consejo(this)}."), 15f)
-                txt(estado("Cerebro descargado", ModeloCerebro.instalado(this) != null) + "\n" + estado("Voz de Gojo (opcional)", Ajustes.keyFish.isNotEmpty()) + "\n" + estado("Turbo Groq (opcional)", GroqTurbo.prendido) + "\n" + estado("Gemini (opcional)", Gemini.hay) + "\n" + estado("Tavily (opcional)", Tavily.hay), 15f, "#CCCCCC")
-                boton("PONER LA VOZ DE GOJO") { irAjustes("keys") }
-                boton("PONER MIS KEYS") { irAjustes("groq") }
+                txt("4. TUS KEYS", 20f, negrita = true)
+                txt("ULTRON piensa con internet y con tus keys. Pégalas en Ajustes, en KEYS, y toca GUARDAR KEYS: se prueban solas. Después solo pregunta: ULTRON elige cuál usar y no te vuelve a preguntar.")
+                txt("NVIDIA: para código. Se saca en build.nvidia.com\nGroq: para todo lo demás. Se saca en console.groq.com\nGemini: respaldo, y para revisar capturas. Se saca en aistudio.google.com\nTavily: para buscar en internet. Se saca en app.tavily.com\nFish Audio: la voz de Gojo. Sin ella se usa la voz del celular.", 15f)
+                txt("Las keys se quedan cifradas en tu celular y cada una solo viaja a su servicio. Lo que preguntas sí le llega al servicio que contesta. En la versión gratis de Gemini, Google puede usar lo que preguntas para mejorar sus productos.", 14f, "#AAAAAA")
+                txt(Keys.TODAS.joinToString("\n") { estado(it.nombre, it.de().isNotEmpty()) }, 15f, "#CCCCCC")
+                boton("PONER MIS KEYS") { irAjustes("keys") }
             }
             4 -> {
                 txt("5. ANTI-ROBO Y VOZ", 20f, negrita = true)

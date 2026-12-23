@@ -76,11 +76,11 @@ class ChatMedia(private val a: Activity) {
         val mia = m.rol == "user"
         val caja = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(if (mia) ancho * 55 / 100 else ancho, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8); gravity = if (mia) Gravity.END else Gravity.START }
+            layoutParams = LinearLayout.LayoutParams(if (mia) ancho * 55 / 100 else ancho, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(8); gravity = if (mia) Gravity.START else Gravity.END }
         }
         val w = if (mia) ancho * 55 / 100 else ancho
         if (!f.exists()) {
-            caja.addView(texto(if (mia) "🖼 Foto" else "La imagen ya no está en el chat. Búscala en tu Galería, carpeta ULTRON.", "#888888", 14f))
+            caja.addView(texto(if (mia) "🖼 Foto" else "La imagen ya no está en el chat. Búscala en tu Galería, carpeta ULTRON.", "#CCCCCC", 14f).apply { setBackgroundColor(Color.parseColor("#CC0A0000")); setPadding(px(8), px(6), px(8), px(6)) })
             return caja
         }
         val marco = FrameLayout(a).apply { setBackgroundColor(Color.parseColor("#0A0000")); redondear(this) }
@@ -96,7 +96,7 @@ class ChatMedia(private val a: Activity) {
             marco.contentDescription = "Reproducir video"
             marco.setOnClickListener { verVideo(f) }
         } else marco.setOnClickListener { verImagen(f) }
-        if (m.texto.isNotEmpty()) caja.addView(texto(m.texto, "#AAAAAA", 13f).apply { setPadding(px(6), px(6), px(6), 0); maxLines = 3 })
+        if (m.texto.isNotEmpty()) caja.addView(texto(m.texto, "#DDDDDD", 13f).apply { setBackgroundColor(Color.parseColor("#CC0A0000")); setPadding(px(8), px(6), px(8), px(6)); maxLines = 3 })
         if (!mia && (video || Build.VERSION.SDK_INT < 29)) caja.addView(LinearLayout(a).apply {
             if (video) addView(boton("▶ Play") { verVideo(f) }, LinearLayout.LayoutParams(0, px(48), 1f))
             addView(boton("Guardar") { guardar(f, video) }, LinearLayout.LayoutParams(0, px(48), 1f))

@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.concurrent.Executors
 
-/** "Busca X en internet": lo lee de Wikipedia, sin key. Solo sale a internet cuando tú lo pides con esas palabras. */
+/** "Busca X en internet" cuando no hay ninguna key: lo lee de Wikipedia. */
 object Wikipedia {
     private val hilo = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())

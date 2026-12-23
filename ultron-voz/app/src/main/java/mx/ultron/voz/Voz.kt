@@ -130,7 +130,8 @@ object Voz {
         Ajustes.ctx.cacheDir.listFiles()?.filter { it.name.startsWith("ultron_") || it.name.startsWith("ultima_voz") }?.forEach { it.delete() }
     }
 
-    private fun error(msg: String) = Historial.agregar("assistant", msg, local = true)
+    /** Una vez basta: no se repite el mismo aviso */
+    private fun error(msg: String) { if (Historial.todos().lastOrNull()?.texto != msg) Historial.agregar("assistant", msg, local = true) }
 
     // ================= Caché =================
     private fun sha(t: String): String =

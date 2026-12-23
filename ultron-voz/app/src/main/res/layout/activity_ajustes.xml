@@ -42,95 +42,39 @@
             <Button android:id="@+id/btnFotoOriginal" style="@style/BotonSec" android:text="Volver a la foto original" android:visibility="gone" />
         </LinearLayout>
 
-        <!-- ===== CEREBRO: piensa en el cel, sin key ===== -->
+        <!-- ===== KEYS: NVIDIA, Groq, Gemini, Tavily y Fish Audio. La tarjeta la arma Keys.kt ===== -->
         <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="🧠 CEREBRO" />
+            <TextView style="@style/Titulo" android:text="KEYS" />
             <LinearLayout
-                android:id="@+id/cajaCerebro"
+                android:id="@+id/cajaKeys"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
         </LinearLayout>
 
-        <!-- ===== KEYS: Gemini, Groq y Tavily. Las tres opcionales, con TUS keys, cifradas. ===== -->
+        <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
         <LinearLayout style="@style/Tarjeta">
-            <TextView android:id="@+id/tituloKeys" style="@style/Titulo" android:text="KEYS" />
-            <TextView
-                style="@style/Etiqueta"
-                android:layout_marginTop="8dp"
-                android:text="Si Groq no encuentra respuesta o se agota su cuota, la pregunta se transfiere: GROQ → GEMINI → TAVILY → ULTRON CODE. El servicio sin key se omite. Las keys se quedan cifradas en tu celular y cada una solo viaja a su servicio."
-                android:textColor="#AAAAAA"
-                android:textSize="14sp" />
+            <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
+            <TextView android:id="@+id/estadoVoz" style="@style/Etiqueta" android:text="Voz: Gojo (Fish)" />
 
+            <TextView style="@style/Etiqueta" android:text="Código de voz Fish (opcional)" />
+            <EditText
+                android:id="@+id/codigoFish"
+                style="@style/Caja"
+                android:hint="Vacío = Gojo"
+                android:inputType="text|textNoSuggestions" />
+            <Button android:id="@+id/btnGuardarCodigo" style="@style/BotonSec" android:text="Guardar código de voz" />
+
+            <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
+        </LinearLayout>
+
+        <!-- ===== CÓMO HABLA ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="CÓMO HABLA" />
             <LinearLayout
-                android:id="@+id/cajaGemini"
+                android:id="@+id/cajaHabla"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="vertical" />
-
-            <TextView style="@style/Titulo" android:layout_marginTop="32dp" android:text="GROQ · para lo rápido" />
-            <TextView
-                style="@style/Etiqueta"
-                android:layout_marginTop="8dp"
-                android:text="Es el que te contesta primero. La key es gratis, se saca en console.groq.com, en API Keys."
-                android:textColor="#AAAAAA"
-                android:textSize="14sp" />
-            <TextView android:id="@+id/estadoGroq" style="@style/Etiqueta" />
-
-            <TextView style="@style/Etiqueta" android:labelFor="@+id/keyGroq" android:text="Tu API Key de Groq" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-                <EditText
-                    android:id="@+id/keyGroq"
-                    style="@style/Caja"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:hint="gsk_…"
-                    android:importantForAutofill="no"
-                    android:inputType="textPassword"
-                    android:singleLine="true" />
-                <Button
-                    android:id="@+id/btnVerGroq"
-                    android:layout_width="56dp"
-                    android:layout_height="52dp"
-                    android:backgroundTint="#330000"
-                    android:text="👁"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp" />
-            </LinearLayout>
-            <TextView
-                style="@style/Etiqueta"
-                android:layout_marginTop="4dp"
-                android:text="Tu key solo se queda en tu celular, no se sube a ningún lado"
-                android:textColor="#AAAAAA"
-                android:textSize="13sp" />
-
-            <Button android:id="@+id/btnGuardarGroq" style="@style/BotonPrin" android:text="Guardar Key" />
-            <Button android:id="@+id/btnProbarGroq" style="@style/BotonSec" android:text="Probar Groq" />
-            <TextView android:id="@+id/pruebaGroq" style="@style/Etiqueta" android:layout_marginTop="8dp" android:visibility="gone" />
-            <Button android:id="@+id/btnBorrarGroq" style="@style/BotonSec" android:text="Borrar Key" />
-
-            <Switch
-                android:id="@+id/swGroq"
-                style="@style/Etiqueta"
-                android:minHeight="48dp"
-                android:text="Usar Groq cuando haya internet" />
-            <TextView
-                style="@style/Etiqueta"
-                android:layout_marginTop="4dp"
-                android:text="Activado: lo que conversas con ULTRON se envía a Groq y, si no encuentra respuesta, a Gemini y a Tavily. Apagado: todo se procesa en tu celular y nada sale de él."
-                android:textColor="#AAAAAA"
-                android:textSize="13sp" />
-
-            <LinearLayout
-                android:id="@+id/cajaTavily"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
                 android:orientation="vertical" />
         </LinearLayout>
 
@@ -171,7 +115,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="&quot;Modo diseñador&quot; o &quot;hazme un diseño de un login&quot;. Usa tu key de Groq. Si le mandas una captura para revisarla, esa foto se va a Groq."
+                android:text="&quot;Modo diseñador&quot; o &quot;hazme un diseño de un login&quot;. Usa tu key de Groq o de Gemini. Si le mandas una captura para revisarla, esa foto se va a Gemini."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 
@@ -222,14 +166,6 @@
             <Button android:id="@+id/btnBorrarSkill" style="@style/BotonSec" android:text="Borrar Key" />
         </LinearLayout>
 
-        <!-- ===== TV: control por WiFi ===== -->
-        <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="TV" />
-            <TextView android:id="@+id/estadoTv" style="@style/Etiqueta" />
-            <Button android:id="@+id/btnBuscarTv" style="@style/BotonPrin" android:text="Buscar TV" />
-            <Button android:id="@+id/btnControlTv" style="@style/BotonSec" android:text="Abrir control de TV" android:visibility="gone" />
-        </LinearLayout>
-
         <!-- ===== AVISOS ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="AVISOS" />
@@ -238,42 +174,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-        </LinearLayout>
-
-        <!-- ===== KEY DE FISH: opcional, solo para la voz ===== -->
-        <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="VOZ DE GOJO (OPCIONAL)" />
-
-            <TextView
-                style="@style/Etiqueta"
-                android:text="Con internet, Fish Audio dice las respuestas con la voz de Gojo (le llega lo que ULTRON contesta, no lo que tú dices). Sin key o sin internet habla con la voz de tu celular."
-                android:textColor="#AAAAAA"
-                android:textSize="14sp" />
-            <TextView android:id="@+id/estadoFish" style="@style/Etiqueta" android:text="Fish Audio" />
-            <EditText
-                android:id="@+id/keyFish"
-                style="@style/Caja"
-                android:hint="Pega la key de Fish Audio (vacío = no cambiar)"
-                android:inputType="textPassword" />
-            <Button android:id="@+id/btnBorrarFish" style="@style/BotonSec" android:text="Borrar key de Fish Audio" />
-
-            <Button android:id="@+id/btnGuardarKeys" style="@style/BotonPrin" android:text="GUARDAR KEY" />
-        </LinearLayout>
-
-        <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
-        <LinearLayout style="@style/Tarjeta">
-            <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
-            <TextView android:id="@+id/estadoVoz" style="@style/Etiqueta" android:text="Voz: Gojo (Fish)" />
-
-            <TextView style="@style/Etiqueta" android:text="Código de voz Fish (opcional)" />
-            <EditText
-                android:id="@+id/codigoFish"
-                style="@style/Caja"
-                android:hint="Vacío = Gojo"
-                android:inputType="text|textNoSuggestions" />
-            <Button android:id="@+id/btnGuardarCodigo" style="@style/BotonSec" android:text="Guardar código de voz" />
-
-            <Button android:id="@+id/btnProbarVoz" style="@style/BotonPrin" android:text="PROBAR VOZ" />
         </LinearLayout>
 
         <!-- ===== SEGUNDO PLANO ===== -->

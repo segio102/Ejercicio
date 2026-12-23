@@ -20,7 +20,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
-/** Ajustes: 🧠 CEREBRO, KEYS (Gemini, Groq y Tavily), AVISOS, KEY de Fish, VOZ DE ULTRON (solo Fish), SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences; esas tres keys, cifradas. */
+/** Ajustes: KEYS, VOZ DE ULTRON (solo Fish), CÓMO HABLA, AVISOS, SEGUNDO PLANO, PERMISOS y contactos. Todo en SharedPreferences; las keys, cifradas. */
 class AjustesActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,42 +28,14 @@ class AjustesActivity : Activity() {
         Ajustes.init(this)
         setContentView(R.layout.activity_ajustes)
 
-        // ===== CEREBRO y AVISOS =====
-        cerebro = CerebroAjustes(this, findViewById(R.id.cajaCerebro), findViewById(R.id.cajaAvisos))
-        groq = GroqAjustes(this)
-        KeyAjustes(this, findViewById(R.id.cajaGemini), Gemini.ID, "Gemini", "GEMINI · para lo más potente",
-            "Se usa cuando Groq no encuentra respuesta. La key es gratis, se saca en aistudio.google.com, en Get API key. Importante: en la versión gratis, Google puede usar lo que preguntas para mejorar sus productos.", "Pega aquí tu key de Gemini", Gemini::probar)
-        KeyAjustes(this, findViewById(R.id.cajaTavily), Tavily.ID, "Tavily", "TAVILY · para buscar en internet",
-            "Se usa cuando Groq y Gemini no encuentran respuesta, o cuando preguntas algo de hoy. La key se saca en app.tavily.com y trae 1,000 búsquedas gratis al mes. Recibe tu pregunta.", "tvly-…", Tavily::probar)
-
+        habla = HablaAjustes(this, findViewById(R.id.cajaHabla), findViewById(R.id.cajaAvisos))
         Jornada.ajustes(this)
-
-        // ===== TV =====
-        findViewById<Button>(R.id.btnBuscarTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java).putExtra("buscar", true)) }
-        findViewById<Button>(R.id.btnControlTv).setOnClickListener { startActivity(Intent(this, TvActivity::class.java)) }
-
-        // ===== KEY DE FISH (solo para hablar) =====
-        val keyFish = findViewById<EditText>(R.id.keyFish)
-        val estadoFish = findViewById<TextView>(R.id.estadoFish)
-        fun e(k: String) = if (k.isEmpty()) "✗ sin key" else "✓ guardada (…${k.takeLast(4)})"
-        fun pintarKeys() {
-            estadoFish.text = "Fish Audio: ${e(Ajustes.keyFish)}"
-        }
-        pintarKeys()
-        findViewById<Button>(R.id.btnGuardarKeys).setOnClickListener {
-            // Campo vacío = no cambiar esa key
-            keyFish.text.toString().trim().takeIf { it.isNotEmpty() }?.let { Ajustes.keyFish = it }
-            keyFish.setText("")
-            pintarKeys()
-            Toast.makeText(this, "Key guardada", Toast.LENGTH_SHORT).show()
-        }
-        findViewById<Button>(R.id.btnBorrarFish).setOnClickListener { Ajustes.keyFish = ""; pintarKeys() }
 
         // ===== VOZ DE ULTRON (solo Fish) =====
         val estadoVoz = findViewById<TextView>(R.id.estadoVoz)
         fun pintarVoz() {
             estadoVoz.text = "Voz: " + (if (Ajustes.codigoFish == FISH_CODIGO_DEFAULT) "Gojo (Fish)" else "Fish …${Ajustes.codigoFish.takeLast(6)}") +
-                (if (Ajustes.keyFish.isEmpty()) "\nSin key de Fish: usa la voz del celular" else "")
+                (if (Ajustes.keyFish.isEmpty()) "\n${Keys.SIN_FISH}" else "")
         }
         pintarVoz()
         findViewById<Button>(R.id.btnProbarVoz).setOnClickListener { Voz.decir(A_SUS_ORDENES) }
@@ -79,7 +51,7 @@ class AjustesActivity : Activity() {
             Toast.makeText(this, if (nuevo == FISH_CODIGO_DEFAULT) "Voz Fish: Gojo" else "Código de voz guardado", Toast.LENGTH_SHORT).show()
         }
 
-        Keys.ajustes(this)      // junta las tarjetas de arriba en una sola: KEYS
+        Keys.ajustes(this)
 
         // ===== SEGUNDO PLANO =====
         val swSegundo = findViewById<Switch>(R.id.swSegundoPlano)
@@ -170,6 +142,11 @@ class AjustesActivity : Activity() {
         findViewById<Button>(R.id.btnBorrarChat).setOnClickListener {
             Historial.borrar(); Toast.makeText(this, "Chat borrado", Toast.LENGTH_SHORT).show()
         }
+
+        // TV, BOCINAS, ALARMAS e INTERNET se ponen después de PERFIL; las KEYS van hasta arriba
+        Hogar.ajustes(this)
+        val tarjeta = findViewById<View>(R.id.cajaKeys).parent as View
+        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 1) }
     }
 
     override fun onResume() {
@@ -177,15 +154,10 @@ class AjustesActivity : Activity() {
         Sistema.appVisible = true
         pintarPermisos()
         pintarSpotify()
-        val tv = ControlTv.tv
-        findViewById<TextView>(R.id.estadoTv).text = if (tv == null) "Controle su TV Vios (Android TV o Google TV) por WiFi. El celular y la TV deben estar en la misma red." else "TV emparejada: ${tv.nombre}"
-        findViewById<View>(R.id.btnControlTv).visibility = if (tv == null) View.GONE else View.VISIBLE
         antiRobo?.pintar()
         apagado?.pintar()
         apps?.pintar()
-        cerebro?.pintar(todo = true)
-        groq?.pintar()
-        ventana().postDelayed(relojR, 1000)
+        habla?.pintar()
         pintarFoco()
         irASeccion()
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
@@ -199,17 +171,13 @@ class AjustesActivity : Activity() {
         if (requestCode == PerfilAjustes.PEDIR_FOTO && resultCode == RESULT_OK) perfil?.escogida(data)
     }
 
-    private var cerebro: CerebroAjustes? = null
-    private var groq: GroqAjustes? = null
-    private fun ventana() = window.decorView
-    private val relojR = Runnable { reloj() }
-    private fun reloj() { cerebro?.pintar(); groq?.pintar(); ventana().postDelayed(relojR, 1000) }
+    private var habla: HablaAjustes? = null
 
     private fun irASeccion() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "cerebro" -> R.id.cajaCerebro; "groq" -> R.id.tituloKeys; else -> R.id.keyFish })
+        val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.cajaKeys)
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
@@ -282,7 +250,6 @@ class AjustesActivity : Activity() {
     override fun onPause() {
         Sistema.appVisible = false
         super.onPause()
-        ventana().removeCallbacks(relojR)
     }
 
     // ================= Permisos =================

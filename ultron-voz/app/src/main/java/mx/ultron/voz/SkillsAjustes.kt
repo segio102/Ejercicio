@@ -14,6 +14,7 @@ import android.widget.Toast
 
 /** Ajustes > Skills: prender o apagar Imagen, Video y Diseñador, y las API Keys (cifradas) */
 class SkillsAjustes(private val a: Activity) {
+    companion object { val IDS = listOf("cloudflare", "zhipu", "pollinations", "runway", "replicate", "pika") }
     /** [forma] = cómo se ven sus keys, para guardarla donde va aunque hayas escogido otro. null = no se sabe */
     private class Servicio(val id: String, val nombre: String, val que: String, val donde: String, val forma: Regex? = null)
 
@@ -97,7 +98,7 @@ class SkillsAjustes(private val a: Activity) {
             pintores.isEmpty() -> "✓ lista, sin key"
             else -> "✓ lista con " + pintores.joinToString(", ") { it.nombre }
         }
-        estadoDiseno.text = if (!Ajustes.skillDiseno) "✗ apagada" else if (GroqTurbo.prendido) "✓ lista con Groq" else "✗ le falta el Turbo Groq (está arriba)"
+        estadoDiseno.text = if (!Ajustes.skillDiseno) "✗ apagada" else if (GroqTurbo.prendido || Gemini.hay) "✓ lista" else "✗ le falta la key de Groq o de Gemini (están arriba)"
         val con = SkillVideo.conKey()
         estadoVideo.text = when {
             !Ajustes.skillVideo -> "✗ apagada"

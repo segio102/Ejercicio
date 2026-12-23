@@ -3,7 +3,6 @@ package mx.ultron.voz
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.util.Base64
 import android.util.Log
 import mx.ultron.voz.DisenoKit.Tipo
 import org.json.JSONArray
@@ -13,7 +12,7 @@ import java.io.File
 
 /**
  * SKILL DISEÑADOR (disenador-ultron): pantallas, páginas, logos en SVG, tarjetas y prompts para fondos, todo estilo neon.
- * Lo piensa Groq con tu key. Sin Groq, lo hace el 7B en el chat local. "Más neon" se hace aquí mismo, sin internet.
+ * Lo piensa Groq con tu key y, si no puede, Gemini. "Más neon" se hace aquí mismo, sin internet.
  */
 object SkillDiseno {
     val FRASE get() = Tono.di("Diseño terminado. ¿Se queda así o aumento el neon?", "Listo, compa. Quedó bien perro. ¿Lo dejamos así o le metemos más neon?")
@@ -21,8 +20,8 @@ object SkillDiseno {
     private const val HOLA = "Modo diseñador activado. ¿Qué diseño necesitas: una app, una página, un logo, una tarjeta o un fondo?"
     private const val OFF = "La skill de diseñador está apagada. Actívala en Ajustes, en Skills."
     private const val ESPERA = "Un momento. La tarea anterior sigue en proceso."
-    const val SIN_CEREBRO = "Para diseñar necesito el turbo de Groq. La key es gratis: pégala en Ajustes, en Keys."
-    private const val SIN_OJOS = "Para ver tu captura necesito el turbo de Groq activado y con internet."
+    private val SIN_KEY get() = Cerebro.falta("Groq")
+    private val SIN_OJOS get() = Cerebro.falta("Gemini")
 
     /** "Modo diseñador": lo que escribas que no sea un comando se vuelve diseño. Se apaga con "sal del modo diseñador" o al cerrar ULTRON. */
     var modo = false
@@ -99,9 +98,6 @@ object SkillDiseno {
         return true
     }
 
-    /** Para el cerebro del cel: ¿esto pide un diseño? */
-    fun esPedido(t: String) = normalizar(t).let { c -> c.matches(PIDE) || c.matches(DISENA) }
-
     private fun si(hacer: () -> Unit) = when {
         !Ajustes.skillDiseno -> Comandos.responder(OFF)
         Historial.trabajando != null -> Comandos.responder(ESPERA)
@@ -158,7 +154,8 @@ object SkillDiseno {
 
     private fun hacer(ctx: Context, t: Tipo, que: String, titulo: String, sobre: Mensaje? = null) {
         val c = ctx.applicationContext
-        if (!GroqTurbo.prendido || !hayInternet(c)) { sinGroq(c, t, titulo, sobre); return }
+        if (!GroqTurbo.prendido && !Gemini.hay) { Comandos.responder(SIN_KEY); return }
+        if (!hayInternet(c)) { Comandos.responder(SIN_INTERNET); return }
         val reglas = DisenoKit.reglas(t)
         val viejo = sobre?.let { val a = DisenoKit.tipoDe(it.media)!!; a to DisenoKit.encoger(a, Skills.archivo(it.media).readText()) }
         val nivel = sobre?.let { DisenoKit.nivel(viejo!!.first, Skills.archivo(it.media).readText()) }
@@ -179,13 +176,11 @@ object SkillDiseno {
             var resumen = ""
             var codigo: String? = null
             try {
-                val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", reglas)).put(JSONObject().put("role", "user").put("content", pide))
                 val avisa = { s: String -> Skills.main.post { if (sigue()) Historial.trabajando = s.ifEmpty { ANDO } }; Unit }
-                var r = GroqTurbo.pensarLargo(msgs, maximo, false, sigue, avisa)
+                var r = pensar(reglas, pide, maximo, sigue, avisa)
                 if (sigue() && (r.cortado || sacar(r.texto)?.third == true)) {
                     // Se cortó: que lo haga más corto, nunca se entrega a medias
-                    msgs.put(JSONObject().put("role", "user").put("content", "Hazlo más corto, máximo 80 renglones, pero completo."))
-                    r = GroqTurbo.pensarLargo(msgs, maximo, false, sigue, avisa)
+                    r = pensar(reglas, "$pide\n\nHazlo más corto, máximo 80 renglones, pero completo.", maximo, sigue, avisa)
                 }
                 val s = sacar(r.texto)
                 if (r.cortado || s?.third == true) falla = "el resultado fue demasiado largo. Pídelo por partes, por ejemplo solo la portada"
@@ -220,11 +215,13 @@ object SkillDiseno {
         return Triple(dicho.replace(Regex("[*`_#]"), "").trim().take(300), codigo, m.groupValues[2].isEmpty())
     }
 
-    /** Sin Groq: el 4B y el 7B sí pueden con uno chiquito, en el chat local */
-    private fun sinGroq(ctx: Context, t: Tipo, titulo: String, sobre: Mensaje?) {
-        val porQue = if (GroqTurbo.prendido) "En este momento no hay internet." else SIN_CEREBRO
-        if (t != Tipo.WEB || sobre != null || Cerebro7B.activo(ctx)?.ligero != false) { Comandos.responder(porQue); return }
-        if (ChatLocal.abrir(ctx, titulo) == Sistema.ABIERTA) Comandos.responder("Groq no está disponible. El diseño se hará en ULTRON CODE. Puede tardar.")
+    /** Groq y, si no puede, Gemini en silencio. Fuera del hilo principal. */
+    private fun pensar(reglas: String, pide: String, maximo: Int, sigue: () -> Boolean, avisa: (String) -> Unit): GroqTurbo.Largo {
+        if (GroqTurbo.prendido) try {
+            return GroqTurbo.pensarLargo(JSONArray().put(JSONObject().put("role", "system").put("content", reglas)).put(JSONObject().put("role", "user").put("content", pide)), maximo, !Gemini.hay, sigue, avisa)
+        } catch (e: GroqTurbo.NoPudo) { if (!Gemini.hay || !sigue()) throw e }
+        try { return Gemini.pensar(reglas, emptyList(), pide, sigue, 16_000).let { GroqTurbo.Largo(it.texto, it.cortado) } }
+        catch (e: Gemini.NoPudo) { throw GroqTurbo.NoPudo(e.dicho) }
     }
 
     // ================= Tu captura =================
@@ -240,10 +237,11 @@ object SkillDiseno {
         return ByteArrayOutputStream().also { x.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
     }
 
-    /** Lee tu captura con Groq. Solo cuando lo pides o en modo diseñador: esa foto sí sale del cel. */
+    /** Lee tu captura con Gemini. Solo cuando lo pides o en modo diseñador: esa foto sí sale del cel. */
     fun criticar(ctx: Context, archivo: String) {
         val c = ctx.applicationContext
-        if (!GroqTurbo.prendido || !hayInternet(c)) { Comandos.responder(SIN_OJOS); return }
+        if (!Gemini.hay) { Comandos.responder(SIN_OJOS); return }
+        if (!hayInternet(c)) { Comandos.responder(SIN_INTERNET); return }
         Comandos.yaContesto()
         val mio = ++turno
         val sigue = { mio == turno }
@@ -253,17 +251,15 @@ object SkillDiseno {
             var veo = ""
             var critica = ""
             try {
-                val foto = "data:image/jpeg;base64," + Base64.encodeToString(chica(Skills.archivo(archivo)), Base64.NO_WRAP)
-                val partes = JSONArray().put(JSONObject().put("type", "text").put("text", OJO)).put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", foto)))
-                val r = GroqTurbo.pensarLargo(JSONArray().put(JSONObject().put("role", "user").put("content", partes)), 700, true, sigue) { }.texto
+                val r = Gemini.pensar(OJO, emptyList(), "Revisa esta imagen.", sigue, 6000, chica(Skills.archivo(archivo))).texto
                 veo = Regex("VEO:\\s*([\\s\\S]*?)(?=CR[IÍ]TICA:|$)").find(r)?.groupValues?.get(1)?.trim().orEmpty()
                 critica = (Regex("CR[IÍ]TICA:\\s*([\\s\\S]+)").find(r)?.groupValues?.get(1) ?: r).replace(Regex("[*`_#]"), "").trim().take(700)
-            } catch (e: GroqTurbo.NoPudo) { falla = e.dicho }
+            } catch (e: Gemini.NoPudo) { falla = e.dicho }
             catch (e: Exception) { Log.e("ULTRON", "Captura: ${e.javaClass.simpleName}"); falla = "no se pudo abrir la foto" }
             Skills.main.post {
                 if (!sigue()) return@post
                 Historial.trabajando = null
-                if (critica.isEmpty()) { Skills.alCallar { Comandos.responder("No se pudo analizar: ${falla.ifEmpty { "Groq no respondió correctamente" }}.") }; return@post }
+                if (critica.isEmpty()) { Skills.alCallar { Comandos.responder("No se pudo analizar: ${falla.ifEmpty { "no hubo respuesta" }}.") }; return@post }
                 visto = "Lo que trae: $veo\nLo que hay que arreglar: $critica"
                 Skills.avisar(c, "Análisis de tu diseño listo", critica)
                 Skills.alCallar { Comandos.responderYEsperar("$critica\n$PREGUNTA_CAPTURA") }

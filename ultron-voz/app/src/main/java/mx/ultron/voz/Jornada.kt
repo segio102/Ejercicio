@@ -220,9 +220,9 @@ object Jornada {
         Sistema.abrir(ctx, Intent(ctx, NegocioActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ver", ver), "Modo Negocio", avisar = false)
 
     // ================= Ajustes > Negocio =================
-    /** Una tarjeta arriba de KEYS. Con getIdentifier: también corre en el APK que ya trae sus propios recursos. */
+    /** Una tarjeta arriba de CÓMO HABLA */
     fun ajustes(a: Activity) {
-        val keys = a.findViewById<View>(a.resources.getIdentifier("cajaGemini", "id", a.packageName))?.parent as? ViewGroup ?: return
+        val keys = a.findViewById<View>(R.id.cajaHabla)?.parent as? ViewGroup ?: return
         val padre = keys.parent as? LinearLayout ?: return
         val dp = a.resources.displayMetrics.density
         val t = TextView(a).apply { textSize = 16f; setTextColor(Color.WHITE); setPadding(0, (8 * dp).toInt(), 0, (8 * dp).toInt()) }

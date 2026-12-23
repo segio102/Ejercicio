@@ -94,6 +94,8 @@ object Comandos {
     private val LINTERNA = Regex("^(prende|prendeme|enciende|apaga|apagame|pon|quita)?\\s*(la\\s+)?(linterna|lampara|flash)$")
     private val WIFI_BT = Regex("^(prende|enciende|activa|apaga|desactiva|quita|pon)\\s+(el\\s+)?(wifi|wi fi|bluetooth|blutu|bluetu)$")
 
+    private val ENTRENADOR = Regex("^(?:oye )?(?:ultron )?(?:(?:abre|abreme|activa|pon|ponme|entra al?|inicia|quiero(?: el)?|usa) )?(?:el |mi )?(?:modo (?:entrenador|ejercicio|entrenamiento)|entrenador(?: personal)?|ritmo)$|^(?:oye )?(?:ultron )?(?:quiero|vamos a|ponme a) (?:entrenar|hacer ejercicio)$")
+
     private val h = Handler(Looper.getMainLooper())
 
     // ================= Esperas: comando después de "A sus órdenes" y confirmación sí/no =================
@@ -230,7 +232,7 @@ object Comandos {
             return
         }
         if (SkillDiseno.libre(ctx, t)) return
-        // Lo demás lo piensa el cerebro: el del cel, o Groq si tú prendiste el turbo
+        // Lo demás lo piensa el cerebro
         Cerebro.preguntar(ctx, t)
     }
 
@@ -255,8 +257,8 @@ object Comandos {
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
 
-        // ----- "apaga la TV", "sube el volumen", "abre Netflix en la TV" -----
-        ControlTv.comando(ctx, c, original)?.let { usuario(); it(); return true }
+        // ----- TV, bocinas, alarmas e internet -----
+        if (Hogar.comando(ctx, c, original)) return true
 
         // ----- "hazme un post para vender tacos a 25 pesos", "abre Canva" -----
         if (Canva.comando(ctx, c, original)) return true
@@ -264,11 +266,14 @@ object Comandos {
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
-        // ----- "descarga el cerebro local", "usa Qwen", "hazme un código de…" -----
-        if (ChatLocal.comando(ctx, c, original)) return true
+        // ----- "modo entrenador", "abre Ritmo" -----
+        if (c.matches(ENTRENADOR)) { usuario(); responder("Modo Entrenador."); Sistema.abrir(ctx, Intent(ctx, EntrenadorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Entrenador", avisar = false); return true }
 
-        // ----- "usa Groq", "usa cerebro local", "¿con qué cerebro estás hablando?" -----
-        Cerebro.comando(ctx, c)?.let { usuario(); responder(it); return true }
+        // ----- "dame el archivo", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo" -----
+        if (Entrega.comando(ctx, original)) return true
+
+        // ----- "prueba mis keys", "borrar key de Groq" -----
+        Nvidia.comando(ctx, c)?.let { usuario(); responder(it); return true }
 
         // ----- "modo diseñador", "hazme un diseño de…", "métele más neon" -----
         if (SkillDiseno.comando(ctx, c, original)) return true
@@ -459,11 +464,12 @@ object Comandos {
             return true
         }
         INTERNET.find(c)?.let { m ->
+            if (Nvidia.hayPlatica) { Cerebro.preguntar(ctx, original); return true }
             usuario()
             val q = mensajeOriginal(original.replace(Regex("(?i)\\s+en (internet|google)\\s*$"), ""), m.groupValues[3])
-            Historial.agregar("assistant", "Buscando $q…", local = true)
             if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
-            Wikipedia.buscar(q) { responder(it ?: "No encontré nada de $q.") }
+            Historial.pensando = true
+            Wikipedia.buscar(q) { Historial.pensando = false; responder(it ?: Cerebro.falta("Tavily")) }
             return true
         }
 
@@ -1071,9 +1077,8 @@ object Comandos {
         QUIZ.find(c)?.let { m ->
             val tema = tramo(original, c, (m.groups[5] ?: m.groups[7])!!.range)
             usuario()
-            if (!Cerebro.puedeCuestionario(ctx)) {
-                responder("Para el cuestionario necesito el cerebro LISTO. Se descarga en Ajustes, en Cerebro."); return true
-            }
+            if (!Cerebro.puedeCuestionario) { responder(Cerebro.falta("Groq")); return true }
+            if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
             responder("Preparando 5 preguntas de $tema. Un momento.")
             Cuestionario.generarCuestionario(ctx, tema) { primera ->
                 if (primera == null) responder("No se pudo crear el cuestionario. Intenta de nuevo.")

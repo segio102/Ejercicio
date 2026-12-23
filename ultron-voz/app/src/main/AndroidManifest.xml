@@ -2,9 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- INTERNET es para bajar el cerebro una vez, la voz de Fish, lo que tú pidas buscar y, solo si lo prendes, el Turbo Groq -->
+    <!-- INTERNET es para pensar con tus keys (NVIDIA, Groq, Gemini, Tavily), la voz de Fish y lo que tú pidas buscar -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Saber si hay internet: sin internet no se espera a Fish ni a Groq -->
+    <!-- Saber si hay internet: sin internet la pregunta se queda en pausa -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Escucha permanente -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -36,12 +36,23 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <!-- Bajar el cerebro local (4.68 GB) aunque salgas de ULTRON o se apague la pantalla -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <!-- Buscar la TV en tu WiFi -->
+    <!-- TV, Bocinas, Alarmas e Internet -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <!-- Modo Entrenador: contar tus repeticiones con la cámara, dentro del cel. Se pide hasta que la usas. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- Pantalla de bloqueo: vibra poquito al pulsar cada tecla -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Pantalla de bloqueo: desbloquear con tu cara / huella (la biometría de Android, sin fotos) -->
@@ -81,7 +92,6 @@
 
     <application
         android:allowBackup="false"
-        android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -105,20 +115,16 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- ULTRON Local (Qwen 7B): el chat sin internet -->
+        <!-- Modo Entrenador: las lecciones de Ritmo -->
         <activity
-            android:name=".ChatLocalActivity"
+            android:name=".EntrenadorActivity"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
             android:exported="false"
+            android:label="Modo Entrenador"
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
-        <service
-            android:name=".Descarga7BService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
 
-        <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
-        <activity android:name=".TvActivity" android:exported="false" android:label="Control de TV" android:launchMode="singleTop" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".NegocioActivity"
             android:exported="false"
@@ -135,6 +141,7 @@
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Manual de instalación: la primera vez no se puede saltar; luego con el botón "?" -->
         <activity
             android:name=".ManualActivity"
             android:exported="false"
@@ -255,6 +262,25 @@
         <receiver android:name=".InicioReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- TV, Bocinas, Alarmas e Internet (app/hogar/hogar.dex) -->
+        <activity android:exported="false" android:label="Control de TV" android:launchMode="singleTop" android:name="mx.ultron.voz.hogar.TvActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:label="Bocinas" android:launchMode="singleTop" android:name="mx.ultron.voz.hogar.BocinasActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:label="Alarmas" android:launchMode="singleTop" android:name="mx.ultron.voz.hogar.AlarmasActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/>
+        <activity android:exported="false" android:label="Internet" android:launchMode="singleTop" android:name="mx.ultron.voz.hogar.InternetActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"/>
+        <activity android:directBootAware="true" android:excludeFromRecents="true" android:exported="false" android:label="Alarma" android:launchMode="singleTask" android:name="mx.ultron.voz.hogar.AlarmaSonandoActivity" android:screenOrientation="portrait" android:showWhenLocked="true" android:taskAffinity="" android:turnScreenOn="true"/>
+        <service android:directBootAware="true" android:exported="false" android:foregroundServiceType="mediaPlayback" android:name="mx.ultron.voz.hogar.AlarmaService"/>
+        <receiver android:directBootAware="true" android:exported="false" android:name="mx.ultron.voz.hogar.AlarmaReceiver"/>
+        <receiver android:directBootAware="true" android:exported="true" android:name="mx.ultron.voz.hogar.AlarmaInicioReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
             </intent-filter>
         </receiver>
     </application>

@@ -80,11 +80,6 @@ object DisenoKit {
         return "$paquete\n\n${(delKit + suyos).joinToString("\n")}\n\n${APP_PUESTO.find(app)!!.value}\n\n${cuerpo.replace(Regex("\\n{3,}"), "\n\n")}\n"
     }
 
-    /** Lo que contestó el 7B: si puso la marca del kit, sale con el kit completo */
-    fun completarMensaje(t: String) = Regex("```[\\w]*[ \\t]*\\n([\\s\\S]*?)```").replace(t) { m ->
-        if (MARCA_CSS_R.containsMatchIn(m.groupValues[1])) "```html\n${completar(Tipo.WEB, m.groupValues[1])}\n```" else m.value
-    }
-
     /** Al revés: cambia el kit por su marca, para mandárselo al cerebro sin gastar de más */
     fun encoger(t: Tipo, codigo: String): String = when (t) {
         Tipo.WEB -> CSS_PUESTO.poner(codigo, MARCA_CSS)
@@ -138,10 +133,4 @@ object DisenoKit {
         "\nContesta así, y nada más:\nRESUMEN: ${Tono.di("Diseño listo con", "Compa, te puse")} … (una frase corta en español con lo que hiciste de verdad, sin etiquetas ni nombres de clases" +
         (if (t == Tipo.LOGO) "; di cómo se ve" else "") + ")\n```${t.lengua}\nel código completo, sin cortar, máximo 130 renglones\n```\n" +
         "Si el mensaje no pide un diseño, contesta en una o dos frases sin código."
-
-    /** Para los cerebros del cel: sin CSS propio. Con el kit entero, el 4B lo volvía a escribir y no acababa. */
-    fun reglasCortas() = " Si te piden un diseño: escribe un solo HTML corto, de máximo 45 renglones. El CSS ya está hecho: en <style> va solo $MARCA_CSS y nada más. No escribas CSS ni style=. " +
-        "Usa solo estas clases: sitio (todo adentro), titulo, neon, vidrio (tarjeta), pila, fila, rejilla, btn, btn linea, campo, chip. Textos del tema, en español, y emojis en lugar de imágenes. Sigue esta forma:\n" +
-        "```html\n<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<title>Panadería Sol</title>\n<style>$MARCA_CSS</style>\n</head>\n<body>\n<div class=\"sitio pila\">\n<h1 class=\"titulo\">Panadería Sol</h1>\n<p>Pan caliente todos los días</p>\n<a class=\"btn\">Pedir ahora</a>\n" +
-        "<div class=\"rejilla\">\n<div class=\"vidrio\"><h2 class=\"neon\">🥐 Cuernitos</h2><p>\$15</p></div>\n<div class=\"vidrio\"><h2 class=\"neon\">🎂 Pasteles</h2><p>\$250</p></div>\n</div>\n</div>\n</body>\n</html>\n```\nAl final, di en una frase qué incluye."
 }

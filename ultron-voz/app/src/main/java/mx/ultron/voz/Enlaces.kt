@@ -15,11 +15,13 @@ import android.widget.TextView
  */
 object Enlaces {
     private const val AZUL = "#5AB0FF"
-    /** Para los cerebros de internet. El del cel es muy chico: inventaría las direcciones. */
     const val REGLA = "Si mencionas una página, tienda o servicio de internet, termina la frase con su link, así: [Nombre de la página](https://direccion.com). Si no estás seguro de la dirección exacta, pon la de su página principal. Nunca inventes una dirección."
 
+    /** Un archivo tuyo en Descargas/ULTRON: [Abrir juego.py](ultron://archivo/juego.py) */
+    const val ARCHIVO = "ultron://archivo/"
+
     private const val DIR = "(?:https?://|www\\.)(?:[^\\s()<>\\[\\]\"`|]|\\([^\\s()<>]*\\))+"
-    private val CON_NOMBRE = Regex("!?\\[([^\\[\\]\\n]{1,200})\\] ?\\(\\s*<?($DIR)>?(?:\\s+\"[^\"\\n]*\")?\\s*\\)", RegexOption.IGNORE_CASE)
+    private val CON_NOMBRE = Regex("!?\\[([^\\[\\]\\n]{1,200})\\] ?\\(\\s*<?($DIR|$ARCHIVO[^\\s()<>]+)>?(?:\\s+\"[^\"\\n]*\")?\\s*\\)", RegexOption.IGNORE_CASE)
     // Sin https solo las terminaciones de siempre: "main.py" y "index.html" no son páginas
     private const val SOLA = "(?<![\\w@./:-])(?:[a-z0-9][a-z0-9-]*\\.)+(?:com|org|net|mx)(?:\\.(?:mx|ar|co|es|br))?(?![\\w@-]|\\.\\w)(?:/[^\\s()<>\\[\\]\"`|]*)?"
     private val SUELTA = Regex("(?<![\\w@/])$DIR|$SOLA", RegexOption.IGNORE_CASE)
@@ -29,11 +31,11 @@ object Enlaces {
 
     private class Link(val desde: Int, val hasta: Int, val nombre: String, val url: String)
 
-    private fun entera(u: String) = if (u.startsWith("http", true)) u else "https://$u"
+    private fun entera(u: String) = if (u.startsWith("http", true) || u.startsWith(ARCHIVO)) u else "https://$u"
     /** "https://www.cults3d.com/x" → "cults3d.com" */
     internal fun sitio(u: String) = try { Uri.parse(entera(u)).host.orEmpty().lowercase().removePrefix("www.") } catch (_: Exception) { "" }
     // "https://google.com@otro.com" no abre Google
-    private fun sirve(u: String) = "." in sitio(u) && Uri.parse(entera(u)).userInfo == null
+    private fun sirve(u: String) = u.startsWith(ARCHIVO) || "." in sitio(u) && Uri.parse(entera(u)).userInfo == null
 
     /** El punto del final de la frase no es de la dirección */
     private fun sinPunto(u: String) = u.trimEnd('.', ',', ';', ':', '!', '?', '*', '\'', '”', '»', '…', '¿', '¡')
@@ -48,7 +50,7 @@ object Enlaces {
             val url = m.groupValues[2]
             val n = m.groupValues[1].replace(Regex("[*`]"), "").trim().ifEmpty { sitio(url) }
             // Dice "banco.com" y abre otra: se enseña la verdadera
-            val miente = n.matches(DOMINIO) && sitio(n).let { it != sitio(url) && !sitio(url).endsWith(".$it") }
+            val miente = !url.startsWith(ARCHIVO) && n.matches(DOMINIO) && sitio(n).let { it != sitio(url) && !sitio(url).endsWith(".$it") }
             r.add(Link(m.range.first, m.range.last + 1, if (miente) sinPunto(url) else n, entera(url)))
         }
         for (m in SUELTA.findAll(t)) {
@@ -71,6 +73,7 @@ object Enlaces {
 
     private class Azul(url: String) : URLSpan(url) {
         override fun updateDrawState(p: TextPaint) { p.color = Color.parseColor(AZUL); p.isUnderlineText = true }
+        override fun onClick(v: android.view.View) { if (url.startsWith(ARCHIVO)) Entrega.tocar(v.context, Uri.decode(url.removePrefix(ARCHIVO))) else super.onClick(v) }
     }
 
     /** Lo que se ve, con sus links. null = no trae */
@@ -97,8 +100,8 @@ object Enlaces {
     /** Para la voz: el nombre, o la página sin lo demás */
     fun hablado(t: String) = cambiar(t) { x -> if (x.nombre.matches(DOMINIO) || x.nombre.startsWith("http", true)) sitio(x.url) else x.nombre }
 
-    /** Quita ** __ y # sin romper las direcciones */
-    fun limpiar(t: String) = t.replace(Regex("https?://[^\\s*]+|\\*\\*|__|^#+ ", RegexOption.MULTILINE)) { if (it.value.startsWith("http")) it.value else "" }.trim()
+    /** Quita ** __ y # sin romper las direcciones ni tocar el código */
+    fun limpiar(t: String) = t.replace(Regex("```[\\s\\S]*?(?:```|\\z)|https?://[^\\s*]+|\\*\\*|__|^#+ ", RegexOption.MULTILINE)) { if (it.value.startsWith("http") || it.value.startsWith("```")) it.value else "" }.trim()
 
     /** Corta lo largo sin partir ni perder los links. null = no trae */
     fun cortar(t: String, max: Int, corta: (String, Int) -> String): String? {

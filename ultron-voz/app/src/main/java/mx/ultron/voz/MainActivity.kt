@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -39,16 +38,8 @@ class MainActivity : Activity() {
     private var grabando = false
     private val alCambiar: () -> Unit = { pintar() }
     private lateinit var ojo: AvatarView
-    private lateinit var estadoCerebro: TextView
     private lateinit var puntito: TextView
-    private var cerebroVisto: Cerebro.Cual? = null
-    private var qwenVisto: Qwen? = null
-    private lateinit var tapa: View
-    private lateinit var pantalla: PantallaCerebro
     private val media by lazy { ChatMedia(this) }
-    private lateinit var panel7B: Panel7B
-    private var yaSaludo = false
-    private val relojR = Runnable { revisarCerebro() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,16 +52,7 @@ class MainActivity : Activity() {
         btnEscucha = findViewById(R.id.btnEscucha)
         aviso = findViewById(R.id.aviso)
         ojo = findViewById(R.id.ojo)
-        estadoCerebro = findViewById(R.id.estadoCerebro)
         puntito = findViewById(R.id.puntitoCerebro)
-        tapa = findViewById(R.id.tapaCerebro)
-        pantalla = PantallaCerebro(this, findViewById(R.id.pantallaCerebro), { q -> panel7B.picar(q) }) { Ajustes.sinCerebro = true; revisarCerebro() }
-        panel7B = Panel7B(this)
-        estadoCerebro.setOnClickListener {
-            if (DescargaCerebro.activa()) Ajustes.sinCerebro = false      // ver cómo va
-            else Ajustes.cargasMuertas = 0                                // no prendió: otra vez
-            revisarCerebro()
-        }
 
         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
         findViewById<Button>(R.id.btnFoto).setOnClickListener {
@@ -80,6 +62,7 @@ class MainActivity : Activity() {
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         findViewById<Button>(R.id.btnNegocio).setOnClickListener { startActivity(Intent(this, NegocioActivity::class.java)) }
+        findViewById<Button>(R.id.btnEntrenador).setOnClickListener { startActivity(Intent(this, EntrenadorActivity::class.java)) }
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
         // Primera vez: el Manual va antes que todo
         if (!Ajustes.manualVisto) startActivity(Intent(this, ManualActivity::class.java))
@@ -98,8 +81,9 @@ class MainActivity : Activity() {
             }
             btnEscucha.postDelayed({ pintarEstado() }, 400)
         }
-        Canva.principal(this)
         pedirPermisos()
+        Hogar.principal(this)
+        Canva.principal(this)
     }
 
     /** La primera vez pide micrófono, notificaciones y llamadas */
@@ -120,7 +104,7 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); return }
+        if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); Entrega.conPermiso(this); return }
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
         btnEscucha.postDelayed({ pintarEstado() }, 400)
     }
@@ -131,8 +115,7 @@ class MainActivity : Activity() {
         Historial.oyente(alCambiar)
         SkillVideo.retomar(this)      // ¿quedó un video en camino?
         media.diseno.seguir()
-        Descarga7B.retomar(this)      // ¿y el cerebro local a medio bajar?
-        panel7B.pintar()
+        Entrega.pantalla = this
         Negocio.asegurar(this)
         pintar()
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
@@ -142,48 +125,17 @@ class MainActivity : Activity() {
         btnEscucha.postDelayed({ pintarEstado() }, 600)
         // Lo que te avisó mientras no estabas: "Sergio, te dije que te avisara que…"
         Avisos.alAbrir()
-        if (Ajustes.manualVisto) revisarCerebro()
+        Nvidia.alAbrir()      // lo que quedó en pausa sin internet
+        Limpieza.alAbrir(this)
+        Hogar.alAbrir(this)
     }
 
-    // ================= Cerebro =================
-    /** Sin cerebro: pantalla de descarga. Con cerebro: lo despierta mientras el ojo está pálido. Se revisa cada segundo si está bajando. */
-    private fun revisarCerebro() {
-        estadoCerebro.removeCallbacks(relojR)
-        val v = DescargaCerebro.avance(this)
-        val hay = UltronBrainLocal.disponible(this) && v.paso == DescargaCerebro.Paso.LISTO
-        val pedir = !hay && !Ajustes.sinCerebro && Descarga7B.paso(this) == Descarga7B.Paso.NADA
-        tapa.visibility = if (pedir) View.VISIBLE else View.GONE
-        if (pedir) pantalla.pintar()
-        if (hay) {
-            // Con el turbo prendido, el local duerme (no gasta memoria) y despierta solo si Groq falla
-            if (Cerebro.cual(this) == Cerebro.Cual.TURBO) { estadoCerebro.visibility = View.GONE; palido(false) }
-            else if (!Cerebro7B.trabajando) despertarCerebro()      // el 7B está contestando: los dos no caben
-            return
-        }
-        yaSaludo = false
-        palido(false)
-        val bajando = DescargaCerebro.activa()
-        estadoCerebro.visibility = if (bajando) View.VISIBLE else View.GONE
-        if (bajando) estadoCerebro.text = "🧠 ${v.texto}"
-        if ((pedir || bajando) && Sistema.appVisible) estadoCerebro.postDelayed(relojR, 1000)
-    }
-
-    /** Arriba del chat: 🟢 TURBO GROQ o 🔵 CEREBRO LOCAL */
+    /** Arriba del chat: "● NVIDIA", "● GROQ"… el que está trabajando. Cambia solo, sin escribir nada en el chat. */
     private fun pintarPuntito() {
-        if (Nvidia.cambioLetrero()) cerebroVisto = null
-        val cual = Cerebro.cual(this)
-        val q = Cerebro7B.activo(this)
-        if (cual == cerebroVisto && q == qwenVisto) return
-        qwenVisto = q
-        val (texto, color) = when (cual) {
-            Cerebro.Cual.TURBO -> Nvidia.letrero() to Nvidia.color()
-            Cerebro.Cual.LOCAL -> "CEREBRO LOCAL" to "#3D9BFF"
-            Cerebro.Cual.NINGUNO -> if (q != null) "QWEN ${q.corto}" to "#3D9BFF" else "SIN CEREBRO" to "#888888"
-        }
+        val (texto, color) = Nvidia.letrero(this)
+        if (puntito.tag == texto) return
+        puntito.tag = texto
         puntito.text = SpannableString("●  $texto").apply { setSpan(ForegroundColorSpan(Color.parseColor(color)), 0, 1, 0) }
-        val cambio = cerebroVisto != null && cerebroVisto != cual
-        cerebroVisto = cual
-        if (cambio && Ajustes.manualVisto) revisarCerebro()     // del turbo al local: hay que despertarlo
     }
 
     /** Se fue o regresó el internet: cambia el puntito */
@@ -192,36 +144,9 @@ class MainActivity : Activity() {
         override fun onLost(n: Network) { runOnUiThread { if (Sistema.appVisible) pintarPuntito() } }
     }
 
-    private fun despertarCerebro() {
-        if (UltronBrainLocal.estaListo()) { estadoCerebro.visibility = View.GONE; palido(false); return }
-        if (UltronBrainLocal.estado(this) == UltronBrainLocal.Estado.CARGANDO) return   // ya va
-        estadoCerebro.text = "🧠 Iniciando el cerebro local…"
-        estadoCerebro.visibility = View.VISIBLE
-        palido(true)
-        UltronBrainLocal.iniciar(this, onListo = {
-            estadoCerebro.visibility = View.GONE
-            palido(false)          // de pálido a encendido
-            ojo.acelerar()
-            Reactor.encender()
-            if (!yaSaludo && Sistema.appVisible) {
-                yaSaludo = true
-                val saludo = "Cerebro local activo, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. Funciona sin key y sin internet."
-                if (Ajustes.cerebroNuevo) { Ajustes.cerebroNuevo = false; Historial.agregar("assistant", saludo, local = true) }
-                if (!Voz.hablando && !Historial.pensando) Voz.decir(saludo)
-            }
-        }, onError = { palido(false); estadoCerebro.text = "🧠 $it Toca aquí para intentar de nuevo."; estadoCerebro.visibility = View.VISIBLE })
-    }
-
-    private fun palido(si: Boolean) {
-        val caja = ojo.parent as View
-        caja.animate().cancel()
-        if (si) caja.alpha = 0.3f else caja.animate().alpha(1f).setDuration(Reactor.PRENDER_MS).start()
-    }
-
     override fun onPause() {
         Sistema.appVisible = false
-        estadoCerebro.removeCallbacks(relojR)
-        panel7B.parar()
+        if (Entrega.pantalla === this) Entrega.pantalla = null
         media.diseno.pausar()
         try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
         Historial.quitarOyente(alCambiar)
@@ -258,6 +183,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == ChatMedia.PEDIR_FOTO && resultCode == RESULT_OK) Skills.fotoElegida(this, data)
+        if (requestCode == Entrega.PEDIR_ARCHIVO) Entrega.escogido(this, data?.data?.takeIf { resultCode == RESULT_OK })
     }
 
     private fun enviar() {
@@ -272,7 +198,7 @@ class MainActivity : Activity() {
     private fun pintar() {
         pintarPuntito()
         findViewById<Button>(R.id.btnNegocio).apply {
-            text = if (Negocio.activo) "NEGOCIO\n${Negocio.porciento()}%" else "MODO\nNEGOCIO"
+            text = if (Negocio.activo) "NEGOCIO ${Negocio.porciento()}%" else "MODO NEGOCIO"
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(if (Negocio.activo) "#FF1A1A" else "#330000"))
             contentDescription = if (Negocio.activo) "Modo Negocio. ${Negocio.barra()}" else "Activar Modo Negocio"
         }
@@ -282,9 +208,11 @@ class MainActivity : Activity() {
         if (lista.isEmpty()) burbuja("ULTRON en línea. Escribe o toca el micrófono.", false)
         val diseno = lista.lastOrNull { it.media.isNotEmpty() && SkillDiseno.esDiseno(it.media) }
         if (diseno == null) media.diseno.soltar()
+        var pedido = ""
         for (m in lista) {
             if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m, m === diseno)); continue }
-            burbuja(m.texto, m.rol == "user")
+            if (m.rol == "user") pedido = m.texto
+            mensaje(m, pedido)
             if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
             if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
@@ -317,6 +245,17 @@ class MainActivity : Activity() {
         mensajes.addView(fila)
     }
 
+    /** El texto en burbujas y cada código aparte, con Copiar y Guardar como archivo */
+    private fun mensaje(m: Mensaje, pedido: String) {
+        val mio = m.rol == "user"
+        if ("```" !in m.texto) { burbuja(m.texto, mio); return }
+        for (p in ChatMedia.partes(m.texto)) {
+            if (!p.codigo) burbuja(p.texto, mio)
+            else mensajes.addView(media.codigo(p.texto, if (mio || Archivos.esComando(p)) null else ({ Entrega.guardar(this, media, p, pedido) })))
+        }
+    }
+
+    /** Lo tuyo a la izquierda y lo de ULTRON a la derecha */
     private fun burbuja(texto: String, mio: Boolean) {
         val dp = resources.displayMetrics.density
         val tv = TextView(this).apply {
@@ -325,17 +264,13 @@ class MainActivity : Activity() {
             textSize = 17f
             setTextIsSelectable(true)
             Enlaces.poner(this)
-            setPadding((14 * dp).toInt(), (10 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
-            maxWidth = (resources.displayMetrics.widthPixels * 0.8).toInt()
-            background = GradientDrawable().apply {
-                cornerRadius = 18 * dp
-                if (mio) setColor(Color.parseColor("#7A0000"))
-                else { setColor(Color.parseColor("#161616")); setStroke((1 * dp).toInt(), Color.parseColor("#550000")) }
-            }
+            maxWidth = (resources.displayMetrics.widthPixels * 0.9).toInt()
+            minWidth = (150 * dp).toInt()
+            background = Globo(mio, dp)      // trae su propio espacio alrededor del texto
         }
         val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            gravity = if (mio) Gravity.END else Gravity.START
-            topMargin = (8 * dp).toInt()
+            gravity = if (mio) Gravity.START else Gravity.END
+            topMargin = (6 * dp).toInt()
         }
         mensajes.addView(tv, lp)
     }

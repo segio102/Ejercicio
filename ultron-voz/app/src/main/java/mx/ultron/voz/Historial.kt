@@ -50,7 +50,7 @@ object Historial {
         guardar(); avisar()
     }
 
-    fun borrar() { GroqTurbo.olvidarPlatica(); UltronBrainLocal.platicaNueva(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
+    fun borrar() { GroqTurbo.olvidarPlatica(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
 
     /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
     fun agregarWhats(texto: String, paraLeer: String) {
@@ -80,8 +80,12 @@ object Historial {
     fun repintar() = avisar()
     private fun avisar() { for (f in oyentes.toList()) f() }
 
-    /** Lo que las versiones de antes dejaban escrito al cambiar de cerebro. Ya no se enseña. */
-    private val RASTRO = Regex("La pregunta fue transferida a |Buscando en internet con Tavily\\.$|se la pasé a (?:Gemini|ULTRON CODE)\\.|lo estoy buscando en internet\\.\\.\\.$|sigo con mi cerebro local\\.\\.\\.$|Continúo con (?:Groq|Gemini|el cerebro local|tu pregunta)\\.$|^No se encontró respuesta\\. Resultado: |\\bMETA\\b")      // esa ya no existe
+    /** Avisos de versiones de antes que ya no aplican: el cambio de key va en silencio, y ya no se dice "usa tal key". */
+    private val RASTRO = Regex("La pregunta fue transferida a |^Buscando |se la pasé a |lo estoy buscando en internet|sigo con mi cerebro|^Continúo con |^No se encontró respuesta\\. Resultado: |ULTRON [A-Z]{4}\\b|[Cc]erebro (?!digital)|[Tt]urbo\\b|\\bDi: usa |[Kk]ey de \\S+ (?:ya )?está guardada|\\b[A-Z]{4}\\b.{0,40}\\b(?:conectada|activada)|[Kk]ey de (?!NVIDIA|Groq|Gemini|Tavily|Fish|Cloudflare|Zhipu|Pollinations|Runway|Replicate|Pika)")
+    /** "Explicación, hecha por…:" ya no dice quién */
+    private val HECHA = Regex("(?m)^(Código|Explicación), hech[oa] por \\S+:")
+    /** Una key pegada en el chat que ya no se usa: quedó tapada con **** */
+    private val TAPADA = Regex("(?<![\\w-])(?!gsk)\\w+_\\*{4}")
 
     private fun cargar() {
         if (cargado) return
@@ -90,8 +94,8 @@ object Historial {
             val a = JSONArray(Ajustes.historialJson)
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
-                if (o.optBoolean("local") && (if (o.getString("rol") == "assistant") RASTRO.containsMatchIn(o.getString("texto")) else "LLM_****" in o.getString("texto"))) continue
-                lista.add(Mensaje(o.getString("rol"), o.getString("texto").replace("Explicación, hecha por META:", "Explicación:"), o.optBoolean("local"), media = o.optString("media")))
+                if (o.optBoolean("local") && (if (o.getString("rol") == "assistant") RASTRO else TAPADA).containsMatchIn(o.getString("texto"))) continue
+                lista.add(Mensaje(o.getString("rol"), o.getString("texto").replace(HECHA, "$1:"), o.optBoolean("local"), media = o.optString("media")))
             }
         } catch (_: Exception) { }
     }

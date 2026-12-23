@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /**
- * CEREBRO TURBO (opcional): Groq. Solo trabaja si guardaste TU key en Ajustes, prendiste el interruptor y hay internet.
+ * GROQ: el que contesta primero lo que no es código. Trabaja si guardaste TU key en Ajustes y hay internet.
  * La key vive cifrada en el cel (EncryptedSharedPreferences) y solo viaja a api.groq.com, para entrar.
  * No va en el código, no se escribe en el log y no se vuelve a mostrar.
  */
@@ -77,7 +77,6 @@ object GroqTurbo {
     }
 
     fun borrar() {
-        Ajustes.groqActivo = false
         Ajustes.ctx.deleteSharedPreferences(ARCHIVO)
         leida = ""
         Cerebro.callar(); olvidarPlatica(); olvidarFallas()
@@ -93,38 +92,34 @@ object GroqTurbo {
     private fun pausar(modelo: String, segundos: Long) { pausa[modelo] = SystemClock.elapsedRealtime() + segundos * 1000 }
     fun olvidarFallas() { pausa.clear(); keyMala = false; ultimaFalla = null }
 
-    /** Lo prendiste y hay key */
-    val prendido get() = Ajustes.groqActivo && key.isNotEmpty()
-    /** Prendido y listo para contestar: hay internet y Groq no acaba de fallar */
+    /** Hay key */
+    val prendido get() = key.isNotEmpty()
+    /** Listo para contestar: hay key, hay internet y no acaba de fallar */
     fun activo(ctx: Context) = prendido && !keyMala && !MODELOS.all { descansa(it) } && hayInternet(ctx)
-    /** Por qué no está activo, para decirlo */
-    fun porQueNo(ctx: Context) = if (!hayInternet(ctx)) "no hay internet" else (ultimaFalla ?: Motivo.OTRO).dicho
 
     // ================= Pensar =================
-    /** Lo último que platicó con Groq. Solo en RAM: lo que le dijiste al cerebro local nunca se le manda. */
+    /** Lo último que platicaste. Solo en RAM. */
     private val platica = ArrayDeque<Pair<String, String>>()
     fun olvidarPlatica() = platica.clear()
 
     /** Deja de esperar lo que esté pensando */
     fun callar() { turno++ }
 
-    /** Contesta en el hilo principal. null = no pudo, que siga el cerebro local. Si ya preguntaste otra cosa, no llama a nadie. */
-    fun preguntar(texto: String, listo: (String?) -> Unit) {
-        val msgs = JSONArray().put(mensaje("system", UltronBrainLocal.personalidad(turbo = true)))
-        for ((yo, el) in platica) msgs.put(mensaje("user", yo)).put(mensaje("assistant", el))
-        val pregunta = texto.take(1200)
-        msgs.put(mensaje("user", pregunta))
-        pedir(msgs, 900, 20) { r ->
+    /** Contesta en el hilo principal. null = no pudo, que siga Gemini. Si ya preguntaste otra cosa, no llama a nadie.
+     *  [codigo] = lo que lee si le toca hacer código, porque NVIDIA no está o falló. */
+    fun preguntar(texto: String, codigo: String? = null, listo: (String?) -> Unit) {
+        val msgs = JSONArray().put(mensaje("system", if (codigo != null) Nvidia.CODIGO else Persona.reglas()))
+        for ((i, x) in platica.withIndex()) msgs.put(mensaje("user", x.first)).put(mensaje("assistant", x.second.take(if (codigo != null && i == platica.size - 1) 8000 else 1500)))
+        msgs.put(mensaje("user", codigo?.take(16_000) ?: texto.take(1200)))
+        pedir(msgs, if (codigo != null) 6000 else 1200, if (codigo != null) 70 else 20) { r ->
             // No supo: así como lo dijo, para que Rescate se la pase a otro
-            if (r != null && Rescate.juzgar(texto, r) != Rescate.Que.BIEN) { listo(r); return@pedir }
-            val dicho = r?.let { UltronBrainLocal.recortar(it, UltronBrainLocal.MAX_LETRAS) }?.ifEmpty { null }
-            if (dicho != null) recordar(pregunta, dicho)
-            listo(dicho)
+            if (r == null || codigo != null || "```" in r || Rescate.juzgar(texto, r) != Rescate.Que.BIEN) listo(r)
+            else listo(Persona.recortar(r, Persona.MAX_LETRAS).ifEmpty { null })
         }
     }
 
-    /** También lo que contestó otro cerebro por él */
-    fun recordar(pregunta: String, dicho: String) { platica.addLast(pregunta.take(1200) to dicho.take(1500)); while (platica.size > 3) platica.removeFirst() }
+    /** Lo que se contestó, haya sido quien haya sido. Un código se recuerda completo, para poder cambiarlo. */
+    fun recordar(pregunta: String, dicho: String) { platica.addLast(pregunta.take(1200) to dicho.take(if ("```" in dicho) 24_000 else 1500)); while (platica.size > 3) platica.removeFirst() }
     fun loUltimo() = platica.toList()
 
     /** Una tarea, fuera del hilo principal y sin esperar turno. null = no pudo. */
@@ -144,7 +139,7 @@ object GroqTurbo {
         val k = key
         var dicho = false
         fun decir(r: String?) { if (dicho) return; dicho = true; if (mio == turno) listo(r) }
-        // Internet a medias: no se queda en "Pensando…", sigue el cerebro local
+        // Internet a medias: no se queda en "Pensando…", sigue el otro
         val tarde = Runnable { if (!dicho) { fallo(Motivo.SIN_RED); MODELOS.forEach { pausar(it, 60) }; decir(null) } }
         main.postDelayed(tarde, maxSegundos * 1000)
         hilo.execute {
@@ -176,20 +171,17 @@ object GroqTurbo {
     // ================= Trabajos largos (modo diseñador) =================
     class NoPudo(val dicho: String) : Exception(dicho)
     class Largo(val texto: String, val cortado: Boolean)
-    /** El único de Groq que ve fotos. reasoning_effort none = contesta directo. */
-    private const val CON_OJOS = "qwen/qwen3.8-27b"
     private const val AGUANTO = 45L
 
-    /** Fuera del hilo principal. Si Groq pide esperar un poco, espera: el modelo grande diseña mejor que el chico. */
-    fun pensarLargo(msgs: JSONArray, maxTokens: Int, foto: Boolean, sigue: () -> Boolean, avisa: (String) -> Unit): Largo {
+    /** Fuera del hilo principal. [espera] = si Groq pide esperar un poco, se espera: el modelo grande diseña mejor que el chico. */
+    fun pensarLargo(msgs: JSONArray, maxTokens: Int, espera: Boolean, sigue: () -> Boolean, avisa: (String) -> Unit): Largo {
         val k = key
         var motivo = Motivo.OTRO
-        val modelos = if (foto) listOf(CON_OJOS) else MODELOS
-        for (m in modelos) {
+        for (m in MODELOS) {
             for (vez in 0..1) {
                 if (!sigue()) throw NoPudo("lo cancelaste")
                 val json = JSONObject().put("model", m).put("messages", msgs).put("temperature", 0.6).put("max_completion_tokens", maxTokens)
-                if (foto) json.put("reasoning_effort", "none") else json.put("reasoning_effort", "low").put("include_reasoning", false)
+                json.put("reasoning_effort", "low").put("include_reasoning", false)
                 val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json.toString(), 90_000) }
                     catch (e: Exception) { Log.w("ULTRON", "Groq sin conexión: ${e.javaClass.simpleName}"); throw NoPudo(if (hayInternet()) Motivo.SIN_RED.dicho else "se fue el internet") }
                 if (r.codigo in 200..299) {
@@ -204,12 +196,12 @@ object GroqTurbo {
                 motivo = Motivo.CUOTA
                 val seg = (r.espera ?: 60L).coerceAtLeast(1)
                 pausar(m, seg.coerceAtMost(6 * 3600))      // el chat usa el otro modelo mientras
-                if (vez == 1 || seg > AGUANTO) break
-                for (i in seg downTo 1) { if (!sigue()) throw NoPudo("lo cancelaste"); avisa("Groq pidió esperar $i segundos..."); Thread.sleep(1000) }
+                if (!espera || vez == 1 || seg > AGUANTO) break
+                for (i in seg downTo 1) { if (!sigue()) throw NoPudo("lo cancelaste"); avisa("Listo en unos segundos... $i"); Thread.sleep(1000) }
                 avisa("")
             }
         }
-        throw NoPudo(if (foto && motivo == Motivo.OTRO) "Groq no puede ver imágenes en este momento" else motivo.dicho)
+        throw NoPudo(motivo.dicho)
     }
 
     private fun fallo(m: Motivo): Falla { ultimaFalla = m; return Falla(m) }
@@ -221,7 +213,7 @@ object GroqTurbo {
             if (descansa(m)) continue
             val json = JSONObject().put("model", m).put("messages", msgs).put("temperature", Ajustes.temperatura)
                 .put("max_completion_tokens", maxTokens).put("reasoning_effort", "low").put("include_reasoning", false).toString()
-            val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json) }
+            val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json, if (maxTokens > 2500) 60_000 else 15_000) }
                 catch (e: Exception) {
                     Log.w("ULTRON", "Groq sin conexión: ${e.javaClass.simpleName}")   // sin el mensaje: podría traer la key
                     MODELOS.forEach { pausar(it, 60) }

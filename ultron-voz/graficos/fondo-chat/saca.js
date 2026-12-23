@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:720,height:1600}});await p.goto('file://'+__dirname+'/f.html');await p.screenshot({path:'fondo.png'});await b.close()})()

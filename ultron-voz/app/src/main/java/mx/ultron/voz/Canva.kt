@@ -315,7 +315,7 @@ object Canva {
     /** Se llama al crear MainActivity. Va arriba de la foto de ULTRON. */
     fun principal(a: Activity) {
         try {
-            val ancla = a.findViewById<android.view.View>(a.resources.getIdentifier("caja7B", "id", a.packageName)) ?: return
+            val ancla = a.findViewById<android.view.View>(a.resources.getIdentifier("cajaFoto", "id", a.packageName)) ?: return
             val caja = ancla.parent as LinearLayout
             val dp = a.resources.displayMetrics.density
             caja.addView(Button(a).apply {

@@ -13,7 +13,7 @@ import android.webkit.MimeTypeMap
 import java.io.File
 
 /**
- * Los archivos de ULTRON CODE: los guarda en Descargas/ULTRON y los vuelve a abrir. Todo dentro del cel, sin internet.
+ * Los archivos de código que hace ULTRON: los guarda en Descargas/ULTRON y los vuelve a abrir.
  * Android solo le deja ver los que él mismo guardó. Los demás los escoges tú, y ve nada más ese.
  */
 object Archivos {
@@ -49,7 +49,8 @@ object Archivos {
 
     /** El nombre que ya viene puesto cuando te pregunta: el que dijiste, o uno según el código */
     fun sugerido(pedido: String, lengua: String, codigo: String): String {
-        val ext = extension(lengua, codigo)
+        // Si el código vino sin decir en qué lenguaje está, el que pediste
+        val ext = extension(lengua, codigo).let { x -> if (x != "txt") x else Regex("\\b(python|javascript|kotlin|java|html|css|sql|php)\\b").find(normalizar(pedido))?.let { LENGUAS[it.value] } ?: x }
         val dicho = deArchivo(pedido)?.first ?: nombreEn(pedido)
         return when {
             dicho != null && dicho.substringAfterLast('.') == ext -> dicho
@@ -90,8 +91,11 @@ object Archivos {
     }
 
     /** Fuera del hilo principal. Si ya había uno con ese nombre, lo cambia. Devuelve cómo quedó, o null si no se pudo. */
-    fun guardar(ctx: Context, nombre: String, codigo: String): String? {
-        val b = (if (codigo.endsWith("\n")) codigo else codigo + "\n").toByteArray()
+    fun guardar(ctx: Context, nombre: String, codigo: String): String? = guardar(ctx, nombre, (if (codigo.endsWith("\n")) codigo else codigo + "\n").toByteArray())
+    /** Un respaldo o un video: nunca cambia el que ya estaba */
+    fun guardarOtro(ctx: Context, nombre: String, b: ByteArray): String? = (limpiar(nombre, "txt") ?: "archivo.txt").let { n -> guardar(ctx, if (repetido(ctx, n) == null) n else otroNombre(ctx, n), b) }
+
+    private fun guardar(ctx: Context, nombre: String, b: ByteArray): String? {
         try {
             if (Build.VERSION.SDK_INT < 29) {
                 val f = viejo(nombre)
@@ -126,6 +130,11 @@ object Archivos {
         return leer(ctx, uri, como)
     }
 
+    /** Dónde está uno de los que guardó ULTRON, por su nombre. Fuera del hilo principal. */
+    fun donde(ctx: Context, nombre: String): Uri? = try { mios(ctx).firstOrNull { igual(it.first, nombre) }?.second } catch (e: Exception) { Log.w("ULTRON", "archivos", e); null }
+    /** El más nuevo de esa terminación, o null */
+    fun masNuevo(ctx: Context, ext: String): Abierto? = mios(ctx).firstOrNull { it.first.endsWith(".$ext", ignoreCase = true) }?.let { (n, u) -> leer(ctx, u, n) }
+
     private fun comoSeLlama(ctx: Context, u: Uri) = try { ctx.contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } } catch (_: Exception) { null }
 
     /** Fuera del hilo principal. Truena con [NoSePudo] si no es de texto. */
@@ -152,7 +161,8 @@ object Archivos {
     private val EN_MIO = Regex("^(?!$HACER mi ).*\\bmi archivo xarchivox.*")
     private val GUARDA = Regex("$HOLA(?:guarda|guardalo|guardala|guardame|guardamelo|salva|salvalo) (?:.*xarchivox|$MIO(?:codigo|(?:como )?(?:un )?archivo)\\b).*")
 
-    private fun conMarca(t: String) = normalizar(NOMBRE.replaceFirst(t, " xarchivox "))
+    /** El nombre del archivo se cambia por "xarchivox", para entender la frase sin importar cómo se llama */
+    fun conMarca(t: String) = normalizar(NOMBRE.replaceFirst(t, " xarchivox "))
     fun pideCrear(t: String) = t.length < 1500 && '\n' !in t.trim() && conMarca(t).let { it.matches(CREA) && !it.matches(EN_MIO) }
     fun pideGuardar(t: String) = t.length < 200 && conMarca(t).matches(GUARDA)
 
@@ -166,7 +176,7 @@ object Archivos {
         val dicho = nombreEn(t)
         // "mi archivo juego y arréglalo": sin terminación
         val sin = if (dicho == null) Regex("^(?!(?:y|que|de|del|para|por|con|en|a|porfa|compa)\\b)([a-z0-9_-]+)(?= y | para | porque |$)").find(resto)?.value else null
-        val falta = resto.replaceFirst("xarchivox", "").let { if (sin != null) it.removePrefix(sin) else it }.replace(Regex("\\b(por favor|porfa|compa|jefe|ultron|en ultron code)\\b"), "").trim()
+        val falta = resto.replaceFirst("xarchivox", "").let { if (sin != null) it.removePrefix(sin) else it }.replace(Regex("\\b(por favor|porfa|compa|jefe|ultron|en ultron)\\b"), "").trim()
         return Pedido(dicho ?: sin, !n.matches(SOLO_ABRE) || falta.isNotEmpty())
     }
     fun esDeArchivos(t: String) = pideCrear(t) || pideAbrir(t) != null
@@ -179,10 +189,6 @@ object Archivos {
     fun pegar(pide: String, a: Abierto) = "$pide\n\n📄 ${a.nombre}\n```${a.nombre.substringAfterLast('.', "")}\n${a.codigo}\n```"
     /** (nombre, código) si ese mensaje tuyo trae un archivo */
     fun deArchivo(t: String): Pair<String, String>? = CON_ARCHIVO.find(t)?.let { it.groupValues[2] to it.groupValues[3] }
-    /** Lo que te cabe pegar: para arreglarlo lo tiene que leer y volver a escribir completo */
-    fun cabe(a: Abierto, pide: String, q: Qwen) = a.codigo.length <= q.contexto * if (CAMBIAR.containsMatchIn(normalizar(pide)) || pideAbrir(pide)?.hacer != true) 1.45 else 2.0
-    fun noCabe(a: Abierto) = "${a.nombre} tiene ${a.codigo.lines().size} líneas y supera el límite de ULTRON CODE. Pega aquí solo el fragmento que falla."
-
     /** Le aclara al cerebro qué hacer con el archivo. En el chat se ve lo que tú escribiste. */
     fun paraElCerebro(t: String): String {
         val m = CON_ARCHIVO.find(t)
@@ -192,6 +198,6 @@ object Archivos {
                 if (pideAbrir(pide)?.hacer == true && CAMBIAR.containsMatchIn(normalizar(pide))) "\nDevuélveme $nombre completo y ya cambiado en un solo bloque de código, y abajo dime corto qué cambiaste." else ""
         }
         if (!pideCrear(t)) return t
-        return "$t\n\nDame el código completo de ${nombreEn(t)} en un solo bloque. Si no dije de qué, invéntalo tú. El archivo lo guardo yo."
+        return "$t\n\nDame el código completo de ${nombreEn(t)} en un solo bloque. Si no dije de qué, invéntalo tú. ULTRON lo guarda en el archivo."
     }
 }

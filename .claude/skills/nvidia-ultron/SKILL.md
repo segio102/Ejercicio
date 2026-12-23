@@ -37,4 +37,4 @@ Modelos por defecto, en este orden:
 Si un modelo falla o da 429, cambiar automáticamente
 
 ## Cómo está hecho
-Manda la skill `ultron-v9`: NVIDIA solo hace código, su campo es igual a los de las otras keys, y los modelos de arriba ya no se usan.
+Manda la skill `ultron-v11`: NVIDIA solo hace código, su campo es igual a los de las otras keys, y los modelos de arriba ya no se usan.

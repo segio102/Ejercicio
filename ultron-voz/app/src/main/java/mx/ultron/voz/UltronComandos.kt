@@ -42,7 +42,7 @@ object UltronComandos {
         val m = normalizar(mensaje)
         return when {
             m.matches(HOLA) -> "Hola, ${yo()}. ¿En qué puedo ayudar?"
-            m.matches(QUIEN) -> "Soy ULTRON, tu asistente. Funciono sin internet y sin key."
+            m.matches(QUIEN) -> "Soy ULTRON, tu asistente. ¿Qué necesitas?"
             m.matches(GRACIAS) -> "De nada, ${yo()}."
             m.matches(HORA) -> "Son las " + SimpleDateFormat("h:mm a", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
             m.matches(FECHA) -> "Hoy es " + SimpleDateFormat("EEEE d 'de' MMMM", Locale("es", "MX")).format(Calendar.getInstance().time) + "."
@@ -50,8 +50,8 @@ object UltronComandos {
         }
     }
 
-    /** MODO SIN CEREBRO: lo básico con reglas. Siempre contesta algo y nunca inventa. */
-    fun sinCerebro(mensaje: String): String {
+    /** Sin ninguna key: lo básico con reglas, sin inventar. null = para eso sí hace falta la key. */
+    fun sinKey(mensaje: String): String? {
         detectar(mensaje)?.let { return it }
         val m = normalizar(mensaje)
         return when {
@@ -60,7 +60,7 @@ object UltronComandos {
             m.contains(Regex("\\b(que puedes hacer|que sabes hacer|ayuda|ayudame)\\b")) ->
                 "Puedo enviar WhatsApp, abrir apps, programar alarmas y recordatorios, encender la linterna, controlar la música, crear imágenes y videos, registrar gastos y decirte la hora."
             m.contains(Regex("\\b(chiste|algo chistoso|hazme reir)\\b")) -> { chiste = (chiste + 1) % CHISTES.size; CHISTES[chiste] }
-            else -> if (ModeloCerebro.sePuede()) Nvidia.sinDescargar("Para responder eso se necesita el cerebro local. Descárgalo en Ajustes, en Cerebro.") else "No tengo esa respuesta, ${yo()}. Puedo abrir apps o enviar mensajes."
+            else -> null
         }
     }
 

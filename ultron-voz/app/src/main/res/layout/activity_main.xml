@@ -3,10 +3,14 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+<!-- Los circuitos que se mueven atrás -->
+<mx.ultron.voz.FondoVivo
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#000000"
     android:orientation="vertical">
 
     <LinearLayout
@@ -20,12 +24,16 @@
 
         <TextView
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
             android:layout_weight="1"
-            android:letterSpacing="0.3"
+            android:autoSizeMaxTextSize="26sp"
+            android:autoSizeMinTextSize="12sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical"
+            android:letterSpacing="0.2"
+            android:maxLines="1"
             android:text="ULTRON"
             android:textColor="#FF2A2A"
-            android:textSize="26sp"
             android:textStyle="bold" />
 
         <Button
@@ -67,125 +75,44 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
-    <!-- Con quién hablas: ULTRON (Groq, con internet) o ULTRON CODE (Qwen, sin internet, para código) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:background="#0A0000"
-        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="8dp"
         android:paddingEnd="8dp">
 
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="end"
-            android:text="ULTRON"
-            android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <Switch
-            android:id="@+id/swModo"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:contentDescription="Cambiar entre ULTRON y ULTRON CODE"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.7"
-            android:text="ULTRON CODE"
-            android:textColor="#AAAAAA"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
         <!-- Modo Negocio / Modo Ahorro: con plan, trae el % de tu meta -->
         <Button
             android:id="@+id/btnNegocio"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="48dp"
+            android:layout_weight="1"
             android:backgroundTint="#330000"
-            android:minWidth="0dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:text="MODO\nNEGOCIO"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="MODO NEGOCIO"
             android:textColor="#FFFFFF"
-            android:textSize="12sp" />
-    </LinearLayout>
+            android:textSize="13sp" />
 
-    <!-- Abre los dos botones de la skill ultron-gama-baja: CEREBRO LIGERO y CEREBRO COMPLETO -->
-    <Button
-        android:id="@+id/btnDescargarCode"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:backgroundTint="#FF1A1A"
-        android:text="Descargar ULTRON CODE"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp" />
-
-    <LinearLayout
-        android:id="@+id/caja7B"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#0A0000"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:visibility="gone">
-
-        <ProgressBar
-            android:id="@+id/barra7B"
-            style="@android:style/Widget.Material.ProgressBar.Horizontal"
-            android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:max="100"
-            android:progressBackgroundTint="#AA4444"
-            android:progressTint="#FF1A1A" />
-
-        <TextView
-            android:id="@+id/texto7B"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+        <!-- Las lecciones de Ritmo -->
+        <Button
+            android:id="@+id/btnEntrenador"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1.2"
+            android:backgroundTint="#330000"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="🏋️ MODO ENTRENADOR"
             android:textColor="#FFFFFF"
-            android:textSize="15sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/btnPausar7B"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:backgroundTint="#550000"
-                android:text="Pausar"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF" />
-
-            <Button
-                android:id="@+id/btnCancelar7B"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:backgroundTint="#330000"
-                android:text="Cancelar"
-                android:textAllCaps="false"
-                android:textColor="#FFFFFF" />
-        </LinearLayout>
+            android:textSize="13sp" />
     </LinearLayout>
 
     <!-- La foto de ULTRON arriba del chat: el ojo brilla cuando habla -->
     <FrameLayout
+        android:id="@+id/cajaFoto"
         android:layout_width="match_parent"
         android:layout_height="130dp">
 
@@ -199,30 +126,22 @@
                 android:layout_height="match_parent" />
         </FrameLayout>
 
-        <!-- Con qué cerebro habla: verde TURBO GROQ, azul CEREBRO LOCAL -->
+        <!-- El que está trabajando: ● NVIDIA, ● GROQ… -->
         <TextView
             android:id="@+id/puntitoCerebro"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|start"
-            android:paddingStart="16dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="16dp"
+            android:layout_margin="8dp"
+            android:background="#CC0A0000"
+            android:paddingStart="10dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="5dp"
             android:textColor="#DDDDDD"
             android:textSize="13sp"
             android:textStyle="bold" />
     </FrameLayout>
-
-    <!-- "Despertando mi cerebro…" o cómo va la descarga -->
-    <TextView
-        android:id="@+id/estadoCerebro"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="8dp"
-        android:textColor="#FF8A8A"
-        android:textSize="15sp"
-        android:visibility="gone" />
 
     <ScrollView
         android:id="@+id/scroll"
@@ -289,32 +208,4 @@
             android:textSize="20sp" />
     </LinearLayout>
 </LinearLayout>
-
-    <!-- "ULTRON no tiene cerebro todavía": tapa el chat hasta que lo descargues o digas que no -->
-    <ScrollView
-        android:id="@+id/tapaCerebro"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#000000"
-        android:clickable="true"
-        android:fillViewport="true"
-        android:visibility="gone">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="22dp">
-
-            <mx.ultron.voz.AvatarView
-                android:layout_width="match_parent"
-                android:layout_height="150dp" />
-
-            <LinearLayout
-                android:id="@+id/pantallaCerebro"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-        </LinearLayout>
-    </ScrollView>
 </FrameLayout>

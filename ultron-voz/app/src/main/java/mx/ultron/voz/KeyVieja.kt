@@ -7,7 +7,7 @@ import android.widget.Toast
 
 /**
  * Tu key de Groq de las versiones viejas (hasta la 5.x se guardaba sin cifrar, en "key_groq").
- * Al actualizar se pasa sola al almacén cifrado y se prende Groq. La vieja se borra solo cuando la cifrada ya quedó guardada.
+ * Al actualizar se pasa sola al almacén cifrado. La vieja se borra solo cuando la cifrada ya quedó guardada.
  */
 object KeyVieja {
     private const val VIEJA = "key_groq"
@@ -26,7 +26,6 @@ object KeyVieja {
         }
         p.edit().remove(VIEJA).remove(PENDIENTE).commit()
         if (!sirve) return
-        Ajustes.groqActivo = true
         GroqTurbo.probar { r -> avisar(when {
             r.startsWith("Groq conectado") -> "Listo. Ya puse tu key antigua (${tapada(k)}) y ya jala."
             r.startsWith("La key no es válida") -> "Tu key antigua ya no jala. Pon una nueva en Ajustes > Keys."

@@ -41,11 +41,10 @@ object Llaves {
         return null
     }
 
-    /** Algo propio de ULTRON, no una key que pegas (la llave de la TV). false = no se pudo cifrar, y no se guarda. */
-    @Synchronized fun secreto(id: String, texto: String): Boolean {
-        val bien = try { caja()?.edit()?.putString(id, texto)?.commit() == true } catch (e: Exception) { false }
-        if (bien) leidas[id] = texto
-        return bien
+    /** Quita lo que no es de ninguno de estos servicios: keys de versiones de antes que ya no se usan */
+    @Synchronized fun soloEstas(ids: Collection<String>) {
+        if (!File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists()) return
+        try { caja()?.let { p -> val sobran = p.all.keys.filter { it !in ids }; if (sobran.isNotEmpty()) p.edit().apply { sobran.forEach { remove(it) } }.commit(); sobran.forEach { leidas.remove(it) } } } catch (e: Exception) { Log.w("ULTRON", "Llaves: ${e.javaClass.simpleName}") }
     }
 
     /** Pegaste la key de otro: no se guarda donde no va, porque se le mandaría al servicio equivocado */

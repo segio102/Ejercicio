@@ -76,7 +76,7 @@ object Red {
 
     class Respuesta(val codigo: Int, val cuerpo: String, val espera: Long?)
 
-    /** POST JSON con prisa (Groq): si no contesta pronto, mejor que siga el cerebro local. No sigue redirecciones: la key no va a otro lado. */
+    /** POST JSON con prisa: si no contesta pronto, mejor que siga el otro. No sigue redirecciones: la key no va a otro lado. */
     fun postRapido(url: String, headers: Map<String, String>, json: String, espera: Int = 15000): Respuesta {
         val c = abrir(url, "POST", headers)
         try {
