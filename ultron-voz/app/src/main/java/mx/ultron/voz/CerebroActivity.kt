@@ -65,7 +65,7 @@ class CerebroActivity : Activity() {
     /** Cada segundo. Solo vuelve a armar la pantalla si algo cambió de paso. */
     private fun pintar() {
         val e = CerebroLocal.estado
-        val clave = Modelo.values().joinToString { "${BajaCerebro.paso(this, it)}${BajaCerebro.porQueNo(this, it)}" } + "|$e|${CerebroLocal.cargado}|${CerebroLocal.trabajando}|${Plan.pro}|${BajaCerebro.ocupado}|${CerebroLocal.enUso(this)}|${BajaCerebro.hayWifi(this)}"
+        val clave = Modelo.values().joinToString { "${BajaCerebro.paso(this, it)}${BajaCerebro.porQueNo(this, it)}" } + "|$e|${CerebroLocal.cargado}|${CerebroLocal.trabajando}|${Plan.pro}|${BajaCerebro.ocupado}|${CerebroLocal.enUso(this)}|${BajaCerebro.hayWifi(this)}|${BajaCerebro.soloDatos(this)}"
         if (clave != pintado) { pintado = clave; armar() }
         for ((m, v) in vistas) {
             val p = BajaCerebro.paso(this, m)
@@ -141,7 +141,10 @@ class CerebroActivity : Activity() {
                 botones("Pausar" to { BajaCerebro.pausar() }, "Cancelar" to { cancelar(m) })
             }
             Paso.PAUSADA -> { if (otro) texto(ESPERA, 14f, "#FFB74D"); if (otro) botones("Cancelar" to { cancelar(m) }) else botones("Seguir" to { bajar(m) }, "Cancelar" to { cancelar(m) }, fuerte = true) }
-            Paso.FALLO -> if (no == null) botones("Intentar de nuevo" to { bajar(m) }, fuerte = true)
+            Paso.FALLO -> {
+                if (no == null) botones("Intentar de nuevo" to { bajar(m) }, fuerte = true)
+                if (BajaCerebro.bajado(this, m) > 0) botones("Borrar lo que llevas" to { cancelar(m) })
+            }
             Paso.NADA -> if (no != null) texto(no, 14f, "#FFB74D", arriba = 4) else if (otro) texto(ESPERA, 14f, "#FFB74D", arriba = 4) else botones("Descargar" to { bajar(m) }, fuerte = conviene)
             Paso.REVISANDO -> texto("Reviso que haya llegado completo.", 14f, "#CCCCCC")
             Paso.LISTO -> {

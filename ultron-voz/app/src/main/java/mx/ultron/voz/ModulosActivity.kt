@@ -77,7 +77,7 @@ class ModulosActivity : Activity() {
             { when (p) { Paso.LISTO -> Va.LISTO; Paso.NADA, Paso.FALLO -> Va.NADA; else -> Va.BAJANDO } }, { BajaCerebro.pct(this, m) }, { "${BajaCerebro.estado(this, m)} · ${BajaCerebro.cuanto(this, m)}" },
             { if (p == Paso.FALLO) BajaCerebro.estado(this, m) else CerebroLocal.porQueNo(this, m) ?: if (BajaCerebro.ocupado && BajaCerebro.cual != m) "Espera a que termine la otra descarga." else BajaCerebro.porQueNo(this, m).takeIf { it != Plan.ES_PRO } },
             { bajar(m) }, { quitar("¿Borrar el ${m.nombre}?", "Se liberan ${m.gb}. Lo demás se queda.") { CerebroLocal.borrar(this, m) } }, { quitar("¿Cancelar la descarga?", "Se borra lo que llevas. Para pausarla, entra a Ver los cerebros.") { BajaCerebro.cancelar(this, m) } },
-            cabe = CerebroLocal.porQueNo(this, m) == null, extra = "Ver los ${if (coder) "3 de código" else "3 tamaños"}" to { startActivity(Intent(this, CerebroActivity::class.java)) })
+            cabe = CerebroLocal.porQueNo(this, m) == null, extra = if (p == Paso.PAUSADA) "Seguir" to { bajar(m) } else "Ver los ${if (coder) "3 de código" else "3 tamaños"}" to { startActivity(Intent(this, CerebroActivity::class.java)) })
     }
 
     private fun bajar(m: Modelo) {
@@ -109,7 +109,7 @@ class ModulosActivity : Activity() {
 
     private fun pintar() {
         val l = filas()
-        val clave = "${Plan.pro}|$dijoNo|" + l.joinToString { "${it.id}${it.va()}${it.no()}${it.nuevo}${it.nombre}${it.para}" }
+        val clave = "${Plan.pro}|$dijoNo|" + l.joinToString { "${it.id}${it.va()}${it.no()}${it.nuevo}${it.nombre}${it.para}${it.extra?.first}" }
         if (clave != pintado) { pintado = clave; armar(l) }
         for (f in l) barras[f.id]?.let { (t, b) -> t.text = f.como(); b.progress = f.pct() }
     }
@@ -127,7 +127,7 @@ class ModulosActivity : Activity() {
         if (primera) botones("LISTO" to { Ajustes.modulosVistos = true; finish() }, fuerte = true)
         else {
             texto("ULTRON ${Actualiza.version(this)}", 15f, "#999999", arriba = 22)
-            botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
+            botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
         }
     }
 

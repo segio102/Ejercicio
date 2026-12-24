@@ -35,7 +35,7 @@ class AjustesActivity : Activity() {
         val estadoVoz = findViewById<TextView>(R.id.estadoVoz)
         fun pintarVoz() {
             estadoVoz.text = "Voz: " + when (Ajustes.codigoFish) { FISH_ULTRON -> "Ultron (Fish)"; FISH_GOJO -> "Gojo (Fish)"; else -> "Fish …${Ajustes.codigoFish.takeLast(6)}" } +
-                (if (Ajustes.keyFish.isEmpty()) "\n${Keys.SIN_FISH}" else "")
+                Keys.faltaVoz()
         }
         pintarVoz()
         findViewById<Button>(R.id.btnProbarVoz).setOnClickListener { Voz.decir(A_SUS_ORDENES) }
@@ -162,6 +162,7 @@ class AjustesActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Sistema.appVisible = true
+        findViewById<TextView>(R.id.estadoVoz).let { it.text = it.text.toString().substringBefore('\n') + Keys.faltaVoz() }
         pintarPermisos()
         pintarSpotify()
         antiRobo?.pintar()

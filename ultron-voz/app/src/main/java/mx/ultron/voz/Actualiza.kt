@@ -53,17 +53,22 @@ object Actualiza {
         val c = ctx.applicationContext
         Skills.hilo.execute {
             val x = publicada()
-            Skills.main.post { if (x != null) Ajustes.revisado = System.currentTimeMillis(); listo(x != null, x?.takeIf { it.codigo > yo(c) }) }
+            Skills.main.post {
+                val n = x?.takeIf { it.codigo > yo(c) }
+                if (x != null && n == null) Ajustes.revisado = System.currentTimeMillis()      // si hay nueva, cuenta hasta que la viste
+                listo(x != null, n)
+            }
         }
     }
 
     /** Al abrir ULTRON, una vez al día y sin estorbar */
     fun alAbrir(a: Activity) {
         if (!Ajustes.modulosVistos || !Ajustes.manualVisto || Ajustes.bloqueado || System.currentTimeMillis() - Ajustes.revisado < DIA || !hayInternet(a) || dePlay(a)) return
-        buscar(a) { _, n -> if (n != null && !a.isFinishing && Sistema.appVisible) preguntar(a, n) }
+        buscar(a) { _, n -> if (n != null && !a.isFinishing && !a.isDestroyed && Sistema.appVisible) preguntar(a, n) }
     }
 
     fun preguntar(a: Activity, n: Nueva) {
+        Ajustes.revisado = System.currentTimeMillis()
         AlertDialog.Builder(a).setTitle("Hay Ultron nuevo, ¿lo descargas?").setMessage("Versión ${n.version} · %.1f MB. Se instala encima y no se borra nada.".format(java.util.Locale.US, n.bytes / 1e6))
             .setPositiveButton("Descargar") { _, _ ->
                 try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(n.link))) } catch (_: ActivityNotFoundException) { Toast.makeText(a, "No encontré tu navegador.", Toast.LENGTH_LONG).show() }

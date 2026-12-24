@@ -1,4 +1,4 @@
-ULTRON Voz 7.4 (50) - CAMBIOS DESDE LA 7.3 (49)
+ULTRON Voz 7.4.1 (51) - CAMBIOS DESDE LA 7.3 (49)
 
 Cómo leerlo:
 - Las líneas con + son las nuevas. Lo viejo ya no aparece: se borró entero.
@@ -219,11 +219,12 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
  
 @@ línea 4
  
-+- **Versión actual:** 7.4 (versionCode 50): 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
++- **Versión actual:** 7.4.1 (versionCode 51): 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
  - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 @@ línea 54
  | 7.3 (49) | **Gráficos 3D** hechos en Blender (`ultron-voz/graficos/modelos/2-cuerpo`): Modo Entrenador con gimnasio, camino de metal con neón, candados 3D, 44 ejercicios con el mismo ULTRON y **Pulso Final ULTRON vs JARVIS**, que ya es un juego. Toda la app con botones, barras y tarjetas de metal (`Metal.kt`). **GRATIS y PRO** (skill `.claude/skills/ultron-models`): `Plan.kt`, `PlanActivity.kt`; el código de PRO va solo como huella. **2 servidores** en `ultron-voz/servidor/` (Cloudflare), todavía sin subir: faltan sus cuentas. Cerebro **Coder** solo para PRO. Voz principal: Ultron en español latino. |
 +| 7.4 (50) | **6 cerebros, de gama baja a alta** (skill `.claude/skills/ultron-6-cerebros`). Normales, en GRATIS y PRO: **Ligero** 1,117 MB, **Medio** 2,104 MB y **7B** 4,683 MB. De código, solo PRO: **Coder Ligero** 1,117 MB, **Coder Medio** 2,104 MB y **Coder 7B** 4,683 MB. Ninguno se descarga solo, uno en uso a la vez, y ULTRON dice cuál le conviene al cel según su RAM. Sin WiFi pregunta antes de gastar datos. Lo que ya estaba descargado se queda. **Módulos** (`Modulos.kt`, `ModulosActivity.kt`): "¿Qué quieres instalar?" la primera vez y en Ajustes. El Modo Entrenador con Pulso Final ahora es el módulo **Fuercitas** (8 MB, `ultron-voz/modulos/`) y el APK bajó de 15.4 a 7.5 MB. **Página de descarga** para Netlify (`ultron-descarga/`, se arma con `ultron-voz/netlify/arma.py`; skill `.claude/skills/ultron-netlify-descarga`) y aviso de versión nueva (`Actualiza.kt`), que nunca actualiza solo. A quien lo instala desde cero ya no le dice Sergio. |
++| 7.4.1 (51) | Arreglos de la 7.4: bajar otro cerebro ya no cambia el que está en uso; uno a medias de la 7.3 se puede seguir en un cel de 6 GB; si una descarga falla se puede borrar lo que llevas; botón Seguir en Módulos; "abre Fuercitas" y "usa el ligero" por voz. |
 +
 +### Falta probar en un cel de gama baja (3 a 4 GB de RAM)
 +- Que el Ligero y el Coder Ligero carguen sin que Android cierre ULTRON, y cuánto tardan en contestar.
@@ -233,7 +234,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +- En uno de 6 GB: lo mismo con el Medio y el Coder Medio.
 +- **Los 2 de 3B (Medio y Coder Medio) tienen licencia no comercial.** Hay que cambiarlos antes de cobrar PRO.
  
-@@ línea 83
+@@ línea 84
  - **Mi trabajo:** "hoy sí trabajé", "hoy no trabajé", "ayer sí trabajé", "¿cuánto voy a ganar esta semana?", "¿cuánto voy a ganar este mes?", "muéstrame mi gráfica", "ahora solo trabajo de lunes a viernes", "cambia mi ingreso a 600"
 +- **Cerebros sin internet:** "abre los cerebros", "descarga el cerebro ligero", "usa el coder medio", "borra el cerebro"
 +- **Módulos:** "abre los módulos", "instala Fuercitas", "borra Fuercitas"
@@ -242,8 +243,8 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 ===== CAMBIA: ultron-voz/app/build.gradle
 @@ línea 14
          targetSdk 34
-+        versionCode 50
-+        versionName '7.4'
++        versionCode 51
++        versionName '7.4.1'
      }
 
 ===== CAMBIA: ultron-voz/app/src/main/AndroidManifest.xml
@@ -318,17 +319,22 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +        val c = ctx.applicationContext
 +        Skills.hilo.execute {
 +            val x = publicada()
-+            Skills.main.post { if (x != null) Ajustes.revisado = System.currentTimeMillis(); listo(x != null, x?.takeIf { it.codigo > yo(c) }) }
++            Skills.main.post {
++                val n = x?.takeIf { it.codigo > yo(c) }
++                if (x != null && n == null) Ajustes.revisado = System.currentTimeMillis()      // si hay nueva, cuenta hasta que la viste
++                listo(x != null, n)
++            }
 +        }
 +    }
 +
 +    /** Al abrir ULTRON, una vez al día y sin estorbar */
 +    fun alAbrir(a: Activity) {
 +        if (!Ajustes.modulosVistos || !Ajustes.manualVisto || Ajustes.bloqueado || System.currentTimeMillis() - Ajustes.revisado < DIA || !hayInternet(a) || dePlay(a)) return
-+        buscar(a) { _, n -> if (n != null && !a.isFinishing && Sistema.appVisible) preguntar(a, n) }
++        buscar(a) { _, n -> if (n != null && !a.isFinishing && !a.isDestroyed && Sistema.appVisible) preguntar(a, n) }
 +    }
 +
 +    fun preguntar(a: Activity, n: Nueva) {
++        Ajustes.revisado = System.currentTimeMillis()
 +        AlertDialog.Builder(a).setTitle("Hay Ultron nuevo, ¿lo descargas?").setMessage("Versión ${n.version} · %.1f MB. Se instala encima y no se borra nada.".format(java.util.Locale.US, n.bytes / 1e6))
 +            .setPositiveButton("Descargar") { _, _ ->
 +                try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(n.link))) } catch (_: ActivityNotFoundException) { Toast.makeText(a, "No encontré tu navegador.", Toast.LENGTH_LONG).show() }
@@ -381,6 +387,10 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
      /** Tu nombre, para "No eres Sergio" */
 
 ===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
+@@ línea 37
+             estadoVoz.text = "Voz: " + when (Ajustes.codigoFish) { FISH_ULTRON -> "Ultron (Fish)"; FISH_GOJO -> "Gojo (Fish)"; else -> "Fish …${Ajustes.codigoFish.takeLast(6)}" } +
++                Keys.faltaVoz()
+         }
 @@ línea 46
          fun voz(nuevo: String): Boolean {
 +            if (Plan.pro && !Modulos.vozPro && nuevo != FISH_ULTRON) { Toast.makeText(this, "Te falta el módulo Voz rápida, Gojo y clonar voz.", Toast.LENGTH_LONG).show(); Modulos.abrir(this); return false }
@@ -389,6 +399,10 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
          Keys.ajustes(this)
 +        findViewById<Button>(R.id.btnModulos).setOnClickListener { startActivity(Intent(this, ModulosActivity::class.java)) }
  
+@@ línea 164
+         Sistema.appVisible = true
++        findViewById<TextView>(R.id.estadoVoz).let { it.text = it.text.toString().substringBefore('\n') + Keys.faltaVoz() }
+         pintarPermisos()
 
 ===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Avisos.kt
 @@ línea 16
@@ -461,12 +475,17 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +                        // Cada 8 MB ve si sigue el WiFi: nunca se pasa a tus datos sin permiso
 +                        if (van - mire > 8_000_000) { mire = van; if (!hayRed(ctx)) break }
                      }
-@@ línea 218
+@@ línea 214
+             if (d.digest().joinToString("") { "%02x".format(it) } != m.sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo de nuevo."); return }
++            // El que ya contestaba se queda en uso: bajar otro no lo cambia
++            if (Ajustes.cerebroUso.isEmpty()) CerebroLocal.enUso(ctx)?.let { Ajustes.cerebroUso = it.id }
+             if (!t.renameTo(CerebroLocal.archivo(ctx, m))) { fallar("No se pudo guardar. Intenta de nuevo."); return }
+@@ línea 220
                  Historial.repintar()
 +                val dice = "El ${m.nombre} está listo. " + if (CerebroLocal.enUso(ctx) == m) "Ya contesto sin internet." else "Para usarlo, en CEREBRO pícale Usar este."
 +                Skills.avisar(ctx, "Cerebro listo", dice)
                  Skills.alCallar { Comandos.responder(dice) }
-@@ línea 268
+@@ línea 270
          val pausa = PendingIntent.getService(this, 71, Intent(this, BajaCerebroService::class.java).setAction(PAUSAR), PendingIntent.FLAG_IMMUTABLE)
 +        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(BajaCerebro.estado(this)).setContentText("${BajaCerebro.cual.nombre} · ${BajaCerebro.cuanto(this)}")
              .setProgress(100, BajaCerebro.pct(this), false).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(abrir)
@@ -516,7 +535,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
  
 @@ línea 67
          val e = CerebroLocal.estado
-+        val clave = Modelo.values().joinToString { "${BajaCerebro.paso(this, it)}${BajaCerebro.porQueNo(this, it)}" } + "|$e|${CerebroLocal.cargado}|${CerebroLocal.trabajando}|${Plan.pro}|${BajaCerebro.ocupado}|${CerebroLocal.enUso(this)}|${BajaCerebro.hayWifi(this)}"
++        val clave = Modelo.values().joinToString { "${BajaCerebro.paso(this, it)}${BajaCerebro.porQueNo(this, it)}" } + "|$e|${CerebroLocal.cargado}|${CerebroLocal.trabajando}|${Plan.pro}|${BajaCerebro.ocupado}|${CerebroLocal.enUso(this)}|${BajaCerebro.hayWifi(this)}|${BajaCerebro.soloDatos(this)}"
          if (clave != pintado) { pintado = clave; armar() }
 @@ línea 71
              val p = BajaCerebro.paso(this, m)
@@ -586,7 +605,10 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +                botones("Pausar" to { BajaCerebro.pausar() }, "Cancelar" to { cancelar(m) })
              }
 +            Paso.PAUSADA -> { if (otro) texto(ESPERA, 14f, "#FFB74D"); if (otro) botones("Cancelar" to { cancelar(m) }) else botones("Seguir" to { bajar(m) }, "Cancelar" to { cancelar(m) }, fuerte = true) }
-+            Paso.FALLO -> if (no == null) botones("Intentar de nuevo" to { bajar(m) }, fuerte = true)
++            Paso.FALLO -> {
++                if (no == null) botones("Intentar de nuevo" to { bajar(m) }, fuerte = true)
++                if (BajaCerebro.bajado(this, m) > 0) botones("Borrar lo que llevas" to { cancelar(m) })
++            }
 +            Paso.NADA -> if (no != null) texto(no, 14f, "#FFB74D", arriba = 4) else if (otro) texto(ESPERA, 14f, "#FFB74D", arriba = 4) else botones("Descargar" to { bajar(m) }, fuerte = conviene)
 +            Paso.REVISANDO -> texto("Reviso que haya llegado completo.", 14f, "#CCCCCC")
              Paso.LISTO -> {
@@ -596,15 +618,15 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +                    if (CerebroLocal.cargado == m && e == CerebroLocal.Estado.LISTO && !CerebroLocal.trabajando) botones("Apagarlo" to { CerebroLocal.dormir() }, "Borrar" to { borrar(m) }) else botones("Borrar" to { borrar(m) })
 +                } else botones("Usar este" to { usar(m) }, "Borrar" to { borrar(m) }, fuerte = true)
              }
-@@ línea 157
+@@ línea 160
  
 +    private fun bajar(m: Modelo) = if (BajaCerebro.soloDatos(this)) conDatos(m) else BajaCerebro.empezar(this, m)
 +    private fun conDatos(m: Modelo) {
 +        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage(BajaCerebro.preguntaDatos(this, m))
 +            .setPositiveButton("Sí, con datos") { _, _ -> BajaCerebro.empezar(this, m, datos = true); pintar() }
 +            .setNegativeButton("Esperar el WiFi") { _, _ -> BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
-     }
- 
++    }
++
 +    private fun usar(m: Modelo) {
 +        if (CerebroLocal.pocaMemoria(this, m)) Toast.makeText(this, "Queda poca memoria libre. Cierra otras apps para que vaya más rápido.", Toast.LENGTH_LONG).show()
 +        cargando = m
@@ -613,15 +635,15 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +            if (!bien) Toast.makeText(applicationContext, "No se pudo prender. Cierra otras apps e intenta de nuevo.", Toast.LENGTH_LONG).show()
 +            if (!isFinishing) pintar()
 +        }
-+    }
-+
+     }
+ 
 +    private fun borrar(m: Modelo) {
 +        AlertDialog.Builder(this).setTitle("¿Borrar el ${m.nombre}?").setMessage("Se liberan ${m.gb}. Los demás se quedan.")
 +            .setPositiveButton("Borrar") { _, _ -> CerebroLocal.borrar(this, m); pintar() }.setNegativeButton("No", null).show()
 +    }
 +    private fun cancelar(m: Modelo) {
          AlertDialog.Builder(this).setTitle("¿Cancelar la descarga?").setMessage("Se borra lo que llevas. Para detenerla un rato, usa Pausar.")
-@@ línea 182
+@@ línea 185
      }
  }
 
@@ -669,19 +691,19 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +    fun archivo(ctx: Context, m: Modelo) = File(carpeta(ctx), m.archivo)
 +    fun instalado(ctx: Context, m: Modelo) = archivo(ctx, m).length() == m.bytes
 +    /** Los otros se quedan */
-+    fun borrar(ctx: Context, m: Modelo) { if (cargado == m) dormir(); archivo(ctx, m).delete(); if (Ajustes.cerebroUso == m.id) Ajustes.cerebroUso = "" }
++    fun borrar(ctx: Context, m: Modelo) { if (cargado == m || estado == Estado.CARGANDO) dormir(); archivo(ctx, m).delete(); if (Ajustes.cerebroUso == m.id) Ajustes.cerebroUso = "" }
  
      private fun memoria(ctx: Context) = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
 +    /** La RAM como la dice la caja: 3, 4, 6, 8… 0 = no se sabe */
 +    fun ram(ctx: Context) = memoria(ctx).totalMem.let { if (it <= 1) 0 else Math.ceil(it / 1_073_741_824.0).toInt() }
-+    /** null = este cel sí puede con ese. El que ya tenías descargado sigue como antes, aunque tu cel sea de 6. */
++    /** null = este cel sí puede con ese. El que ya tenías, completo o a medias, sigue como antes aunque tu cel sea de 6. */
 +    fun porQueNo(ctx: Context, m: Modelo): String? {
 +        if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return "Tu celular es de 32 bits y los cerebros solo funcionan en los de 64."
-+        val pide = if (instalado(ctx, m)) minOf(m.pide, 5_000_000_000L) else m.pide
++        val pide = if (instalado(ctx, m) || BajaCerebro.bajado(ctx, m) > 0) minOf(m.pide, 5_000_000_000L) else m.pide
 +        return if (memoria(ctx).totalMem in 2 until pide) "No te aguanta, we: ocupa un cel de ${m.cel} de RAM y el tuyo tiene ${ram(ctx)}." else null
      }
 +    /** El más grande que sí aguanta este cel. null = ninguno. */
-+    fun conviene(ctx: Context, coder: Boolean) = Modelo.values().filter { it.coder == coder && porQueNo(ctx, it) == null }.maxByOrNull { it.pide }
++    fun conviene(ctx: Context, coder: Boolean) = if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) null else memoria(ctx).totalMem.let { ram -> Modelo.values().filter { it.coder == coder && ram !in 2 until it.pide }.maxByOrNull { it.pide } }
      /** Va a ir apretado */
 +    fun pocaMemoria(ctx: Context, m: Modelo) = memoria(ctx).availMem < m.ocupa * 0.45e9
 +
@@ -719,7 +741,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 @@ línea 263
      private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
 +    private const val TAM = "(?:ligero|chico|chiquito|lento|medio|mediano|grande|7b|normal)"
-+    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|sin internet|del cel|del celular|de ultron|de codigo|para codigo|coder|$TAM))*|coder(?: $TAM)?|el de codigo|qwen(?: $TAM)?|normal (?:ligero|medio|7b))|(?:el|al) (?:local|normal))(?: por favor)?$"
++    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|sin internet|del cel|del celular|de ultron|de codigo|para codigo|coder|$TAM))*|coder(?: $TAM)?|el de codigo|qwen(?: $TAM)?|normal (?:ligero|medio|7b))|(?:el|al) (?:local|normal|ligero|medio|7b))(?: por favor)?$"
      private val BAJA = Regex("$YO(?:descarga|descargar|descargame|baja|bajar|bajame|instala|instalar|instalame) $EL")
      private val USA = Regex("$YO(?:usa|usar|carga|cargar|prende|activa|pon|ponme|cambia|cambiate|pasa|pasate|quiero) $EL")
 +    private val ABRE = Regex("$YO(?:abre|abreme|muestra|muestrame|ve|ver|como va|donde esta|donde estan) (?:(?:a|al|el|la|los|mis|en|panel|pantalla|descarga|de|del|6|seis) )*(?:cerebros?|cerebro local|modelos? local(?:es)?)$")
@@ -763,6 +785,10 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
      }
 
 ===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ línea 96
+ 
++    private val ENTRENADOR = Regex("^(?:oye )?(?:ultron )?(?:(?:abre|abreme|activa|pon|ponme|entra al?|inicia|quiero(?: el)?|usa) )?(?:el |mi )?(?:modo (?:entrenador|ejercicio|entrenamiento)|entrenador(?: personal)?|ritmo|fuercitas|pulso final)$|^(?:oye )?(?:ultron )?(?:quiero|vamos a|ponme a) (?:entrenar|hacer ejercicio)$")
+ 
 @@ línea 278
  
 +        // ----- "abre módulos", "instala Fuercitas", "borra Fuercitas" -----
@@ -935,6 +961,17 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +    fun loUltimo() = if (Modulos.vivo) platica.toList() else emptyList()
  
 
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Keys.kt
+@@ línea 24
+     const val SIN_FISH = "Sin key de Fish: usa la voz del celular"
++    /** Por qué suena la voz del celular, en otra línea. "" = suena la de Fish */
++    fun faltaVoz() = if (!Modulos.voz) "\nTe falta instalar Voz de Ultron en Módulos: suena la del celular" else if (Ajustes.keyFish.isEmpty()) "\n$SIN_FISH" else ""
+     class Una(val nombre: String, val voz: String, val de: () -> String, val guardar: (String) -> String?, val borrar: () -> Unit, val probar: (((String) -> Unit) -> Unit)?)
+@@ línea 69
+                 estado.text = "${u.nombre}: " + (if (k.isEmpty()) "✗ sin key" else "✓ con key") + if (nota.isNotEmpty()) "\n$nota" else ""
++                if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
+             }
+
 ===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
 @@ línea 78
          findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
@@ -1091,7 +1128,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +            { when (p) { Paso.LISTO -> Va.LISTO; Paso.NADA, Paso.FALLO -> Va.NADA; else -> Va.BAJANDO } }, { BajaCerebro.pct(this, m) }, { "${BajaCerebro.estado(this, m)} · ${BajaCerebro.cuanto(this, m)}" },
 +            { if (p == Paso.FALLO) BajaCerebro.estado(this, m) else CerebroLocal.porQueNo(this, m) ?: if (BajaCerebro.ocupado && BajaCerebro.cual != m) "Espera a que termine la otra descarga." else BajaCerebro.porQueNo(this, m).takeIf { it != Plan.ES_PRO } },
 +            { bajar(m) }, { quitar("¿Borrar el ${m.nombre}?", "Se liberan ${m.gb}. Lo demás se queda.") { CerebroLocal.borrar(this, m) } }, { quitar("¿Cancelar la descarga?", "Se borra lo que llevas. Para pausarla, entra a Ver los cerebros.") { BajaCerebro.cancelar(this, m) } },
-+            cabe = CerebroLocal.porQueNo(this, m) == null, extra = "Ver los ${if (coder) "3 de código" else "3 tamaños"}" to { startActivity(Intent(this, CerebroActivity::class.java)) })
++            cabe = CerebroLocal.porQueNo(this, m) == null, extra = if (p == Paso.PAUSADA) "Seguir" to { bajar(m) } else "Ver los ${if (coder) "3 de código" else "3 tamaños"}" to { startActivity(Intent(this, CerebroActivity::class.java)) })
 +    }
 +
 +    private fun bajar(m: Modelo) {
@@ -1123,7 +1160,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +
 +    private fun pintar() {
 +        val l = filas()
-+        val clave = "${Plan.pro}|$dijoNo|" + l.joinToString { "${it.id}${it.va()}${it.no()}${it.nuevo}${it.nombre}${it.para}" }
++        val clave = "${Plan.pro}|$dijoNo|" + l.joinToString { "${it.id}${it.va()}${it.no()}${it.nuevo}${it.nombre}${it.para}${it.extra?.first}" }
 +        if (clave != pintado) { pintado = clave; armar(l) }
 +        for (f in l) barras[f.id]?.let { (t, b) -> t.text = f.como(); b.progress = f.pct() }
 +    }
@@ -1141,7 +1178,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 +        if (primera) botones("LISTO" to { Ajustes.modulosVistos = true; finish() }, fuerte = true)
 +        else {
 +            texto("ULTRON ${Actualiza.version(this)}", 15f, "#999999", arriba = 22)
-+            botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
++            botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
 +        }
 +    }
 +
@@ -1287,7 +1324,7 @@ No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuerci
 ===== CAMBIA: ultron-voz/build-local.sh
 @@ línea 21
  cp -r app/src/main/res/* build/res/
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="50" android:versionName="7.4">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="51" android:versionName="7.4.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -A app/src/main/assets -I "$FW" -F build/sin_firmar.apk
 
 ===== NUEVO: ultron-voz/modulos/arma.py

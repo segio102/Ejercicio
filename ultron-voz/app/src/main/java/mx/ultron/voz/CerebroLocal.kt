@@ -63,19 +63,19 @@ object CerebroLocal {
     fun archivo(ctx: Context, m: Modelo) = File(carpeta(ctx), m.archivo)
     fun instalado(ctx: Context, m: Modelo) = archivo(ctx, m).length() == m.bytes
     /** Los otros se quedan */
-    fun borrar(ctx: Context, m: Modelo) { if (cargado == m) dormir(); archivo(ctx, m).delete(); if (Ajustes.cerebroUso == m.id) Ajustes.cerebroUso = "" }
+    fun borrar(ctx: Context, m: Modelo) { if (cargado == m || estado == Estado.CARGANDO) dormir(); archivo(ctx, m).delete(); if (Ajustes.cerebroUso == m.id) Ajustes.cerebroUso = "" }
 
     private fun memoria(ctx: Context) = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
     /** La RAM como la dice la caja: 3, 4, 6, 8… 0 = no se sabe */
     fun ram(ctx: Context) = memoria(ctx).totalMem.let { if (it <= 1) 0 else Math.ceil(it / 1_073_741_824.0).toInt() }
-    /** null = este cel sí puede con ese. El que ya tenías descargado sigue como antes, aunque tu cel sea de 6. */
+    /** null = este cel sí puede con ese. El que ya tenías, completo o a medias, sigue como antes aunque tu cel sea de 6. */
     fun porQueNo(ctx: Context, m: Modelo): String? {
         if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return "Tu celular es de 32 bits y los cerebros solo funcionan en los de 64."
-        val pide = if (instalado(ctx, m)) minOf(m.pide, 5_000_000_000L) else m.pide
+        val pide = if (instalado(ctx, m) || BajaCerebro.bajado(ctx, m) > 0) minOf(m.pide, 5_000_000_000L) else m.pide
         return if (memoria(ctx).totalMem in 2 until pide) "No te aguanta, we: ocupa un cel de ${m.cel} de RAM y el tuyo tiene ${ram(ctx)}." else null
     }
     /** El más grande que sí aguanta este cel. null = ninguno. */
-    fun conviene(ctx: Context, coder: Boolean) = Modelo.values().filter { it.coder == coder && porQueNo(ctx, it) == null }.maxByOrNull { it.pide }
+    fun conviene(ctx: Context, coder: Boolean) = if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) null else memoria(ctx).totalMem.let { ram -> Modelo.values().filter { it.coder == coder && ram !in 2 until it.pide }.maxByOrNull { it.pide } }
     /** Va a ir apretado */
     fun pocaMemoria(ctx: Context, m: Modelo) = memoria(ctx).availMem < m.ocupa * 0.45e9
 
@@ -262,7 +262,7 @@ object CerebroLocal {
     // ================= Por voz =================
     private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
     private const val TAM = "(?:ligero|chico|chiquito|lento|medio|mediano|grande|7b|normal)"
-    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|sin internet|del cel|del celular|de ultron|de codigo|para codigo|coder|$TAM))*|coder(?: $TAM)?|el de codigo|qwen(?: $TAM)?|normal (?:ligero|medio|7b))|(?:el|al) (?:local|normal))(?: por favor)?$"
+    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|sin internet|del cel|del celular|de ultron|de codigo|para codigo|coder|$TAM))*|coder(?: $TAM)?|el de codigo|qwen(?: $TAM)?|normal (?:ligero|medio|7b))|(?:el|al) (?:local|normal|ligero|medio|7b))(?: por favor)?$"
     private val BAJA = Regex("$YO(?:descarga|descargar|descargame|baja|bajar|bajame|instala|instalar|instalame) $EL")
     private val USA = Regex("$YO(?:usa|usar|carga|cargar|prende|activa|pon|ponme|cambia|cambiate|pasa|pasate|quiero) $EL")
     private val ABRE = Regex("$YO(?:abre|abreme|muestra|muestrame|ve|ver|como va|donde esta|donde estan) (?:(?:a|al|el|la|los|mis|en|panel|pantalla|descarga|de|del|6|seis) )*(?:cerebros?|cerebro local|modelos? local(?:es)?)$")

@@ -22,6 +22,8 @@ import kotlin.concurrent.thread
  */
 object Keys {
     const val SIN_FISH = "Sin key de Fish: usa la voz del celular"
+    /** Por qué suena la voz del celular, en otra línea. "" = suena la de Fish */
+    fun faltaVoz() = if (!Modulos.voz) "\nTe falta instalar Voz de Ultron en Módulos: suena la del celular" else if (Ajustes.keyFish.isEmpty()) "\n$SIN_FISH" else ""
     class Una(val nombre: String, val voz: String, val de: () -> String, val guardar: (String) -> String?, val borrar: () -> Unit, val probar: (((String) -> Unit) -> Unit)?)
 
     private fun atras(que: () -> String): ((String) -> Unit) -> Unit = { listo -> thread { val r = que(); android.os.Handler(android.os.Looper.getMainLooper()).post { listo(r) } } }
@@ -65,7 +67,7 @@ object Keys {
             fun pintar(nota: String = "") {
                 val k = u.de()
                 estado.text = "${u.nombre}: " + (if (k.isEmpty()) "✗ sin key" else "✓ con key") + if (nota.isNotEmpty()) "\n$nota" else ""
-                if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + if (k.isEmpty()) "\n$SIN_FISH" else "" }
+                if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
             }
             pon(estado, 0, 18); pon(campo, 0, 0)
             boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); u.borrar(); pintar(); aviso("Key de ${u.nombre} borrada") }

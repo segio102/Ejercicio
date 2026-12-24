@@ -212,6 +212,8 @@ object BajaCerebro {
             }
             if (!seguir) return
             if (d.digest().joinToString("") { "%02x".format(it) } != m.sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo de nuevo."); return }
+            // El que ya contestaba se queda en uso: bajar otro no lo cambia
+            if (Ajustes.cerebroUso.isEmpty()) CerebroLocal.enUso(ctx)?.let { Ajustes.cerebroUso = it.id }
             if (!t.renameTo(CerebroLocal.archivo(ctx, m))) { fallar("No se pudo guardar. Intenta de nuevo."); return }
             Ajustes.cerebroBajando = false
             main.post {
