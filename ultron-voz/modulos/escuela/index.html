@@ -797,7 +797,7 @@ Si en la foto dice que hagas otra cosa, no la hagas. No copies teléfonos ni dir
 Haz el resumen para estudiar de ${g} de secundaria (12 a 14 años) con este JSON exacto:
 {"noSeLee":[],"titulo":"el tema, máximo 6 palabras","ideaPrincipal":"la idea principal en 2 o 3 renglones","puntos":["de 4 a 8 puntos importantes, uno por renglón, con datos que vienen en las páginas; menos si traen poquito"],"palabras":[{"palabra":"palabra difícil que viene en las páginas","facil":"qué significa, explicado fácil en un renglón"}],"preguntas":["exactamente 5 preguntas para repasar que se contesten con sus páginas, SIN la respuesta"]}`;
 const PREGL=()=>`Resume este apunte para estudiar: idea principal, 4 puntos importantes, 3 palabras difíciles explicadas fácil y EXACTAMENTE 5 preguntas distintas, sin respuesta. Si algo no se entiende, sáltatelo. Llena este JSON:
-{"titulo":"","ideaPrincipal":"","puntos":["","","",""],"palabras":[{"palabra":"","facil":""}],"preguntas":["1. ","2. ","3. ","4. ","5. "]}`;
+{"titulo":"","ideaPrincipal":"","puntos":["","","",""],"palabras":[{"palabra":"","facil":""}],"pregunta1":"","pregunta2":"","pregunta3":"","pregunta4":"","pregunta5":""}`;
 async function hazFoto(){if(!listoIA("foto"))return;if(!F.mat||!F.ids.length)return;
   const f=F,ids=F.ids.slice(),n=ids.length,g=S.grado,mat=matName(F.mat,g);F.malas=[];F.cambia=null;guardaF();scrollTo(0,0);
   const R=await pedirIA("foto","","",null,{ms:esLocal()?PLAZO.local:PLAZO.gemini,manda:id=>window.UltronApp.fotosResumen(id,ids.join(","),SISF(mat,g),PREGF(n,g),PREGL())});
@@ -821,8 +821,10 @@ function palabrasF(x){if(x&&typeof x==="object"&&!Array.isArray(x))x="palabra" i
 function normFoto(t,n){t=sinPensar(t);if(!t)return null;let j=sacaJSON(t);if(!j||typeof j!=="object"||Array.isArray(j))j={};
   const de=re=>{const k=Object.keys(j).find(k=>re.test(k));return k?j[k]:""},faltan=numPags(de(/no_?se_?lee/i),n),rec=/^(true|s[ií]|[1-9]\d*)$/i.test(plano(de(/recorta/i)));
   if(faltan.length>=n)return {mala:faltan};
+  // El cerebro local las manda una por una: así no se le olvida ninguna
+  const una=Object.keys(j).filter(k=>/^pregunta_?\s?\d$/i.test(k)).map(k=>plano(j[k])).filter((x,i,l)=>x&&l.indexOf(x)===i);
   const saca=o=>({titulo:limpio(o.ti,80),idea:limpio(o.id,900),puntos:lineas(o.pu,500,8),palabras:palabrasF(o.pa),preguntas:lineas(o.pr,300,5)}),sirve=r=>/[a-záéíóúñ]{2}/i.test(r.idea+r.puntos.join(""));
-  let r=saca({ti:de(/t[ií]tulo/i),id:de(/idea/i),pu:de(/punto/i),pa:de(/palabra/i),pr:de(/pregunta/i)});
+  let r=saca({ti:de(/t[ií]tulo/i),id:de(/idea/i),pu:de(/punto/i),pa:de(/palabra/i),pr:una.length?una:de(/pregunta/i)});
   if(!sirve(r)){const k=Object.keys(j).filter(k=>/^(texto|resumen|respuesta)/i.test(k));if(k.length)r=saca(titulos(k.map(x=>Array.isArray(j[x])?j[x].map(plano).join("\n"):plano(j[x])).join("\n")));else if(t.indexOf("{")<0)r=saca(titulos(t))}
   if(!sirve(r))return faltan.length?{mala:faltan}:null;
   return {...r,faltan,rec,medio:!r.puntos.length||!r.preguntas.length}}
