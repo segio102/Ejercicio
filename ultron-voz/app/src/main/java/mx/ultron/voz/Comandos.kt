@@ -192,7 +192,11 @@ object Comandos {
         esperandoComando = false
         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
         if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado. Ingresa tu PIN."); return }
+        // El código de PRO: se revisa aparte y en el chat queda tapado
+        if (!Plan.revisar(c, t) { atender(ctx, c, t) }) atender(ctx, c, t)
+    }
 
+    private fun atender(ctx: Context, c: String, t: String) {
         // ¿Contestando "¿Cuál?"?
         val cual = elegirResp
         if (cual != null) {
@@ -222,6 +226,12 @@ object Comandos {
             val op = Cuestionario.opcionDicha(c)
             if (op >= 0) { Historial.agregar("user", t, local = true); responder(Cuestionario.contestar(op)); return }
             if (c.matches(QUIZ_FIN)) { Historial.agregar("user", t, local = true); Cuestionario.cancelar(); responder("Cuestionario terminado."); return }
+        }
+        // "mi plan", "cuántas preguntas me quedan"
+        Plan.orden(ctx, c)?.let { Historial.agregar("user", t, local = true); responder(it); return }
+        if (!Plan.comando(c)) {
+            if (!Nvidia.pegoKey(t)) { Historial.agregar("user", t, local = true); responder(Plan.SIN_COMANDOS) }
+            return
         }
         if (ejecutar(ctx, c, t)) return
         // Reglas rápidas (hola, quién eres, cuentas): al instante, sin IA
@@ -888,7 +898,7 @@ object Comandos {
     private fun antiRoboVoz(ctx: Context, c: String, usuario: () -> Unit): Boolean {
         val t = c.removePrefix("ultron ").trim()
         when {
-            t.matches(Regex("^(probar|prueba|prueba la|probar la) alarma( del anti ?robo)?$")) -> {
+            t.matches(Regex("^(probar|prueba|prueba la|probar la) alarma( del anti ?rr?obo)?$")) -> {
                 usuario(); responder("Prueba de alarma, 5 segundos."); AntiRobo.sonar(ctx, 5)
             }
             t.matches(Regex("^(probar|prueba|prueba el|probar el) bloqueo$")) -> {
@@ -910,16 +920,16 @@ object Comandos {
             t.matches(Regex("^(cambiar|cambia|cambiame) (mi |la )?frase( de bloqueo)?$")) -> {
                 usuario(); cambiarFrase(desbloqueo = false)
             }
-            t.matches(Regex("^(cambiar|cambiame) (mi |la )?alarma( del anti ?robo)?$|^cambia (mi |la )?alarma del anti ?robo$")) -> {
+            t.matches(Regex("^(cambiar|cambiame) (mi |la )?alarma( del anti ?rr?obo)?$|^cambia (mi |la )?alarma del anti ?rr?obo$")) -> {
                 usuario(); responder("Elige tu audio: tu voz, una sirena u otro."); abrirAntiRobo(ctx, elegirAlarma = true)
             }
-            t.matches(Regex("^(activa|activar|prende|prender|enciende) (el |mi )?anti ?robo$")) -> {
+            t.matches(Regex("^(activa|activar|prende|prender|enciende) (el |mi )?anti ?rr?obo$")) -> {
                 usuario()
                 val falta = faltaAntiRobo()
                 if (falta != null) { responder("Para activar el Anti-Robo falta $falta. Abriendo Ajustes."); abrirAntiRobo(ctx) }
                 else { AntiRobo.activar(ctx); responder("Anti-Robo activado. Si te roban, manda ${Ajustes.fraseBloqueo} desde tu número de confianza.") }
             }
-            t.matches(Regex("^(configura|configurar|configurame) (el |mi )?anti ?robo$")) -> {
+            t.matches(Regex("^(configura|configurar|configurame) (el |mi )?anti ?rr?obo$")) -> {
                 usuario()
                 val falta = faltaAntiRobo()
                 responder(if (falta == null) "La configuración está completa. Ahí puedes cambiar tus frases y tu alarma." else "Falta $falta. También puedes cambiar tus frases y tu alarma.")
@@ -1082,6 +1092,7 @@ object Comandos {
             usuario()
             if (!Cerebro.puedeCuestionario) { responder(Cerebro.falta("Groq")); return true }
             if (!hayInternet(ctx)) { responder(SIN_INTERNET); return true }
+            if (Plan.sinPreguntas) { responder(Plan.yaNoHay()); return true }
             responder("Preparando 5 preguntas de $tema. Un momento.")
             Cuestionario.generarCuestionario(ctx, tema) { primera ->
                 if (primera == null) responder("No se pudo crear el cuestionario. Intenta de nuevo.")

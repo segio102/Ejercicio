@@ -138,8 +138,10 @@ class EntrenadorActivity : Activity() {
         @JavascriptInterface fun callar() = runOnUiThread { Voz.parar() }
         @JavascriptInterface fun salir() = runOnUiThread { finish() }
         /** Una comida: la foto la ve Gemini con la key que ya está en Ajustes. La página nunca recibe la key. */
-        @JavascriptInterface fun hayGemini() = Gemini.hay
+        @JavascriptInterface fun hayGemini() = Gemini.hay && Plan.pro
+        @JavascriptInterface fun esPro() = Plan.pro
         @JavascriptInterface fun verComida(id: Int, base64: String) {
+            if (!Plan.pro) return
             val foto = try { Base64.decode(base64, Base64.DEFAULT) } catch (_: IllegalArgumentException) { return }
             Skills.hilo.execute {
                 val (codigo, t) = try { 200 to Gemini.pensar(COMIDA, emptyList(), "¿Qué comida es y cuánto aporta? Devuelve solo el JSON.", maximo = 3000, foto = foto).texto.replace(Regex("^```\\w*|```$"), "").trim() }

@@ -64,9 +64,11 @@ object Red {
     }
 
     /** POST JSON. Devuelve código HTTP y cuerpo como bytes (para audio). */
-    fun postBytes(url: String, headers: Map<String, String>, json: String): Pair<Int, ByteArray> {
+    fun postBytes(url: String, headers: Map<String, String>, json: String, espera: Int = 60000): Pair<Int, ByteArray> {
         val c = abrir(url, "POST", headers)
+        c.readTimeout = espera
         try {
+            c.instanceFollowRedirects = false      // la key no va a otro lado
             c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }

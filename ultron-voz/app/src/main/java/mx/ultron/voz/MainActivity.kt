@@ -56,17 +56,25 @@ class MainActivity : Activity() {
         ojo = findViewById(R.id.ojo)
         puntito = findViewById(R.id.puntitoCerebro)
         btnCerebro = findViewById(R.id.btnCerebro)
-        btnCerebro.setOnClickListener { startActivity(Intent(this, CerebroActivity::class.java)) }
+        // Cada botón es un comando del plan GRATIS. PRO no cuenta.
+        fun abre(b: Int, c: Class<*>) = findViewById<Button>(b).setOnClickListener { if (Plan.comando()) startActivity(Intent(this, c)) else Comandos.responder(Plan.SIN_COMANDOS) }
+        abre(R.id.btnCerebro, CerebroActivity::class.java)
+        findViewById<Button>(R.id.btnPlan).setOnClickListener { startActivity(Intent(this, PlanActivity::class.java)) }
+        Metal.barra(findViewById(R.id.barraArriba), true)
+        Metal.barra(findViewById(R.id.barraAbajo), false)
+        Metal.ranura(entrada)
+        Metal.letras(findViewById(R.id.titulo))
 
         findViewById<Button>(R.id.btnEnviar).setOnClickListener { enviar() }
         findViewById<Button>(R.id.btnFoto).setOnClickListener {
+            if (!Plan.pro) { Comandos.responder("${Plan.ES_PRO} Las fotos no vienen en GRATIS."); return@setOnClickListener }
             if (!Galeria.escoger(this, ChatMedia.PEDIR_FOTO)) Toast.makeText(this, "No encontré tu galería.", Toast.LENGTH_SHORT).show()
         }
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
-        findViewById<Button>(R.id.btnNegocio).setOnClickListener { startActivity(Intent(this, NegocioActivity::class.java)) }
-        findViewById<Button>(R.id.btnEntrenador).setOnClickListener { startActivity(Intent(this, EntrenadorActivity::class.java)) }
+        abre(R.id.btnNegocio, NegocioActivity::class.java)
+        abre(R.id.btnEntrenador, EntrenadorActivity::class.java)
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
         // Primera vez: el Manual va antes que todo
         if (!Ajustes.manualVisto) startActivity(Intent(this, ManualActivity::class.java))
@@ -134,7 +142,12 @@ class MainActivity : Activity() {
         BajaCerebro.retomar(this)
         CerebroLocal.alEscribir = { pintarParcial() }
         Hogar.alAbrir(this)
+        entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) Plan.alAbrir(this) }, 900)
+        entrada.postDelayed(anuncioR, 4000)
     }
+
+    /** GRATIS: 1 anuncio cada 5 preguntas, cuando ya acabó de contestar */
+    private val anuncioR = object : Runnable { override fun run() { if (Plan.pro) return; Plan.tocaAnuncio(this@MainActivity); if (Sistema.appVisible) entrada.postDelayed(this, 3000) } }
 
     /** El botón CEREBRO dice cómo va su descarga */
     private val cerebroR = Runnable { pintarCerebro() }
@@ -153,7 +166,7 @@ class MainActivity : Activity() {
 
     /** Lo que va escribiendo el cerebro del cel */
     private fun pintarParcial() {
-        pensando?.text = CerebroLocal.parcial.ifEmpty { "Pensando…" }
+        pensando?.text = CerebroLocal.parcial.ifEmpty { Plan.PENSANDO }
         scroll.post { scroll.scrollTo(0, mensajes.height) }
     }
 
@@ -175,6 +188,7 @@ class MainActivity : Activity() {
         Sistema.appVisible = false
         CerebroLocal.alEscribir = null
         btnCerebro.removeCallbacks(cerebroR)
+        entrada.removeCallbacks(anuncioR)
         if (Entrega.pantalla === this) Entrega.pantalla = null
         media.diseno.pausar()
         try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
@@ -227,6 +241,7 @@ class MainActivity : Activity() {
     private fun pintar() {
         pintarPuntito()
         pintarCerebro()
+        findViewById<Button>(R.id.btnPlan).text = Plan.nombre
         findViewById<Button>(R.id.btnNegocio).apply {
             text = if (Negocio.activo) "NEGOCIO ${Negocio.porciento()}%" else "MODO NEGOCIO"
             backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(if (Negocio.activo) "#FF1A1A" else "#330000"))
@@ -253,7 +268,7 @@ class MainActivity : Activity() {
                 setOnClickListener { Voz.decir(m.leer) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
-        pensando = if (Historial.pensando) burbuja(CerebroLocal.parcial.ifEmpty { "Pensando…" }, false) else null
+        pensando = if (Historial.pensando) burbuja(CerebroLocal.parcial.ifEmpty { Plan.PENSANDO }, false) else null
         Historial.trabajando?.let { mensajes.addView(media.esperando(it)) }
         scroll.post { scroll.smoothScrollTo(0, mensajes.height) }      // fullScroll le quitaba el foco a lo que escribes
     }

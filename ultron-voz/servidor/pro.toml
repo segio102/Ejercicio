@@ -1,0 +1,30 @@
+# Servidor PRO. Se sube solo a este Worker: nunca lo mezcles con el GRATIS.
+name = "ultron-pro"
+main = "ultron.js"
+compatibility_date = "2026-12-01"
+triggers = { crons = ["0 9 * * *"] }
+
+[vars]
+PLAN = "pro"
+FISH_MODEL = "s3-pro"
+FISH_MODEL_RESPALDO = "s3-pro-free"
+LIMITE_PREGUNTAS_DIA = "ilimitado"
+LIMITE_COMANDOS_DIA = "ilimitado"
+LIMITE_AUDIOS_DIA = "ilimitado"
+RETRASO_SEGUNDOS = "0"
+ANUNCIOS = "no"
+MODELO_CODIGO = "si"
+# Entre todos los PRO juntos, para que nunca te llegue una cuenta de sorpresa
+TOPE_TODOS_DIA = "2000"
+ULTRON_VOICE_ID = "ff105709250048efa71c536cfe112bc4"
+GOJO_VOICE_ID = "4659ee01c0be46dfa77e4148a7c3607d"
+# El cerebro medio: Sonnet ($40 / $200 pesos por millón)
+CEREBRO_MODEL = "claude-sonnet-5-6"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ultron-pro"
+database_id = "PON-AQUI-EL-ID"
+
+# Secretos (Settings > Variables and Secrets > Secret). Nunca aquí:
+#   FISH_API_KEY, CEREBRO_API_KEY, TAVILY_API_KEY, CODIGO_PRO (tu código de PRO)

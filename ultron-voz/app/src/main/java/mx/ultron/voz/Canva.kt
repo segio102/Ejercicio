@@ -238,7 +238,7 @@ object Canva {
         if (q.tipo == Tipo.LOGO || q.tipo == Tipo.MENU) { fin(base); return }      // nombre y precios: tal como los dijiste
         Historial.trabajando = "Preparando tu diseño…"
         main.postDelayed({ fin(base) }, PACIENCIA_MS)
-        Cerebro.simple(ctx, SISTEMA, "Diseño: ${q.tipo!!.nombre}. " + (if (q.exacto) "El título ya está: \"${base.titulo}\". " else "") + "Anuncio de: ${bonito(q.tema)}") { r -> fin(r?.let { leer(it, q, base) } ?: base) }
+        Cerebro.simple(ctx, SISTEMA, "Diseño: ${q.tipo!!.nombre}. " + (if (q.exacto) "El título ya está: \"${base.titulo}\". " else "") + "Anuncio de: ${bonito(q.tema)}") { r -> if (r != null) Plan.contesto(); fin(r?.let { leer(it, q, base) } ?: base) }
     }
 
     /** Sin cerebro: solo lo que tú dijiste, sin agregar nada que no sepa */

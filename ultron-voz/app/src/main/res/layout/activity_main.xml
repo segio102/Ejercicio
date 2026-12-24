@@ -10,6 +10,7 @@
     android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/barraArriba"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:background="#0A0000"
@@ -19,6 +20,7 @@
         android:paddingEnd="8dp">
 
         <TextView
+            android:id="@+id/titulo"
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
@@ -155,6 +157,25 @@
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
             android:textSize="13sp" />
+
+        <!-- GRATIS o PRO: abre tu plan -->
+        <Button
+            android:id="@+id/btnPlan"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="2dp"
+            android:backgroundTint="#FF1A1A"
+            android:contentDescription="Tu plan"
+            android:minWidth="0dp"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="GRATIS"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold" />
     </FrameLayout>
 
     <ScrollView
@@ -173,6 +194,7 @@
     </ScrollView>
 
     <LinearLayout
+        android:id="@+id/barraAbajo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#0A0000"

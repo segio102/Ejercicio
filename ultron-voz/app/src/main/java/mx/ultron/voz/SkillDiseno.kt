@@ -90,7 +90,7 @@ object SkillDiseno {
 
     /** En modo diseñador, lo que no fue comando también es para el diseñador */
     fun libre(ctx: Context, t: String): Boolean {
-        if (!modo || !Ajustes.skillDiseno) return false
+        if (!modo || !Ajustes.skillDiseno || !Plan.pro) return false
         Historial.agregar("user", t, local = true)
         val c = normalizar(t)
         val hecho = ultimo()
@@ -100,6 +100,7 @@ object SkillDiseno {
 
     private fun si(hacer: () -> Unit) = when {
         !Ajustes.skillDiseno -> Comandos.responder(OFF)
+        !Plan.pro -> Comandos.responder("${Plan.ES_PRO} El modo diseñador no viene en GRATIS.")
         Historial.trabajando != null -> Comandos.responder(ESPERA)
         else -> hacer()
     }

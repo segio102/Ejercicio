@@ -175,15 +175,17 @@ object Nvidia {
     /** "Hazme el código y explícame cómo funciona": el código es de NVIDIA y la explicación de Groq o Gemini */
     fun losDos(t: String) = haz(t) && Y_EXPLICA.containsMatchIn(normalizar(t))
 
+    /** Pegaste tu key en el chat: se guarda, queda tapada y no se le manda a nadie */
+    fun pegoKey(t: String): Boolean {
+        val k = FORMA.find(t) ?: return false
+        Historial.agregar("user", t.replace(FORMA) { m -> tapada(m.value) }, local = true)
+        Comandos.responder(guardar(k.value) ?: "Listo. Key guardada.")
+        keyNueva()
+        return true
+    }
+
     /** true = se encarga de aquí. false = que siga Groq → Gemini → Tavily. [manda] = lo que lee NVIDIA, si trae un archivo tuyo pegado. */
     fun atender(ctx: Context, t: String, manda: String, q: Cerebro.Pide): Boolean {
-        // Pegaste tu key en el chat: se guarda y no se le manda a nadie
-        FORMA.find(t)?.let { k ->
-            Historial.agregar("user", t.replace(FORMA) { m -> tapada(m.value) }, local = true)
-            Comandos.responder(guardar(k.value) ?: "Listo. Key guardada.")
-            keyNueva()
-            return true
-        }
         if (sinRed(ctx)) { if (!Cerebro.local(ctx, t, manda, q) { aPausa(ctx, t) }) pausar(t); return true }
         if (q != Cerebro.Pide.CODIGO || !puede(ctx)) return false
         val c = ctx.applicationContext

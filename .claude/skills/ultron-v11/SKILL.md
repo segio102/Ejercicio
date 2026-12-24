@@ -60,6 +60,8 @@ Una abajo de otra, mismo diseño, en este orden: NVIDIA, Groq, Gemini, Tavily, F
 
 ## 7. Modo Entrenador + Ritmo
 - Botón "🏋️ MODO ENTRENADOR" en la principal.
+- Todo en 3D realista: las fotos se hacen con Blender en `ultron-voz/graficos/modelos/2-cuerpo` y se pasan a la app con `exporta.py`. Nada de dibujos planos.
+- **Pulso Final = ULTRON vs JARVIS** (`pulsoFinal()` en `assets/ritmo/index.html`), un juego de picar rápido. APOSTAR CON MEMO se queda aparte. Azul solo para JARVIS.
 - Lecciones guardadas, timer, +30 puntos, racha y recuperación sin puntos.
 - Keys: `mem`, `ritmo-lecciones-guardadas`, `ritmo-recuperacion`.
 - La mascota es ULTRON, negro, rojo y metal. No regresar al tigre.

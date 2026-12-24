@@ -19,7 +19,7 @@ object Limpieza {
         // Keys de servicios que ya no existen
         if (!Ajustes.llavesLimpias) {
             Ajustes.llavesLimpias = true
-            Skills.hilo.execute { Llaves.soloEstas(listOf(Nvidia.ID, Gemini.ID, Tavily.ID, Cloudflare.CUENTA) + SkillsAjustes.IDS) }
+            Skills.hilo.execute { Llaves.soloEstas(listOf(Nvidia.ID, Gemini.ID, Tavily.ID, Cloudflare.CUENTA, Plan.LLAVE, Servidor.PASE) + SkillsAjustes.IDS) }
         }
         if (Ajustes.viejosPreguntado) return
         Skills.hilo.execute {

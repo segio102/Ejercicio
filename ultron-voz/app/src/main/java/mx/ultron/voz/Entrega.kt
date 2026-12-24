@@ -67,6 +67,7 @@ object Entrega {
         if (Archivos.pideGuardar(t)) ultimo()?.let { u -> usuario(t); guardarConVoz(c, t, u); return true }
         pideDame(t)?.let { return dame(c, t, it) }
         val a = Archivos.pideAbrir(t) ?: return false
+        if (!Plan.pro) { usuario(t); Comandos.responder("${Plan.ES_PRO} Abrir archivos no viene en GRATIS."); return true }
         abrir(c, t, a)
         return true
     }

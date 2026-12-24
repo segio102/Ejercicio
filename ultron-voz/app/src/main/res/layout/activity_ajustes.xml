@@ -55,13 +55,22 @@
         <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />
-            <TextView android:id="@+id/estadoVoz" style="@style/Etiqueta" android:text="Voz: Gojo (Fish)" />
+            <TextView android:id="@+id/estadoVoz" style="@style/Etiqueta" android:text="Voz: Ultron (Fish)" />
 
-            <TextView style="@style/Etiqueta" android:text="Código de voz Fish (opcional)" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <Button android:id="@+id/btnVozUltron" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:backgroundTint="#FF1A1A" android:text="ULTRON" android:textColor="#FFFFFF" />
+                <Button android:id="@+id/btnVozGojo" android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1" android:backgroundTint="#330000" android:text="GOJO · PRO" android:textColor="#FFFFFF" />
+            </LinearLayout>
+
+            <TextView style="@style/Etiqueta" android:text="Otra voz de Fish, o la tuya (PRO)" />
             <EditText
                 android:id="@+id/codigoFish"
                 style="@style/Caja"
-                android:hint="Vacío = Gojo"
+                android:hint="Vacío = Ultron. Aquí va tu voz clonada"
                 android:inputType="text|textNoSuggestions" />
             <Button android:id="@+id/btnGuardarCodigo" style="@style/BotonSec" android:text="Guardar código de voz" />
 

@@ -1,55 +1,79 @@
 ---
 name: ultron-models
-description: Acceso a modelos de ULTRON. Usar cuando el usuario pida descargar, cambiar o usar el cerebro local, el modelo normal o el de código, o la voz de Fish Audio. Incluye descarga del cerebro local sin internet, selección de modelos y acceso a Fish Audio para voz de Gojo.
+description: ULTRON con 2 servidores GRATIS y PRO, voz de Ultron, modelo gratis, anuncios, pagos y costos. Usar cuando el usuario pida cerebro local, modelos lentos o de código, Fish Audio, servidor gratis o PRO, límites, retraso, Play Store, AdMob, tarjeta de débito o cuánto le van a pagar.
 ---
 
-# ULTRON - ACCESO A MODELOS
+# ULTRON - GRATIS y PRO, 2 servidores
 
-## 1. Cerebro local (sin internet)
-**Reglas**
-- Siempre verificar que haya WiFi antes de descargar. Sin WiFi no se descarga; con datos móviles tampoco.
-- El cerebro NO se descarga picándole al título "CEREBRO". Se descarga solo cuando hay WiFi.
-- No cerrar la app mientras descarga. Mantener la pantalla prendida y el cargador conectado.
+## Regla principal
+- Solo hay 2 planes: **GRATIS y PRO**. No hay PRO+.
+- Hay 2 servidores separados. Nunca mezclarlos.
+- La key nunca va en la app. Solo va en los servidores.
+- Los amigos entran sin key.
+- Nunca pedir key, contraseña ni tarjeta en el chat.
+- **El código de PRO no se escribe aquí ni en ningún archivo**: este repo es público. En la app va solo su huella (`Plan.kt`) y en el servidor PRO va como secreto `CODIGO_PRO`. Quien sepa el código tiene PRO gratis.
 
-**Pasos**
-1. Conectar el celular al WiFi.
-2. En ULTRON, tocar el botón CEREBRO.
-3. Si dice "Buscando WiFi", pulsar "Reconexión de WiFi y datos".
-4. Esperar a que cambie de "No descargado" a "Descargando... %".
-5. Al terminar, pulsar "Cargar".
+## 1. Servidor GRATIS
+- **10 preguntas al día** al cerebro rentado, **100 comandos** (botón, voz, buscar, cambiar modelo) y **5 audios de Ultron**.
+- **Con anuncios:** 1 al abrir, 1 cada 5 preguntas. 1 anuncio = 1 pregunta extra, máximo 2 al día.
+- **Respuesta con retraso:** 5 a 8 segundos aunque ya esté lista. Mensaje: "ULTRON está pensando..."
+- Voz solo con `s3-pro-free` ($0), solo Ultron en español.
+- Cerebro rentado barato: Haiku, $2 / $10 pesos por millón.
+- Cerebro local: solo el Normal. **Sin modelo de código:** "Eso es PRO, we."
+- Sin memoria, sin internet en vivo, sin PDFs ni fotos.
+- Callarlo, llamar, apagar alarmas y el Anti-Robo nunca se frenan.
 
-**Cuándo contesta:** sin internet, sin keys, o si todas las keys fallaron. Con internet contestan las keys (skill `ultron-v11`). No se pregunta quién contesta.
+## 2. Servidor PRO - $49 pesos al mes
+- Preguntas, comandos y audios **ilimitados**, sin anuncios y al instante.
+- Voz `s3-pro`; respaldo invisible `s3-pro-free`. Voces: Ultron, Gojo y la tuya clonada.
+- Cerebro rentado medio: Sonnet, $40 / $200 pesos por millón.
+- Cerebro local: Normal (`Qwen2.5-7B-Instruct`) y **Coder** (`Qwen2.5-Coder-7B`), ~4.68 GB cada uno.
+- Con memoria, internet en vivo con Tavily, fotos y archivos.
 
-## 2. Modelos
-| Modelo | Archivo | Para qué |
+## 3. Voz Fish Audio
+- Principal: "Ultron (Español Lat)", `ff105709250048efa71c536cfe112bc4`. Secundaria PRO: Gojo, `4659ee01c0be46dfa77e4148a7c3607d`. Otra: el id de `fish.audio/m/<id>`.
+- Keys: `fish.audio/app/api-keys` y, solo en PRO, Tavily.
+- Voz de pago: $15 USD por millón de letras (bytes), como $0.09 pesos una respuesta corta. `s3-pro-free` es de uso justo y para pruebas: con mucha gente puede ir lenta o frenarse.
+- Sin Fish: la voz del celular, no bloquear.
+
+## 4. Pagos
+**PRO en Play Store.** De $49, Google se queda 15% ($7.35) y llegan $41.65. Faltan impuestos.
+
+| Uso de un PRO | Le cuesta al dueño al mes | Queda |
 |---|---|---|
-| **NORMAL**, el único que trae la app | `Qwen2.5-7B-Instruct-Q4_K_M.gguf`, 4.68 GB | Platicar, preguntas, explicar, ideas. Sin internet también hace el código |
+| 2 preguntas al día | ~$12 | ~$30 |
+| 7 al día | ~$44 | casi nada |
+| 10 al día | ~$63 | pierde ~$21 |
 
-- El usuario escogió "solo el Normal". El de código (`Qwen2.5-Coder-7B`) no va en la app: no agregarlo sin que lo pida.
-- "El normal, no el de código" = NORMAL. Nunca confundirlos.
+- "Ilimitado" pierde dinero con quien lo usa mucho. Por eso el servidor trae `TOPE_TODOS_DIA`; también poner límite de gasto en la consola del cerebro.
+- Play Console cuesta $25 USD una sola vez (~$500 pesos). La cuenta y el banco van a nombre de papá o mamá si el usuario es menor de 18.
+- La tarjeta o cuenta de banco se pone solo en la página oficial de Google. **Nunca pedir el número.**
+- Avisar: ULTRON, JARVIS y Gojo son nombres con dueño, y la app pide permisos delicados (accesibilidad, SMS). Google puede rechazarla así; para publicar conviene otro nombre y quitar permisos.
+
+**Anuncios (AdMob).** Google junta el dinero y no paga hasta $100 USD (~$2,000 pesos). Con 10 compas no alcanza. La lana está en PRO; los anuncios empujan a PRO. Mientras no haya cuenta, la app enseña su propio anuncio de PRO y no gana nada.
+
+## 5. Variables por servidor
+Están completas en `ultron-voz/servidor/gratis.toml` y `pro.toml`. Las keys van como secreto en el panel de Cloudflare. Pasos desde el cel: `ultron-voz/servidor/LEEME.md`.
+
+## 6. Cerebro local
+- Solo WiFi, una vez, app abierta y cargador conectado. No se descarga picando el título CEREBRO.
+- GRATIS: solo Normal. PRO: Normal, o Normal y Coder. En la memoria cabe uno a la vez: ULTRON cambia solo según lo que pidas.
 - El celular del usuario aguanta 7B o menos.
+- Contesta sin internet, sin keys, si todas fallaron o si se acabaron las preguntas de GRATIS. No gasta preguntas. Si no sabe, dice `NO_SE` y la pregunta queda en pausa, sin mostrarlo.
 
-## 3. Voz: Fish Audio, Gojo
-- NUNCA pedir que el usuario pegue su key en el chat. Va en Ajustes > Keys > Fish Audio.
-- Sacar la key: [fish.audio/app/api-keys](https://fish.audio/app/api-keys) > "Create API Key". Se muestra una sola vez.
-- Cambiar de voz: buscar "Gojo" en [fish.audio](https://fish.audio), abrirla y copiar el link `fish.audio/m/<id>`. Se pega completo, o solo el id, en Ajustes > "Código de voz Fish". La de Gojo ya viene puesta.
-- Sin key: usar la voz del celular, no bloquear.
-- En una compu la key va en la variable de entorno, nunca en el código:
-
-```bash
-export FISH_API_KEY=tu_key_aqui
-```
+## 7. Estilo
+- Hablar de "we", corto, español mexicano, en pesos con el dólar a $20.
+- Un paso por mensaje, con capturas.
 
 ## Cómo está hecho
 En `ultron-voz/app/src/main/java/mx/ultron/voz/`:
 
 | Archivo | Qué hace |
 |---|---|
-| `CerebroLocal.kt` | El Normal: cargar, contestar, soltar la memoria a los 5 minutos, y los comandos de voz. Link, tamaño y huella del modelo |
-| `BajaCerebro.kt` | La descarga: solo WiFi, sigue donde iba, revisa la huella SHA-256 |
-| `CerebroActivity.kt` | La pantalla CEREBRO |
-| `Llama.kt` + `ultron-voz/nativo/` | llama.cpp. Los motores ya hechos están en `app/src/main/jniLibs/`; se rehacen con `nativo/compila.sh` |
-| `Cerebro.local()` | Cuándo le toca. Lo que hay que buscar en internet no se lo pide: queda en pausa |
-
-- Si el Normal no sabe, dice `NO_SE` y la pregunta queda en pausa, sin mostrarlo.
-- Con la batería a 46° deja de pensar.
+| `Plan.kt` | Los 2 planes: límites del día, código de PRO, anuncios y comandos ("mi plan", "cuántas preguntas me quedan") |
+| `PlanActivity.kt` | La pantalla TU PLAN y el anuncio |
+| `Servidor.kt` | Habla con el servidor de tu plan. `GRATIS` y `PRO` están vacíos hasta tener los links: mientras, siguen las keys de Ajustes |
+| `Cerebro.kt` | Dónde se frena, se cuenta y se espera |
+| `CerebroLocal.kt`, `BajaCerebro.kt`, `CerebroActivity.kt` | Normal y Coder: usarlos, bajarlos y su pantalla |
+| `Llama.kt` + `ultron-voz/nativo/` | llama.cpp. Los motores están en `app/src/main/jniLibs/`; se rehacen con `nativo/compila.sh` |
+| `Fish.kt`, `Voz.kt` | La voz según el plan |

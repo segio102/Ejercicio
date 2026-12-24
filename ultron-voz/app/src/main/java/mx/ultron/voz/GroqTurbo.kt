@@ -109,6 +109,7 @@ object GroqTurbo {
      *  [codigo] = lo que lee si le toca hacer código, porque NVIDIA no está o falló. */
     fun preguntar(texto: String, codigo: String? = null, listo: (String?) -> Unit) {
         val msgs = JSONArray().put(mensaje("system", if (codigo != null) Nvidia.CODIGO else Persona.reglas()))
+        val platica = loUltimo()
         for ((i, x) in platica.withIndex()) msgs.put(mensaje("user", x.first)).put(mensaje("assistant", x.second.take(if (codigo != null && i == platica.size - 1) 8000 else 1500)))
         msgs.put(mensaje("user", codigo?.take(16_000) ?: texto.take(1200)))
         pedir(msgs, if (codigo != null) 6000 else 1200, if (codigo != null) 70 else 20) { r ->
@@ -120,7 +121,8 @@ object GroqTurbo {
 
     /** Lo que se contestó, haya sido quien haya sido. Un código se recuerda completo, para poder cambiarlo. */
     fun recordar(pregunta: String, dicho: String) { platica.addLast(pregunta.take(1200) to dicho.take(if ("```" in dicho) 24_000 else 1500)); while (platica.size > 3) platica.removeFirst() }
-    fun loUltimo() = platica.toList()
+    /** GRATIS no se acuerda de lo anterior */
+    fun loUltimo() = if (Plan.pro) platica.toList() else emptyList()
 
     /** Una tarea, fuera del hilo principal y sin esperar turno. null = no pudo. */
     fun unaVez(sistema: String, texto: String): String? {

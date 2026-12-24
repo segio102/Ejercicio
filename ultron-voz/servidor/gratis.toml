@@ -1,0 +1,28 @@
+# Servidor GRATIS. Se sube solo a este Worker: nunca lo mezcles con el PRO.
+name = "ultron-gratis"
+main = "ultron.js"
+compatibility_date = "2026-12-01"
+triggers = { crons = ["0 9 * * *"] }
+
+[vars]
+PLAN = "free"
+FISH_MODEL = "s3-pro-free"
+LIMITE_PREGUNTAS_DIA = "10"
+LIMITE_COMANDOS_DIA = "100"
+LIMITE_AUDIOS_DIA = "5"
+EXTRAS_DIA = "2"
+RETRASO_SEGUNDOS = "6"
+ANUNCIOS = "si"
+MODELO_CODIGO = "no"
+TOPE_TODOS_DIA = "2000"
+ULTRON_VOICE_ID = "ff105709250048efa71c536cfe112bc4"
+# El cerebro barato: Haiku ($2 / $10 pesos por millón)
+CEREBRO_MODEL = "claude-haiku-5-5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ultron-gratis"
+database_id = "PON-AQUI-EL-ID"
+
+# Secretos (Settings > Variables and Secrets > Secret). Nunca aquí:
+#   FISH_API_KEY, CEREBRO_API_KEY

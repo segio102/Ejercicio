@@ -3,8 +3,10 @@ package mx.ultron.voz
 import android.content.Context
 import android.content.SharedPreferences
 
-/** Voz de Gojo en Fish Audio (reference_id por defecto) */
-const val FISH_CODIGO_DEFAULT = "4659ee01c0be46dfa77e4148a7c3607d"
+/** Las voces de Fish Audio (reference_id). La principal es Ultron en español latino: fish.audio/m/<id> */
+const val FISH_ULTRON = "ff105709250048efa71c536cfe112bc4"
+/** La segunda, solo en PRO */
+const val FISH_GOJO = "4659ee01c0be46dfa77e4148a7c3607d"
 
 /** Todo se guarda en SharedPreferences del celular. Ninguna key va escrita en el código. */
 object Ajustes {
@@ -17,6 +19,7 @@ object Ajustes {
             ctx = c.applicationContext
             p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
             quitarElevenLabs()
+            Metal.vestirTodo(ctx)
         }
     }
 
@@ -48,9 +51,9 @@ object Ajustes {
     var historialJson: String
         get() = s("historial", "[]")
         set(v) = put("historial", v)
-    /** reference_id de Fish. Vacío = Gojo. */
+    /** reference_id de Fish. Vacío = Ultron. GRATIS solo trae la de Ultron. */
     var codigoFish: String
-        get() = s("codigo_fish").trim().ifEmpty { FISH_CODIGO_DEFAULT }
+        get() = if (Plan.pro) s("codigo_fish").trim().ifEmpty { FISH_ULTRON } else FISH_ULTRON
         set(v) = put("codigo_fish", v.trim())
 
     /** Creatividad: 0 = mínima, 1 = normal, 2 = máxima. Al máximo, ULTRON habla relajado (Tono) */
@@ -168,6 +171,10 @@ object Ajustes {
     var cerebroBajando: Boolean
         get() = p.getBoolean("cerebro_bajando", false)
         set(v) = p.edit().putBoolean("cerebro_bajando", v).apply()
+    /** Cuál se está bajando: "normal" o "coder" */
+    var cerebroCual: String
+        get() = s("cerebro_cual", "normal")
+        set(v) = put("cerebro_cual", v)
     /** Lo cancelaste o lo borraste: ya no se descarga solo */
     var cerebroNo: Boolean
         get() = p.getBoolean("cerebro_no", false)

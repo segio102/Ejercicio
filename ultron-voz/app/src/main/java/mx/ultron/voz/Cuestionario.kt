@@ -21,7 +21,7 @@ object Cuestionario {
         Cerebro.simple(ctx, sistema, "Tema: $t. Escribe las 5 preguntas, de la 1 a la 5.") { r ->
             val l = r?.let { leer(it) } ?: emptyList()
             when {
-                l.size >= 3 -> { preguntas = l.take(5); actual = 0; aciertos = 0; listo(decirActual()) }
+                l.size >= 3 -> { Plan.contesto(); preguntas = l.take(5); actual = 0; aciertos = 0; listo(decirActual()) }
                 otraVez && r != null -> generarCuestionario(ctx, t, otraVez = false, listo = listo)
                 else -> { preguntas = emptyList(); listo(null) }
             }

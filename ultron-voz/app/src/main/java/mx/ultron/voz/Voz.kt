@@ -66,7 +66,9 @@ object Voz {
         val t = limpiar(texto)
         if (t.isBlank()) { alTerminar?.invoke(); return }
         val key = Ajustes.keyFish
-        if (key.isEmpty()) {
+        val servidor = key.isEmpty() && Servidor.hay
+        // Sin key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
+        if ((key.isEmpty() && !servidor) || (!esFija(t) && !Plan.hayAudio)) {
             sistema(t, g, alTerminar); return
         }
         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
@@ -85,6 +87,7 @@ object Voz {
                 try {
                     val mp3 = audioFish(t, codigo, key, fija)
                     avisoSinRed = false
+                    if (!fija) Plan.audio()
                     main.post {
                         if (g == gen) tocarMp3(mp3, g, t, fija, alTerminar)
                         else if (!fija) mp3.delete()      // llegó tarde: ya pediste otra cosa
@@ -99,7 +102,7 @@ object Voz {
                         if (g != gen) return@post
                         // El texto ya está en el chat; nunca se queda callado: voz del celular
                         if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
-                        else error(e.message ?: "Voz Fish: error desconocido.")
+                        else if (!servidor) error(e.message ?: "Voz Fish: error desconocido.")
                         sistema(t, g, alTerminar)
                     }
                     return@execute
@@ -148,15 +151,17 @@ object Voz {
             val f = File(carpeta("f:$codigo"), sha(texto) + ".mp3")
             if (f.length() > 100) return f
             val tmp = File(f.path + ".tmp")
-            tmp.writeBytes(Fish.hablar(key, codigo, texto))
+            tmp.writeBytes(audio(key, codigo, texto))
             tmp.renameTo(f)
             return f
         }
         // Respuesta normal: siempre audio nuevo con nombre único, sin caché
         val f = File(Ajustes.ctx.cacheDir, "ultron_${System.currentTimeMillis()}.mp3")
-        f.writeBytes(Fish.hablar(key, codigo, texto))
+        f.writeBytes(audio(key, codigo, texto))
         return f
     }
+    /** Con tu key de Fish, o por el servidor de tu plan */
+    private fun audio(key: String, codigo: String, texto: String) = if (key.isEmpty()) Servidor.voz(texto, codigo) else Fish.hablar(key, codigo, texto)
 
     /** Hilo principal */
     private fun tocarMp3(f: File, g: Int, texto: String, fija: Boolean, alTerminar: (() -> Unit)?) {

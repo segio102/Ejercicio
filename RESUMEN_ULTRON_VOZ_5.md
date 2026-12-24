@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 7.2
+# Resumen ULTRON Voz: de la 4.5 a la 7.3
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 7.2 (versionCode 48): auto-router con NVIDIA, Groq, Gemini y Tavily, cerebro local para cuando no hay internet, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
+- **Versión actual:** 7.3 (versionCode 49): planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, cerebro local para cuando no hay internet, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz, router, pantallas en un Android de mentiras). **Nada se ha probado en un cel de verdad.**
@@ -51,6 +51,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 6.9.3 | **Todas las keys iguales** (`Keys.kt`): NVIDIA, Groq, Gemini, Tavily y Fish Audio en una sola tarjeta hasta arriba de Ajustes, con el mismo diseño y un solo GUARDAR KEYS, que además las prueba. |
 | 7.1 (47) | **Auto-router** (skill `.claude/skills/ultron-v11`; `Cerebro.kt`). ULTRON lee el mensaje y elige la key solo, sin preguntar ni avisar: código → NVIDIA, Groq, Gemini; buscar → Tavily, Groq, Gemini; lo demás → Groq, Gemini, Tavily. Sin key dice solo "Te falta pegar la key de Groq en Ajustes.". **"Dame el archivo"** (`Entrega.kt`): código completo, guardado en Descargas/ULTRON, con link para abrirlo. **Modo Entrenador** (`EntrenadorActivity.kt`, `assets/ritmo/`): Ritmo completo sin internet, con ULTRON de mascota y colores negro, rojo y metal. **Fondo del chat** (`FondoChat.kt`): circuitos rojos como la imagen del usuario, animados (pulsos, luces, anillos, código y escaneo; quietos con ahorro de batería), con globos negros de orilla neón roja; lo suyo a la izquierda y ULTRON a la derecha. Se rehace con `graficos/fondo-chat/`. Ya no hay nada que descargar para contestar: el APK bajó a 8.7 MB. TV, Bocinas, Alarmas e Internet ahora vienen en `app/hogar/hogar.dex`, así que el APK ya se compila limpio con `build-local.sh`. |
 | 7.2 (48) | **Cerebro local** (skill `.claude/skills/ultron-models`): el modelo Normal, `Qwen2.5-7B-Instruct` Q4_K_M, 4.68 GB. Pantalla CEREBRO con su descarga (`CerebroActivity.kt`, `BajaCerebro.kt`): solo con WiFi, sigue donde iba y revisa el archivo antes de usarlo. Contesta en el mismo chat cuando no hay internet, no hay keys o todas fallaron (`CerebroLocal.kt`, `Cerebro.local`); se ve mientras escribe. Lo que hay que buscar en internet sigue en pausa. Fish Audio: el link va directo a la página de las keys y el código de voz acepta el link `fish.audio/m/…`. |
+| 7.3 (49) | **Gráficos 3D** hechos en Blender (`ultron-voz/graficos/modelos/2-cuerpo`): Modo Entrenador con gimnasio, camino de metal con neón, candados 3D, 44 ejercicios con el mismo ULTRON y **Pulso Final ULTRON vs JARVIS**, que ya es un juego. Toda la app con botones, barras y tarjetas de metal (`Metal.kt`). **GRATIS y PRO** (skill `.claude/skills/ultron-models`): `Plan.kt`, `PlanActivity.kt`; el código de PRO va solo como huella. **2 servidores** en `ultron-voz/servidor/` (Cloudflare), todavía sin subir: faltan sus cuentas. Cerebro **Coder** solo para PRO. Voz principal: Ultron en español latino. |
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 

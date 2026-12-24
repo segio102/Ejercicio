@@ -34,22 +34,29 @@ class AjustesActivity : Activity() {
         // ===== VOZ DE ULTRON (solo Fish) =====
         val estadoVoz = findViewById<TextView>(R.id.estadoVoz)
         fun pintarVoz() {
-            estadoVoz.text = "Voz: " + (if (Ajustes.codigoFish == FISH_CODIGO_DEFAULT) "Gojo (Fish)" else "Fish …${Ajustes.codigoFish.takeLast(6)}") +
+            estadoVoz.text = "Voz: " + when (Ajustes.codigoFish) { FISH_ULTRON -> "Ultron (Fish)"; FISH_GOJO -> "Gojo (Fish)"; else -> "Fish …${Ajustes.codigoFish.takeLast(6)}" } +
                 (if (Ajustes.keyFish.isEmpty()) "\n${Keys.SIN_FISH}" else "")
         }
         pintarVoz()
         findViewById<Button>(R.id.btnProbarVoz).setOnClickListener { Voz.decir(A_SUS_ORDENES) }
 
-        // Código de voz Fish: vacío = Gojo. Al cambiarlo se borra la caché del anterior.
+        // Código de voz Fish: vacío = Ultron. Al cambiarlo se borra la caché del anterior. GRATIS solo trae la de Ultron.
         val codigo = findViewById<EditText>(R.id.codigoFish)
-        if (Ajustes.codigoFish != FISH_CODIGO_DEFAULT) codigo.setText(Ajustes.codigoFish)
-        findViewById<Button>(R.id.btnGuardarCodigo).setOnClickListener {
-            // También sirve el link completo: fish.audio/m/<id>
-            val nuevo = codigo.text.toString().trim().let { x -> Regex("fish\\.audio/(?:[a-z-]+/)?m/([A-Za-z0-9]+)").find(x)?.groupValues?.get(1) ?: x }.ifEmpty { FISH_CODIGO_DEFAULT }
+        if (Ajustes.codigoFish != FISH_ULTRON) codigo.setText(Ajustes.codigoFish)
+        fun voz(nuevo: String): Boolean {
+            if (!Plan.pro && nuevo != FISH_ULTRON) { Toast.makeText(this, "${Plan.ES_PRO} GRATIS solo trae la voz de Ultron.", Toast.LENGTH_LONG).show(); return false }
             val anterior = Ajustes.codigoFish
             if (nuevo != anterior) { Voz.borrarCacheFish(anterior); Ajustes.codigoFish = nuevo }
+            codigo.setText(if (nuevo == FISH_ULTRON) "" else nuevo)
             pintarVoz()
-            Toast.makeText(this, if (nuevo == FISH_CODIGO_DEFAULT) "Voz Fish: Gojo" else "Código de voz guardado", Toast.LENGTH_SHORT).show()
+            return true
+        }
+        findViewById<Button>(R.id.btnVozUltron).setOnClickListener { if (voz(FISH_ULTRON)) Voz.decir(A_SUS_ORDENES) }
+        findViewById<Button>(R.id.btnVozGojo).setOnClickListener { if (voz(FISH_GOJO)) Voz.decir(A_SUS_ORDENES) }
+        findViewById<Button>(R.id.btnGuardarCodigo).setOnClickListener {
+            // También sirve el link completo: fish.audio/m/<id>
+            val nuevo = codigo.text.toString().trim().let { x -> Regex("fish\\.audio/(?:[a-z-]+/)?m/([A-Za-z0-9]+)").find(x)?.groupValues?.get(1) ?: x }.ifEmpty { FISH_ULTRON }
+            if (voz(nuevo)) Toast.makeText(this, when (nuevo) { FISH_ULTRON -> "Voz Fish: Ultron"; FISH_GOJO -> "Voz Fish: Gojo"; else -> "Código de voz guardado" }, Toast.LENGTH_SHORT).show()
         }
 
         Keys.ajustes(this)
