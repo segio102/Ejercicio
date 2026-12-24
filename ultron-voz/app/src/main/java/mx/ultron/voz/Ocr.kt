@@ -1,6 +1,7 @@
 package mx.ultron.voz
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Process
 import android.os.SystemClock
@@ -37,7 +38,7 @@ object Ocr {
     /** Números de la última lectura (nunca el texto), para calibrar */
     @JvmField @Volatile var medida = ""
 
-    private const val TOPE = 20_000L
+    private const val TOPE = 45_000L
     // Umbrales de "sí se lee": prudentes a propósito
     private const val CONF = 0.55f        // confianza media, pesada por letras
     private const val CONF_RENGLON = 0.35f // un renglón peor que esto no se pasa al cerebro
@@ -68,11 +69,30 @@ object Ocr {
             for (giro in intArrayOf(0, 90, 270, 180)) {
                 val resta = fin - SystemClock.elapsedRealtime()
                 if (resta < 500) break
-                val l = renglones(Tasks.await(ocr.process(InputImage.fromBitmap(b, giro)), resta, TimeUnit.MILLISECONDS))
+                val l = if (giro == 0 && b.height > b.width * 6) larga(ocr, b, fin) else renglones(Tasks.await(ocr.process(InputImage.fromBitmap(b, giro)), resta, TimeUnit.MILLISECONDS))
                 if (seLee(l, giro)) return Leido(ordena(l.filter { it.conf <= 0f || it.conf >= CONF_RENGLON }), true)
+                if (l.size >= 3) break      // sí vio renglones: ML Kit ya los lee de lado y de cabeza, girarla daría lo mismo
             }
         }
         return NO
+    }
+
+    /** Una captura larguísima: ML Kit no le ve nada entera. Se lee por pedazos encimados; de lo encimado, cada pedazo pone su mitad. */
+    private fun larga(ocr: com.google.mlkit.vision.text.TextRecognizer, b: Bitmap, fin: Long): List<Renglon> {
+        val alto = b.width * 3; val encima = b.width / 3
+        val sale = ArrayList<Renglon>()
+        for ((y, hasta) in pedazos(b.height, alto, encima)) {
+            val resta = fin - SystemClock.elapsedRealtime()
+            if (resta < 500) throw java.util.concurrent.TimeoutException()
+            val p = Bitmap.createBitmap(b, 0, y, b.width, hasta - y)
+            val desde = if (y == 0) 0 else y + encima / 2; val fin2 = if (hasta == b.height) hasta else hasta - encima / 2
+            sale += renglones(Tasks.await(ocr.process(InputImage.fromBitmap(p, 0)), resta, TimeUnit.MILLISECONDS)).map { Renglon(it.texto, it.conf, it.izq, it.medio + y, it.ancho, it.alto) }.filter { it.medio >= desde && it.medio < fin2 }
+        }
+        return sale
+    }
+    internal fun pedazos(total: Int, alto: Int, encima: Int): List<Pair<Int, Int>> {
+        val l = ArrayList<Pair<Int, Int>>(); var y = 0
+        while (true) { val h = min(y + alto, total); l += y to h; if (h == total) return l; y = h - encima }
     }
 
     /** Un renglón ya enderezado: lo chueco de la foto se quita con las esquinas que da ML Kit */
@@ -116,9 +136,11 @@ object Ocr {
         val conf = if (peso == 0) -1f else con.sumOf { (it.conf * it.texto.length).toDouble() }.toFloat() / peso
         val pal = todo.split(Regex("[^\\p{L}]+")).filter { it.length >= 3 }
         val buenas = if (pal.isEmpty()) 0f else pal.count { parecePalabra(it) } / pal.size.toFloat()
-        val ok = utiles >= UTILES && raros <= RAROS && (conf < 0f || conf >= CONF) &&
+        // Un apunte cortito cuenta si se lee clarísimo
+        val corta = utiles >= UTILES / 2 && conf >= 0.8f && pal.size >= 2 && buenas >= 0.95f
+        val ok = raros <= RAROS && (corta || utiles >= UTILES && (conf < 0f || conf >= CONF) &&
             // Página de puros números (cuentas): casi no trae palabras, se pide más confianza
-            (if (pal.size >= 5) buenas >= BUENAS else cifras >= UTILES / 2 && conf >= 0.7f)
+            (if (pal.size >= 5) buenas >= BUENAS else cifras >= UTILES / 2 && conf >= 0.7f))
         medida = String.format(java.util.Locale.US, "giro=%d renglones=%d utiles=%d conf=%.2f palabras=%d buenas=%.2f raros=%.2f seLee=%b", giro, l.size, utiles, conf, pal.size, buenas, raros, ok)
         Log.i("ULTRON", "OCR: $medida")
         return ok

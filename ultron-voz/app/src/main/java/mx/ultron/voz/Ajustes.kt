@@ -27,6 +27,7 @@ object Ajustes {
     /** Borra lo que ya no se usa: ElevenLabs y la voz de Gemini. La voz es solo Fish. */
     private fun quitarElevenLabs() {
         KeyVieja.rescatar()
+        cifrarFish()
         // La key de Gemini de antes estaba sin cifrar: se borra. La de ahora va cifrada (Llaves).
         p.edit().remove("key_gemini").remove("voz_gemini").remove("genero").remove("usar_fish").apply()
         // La key de Groq de antes estaba sin cifrar: KeyVieja ya la pasó cifrada (GroqTurbo), aquí se borra la vieja.
@@ -39,12 +40,22 @@ object Ajustes {
         java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
     }
 
+    /** Hasta la 7.6 la key de Fish se guardaba sin cifrar. Se pasa a Llaves y la vieja se borra cuando la cifrada ya se lee. */
+    private fun cifrarFish() {
+        val k = (p.getString("key_fish", null) ?: return).filter { !it.isWhitespace() }
+        if (!Firma.original(ctx)) return
+        // Ya pusiste otra, o eso no era una key: solo se borra
+        if (k.length >= 16 && Llaves.de(Llaves.FISH).isEmpty() && !Llaves.aparte(Llaves.FISH, k)) return
+        p.edit().remove("key_fish").commit()
+    }
+
     private fun s(k: String, def: String = "") = p.getString(k, def) ?: def
     private fun put(k: String, v: String) = p.edit().putString(k, v).apply()
 
     var keyFish: String
-        get() = s("key_fish").trim()
-        set(v) = put("key_fish", v.trim())
+        // Mientras el cel no deje cifrar la de antes, la voz no se pierde
+        get() = Llaves.de(Llaves.FISH).ifEmpty { if (p.contains("key_fish") && Firma.original(ctx)) s("key_fish").trim() else "" }
+        set(v) { if (v.isBlank()) Llaves.borrar(Llaves.FISH) else Llaves.guardar(Llaves.FISH, v); p.edit().remove("key_fish").apply() }
     /** Una línea por contacto: nombre=5512345678 */
     var contactosTexto: String
         get() = s("contactos")

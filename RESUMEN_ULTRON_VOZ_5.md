@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 7.4
+# Resumen ULTRON Voz: de la 4.5 a la 7.7
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 7.5 (versionCode 52): 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
+- **Versión actual:** 7.7 (versionCode 54): fotos de apuntes en Escuela, protección contra robo, 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz, router, pantallas en un Android de mentiras). **Nada se ha probado en un cel de verdad.**
@@ -55,6 +55,7 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 7.4 (50) | **6 cerebros, de gama baja a alta** (skill `.claude/skills/ultron-6-cerebros`). Normales, en GRATIS y PRO: **Ligero** 1,117 MB, **Medio** 2,104 MB y **7B** 4,683 MB. De código, solo PRO: **Coder Ligero** 1,117 MB, **Coder Medio** 2,104 MB y **Coder 7B** 4,683 MB. Ninguno se descarga solo, uno en uso a la vez, y ULTRON dice cuál le conviene al cel según su RAM. Sin WiFi pregunta antes de gastar datos. Lo que ya estaba descargado se queda. **Módulos** (`Modulos.kt`, `ModulosActivity.kt`): "¿Qué quieres instalar?" la primera vez y en Ajustes. El Modo Entrenador con Pulso Final ahora es el módulo **Fuercitas** (8 MB, `ultron-voz/modulos/`) y el APK bajó de 15.4 a 7.5 MB. **Página de descarga** para Netlify (`ultron-descarga/`, se arma con `ultron-voz/netlify/arma.py`; skill `.claude/skills/ultron-netlify-descarga`) y aviso de versión nueva (`Actualiza.kt`), que nunca actualiza solo. A quien lo instala desde cero ya no le dice Sergio. |
 | 7.4.1 (51) | Arreglos de la 7.4: bajar otro cerebro ya no cambia el que está en uso; uno a medias de la 7.3 se puede seguir en un cel de 6 GB; si una descarga falla se puede borrar lo que llevas; botón Seguir en Módulos; "abre Fuercitas" y "usa el ligero" por voz. |
 | 7.5 (52) | **Modo Escuela** como módulo (Matemáticas de 1° y 2°): lecciones y ejercicios GRATIS; examen, refuerzo y resúmenes PRO. Resúmenes con Gemini, o con el cerebro local sin internet. **PRO gratis con tu propia key de Gemini.** No se cobra nada (`COBRAR_PRO = false`). |
+| 7.7 (54) | **Fotos de apuntes en Escuela** (skill `ultron-escuela-fotos`): hasta 8 páginas, resumen con Gemini, o con el lector del cel (ML Kit) y el cerebro local sin internet; se escucha, se copia y se guarda en "Mis apuntes". **Protección contra robo** (skill `ultron-proteccion-robo`): keys con Android Keystore, APK con R8 y ofuscado, una sola firma, módulos con huella firmada, y PRO solo con key. La 7.6 no se publicó: todo salió junto en la 7.7. |
 
 ### Falta probar en un cel de gama baja (3 a 4 GB de RAM)
 - Que el Ligero y el Coder Ligero carguen sin que Android cierre ULTRON, y cuánto tardan en contestar.

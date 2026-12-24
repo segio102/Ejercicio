@@ -179,7 +179,7 @@ object Nvidia {
     fun pegoKey(t: String): Boolean {
         val k = FORMA.find(t) ?: return false
         Historial.agregar("user", t.replace(FORMA) { m -> tapada(m.value) }, local = true)
-        Comandos.responder(guardar(k.value) ?: "Listo. Key guardada.")
+        Comandos.responder(guardar(k.value) ?: run { Llaves.olvidaCopia(Ajustes.ctx, k.value); "Listo. Key guardada." })
         keyNueva()
         return true
     }

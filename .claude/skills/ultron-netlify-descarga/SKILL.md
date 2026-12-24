@@ -5,7 +5,7 @@ description: Compartir ULTRON Voz con un link de Netlify y su instalación por m
 
 # ULTRON - DESCARGA EN NETLIFY E INSTALACIÓN MODULAR
 
-ULTRON no va todo en un APK gigante. El APK base pesa unos 7.5 MB y ya adentro cada quien instala lo que quiere. Nunca meter un cerebro en el APK.
+ULTRON no va todo en un APK gigante. El APK base pesa unos 12 MB y ya adentro cada quien instala lo que quiere. Nunca meter un cerebro en el APK.
 
 ## 1. Carpeta para Netlify
 `ultron-descarga/` en la raíz del repo, con 3 archivos: `index.html`, `ultron.apk`, `icono.png`. **Todo ahí es público: sin keys, sin contraseñas, sin el código de PRO.**
@@ -21,7 +21,7 @@ python3 ultron-voz/netlify/arma.py --zip /ruta/ultron-descarga.zip
 - Si el APK pasa de 50 MB, el script se detiene: el APK va a GitHub Releases y en Netlify queda solo la página.
 
 **Subirla desde el cel:** entrar a app.netlify.com con cuenta y subir el ZIP. Sin cuenta, el sitio se borra en una hora. Un paso por mensaje si el usuario manda captura.
-**Límite gratis de Netlify:** 300 créditos al mes; 20 por GB y 15 por publicación. Con 7.5 MB son unas 1,900 descargas al mes. Si se acaba, el sitio se pausa hasta el mes siguiente.
+**Límite gratis de Netlify:** 300 créditos al mes; 20 por GB y 15 por publicación. Con 12 MB son unas 1,200 descargas al mes. Si se acaba, el sitio se pausa hasta el mes siguiente.
 
 ## 2. Módulos
 Pantalla "¿Qué quieres instalar?" la primera vez, y después en Ajustes > Módulos (`Modulos.kt`, `ModulosActivity.kt`).
@@ -41,7 +41,7 @@ Pantalla "¿Qué quieres instalar?" la primera vez, y después en Ajustes > Mód
 - Quien ya tenía ULTRON conserva sus voces y su memoria prendidas; Fuercitas sí la instala otra vez, porque ya no viene en el APK.
 - Los cerebros están en la skill `ultron-6-cerebros`.
 
-**Cambiar Fuercitas:** se edita `ultron-voz/modulos/fuercitas/`, se corre `python3 ultron-voz/modulos/arma.py`, se hace commit y push, y en `Fuercitas.kt` se ponen el commit nuevo, los bytes y la huella. Luego se compila el APK. El link va fijo a ese commit.
+**Cambiar Fuercitas:** se edita `ultron-voz/modulos/fuercitas/`, se corre `python3 ultron-voz/modulos/arma.py`, se hace commit y push, y se sigue lo que dice la skill `ultron-proteccion-robo` (versión, firma, commit y huella). Luego se compila el APK. El link va fijo a ese commit.
 
 ## 3. Versiones nuevas (`Actualiza.kt`)
 - Una vez al día, al abrir, lee la etiqueta `<meta name="ultron" content="código|versión|bytes|link">` de la página.
