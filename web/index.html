@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ultron: asistente de voz para Android</title>
+<meta name="description" content="Ultron es un asistente de voz en español para Android. Descarga gratis el APK.">
+<meta name="theme-color" content="#0a0506">
+<link rel="icon" href="icono.png">
+<style>
+:root{--fondo:#0a0506;--panel:#160b0d;--orilla:#3a171b;--rojo:#e5121d;--texto:#f6eeee;--suave:#c5b1b3}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(90% 420px at 50% 0,#3b0a0f 0,transparent 100%) no-repeat var(--fondo);color:var(--texto);font:18px/1.55 system-ui,Roboto,"Segoe UI",sans-serif}
+main{max-width:620px;margin:0 auto;padding:36px 20px 48px}
+header{text-align:center}
+.logo{display:block;width:184px;height:184px;margin:0 auto 22px;border-radius:40px;box-shadow:0 0 0 1px var(--orilla),0 18px 60px #e5121d59}
+h1{margin:0;font-size:clamp(44px,15vw,72px);line-height:1;font-weight:900;letter-spacing:-.02em}
+.que{margin:16px auto 28px;max-width:26em;font-size:20px;text-wrap:balance}
+.boton{display:block;padding:21px 18px;border-radius:16px;background:var(--rojo);color:#fff;font-size:23px;font-weight:800;line-height:1.2;text-decoration:none}
+.boton:hover{background:#c40e18}
+.boton:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.nota{margin:12px 0 0;color:var(--suave);font-size:16px}
+section{margin-top:44px}
+h2{margin:0 0 14px;font-size:25px;line-height:1.2}
+ul,ol{margin:0;padding:0;list-style:none}
+.hace li{padding:15px 0;border-top:1px solid var(--orilla)}
+.hace b{display:block;font-size:19px}
+.hace span{color:var(--suave)}
+.pasos{counter-reset:n;background:var(--panel);border:1px solid var(--orilla);border-radius:16px;padding:6px 18px}
+.pasos li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;padding:13px 0}
+.pasos li::before{content:counter(n);color:#ff5a62;font-weight:900;font-size:22px;line-height:1.25}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img class="logo" src="logo.webp" width="512" height="512" alt="Logo de Ultron">
+    <h1>Ultron</h1>
+    <p class="que">Un asistente de voz en español para tu celular Android. Le hablas, te contesta y hace cosas por ti.</p>
+    <a class="boton" href="https://github.com/segio102/Ejercicio/releases/latest/download/ultron.apk">Descargar Ultron</a>
+    <p class="nota">Gratis. Android 8 o más nuevo. Pesa unos 12 MB.</p>
+  </header>
+
+  <section>
+    <h2>Qué hace</h2>
+    <ul class="hace">
+      <li><b>Te escucha y te contesta</b><span>Pregúntale por voz o escrito, en español.</span></li>
+      <li><b>También sin internet</b><span>Puedes bajarle un cerebro que trabaja dentro de tu cel. Pesa desde 1.1 GB.</span></li>
+      <li><b>Modo Escuela</b><span>Matemáticas de 1° y 2° de secundaria. Se instala desde Módulos.</span></li>
+      <li><b>Tus keys se quedan contigo</b><span>Si usas tu propia key de IA, se guarda cifrada en tu cel.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Cómo se instala</h2>
+    <ol class="pasos">
+      <li>Pícale a Descargar Ultron y espera a que baje.</li>
+      <li>Abre el archivo ultron.apk desde tus descargas.</li>
+      <li>Si Android te pide permiso para instalar apps de tu navegador, acéptalo y pícale Instalar.</li>
+    </ol>
+    <p class="nota">Si ya tienes Ultron, instálalo encima. No lo borres, para no perder tus datos.</p>
+  </section>
+</main>
+</body>
+</html>
