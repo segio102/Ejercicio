@@ -61,7 +61,7 @@ Una abajo de otra, mismo diseño, en este orden: NVIDIA, Groq, Gemini, Tavily, F
 ## 7. Modo Entrenador + Ritmo
 - Botón "🏋️ MODO ENTRENADOR" en la principal.
 - Todo en 3D realista: las fotos se hacen con Blender en `ultron-voz/graficos/modelos/2-cuerpo` y se pasan a la app con `exporta.py`. Nada de dibujos planos.
-- **Pulso Final = ULTRON vs JARVIS** (`pulsoFinal()` en `assets/ritmo/index.html`), un juego de picar rápido. APOSTAR CON MEMO se queda aparte. Azul solo para JARVIS.
+- **Pulso Final = ULTRON vs JARVIS** (`pulsoFinal()` en `ultron-voz/modulos/fuercitas/index.html`), un juego de picar rápido. APOSTAR CON MEMO se queda aparte. Azul solo para JARVIS.
 - Lecciones guardadas, timer, +30 puntos, racha y recuperación sin puntos.
 - Keys: `mem`, `ritmo-lecciones-guardadas`, `ritmo-recuperacion`.
 - La mascota es ULTRON, negro, rojo y metal. No regresar al tigre.
@@ -88,7 +88,7 @@ En `ultron-voz/app/src/main/java/mx/ultron/voz/`:
 | `Entrega.kt`, `Archivos.kt` | "Dame el archivo": guarda en Descargas > ULTRON y pone el link `ultron://archivo/…` |
 | `Enlaces.kt` | Links azules. `limpiar()` no toca lo que va dentro de un bloque de código |
 | `FondoChat.kt` | El fondo animado (`FondoVivo`) y los globos (`Globo`). La imagen y `raw/circuitos.txt` se rehacen con `graficos/fondo-chat/` |
-| `EntrenadorActivity.kt` + `assets/ritmo/` | Ritmo sin internet, con la voz y las descargas de la app |
+| `EntrenadorActivity.kt`, `Fuercitas.kt` + `ultron-voz/modulos/fuercitas/` | Ritmo sin internet, con la voz y las descargas de la app. Se instala aparte, no viene en el APK (skill `ultron-netlify-descarga`) |
 | `Hogar.kt` + `app/hogar/hogar.dex` | TV, Bocinas, Alarmas e Internet, tal cual venían en la 6.8 |
 
 - "usa groq" contesta: "Listo. Pregunta lo que quieras: yo elijo según lo que pidas."

@@ -50,7 +50,7 @@ object Servidor {
     fun preguntar(t: String, platica: List<Pair<String, String>>, codigo: Boolean): String {
         val a = JSONArray()
         for ((yo, el) in platica) a.put(JSONObject().put("yo", yo).put("ultron", el))
-        return JSONObject(String(pedir("/preguntar", JSONObject().put("texto", t).put("platica", a).put("codigo", codigo), if (codigo) 180_000 else 60_000), Charsets.UTF_8)).getString("respuesta")
+        return JSONObject(String(pedir("/preguntar", JSONObject().put("texto", t).put("platica", a).put("codigo", codigo).put("vivo", Modulos.vivo), if (codigo) 180_000 else 60_000), Charsets.UTF_8)).getString("respuesta")
     }
     /** El mp3 */
     fun voz(t: String, codigo: String): ByteArray = pedir("/voz", JSONObject().put("texto", t).put("voz", codigo)).also { if (it.size < 100) throw Exception("sin audio") }

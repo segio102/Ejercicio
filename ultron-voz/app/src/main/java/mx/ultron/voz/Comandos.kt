@@ -276,7 +276,11 @@ object Comandos {
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
+        // ----- "abre módulos", "instala Fuercitas", "borra Fuercitas" -----
+        Modulos.comando(ctx, c)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
+
         // ----- "modo entrenador", "abre Ritmo" -----
+        if (c.matches(ENTRENADOR) && !Fuercitas.instalado(ctx)) { usuario(); responder(EntrenadorActivity.FALTA); Modulos.abrir(ctx); return true }
         if (c.matches(ENTRENADOR)) { usuario(); responder("Modo Entrenador."); Sistema.abrir(ctx, Intent(ctx, EntrenadorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Entrenador", avisar = false); return true }
 
         // ----- "dame el archivo", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo" -----
@@ -802,7 +806,7 @@ object Comandos {
         val cosa = "que revises si $quien ya terminó"
         fun poner(cuando: Long) =
             avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", cuando, cosa), "Aviso programado a las ${FechaVoz.decirHora(cuando)}: $cosa." + Avisos.pero(ctx))
-        preguntarCual("No tengo acceso a lo que hace $quien, ${Ajustes.miNombre.ifEmpty { "Sergio" }}. ¿Programo un aviso a las ${FechaVoz.decirHora(hora)} para que revises si ya terminó?",
+        preguntarCual("No tengo acceso a lo que hace $quien, ${Ajustes.yo}. ¿Programo un aviso a las ${FechaVoz.decirHora(hora)} para que revises si ya terminó?",
             siNo = "Aviso no programado.") { c, o ->
             val otra = FechaVoz.entender(o).inicio()
             when {

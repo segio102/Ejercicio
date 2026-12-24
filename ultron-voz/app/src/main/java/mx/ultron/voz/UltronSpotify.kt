@@ -11,7 +11,7 @@ import android.net.Uri
 object UltronSpotify {
     const val PAQUETE = "com.spotify.music"
 
-    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
+    private fun yo() = Ajustes.yo
     fun noInstalado() = "No tienes Spotify instalado, ${yo()}"
 
     /** Permiso (Ajustes) y app instalada. Si falta algo, ya lo dijo. */

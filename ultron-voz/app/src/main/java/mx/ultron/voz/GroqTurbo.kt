@@ -121,8 +121,8 @@ object GroqTurbo {
 
     /** Lo que se contestó, haya sido quien haya sido. Un código se recuerda completo, para poder cambiarlo. */
     fun recordar(pregunta: String, dicho: String) { platica.addLast(pregunta.take(1200) to dicho.take(if ("```" in dicho) 24_000 else 1500)); while (platica.size > 3) platica.removeFirst() }
-    /** GRATIS no se acuerda de lo anterior */
-    fun loUltimo() = if (Plan.pro) platica.toList() else emptyList()
+    /** GRATIS no se acuerda de lo anterior, ni PRO sin el módulo de memoria */
+    fun loUltimo() = if (Modulos.vivo) platica.toList() else emptyList()
 
     /** Una tarea, fuera del hilo principal y sin esperar turno. null = no pudo. */
     fun unaVez(sistema: String, texto: String): String? {

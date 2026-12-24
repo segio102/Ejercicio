@@ -27,7 +27,7 @@ import android.widget.Toast
 import java.io.ByteArrayInputStream
 
 /**
- * 🏋️ MODO ENTRENADOR: las lecciones de Ritmo dentro de ULTRON, sin internet (assets/ritmo).
+ * 🏋️ MODO ENTRENADOR: las lecciones de Ritmo dentro de ULTRON, sin internet. Es el módulo Fuercitas (Fuercitas.kt), que se instala aparte.
  * Racha, puntos, lecciones guardadas y recuperación se quedan en el cel. La cámara se analiza aquí mismo: no se manda nada.
  */
 class EntrenadorActivity : Activity() {
@@ -35,6 +35,7 @@ class EntrenadorActivity : Activity() {
         /** Dirección que Google reservó para páginas que vienen dentro de una app: nunca sale a internet */
         const val SITIO = "appassets.androidplatform.net"
         private const val INICIO = "https://$SITIO/ritmo/index.html"
+        const val FALTA = "Te falta instalar Fuercitas: pesa 8 MB. Pícale Instalar."
         private const val CAMARA = 21
         private const val ARCHIVO = 22
         private const val COMIDA = "Eres un nutriólogo mexicano que estima comida a partir de fotos. Identifica el platillo con su nombre común en México, estima el peso total en gramos de lo que se ve y calcula calorías, proteína, carbohidratos y grasa de esa porción completa. Si hay varias cosas, pon cada una en partes y suma todo en los totales. Si la foto no es de comida, es_comida=false y pon ceros. Sé realista. Contesta SOLO con este JSON, sin nada más: {\"es_comida\":true,\"nombre\":\"\",\"peso_g\":0,\"cal\":0,\"proteina_g\":0,\"carbos_g\":0,\"grasa_g\":0,\"confianza\":\"alta|media|baja\",\"partes\":[{\"nombre\":\"\",\"cal\":0}]}"
@@ -48,6 +49,7 @@ class EntrenadorActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Ajustes.init(this)
+        if (!Fuercitas.instalado(this)) { aviso(FALTA); startActivity(Intent(this, ModulosActivity::class.java)); finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)      // a media lección no se apaga
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#0A0000"))
@@ -65,10 +67,10 @@ class EntrenadorActivity : Activity() {
         if (b == null || web.restoreState(b) == null) web.loadUrl(INICIO)
     }
 
-    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); web.saveState(o) }
-    override fun onResume() { super.onResume(); Sistema.appVisible = true; web.onResume() }
-    override fun onPause() { Sistema.appVisible = false; web.onPause(); super.onPause() }
-    override fun onDestroy() { (web.parent as? FrameLayout)?.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (::web.isInitialized) web.saveState(o) }
+    override fun onResume() { super.onResume(); Sistema.appVisible = true; if (::web.isInitialized) web.onResume() }
+    override fun onPause() { Sistema.appVisible = false; if (::web.isInitialized) web.onPause(); super.onPause() }
+    override fun onDestroy() { if (::web.isInitialized) { (web.parent as? FrameLayout)?.removeView(web); web.destroy() }; super.onDestroy() }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
@@ -79,10 +81,10 @@ class EntrenadorActivity : Activity() {
     private val cliente = object : WebViewClient() {
         override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
             if (r.url.host != SITIO) return null
-            val ruta = (r.url.path ?: "").trimStart('/').ifEmpty { "ritmo/index.html" }
+            val ruta = (r.url.path ?: "").trimStart('/').removePrefix("ritmo/").ifEmpty { "index.html" }
             return try {
                 val tipo = when (val x = ruta.substringAfterLast('.').lowercase()) { "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(x) ?: "text/plain" }
-                WebResourceResponse(tipo, if (tipo.startsWith("text/") || tipo == "application/json") "utf-8" else null, assets.open(ruta))
+                WebResourceResponse(tipo, if (tipo.startsWith("text/") || tipo == "application/json") "utf-8" else null, (Fuercitas.archivo(this@EntrenadorActivity, ruta) ?: throw java.io.FileNotFoundException()).inputStream())
             } catch (_: java.io.IOException) { WebResourceResponse("text/plain", "utf-8", 404, "No esta", emptyMap(), ByteArrayInputStream(ByteArray(0))) }
         }
         override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {

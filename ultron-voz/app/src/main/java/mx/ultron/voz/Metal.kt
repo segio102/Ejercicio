@@ -30,14 +30,14 @@ import android.widget.TextView
 
 /**
  * El metal de ULTRON: botones, tarjetas y barras con textura cepillada, brillo y sombra, no rojo plano.
- * Las texturas son las mismas del Modo Entrenador (assets/ritmo/fotos/metal-*.webp, hechas con graficos/texturas/metal.py).
+ * Las texturas son las mismas del Modo Entrenador (assets/metal/, hechas con graficos/texturas/metal.py).
  * Solo cambia cómo se ve: ningún botón cambia de lugar ni de función.
  */
 object Metal {
     enum class Tipo(val archivo: String) { NEGRO("metal-negro"), ROJO("metal-rojo"), ACERO("metal-acero") }
 
     private val hechas = HashMap<Tipo, Bitmap?>()
-    internal fun textura(a: AssetManager, t: Tipo): Bitmap? = hechas.getOrPut(t) { try { a.open("ritmo/fotos/${t.archivo}.webp").use { BitmapFactory.decodeStream(it) } } catch (_: Exception) { null } }
+    internal fun textura(a: AssetManager, t: Tipo): Bitmap? = hechas.getOrPut(t) { try { a.open("metal/${t.archivo}.webp").use { BitmapFactory.decodeStream(it) } } catch (_: Exception) { null } }
 
     private var puesto: android.app.Application? = null
     /** Cada pantalla de ULTRON que se abra, menos la de bloqueo, que tiene sus propias teclas */

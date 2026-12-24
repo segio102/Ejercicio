@@ -9,7 +9,7 @@ object Persona {
     /** Más que esto ya no es "corto" */
     internal const val MAX_LETRAS = 420
 
-    private fun nombre() = Ajustes.miNombre.ifEmpty { "Sergio" }
+    private fun nombre() = Ajustes.yo
 
     fun reglas(completa: Boolean = false): String {
         val n = nombre()

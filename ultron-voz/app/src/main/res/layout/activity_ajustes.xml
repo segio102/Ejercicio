@@ -52,6 +52,13 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
+        <!-- ===== MÓDULOS: qué quieres y qué no ===== -->
+        <LinearLayout style="@style/Tarjeta">
+            <TextView style="@style/Titulo" android:text="MÓDULOS" />
+            <TextView style="@style/Etiqueta" android:text="Instala lo que quieres y borra lo que no: cerebros, voces, Fuercitas y memoria." />
+            <Button android:id="@+id/btnModulos" style="@style/BotonPrin" android:text="Abrir módulos" />
+        </LinearLayout>
+
         <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="VOZ DE ULTRON" />

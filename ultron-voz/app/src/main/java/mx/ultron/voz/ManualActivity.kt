@@ -145,7 +145,7 @@ class ManualActivity : Activity() {
                 txt("4. TUS KEYS", 20f, negrita = true)
                 txt("ULTRON piensa con internet y con tus keys. Pégalas en Ajustes, en KEYS, y toca GUARDAR KEYS: se prueban solas. Después solo pregunta: ULTRON elige cuál usar y no te vuelve a preguntar.")
                 txt("NVIDIA: para código. Se saca en build.nvidia.com\nGroq: para todo lo demás. Se saca en console.groq.com\nGemini: respaldo, y para revisar capturas. Se saca en aistudio.google.com\nTavily: para buscar en internet. Se saca en app.tavily.com\nFish Audio: la voz de Gojo. Se saca en fish.audio/app/api-keys. Sin ella se usa la voz del celular.", 15f)
-                txt("Para que conteste sin internet: toca CEREBRO en la pantalla principal. Se descarga una sola vez, solo con WiFi (4.7 GB).", 15f)
+                txt("Para que conteste sin internet: toca CEREBRO en la pantalla principal. Hay 6, desde 1.1 GB. Escoge el que aguante tu cel: ninguno se descarga solo.", 15f)
                 boton("ABRIR CEREBRO") { startActivity(Intent(this, CerebroActivity::class.java)) }
                 txt("Las keys se quedan cifradas en tu celular y cada una solo viaja a su servicio. Lo que preguntas sí le llega al servicio que contesta. En la versión gratis de Gemini, Google puede usar lo que preguntas para mejorar sus productos.", 14f, "#AAAAAA")
                 txt(Keys.TODAS.joinToString("\n") { estado(it.nombre, it.de().isNotEmpty()) }, 15f, "#CCCCCC")

@@ -67,8 +67,8 @@ object Voz {
         if (t.isBlank()) { alTerminar?.invoke(); return }
         val key = Ajustes.keyFish
         val servidor = key.isEmpty() && Servidor.hay
-        // Sin key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
-        if ((key.isEmpty() && !servidor) || (!esFija(t) && !Plan.hayAudio)) {
+        // No instalaste la voz de Ultron, no hay key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
+        if (!Modulos.voz || (key.isEmpty() && !servidor) || (!esFija(t) && !Plan.hayAudio)) {
             sistema(t, g, alTerminar); return
         }
         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)

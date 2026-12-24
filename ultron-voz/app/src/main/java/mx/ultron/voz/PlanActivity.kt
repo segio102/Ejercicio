@@ -58,7 +58,7 @@ class PlanActivity : Activity() {
         fila(t, "", "GRATIS", "PRO", true)
         for ((a, b, c) in listOf(
             Triple("Preguntas al día", "${Plan.PREGUNTAS}", "Ilimitadas"), Triple("Comandos al día", "${Plan.COMANDOS}", "Ilimitados"), Triple("Audios al día", "${Plan.AUDIOS}", "Ilimitados"),
-            Triple("Respuesta", "5 a 8 s", "Al instante"), Triple("Anuncios", "Sí", "No"), Triple("Cerebro del celular", "Normal", "Normal + Coder"),
+            Triple("Respuesta", "5 a 8 s", "Al instante"), Triple("Anuncios", "Sí", "No"), Triple("Cerebros del celular", "3 Normales", "Los 6, con Coder"),
             Triple("Código", "No", "Sí"), Triple("Internet en vivo", "No", "Sí"), Triple("Fotos y archivos", "No", "Sí"), Triple("Se acuerda de la plática", "No", "Sí"),
             Triple("Voz", "Ultron", "Ultron, Gojo o la tuya"), Triple("Precio", "$0", Plan.PRECIO))) fila(t, a, b, c)
         if (pro) return
@@ -78,7 +78,7 @@ class PlanActivity : Activity() {
                 val bien = Plan.activar(x)
                 runOnUiThread {
                     if (isFinishing) return@runOnUiThread
-                    if (bien) { Toast.makeText(this, Plan.LISTO_PRO, Toast.LENGTH_LONG).show(); pintar() }
+                    if (bien) { Toast.makeText(this, Plan.LISTO_PRO, Toast.LENGTH_LONG).show(); pintar(); if (Modulos.faltaEscoger) Modulos.abrir(this) }
                     else { b?.isEnabled = true; b?.text = "ACTIVAR PRO"; Toast.makeText(this, "Ese código no es.", Toast.LENGTH_SHORT).show() }
                 }
             }
@@ -113,7 +113,7 @@ class AnuncioActivity : Activity() {
             .also { caja.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) }) }
         texto("ANUNCIO", 12f, "#999999", 0).letterSpacing = 0.2f
         val foto = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; contentDescription = "ULTRON"
-            try { setImageBitmap(assets.open("ritmo/fotos/avatar.webp").use { android.graphics.BitmapFactory.decodeStream(it) }) } catch (_: Exception) { } }
+            try { setImageBitmap(assets.open("metal/avatar.webp").use { android.graphics.BitmapFactory.decodeStream(it) }) } catch (_: Exception) { } }
         caja.addView(foto, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = px(12) })
         Metal.letras(texto("ULTRON PRO", 34f, "#FF2A2A", 16))
         texto("Preguntas ilimitadas, respuesta al instante, código, fotos e internet en vivo. Sin anuncios.", 17f, "#EEEEEE", 8, negritas = false)

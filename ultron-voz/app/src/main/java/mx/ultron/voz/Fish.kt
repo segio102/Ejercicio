@@ -19,8 +19,8 @@ object Fish {
             .put("language", "es-MX")
             .toString()
         val ya = System.currentTimeMillis()
-        var (code, b) = if (Plan.pro && ya > sinSaldo) pedir(key, DE_PAGO, cuerpo(codigo)) else pedir(key, LIBRE, cuerpo(codigo))
-        if (Plan.pro && ya > sinSaldo && code !in 200..299 && code != 401) {
+        var (code, b) = if (Modulos.vozPro && ya > sinSaldo) pedir(key, DE_PAGO, cuerpo(codigo)) else pedir(key, LIBRE, cuerpo(codigo))
+        if (Modulos.vozPro && ya > sinSaldo && code !in 200..299 && code != 401) {
             if (code == 402) sinSaldo = ya + 30 * 60_000L
             val r = pedir(key, LIBRE, cuerpo(codigo)); code = r.first; b = r.second
         }

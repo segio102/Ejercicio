@@ -19,60 +19,77 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * EL CEREBRO LOCAL (skill ultron-models), dentro del cel con llama.cpp. Sin internet y sin key. Son dos:
- * NORMAL, Qwen2.5-7B-Instruct, para platicar, en GRATIS y PRO. CODER, Qwen2.5-Coder-7B, para código, solo en PRO.
- * En la memoria solo cabe uno a la vez: se cambia solo, según lo que pidas.
+ * LOS 6 CEREBROS DEL CEL (skill ultron-6-cerebros), con llama.cpp. Sin internet y sin key. Son de Qwen, en tres tamaños:
+ * 3 NORMALES, para platicar, en GRATIS y PRO. 3 DE CÓDIGO, los Coder, solo en PRO.
+ * Solo hay uno en uso: el que escogiste con "Usar este". Si lo borras, sigue otro que ya tengas.
  * Contesta cuando no hay internet, cuando no hay keys o cuando todas fallaron: lo decide Cerebro, no se pregunta.
- * Este archivo no abre ninguna conexión: el modelo lo baja BajaCerebro.
+ * Este archivo no abre ninguna conexión: el modelo lo baja BajaCerebro, y solo si le picas Descargar.
  */
 object CerebroLocal {
-    const val ARCHIVO = "Qwen2.5-7B-Instruct-Q4_K_M.gguf"
-    /** Estos tres se cambian en las pruebas, para usar un modelo chiquito */
-    @JvmField var url = "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/8911e8a47f92bac19d6f5c64a2e2095bd2f7d031/$ARCHIVO"
-    @JvmField var bytes = 4_683_074_240L
-    @JvmField var sha256 = "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423"
-
     private const val CONTEXTO = 4096
     private const val HILOS = 4
     private const val OCIO_MS = 5 * 60_000L
     private const val MUY_CALIENTE = 46.0
+    private const val HF = "https://huggingface.co"
 
-    const val ARCHIVO_CODER = "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf"
-    @JvmField var urlCoder = "https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/1f629da0c8bed16b9e50cee91c70693650e66c35/$ARCHIVO_CODER"
-    @JvmField var bytesCoder = 4_683_074_336L
-    @JvmField var sha256Coder = "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6"
+    /**
+     * Links fijos a una versión, con su peso y su huella tal como los da Hugging Face. [url], [bytes] y [sha256] se cambian en las pruebas, para usar uno chiquito.
+     * [ocupa] = RAM que usa ya cargado, medida. [pide] = la RAM que tiene que traer el cel: Android dice menos que la caja (uno de 8 dice como 7.6).
+     */
+    enum class Modelo(val id: String, val nombre: String, val coder: Boolean, val gama: String, val cel: String, val ocupa: Double, val pide: Long, val archivo: String, val temporal: String,
+                      @JvmField var url: String, @JvmField var bytes: Long, @JvmField var sha256: String) {
+        LIGERO("ligero", "Normal Ligero", false, "Gama baja", "3 a 4 GB", 1.3, 2_400_000_000L, "qwen2.5-1.5b-instruct-q4_k_m.gguf", "bajando-ligero.part",
+            "$HF/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf", 1_117_320_736L, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"),
+        MEDIO("medio", "Normal Medio", false, "Gama media", "6 GB", 2.3, 4_900_000_000L, "qwen2.5-3b-instruct-q4_k_m.gguf", "bajando-medio.part",
+            "$HF/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/7dabda4d13d513e3e842b20f0d435c732f172cbe/qwen2.5-3b-instruct-q4_k_m.gguf", 2_104_932_768L, "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"),
+        NORMAL("normal", "Normal 7B", false, "Gama alta", "8 GB o más", 4.8, 6_900_000_000L, "Qwen2.5-7B-Instruct-Q4_K_M.gguf", "bajando.part",
+            "$HF/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/8911e8a47f92bac19d6f5c64a2e2095bd2f7d031/Qwen2.5-7B-Instruct-Q4_K_M.gguf", 4_683_074_240L, "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423"),
+        CODER_LIGERO("coder-ligero", "Coder Ligero", true, "Gama baja", "3 a 4 GB", 1.3, 2_400_000_000L, "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", "bajando-coder-ligero.part",
+            "$HF/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", 1_117_320_768L, "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"),
+        CODER_MEDIO("coder-medio", "Coder Medio", true, "Gama media", "6 GB", 2.3, 4_900_000_000L, "qwen2.5-coder-3b-instruct-q4_k_m.gguf", "bajando-coder-medio.part",
+            "$HF/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/f74adce6aa16316c625447af059dbebe4983757c/qwen2.5-coder-3b-instruct-q4_k_m.gguf", 2_104_932_800L, "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7"),
+        CODER("coder", "Coder 7B", true, "Gama alta", "8 GB o más", 4.8, 6_900_000_000L, "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf", "bajando-coder.part",
+            "$HF/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/1f629da0c8bed16b9e50cee91c70693650e66c35/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf", 4_683_074_336L, "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6");
 
-    enum class Modelo(val id: String, val nombre: String, val archivo: String, val dato: String) {
-        NORMAL("normal", "Normal", ARCHIVO, "Qwen2.5-7B-Instruct"), CODER("coder", "Coder", ARCHIVO_CODER, "Qwen2.5-Coder-7B");
-        val url get() = if (this == NORMAL) CerebroLocal.url else urlCoder
-        val bytes get() = if (this == NORMAL) CerebroLocal.bytes else bytesCoder
-        val sha256 get() = if (this == NORMAL) CerebroLocal.sha256 else sha256Coder
+        /** "1,117 MB" */
+        val peso get() = "%,d MB".format(java.util.Locale.US, bytes / 1_000_000)
+        /** "1.1 GB" */
+        val gb get() = "%.1f GB".format(java.util.Locale.US, bytes / 1e9)
     }
 
     // ================= El archivo =================
     /** Carpeta interna de ULTRON: ninguna otra app la ve y no sale en Descargas */
     fun carpeta(ctx: Context) = File(ctx.noBackupFilesDir, "cerebro").apply { mkdirs() }
-    @JvmOverloads fun archivo(ctx: Context, m: Modelo = Modelo.NORMAL) = File(carpeta(ctx), m.archivo)
-    @JvmOverloads fun instalado(ctx: Context, m: Modelo = Modelo.NORMAL) = archivo(ctx, m).length() == m.bytes
-    /** El que contesta esto: el código, el Coder si eres PRO y lo tienes. null = no hay ninguno. */
-    fun para(ctx: Context, codigo: Boolean): Modelo? = when {
-        Plan.pro && instalado(ctx, Modelo.CODER) && (codigo || !instalado(ctx)) -> Modelo.CODER
-        instalado(ctx) -> Modelo.NORMAL
-        else -> null
-    }
-    /** ¿Puede contestar él? */
-    fun puede(ctx: Context) = para(ctx, false) != null && porQueNo(ctx) == null
-    @JvmOverloads fun borrar(ctx: Context, m: Modelo = Modelo.NORMAL) { dormir(); archivo(ctx, m).delete() }
+    fun archivo(ctx: Context, m: Modelo) = File(carpeta(ctx), m.archivo)
+    fun instalado(ctx: Context, m: Modelo) = archivo(ctx, m).length() == m.bytes
+    /** Los otros se quedan */
+    fun borrar(ctx: Context, m: Modelo) { if (cargado == m) dormir(); archivo(ctx, m).delete(); if (Ajustes.cerebroUso == m.id) Ajustes.cerebroUso = "" }
 
     private fun memoria(ctx: Context) = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-    /** null = este cel sí puede. Android dice menos RAM que la caja: uno de 6 dice como 5.5. */
-    fun porQueNo(ctx: Context) = when {
-        Build.SUPPORTED_64_BIT_ABIS.isEmpty() -> "Tu celular es de 32 bits y el cerebro solo funciona en los de 64."
-        memoria(ctx).totalMem.let { it in 1 until 5_000_000_000L } -> "Tu celular no tiene suficiente RAM: el cerebro necesita 6 GB."
-        else -> null
+    /** La RAM como la dice la caja: 3, 4, 6, 8… 0 = no se sabe */
+    fun ram(ctx: Context) = memoria(ctx).totalMem.let { if (it <= 1) 0 else Math.ceil(it / 1_073_741_824.0).toInt() }
+    /** null = este cel sí puede con ese. El que ya tenías descargado sigue como antes, aunque tu cel sea de 6. */
+    fun porQueNo(ctx: Context, m: Modelo): String? {
+        if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return "Tu celular es de 32 bits y los cerebros solo funcionan en los de 64."
+        val pide = if (instalado(ctx, m)) minOf(m.pide, 5_000_000_000L) else m.pide
+        return if (memoria(ctx).totalMem in 2 until pide) "No te aguanta, we: ocupa un cel de ${m.cel} de RAM y el tuyo tiene ${ram(ctx)}." else null
     }
+    /** El más grande que sí aguanta este cel. null = ninguno. */
+    fun conviene(ctx: Context, coder: Boolean) = Modelo.values().filter { it.coder == coder && porQueNo(ctx, it) == null }.maxByOrNull { it.pide }
     /** Va a ir apretado */
-    fun pocaMemoria(ctx: Context) = memoria(ctx).availMem < 2_000_000_000L
+    fun pocaMemoria(ctx: Context, m: Modelo) = memoria(ctx).availMem < m.ocupa * 0.45e9
+
+    // ================= Cuál está en uso =================
+    private fun sirve(ctx: Context, m: Modelo) = instalado(ctx, m) && (!m.coder || Plan.pro) && porQueNo(ctx, m) == null
+    /** El que contesta. El que escogiste; si no has escogido o ya no está, el Normal más grande que tengas. null = no hay ninguno. */
+    fun enUso(ctx: Context): Modelo? {
+        val l = Modelo.values().filter { sirve(ctx, it) }
+        return l.firstOrNull { it.id == Ajustes.cerebroUso } ?: l.filter { !it.coder }.maxByOrNull { it.pide } ?: l.maxByOrNull { it.pide }
+    }
+    /** ¿Puede contestar él? */
+    fun puede(ctx: Context) = enUso(ctx) != null
+    /** "Usar este": queda ese y ningún otro */
+    fun usar(ctx: Context, m: Modelo, listo: (Boolean) -> Unit) { if (sirve(ctx, m)) Ajustes.cerebroUso = m.id; cargar(ctx, m, listo) }
 
     // ================= Prender y apagar =================
     enum class Estado { DORMIDO, CARGANDO, LISTO }
@@ -102,15 +119,15 @@ object CerebroLocal {
         try { File("/proc/cpuinfo").readText().let { "asimddp" in it && "asimdhp" in it } } catch (_: Exception) { false }) "cerebro7b" else "cerebro7b_basico"
     private val libreria by lazy { try { System.loadLibrary(motor()); true } catch (e: Throwable) { Log.e("ULTRON", "Sin llama.cpp", e); false } }
 
-    /** El botón Cargar: lo sube a la memoria y ya lee sus reglas, para que la primera pregunta salga más rápido. true = listo. */
-    fun cargar(ctx: Context, m: Modelo = Modelo.NORMAL, listo: (Boolean) -> Unit) {
+    /** Lo sube a la memoria y ya lee sus reglas, para que la primera pregunta salga más rápido. true = listo. */
+    fun cargar(ctx: Context, m: Modelo, listo: (Boolean) -> Unit) {
         val c = ctx.applicationContext
-        if (!instalado(c, m) || porQueNo(c) != null || (m == Modelo.CODER && !Plan.pro)) { listo(false); return }
+        if (!sirve(c, m)) { listo(false); return }
         main.removeCallbacks(dormirR)
         if (estado == Estado.DORMIDO) estado = Estado.CARGANDO
         hilo.execute {
             val bien = try {
-                prender(c, m).also { if (it && !trabajando) { estado = Estado.CARGANDO; Llama.pensar(h, reglas(m == Modelo.CODER).toByteArray(), 0, 0.2f, MUDO); estado = Estado.LISTO } }
+                prender(c, m).also { if (it && !trabajando) { estado = Estado.CARGANDO; Llama.pensar(h, reglas(m.coder).toByteArray(), 0, 0.2f, MUDO); estado = Estado.LISTO } }
             } catch (e: Throwable) { Log.e("ULTRON", "cerebro local", e); false }
             main.post { contarOcio(); listo(bien) }
         }
@@ -173,7 +190,7 @@ object CerebroLocal {
     }
 
     private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, mio: Int): String? {
-        if (caliente(c) || !prender(c, para(c, codigo) ?: return null)) return null
+        if (caliente(c) || !prender(c, enUso(c) ?: return null)) return null
         val maximo = if (codigo) 1400 else 450
         val cabe = CONTEXTO - maximo - 16
         var texto = armar(platica, manda, codigo).toByteArray()
@@ -233,7 +250,7 @@ object CerebroLocal {
 
     /** Cortitas y siempre iguales a propósito: el cel las lee una sola vez */
     private fun reglas(codigo: Boolean): String {
-        val yo = Ajustes.miNombre.ifEmpty { "Sergio" }.replace(MARCAS, "")
+        val yo = Ajustes.yo.replace(MARCAS, "")
         return "<|im_start|>system\n" + (if (codigo) "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, sin recortarlo, en un solo bloque con ``` y su lenguaje. Al final di en una sola frase corta qué hace. Todo en español de México."
             else "Eres ULTRON, el asistente personal de $yo, y vives en su celular. Hablas español de México, ${Tono.di("con tono profesional, directo y claro", "relajado, directo y corto, como un compa")}. Contesta primero lo que pregunta, en máximo 3 frases cortas, sin emojis, listas ni asteriscos.\n" +
                 "Historia, ciencia, tareas, cuentas, consejos e ideas las contestas tú con lo que sabes, resumido.\n" +
@@ -244,34 +261,47 @@ object CerebroLocal {
 
     // ================= Por voz =================
     private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
-    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|normal|sin internet|del cel|del celular|de ultron|instruct))*|qwen(?: normal| instruct)?)|(?:el|al) (?:local|normal))(?: (?:no|y no) el de codigo)?(?: por favor)?$"
+    private const val TAM = "(?:ligero|chico|chiquito|lento|medio|mediano|grande|7b|normal)"
+    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|sin internet|del cel|del celular|de ultron|de codigo|para codigo|coder|$TAM))*|coder(?: $TAM)?|el de codigo|qwen(?: $TAM)?|normal (?:ligero|medio|7b))|(?:el|al) (?:local|normal))(?: por favor)?$"
     private val BAJA = Regex("$YO(?:descarga|descargar|descargame|baja|bajar|bajame|instala|instalar|instalame) $EL")
     private val USA = Regex("$YO(?:usa|usar|carga|cargar|prende|activa|pon|ponme|cambia|cambiate|pasa|pasate|quiero) $EL")
-    private val ABRE = Regex("$YO(?:abre|abreme|muestra|muestrame|ve|como va|donde esta) (?:(?:a|al|el|la|en|panel|pantalla|descarga|de|del) )*(?:cerebro|cerebro local|modelo local)$")
-    private val BORRA = Regex("$YO(?:borra|borrar|elimina|desinstala|quita) (?:el |tu |mi )?(?:cerebro(?: local| normal)?|modelo (?:local|normal))$")
-    private val BORRA_CODER = Regex("$YO(?:borra|borrar|elimina|desinstala|quita) (?:el |tu |mi )?(?:(?:cerebro|modelo) (?:de codigo|coder)|coder)$")
-    private val DE_CODIGO = Regex("$YO(?:descarga|baja|bajame|instala|usa|carga|pon|activa|cambia) (?:(?:el|al|a|tu|un|qwen) )*(?:(?:modelo|cerebro) (?:de codigo|coder)|(?:qwen )?coder|el de codigo)$")
+    private val ABRE = Regex("$YO(?:abre|abreme|muestra|muestrame|ve|ver|como va|donde esta|donde estan) (?:(?:a|al|el|la|los|mis|en|panel|pantalla|descarga|de|del|6|seis) )*(?:cerebros?|cerebro local|modelos? local(?:es)?)$")
+    private val BORRA = Regex("$YO(?:borra|borrar|elimina|desinstala|quita) $EL")
+
+    /** El que dijiste: "el coder ligero", "el medio", "el cerebro grande". Sin tamaño = null. */
+    private fun dicho(c: String): Modelo? {
+        val coder = Regex("\\b(?:coder|codigo)\\b").containsMatchIn(c)
+        return when {
+            Regex("\\b(?:ligero|chico|chiquito|lento)\\b").containsMatchIn(c) -> if (coder) Modelo.CODER_LIGERO else Modelo.LIGERO
+            Regex("\\b(?:medio|mediano)\\b").containsMatchIn(c) -> if (coder) Modelo.CODER_MEDIO else Modelo.MEDIO
+            Regex("\\b(?:7b|grande)\\b").containsMatchIn(c) -> if (coder) Modelo.CODER else Modelo.NORMAL
+            else -> null
+        }
+    }
+    private fun ver(ctx: Context) = Sistema.abrir(ctx, Intent(ctx, CerebroActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Cerebro", avisar = false)
 
     /** null = no era de esto */
-    fun comando(ctx: Context, c: String): String? = when {
-        c.matches(DE_CODIGO) -> {
-            if (!Plan.pro) Plan.ES_PRO
-            else if (instalado(ctx, Modelo.CODER)) { cargar(ctx, Modelo.CODER) { }; "Listo. El Coder hace tu código sin internet." }
-            else { Sistema.abrir(ctx, Intent(ctx, CerebroActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Cerebro", avisar = false); porQueNo(ctx) ?: "Aquí está el Coder. Descárgalo con WiFi." }
-        }
-        c.matches(BORRA_CODER) -> if (!instalado(ctx, Modelo.CODER) && BajaCerebro.bajado(ctx, Modelo.CODER) == 0L) "No tienes el Coder descargado."
-            else { Skills.main.post { Comandos.preguntar("Se borra el Coder y se liberan 4.7 GB. ¿Lo borro?", "Sin cambios.") { BajaCerebro.cancelar(ctx, Modelo.CODER); borrar(ctx, Modelo.CODER); Comandos.responder("Listo. Borré el Coder.") } }; "" }
-        c.matches(BORRA) -> if (!instalado(ctx) && BajaCerebro.bajado(ctx, Modelo.NORMAL) == 0L) "No hay cerebro descargado."
-            else { Skills.main.post { Comandos.preguntar("Se borra el cerebro y se liberan 4.7 GB. ¿Lo borro?", "Sin cambios.") { BajaCerebro.cancelar(ctx, Modelo.NORMAL); borrar(ctx); Comandos.responder("Listo. Borré el cerebro.") } }; "" }
-        c.matches(BAJA) || c.matches(USA) || c.matches(ABRE) -> {
-            val hay = puede(ctx)
-            if (hay && c.matches(USA)) { cargar(ctx) { }; "Listo. Sin internet contesto con el cerebro del celular." }
-            else {
-                if (!hay && !c.matches(ABRE)) Ajustes.cerebroNo = false
-                Sistema.abrir(ctx, Intent(ctx, CerebroActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Cerebro", avisar = false)
-                if (hay) "El cerebro ya está descargado." else porQueNo(ctx) ?: "Aquí está el cerebro. Se descarga solo con WiFi."
+    fun comando(ctx: Context, c: String): String? {
+        val pideCoder = Regex("\\b(?:coder|codigo)\\b").containsMatchIn(c)
+        val familia = Modelo.values().filter { it.coder == pideCoder }
+        return when {
+            c.matches(BORRA) -> {
+                val tiene = familia.filter { instalado(ctx, it) || BajaCerebro.bajado(ctx, it) > 0 }
+                val m = dicho(c)?.let { d -> tiene.firstOrNull { it == d } } ?: if (dicho(c) == null) enUso(ctx)?.takeIf { it in tiene } ?: tiene.lastOrNull() else null
+                if (m == null) "No tienes ese cerebro descargado."
+                else { Skills.main.post { Comandos.preguntar("Se borra el ${m.nombre} y se liberan ${m.gb}. Los demás se quedan. ¿Lo borro?", "Sin cambios.") { BajaCerebro.cancelar(ctx, m); borrar(ctx, m); Comandos.responder("Listo. Borré el ${m.nombre}.") } }; "" }
             }
+            c.matches(ABRE) -> { ver(ctx); "Aquí están los cerebros." }
+            c.matches(BAJA) || c.matches(USA) -> {
+                if (pideCoder && !Plan.pro) return Plan.ES_PRO
+                val m = dicho(c) ?: enUso(ctx)?.takeIf { it.coder == pideCoder } ?: familia.lastOrNull { instalado(ctx, it) } ?: conviene(ctx, pideCoder) ?: familia.first()
+                when {
+                    !instalado(ctx, m) -> { ver(ctx); porQueNo(ctx, m) ?: "Te falta el ${m.nombre}: pesa ${m.gb}. Pícale Descargar." }
+                    c.matches(USA) -> { usar(ctx, m) { }; "Listo. Sin internet contesto con el ${m.nombre}." }
+                    else -> "El ${m.nombre} ya está descargado."
+                }
+            }
+            else -> null
         }
-        else -> null
     }
 }

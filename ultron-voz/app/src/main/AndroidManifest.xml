@@ -142,9 +142,15 @@
             android:label="Anuncio"
             android:screenOrientation="portrait" />
         <activity
+            android:name=".ModulosActivity"
+            android:exported="false"
+            android:label="Módulos"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".CerebroActivity"
             android:exported="false"
-            android:label="Cerebro"
+            android:label="Cerebros"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
         <service

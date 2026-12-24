@@ -117,7 +117,7 @@ object UltronAppPermissions {
         }
     }
 
-    fun negado() = "No tengo permiso para esa app, ${Ajustes.miNombre.ifEmpty { "Sergio" }}."
+    fun negado() = "No tengo permiso para esa app, ${Ajustes.yo}."
 
     private fun negado(clave: String?) =
         if (clave == "spotify") "No tengo permiso para abrir Spotify, actívalo en Ajustes" else negado()

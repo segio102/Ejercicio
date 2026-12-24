@@ -19,7 +19,7 @@ description: ULTRON con 2 servidores GRATIS y PRO, voz de Ultron, modelo gratis,
 - **Respuesta con retraso:** 5 a 8 segundos aunque ya esté lista. Mensaje: "ULTRON está pensando..."
 - Voz solo con `s3-pro-free` ($0), solo Ultron en español.
 - Cerebro rentado barato: Haiku, $2 / $10 pesos por millón.
-- Cerebro local: solo el Normal. **Sin modelo de código:** "Eso es PRO, we."
+- Cerebros del cel: los 3 Normales. **Sin modelos de código:** "Eso es PRO, we."
 - Sin memoria, sin internet en vivo, sin PDFs ni fotos.
 - Callarlo, llamar, apagar alarmas y el Anti-Robo nunca se frenan.
 
@@ -27,7 +27,7 @@ description: ULTRON con 2 servidores GRATIS y PRO, voz de Ultron, modelo gratis,
 - Preguntas, comandos y audios **ilimitados**, sin anuncios y al instante.
 - Voz `s3-pro`; respaldo invisible `s3-pro-free`. Voces: Ultron, Gojo y la tuya clonada.
 - Cerebro rentado medio: Sonnet, $40 / $200 pesos por millón.
-- Cerebro local: Normal (`Qwen2.5-7B-Instruct`) y **Coder** (`Qwen2.5-Coder-7B`), ~4.68 GB cada uno.
+- Cerebros del cel: los 6, 3 Normales y 3 Coder, de 1.1 a 4.7 GB. Escoge cuáles (skill `ultron-6-cerebros`).
 - Con memoria, internet en vivo con Tavily, fotos y archivos.
 
 ## 3. Voz Fish Audio
@@ -56,8 +56,8 @@ description: ULTRON con 2 servidores GRATIS y PRO, voz de Ultron, modelo gratis,
 Están completas en `ultron-voz/servidor/gratis.toml` y `pro.toml`. Las keys van como secreto en el panel de Cloudflare. Pasos desde el cel: `ultron-voz/servidor/LEEME.md`.
 
 ## 6. Cerebro local
-- Solo WiFi, una vez, app abierta y cargador conectado. No se descarga picando el título CEREBRO.
-- GRATIS: solo Normal. PRO: Normal, o Normal y Coder. En la memoria cabe uno a la vez: ULTRON cambia solo según lo que pidas.
+- Pesos, gamas y descargas: skill `ultron-6-cerebros`. Ninguno se descarga solo.
+- Uno en uso a la vez: el que se escogió con "Usar este".
 - El celular del usuario aguanta 7B o menos.
 - Contesta sin internet, sin keys, si todas fallaron o si se acabaron las preguntas de GRATIS. No gasta preguntas. Si no sabe, dice `NO_SE` y la pregunta queda en pausa, sin mostrarlo.
 
@@ -74,6 +74,7 @@ En `ultron-voz/app/src/main/java/mx/ultron/voz/`:
 | `PlanActivity.kt` | La pantalla TU PLAN y el anuncio |
 | `Servidor.kt` | Habla con el servidor de tu plan. `GRATIS` y `PRO` están vacíos hasta tener los links: mientras, siguen las keys de Ajustes |
 | `Cerebro.kt` | Dónde se frena, se cuenta y se espera |
-| `CerebroLocal.kt`, `BajaCerebro.kt`, `CerebroActivity.kt` | Normal y Coder: usarlos, bajarlos y su pantalla |
+| `CerebroLocal.kt`, `BajaCerebro.kt`, `CerebroActivity.kt` | Los 6 cerebros: usarlos, bajarlos y su pantalla |
+| `Modulos.kt`, `ModulosActivity.kt` | Qué quieres instalar y qué no (skill `ultron-netlify-descarga`) |
 | `Llama.kt` + `ultron-voz/nativo/` | llama.cpp. Los motores están en `app/src/main/jniLibs/`; se rehacen con `nativo/compila.sh` |
 | `Fish.kt`, `Voz.kt` | La voz según el plan |

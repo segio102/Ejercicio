@@ -14,7 +14,7 @@ object Avisos {
     const val TITULO = "ULTRON te avisa"
     const val PRUEBA = "Notificación de prueba. Los avisos funcionan correctamente."
 
-    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
+    private fun yo() = Ajustes.yo
 
     // ================= Cómo se dice =================
     // Tú dices "que saque la basura" y ULTRON te lo dice a ti: "que saques la basura"

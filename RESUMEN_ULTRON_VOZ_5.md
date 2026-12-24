@@ -1,8 +1,8 @@
-# Resumen ULTRON Voz: de la 4.5 a la 7.3
+# Resumen ULTRON Voz: de la 4.5 a la 7.4
 
 Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 
-- **Versión actual:** 7.3 (versionCode 49): planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, cerebro local para cuando no hay internet, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
+- **Versión actual:** 7.4 (versionCode 50): 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
 - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
 - **Cambios de la última versión:** `ultron-voz/index.txt`, como parche (`+` agregar, `-` quitar).
 - **Pruebas:** todo compila. Algunas partes se probaron en la compu (contactos, huella de voz, sin internet, fechas, frases de voz, router, pantallas en un Android de mentiras). **Nada se ha probado en un cel de verdad.**
@@ -52,6 +52,15 @@ Lo de la 4.0 a la 4.4 está en `RESUMEN_ULTRON_VOZ.md`.
 | 7.1 (47) | **Auto-router** (skill `.claude/skills/ultron-v11`; `Cerebro.kt`). ULTRON lee el mensaje y elige la key solo, sin preguntar ni avisar: código → NVIDIA, Groq, Gemini; buscar → Tavily, Groq, Gemini; lo demás → Groq, Gemini, Tavily. Sin key dice solo "Te falta pegar la key de Groq en Ajustes.". **"Dame el archivo"** (`Entrega.kt`): código completo, guardado en Descargas/ULTRON, con link para abrirlo. **Modo Entrenador** (`EntrenadorActivity.kt`, `assets/ritmo/`): Ritmo completo sin internet, con ULTRON de mascota y colores negro, rojo y metal. **Fondo del chat** (`FondoChat.kt`): circuitos rojos como la imagen del usuario, animados (pulsos, luces, anillos, código y escaneo; quietos con ahorro de batería), con globos negros de orilla neón roja; lo suyo a la izquierda y ULTRON a la derecha. Se rehace con `graficos/fondo-chat/`. Ya no hay nada que descargar para contestar: el APK bajó a 8.7 MB. TV, Bocinas, Alarmas e Internet ahora vienen en `app/hogar/hogar.dex`, así que el APK ya se compila limpio con `build-local.sh`. |
 | 7.2 (48) | **Cerebro local** (skill `.claude/skills/ultron-models`): el modelo Normal, `Qwen2.5-7B-Instruct` Q4_K_M, 4.68 GB. Pantalla CEREBRO con su descarga (`CerebroActivity.kt`, `BajaCerebro.kt`): solo con WiFi, sigue donde iba y revisa el archivo antes de usarlo. Contesta en el mismo chat cuando no hay internet, no hay keys o todas fallaron (`CerebroLocal.kt`, `Cerebro.local`); se ve mientras escribe. Lo que hay que buscar en internet sigue en pausa. Fish Audio: el link va directo a la página de las keys y el código de voz acepta el link `fish.audio/m/…`. |
 | 7.3 (49) | **Gráficos 3D** hechos en Blender (`ultron-voz/graficos/modelos/2-cuerpo`): Modo Entrenador con gimnasio, camino de metal con neón, candados 3D, 44 ejercicios con el mismo ULTRON y **Pulso Final ULTRON vs JARVIS**, que ya es un juego. Toda la app con botones, barras y tarjetas de metal (`Metal.kt`). **GRATIS y PRO** (skill `.claude/skills/ultron-models`): `Plan.kt`, `PlanActivity.kt`; el código de PRO va solo como huella. **2 servidores** en `ultron-voz/servidor/` (Cloudflare), todavía sin subir: faltan sus cuentas. Cerebro **Coder** solo para PRO. Voz principal: Ultron en español latino. |
+| 7.4 (50) | **6 cerebros, de gama baja a alta** (skill `.claude/skills/ultron-6-cerebros`). Normales, en GRATIS y PRO: **Ligero** 1,117 MB, **Medio** 2,104 MB y **7B** 4,683 MB. De código, solo PRO: **Coder Ligero** 1,117 MB, **Coder Medio** 2,104 MB y **Coder 7B** 4,683 MB. Ninguno se descarga solo, uno en uso a la vez, y ULTRON dice cuál le conviene al cel según su RAM. Sin WiFi pregunta antes de gastar datos. Lo que ya estaba descargado se queda. **Módulos** (`Modulos.kt`, `ModulosActivity.kt`): "¿Qué quieres instalar?" la primera vez y en Ajustes. El Modo Entrenador con Pulso Final ahora es el módulo **Fuercitas** (8 MB, `ultron-voz/modulos/`) y el APK bajó de 15.4 a 7.5 MB. **Página de descarga** para Netlify (`ultron-descarga/`, se arma con `ultron-voz/netlify/arma.py`; skill `.claude/skills/ultron-netlify-descarga`) y aviso de versión nueva (`Actualiza.kt`), que nunca actualiza solo. A quien lo instala desde cero ya no le dice Sergio. |
+
+### Falta probar en un cel de gama baja (3 a 4 GB de RAM)
+- Que el Ligero y el Coder Ligero carguen sin que Android cierre ULTRON, y cuánto tardan en contestar.
+- Que "Este te conviene, we" marque el Ligero.
+- Cuánto se calienta y cuánta batería gasta.
+- Pausar, cerrar la app y seguir la descarga donde iba.
+- En uno de 6 GB: lo mismo con el Medio y el Coder Medio.
+- **Los 2 de 3B (Medio y Coder Medio) tienen licencia no comercial.** Hay que cambiarlos antes de cobrar PRO.
 
 Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice la frase 3 veces y siempre deja cerrarla.
 
@@ -72,7 +81,8 @@ Aparte: **ULTRON Broma** (`ultron-broma/`), una app de broma inofensiva que dice
 - **Videos:** "hazme un video de un dragón volando de 10 segundos", "anímame esto", "cancela el video"
 - **Archivos:** "crea un archivo juego.py", "guárdalo como juego.py". "Dame el archivo" lo entrega completo con su link.
 - **Mi trabajo:** "hoy sí trabajé", "hoy no trabajé", "ayer sí trabajé", "¿cuánto voy a ganar esta semana?", "¿cuánto voy a ganar este mes?", "muéstrame mi gráfica", "ahora solo trabajo de lunes a viernes", "cambia mi ingreso a 600"
-- **Cerebro local:** "descarga el cerebro", "usa el cerebro local", "abre el cerebro", "borra el cerebro"
+- **Cerebros sin internet:** "abre los cerebros", "descarga el cerebro ligero", "usa el coder medio", "borra el cerebro"
+- **Módulos:** "abre los módulos", "instala Fuercitas", "borra Fuercitas"
 - **NVIDIA:** "usa NVIDIA", "usa Groq", "crea un archivo juego.py", "guárdalo como juego.py", "probar mis keys", "borrar key de groq", "cancela las preguntas en pausa"
 - **Modo Negocio:** "activa el modo negocio", "hoy gasté 150 en comida", "ayer gasté 80", "hoy gané 500", "¿cuánto gasté hoy?", "¿cuánto llevo guardado?", "borra el último gasto", "cambia mi meta"
 - **TV:** "enciende la TV", "apaga la TV", "sube el volumen", "silencio", "sube canal", "inicio", "atrás en la TV", "flecha arriba", "abre Netflix en la TV", "escribe en la TV: gatos", "abre el control de la TV". "Atrás", "OK", "arriba" y "abajo" solos son para la TV hasta un minuto después de usarla

@@ -25,7 +25,7 @@ object UltronComandos {
         "seis" to 6, "siete" to 7, "ocho" to 8, "nueve" to 9, "diez" to 10, "once" to 11, "doce" to 12, "trece" to 13,
         "catorce" to 14, "quince" to 15, "veinte" to 20, "treinta" to 30, "cuarenta" to 40, "cincuenta" to 50, "cien" to 100, "mil" to 1000)
 
-    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
+    private fun yo() = Ajustes.yo
 
     // Frase completa, no "contiene": "dile hola a Pedro" no es un saludo
     private val HOLA = Regex("^(hola|que onda|que tal|quiubo|que hubo|buenas|buenos dias|buenas tardes|buenas noches|hey|ey)( hola| que onda| que tal)?( ultron)?$")

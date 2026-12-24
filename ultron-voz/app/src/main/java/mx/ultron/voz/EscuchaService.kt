@@ -77,7 +77,7 @@ class EscuchaService : Service() {
     private var pausado = false
     private var usuarioHablando = false
     private val escucharR = Runnable { escuchar() }
-    private val saludoR = Runnable { Voz.decir("Sistemas en línea, ${Ajustes.miNombre.ifEmpty { "Sergio" }}") }
+    private val saludoR = Runnable { Voz.decir("Sistemas en línea, ${Ajustes.yo}") }
     private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
 
     // ===== Audio propio para verificar la voz (solo en memoria) =====

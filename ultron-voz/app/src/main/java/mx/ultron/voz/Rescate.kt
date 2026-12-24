@@ -43,7 +43,7 @@ object Rescate {
     /** Preguntaste otra cosa, o dijiste "silencio" */
     fun callar() { turno++; porDecir = null }
 
-    private fun yo() = Ajustes.miNombre.ifEmpty { "Sergio" }
+    private fun yo() = Ajustes.yo
     private fun hoy() = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
 
     /** La pregunta ya está en el chat. [dijo] = lo que contestó el anterior, o null si falló. [platica] = lo último, para que entiendan de qué hablas.
@@ -71,7 +71,7 @@ object Rescate {
                     if (como == Que.BIEN || negados > 1) r = g.texto.ifEmpty { NO_PUEDO } else noSupo = true
                 } catch (e: Gemini.NoPudo) { Log.i("ULTRON", "Gemini: ${e.dicho}") }
                 // Buscar en internet no escribe un código
-                if (r == null && red && Plan.pro && Tavily.hay && !busco && sigue() && !codigo) try {
+                if (r == null && red && Modulos.vivo && Tavily.hay && !busco && sigue() && !codigo) try {
                     val x = enInternet(pregunta, platica, sigue)
                     r = x?.first; fuentes = x?.second.orEmpty()
                     if (r == null) noSupo = true
@@ -143,6 +143,7 @@ object Rescate {
         val t = if (dijo != null && juzgar(pregunta, dijo) == Que.NO_QUIERE) Persona.recortar(dijo, Persona.MAX_LETRAS).ifEmpty { NO_PUEDO }
             else if (q == Cerebro.Pide.BUSCAR && !Tavily.hay) Cerebro.falta("Tavily")
             else if (!Plan.pro) "No encontré respuesta. Buscar en internet en vivo es de PRO."
+            else if (!Modulos.vivo) "No encontré respuesta. ${Modulos.FALTA_VIVO}"
             else "No encontré respuesta. Reformula la pregunta" + (if (Gemini.hay && Tavily.hay) "." else ", o agrega tu key de ${listOfNotNull("Gemini".takeIf { !Gemini.hay }, "Tavily".takeIf { !Tavily.hay }).joinToString(" y ")} en Ajustes, en Keys.")
         Historial.agregar("assistant", t, local = true)
         decir(t)

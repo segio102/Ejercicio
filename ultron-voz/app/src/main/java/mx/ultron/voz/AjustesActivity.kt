@@ -44,6 +44,7 @@ class AjustesActivity : Activity() {
         val codigo = findViewById<EditText>(R.id.codigoFish)
         if (Ajustes.codigoFish != FISH_ULTRON) codigo.setText(Ajustes.codigoFish)
         fun voz(nuevo: String): Boolean {
+            if (Plan.pro && !Modulos.vozPro && nuevo != FISH_ULTRON) { Toast.makeText(this, "Te falta el módulo Voz rápida, Gojo y clonar voz.", Toast.LENGTH_LONG).show(); Modulos.abrir(this); return false }
             if (!Plan.pro && nuevo != FISH_ULTRON) { Toast.makeText(this, "${Plan.ES_PRO} GRATIS solo trae la voz de Ultron.", Toast.LENGTH_LONG).show(); return false }
             val anterior = Ajustes.codigoFish
             if (nuevo != anterior) { Voz.borrarCacheFish(anterior); Ajustes.codigoFish = nuevo }
@@ -60,6 +61,7 @@ class AjustesActivity : Activity() {
         }
 
         Keys.ajustes(this)
+        findViewById<Button>(R.id.btnModulos).setOnClickListener { startActivity(Intent(this, ModulosActivity::class.java)) }
 
         // ===== SEGUNDO PLANO =====
         val swSegundo = findViewById<Switch>(R.id.swSegundoPlano)

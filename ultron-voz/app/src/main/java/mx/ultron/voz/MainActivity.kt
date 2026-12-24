@@ -76,8 +76,9 @@ class MainActivity : Activity() {
         abre(R.id.btnNegocio, NegocioActivity::class.java)
         abre(R.id.btnEntrenador, EntrenadorActivity::class.java)
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
-        // Primera vez: el Manual va antes que todo
-        if (!Ajustes.manualVisto) startActivity(Intent(this, ManualActivity::class.java))
+        // Primera vez: "¿Qué quieres instalar?", luego el Manual, y al final el chat
+        val antes = listOfNotNull(ManualActivity::class.java.takeIf { !Ajustes.manualVisto }, ModulosActivity::class.java.takeIf { !Ajustes.modulosVistos }).map { Intent(this, it) }
+        if (antes.isNotEmpty()) startActivities(antes.toTypedArray())
         else probar(intent)
         aviso.setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         btnEscucha.setOnClickListener {
@@ -144,6 +145,7 @@ class MainActivity : Activity() {
         Hogar.alAbrir(this)
         entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) Plan.alAbrir(this) }, 900)
         entrada.postDelayed(anuncioR, 4000)
+        entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) Actualiza.alAbrir(this) }, 2500)
     }
 
     /** GRATIS: 1 anuncio cada 5 preguntas, cuando ya acabó de contestar */

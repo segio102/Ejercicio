@@ -13,7 +13,7 @@ import javax.crypto.spec.PBEKeySpec
 
 /**
  * GRATIS y PRO (skill ultron-models). Solo hay dos planes.
- * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria.
+ * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria. Los 3 cerebros Normales del cel, sí.
  * PRO: todo ilimitado, sin anuncios y al instante. Se activa con el código de PRO: aquí solo está su huella, nunca el código.
  * El silencio, las llamadas y el Anti-Robo no cuentan ni se frenan.
  */
@@ -77,9 +77,9 @@ object Plan {
     }
     /** null = se puede. Si no, por qué. */
     fun freno(q: Cerebro.Pide): String? = when {
+        q == Cerebro.Pide.BUSCAR && !Modulos.vivo -> if (pro) Modulos.FALTA_VIVO else "$ES_PRO Buscar en internet en vivo no viene en GRATIS."
         pro -> null
         q == Cerebro.Pide.CODIGO -> "$ES_PRO El código no viene en GRATIS."
-        q == Cerebro.Pide.BUSCAR -> "$ES_PRO Buscar en internet en vivo no viene en GRATIS."
         else -> null
     }
     val sinPreguntas get() = !pro && quedan == 0
@@ -107,7 +107,7 @@ object Plan {
     private var abierto = false
     private var viendo = false
     /** 1 al abrir */
-    fun alAbrir(a: Activity) { if (abierto || pro || !Ajustes.manualVisto || Ajustes.bloqueado) return; abierto = true; anuncio(a, false) }
+    fun alAbrir(a: Activity) { if (abierto || pro || !Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.bloqueado) return; abierto = true; anuncio(a, false) }
     /** 1 cada 5 preguntas, cuando ya acabó de hablar */
     fun tocaAnuncio(a: Activity) {
         if (pro || p().getInt("para_anuncio", 0) < CADA || Historial.pensando || Voz.hablando || !Sistema.appVisible) return
@@ -164,7 +164,7 @@ object Plan {
             val bien = l.any { activar(it) }
             Skills.main.post {
                 Historial.pensando = false
-                if (bien) di(LISTO_PRO) else if (loDa(c, t)) di("Ese código no es.") else sigue()
+                if (bien) di(LISTO_PRO + if (Modulos.faltaEscoger) " Escoge qué instalar en Ajustes, en Módulos." else "") else if (loDa(c, t)) di("Ese código no es.") else sigue()
             }
         }
         return true

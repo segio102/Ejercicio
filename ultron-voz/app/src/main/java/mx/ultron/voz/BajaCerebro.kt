@@ -27,7 +27,7 @@ import java.security.MessageDigest
 import mx.ultron.voz.CerebroLocal.Modelo
 
 /**
- * Baja cada cerebro local UNA vez, uno a la vez y SOLO con WiFi. Si se va el WiFi, lo pausas o se apaga el cel, sigue donde iba. No manda nada tuyo.
+ * Baja los cerebros del cel, uno a la vez y solo el que tú escogiste. Con WiFi, o con tus datos si dijiste que sí. Si se va el internet, lo pausas o se apaga el cel, sigue donde iba. No manda nada tuyo.
  */
 object BajaCerebro {
     enum class Paso { NADA, BAJANDO, BUSCANDO_WIFI, CORTADA, PAUSADA, REVISANDO, LISTO, FALLO }
@@ -48,15 +48,15 @@ object BajaCerebro {
     internal var despierto: ((Boolean) -> Unit)? = null
 
     /** El que se está bajando, o el último */
-    val cual get() = if (Ajustes.cerebroCual == Modelo.CODER.id) Modelo.CODER else Modelo.NORMAL
-    private fun temporal(ctx: Context, m: Modelo) = File(CerebroLocal.carpeta(ctx), if (m == Modelo.CODER) "bajando-coder.part" else "bajando.part")
+    val cual get() = Modelo.values().firstOrNull { it.id == Ajustes.cerebroCual } ?: Modelo.NORMAL
+    private fun temporal(ctx: Context, m: Modelo) = File(CerebroLocal.carpeta(ctx), m.temporal)
     @JvmOverloads fun bajado(ctx: Context, m: Modelo = cual) = temporal(ctx, m).length()
-    private fun libre(ctx: Context) = try { StatFs(CerebroLocal.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
+    fun libre(ctx: Context) = try { StatFs(CerebroLocal.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
 
     @JvmOverloads fun paso(ctx: Context, m: Modelo = cual) = when {
         revisado >= 0 && m == cual -> Paso.REVISANDO
         falla.isNotEmpty() && m == cual -> Paso.FALLO
-        Ajustes.cerebroBajando && m == cual -> espera ?: if (hayWifi(ctx)) Paso.BAJANDO else Paso.BUSCANDO_WIFI
+        Ajustes.cerebroBajando && m == cual -> espera ?: if (hayRed(ctx)) Paso.BAJANDO else Paso.BUSCANDO_WIFI
         CerebroLocal.instalado(ctx, m) -> Paso.LISTO
         bajado(ctx, m) > 0 -> Paso.PAUSADA
         else -> Paso.NADA
@@ -78,37 +78,44 @@ object BajaCerebro {
         Paso.FALLO -> falla
     }
 
-    /** Sin WiFi no se descarga: los datos móviles no cuentan */
+    /** WiFi de verdad: los datos móviles no cuentan */
     fun hayWifi(ctx: Context) = try {
         val cm = ctx.getSystemService(ConnectivityManager::class.java)
         cm.getNetworkCapabilities(cm.activeNetwork)?.let { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) && (it.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || it.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) } == true
     } catch (_: Exception) { false }
 
-    /** Abriste CEREBRO: si falta, se descarga sola en cuanto haya WiFi. Si la cancelaste, espera a que tú le des. */
-    fun alVer(ctx: Context) { if (!ocupado && paso(ctx, Modelo.NORMAL) == Paso.NADA && !Ajustes.cerebroNo) empezar(ctx, Modelo.NORMAL) }
+    /** Con qué se puede bajar: WiFi, o tus datos si para ese dijiste que sí */
+    private fun hayRed(ctx: Context) = hayWifi(ctx) || Ajustes.cerebroDatos && hayInternet(ctx)
+    /** Hay internet pero es de tus datos: antes de empezar se pregunta */
+    fun soloDatos(ctx: Context) = !hayWifi(ctx) && hayInternet(ctx)
+    fun preguntaDatos(ctx: Context, m: Modelo) = "¿Seguro? Son %.1f GB con datos.".format(java.util.Locale.US, (m.bytes - bajado(ctx, m)) / 1e9)
+    /** null = se puede bajar. Se dice antes de empezar, no a la mitad. */
+    fun porQueNo(ctx: Context, m: Modelo): String? {
+        if (m.coder && !Plan.pro) return Plan.ES_PRO
+        val ocupa = m.bytes - bajado(ctx, m) + SOBRA
+        return CerebroLocal.porQueNo(ctx, m) ?: if (libre(ctx) < ocupa) "Falta espacio: necesita %.1f GB libres y tienes %.1f GB.".format(java.util.Locale.US, ocupa / 1e9, libre(ctx) / 1e9) else null
+    }
     /** Ya hay uno bajando */
     val ocupado get() = Ajustes.cerebroBajando || revisado >= 0
 
-    /** Si ya llevaba algo, sigue de ahí. Lo que no se pueda, queda dicho en [estado]. */
-    @JvmOverloads fun empezar(ctx: Context, m: Modelo = cual) {
+    /** Si ya llevaba algo, sigue de ahí. Lo que no se pueda, queda dicho en [estado]. [datos] = dijiste que sí a gastar tus datos en este. */
+    @JvmOverloads fun empezar(ctx: Context, m: Modelo = cual, datos: Boolean = false) {
         if (ocupado && m != cual) return      // de uno en uno
-        if (m == Modelo.CODER && !Plan.pro) return
+        if (m.coder && !Plan.pro) { Ajustes.cerebroBajando = false; return }
         falla = ""
+        Ajustes.cerebroDatos = datos
         Ajustes.cerebroCual = m.id
         if (CerebroLocal.instalado(ctx, m)) { Ajustes.cerebroBajando = false; return }
-        val ocupa = m.bytes - bajado(ctx, m) + SOBRA
-        val no = CerebroLocal.porQueNo(ctx) ?: if (libre(ctx) < ocupa) "Falta espacio: necesita %.1f GB libres y tienes %.1f GB.".format(java.util.Locale.US, ocupa / 1e9, libre(ctx) / 1e9) else null
-        if (no != null) { fallar(no); return }
-        if (m == Modelo.NORMAL) Ajustes.cerebroNo = false
+        porQueNo(ctx, m)?.let { fallar(it); return }
         Ajustes.cerebroBajando = true
         if (!BajaCerebroService.iniciar(ctx)) fallar("Android no permitió iniciar la descarga. Abre ULTRON e intenta de nuevo.")
     }
 
     fun pausar() { Ajustes.cerebroBajando = false; parar() }
     /** Borra lo que llevaba */
-    @JvmOverloads fun cancelar(ctx: Context, m: Modelo = cual) { if (m == cual) { pausar(); falla = "" }; if (m == Modelo.NORMAL) Ajustes.cerebroNo = true; temporal(ctx, m).delete() }
+    @JvmOverloads fun cancelar(ctx: Context, m: Modelo = cual) { if (m == cual) { pausar(); falla = "" }; temporal(ctx, m).delete() }
     /** Al abrir ULTRON: si se estaba bajando y se cortó, le sigue */
-    fun retomar(ctx: Context) { if (Ajustes.cerebroBajando && hilo == null) empezar(ctx) }
+    fun retomar(ctx: Context) { if (Ajustes.cerebroBajando && hilo == null) empezar(ctx, datos = Ajustes.cerebroDatos) }
 
     internal fun parar() { prendido = false; espera = null; hilo?.interrupt(); val c = conexion; if (c != null) Skills.hilo.execute { try { c.disconnect() } catch (_: Exception) { } } }
 
@@ -136,7 +143,7 @@ object BajaCerebro {
         val total = m.bytes
         var fallas = 0
         while (seguir && t.length() < total) {
-            if (!hayWifi(ctx)) { espera = Paso.BUSCANDO_WIFI; despierto?.invoke(false); dormir(); continue }
+            if (!hayRed(ctx)) { espera = Paso.BUSCANDO_WIFI; despierto?.invoke(false); dormir(); continue }
             despierto?.invoke(true)
             val antes = t.length()
             try { pedir(ctx, m, t, total); espera = null }
@@ -146,7 +153,7 @@ object BajaCerebro {
                 if (libre(ctx) < SOBRA / 4 || (e.message ?: "").contains("ENOSPC")) { fallar("Almacenamiento lleno. Libera espacio: lo que llevas no se pierde."); return }
                 fallas = if (t.length() > antes) 0 else fallas + 1
                 if (fallas >= 60) { fallar("No se pudo conectar para descargarlo. Lo que llevas no se pierde."); return }
-                espera = if (hayWifi(ctx)) Paso.CORTADA else Paso.BUSCANDO_WIFI
+                espera = if (hayRed(ctx)) Paso.CORTADA else Paso.BUSCANDO_WIFI
                 dormir()
             }
             if (falla.isNotEmpty()) { Ajustes.cerebroBajando = false; return }
@@ -184,8 +191,8 @@ object BajaCerebro {
                         if (n < 0) break
                         if (van + n > total) throw IOException("llegó de más")
                         o.write(b, 0, n); van += n
-                        // Cada 8 MB ve si sigue el WiFi: nunca se pasa a tus datos
-                        if (van - mire > 8_000_000) { mire = van; if (!hayWifi(ctx)) break }
+                        // Cada 8 MB ve si sigue el WiFi: nunca se pasa a tus datos sin permiso
+                        if (van - mire > 8_000_000) { mire = van; if (!hayRed(ctx)) break }
                     }
                 }
                 o.fd.sync()
@@ -209,8 +216,8 @@ object BajaCerebro {
             Ajustes.cerebroBajando = false
             main.post {
                 Historial.repintar()
-                val dice = if (m == Modelo.CODER) "El Coder está listo. Ya hago tu código sin internet." else "El cerebro está listo. Ya contesto sin internet."
-                Skills.avisar(ctx, "Cerebro listo", if (m == Modelo.CODER) "ULTRON ya hace código sin internet." else "ULTRON ya contesta sin internet.")
+                val dice = "El ${m.nombre} está listo. " + if (CerebroLocal.enUso(ctx) == m) "Ya contesto sin internet." else "Para usarlo, en CEREBRO pícale Usar este."
+                Skills.avisar(ctx, "Cerebro listo", dice)
                 Skills.alCallar { Comandos.responder(dice) }
             }
         } finally { revisado = -1 }
@@ -259,7 +266,7 @@ class BajaCerebroService : Service() {
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CANAL, "Descarga del cerebro", NotificationManager.IMPORTANCE_LOW))
         val abrir = PendingIntent.getActivity(this, 70, Intent(this, CerebroActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val pausa = PendingIntent.getService(this, 71, Intent(this, BajaCerebroService::class.java).setAction(PAUSAR), PendingIntent.FLAG_IMMUTABLE)
-        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(BajaCerebro.estado(this)).setContentText("Cerebro ${BajaCerebro.cual.nombre} · ${BajaCerebro.cuanto(this)}")
+        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(BajaCerebro.estado(this)).setContentText("${BajaCerebro.cual.nombre} · ${BajaCerebro.cuanto(this)}")
             .setProgress(100, BajaCerebro.pct(this), false).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(abrir)
             .addAction(Notification.Action.Builder(null, "Pausar", pausa).build()).build()
     }

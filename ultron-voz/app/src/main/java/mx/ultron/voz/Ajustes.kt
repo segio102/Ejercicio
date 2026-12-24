@@ -18,6 +18,7 @@ object Ajustes {
         if (!::p.isInitialized) {
             ctx = c.applicationContext
             p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
+            if (p.all.isEmpty()) p.edit().putBoolean("nuevo", true).commit()
             quitarElevenLabs()
             Metal.vestirTodo(ctx)
         }
@@ -53,7 +54,7 @@ object Ajustes {
         set(v) = put("historial", v)
     /** reference_id de Fish. Vacío = Ultron. GRATIS solo trae la de Ultron. */
     var codigoFish: String
-        get() = if (Plan.pro) s("codigo_fish").trim().ifEmpty { FISH_ULTRON } else FISH_ULTRON
+        get() = if (Modulos.vozPro) s("codigo_fish").trim().ifEmpty { FISH_ULTRON } else FISH_ULTRON
         set(v) = put("codigo_fish", v.trim())
 
     /** Creatividad: 0 = mínima, 1 = normal, 2 = máxima. Al máximo, ULTRON habla relajado (Tono) */
@@ -171,14 +172,18 @@ object Ajustes {
     var cerebroBajando: Boolean
         get() = p.getBoolean("cerebro_bajando", false)
         set(v) = p.edit().putBoolean("cerebro_bajando", v).apply()
-    /** Cuál se está bajando: "normal" o "coder" */
+    /** Cuál se está bajando: el id de CerebroLocal.Modelo */
     var cerebroCual: String
         get() = s("cerebro_cual", "normal")
         set(v) = put("cerebro_cual", v)
-    /** Lo cancelaste o lo borraste: ya no se descarga solo */
-    var cerebroNo: Boolean
-        get() = p.getBoolean("cerebro_no", false)
-        set(v) = p.edit().putBoolean("cerebro_no", v).apply()
+    /** El que escogiste con "Usar este". "" = todavía no escoges. */
+    var cerebroUso: String
+        get() = s("cerebro_uso")
+        set(v) = put("cerebro_uso", v)
+    /** Para el que se está bajando dijiste que sí a gastar tus datos */
+    var cerebroDatos: Boolean
+        get() = p.getBoolean("cerebro_datos", false)
+        set(v) = p.edit().putBoolean("cerebro_datos", v).apply()
     /** Lo que está contestando el cerebro local. Si al abrir sigue aquí, Android cerró ULTRON a media respuesta. */
     var localPregunta: String
         get() = s("local_pregunta")
@@ -221,6 +226,22 @@ object Ajustes {
     var palabraClave: String
         get() = s("palabra_clave").trim().ifEmpty { WakeWord.DEFAULT }
         set(v) = put("palabra_clave", v.trim())
+    /** Se instaló desde cero con la 7.4 o una más nueva: nada viene prendido hasta que lo escojas */
+    val nuevo get() = p.getBoolean("nuevo", false)
+    /** Ya viste "¿Qué quieres instalar?" */
+    var modulosVistos: Boolean
+        get() = p.getBoolean("modulos_vistos", false)
+        set(v) = p.edit().putBoolean("modulos_vistos", v).apply()
+    /** El link de Netlify, cuando ya se sabe */
+    var sitio: String
+        get() = s("sitio")
+        set(v) = put("sitio", v)
+    /** Cuándo se buscó por última vez si hay ULTRON nuevo */
+    var revisado: Long
+        get() = p.getLong("revisado", 0L)
+        set(v) = p.edit().putLong("revisado", v).apply()
+    /** Cómo te dice: tu nombre de Ajustes. Si alguien más instala ULTRON y no lo ha puesto, no le dice Sergio. */
+    val yo get() = miNombre.ifEmpty { if (nuevo) "compa" else "Sergio" }
     /** Tu nombre, para "No eres Sergio" */
     var miNombre: String
         get() = s("mi_nombre").trim()
