@@ -95,6 +95,8 @@ object Comandos {
     private val WIFI_BT = Regex("^(prende|enciende|activa|apaga|desactiva|quita|pon)\\s+(el\\s+)?(wifi|wi fi|bluetooth|blutu|bluetu)$")
 
     private val ENTRENADOR = Regex("^(?:oye )?(?:ultron )?(?:(?:abre|abreme|activa|pon|ponme|entra al?|inicia|quiero(?: el)?|usa) )?(?:el |mi )?(?:modo (?:entrenador|ejercicio|entrenamiento)|entrenador(?: personal)?|ritmo|fuercitas|pulso final)$|^(?:oye )?(?:ultron )?(?:quiero|vamos a|ponme a) (?:entrenar|hacer ejercicio)$")
+    /** Solo abrir. "pon / activa / inicia modo escuela" sigue siendo el Modo Foco (FOCO_ON). */
+    private val ESCUELA = Regex("^(?:(?:oye|ultron|por favor) )*(?:(?:(?:abre|abreme|muestrame|ve al|entra al|quiero(?: el)?) )?(?:el |mi )?modo escuela|(?:abre|abreme) (?:(?:el|la|mi|modulo|de) )*escuela)$")
 
     private val h = Handler(Looper.getMainLooper())
 
@@ -276,12 +278,20 @@ object Comandos {
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
-        // ----- "abre módulos", "instala Fuercitas", "borra Fuercitas" -----
+        // ----- "abre módulos", "instala Fuercitas", "borra Escuela" -----
         Modulos.comando(ctx, c)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
         // ----- "modo entrenador", "abre Ritmo" -----
         if (c.matches(ENTRENADOR) && !Fuercitas.instalado(ctx)) { usuario(); responder(EntrenadorActivity.FALTA); Modulos.abrir(ctx); return true }
         if (c.matches(ENTRENADOR)) { usuario(); responder("Modo Entrenador."); Sistema.abrir(ctx, Intent(ctx, EntrenadorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Entrenador", avisar = false); return true }
+
+        // ----- "modo escuela", "abre escuela" -----
+        if (c.matches(ESCUELA)) {
+            usuario()
+            if (Escuela.instalado(ctx)) { responder("Modo Escuela."); Sistema.abrir(ctx, Intent(ctx, EscuelaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Escuela", avisar = false) }
+            else { responder(EscuelaActivity.FALTA); Modulos.abrir(ctx) }
+            return true
+        }
 
         // ----- "dame el archivo", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo" -----
         if (Entrega.comando(ctx, original)) return true

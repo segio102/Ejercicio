@@ -46,6 +46,7 @@ class ManualActivity : Activity() {
             "Oye ULTRON, enciende la TV" to "controla tu TV Vios por WiFi",
             "Oye ULTRON, abre Netflix en la TV" to "también sube el volumen, escribe en la TV y más",
             "Oye ULTRON, modo entrenador" to "abre las lecciones de Ritmo, con racha y puntos",
+            "Oye ULTRON, modo escuela" to "abre tus lecciones y ejercicios de secundaria",
             "Oye ULTRON, hoy gasté 150 en comida" to "lo registra en Modo Negocio",
             "Oye ULTRON, ¿cuánto llevo guardado?" to "dice el progreso de tu meta",
             "Oye ULTRON, crea un archivo juego.py" to "hace el código completo y lo guarda en Descargas, con su link",

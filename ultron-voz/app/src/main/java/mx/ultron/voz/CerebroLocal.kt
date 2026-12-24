@@ -108,11 +108,15 @@ object CerebroLocal {
 
     private val hilo = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-    private val dormirR = Runnable { if (!trabajando) dormir() }
+    private val dormirR = Runnable { if (!ocupado) dormir() }
     private val cerrojo = Any()
     private var h = 0L                    // solo se cambia desde "hilo"
     @Volatile private var turno = 0
     private var avisosPuestos = false
+    /** Escuela: su turno y a quién le contesta. No se mezcla con el chat. */
+    @Volatile private var turnoAparte = 0
+    @Volatile private var aparte: ((String?) -> Unit)? = null
+    private val ocupado get() = trabajando || aparte != null
 
     /** Hay dos motores: el rápido ocupa dotprod y fp16. A un procesador que no los trae, le cerraría ULTRON. */
     internal fun motor() = if ("arm64-v8a" != Build.SUPPORTED_64_BIT_ABIS.firstOrNull() ||
@@ -127,7 +131,7 @@ object CerebroLocal {
         if (estado == Estado.DORMIDO) estado = Estado.CARGANDO
         hilo.execute {
             val bien = try {
-                prender(c, m).also { if (it && !trabajando) { estado = Estado.CARGANDO; Llama.pensar(h, reglas(m.coder).toByteArray(), 0, 0.2f, MUDO); estado = Estado.LISTO } }
+                prender(c, m).also { if (it && !ocupado) { estado = Estado.CARGANDO; Llama.pensar(h, reglas(m.coder).toByteArray(), 0, 0.2f, MUDO); estado = Estado.LISTO } }
             } catch (e: Throwable) { Log.e("ULTRON", "cerebro local", e); false }
             main.post { contarOcio(); listo(bien) }
         }
@@ -155,15 +159,15 @@ object CerebroLocal {
         if (avisosPuestos) return
         avisosPuestos = true
         c.registerComponentCallbacks(object : ComponentCallbacks2 {
-            override fun onTrimMemory(n: Int) { if (!trabajando && n >= ComponentCallbacks2.TRIM_MEMORY_MODERATE) dormir() }
+            override fun onTrimMemory(n: Int) { if (!ocupado && n >= ComponentCallbacks2.TRIM_MEMORY_MODERATE) dormir() }
             override fun onConfigurationChanged(x: Configuration) {}
-            @Deprecated("Deprecated in Java") override fun onLowMemory() { if (!trabajando) dormir() }
+            @Deprecated("Deprecated in Java") override fun onLowMemory() { if (!ocupado) dormir() }
         })
     }
 
     // ================= Pensar =================
     /** Preguntaste otra cosa, o dijiste "silencio" */
-    fun callar() { turno++; if (!trabajando) return; trabajando = false; Ajustes.localPregunta = ""; frenar(); escribir(""); contarOcio() }
+    fun callar() { turno++; callarAparte(); if (!trabajando) return; trabajando = false; Ajustes.localPregunta = ""; frenar(); escribir(""); contarOcio() }
 
     private fun escribir(t: String) { if (parcial != t) { parcial = t; alEscribir?.invoke() } }
 
@@ -177,9 +181,7 @@ object CerebroLocal {
         Ajustes.localPregunta = t       // si Android cierra ULTRON a media respuesta, no se pierde
         val platica = GroqTurbo.loUltimo().takeLast(2)
         hilo.execute {
-            val luz = c.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:local").apply { setReferenceCounted(false); acquire(20 * 60_000L) }
-            val r = try { if (mio == turno) pensar(c, platica, manda, codigo, mio) else null } catch (e: Throwable) { Log.e("ULTRON", "El cerebro local falló", e); null }
-            try { luz.release() } catch (_: Exception) { }
+            val r = despierto(c) { if (mio == turno) pensar(c, platica, manda, codigo, { mio == turno }) else null }
             main.post {
                 if (mio != turno) return@post
                 trabajando = false; Ajustes.localPregunta = ""
@@ -189,12 +191,50 @@ object CerebroLocal {
         }
     }
 
-    private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, mio: Int): String? {
+    /** Sin que el cel se duerma a media respuesta. null = falló. */
+    private fun despierto(c: Context, hacer: () -> String?): String? {
+        val luz = c.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:local").apply { setReferenceCounted(false); acquire(20 * 60_000L) }
+        return try { hacer() } catch (e: Throwable) { Log.e("ULTRON", "El cerebro local falló", e); null } finally { try { luz.release() } catch (_: Exception) { } }
+    }
+
+    /**
+     * Para Escuela: con su propio [sistema], sin la plática y sin escribir nada en el chat. En el hilo principal, y ahí contesta siempre, una sola vez: null = no pudo o se canceló.
+     * Si el chat está pensando, espera a que acabe. Si el chat pregunta, el chat va primero y esta se cancela.
+     */
+    fun preguntarAparte(ctx: Context, sistema: String, pregunta: String, maximo: Int = 700, listo: (String?) -> Unit) {
+        val c = ctx.applicationContext
+        callarAparte()
+        val mio = turnoAparte
+        aparte = listo
+        main.removeCallbacks(dormirR)
+        hilo.execute {
+            val r = despierto(c) { if (mio == turnoAparte) pensar(c, emptyList(), pregunta, false, { mio == turnoAparte }, sistema, maximo) else null }
+            main.post {
+                if (mio != turnoAparte) return@post      // ya se le contestó al cancelar
+                aparte = null
+                if (!trabajando) contarOcio()
+                listo(r)
+            }
+        }
+    }
+
+    /** Cancela solo lo de Escuela. Al chat no lo toca. */
+    fun callarAparte() {
+        val f = aparte ?: return
+        turnoAparte++; aparte = null
+        if (!trabajando) { frenar(); contarOcio() }
+        main.post { f(null) }
+    }
+
+    /** [vale] = todavía la quieres. Con [sistema] es de Escuela: no pinta en el chat y sale tal cual, aunque se corte. */
+    private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, vale: () -> Boolean, sistema: String? = null, maximo: Int = if (codigo) 1400 else 450): String? {
         if (caliente(c) || !prender(c, enUso(c) ?: return null)) return null
-        val maximo = if (codigo) 1400 else 450
         val cabe = CONTEXTO - maximo - 16
-        var texto = armar(platica, manda, codigo).toByteArray()
-        if (Llama.cuenta(h, texto) > cabe) texto = armar(emptyList(), manda, codigo).toByteArray()
+        var texto = armar(platica, manda, codigo, sistema).toByteArray()
+        if (sistema != null) {      // si no cabe, se quita de en medio: al principio va el tema y al final el formato
+            var m = manda
+            while (Llama.cuenta(h, texto) > cabe && m.length > 1000) { m = sinMedio(m, m.length * 3 / 4); texto = armar(platica, m, codigo, sistema).toByteArray() }
+        } else if (Llama.cuenta(h, texto) > cabe) texto = armar(emptyList(), manda, codigo).toByteArray()
         if (Llama.cuenta(h, texto) > cabe) return null      // no le cabe
         val sb = ByteArrayOutputStream()
         var avise = 0L; var reviso = SystemClock.elapsedRealtime(); var quema = false
@@ -202,16 +242,17 @@ object CerebroLocal {
             private fun sigue() {
                 val ya = SystemClock.elapsedRealtime()
                 if (ya - reviso > 5000) { reviso = ya; if (caliente(c)) quema = true }
-                if (mio != turno || quema) frenar()
+                if (!vale() || quema) frenar()
             }
-            override fun leyendo(va: Int, de: Int) { sigue(); if (de > 200) main.post { if (mio == turno) escribir("Pensando… ${va * 100 / de}%") } }
+            override fun leyendo(va: Int, de: Int) { sigue(); if (sistema == null && de > 200) main.post { if (vale()) escribir("Pensando… ${va * 100 / de}%") } }
             override fun trozo(b: ByteArray) {
                 sb.write(b); sigue()
+                if (sistema != null) return
                 val ya = SystemClock.elapsedRealtime()
                 if (ya - avise < 300) return
                 avise = ya
                 val t = entero(sb.toByteArray()).trim()
-                if (t.length > 8 && !t.startsWith("NO_S", ignoreCase = true)) main.post { if (mio == turno) escribir(t) }
+                if (t.length > 8 && !t.startsWith("NO_S", ignoreCase = true)) main.post { if (vale()) escribir(t) }
             }
         })
         val t = entero(sb.toByteArray()).trim()
@@ -219,6 +260,7 @@ object CerebroLocal {
         return when {
             r == Llama.ACABO && t.isNotEmpty() -> t
             r != Llama.SE_LLENO || t.isEmpty() -> null
+            sistema != null -> t
             !codigo -> Regex("(?s)^.*[.!?](?=\\s|$)").find(t)?.value ?: "$t…"
             else -> t + (if (Regex("```").findAll(t).count() % 2 == 1) "\n```" else "") + "\n\nSe cortó por largo. Con internet sale completo."
         }
@@ -240,13 +282,16 @@ object CerebroLocal {
     private val MARCAS = Regex("<\\|[a-z_]+\\|>")
 
     /** El formato de Qwen (ChatML). Las marcas se quitan de lo que escribes, para que no lo confundan. */
-    internal fun armar(platica: List<Pair<String, String>>, manda: String, codigo: Boolean): String {
-        val sb = StringBuilder(reglas(codigo))
+    internal fun armar(platica: List<Pair<String, String>>, manda: String, codigo: Boolean, sistema: String? = null): String {
+        val sb = StringBuilder(if (sistema == null) reglas(codigo) else "<|im_start|>system\n${sistema.replace(MARCAS, "")}<|im_end|>\n")
         fun pon(rol: String, t: String) = sb.append("<|im_start|>").append(rol).append('\n').append(t.replace(MARCAS, "")).append("<|im_end|>\n")
         for ((yo, el) in platica) { pon("user", yo.take(500)); pon("assistant", if (codigo) el else el.take(500)) }
         pon("user", manda)
         return sb.append("<|im_start|>assistant\n").toString()
     }
+
+    /** Deja el principio y el final, en [n] letras */
+    internal fun sinMedio(t: String, n: Int) = if (t.length <= n) t else t.take(n / 2) + "\n…\n" + t.takeLast(n / 2)
 
     /** Cortitas y siempre iguales a propósito: el cel las lee una sola vez */
     private fun reglas(codigo: Boolean): String {

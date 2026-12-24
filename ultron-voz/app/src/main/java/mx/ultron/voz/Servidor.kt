@@ -6,6 +6,7 @@ import java.util.UUID
 
 /**
  * Los 2 servidores, GRATIS y PRO (código en ultron-voz/servidor/). Nunca se mezclan: cada plan solo le habla al suyo.
+ * El PRO es solo para quien tiene código. Con PRO por tu key de Gemini se usa el GRATIS: no hay código, y esa key nunca se manda aquí.
  * Las keys viven allá, no en la app: con esto tus amigos entran sin key. Mientras no haya link, ULTRON sigue con las keys de Ajustes.
  */
 object Servidor {
@@ -14,7 +15,7 @@ object Servidor {
     @JvmField var PRO = ""
 
     private fun p() = Ajustes.ctx.getSharedPreferences("plan", android.content.Context.MODE_PRIVATE)
-    private val base get() = if (Plan.pro) PRO else GRATIS
+    private val base get() = if (Plan.conCodigo) PRO else GRATIS
     val hay get() = base.isNotEmpty()
 
     /** Un número al azar para llevar la cuenta del día. No dice quién eres. */
@@ -23,7 +24,7 @@ object Servidor {
     /** Lo que se le dice al usuario tal cual: "Ya usaste tus preguntas de hoy…" */
     class Freno(val dicho: String) : Exception(dicho)
 
-    private fun cabeza(): Map<String, String> = if (Plan.pro) mapOf("Authorization" to "Bearer ${pase()}") else emptyMap()
+    private fun cabeza(): Map<String, String> = if (Plan.conCodigo) mapOf("Authorization" to "Bearer ${pase()}") else emptyMap()
 
     /** PRO: cambia el código por un pase. El pase se guarda cifrado. */
     @Synchronized private fun pase(otro: Boolean = false): String {
@@ -39,10 +40,11 @@ object Servidor {
     private fun pedir(ruta: String, j: JSONObject, espera: Int = 60_000): ByteArray {
         val cuerpo = j.put("quien", quien).toString()
         var (n, b) = Red.postBytes("$base$ruta", cabeza(), cuerpo, espera)
-        if (n == 401 && Plan.pro) { pase(otro = true); val r = Red.postBytes("$base$ruta", cabeza(), cuerpo, espera); n = r.first; b = r.second }
+        if (n == 401 && Plan.conCodigo) { pase(otro = true); val r = Red.postBytes("$base$ruta", cabeza(), cuerpo, espera); n = r.first; b = r.second }
         if (n in 200..299) return b
         val dicho = try { JSONObject(String(b, Charsets.UTF_8)).optString("dicho") } catch (_: Exception) { "" }
-        if (n in listOf(402, 403, 413, 429) && dicho.isNotEmpty()) throw Freno(dicho)
+        // PRO por tu key: el límite del servidor GRATIS no te frena, siguen tus keys
+        if (n in listOf(402, 403, 413, 429) && !(Plan.porKey && !Plan.conCodigo) && dicho.isNotEmpty()) throw Freno(dicho)
         throw Exception("Servidor $n")
     }
 

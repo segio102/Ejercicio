@@ -5,7 +5,7 @@ import android.content.Intent
 
 /**
  * Lo que quieres y lo que no (skill ultron-netlify-descarga). El APK va chiquito y cada quien instala lo suyo en Ajustes > Módulos.
- * Fuercitas y los cerebros sí se descargan. Las voces y la memoria con internet no ocupan espacio: instalar es prenderlas.
+ * Fuercitas, Escuela y los cerebros sí se descargan. Las voces y la memoria con internet no ocupan espacio: instalar es prenderlas.
  */
 object Modulos {
     enum class Extra(val id: String, val pro: Boolean) { VOZ("voz", false), VOZ_PRO("voz_pro", true), VIVO("vivo", true) }
@@ -30,6 +30,10 @@ object Modulos {
     // ================= Por voz =================
     private const val YO = "^(?:(?:oye|ultron|por favor) )*"
     private const val FUER = "(?:(?:el|la|las|los|modulo|de) )*(?:fuercitas|pulso final|modo entrenador|entrenador)$"
+    /** "quita el modo escuela" no va aquí: eso apaga el Modo Foco */
+    private const val ESC = "(?:(?:el|la|mi|modulo|modo|de) )*escuela$"
+    private val PON_ESC = Regex("$YO(?:instala|instalar|instalame|descarga|descargar|baja|bajar|bajame) $ESC")
+    private val QUITA_ESC = Regex("$YO(?:(?:borra|borrar|elimina|desinstala) $ESC|quita (?:el )?modulo (?:de )?(?:la )?escuela$)")
     private val ABRE = Regex("$YO(?:(?:abre|abreme|muestra|muestrame|ver|ve a|quiero) )?(?:(?:los|mis|el|la|pantalla|de) )*modulos$|$YO(?:que puedo instalar|instala(?:r)? modulos)$")
     private val PON = Regex("$YO(?:instala|instalar|instalame|descarga|descargar|baja|bajar|bajame) $FUER")
     private val QUITA = Regex("$YO(?:borra|borrar|elimina|desinstala|quita) $FUER")
@@ -39,6 +43,9 @@ object Modulos {
         c.matches(PON) -> if (Fuercitas.instalado(ctx)) "Fuercitas ya está instalado." else { abrir(ctx); "Aquí está Fuercitas. Pícale Instalar." }
         c.matches(QUITA) -> if (!Fuercitas.instalado(ctx)) "No tienes Fuercitas instalado."
             else { Skills.main.post { Comandos.preguntar("Se borra Fuercitas. Tu racha y tus puntos se quedan. ¿Lo borro?", "Sin cambios.") { Fuercitas.borrar(ctx); Comandos.responder("Listo. Borré Fuercitas.") } }; "" }
+        c.matches(PON_ESC) -> if (Escuela.instalado(ctx)) "Escuela ya está instalada." else { abrir(ctx); "Aquí está Escuela. Pícale Instalar." }
+        c.matches(QUITA_ESC) -> if (!Escuela.instalado(ctx)) "No tienes Escuela instalada."
+            else { Skills.main.post { Comandos.preguntar("Se borra Escuela. Tu avance se queda. ¿La borro?", "Sin cambios.") { Escuela.borrar(ctx); Comandos.responder("Listo. Borré Escuela.") } }; "" }
         else -> null
     }
 }

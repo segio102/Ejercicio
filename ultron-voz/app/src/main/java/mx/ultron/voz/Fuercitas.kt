@@ -14,16 +14,16 @@ import java.util.zip.ZipInputStream
  * El módulo Fuercitas: el Modo Entrenador con Pulso Final. No viene en el APK, se baja aparte si le picas Instalar.
  * Se hace con ultron-voz/modulos/arma.py. Tu racha y tus puntos no están aquí: si lo borras, no se pierden.
  */
-object Fuercitas {
-    /** El link va fijo a un commit, con su peso y su huella. Se cambian en las pruebas. */
-    @JvmField var url = "https://raw.githubusercontent.com/segio102/Ejercicio/8626edfa1af70e337fa736ec5e3578943e2e3f46/ultron-voz/modulos/fuercitas.zip"
-    @JvmField var bytes = 8_015_306L
-    @JvmField var sha256 = "4eff47ad5185974b6962da434a62e6903f13a804a7dfb7f2f16c0d6a761c344f"
-    /** Ya abierto */
-    private const val ABIERTO = 12_000_000L
+object Fuercitas : Paquete("fuercitas", "https://raw.githubusercontent.com/segio102/Ejercicio/8626edfa1af70e337fa736ec5e3578943e2e3f46/ultron-voz/modulos/fuercitas.zip",
+    8_015_306L, "4eff47ad5185974b6962da434a62e6903f13a804a7dfb7f2f16c0d6a761c344f", 12_000_000L)
 
+/**
+ * Un módulo que se baja aparte (Fuercitas, Escuela): un zip que se revisa y se abre en su carpeta.
+ * El link va fijo a un commit, con su peso y su huella; se cambian en las pruebas. [abierto]: lo que ocupa ya abierto.
+ */
+open class Paquete(private val id: String, @JvmField var url: String, @JvmField var bytes: Long, @JvmField var sha256: String, private val abierto: Long) {
     private fun casa(ctx: Context) = File(ctx.noBackupFilesDir, "modulos").apply { mkdirs() }
-    private fun carpeta(ctx: Context) = File(casa(ctx), "fuercitas")
+    private fun carpeta(ctx: Context) = File(casa(ctx), id)
     private fun marca(ctx: Context) = File(carpeta(ctx), "version.txt")
     fun instalado(ctx: Context) = marca(ctx).exists()
     /** Tienes uno de antes: sigue sirviendo, pero ya hay otro */
@@ -46,7 +46,7 @@ object Fuercitas {
     /** null = sí cabe */
     fun porQueNo(ctx: Context): String? {
         val libre = try { StatFs(casa(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
-        return if (libre < bytes + ABIERTO + 20_000_000L) "Falta espacio: necesita ${(bytes + ABIERTO + 20_000_000L) / 1_000_000} MB libres y tienes ${libre / 1_000_000} MB." else null
+        return if (libre < bytes + abierto + 20_000_000L) "Falta espacio: necesita ${(bytes + abierto + 20_000_000L) / 1_000_000} MB libres y tienes ${libre / 1_000_000} MB." else null
     }
 
     fun cancelar() { sigue = false; val c = conexion; if (c != null) Skills.hilo.execute { try { c.disconnect() } catch (_: Exception) { } } }
@@ -59,8 +59,8 @@ object Fuercitas {
         if (!hayInternet(c)) { falla = "No hay internet."; listo(false); return }
         falla = ""; pct = 0; sigue = true
         Thread {
-            val z = File(c.cacheDir, "fuercitas.zip"); val nueva = File(casa(c), "fuercitas.nueva")
-            val bien = try { bajar(z); if (sigue) abrir(c, z, nueva); sigue } catch (e: Exception) { Log.w("ULTRON", "Fuercitas: ${e.javaClass.simpleName} ${e.message}"); if (sigue && falla.isEmpty()) falla = "Se cortó la descarga. Intenta de nuevo."; false }
+            val z = File(c.cacheDir, "$id.zip"); val nueva = File(casa(c), "$id.nueva")
+            val bien = try { bajar(z); if (sigue) abrir(c, z, nueva); sigue } catch (e: Exception) { Log.w("ULTRON", "$id: ${e.javaClass.simpleName} ${e.message}"); if (sigue && falla.isEmpty()) falla = "Se cortó la descarga. Intenta de nuevo."; false }
             z.delete(); nueva.deleteRecursively()
             Skills.main.post { pct = -1; sigue = false; listo(bien) }
         }.start()

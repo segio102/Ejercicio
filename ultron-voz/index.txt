@@ -1,1435 +1,999 @@
-ULTRON Voz 7.4.1 (51) - CAMBIOS DESDE LA 7.3 (49)
+ULTRON Voz 7.5 (52) - CAMBIOS DESDE LA 7.4.1 (51)
 
 Cómo leerlo:
-- Las líneas con + son las nuevas. Lo viejo ya no aparece: se borró entero.
+- Las líneas con + son las nuevas. Las que llevan - se quitaron.
 
-6 CEREBROS:
-- CerebroLocal.kt: los 6, con su link fijo, peso real y huella; cuál está en uso y cuál le conviene a cada cel
-- BajaCerebro.kt: ninguno se baja solo; con datos solo si dijiste que sí
-- CerebroActivity.kt: la pantalla nueva, 3 NORMALES y 3 DE CÓDIGO (PRO)
+MODO ESCUELA (módulo aparte, 45 KB):
+- Escuela.kt (NUEVO): lo baja, lo revisa y lo abre
+- EscuelaActivity.kt (NUEVO): la pantalla
+- EscuelaIA.kt (NUEVO): Gemini con internet; el cerebro local sin internet
+- CerebroLocal.kt: el cerebro del cel también contesta en Escuela, sin mezclarse con el chat
+- Fuercitas.kt, Modulos.kt, ModulosActivity.kt: Escuela en "¿Qué quieres instalar?"
 
-QUÉ QUIERES INSTALAR:
-- Modulos.kt y ModulosActivity.kt (NUEVOS): la pantalla de módulos y qué prende cada uno
-- Fuercitas.kt (NUEVO): baja, revisa y abre el Modo Entrenador con Pulso Final, que ya no viene en el APK
-- modulos/arma.py (NUEVO): hace el archivo de Fuercitas
+PRO GRATIS CON TU PROPIA KEY DE GEMINI:
+- Plan.kt: PRO al validar la key, y COBRAR_PRO = false
+- PlanActivity.kt: la pantalla nueva, sin precios
+- Gemini.kt, Keys.kt, Llaves.kt: validar, guardar cifrada y borrar
+- Servidor.kt: tu key nunca se le manda
 
-LINK DE DESCARGA:
-- netlify/pagina.html y netlify/arma.py (NUEVOS): la página y el programa que arma la carpeta ultron-descarga
-- Actualiza.kt (NUEVO): avisa si hay ULTRON nuevo; nunca actualiza solo
+.claude/skills: ultron-modo-escuela y ultron-pro-por-key (NUEVAS)
 
-.claude/skills: ultron-6-cerebros, ultron-netlify-descarga y ultron-subagentes (NUEVAS), ultron-models y ultron-v11
+No viene aquí por pesada: la página de Escuela (modulos/escuela/index.html). Ninguna key va en el código.
 
-No vienen aquí por pesados: la página y las fotos de Fuercitas (modulos/fuercitas), los motores .so y hogar.dex. Ninguna key va en el código.
-
-
-===== NUEVO: .claude/skills/ultron-6-cerebros/SKILL.md
-@@ línea 1
-+---
-+name: ultron-6-cerebros
-+description: Los 6 cerebros que ULTRON Voz corre dentro del cel sin internet, de gama baja a alta, 3 Normales y 3 de código PRO. Usar cuando el usuario pida cerebros, modelos, gama baja, "mi cel no aguanta", RAM, descargar o borrar un cerebro, o código sin internet.
-+---
-+
-+# ULTRON - 6 CEREBROS, GAMA BAJA A ALTA
-+
-+Cada quien instala lo que quiere y lo que no. **Ninguno se descarga solo.**
-+
-+## Los 6
-+Peso y huella dados por Hugging Face. La RAM se midió con el motor de la app en una compu, no en un cel.
-+
-+| Cerebro | Modelo (GGUF Q4_K_M) | Peso | Ocupa de RAM | Cel | Licencia |
-+|---|---|---|---|---|---|
-+| Normal Ligero | Qwen2.5-1.5B-Instruct | 1,117 MB | 1.3 GB | 3 a 4 GB | Apache 2.0 |
-+| Normal Medio | Qwen2.5-3B-Instruct | 2,104 MB | 2.3 GB | 6 GB | **Qwen Research: no comercial** |
-+| Normal 7B | Qwen2.5-7B-Instruct | 4,683 MB | 4.8 GB | 8 GB o más | Apache 2.0 |
-+| Coder Ligero PRO | Qwen2.5-Coder-1.5B-Instruct | 1,117 MB | 1.3 GB | 3 a 4 GB | Apache 2.0 |
-+| Coder Medio PRO | Qwen2.5-Coder-3B-Instruct | 2,104 MB | 2.3 GB | 6 GB | **Qwen Research: no comercial** |
-+| Coder 7B PRO | Qwen2.5-Coder-7B-Instruct | 4,683 MB | 4.8 GB | 8 GB o más | Apache 2.0 |
-+
-+**Antes de cobrar PRO o poner anuncios que paguen, cambiar los 2 de 3B.** El reemplazo más cercano con licencia libre es Qwen3-4B (Q4_K_M, 2,497 MB), que falta probar con el motor.
-+
-+Los links van fijos a un commit de Hugging Face en `CerebroLocal.Modelo`, con sus bytes y su SHA-256. Para cambiar un modelo: verificar el link, el peso y la huella reales. Nunca inventarlos.
-+
-+## Pantalla CEREBROS
-+- 2 secciones: NORMALES y DE CÓDIGO · PRO. Una tarjeta por cerebro: nombre, gama, peso real, RAM que ocupa y estado.
-+- Estados: No descargado, Descargando %, En pausa, Descargado, En uso. También Buscando WiFi y revisando.
-+- Botones: Descargar, Pausar, Seguir, Cancelar, Usar este, Borrar.
-+- **Solo 1 en uso.** "Usar este" activa ese. Contesta todo lo que toque sin internet, también el código.
-+- Bajar uno no lo activa si ya había otro en uso. Si se borra el que estaba en uso, sigue el Normal más grande que quede.
-+- "Este te conviene, we" va en el más grande que aguanta el cel. Si no hay RAM o espacio, lo dice antes y no deja descargar.
-+
-+## Descargas
-+- Por partes. Si se pausa, se va el internet o se cierra la app, sigue donde iba. Una a la vez.
-+- Sin WiFi pregunta: "¿Seguro? Son X GB con datos." Si se va el WiFi a la mitad, espera; no se pasa a los datos sin permiso.
-+- Al terminar revisa la huella. Si llegó dañado, avisa y deja reintentar.
-+
-+## GRATIS y PRO
-+- GRATIS: los 3 Normales. Los Coder se ven con candado: "Eso es PRO, we." y no se descarga nada.
-+- PRO: los 6, y escoge cuáles.
-+
-+## No romper
-+- Los ids `normal` y `coder`, sus archivos y sus `.part` no se cambian: así lo ya descargado sigue como Descargado.
-+- Quien ya tenía el 7B en un cel de 6 GB lo puede seguir usando.
-+- Cero keys en la app. El código de PRO no se escribe en ningún archivo.
-+
-+## Por voz
-+"abre los cerebros", "descarga el cerebro ligero", "usa el coder medio", "borra el normal 7B". Descargar abre la pantalla con el peso; hay que picarle.
-+
-+## Archivos
-+En `ultron-voz/app/src/main/java/mx/ultron/voz/`: `CerebroLocal.kt` (los 6, cuál está en uso y cómo contesta), `BajaCerebro.kt` (descarga), `CerebroActivity.kt` (pantalla), `Llama.kt` y `ultron-voz/nativo/` (motor llama.cpp).
 
 ===== CAMBIA: .claude/skills/ultron-models/SKILL.md
-@@ línea 21
- - Cerebro rentado barato: Haiku, $2 / $10 pesos por millón.
-+- Cerebros del cel: los 3 Normales. **Sin modelos de código:** "Eso es PRO, we."
- - Sin memoria, sin internet en vivo, sin PDFs ni fotos.
-@@ línea 29
- - Cerebro rentado medio: Sonnet, $40 / $200 pesos por millón.
-+- Cerebros del cel: los 6, 3 Normales y 3 Coder, de 1.1 a 4.7 GB. Escoge cuáles (skill `ultron-6-cerebros`).
- - Con memoria, internet en vivo con Tavily, fotos y archivos.
-@@ línea 58
- ## 6. Cerebro local
-+- Pesos, gamas y descargas: skill `ultron-6-cerebros`. Ninguno se descarga solo.
-+- Uno en uso a la vez: el que se escogió con "Usar este".
- - El celular del usuario aguanta 7B o menos.
-@@ línea 76
- | `Cerebro.kt` | Dónde se frena, se cuenta y se espera |
-+| `CerebroLocal.kt`, `BajaCerebro.kt`, `CerebroActivity.kt` | Los 6 cerebros: usarlos, bajarlos y su pantalla |
-+| `Modulos.kt`, `ModulosActivity.kt` | Qué quieres instalar y qué no (skill `ultron-netlify-descarga`) |
- | `Llama.kt` + `ultron-voz/nativo/` | llama.cpp. Los motores están en `app/src/main/jniLibs/`; se rehacen con `nativo/compila.sh` |
+@@ línea 26
+ ## 2. Servidor PRO - $49 pesos al mes
++> **Todavía no se cobra.** PRO es gratis para quien mete su propia key de Gemini (skill `ultron-pro-por-key`, que manda sobre esto).
++
+ - Preguntas, comandos y audios **ilimitados**, sin anuncios y al instante.
 
-===== NUEVO: .claude/skills/ultron-netlify-descarga/SKILL.md
+===== NUEVO: .claude/skills/ultron-modo-escuela/SKILL.md
 @@ línea 1
 +---
-+name: ultron-netlify-descarga
-+description: Compartir ULTRON Voz con un link de Netlify y su instalación por módulos. Usar cuando el usuario pida compartir Ultron, subir el APK, hacer el link o la página de descarga, módulos opcionales, "¿Qué quieres instalar?" o el aviso de versión nueva.
++name: ultron-modo-escuela
++description: El MODO ESCUELA de ULTRON Voz, 1° y 2° de secundaria con lecciones, ejercicios, refuerzo, examen y resúmenes. Usar cuando Sergio pida modo escuela, lecciones, examen, refuerzo, materias nuevas, o quién hace los resúmenes, Gemini o cerebro local.
 +---
 +
-+# ULTRON - DESCARGA EN NETLIFY E INSTALACIÓN MODULAR
++# ULTRON - MODO ESCUELA
 +
-+ULTRON no va todo en un APK gigante. El APK base pesa unos 7.5 MB y ya adentro cada quien instala lo que quiere. Nunca meter un cerebro en el APK.
++Sale de Escuela V14.1 (`index.html` de la raíz, skill `exam-prep-secundaria`). **No se reescribe:** se reutilizan sus lecciones, ejercicios, refuerzo y examen.
 +
-+## 1. Carpeta para Netlify
-+`ultron-descarga/` en la raíz del repo, con 3 archivos: `index.html`, `ultron.apk`, `icono.png`. **Todo ahí es público: sin keys, sin contraseñas, sin el código de PRO.**
-+
-+Se arma sola, después de compilar:
-+```
-+python3 ultron-voz/netlify/arma.py                              # todavía sin link
-+python3 ultron-voz/netlify/arma.py https://SITIO.netlify.app    # ya con el link
-+python3 ultron-voz/netlify/arma.py --zip /ruta/ultron-descarga.zip
-+```
-+- El APK siempre se llama `ultron.apk`. El botón apunta a `/ultron.apk` con `download`.
-+- El diseño está en `ultron-voz/netlify/pagina.html`: oscuro, rojo, realista. El link queda guardado en `sitio.txt`.
-+- Si el APK pasa de 50 MB, el script se detiene: el APK va a GitHub Releases y en Netlify queda solo la página.
-+
-+**Subirla desde el cel:** entrar a app.netlify.com con cuenta y subir el ZIP. Sin cuenta, el sitio se borra en una hora. Un paso por mensaje si el usuario manda captura.
-+**Límite gratis de Netlify:** 300 créditos al mes; 20 por GB y 15 por publicación. Con 7.5 MB son unas 1,900 descargas al mes. Si se acaba, el sitio se pausa hasta el mes siguiente.
-+
-+## 2. Módulos
-+Pantalla "¿Qué quieres instalar?" la primera vez, y después en Ajustes > Módulos (`Modulos.kt`, `ModulosActivity.kt`).
-+
-+| Módulo | Plan | Peso |
-+|---|---|---|
-+| Cerebro sin internet (3 tamaños) | GRATIS | desde 1,117 MB |
-+| Voz de Ultron | GRATIS | no ocupa |
-+| Fuercitas, con Pulso Final | GRATIS | 8 MB |
-+| Cerebro de código (3 tamaños) | PRO | desde 1,117 MB |
-+| Voz rápida, Gojo y clonar voz | PRO | no ocupa |
-+| Memoria e internet en vivo | PRO | no ocupa |
-+
-+- Nada se descarga sin picarle Instalar. Siempre se ve el peso antes.
-+- Se puede borrar un módulo sin borrar ULTRON. La racha y los puntos de Fuercitas se quedan.
-+- GRATIS que le pica a uno de PRO: "Eso es PRO, we."
-+- Quien ya tenía ULTRON conserva sus voces y su memoria prendidas; Fuercitas sí la instala otra vez, porque ya no viene en el APK.
-+- Los cerebros están en la skill `ultron-6-cerebros`.
-+
-+**Cambiar Fuercitas:** se edita `ultron-voz/modulos/fuercitas/`, se corre `python3 ultron-voz/modulos/arma.py`, se hace commit y push, y en `Fuercitas.kt` se ponen el commit nuevo, los bytes y la huella. Luego se compila el APK. El link va fijo a ese commit.
-+
-+## 3. Versiones nuevas (`Actualiza.kt`)
-+- Una vez al día, al abrir, lee la etiqueta `<meta name="ultron" content="código|versión|bytes|link">` de la página.
-+- Si hay una más nueva: "Hay Ultron nuevo, ¿lo descargas?" Nunca actualiza solo: el APK lo baja el navegador.
-+- Mientras no se sepa el link de Netlify, lee la copia de `ultron-descarga/` en GitHub. Al armar la página con el link, los ULTRON instalados lo aprenden de ahí.
-+- El link de Netlify es siempre el mismo: solo se vuelve a subir la carpeta al mismo sitio.
-+- Para que se instale encima, el APK va firmado con la misma llave de siempre.
-+
-+## 4. Seguridad
-+- Cero keys en el APK y en Netlify. Las keys de los planes van solo en los 2 servidores (skill `ultron-models`).
-+- GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios y retraso de 5 a 8 s. PRO: ilimitado, sin anuncios, al instante y con código.
-+- Google va a pedir desarrollador verificado para instalar apps de fuera de Play Store: empezó en 4 países en 2026 y sigue en más desde 2027. Revisar la fecha de México en https://developer.android.com/developer-verification
-+
-+## 5. Estilo
-+"We", corto, español mexicano, precios en pesos. Rojo para ULTRON; azul solo para JARVIS en Pulso Final.
-
-===== NUEVO: .claude/skills/ultron-subagentes/SKILL.md
-@@ línea 1
-+---
-+name: ultron-subagentes
-+description: Trabajar siempre con subagentes en las tareas de Sergio. Usar en TODAS las tareas de ULTRON y de este repo, sin que lo pida cada vez - cambios a la app, versiones nuevas, arreglos, pantallas, skills, gráficos o servidores.
-+---
-+
-+# ULTRON - SUBAGENTES EN TODO
-+
-+En cada tarea se crean subagentes, sin que Sergio lo pida.
-+
-+## Los 4
-+1. **Explorador:** revisa el proyecto y dice qué archivos hay que tocar. No programa.
-+2. **Programador:** hace el cambio que le toca, solo en sus archivos.
-+3. **Probador:** compila, corre pruebas y busca errores. No arregla, solo reporta.
-+4. **Revisor:** checa que no se rompió lo que ya funcionaba, que no haya keys y que GRATIS/PRO siga bien. No edita.
-+
-+| Tarea | Qué se usa |
++## Dónde está
++| Qué | Archivo |
 +|---|---|
-+| Grande | Los 4: explorador antes de programar; probador y revisor al final, al mismo tiempo |
-+| Chiquita, de 1 archivo | Explorador y probador |
-+| Una pregunta sin cambios | Ninguno |
++| La página | `ultron-voz/modulos/escuela/index.html` |
++| Hacer el zip | `python3 ultron-voz/modulos/arma.py` |
++| Bajarla, link, peso y huella | `Escuela.kt` |
++| La pantalla y el puente | `EscuelaActivity.kt` |
++| Quién hace los resúmenes | `EscuelaIA.kt` |
 +
-+Nunca entregar un cambio que nadie más revisó.
++Es un módulo de "¿Qué quieres instalar?". No va dentro del APK.
++
++## Para publicar un cambio de la página
++1. Correr `arma.py`.
++2. Commit y push del zip.
++3. Poner en `Escuela.kt` ese commit, el peso y la huella. Luego se compila el APK.
++
++## GRATIS y PRO
++- **GRATIS:** lecciones y ejercicios, sin internet.
++- **PRO:** examen, refuerzo, y resúmenes y explicaciones con IA. PRO se da con la key propia (skill `ultron-pro-por-key`).
++
++## Quién hace los resúmenes
++1. Con internet: Gemini, con la key que ULTRON ya tiene guardada.
++2. Sin internet, o si Gemini falla: el cerebro local instalado, automático.
++3. Sin ninguno: lecciones, ejercicios, refuerzo y examen funcionan igual, sin resumen de IA.
++
++Un letrerito chiquito dice "Gemini" o "Cerebro local". Es la única parte de ULTRON que lo dice.
 +
 +## Reglas
-+- Si la tarea se puede partir, varios subagentes a la vez, uno por parte. Ej. uno para los cerebros normales y otro para los de código.
-+- **Ningún subagente toca el archivo de otro al mismo tiempo.** A cada programador se le da su lista de archivos.
-+- El agente principal junta todo, resuelve choques, hace el commit y entrega.
-+- Si un subagente falla, se crea otra vez con la tarea más chica. No quedarse trabado.
-+- Un solo reporte corto para Sergio, como "we". Lo que dijo cada subagente no se le pega.
++- **Nada de racha**, días seguidos ni castigos por no entrar.
++- No se pide la key aquí ni hay otro lugar para guardarla. La página nunca la recibe.
++- Guarda grado, materia, avance, errores y última calificación.
++- Lee la pregunta en voz alta y explica por qué fallaste. Nunca da la respuesta antes de que contestes.
++- En el examen no hay ayuda.
++- Rojo ULTRON y azul Jarvis, texto y botones grandes, nada cortado a 320 px.
++- Hoy solo hay Matemáticas de 1° y 2°. Las demás materias dicen "🔜" hasta que tengan sus ejercicios escritos.
 +
-+## Qué se le dice a cada subagente
-+Empieza sin saber nada, así que su encargo lleva:
-+- Qué pidió Sergio, con sus palabras cuando importan.
-+- Sus archivos y qué no puede tocar.
-+- Cómo compilar y probar, y cuánto tardan.
-+- Que no haga commit ni push, y que no lance más subagentes.
-+- Cómo reportar: qué pasó, qué falló y qué no pudo probar.
-+- **Seguridad:** no imprimir keys ni el código de PRO; solo contar en cuántos archivos salen. Debe dar 0.
-+
-+## Cuidado con la máquina
-+Solo uno compila o usa el Android de prueba a la vez. Las pruebas que cargan un cerebro de verdad van solas.
++## Ojo con los menores
++Los [términos de Gemini](https://ai.google.dev/gemini-api/terms) piden 18 años y no permiten usarlo en apps para menores. En la versión gratis, Google puede usar y leer lo que se manda. Antes de repartir el modo escuela a alumnos hay que decidir esto con Sergio; el cerebro local no tiene ese problema.
 
-===== CAMBIA: .claude/skills/ultron-v11/SKILL.md
-@@ línea 63
- - Todo en 3D realista: las fotos se hacen con Blender en `ultron-voz/graficos/modelos/2-cuerpo` y se pasan a la app con `exporta.py`. Nada de dibujos planos.
-+- **Pulso Final = ULTRON vs JARVIS** (`pulsoFinal()` en `ultron-voz/modulos/fuercitas/index.html`), un juego de picar rápido. APOSTAR CON MEMO se queda aparte. Azul solo para JARVIS.
- - Lecciones guardadas, timer, +30 puntos, racha y recuperación sin puntos.
-@@ línea 90
- | `FondoChat.kt` | El fondo animado (`FondoVivo`) y los globos (`Globo`). La imagen y `raw/circuitos.txt` se rehacen con `graficos/fondo-chat/` |
-+| `EntrenadorActivity.kt`, `Fuercitas.kt` + `ultron-voz/modulos/fuercitas/` | Ritmo sin internet, con la voz y las descargas de la app. Se instala aparte, no viene en el APK (skill `ultron-netlify-descarga`) |
- | `Hogar.kt` + `app/hogar/hogar.dex` | TV, Bocinas, Alarmas e Internet, tal cual venían en la 6.8 |
+===== NUEVO: .claude/skills/ultron-pro-por-key/SKILL.md
+@@ línea 1
++---
++name: ultron-pro-por-key
++description: PRO gratis en ULTRON para quien mete su propia key de Gemini. Usar siempre que se hable de PRO, GRATIS, cobrar, precios, pagos, suscripción, anuncios, desbloquear, candados o la key de Gemini.
++---
++
++# ULTRON - PRO POR KEY
++
++Manda sobre cualquier regla anterior de cobrar PRO.
++
++## La regla
++- Quien mete **su propia key de Gemini** tiene todo el PRO, sin pagar, en cuanto la key se valida: modo escuela completo, los 6 cerebros y todo lo demás.
++- En pantalla: **"Mete tu key de Gemini y te damos PRO gratis, porque la key la pones tú"**.
++- Si quita su key vuelve a GRATIS. No se le borra su avance ni sus cerebros.
++- El código de PRO de Sergio sigue sirviendo. Nunca se escribe en ningún archivo.
++
++## Todavía NO se cobra
++- `COBRAR_PRO = false` en `Plan.kt`. Con eso apagado no salen precios, pagos ni suscripciones, ni hay anuncios para desbloquear PRO.
++- Solo Sergio lo prende, cuando rente la IA o ponga sus propias keys para todos.
++
++## La key
++- Se pone en un solo lugar: Ajustes > KEYS.
++- Se guarda cifrada en el cel (`Llaves.kt`) y solo viaja a Google, para validarla y usarla.
++- Nunca va a GitHub, a Netlify, a nuestros servidores, a los registros ni a una página web de la app.
++- PRO por key no usa el servidor PRO: ese es solo para quien tiene código.
++
++## Cómo se decide
++| Key | Plan |
++|---|---|
++| Google la acepta, o dice que se acabó la cuota de hoy | PRO |
++| Google dice que no es válida | GRATIS |
++| No hay internet para revisarla | Se revisa después. Si ya se había validado, sigue PRO |
++| La quitó o la cambió por otra sin validar | GRATIS, salvo que tenga código |
++
++## Probar siempre
++Key buena, key mala, sin internet, cambiarla por otra y quitarla.
 
 ===== CAMBIA: RESUMEN_ULTRON_VOZ_5.md
-@@ línea 1
-+# Resumen ULTRON Voz: de la 4.5 a la 7.4
- 
 @@ línea 4
  
-+- **Versión actual:** 7.4.1 (versionCode 51): 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
++- **Versión actual:** 7.5 (versionCode 52): 6 cerebros sin internet de gama baja a alta, instalación por módulos, planes GRATIS y PRO, auto-router con NVIDIA, Groq, Gemini y Tavily, voz de Fish Audio, Modo Entrenador, y skills de imagen, video y diseño
  - **APK:** `ultron-voz/ULTRON-Voz.apk`, firmada siempre con la misma llave, así que se instala encima de la anterior.
-@@ línea 54
- | 7.3 (49) | **Gráficos 3D** hechos en Blender (`ultron-voz/graficos/modelos/2-cuerpo`): Modo Entrenador con gimnasio, camino de metal con neón, candados 3D, 44 ejercicios con el mismo ULTRON y **Pulso Final ULTRON vs JARVIS**, que ya es un juego. Toda la app con botones, barras y tarjetas de metal (`Metal.kt`). **GRATIS y PRO** (skill `.claude/skills/ultron-models`): `Plan.kt`, `PlanActivity.kt`; el código de PRO va solo como huella. **2 servidores** en `ultron-voz/servidor/` (Cloudflare), todavía sin subir: faltan sus cuentas. Cerebro **Coder** solo para PRO. Voz principal: Ultron en español latino. |
-+| 7.4 (50) | **6 cerebros, de gama baja a alta** (skill `.claude/skills/ultron-6-cerebros`). Normales, en GRATIS y PRO: **Ligero** 1,117 MB, **Medio** 2,104 MB y **7B** 4,683 MB. De código, solo PRO: **Coder Ligero** 1,117 MB, **Coder Medio** 2,104 MB y **Coder 7B** 4,683 MB. Ninguno se descarga solo, uno en uso a la vez, y ULTRON dice cuál le conviene al cel según su RAM. Sin WiFi pregunta antes de gastar datos. Lo que ya estaba descargado se queda. **Módulos** (`Modulos.kt`, `ModulosActivity.kt`): "¿Qué quieres instalar?" la primera vez y en Ajustes. El Modo Entrenador con Pulso Final ahora es el módulo **Fuercitas** (8 MB, `ultron-voz/modulos/`) y el APK bajó de 15.4 a 7.5 MB. **Página de descarga** para Netlify (`ultron-descarga/`, se arma con `ultron-voz/netlify/arma.py`; skill `.claude/skills/ultron-netlify-descarga`) y aviso de versión nueva (`Actualiza.kt`), que nunca actualiza solo. A quien lo instala desde cero ya no le dice Sergio. |
-+| 7.4.1 (51) | Arreglos de la 7.4: bajar otro cerebro ya no cambia el que está en uso; uno a medias de la 7.3 se puede seguir en un cel de 6 GB; si una descarga falla se puede borrar lo que llevas; botón Seguir en Módulos; "abre Fuercitas" y "usa el ligero" por voz. |
-+
-+### Falta probar en un cel de gama baja (3 a 4 GB de RAM)
-+- Que el Ligero y el Coder Ligero carguen sin que Android cierre ULTRON, y cuánto tardan en contestar.
-+- Que "Este te conviene, we" marque el Ligero.
-+- Cuánto se calienta y cuánta batería gasta.
-+- Pausar, cerrar la app y seguir la descarga donde iba.
-+- En uno de 6 GB: lo mismo con el Medio y el Coder Medio.
-+- **Los 2 de 3B (Medio y Coder Medio) tienen licencia no comercial.** Hay que cambiarlos antes de cobrar PRO.
+@@ línea 56
+ | 7.4.1 (51) | Arreglos de la 7.4: bajar otro cerebro ya no cambia el que está en uso; uno a medias de la 7.3 se puede seguir en un cel de 6 GB; si una descarga falla se puede borrar lo que llevas; botón Seguir en Módulos; "abre Fuercitas" y "usa el ligero" por voz. |
++| 7.5 (52) | **Modo Escuela** como módulo (Matemáticas de 1° y 2°): lecciones y ejercicios GRATIS; examen, refuerzo y resúmenes PRO. Resúmenes con Gemini, o con el cerebro local sin internet. **PRO gratis con tu propia key de Gemini.** No se cobra nada (`COBRAR_PRO = false`). |
  
-@@ línea 84
- - **Mi trabajo:** "hoy sí trabajé", "hoy no trabajé", "ayer sí trabajé", "¿cuánto voy a ganar esta semana?", "¿cuánto voy a ganar este mes?", "muéstrame mi gráfica", "ahora solo trabajo de lunes a viernes", "cambia mi ingreso a 600"
-+- **Cerebros sin internet:** "abre los cerebros", "descarga el cerebro ligero", "usa el coder medio", "borra el cerebro"
-+- **Módulos:** "abre los módulos", "instala Fuercitas", "borra Fuercitas"
- - **NVIDIA:** "usa NVIDIA", "usa Groq", "crea un archivo juego.py", "guárdalo como juego.py", "probar mis keys", "borrar key de groq", "cancela las preguntas en pausa"
 
 ===== CAMBIA: ultron-voz/app/build.gradle
 @@ línea 14
          targetSdk 34
-+        versionCode 51
-+        versionName '7.4.1'
++        versionCode 52
++        versionName '7.5'
      }
 
 ===== CAMBIA: ultron-voz/app/src/main/AndroidManifest.xml
-@@ línea 143
-             android:screenOrientation="portrait" />
+@@ línea 130
+ 
++        <!-- Modo Escuela: lecciones y ejercicios de secundaria -->
 +        <activity
-+            android:name=".ModulosActivity"
++            android:name=".EscuelaActivity"
++            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
 +            android:exported="false"
-+            android:label="Módulos"
++            android:label="Modo Escuela"
 +            android:launchMode="singleTop"
-+            android:screenOrientation="portrait" />
-         <activity
-@@ línea 152
-             android:exported="false"
-+            android:label="Cerebros"
-             android:launchMode="singleTop"
-
-===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/Actualiza.kt
-@@ línea 1
-+package mx.ultron.voz
++            android:screenOrientation="portrait"
++            android:windowSoftInputMode="adjustResize" />
 +
-+import android.app.Activity
-+import android.app.AlertDialog
-+import android.content.ActivityNotFoundException
-+import android.content.Context
-+import android.content.Intent
-+import android.net.Uri
-+import android.os.Build
-+import android.util.Log
-+import android.widget.Toast
-+import java.net.HttpURLConnection
-+import java.net.URL
-+
-+/**
-+ * ¿Hay ULTRON nuevo? Una vez al día lee la primera parte de la página de descarga, donde viene la versión. Nunca actualiza solo: pregunta, y el APK lo baja tu navegador.
-+ * Android solo lo instala encima si trae la misma firma: un APK de otro no entra.
-+ */
-+object Actualiza {
-+    /** La copia de la carpeta de Netlify que está en GitHub. Sirve mientras no se sabe el link de Netlify; cuando ya se sabe, esta misma página lo dice y ULTRON lo guarda. */
-+    @JvmField var GITHUB = "https://raw.githubusercontent.com/segio102/Ejercicio/claude/beautiful-clarke-v3lkiw/ultron-descarga"
-+    class Nueva(val codigo: Long, val version: String, val bytes: Long, val link: String)
-+
-+    private val DATOS = Regex("<meta name=\"ultron\" content=\"(\\d{1,6})\\|([\\d.]{1,12})\\|(\\d{1,12})\\|([a-z0-9.:/-]*)\">")
-+    private val NETLIFY = Regex("https://[a-z0-9-]+\\.netlify\\.app")
-+    private const val DIA = 24 * 3600_000L
-+
-+    private fun yo(ctx: Context) = ctx.packageManager.getPackageInfo(ctx.packageName, 0).let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
-+    fun version(ctx: Context): String = ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: ""
-+    /** De Play Store se actualiza por Play Store */
-+    private fun dePlay(ctx: Context) = try { (if (Build.VERSION.SDK_INT >= 30) ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName else @Suppress("DEPRECATION") ctx.packageManager.getInstallerPackageName(ctx.packageName)) == "com.android.vending" } catch (_: Exception) { false }
-+
-+    /** La que está publicada, o null si no se pudo leer. Fuera del hilo principal. */
-+    private fun publicada(): Nueva? {
-+        for (base in listOf(Ajustes.sitio, GITHUB).filter { it.isNotEmpty() }.distinct()) try {
-+            val c = URL("$base/index.html").openConnection() as HttpURLConnection
-+            try {
-+                c.connectTimeout = 10_000; c.readTimeout = 10_000; c.instanceFollowRedirects = false
-+                if (c.responseCode != 200) continue
-+                val b = ByteArray(4096); var n = 0
-+                c.inputStream.use { i -> while (n < b.size) { val x = i.read(b, n, b.size - n); if (x < 0) break; n += x } }
-+                val m = DATOS.find(String(b, 0, n, Charsets.UTF_8)) ?: continue
-+                val (codigo, version, bytes, sitio) = m.destructured
-+                if (sitio.matches(NETLIFY)) Ajustes.sitio = sitio
-+                return Nueva(codigo.toLong(), version, bytes.toLong(), "$base/ultron.apk")
-+            } finally { c.disconnect() }
-+        } catch (e: Exception) { Log.i("ULTRON", "actualización: ${e.javaClass.simpleName}") }
-+        return null
-+    }
-+
-+    /** Contesta en el hilo principal: (se pudo revisar, la nueva o null si ya tienes la última) */
-+    fun buscar(ctx: Context, listo: (Boolean, Nueva?) -> Unit) {
-+        val c = ctx.applicationContext
-+        Skills.hilo.execute {
-+            val x = publicada()
-+            Skills.main.post {
-+                val n = x?.takeIf { it.codigo > yo(c) }
-+                if (x != null && n == null) Ajustes.revisado = System.currentTimeMillis()      // si hay nueva, cuenta hasta que la viste
-+                listo(x != null, n)
-+            }
-+        }
-+    }
-+
-+    /** Al abrir ULTRON, una vez al día y sin estorbar */
-+    fun alAbrir(a: Activity) {
-+        if (!Ajustes.modulosVistos || !Ajustes.manualVisto || Ajustes.bloqueado || System.currentTimeMillis() - Ajustes.revisado < DIA || !hayInternet(a) || dePlay(a)) return
-+        buscar(a) { _, n -> if (n != null && !a.isFinishing && !a.isDestroyed && Sistema.appVisible) preguntar(a, n) }
-+    }
-+
-+    fun preguntar(a: Activity, n: Nueva) {
-+        Ajustes.revisado = System.currentTimeMillis()
-+        AlertDialog.Builder(a).setTitle("Hay Ultron nuevo, ¿lo descargas?").setMessage("Versión ${n.version} · %.1f MB. Se instala encima y no se borra nada.".format(java.util.Locale.US, n.bytes / 1e6))
-+            .setPositiveButton("Descargar") { _, _ ->
-+                try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(n.link))) } catch (_: ActivityNotFoundException) { Toast.makeText(a, "No encontré tu navegador.", Toast.LENGTH_LONG).show() }
-+            }.setNegativeButton("Ahora no", null).show()
-+    }
-+}
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Ajustes.kt
-@@ línea 20
-             p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
-+            if (p.all.isEmpty()) p.edit().putBoolean("nuevo", true).commit()
-             quitarElevenLabs()
-@@ línea 56
-     var codigoFish: String
-+        get() = if (Modulos.vozPro) s("codigo_fish").trim().ifEmpty { FISH_ULTRON } else FISH_ULTRON
-         set(v) = put("codigo_fish", v.trim())
-@@ línea 174
-         set(v) = p.edit().putBoolean("cerebro_bajando", v).apply()
-+    /** Cuál se está bajando: el id de CerebroLocal.Modelo */
-     var cerebroCual: String
-@@ línea 178
-         set(v) = put("cerebro_cual", v)
-+    /** El que escogiste con "Usar este". "" = todavía no escoges. */
-+    var cerebroUso: String
-+        get() = s("cerebro_uso")
-+        set(v) = put("cerebro_uso", v)
-+    /** Para el que se está bajando dijiste que sí a gastar tus datos */
-+    var cerebroDatos: Boolean
-+        get() = p.getBoolean("cerebro_datos", false)
-+        set(v) = p.edit().putBoolean("cerebro_datos", v).apply()
-     /** Lo que está contestando el cerebro local. Si al abrir sigue aquí, Android cerró ULTRON a media respuesta. */
-@@ línea 228
-         set(v) = put("palabra_clave", v.trim())
-+    /** Se instaló desde cero con la 7.4 o una más nueva: nada viene prendido hasta que lo escojas */
-+    val nuevo get() = p.getBoolean("nuevo", false)
-+    /** Ya viste "¿Qué quieres instalar?" */
-+    var modulosVistos: Boolean
-+        get() = p.getBoolean("modulos_vistos", false)
-+        set(v) = p.edit().putBoolean("modulos_vistos", v).apply()
-+    /** El link de Netlify, cuando ya se sabe */
-+    var sitio: String
-+        get() = s("sitio")
-+        set(v) = put("sitio", v)
-+    /** Cuándo se buscó por última vez si hay ULTRON nuevo */
-+    var revisado: Long
-+        get() = p.getLong("revisado", 0L)
-+        set(v) = p.edit().putLong("revisado", v).apply()
-+    /** Cómo te dice: tu nombre de Ajustes. Si alguien más instala ULTRON y no lo ha puesto, no le dice Sergio. */
-+    val yo get() = miNombre.ifEmpty { if (nuevo) "compa" else "Sergio" }
-     /** Tu nombre, para "No eres Sergio" */
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/AjustesActivity.kt
-@@ línea 37
-             estadoVoz.text = "Voz: " + when (Ajustes.codigoFish) { FISH_ULTRON -> "Ultron (Fish)"; FISH_GOJO -> "Gojo (Fish)"; else -> "Fish …${Ajustes.codigoFish.takeLast(6)}" } +
-+                Keys.faltaVoz()
-         }
-@@ línea 46
-         fun voz(nuevo: String): Boolean {
-+            if (Plan.pro && !Modulos.vozPro && nuevo != FISH_ULTRON) { Toast.makeText(this, "Te falta el módulo Voz rápida, Gojo y clonar voz.", Toast.LENGTH_LONG).show(); Modulos.abrir(this); return false }
-             if (!Plan.pro && nuevo != FISH_ULTRON) { Toast.makeText(this, "${Plan.ES_PRO} GRATIS solo trae la voz de Ultron.", Toast.LENGTH_LONG).show(); return false }
-@@ línea 63
-         Keys.ajustes(this)
-+        findViewById<Button>(R.id.btnModulos).setOnClickListener { startActivity(Intent(this, ModulosActivity::class.java)) }
- 
-@@ línea 164
-         Sistema.appVisible = true
-+        findViewById<TextView>(R.id.estadoVoz).let { it.text = it.text.toString().substringBefore('\n') + Keys.faltaVoz() }
-         pintarPermisos()
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Avisos.kt
-@@ línea 16
- 
-+    private fun yo() = Ajustes.yo
- 
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/BajaCerebro.kt
-@@ línea 29
- /**
-+ * Baja los cerebros del cel, uno a la vez y solo el que tú escogiste. Con WiFi, o con tus datos si dijiste que sí. Si se va el internet, lo pausas o se apaga el cel, sigue donde iba. No manda nada tuyo.
-  */
-@@ línea 50
-     /** El que se está bajando, o el último */
-+    val cual get() = Modelo.values().firstOrNull { it.id == Ajustes.cerebroCual } ?: Modelo.NORMAL
-+    private fun temporal(ctx: Context, m: Modelo) = File(CerebroLocal.carpeta(ctx), m.temporal)
-     @JvmOverloads fun bajado(ctx: Context, m: Modelo = cual) = temporal(ctx, m).length()
-+    fun libre(ctx: Context) = try { StatFs(CerebroLocal.carpeta(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
- 
-@@ línea 58
-         falla.isNotEmpty() && m == cual -> Paso.FALLO
-+        Ajustes.cerebroBajando && m == cual -> espera ?: if (hayRed(ctx)) Paso.BAJANDO else Paso.BUSCANDO_WIFI
-         CerebroLocal.instalado(ctx, m) -> Paso.LISTO
-@@ línea 80
- 
-+    /** WiFi de verdad: los datos móviles no cuentan */
-     fun hayWifi(ctx: Context) = try {
-@@ línea 86
- 
-+    /** Con qué se puede bajar: WiFi, o tus datos si para ese dijiste que sí */
-+    private fun hayRed(ctx: Context) = hayWifi(ctx) || Ajustes.cerebroDatos && hayInternet(ctx)
-+    /** Hay internet pero es de tus datos: antes de empezar se pregunta */
-+    fun soloDatos(ctx: Context) = !hayWifi(ctx) && hayInternet(ctx)
-+    fun preguntaDatos(ctx: Context, m: Modelo) = "¿Seguro? Son %.1f GB con datos.".format(java.util.Locale.US, (m.bytes - bajado(ctx, m)) / 1e9)
-+    /** null = se puede bajar. Se dice antes de empezar, no a la mitad. */
-+    fun porQueNo(ctx: Context, m: Modelo): String? {
-+        if (m.coder && !Plan.pro) return Plan.ES_PRO
-+        val ocupa = m.bytes - bajado(ctx, m) + SOBRA
-+        return CerebroLocal.porQueNo(ctx, m) ?: if (libre(ctx) < ocupa) "Falta espacio: necesita %.1f GB libres y tienes %.1f GB.".format(java.util.Locale.US, ocupa / 1e9, libre(ctx) / 1e9) else null
-+    }
-     /** Ya hay uno bajando */
-@@ línea 100
- 
-+    /** Si ya llevaba algo, sigue de ahí. Lo que no se pueda, queda dicho en [estado]. [datos] = dijiste que sí a gastar tus datos en este. */
-+    @JvmOverloads fun empezar(ctx: Context, m: Modelo = cual, datos: Boolean = false) {
-         if (ocupado && m != cual) return      // de uno en uno
-+        if (m.coder && !Plan.pro) { Ajustes.cerebroBajando = false; return }
-         falla = ""
-+        Ajustes.cerebroDatos = datos
-         Ajustes.cerebroCual = m.id
-         if (CerebroLocal.instalado(ctx, m)) { Ajustes.cerebroBajando = false; return }
-+        porQueNo(ctx, m)?.let { fallar(it); return }
-         Ajustes.cerebroBajando = true
-@@ línea 115
-     /** Borra lo que llevaba */
-+    @JvmOverloads fun cancelar(ctx: Context, m: Modelo = cual) { if (m == cual) { pausar(); falla = "" }; temporal(ctx, m).delete() }
-     /** Al abrir ULTRON: si se estaba bajando y se cortó, le sigue */
-+    fun retomar(ctx: Context) { if (Ajustes.cerebroBajando && hilo == null) empezar(ctx, datos = Ajustes.cerebroDatos) }
- 
-@@ línea 145
-         while (seguir && t.length() < total) {
-+            if (!hayRed(ctx)) { espera = Paso.BUSCANDO_WIFI; despierto?.invoke(false); dormir(); continue }
-             despierto?.invoke(true)
-@@ línea 155
-                 if (fallas >= 60) { fallar("No se pudo conectar para descargarlo. Lo que llevas no se pierde."); return }
-+                espera = if (hayRed(ctx)) Paso.CORTADA else Paso.BUSCANDO_WIFI
-                 dormir()
-@@ línea 193
-                         o.write(b, 0, n); van += n
-+                        // Cada 8 MB ve si sigue el WiFi: nunca se pasa a tus datos sin permiso
-+                        if (van - mire > 8_000_000) { mire = van; if (!hayRed(ctx)) break }
-                     }
-@@ línea 214
-             if (d.digest().joinToString("") { "%02x".format(it) } != m.sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo de nuevo."); return }
-+            // El que ya contestaba se queda en uso: bajar otro no lo cambia
-+            if (Ajustes.cerebroUso.isEmpty()) CerebroLocal.enUso(ctx)?.let { Ajustes.cerebroUso = it.id }
-             if (!t.renameTo(CerebroLocal.archivo(ctx, m))) { fallar("No se pudo guardar. Intenta de nuevo."); return }
-@@ línea 220
-                 Historial.repintar()
-+                val dice = "El ${m.nombre} está listo. " + if (CerebroLocal.enUso(ctx) == m) "Ya contesto sin internet." else "Para usarlo, en CEREBRO pícale Usar este."
-+                Skills.avisar(ctx, "Cerebro listo", dice)
-                 Skills.alCallar { Comandos.responder(dice) }
-@@ línea 270
-         val pausa = PendingIntent.getService(this, 71, Intent(this, BajaCerebroService::class.java).setAction(PAUSAR), PendingIntent.FLAG_IMMUTABLE)
-+        return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(BajaCerebro.estado(this)).setContentText("${BajaCerebro.cual.nombre} · ${BajaCerebro.cuanto(this)}")
-             .setProgress(100, BajaCerebro.pct(this), false).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(abrir)
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/CerebroActivity.kt
-@@ línea 4
- import android.app.AlertDialog
- import android.content.res.ColorStateList
-+import android.graphics.BitmapFactory
- import android.graphics.Color
- import android.graphics.Typeface
-+import android.graphics.drawable.GradientDrawable
- import android.os.Bundle
-@@ línea 12
- import android.os.Looper
-+import android.view.Gravity
- import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-@@ línea 17
- import android.widget.Button
-+import android.widget.ImageView
- import android.widget.LinearLayout
-@@ línea 26
- 
-+/** Pantalla CEREBROS: los 3 Normales y los 3 Coder (PRO), cada uno en su tarjeta. Ninguno se descarga solo: hay que picarle Descargar. */
- class CerebroActivity : Activity() {
-@@ línea 35
-     private lateinit var en: LinearLayout
-+    private var cargando: Modelo? = null
-     private val main = Handler(Looper.getMainLooper())
-@@ línea 45
-     }
-+    override fun onResume() { super.onResume(); Sistema.appVisible = true; BajaCerebro.retomar(this); relojR.run() }
-     override fun onPause() { Sistema.appVisible = false; main.removeCallbacks(relojR); super.onPause() }
-@@ línea 52
-     }.also { en.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) }) }
-+
-+    /** Uno solo a lo ancho, o dos en la misma fila */
-+    private fun botones(vararg l: Pair<String, () -> Unit>, fuerte: Boolean = false) {
-+        val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-+        for ((i, x) in l.withIndex()) f.addView(Button(this).apply {
-+            text = x.first; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); maxLines = 1
-+            backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (fuerte && i == 0) "#FF1A1A" else "#330000"))
-+            setOnClickListener { x.second(); pintar() }
-+        }, LinearLayout.LayoutParams(0, px(54), 1f).apply { if (i > 0) marginStart = px(10) })
-+        en.addView(f, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(12) })
-+    }
- 
-@@ línea 67
-         val e = CerebroLocal.estado
-+        val clave = Modelo.values().joinToString { "${BajaCerebro.paso(this, it)}${BajaCerebro.porQueNo(this, it)}" } + "|$e|${CerebroLocal.cargado}|${CerebroLocal.trabajando}|${Plan.pro}|${BajaCerebro.ocupado}|${CerebroLocal.enUso(this)}|${BajaCerebro.hayWifi(this)}|${BajaCerebro.soloDatos(this)}"
-         if (clave != pintado) { pintado = clave; armar() }
-@@ línea 71
-             val p = BajaCerebro.paso(this, m)
-             v.estado.text = when {
-                 p != Paso.LISTO -> BajaCerebro.estado(this, m)
-+                e == CerebroLocal.Estado.CARGANDO && cargando == m -> "Prendiéndolo..."
-+                CerebroLocal.enUso(this) == m -> "En uso"
-                 else -> "Descargado"
-@@ línea 81
-     }
- 
-@@ línea 84
-         caja.removeAllViews(); vistas.clear(); en = caja
-+        texto("CEREBROS", 24f, "#FF2A2A", negritas = true, arriba = 0).letterSpacing = 0.1f
-+        val ram = CerebroLocal.ram(this)
-+        texto((if (ram > 0) "Tu cel: $ram GB de RAM · " else "") + "%.0f GB libres".format(java.util.Locale.US, BajaCerebro.libre(this) / 1e9), 16f, "#DDDDDD", arriba = 2)
-+        texto("Contestan dentro de tu cel, sin internet. Instala el que quieras: ninguno se baja solo.", 15f, "#AAAAAA", arriba = 4)
-+        for (coder in listOf(false, true)) {
-+            en = caja
-+            texto(if (coder) "DE CÓDIGO · PRO" else "NORMALES", 18f, "#FF6A5E", negritas = true, arriba = 24).letterSpacing = 0.12f
-+            texto(if (coder) "Hacen tu código." else "Para platicar, tareas, ideas y preguntas.", 15f, "#AAAAAA", arriba = 0)
-+            val bueno = CerebroLocal.conviene(this, coder)
-+            for (m in Modelo.values()) if (m.coder == coder) tarjeta(m, m == bueno)
-+        }
-         en = caja
-+        texto("Con internet ULTRON contesta con sus otros cerebros. Lo que le preguntas al del cel se queda en tu cel.", 14f, "#999999", arriba = 18)
-         // La pantalla se queda prendida mientras baja o carga
-@@ línea 102
- 
-+    private fun tarjeta(m: Modelo, conviene: Boolean) {
-+        en = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.tarjeta); setPadding(px(18), px(16), px(18), px(18)) }
-+        caja.addView(en, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(12) })
-+        val candado = m.coder && !Plan.pro
-+        val fila = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-+        fila.addView(TextView(this).apply { text = m.nombre; textSize = 20f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-+        if (candado) fila.addView(ImageView(this).apply { contentDescription = "Con candado: es PRO"; try { setImageBitmap(assets.open("metal/candado.webp").use { BitmapFactory.decodeStream(it) }) } catch (_: Exception) { } }, LinearLayout.LayoutParams(px(34), px(40)))
-+        en.addView(fila, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-+        if (conviene) texto("Este te conviene, we", 14f, negritas = true, arriba = 6).apply {
-+            background = GradientDrawable().apply { cornerRadius = 8 * dp; setColor(Color.parseColor("#8A0D10")); setStroke(px(1), Color.parseColor("#FF6A5E")) }
-+            setPadding(px(10), px(4), px(10), px(4)); layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { width = WRAP_CONTENT }
-+        }
-+        texto("${m.gama} · cel de ${m.cel} de RAM", 15f, "#CCCCCC", arriba = 6)
-+        texto("Pesa ${m.peso} · ocupa ${m.ocupa} GB de RAM", 15f, "#CCCCCC", arriba = 0)
-         val p = BajaCerebro.paso(this, m)
-+        if (candado) {
-+            fun esPro() { AlertDialog.Builder(this).setTitle(Plan.ES_PRO).setMessage("Los cerebros de código no vienen en GRATIS.").setPositiveButton("Ver PRO") { _, _ -> Plan.abrir(this) }.setNegativeButton("Cerrar", null).show() }
-+            en.setOnClickListener { esPro() }
-+            // Lo que ya habías bajado siendo PRO, se puede borrar
-+            if (p == Paso.LISTO) botones("Descargado · PRO" to ::esPro, "Borrar" to { borrar(m) }) else botones("Descargar" to ::esPro)
-             return
-         }
-+        val estado = texto("", 18f, if (p == Paso.FALLO) "#FFB74D" else "#FFFFFF", negritas = true, arriba = 12)
-         var barra: ProgressBar? = null; var cuanto: TextView? = null
-@@ línea 129
-                 max = 100; scaleY = 3f; progressTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A")); progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#552222"))
-+            }.also { en.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, px(28)).apply { topMargin = px(6) }) }
-+            if (p != Paso.REVISANDO) cuanto = texto("", 15f, "#CCCCCC", arriba = 0)
-         }
-@@ línea 134
-         val otro = BajaCerebro.ocupado && BajaCerebro.cual != m
-+        val no = if (p == Paso.LISTO) CerebroLocal.porQueNo(this, m) else BajaCerebro.porQueNo(this, m)
-         when (p) {
-+            Paso.BAJANDO, Paso.CORTADA -> { texto("Deja el cargador conectado. Puedes salir: sigue bajando.", 14f, "#FFB74D"); botones("Pausar" to { BajaCerebro.pausar() }, "Cancelar" to { cancelar(m) }) }
-             Paso.BUSCANDO_WIFI -> {
-+                texto("Conéctate al WiFi y sigue sola.", 14f, "#FFB74D")
-+                if (BajaCerebro.soloDatos(this)) botones("Usar mis datos" to { conDatos(m) })
-+                botones("Pausar" to { BajaCerebro.pausar() }, "Cancelar" to { cancelar(m) })
-             }
-+            Paso.PAUSADA -> { if (otro) texto(ESPERA, 14f, "#FFB74D"); if (otro) botones("Cancelar" to { cancelar(m) }) else botones("Seguir" to { bajar(m) }, "Cancelar" to { cancelar(m) }, fuerte = true) }
-+            Paso.FALLO -> {
-+                if (no == null) botones("Intentar de nuevo" to { bajar(m) }, fuerte = true)
-+                if (BajaCerebro.bajado(this, m) > 0) botones("Borrar lo que llevas" to { cancelar(m) })
-+            }
-+            Paso.NADA -> if (no != null) texto(no, 14f, "#FFB74D", arriba = 4) else if (otro) texto(ESPERA, 14f, "#FFB74D", arriba = 4) else botones("Descargar" to { bajar(m) }, fuerte = conviene)
-+            Paso.REVISANDO -> texto("Reviso que haya llegado completo.", 14f, "#CCCCCC")
-             Paso.LISTO -> {
-+                if (no != null) texto(no, 14f, "#FFB74D")
-+                val e = CerebroLocal.estado
-+                if (no != null || CerebroLocal.enUso(this) == m) {
-+                    if (CerebroLocal.cargado == m && e == CerebroLocal.Estado.LISTO && !CerebroLocal.trabajando) botones("Apagarlo" to { CerebroLocal.dormir() }, "Borrar" to { borrar(m) }) else botones("Borrar" to { borrar(m) })
-+                } else botones("Usar este" to { usar(m) }, "Borrar" to { borrar(m) }, fuerte = true)
-             }
-@@ línea 160
- 
-+    private fun bajar(m: Modelo) = if (BajaCerebro.soloDatos(this)) conDatos(m) else BajaCerebro.empezar(this, m)
-+    private fun conDatos(m: Modelo) {
-+        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage(BajaCerebro.preguntaDatos(this, m))
-+            .setPositiveButton("Sí, con datos") { _, _ -> BajaCerebro.empezar(this, m, datos = true); pintar() }
-+            .setNegativeButton("Esperar el WiFi") { _, _ -> BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
-+    }
-+
-+    private fun usar(m: Modelo) {
-+        if (CerebroLocal.pocaMemoria(this, m)) Toast.makeText(this, "Queda poca memoria libre. Cierra otras apps para que vaya más rápido.", Toast.LENGTH_LONG).show()
-+        cargando = m
-+        CerebroLocal.usar(this, m) { bien ->
-+            cargando = null
-+            if (!bien) Toast.makeText(applicationContext, "No se pudo prender. Cierra otras apps e intenta de nuevo.", Toast.LENGTH_LONG).show()
-+            if (!isFinishing) pintar()
-+        }
-     }
- 
-+    private fun borrar(m: Modelo) {
-+        AlertDialog.Builder(this).setTitle("¿Borrar el ${m.nombre}?").setMessage("Se liberan ${m.gb}. Los demás se quedan.")
-+            .setPositiveButton("Borrar") { _, _ -> CerebroLocal.borrar(this, m); pintar() }.setNegativeButton("No", null).show()
-+    }
-+    private fun cancelar(m: Modelo) {
-         AlertDialog.Builder(this).setTitle("¿Cancelar la descarga?").setMessage("Se borra lo que llevas. Para detenerla un rato, usa Pausar.")
-@@ línea 185
-     }
- }
+         <!-- Panel CEREBRO y su descarga -->
 
 ===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/CerebroLocal.kt
-@@ línea 21
- /**
-+ * LOS 6 CEREBROS DEL CEL (skill ultron-6-cerebros), con llama.cpp. Sin internet y sin key. Son de Qwen, en tres tamaños:
-+ * 3 NORMALES, para platicar, en GRATIS y PRO. 3 DE CÓDIGO, los Coder, solo en PRO.
-+ * Solo hay uno en uso: el que escogiste con "Usar este". Si lo borras, sigue otro que ya tengas.
-  * Contesta cuando no hay internet, cuando no hay keys o cuando todas fallaron: lo decide Cerebro, no se pregunta.
-+ * Este archivo no abre ninguna conexión: el modelo lo baja BajaCerebro, y solo si le picas Descargar.
-  */
- object CerebroLocal {
-     private const val CONTEXTO = 4096
-@@ línea 32
-     private const val MUY_CALIENTE = 46.0
-+    private const val HF = "https://huggingface.co"
+@@ línea 110
+     private val main = Handler(Looper.getMainLooper())
++    private val dormirR = Runnable { if (!ocupado) dormir() }
+     private val cerrojo = Any()
+@@ línea 115
+     private var avisosPuestos = false
++    /** Escuela: su turno y a quién le contesta. No se mezcla con el chat. */
++    @Volatile private var turnoAparte = 0
++    @Volatile private var aparte: ((String?) -> Unit)? = null
++    private val ocupado get() = trabajando || aparte != null
  
-+    /**
-+     * Links fijos a una versión, con su peso y su huella tal como los da Hugging Face. [url], [bytes] y [sha256] se cambian en las pruebas, para usar uno chiquito.
-+     * [ocupa] = RAM que usa ya cargado, medida. [pide] = la RAM que tiene que traer el cel: Android dice menos que la caja (uno de 8 dice como 7.6).
-+     */
-+    enum class Modelo(val id: String, val nombre: String, val coder: Boolean, val gama: String, val cel: String, val ocupa: Double, val pide: Long, val archivo: String, val temporal: String,
-+                      @JvmField var url: String, @JvmField var bytes: Long, @JvmField var sha256: String) {
-+        LIGERO("ligero", "Normal Ligero", false, "Gama baja", "3 a 4 GB", 1.3, 2_400_000_000L, "qwen2.5-1.5b-instruct-q4_k_m.gguf", "bajando-ligero.part",
-+            "$HF/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf", 1_117_320_736L, "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"),
-+        MEDIO("medio", "Normal Medio", false, "Gama media", "6 GB", 2.3, 4_900_000_000L, "qwen2.5-3b-instruct-q4_k_m.gguf", "bajando-medio.part",
-+            "$HF/Qwen/Qwen2.5-3B-Instruct-GGUF/resolve/7dabda4d13d513e3e842b20f0d435c732f172cbe/qwen2.5-3b-instruct-q4_k_m.gguf", 2_104_932_768L, "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d"),
-+        NORMAL("normal", "Normal 7B", false, "Gama alta", "8 GB o más", 4.8, 6_900_000_000L, "Qwen2.5-7B-Instruct-Q4_K_M.gguf", "bajando.part",
-+            "$HF/bartowski/Qwen2.5-7B-Instruct-GGUF/resolve/8911e8a47f92bac19d6f5c64a2e2095bd2f7d031/Qwen2.5-7B-Instruct-Q4_K_M.gguf", 4_683_074_240L, "65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423"),
-+        CODER_LIGERO("coder-ligero", "Coder Ligero", true, "Gama baja", "3 a 4 GB", 1.3, 2_400_000_000L, "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", "bajando-coder-ligero.part",
-+            "$HF/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/f86cb2c1fa58255f8052cc32aeede1b7482d4361/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", 1_117_320_768L, "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046"),
-+        CODER_MEDIO("coder-medio", "Coder Medio", true, "Gama media", "6 GB", 2.3, 4_900_000_000L, "qwen2.5-coder-3b-instruct-q4_k_m.gguf", "bajando-coder-medio.part",
-+            "$HF/Qwen/Qwen2.5-Coder-3B-Instruct-GGUF/resolve/f74adce6aa16316c625447af059dbebe4983757c/qwen2.5-coder-3b-instruct-q4_k_m.gguf", 2_104_932_800L, "724fb256bec1ff062b2f65e4569e871ad2e95ab2a3989723d1769c54294730b7"),
-+        CODER("coder", "Coder 7B", true, "Gama alta", "8 GB o más", 4.8, 6_900_000_000L, "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf", "bajando-coder.part",
-+            "$HF/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/1f629da0c8bed16b9e50cee91c70693650e66c35/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf", 4_683_074_336L, "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6");
- 
-+        /** "1,117 MB" */
-+        val peso get() = "%,d MB".format(java.util.Locale.US, bytes / 1_000_000)
-+        /** "1.1 GB" */
-+        val gb get() = "%.1f GB".format(java.util.Locale.US, bytes / 1e9)
-     }
-@@ línea 62
-     fun carpeta(ctx: Context) = File(ctx.noBackupFilesDir, "cerebro").apply { mkdirs() }
-+    fun archivo(ctx: Context, m: Modelo) = File(carpeta(ctx), m.archivo)
-+    fun instalado(ctx: Context, m: Modelo) = archivo(ctx, m).length() == m.bytes
-+    /** Los otros se quedan */
-+    fun borrar(ctx: Context, m: Modelo) { if (cargado == m || estado == Estado.CARGANDO) dormir(); archivo(ctx, m).delete(); if (Ajustes.cerebroUso == m.id) Ajustes.cerebroUso = "" }
- 
-     private fun memoria(ctx: Context) = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-+    /** La RAM como la dice la caja: 3, 4, 6, 8… 0 = no se sabe */
-+    fun ram(ctx: Context) = memoria(ctx).totalMem.let { if (it <= 1) 0 else Math.ceil(it / 1_073_741_824.0).toInt() }
-+    /** null = este cel sí puede con ese. El que ya tenías, completo o a medias, sigue como antes aunque tu cel sea de 6. */
-+    fun porQueNo(ctx: Context, m: Modelo): String? {
-+        if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) return "Tu celular es de 32 bits y los cerebros solo funcionan en los de 64."
-+        val pide = if (instalado(ctx, m) || BajaCerebro.bajado(ctx, m) > 0) minOf(m.pide, 5_000_000_000L) else m.pide
-+        return if (memoria(ctx).totalMem in 2 until pide) "No te aguanta, we: ocupa un cel de ${m.cel} de RAM y el tuyo tiene ${ram(ctx)}." else null
-     }
-+    /** El más grande que sí aguanta este cel. null = ninguno. */
-+    fun conviene(ctx: Context, coder: Boolean) = if (Build.SUPPORTED_64_BIT_ABIS.isEmpty()) null else memoria(ctx).totalMem.let { ram -> Modelo.values().filter { it.coder == coder && ram !in 2 until it.pide }.maxByOrNull { it.pide } }
-     /** Va a ir apretado */
-+    fun pocaMemoria(ctx: Context, m: Modelo) = memoria(ctx).availMem < m.ocupa * 0.45e9
-+
-+    // ================= Cuál está en uso =================
-+    private fun sirve(ctx: Context, m: Modelo) = instalado(ctx, m) && (!m.coder || Plan.pro) && porQueNo(ctx, m) == null
-+    /** El que contesta. El que escogiste; si no has escogido o ya no está, el Normal más grande que tengas. null = no hay ninguno. */
-+    fun enUso(ctx: Context): Modelo? {
-+        val l = Modelo.values().filter { sirve(ctx, it) }
-+        return l.firstOrNull { it.id == Ajustes.cerebroUso } ?: l.filter { !it.coder }.maxByOrNull { it.pide } ?: l.maxByOrNull { it.pide }
-+    }
-+    /** ¿Puede contestar él? */
-+    fun puede(ctx: Context) = enUso(ctx) != null
-+    /** "Usar este": queda ese y ningún otro */
-+    fun usar(ctx: Context, m: Modelo, listo: (Boolean) -> Unit) { if (sirve(ctx, m)) Ajustes.cerebroUso = m.id; cargar(ctx, m, listo) }
- 
-@@ línea 121
- 
-+    /** Lo sube a la memoria y ya lee sus reglas, para que la primera pregunta salga más rápido. true = listo. */
-+    fun cargar(ctx: Context, m: Modelo, listo: (Boolean) -> Unit) {
-         val c = ctx.applicationContext
-+        if (!sirve(c, m)) { listo(false); return }
-         main.removeCallbacks(dormirR)
-@@ línea 129
+@@ línea 133
              val bien = try {
-+                prender(c, m).also { if (it && !trabajando) { estado = Estado.CARGANDO; Llama.pensar(h, reglas(m.coder).toByteArray(), 0, 0.2f, MUDO); estado = Estado.LISTO } }
++                prender(c, m).also { if (it && !ocupado) { estado = Estado.CARGANDO; Llama.pensar(h, reglas(m.coder).toByteArray(), 0, 0.2f, MUDO); estado = Estado.LISTO } }
              } catch (e: Throwable) { Log.e("ULTRON", "cerebro local", e); false }
-@@ línea 192
-     private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, mio: Int): String? {
-+        if (caliente(c) || !prender(c, enUso(c) ?: return null)) return null
-         val maximo = if (codigo) 1400 else 450
-@@ línea 252
-     private fun reglas(codigo: Boolean): String {
-+        val yo = Ajustes.yo.replace(MARCAS, "")
-         return "<|im_start|>system\n" + (if (codigo) "Eres ULTRON, un programador experto. Entrega el código completo y que funcione, sin recortarlo, en un solo bloque con ``` y su lenguaje. Al final di en una sola frase corta qué hace. Todo en español de México."
-@@ línea 263
-     private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
-+    private const val TAM = "(?:ligero|chico|chiquito|lento|medio|mediano|grande|7b|normal)"
-+    private const val EL = "(?:(?:(?:el|al|a|tu|mi|un|con|usar) )*(?:(?:cerebro|modelo)(?: (?:local|sin internet|del cel|del celular|de ultron|de codigo|para codigo|coder|$TAM))*|coder(?: $TAM)?|el de codigo|qwen(?: $TAM)?|normal (?:ligero|medio|7b))|(?:el|al) (?:local|normal|ligero|medio|7b))(?: por favor)?$"
-     private val BAJA = Regex("$YO(?:descarga|descargar|descargame|baja|bajar|bajame|instala|instalar|instalame) $EL")
-     private val USA = Regex("$YO(?:usa|usar|carga|cargar|prende|activa|pon|ponme|cambia|cambiate|pasa|pasate|quiero) $EL")
-+    private val ABRE = Regex("$YO(?:abre|abreme|muestra|muestrame|ve|ver|como va|donde esta|donde estan) (?:(?:a|al|el|la|los|mis|en|panel|pantalla|descarga|de|del|6|seis) )*(?:cerebros?|cerebro local|modelos? local(?:es)?)$")
-+    private val BORRA = Regex("$YO(?:borra|borrar|elimina|desinstala|quita) $EL")
+@@ línea 161
+         c.registerComponentCallbacks(object : ComponentCallbacks2 {
++            override fun onTrimMemory(n: Int) { if (!ocupado && n >= ComponentCallbacks2.TRIM_MEMORY_MODERATE) dormir() }
+             override fun onConfigurationChanged(x: Configuration) {}
++            @Deprecated("Deprecated in Java") override fun onLowMemory() { if (!ocupado) dormir() }
+         })
+@@ línea 169
+     /** Preguntaste otra cosa, o dijiste "silencio" */
++    fun callar() { turno++; callarAparte(); if (!trabajando) return; trabajando = false; Ajustes.localPregunta = ""; frenar(); escribir(""); contarOcio() }
  
-+    /** El que dijiste: "el coder ligero", "el medio", "el cerebro grande". Sin tamaño = null. */
-+    private fun dicho(c: String): Modelo? {
-+        val coder = Regex("\\b(?:coder|codigo)\\b").containsMatchIn(c)
-+        return when {
-+            Regex("\\b(?:ligero|chico|chiquito|lento)\\b").containsMatchIn(c) -> if (coder) Modelo.CODER_LIGERO else Modelo.LIGERO
-+            Regex("\\b(?:medio|mediano)\\b").containsMatchIn(c) -> if (coder) Modelo.CODER_MEDIO else Modelo.MEDIO
-+            Regex("\\b(?:7b|grande)\\b").containsMatchIn(c) -> if (coder) Modelo.CODER else Modelo.NORMAL
-+            else -> null
-         }
-+    }
-+    private fun ver(ctx: Context) = Sistema.abrir(ctx, Intent(ctx, CerebroActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Cerebro", avisar = false)
-+
-+    /** null = no era de esto */
-+    fun comando(ctx: Context, c: String): String? {
-+        val pideCoder = Regex("\\b(?:coder|codigo)\\b").containsMatchIn(c)
-+        val familia = Modelo.values().filter { it.coder == pideCoder }
-+        return when {
-+            c.matches(BORRA) -> {
-+                val tiene = familia.filter { instalado(ctx, it) || BajaCerebro.bajado(ctx, it) > 0 }
-+                val m = dicho(c)?.let { d -> tiene.firstOrNull { it == d } } ?: if (dicho(c) == null) enUso(ctx)?.takeIf { it in tiene } ?: tiene.lastOrNull() else null
-+                if (m == null) "No tienes ese cerebro descargado."
-+                else { Skills.main.post { Comandos.preguntar("Se borra el ${m.nombre} y se liberan ${m.gb}. Los demás se quedan. ¿Lo borro?", "Sin cambios.") { BajaCerebro.cancelar(ctx, m); borrar(ctx, m); Comandos.responder("Listo. Borré el ${m.nombre}.") } }; "" }
-+            }
-+            c.matches(ABRE) -> { ver(ctx); "Aquí están los cerebros." }
-+            c.matches(BAJA) || c.matches(USA) -> {
-+                if (pideCoder && !Plan.pro) return Plan.ES_PRO
-+                val m = dicho(c) ?: enUso(ctx)?.takeIf { it.coder == pideCoder } ?: familia.lastOrNull { instalado(ctx, it) } ?: conviene(ctx, pideCoder) ?: familia.first()
-+                when {
-+                    !instalado(ctx, m) -> { ver(ctx); porQueNo(ctx, m) ?: "Te falta el ${m.nombre}: pesa ${m.gb}. Pícale Descargar." }
-+                    c.matches(USA) -> { usar(ctx, m) { }; "Listo. Sin internet contesto con el ${m.nombre}." }
-+                    else -> "El ${m.nombre} ya está descargado."
-+                }
-             }
-+            else -> null
-         }
-     }
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
-@@ línea 96
+@@ línea 183
+         hilo.execute {
++            val r = despierto(c) { if (mio == turno) pensar(c, platica, manda, codigo, { mio == turno }) else null }
+             main.post {
+@@ línea 193
  
-+    private val ENTRENADOR = Regex("^(?:oye )?(?:ultron )?(?:(?:abre|abreme|activa|pon|ponme|entra al?|inicia|quiero(?: el)?|usa) )?(?:el |mi )?(?:modo (?:entrenador|ejercicio|entrenamiento)|entrenador(?: personal)?|ritmo|fuercitas|pulso final)$|^(?:oye )?(?:ultron )?(?:quiero|vamos a|ponme a) (?:entrenar|hacer ejercicio)$")
- 
-@@ línea 278
- 
-+        // ----- "abre módulos", "instala Fuercitas", "borra Fuercitas" -----
-+        Modulos.comando(ctx, c)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
-+
-         // ----- "modo entrenador", "abre Ritmo" -----
-+        if (c.matches(ENTRENADOR) && !Fuercitas.instalado(ctx)) { usuario(); responder(EntrenadorActivity.FALTA); Modulos.abrir(ctx); return true }
-         if (c.matches(ENTRENADOR)) { usuario(); responder("Modo Entrenador."); Sistema.abrir(ctx, Intent(ctx, EntrenadorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Entrenador", avisar = false); return true }
-@@ línea 808
-             avisoExacta(ctx, Tareas.programar(ctx, "recordatorio", cuando, cosa), "Aviso programado a las ${FechaVoz.decirHora(cuando)}: $cosa." + Avisos.pero(ctx))
-+        preguntarCual("No tengo acceso a lo que hace $quien, ${Ajustes.yo}. ¿Programo un aviso a las ${FechaVoz.decirHora(hora)} para que revises si ya terminó?",
-             siNo = "Aviso no programado.") { c, o ->
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/EntrenadorActivity.kt
-@@ línea 29
- /**
-+ * 🏋️ MODO ENTRENADOR: las lecciones de Ritmo dentro de ULTRON, sin internet. Es el módulo Fuercitas (Fuercitas.kt), que se instala aparte.
-  * Racha, puntos, lecciones guardadas y recuperación se quedan en el cel. La cámara se analiza aquí mismo: no se manda nada.
-@@ línea 37
-         private const val INICIO = "https://$SITIO/ritmo/index.html"
-+        const val FALTA = "Te falta instalar Fuercitas: pesa 8 MB. Pícale Instalar."
-         private const val CAMARA = 21
-@@ línea 51
-         Ajustes.init(this)
-+        if (!Fuercitas.instalado(this)) { aviso(FALTA); startActivity(Intent(this, ModulosActivity::class.java)); finish(); return }
-         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)      // a media lección no se apaga
-@@ línea 69
- 
-+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (::web.isInitialized) web.saveState(o) }
-+    override fun onResume() { super.onResume(); Sistema.appVisible = true; if (::web.isInitialized) web.onResume() }
-+    override fun onPause() { Sistema.appVisible = false; if (::web.isInitialized) web.onPause(); super.onPause() }
-+    override fun onDestroy() { if (::web.isInitialized) { (web.parent as? FrameLayout)?.removeView(web); web.destroy() }; super.onDestroy() }
- 
-@@ línea 83
-             if (r.url.host != SITIO) return null
-+            val ruta = (r.url.path ?: "").trimStart('/').removePrefix("ritmo/").ifEmpty { "index.html" }
-             return try {
-                 val tipo = when (val x = ruta.substringAfterLast('.').lowercase()) { "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(x) ?: "text/plain" }
-+                WebResourceResponse(tipo, if (tipo.startsWith("text/") || tipo == "application/json") "utf-8" else null, (Fuercitas.archivo(this@EntrenadorActivity, ruta) ?: throw java.io.FileNotFoundException()).inputStream())
-             } catch (_: java.io.IOException) { WebResourceResponse("text/plain", "utf-8", 404, "No esta", emptyMap(), ByteArrayInputStream(ByteArray(0))) }
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/EscuchaService.kt
-@@ línea 79
-     private val escucharR = Runnable { escuchar() }
-+    private val saludoR = Runnable { Voz.decir("Sistemas en línea, ${Ajustes.yo}") }
-     private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Fish.kt
-@@ línea 21
-         val ya = System.currentTimeMillis()
-+        var (code, b) = if (Modulos.vozPro && ya > sinSaldo) pedir(key, DE_PAGO, cuerpo(codigo)) else pedir(key, LIBRE, cuerpo(codigo))
-+        if (Modulos.vozPro && ya > sinSaldo && code !in 200..299 && code != 401) {
-             if (code == 402) sinSaldo = ya + 30 * 60_000L
-
-===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/Fuercitas.kt
-@@ línea 1
-+package mx.ultron.voz
-+
-+import android.content.Context
-+import android.os.StatFs
-+import android.util.Log
-+import java.io.File
-+import java.io.IOException
-+import java.net.HttpURLConnection
-+import java.net.URL
-+import java.security.MessageDigest
-+import java.util.zip.ZipInputStream
-+
-+/**
-+ * El módulo Fuercitas: el Modo Entrenador con Pulso Final. No viene en el APK, se baja aparte si le picas Instalar.
-+ * Se hace con ultron-voz/modulos/arma.py. Tu racha y tus puntos no están aquí: si lo borras, no se pierden.
-+ */
-+object Fuercitas {
-+    /** El link va fijo a un commit, con su peso y su huella. Se cambian en las pruebas. */
-+    @JvmField var url = "https://raw.githubusercontent.com/segio102/Ejercicio/8626edfa1af70e337fa736ec5e3578943e2e3f46/ultron-voz/modulos/fuercitas.zip"
-+    @JvmField var bytes = 8_015_306L
-+    @JvmField var sha256 = "4eff47ad5185974b6962da434a62e6903f13a804a7dfb7f2f16c0d6a761c344f"
-+    /** Ya abierto */
-+    private const val ABIERTO = 12_000_000L
-+
-+    private fun casa(ctx: Context) = File(ctx.noBackupFilesDir, "modulos").apply { mkdirs() }
-+    private fun carpeta(ctx: Context) = File(casa(ctx), "fuercitas")
-+    private fun marca(ctx: Context) = File(carpeta(ctx), "version.txt")
-+    fun instalado(ctx: Context) = marca(ctx).exists()
-+    /** Tienes uno de antes: sigue sirviendo, pero ya hay otro */
-+    fun hayNuevo(ctx: Context) = instalado(ctx) && try { marca(ctx).readText() != sha256 } catch (_: IOException) { true }
-+    /** Un archivo de la página. null = no está, o quiere salirse de su carpeta. */
-+    fun archivo(ctx: Context, ruta: String): File? {
-+        val raiz = carpeta(ctx).canonicalFile
-+        return File(raiz, ruta).canonicalFile.takeIf { it.path.startsWith(raiz.path + File.separator) && it.isFile }
-+    }
-+    fun borrar(ctx: Context) { carpeta(ctx).deleteRecursively() }
-+
-+    @Volatile var pct = -1            // -1 = no se está bajando
-+        private set
-+    val bajando get() = pct >= 0
-+    @Volatile var falla = ""
-+        private set
-+    @Volatile private var sigue = false
-+    @Volatile private var conexion: HttpURLConnection? = null
-+
-+    /** null = sí cabe */
-+    fun porQueNo(ctx: Context): String? {
-+        val libre = try { StatFs(casa(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
-+        return if (libre < bytes + ABIERTO + 20_000_000L) "Falta espacio: necesita ${(bytes + ABIERTO + 20_000_000L) / 1_000_000} MB libres y tienes ${libre / 1_000_000} MB." else null
++    /** Sin que el cel se duerma a media respuesta. null = falló. */
++    private fun despierto(c: Context, hacer: () -> String?): String? {
++        val luz = c.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:local").apply { setReferenceCounted(false); acquire(20 * 60_000L) }
++        return try { hacer() } catch (e: Throwable) { Log.e("ULTRON", "El cerebro local falló", e); null } finally { try { luz.release() } catch (_: Exception) { } }
 +    }
 +
-+    fun cancelar() { sigue = false; val c = conexion; if (c != null) Skills.hilo.execute { try { c.disconnect() } catch (_: Exception) { } } }
-+
-+    /** Contesta en el hilo principal: true = quedó instalado */
-+    fun instalar(ctx: Context, listo: (Boolean) -> Unit) {
-+        if (bajando) return
++    /**
++     * Para Escuela: con su propio [sistema], sin la plática y sin escribir nada en el chat. En el hilo principal, y ahí contesta siempre, una sola vez: null = no pudo o se canceló.
++     * Si el chat está pensando, espera a que acabe. Si el chat pregunta, el chat va primero y esta se cancela.
++     */
++    fun preguntarAparte(ctx: Context, sistema: String, pregunta: String, maximo: Int = 700, listo: (String?) -> Unit) {
 +        val c = ctx.applicationContext
-+        porQueNo(c)?.let { falla = it; listo(false); return }
-+        if (!hayInternet(c)) { falla = "No hay internet."; listo(false); return }
-+        falla = ""; pct = 0; sigue = true
-+        Thread {
-+            val z = File(c.cacheDir, "fuercitas.zip"); val nueva = File(casa(c), "fuercitas.nueva")
-+            val bien = try { bajar(z); if (sigue) abrir(c, z, nueva); sigue } catch (e: Exception) { Log.w("ULTRON", "Fuercitas: ${e.javaClass.simpleName} ${e.message}"); if (sigue && falla.isEmpty()) falla = "Se cortó la descarga. Intenta de nuevo."; false }
-+            z.delete(); nueva.deleteRecursively()
-+            Skills.main.post { pct = -1; sigue = false; listo(bien) }
-+        }.start()
-+    }
-+
-+    private fun bajar(z: File) {
-+        val d = MessageDigest.getInstance("SHA-256")
-+        val c = URL(url).openConnection() as HttpURLConnection
-+        conexion = c
-+        try {
-+            c.connectTimeout = 20_000; c.readTimeout = 30_000
-+            c.setRequestProperty("Accept-Encoding", "identity")
-+            val r = c.responseCode
-+            if (r != 200) { falla = "No se pudo descargar (error $r). Intenta más tarde."; throw IOException("HTTP $r") }
-+            var van = 0L
-+            z.outputStream().use { o -> c.inputStream.use { i ->
-+                val b = ByteArray(64 * 1024)
-+                while (sigue) {
-+                    val n = i.read(b); if (n < 0) break
-+                    van += n; if (van > bytes) break
-+                    d.update(b, 0, n); o.write(b, 0, n); pct = (van * 100 / bytes).toInt().coerceIn(0, 99)
-+                }
-+            } }
-+            if (!sigue) return
-+            if (van != bytes || d.digest().joinToString("") { "%02x".format(it) } != sha256) { falla = "Llegó dañado. Intenta de nuevo."; throw IOException("huella") }
-+        } finally { conexion = null; c.disconnect() }
-+    }
-+
-+    /** Lo abre aparte y hasta el final lo cambia por el de antes: si algo falla, el de antes sigue */
-+    private fun abrir(ctx: Context, z: File, nueva: File) {
-+        nueva.deleteRecursively(); nueva.mkdirs()
-+        val raiz = nueva.canonicalPath + File.separator
-+        ZipInputStream(z.inputStream().buffered()).use { i ->
-+            while (true) {
-+                val e = i.nextEntry ?: break
-+                val f = File(nueva, e.name)
-+                if (!f.canonicalPath.startsWith(raiz)) throw IOException("ruta rara")
-+                if (e.isDirectory) f.mkdirs() else { f.parentFile?.mkdirs(); f.outputStream().use { o -> i.copyTo(o) } }
++        callarAparte()
++        val mio = turnoAparte
++        aparte = listo
++        main.removeCallbacks(dormirR)
++        hilo.execute {
++            val r = despierto(c) { if (mio == turnoAparte) pensar(c, emptyList(), pregunta, false, { mio == turnoAparte }, sistema, maximo) else null }
++            main.post {
++                if (mio != turnoAparte) return@post      // ya se le contestó al cancelar
++                aparte = null
++                if (!trabajando) contarOcio()
++                listo(r)
 +            }
 +        }
-+        File(nueva, "version.txt").writeText(sha256)
-+        carpeta(ctx).deleteRecursively()
-+        if (!nueva.renameTo(carpeta(ctx))) throw IOException("no se pudo guardar")
 +    }
-+}
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/GroqTurbo.kt
-@@ línea 123
-     fun recordar(pregunta: String, dicho: String) { platica.addLast(pregunta.take(1200) to dicho.take(if ("```" in dicho) 24_000 else 1500)); while (platica.size > 3) platica.removeFirst() }
-+    /** GRATIS no se acuerda de lo anterior, ni PRO sin el módulo de memoria */
-+    fun loUltimo() = if (Modulos.vivo) platica.toList() else emptyList()
- 
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Keys.kt
-@@ línea 24
-     const val SIN_FISH = "Sin key de Fish: usa la voz del celular"
-+    /** Por qué suena la voz del celular, en otra línea. "" = suena la de Fish */
-+    fun faltaVoz() = if (!Modulos.voz) "\nTe falta instalar Voz de Ultron en Módulos: suena la del celular" else if (Ajustes.keyFish.isEmpty()) "\n$SIN_FISH" else ""
-     class Una(val nombre: String, val voz: String, val de: () -> String, val guardar: (String) -> String?, val borrar: () -> Unit, val probar: (((String) -> Unit) -> Unit)?)
-@@ línea 69
-                 estado.text = "${u.nombre}: " + (if (k.isEmpty()) "✗ sin key" else "✓ con key") + if (nota.isNotEmpty()) "\n$nota" else ""
-+                if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
++
++    /** Cancela solo lo de Escuela. Al chat no lo toca. */
++    fun callarAparte() {
++        val f = aparte ?: return
++        turnoAparte++; aparte = null
++        if (!trabajando) { frenar(); contarOcio() }
++        main.post { f(null) }
++    }
++
++    /** [vale] = todavía la quieres. Con [sistema] es de Escuela: no pinta en el chat y sale tal cual, aunque se corte. */
++    private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, vale: () -> Boolean, sistema: String? = null, maximo: Int = if (codigo) 1400 else 450): String? {
+         if (caliente(c) || !prender(c, enUso(c) ?: return null)) return null
+         val cabe = CONTEXTO - maximo - 16
++        var texto = armar(platica, manda, codigo, sistema).toByteArray()
++        if (sistema != null) {      // si no cabe, se quita de en medio: al principio va el tema y al final el formato
++            var m = manda
++            while (Llama.cuenta(h, texto) > cabe && m.length > 1000) { m = sinMedio(m, m.length * 3 / 4); texto = armar(platica, m, codigo, sistema).toByteArray() }
++        } else if (Llama.cuenta(h, texto) > cabe) texto = armar(emptyList(), manda, codigo).toByteArray()
+         if (Llama.cuenta(h, texto) > cabe) return null      // no le cabe
+@@ línea 244
+                 if (ya - reviso > 5000) { reviso = ya; if (caliente(c)) quema = true }
++                if (!vale() || quema) frenar()
              }
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
-@@ línea 78
-         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
-+        // Primera vez: "¿Qué quieres instalar?", luego el Manual, y al final el chat
-+        val antes = listOfNotNull(ManualActivity::class.java.takeIf { !Ajustes.manualVisto }, ModulosActivity::class.java.takeIf { !Ajustes.modulosVistos }).map { Intent(this, it) }
-+        if (antes.isNotEmpty()) startActivities(antes.toTypedArray())
-         else probar(intent)
-@@ línea 147
-         entrada.postDelayed(anuncioR, 4000)
-+        entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) Actualiza.alAbrir(this) }, 2500)
-     }
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
-@@ línea 147
-                 txt("NVIDIA: para código. Se saca en build.nvidia.com\nGroq: para todo lo demás. Se saca en console.groq.com\nGemini: respaldo, y para revisar capturas. Se saca en aistudio.google.com\nTavily: para buscar en internet. Se saca en app.tavily.com\nFish Audio: la voz de Gojo. Se saca en fish.audio/app/api-keys. Sin ella se usa la voz del celular.", 15f)
-+                txt("Para que conteste sin internet: toca CEREBRO en la pantalla principal. Hay 6, desde 1.1 GB. Escoge el que aguante tu cel: ninguno se descarga solo.", 15f)
-                 boton("ABRIR CEREBRO") { startActivity(Intent(this, CerebroActivity::class.java)) }
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Metal.kt
-@@ línea 32
-  * El metal de ULTRON: botones, tarjetas y barras con textura cepillada, brillo y sombra, no rojo plano.
-+ * Las texturas son las mismas del Modo Entrenador (assets/metal/, hechas con graficos/texturas/metal.py).
-  * Solo cambia cómo se ve: ningún botón cambia de lugar ni de función.
-@@ línea 39
-     private val hechas = HashMap<Tipo, Bitmap?>()
-+    internal fun textura(a: AssetManager, t: Tipo): Bitmap? = hechas.getOrPut(t) { try { a.open("metal/${t.archivo}.webp").use { BitmapFactory.decodeStream(it) } } catch (_: Exception) { null } }
++            override fun leyendo(va: Int, de: Int) { sigue(); if (sistema == null && de > 200) main.post { if (vale()) escribir("Pensando… ${va * 100 / de}%") } }
+             override fun trozo(b: ByteArray) {
+                 sb.write(b); sigue()
++                if (sistema != null) return
+                 val ya = SystemClock.elapsedRealtime()
+@@ línea 254
+                 val t = entero(sb.toByteArray()).trim()
++                if (t.length > 8 && !t.startsWith("NO_S", ignoreCase = true)) main.post { if (vale()) escribir(t) }
+             }
+@@ línea 262
+             r != Llama.SE_LLENO || t.isEmpty() -> null
++            sistema != null -> t
+             !codigo -> Regex("(?s)^.*[.!?](?=\\s|$)").find(t)?.value ?: "$t…"
+@@ línea 284
+     /** El formato de Qwen (ChatML). Las marcas se quitan de lo que escribes, para que no lo confundan. */
++    internal fun armar(platica: List<Pair<String, String>>, manda: String, codigo: Boolean, sistema: String? = null): String {
++        val sb = StringBuilder(if (sistema == null) reglas(codigo) else "<|im_start|>system\n${sistema.replace(MARCAS, "")}<|im_end|>\n")
+         fun pon(rol: String, t: String) = sb.append("<|im_start|>").append(rol).append('\n').append(t.replace(MARCAS, "")).append("<|im_end|>\n")
+@@ línea 292
  
++    /** Deja el principio y el final, en [n] letras */
++    internal fun sinMedio(t: String, n: Int) = if (t.length <= n) t else t.take(n / 2) + "\n…\n" + t.takeLast(n / 2)
++
+     /** Cortitas y siempre iguales a propósito: el cel las lee una sola vez */
 
-===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/Modulos.kt
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Comandos.kt
+@@ línea 97
+     private val ENTRENADOR = Regex("^(?:oye )?(?:ultron )?(?:(?:abre|abreme|activa|pon|ponme|entra al?|inicia|quiero(?: el)?|usa) )?(?:el |mi )?(?:modo (?:entrenador|ejercicio|entrenamiento)|entrenador(?: personal)?|ritmo|fuercitas|pulso final)$|^(?:oye )?(?:ultron )?(?:quiero|vamos a|ponme a) (?:entrenar|hacer ejercicio)$")
++    /** Solo abrir. "pon / activa / inicia modo escuela" sigue siendo el Modo Foco (FOCO_ON). */
++    private val ESCUELA = Regex("^(?:(?:oye|ultron|por favor) )*(?:(?:(?:abre|abreme|muestrame|ve al|entra al|quiero(?: el)?) )?(?:el |mi )?modo escuela|(?:abre|abreme) (?:(?:el|la|mi|modulo|de) )*escuela)$")
+ 
+@@ línea 280
+ 
++        // ----- "abre módulos", "instala Fuercitas", "borra Escuela" -----
+         Modulos.comando(ctx, c)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
+@@ línea 287
+ 
++        // ----- "modo escuela", "abre escuela" -----
++        if (c.matches(ESCUELA)) {
++            usuario()
++            if (Escuela.instalado(ctx)) { responder("Modo Escuela."); Sistema.abrir(ctx, Intent(ctx, EscuelaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Escuela", avisar = false) }
++            else { responder(EscuelaActivity.FALTA); Modulos.abrir(ctx) }
++            return true
++        }
++
+         // ----- "dame el archivo", "guárdalo como juego.py", "abre mi archivo juego.py y arréglalo" -----
+
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/EntrenadorActivity.kt
+@@ línea 81
+     private val cliente = object : WebViewClient() {
++        // Android cerró la página por falta de memoria: se cierra ella y no ULTRON
++        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { aviso("Se acabó la memoria del cel. Ábrelo otra vez: tu avance está guardado."); finish(); return true }
+         override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
+
+===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/Escuela.kt
 @@ línea 1
 +package mx.ultron.voz
-+
-+import android.content.Context
-+import android.content.Intent
 +
 +/**
-+ * Lo que quieres y lo que no (skill ultron-netlify-descarga). El APK va chiquito y cada quien instala lo suyo en Ajustes > Módulos.
-+ * Fuercitas y los cerebros sí se descargan. Las voces y la memoria con internet no ocupan espacio: instalar es prenderlas.
++ * El módulo Escuela: Matemáticas de 1° y 2° de secundaria. No viene en el APK, se baja aparte si le picas Instalar.
++ * Se hace con ultron-voz/modulos/arma.py. Tu avance se guarda en la página, no aquí: si lo borras, no se pierde.
 + */
-+object Modulos {
-+    enum class Extra(val id: String, val pro: Boolean) { VOZ("voz", false), VOZ_PRO("voz_pro", true), VIVO("vivo", true) }
-+
-+    private fun p() = Ajustes.ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
-+    /** Quien ya tenía ULTRON sigue con todo prendido. En uno nuevo, nada hasta que le piques Instalar. */
-+    fun tiene(e: Extra) = p().getBoolean("mod_${e.id}", !Ajustes.nuevo)
-+    fun poner(e: Extra, si: Boolean) { p().edit().putBoolean("mod_${e.id}", si).apply(); if (!si) Voz.parar() }
-+
-+    /** La voz rápida, Gojo y la tuya */
-+    val vozPro get() = Plan.pro && tiene(Extra.VOZ_PRO)
-+    /** ¿Habla con la voz de Ultron? Si no, con la del celular. */
-+    val voz get() = tiene(Extra.VOZ) || vozPro
-+    /** Se acuerda de la plática y busca en internet en vivo */
-+    val vivo get() = Plan.pro && tiene(Extra.VIVO)
-+    const val FALTA_VIVO = "Te falta el módulo Memoria e internet en vivo. Está en Ajustes, en Módulos."
-+    /** Acabas de ser PRO y no has escogido nada de lo de PRO */
-+    val faltaEscoger get() = Plan.pro && !tiene(Extra.VOZ_PRO) && !tiene(Extra.VIVO)
-+
-+    fun abrir(ctx: Context) { Sistema.abrir(ctx, Intent(ctx, ModulosActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Módulos", avisar = false) }
-+
-+    // ================= Por voz =================
-+    private const val YO = "^(?:(?:oye|ultron|por favor) )*"
-+    private const val FUER = "(?:(?:el|la|las|los|modulo|de) )*(?:fuercitas|pulso final|modo entrenador|entrenador)$"
-+    private val ABRE = Regex("$YO(?:(?:abre|abreme|muestra|muestrame|ver|ve a|quiero) )?(?:(?:los|mis|el|la|pantalla|de) )*modulos$|$YO(?:que puedo instalar|instala(?:r)? modulos)$")
-+    private val PON = Regex("$YO(?:instala|instalar|instalame|descarga|descargar|baja|bajar|bajame) $FUER")
-+    private val QUITA = Regex("$YO(?:borra|borrar|elimina|desinstala|quita) $FUER")
-+    /** null = no era de esto */
-+    fun comando(ctx: Context, c: String): String? = when {
-+        c.matches(ABRE) -> { abrir(ctx); "Aquí están los módulos." }
-+        c.matches(PON) -> if (Fuercitas.instalado(ctx)) "Fuercitas ya está instalado." else { abrir(ctx); "Aquí está Fuercitas. Pícale Instalar." }
-+        c.matches(QUITA) -> if (!Fuercitas.instalado(ctx)) "No tienes Fuercitas instalado."
-+            else { Skills.main.post { Comandos.preguntar("Se borra Fuercitas. Tu racha y tus puntos se quedan. ¿Lo borro?", "Sin cambios.") { Fuercitas.borrar(ctx); Comandos.responder("Listo. Borré Fuercitas.") } }; "" }
-+        else -> null
-+    }
-+}
++object Escuela : Paquete("escuela", "https://raw.githubusercontent.com/segio102/Ejercicio/4e267215a282c7d7790bc69b5430a977700876aa/ultron-voz/modulos/escuela.zip", 45_393L, "569542b9dc471262683d5c11976ad4f16e08ed01adde3af6c33430521cfa1e95", 500_000L)
 
-===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/ModulosActivity.kt
+===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/EscuelaActivity.kt
 @@ línea 1
 +package mx.ultron.voz
 +
++import android.annotation.SuppressLint
 +import android.app.Activity
-+import android.app.AlertDialog
++import android.content.ActivityNotFoundException
 +import android.content.Intent
-+import android.content.res.ColorStateList
-+import android.graphics.BitmapFactory
 +import android.graphics.Color
-+import android.graphics.Typeface
++import android.net.Uri
 +import android.os.Bundle
-+import android.os.Handler
-+import android.os.Looper
-+import android.view.Gravity
-+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-+import android.widget.Button
-+import android.widget.ImageView
-+import android.widget.LinearLayout
-+import android.widget.ProgressBar
-+import android.widget.ScrollView
-+import android.widget.TextView
++import android.util.Base64
++import android.view.WindowManager
++import android.webkit.JavascriptInterface
++import android.webkit.MimeTypeMap
++import android.webkit.ValueCallback
++import android.webkit.WebChromeClient
++import android.webkit.WebResourceRequest
++import android.webkit.WebResourceResponse
++import android.webkit.WebView
++import android.webkit.WebViewClient
++import android.widget.FrameLayout
 +import android.widget.Toast
-+import mx.ultron.voz.BajaCerebro.Paso
-+import mx.ultron.voz.CerebroLocal.Modelo
-+import mx.ultron.voz.Modulos.Extra
++import java.io.ByteArrayInputStream
++import org.json.JSONObject
 +
-+/** "¿Qué quieres instalar?": sale la primera vez, y después en Ajustes > Módulos. Nada se descarga hasta que le picas Instalar. */
-+class ModulosActivity : Activity() {
-+    private enum class Va { NADA, BAJANDO, LISTO }
-+    private class Fila(val id: String, val nombre: String, val para: String, val peso: String, val pro: Boolean, val va: () -> Va, val pct: () -> Int = { 0 }, val como: () -> String = { "" },
-+                       val no: () -> String? = { null }, val instalar: () -> Unit, val quitar: () -> Unit, val cancelar: () -> Unit = {}, val nuevo: Boolean = false, val cabe: Boolean = true, val extra: Pair<String, () -> Unit>? = null)
++/**
++ * 📚 MODO ESCUELA: lecciones, ejercicios, refuerzo y examen de secundaria, sin internet. Es el módulo Escuela (Escuela.kt), que se instala aparte.
++ * La página nunca ve la key ni sale a internet: le pide el resumen a EscuelaIA, que usa Gemini o el cerebro del cel.
++ */
++class EscuelaActivity : Activity() {
++    companion object {
++        private const val SITIO = EntrenadorActivity.SITIO
++        private const val INICIO = "https://$SITIO/escuela/index.html"
++        const val FALTA = "Te falta instalar Escuela. Pícale Instalar."
++        private const val ARCHIVO = 22
++    }
 +
-+    private lateinit var caja: LinearLayout
-+    private lateinit var en: LinearLayout
-+    private val dp by lazy { resources.displayMetrics.density }
-+    private fun px(n: Int) = (n * dp).toInt()
-+    private var pintado = ""
-+    private val dijoNo = HashSet<String>()
-+    private val barras = HashMap<String, Pair<TextView, ProgressBar>>()
-+    private val primera by lazy { !Ajustes.modulosVistos }
-+    private val main = Handler(Looper.getMainLooper())
-+    private val relojR = object : Runnable { override fun run() { pintar(); main.postDelayed(this, 700) } }
++    private lateinit var web: WebView
++    private var pideArchivo: ValueCallback<Array<Uri>>? = null
 +
++    @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
 +    override fun onCreate(b: Bundle?) {
 +        super.onCreate(b)
 +        Ajustes.init(this)
-+        b?.getStringArrayList("no")?.let { dijoNo.addAll(it) }
-+        primera
-+        caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(16), px(18), px(16), px(28)) }
-+        setContentView(ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true; addView(caja, MATCH_PARENT, WRAP_CONTENT) })
-+    }
-+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putStringArrayList("no", ArrayList(dijoNo)) }
-+    override fun onResume() { super.onResume(); Sistema.appVisible = true; BajaCerebro.retomar(this); relojR.run() }
-+    override fun onPause() { Sistema.appVisible = false; main.removeCallbacks(relojR); super.onPause() }
-+    @Suppress("OVERRIDE_DEPRECATION", "DEPRECATION")
-+    override fun onBackPressed() { Ajustes.modulosVistos = true; super.onBackPressed() }
-+
-+    // ================= Lo que se puede instalar =================
-+    private fun filas(): List<Fila> = listOf(
-+        cerebro(false),
-+        extra(Extra.VOZ, "Voz de Ultron", "Te contesta con la voz de Ultron. Necesita internet." + if (Ajustes.keyFish.isEmpty() && !Servidor.hay) " Todavía te falta la key de Fish Audio en Ajustes." else ""),
-+        Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", "%.0f MB".format(Fuercitas.bytes / 1e6), false,
-+            { if (Fuercitas.bajando) Va.BAJANDO else if (Fuercitas.instalado(this)) Va.LISTO else Va.NADA }, { Fuercitas.pct }, { "Descargando... ${Fuercitas.pct}%" }, { Fuercitas.falla.ifEmpty { Fuercitas.porQueNo(this) } },
-+            ::fuercitas, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
-+        cerebro(true),
-+        extra(Extra.VOZ_PRO, "Voz rápida, Gojo y clonar voz", "Contesta más rápido, y escoges entre Ultron, Gojo o tu propia voz."),
-+        extra(Extra.VIVO, "Memoria e internet en vivo", "Se acuerda de la plática y busca lo de hoy en internet."))
-+
-+    private fun extra(e: Extra, nombre: String, para: String) = Fila(e.id, nombre, para, "No ocupa espacio", e.pro, { if (Modulos.tiene(e)) Va.LISTO else Va.NADA }, instalar = { Modulos.poner(e, true) }, quitar = { Modulos.poner(e, false); dijoNo.add(e.id) })
-+
-+    /** El que ya tienes, el que se está bajando, o el que le conviene a este cel. Los 6 están en CEREBROS. */
-+    private fun cerebro(coder: Boolean): Fila {
-+        val l = Modelo.values().filter { it.coder == coder }
-+        val m = BajaCerebro.cual.takeIf { it in l && BajaCerebro.ocupado } ?: l.lastOrNull { CerebroLocal.instalado(this, it) } ?: l.lastOrNull { BajaCerebro.bajado(this, it) > 0 } ?: CerebroLocal.conviene(this, coder) ?: l.first()
-+        val p = BajaCerebro.paso(this, m)
-+        return Fila(if (coder) "coder" else "cerebro", if (coder) "Cerebro de código" else "Cerebro sin internet", "${m.nombre}: " + (if (coder) "hace código" else "contesta") + " dentro de tu cel." + if (p == Paso.NADA && CerebroLocal.conviene(this, coder) == m) " Este te conviene, we." else "", m.peso, coder,
-+            { when (p) { Paso.LISTO -> Va.LISTO; Paso.NADA, Paso.FALLO -> Va.NADA; else -> Va.BAJANDO } }, { BajaCerebro.pct(this, m) }, { "${BajaCerebro.estado(this, m)} · ${BajaCerebro.cuanto(this, m)}" },
-+            { if (p == Paso.FALLO) BajaCerebro.estado(this, m) else CerebroLocal.porQueNo(this, m) ?: if (BajaCerebro.ocupado && BajaCerebro.cual != m) "Espera a que termine la otra descarga." else BajaCerebro.porQueNo(this, m).takeIf { it != Plan.ES_PRO } },
-+            { bajar(m) }, { quitar("¿Borrar el ${m.nombre}?", "Se liberan ${m.gb}. Lo demás se queda.") { CerebroLocal.borrar(this, m) } }, { quitar("¿Cancelar la descarga?", "Se borra lo que llevas. Para pausarla, entra a Ver los cerebros.") { BajaCerebro.cancelar(this, m) } },
-+            cabe = CerebroLocal.porQueNo(this, m) == null, extra = if (p == Paso.PAUSADA) "Seguir" to { bajar(m) } else "Ver los ${if (coder) "3 de código" else "3 tamaños"}" to { startActivity(Intent(this, CerebroActivity::class.java)) })
-+    }
-+
-+    private fun bajar(m: Modelo) {
-+        if (!BajaCerebro.soloDatos(this)) { BajaCerebro.empezar(this, m); return }
-+        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage(BajaCerebro.preguntaDatos(this, m))
-+            .setPositiveButton("Sí, con datos") { _, _ -> BajaCerebro.empezar(this, m, datos = true); pintar() }
-+            .setNegativeButton("Esperar el WiFi") { _, _ -> BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
-+    }
-+    private fun fuercitas() {
-+        fun va() = Fuercitas.instalar(this) { bien -> Toast.makeText(applicationContext, if (bien) "Fuercitas quedó instalado." else Fuercitas.falla.ifEmpty { "Descarga cancelada." }, Toast.LENGTH_LONG).show(); if (!isFinishing) pintar() }
-+        if (!BajaCerebro.soloDatos(this)) { va(); return }
-+        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage("¿Seguro? Son %.0f MB con datos.".format(Fuercitas.bytes / 1e6)).setPositiveButton("Sí, con datos") { _, _ -> va(); pintar() }.setNegativeButton("No", null).show()
-+    }
-+    private fun quitar(t: String, dice: String, al: () -> Unit) { AlertDialog.Builder(this).setTitle(t).setMessage(dice).setPositiveButton("Borrar") { _, _ -> al(); pintar() }.setNegativeButton("No", null).show() }
-+
-+    // ================= Cómo se ve =================
-+    private fun texto(t: String, tam: Float, color: String = "#FFFFFF", negritas: Boolean = false, arriba: Int = 8) = TextView(this).apply {
-+        text = t; textSize = tam; setTextColor(Color.parseColor(color)); if (negritas) setTypeface(null, Typeface.BOLD)
-+    }.also { en.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(arriba) }) }
-+    private fun botones(vararg l: Pair<String, () -> Unit>, fuerte: Boolean = false) {
-+        val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-+        for ((i, x) in l.withIndex()) f.addView(Button(this).apply {
-+            text = x.first; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); maxLines = 1
-+            backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (fuerte && i == 0) "#FF1A1A" else "#330000"))
-+            setOnClickListener { x.second(); pintar() }
-+        }, LinearLayout.LayoutParams(0, px(54), 1f).apply { if (i > 0) marginStart = px(10) })
-+        en.addView(f, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(12) })
-+    }
-+
-+    private fun pintar() {
-+        val l = filas()
-+        val clave = "${Plan.pro}|$dijoNo|" + l.joinToString { "${it.id}${it.va()}${it.no()}${it.nuevo}${it.nombre}${it.para}${it.extra?.first}" }
-+        if (clave != pintado) { pintado = clave; armar(l) }
-+        for (f in l) barras[f.id]?.let { (t, b) -> t.text = f.como(); b.progress = f.pct() }
-+    }
-+
-+    private fun armar(l: List<Fila>) {
-+        caja.removeAllViews(); barras.clear(); en = caja
-+        Metal.letras(texto(if (primera) "¿Qué quieres instalar?" else "MÓDULOS", 26f, "#FF2A2A", negritas = true, arriba = 0))
-+        texto("Nada se descarga hasta que le piques Instalar." + if (primera) " Después lo cambias en Ajustes, en Módulos." else "", 15f, "#BBBBBB", arriba = 6)
-+        for (pro in listOf(false, true)) {
-+            en = caja
-+            texto(if (pro) "PRO" else "GRATIS", 18f, "#FF6A5E", negritas = true, arriba = 22).letterSpacing = 0.12f
-+            for (f in l) if (f.pro == pro) tarjeta(f)
++        if (!Escuela.instalado(this)) { aviso(FALTA); startActivity(Intent(this, ModulosActivity::class.java)); finish(); return }
++        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)      // a media lección no se apaga
++        web = WebView(this).apply {
++            setBackgroundColor(Color.parseColor("#0A0000"))
++            settings.javaScriptEnabled = true
++            settings.domStorageEnabled = true
++            settings.allowFileAccess = false
++            settings.allowContentAccess = false
++            settings.textZoom = 100
++            addJavascriptInterface(Puente(), "UltronApp")
++            webViewClient = cliente
++            webChromeClient = chrome
 +        }
-+        en = caja
-+        if (primera) botones("LISTO" to { Ajustes.modulosVistos = true; finish() }, fuerte = true)
++        setContentView(FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0A0000")); addView(web, FrameLayout.LayoutParams(-1, -1)) })
++        if (b == null || web.restoreState(b) == null) web.loadUrl(INICIO)
++    }
++
++    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (::web.isInitialized) web.saveState(o) }
++    override fun onResume() {
++        super.onResume(); Sistema.appVisible = true
++        if (::web.isInitialized) { web.onResume(); web.evaluateJavascript("window.ultronCambio&&ultronCambio()", null) }      // pudo cambiar PRO, el internet o el cerebro
++    }
++    override fun onPause() {
++        Sistema.appVisible = false
++        if (::web.isInitialized) { Voz.parar(); if (isFinishing) EscuelaIA.callar(); web.onPause() }
++        super.onPause()
++    }
++    override fun onDestroy() { if (::web.isInitialized) { (web.parent as? FrameLayout)?.removeView(web); web.destroy() }; super.onDestroy() }
++
++    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
++    override fun onBackPressed() {
++        // Primero cierra lo que esté abierto en la página; si no hay nada, regresa al chat
++        web.evaluateJavascript("window.ultronAtras?ultronAtras():false") { if (it != "true") finish() }
++    }
++
++    private val cliente = object : WebViewClient() {
++        // Android cerró la página por falta de memoria: se cierra ella y no ULTRON
++        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { aviso("Se acabó la memoria del cel. Ábrelo otra vez: tu avance está guardado."); finish(); return true }
++        private fun nada() = WebResourceResponse("text/plain", "utf-8", 404, "No esta", emptyMap(), ByteArrayInputStream(ByteArray(0)))
++        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
++            if (r.url.host != SITIO) return if (r.url.scheme in listOf("http", "https")) nada() else null      // la página no sale a internet
++            val ruta = (r.url.path ?: "").trimStart('/').removePrefix("escuela/").ifEmpty { "index.html" }
++            return try {
++                val tipo = when (val x = ruta.substringAfterLast('.').lowercase()) { "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(x) ?: "text/plain" }
++                WebResourceResponse(tipo, if (tipo.startsWith("text/") || tipo == "application/json") "utf-8" else null, (Escuela.archivo(this@EscuelaActivity, ruta) ?: return nada()).inputStream())
++            } catch (_: java.io.IOException) { nada() }
++        }
++        override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
++            if (!r.isForMainFrame || r.url.host == SITIO) return false
++            // Los links de fuera, con su app
++            if (r.url.scheme in listOf("https", "http", "mailto", "tel")) try { startActivity(Intent(Intent.ACTION_VIEW, r.url)) } catch (_: ActivityNotFoundException) { aviso("No tienes esa app.") }
++            return true
++        }
++    }
++
++    private val chrome = object : WebChromeClient() {
++        /** Tu apunte para el resumen: foto o PDF */
++        override fun onShowFileChooser(v: WebView, listo: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
++            pideArchivo?.onReceiveValue(null)
++            pideArchivo = listo
++            val tipos = p.acceptTypes.flatMap { it.split(",") }.map { it.trim() }.filter { "/" in it }.ifEmpty { listOf("image/*", "application/pdf") }
++            val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(tipos.singleOrNull() ?: "*/*")
++            if (tipos.size > 1) i.putExtra(Intent.EXTRA_MIME_TYPES, tipos.toTypedArray())
++            return try {
++                @Suppress("DEPRECATION")
++                startActivityForResult(i, ARCHIVO); true
++            } catch (_: ActivityNotFoundException) { pideArchivo = null; aviso("No encontré tus archivos."); false }
++        }
++    }
++
++    @Deprecated("Deprecated in Java")
++    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
++        super.onActivityResult(requestCode, resultCode, data)
++        if (requestCode != ARCHIVO) return
++        pideArchivo?.onReceiveValue(data?.data?.takeIf { resultCode == RESULT_OK }?.let { arrayOf(it) })
++        pideArchivo = null
++    }
++
++    private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
++
++    /** Lo que la página no puede hacer sola: preguntarle a la IA, hablar y abrir otras pantallas. Nunca recibe la key. */
++    private inner class Puente {
++        @JavascriptInterface fun esPro() = Plan.pro
++        /** "Gemini", "Cerebro local" o "" (ahorita nadie) */
++        @JavascriptInterface fun quien() = EscuelaIA.quien(applicationContext)
++        @JavascriptInterface fun ia(id: Int, sistema: String, pregunta: String, base64: String, mime: String) {
++            val archivo = try { if (base64.isEmpty()) null else Base64.decode(base64, Base64.DEFAULT) } catch (_: IllegalArgumentException) { runOnUiThread { contesta(id, "", "") }; return }
++            runOnUiThread { if (!isFinishing && !isDestroyed) EscuelaIA.pedir(applicationContext, sistema, pregunta, archivo, mime) { quien, texto -> contesta(id, quien, texto) } }
++        }
++        @JavascriptInterface fun decir(t: String) = runOnUiThread { if (Sistema.appVisible && t.isNotBlank()) Voz.decir(t.take(600)) }
++        @JavascriptInterface fun callar() = runOnUiThread { Voz.parar() }
++        /** Le picaste Cancelar: que deje de pensar */
++        @JavascriptInterface fun pararIA() = runOnUiThread { EscuelaIA.callar() }
++        @JavascriptInterface fun abrirPlan() = runOnUiThread { Plan.abrir(this@EscuelaActivity) }
++        @JavascriptInterface fun abrirCerebros() = runOnUiThread { startActivity(Intent(this@EscuelaActivity, CerebroActivity::class.java)) }
++        @JavascriptInterface fun salir() = runOnUiThread { finish() }
++    }
++    private fun contesta(id: Int, quien: String, texto: String) { if (!isDestroyed) web.evaluateJavascript("window.ultronIA&&ultronIA($id,${JSONObject.quote(quien)},${JSONObject.quote(texto)})", null) }
++}
+
+===== NUEVO: ultron-voz/app/src/main/java/mx/ultron/voz/EscuelaIA.kt
+@@ línea 1
++package mx.ultron.voz
++
++import android.content.Context
++import android.os.Looper
++import android.util.Log
++
++/**
++ * QUIÉN AYUDA EN MODO ESCUELA (PRO): con internet, Gemini con la key que ya tienes; sin internet o si Gemini falla, el cerebro del cel. Nadie más.
++ * Sin ninguno de los dos contesta ("", "") y la lección sigue igual. No sale en el chat ni toca lo que el chat está pensando.
++ */
++object EscuelaIA {
++    const val GEMINI = "Gemini"
++    const val LOCAL = "Cerebro local"
++    private const val ARCHIVO_MAX = 8 * 1024 * 1024
++    private val TIPOS = setOf("image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf")
++    private const val SIN_ARCHIVO = "\nOjo: el archivo adjunto NO lo puedes ver. Usa solo el texto de arriba y no inventes lo que decía el archivo."
++
++    @Volatile private var turno = 0
++    /** A quién se le debe respuesta. Solo desde el hilo principal. */
++    private var espera: ((String, String) -> Unit)? = null
++
++    /** Quién contestaría ahorita. "" = nadie. */
++    fun quien(ctx: Context): String = when {
++        !Plan.pro -> ""
++        Gemini.hay && hayInternet(ctx) -> GEMINI
++        CerebroLocal.enUso(ctx) != null -> LOCAL
++        else -> ""
++    }
++
++    /** De una en una: la nueva cancela la anterior, y a la cancelada se le contesta ("", ""). Contesta siempre, una vez, en el hilo principal. */
++    fun pedir(ctx: Context, sistema: String, pregunta: String, archivo: ByteArray?, mime: String, listo: (quien: String, texto: String) -> Unit) = enPrincipal {
++        val c = ctx.applicationContext
++        soltar()
++        if (!Plan.pro || pregunta.isBlank()) listo("", "")
 +        else {
-+            texto("ULTRON ${Actualiza.version(this)}", 15f, "#999999", arriba = 22)
-+            botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
++            val mio = turno
++            espera = listo
++            val s = sistema.take(4000)
++            val p = CerebroLocal.sinMedio(pregunta, 24_000)
++            val tipo = mime.substringBefore(';').trim().lowercase()
++            val trae = archivo != null && archivo.isNotEmpty()
++            val va = archivo?.takeIf { trae && it.size <= ARCHIVO_MAX && tipo in TIPOS }
++            if (Gemini.hay && hayInternet(c)) Skills.hilo.execute {
++                val r = try {
++                    Gemini.pensar(s, emptyList(), if (trae && va == null) p + SIN_ARCHIVO else p, sigue = { mio == turno }, foto = va, tipoFoto = if (va != null) tipo else "image/jpeg").let { if (it.negado) "" else completo(it.texto) }
++                } catch (e: Throwable) { Log.w("ULTRON", "Escuela sin Gemini: ${e.javaClass.simpleName}"); "" }
++                Skills.main.post { if (mio == turno) { if (r.isNotEmpty()) acabar(GEMINI, r) else alLocal(c, s, p, trae, mio) } }
++            } else alLocal(c, s, p, trae, mio)
 +        }
 +    }
 +
-+    private fun tarjeta(f: Fila) {
-+        en = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundResource(R.drawable.tarjeta); setPadding(px(18), px(16), px(18), px(18)) }
-+        caja.addView(en, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(12) })
-+        val candado = f.pro && !Plan.pro
-+        val arriba = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-+        arriba.addView(TextView(this).apply { text = f.nombre; textSize = 19f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-+        if (candado) arriba.addView(ImageView(this).apply { contentDescription = "Con candado: es PRO"; try { setImageBitmap(assets.open("metal/candado.webp").use { BitmapFactory.decodeStream(it) }) } catch (_: Exception) { } }, LinearLayout.LayoutParams(px(34), px(40)))
-+        en.addView(arriba, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
-+        texto(f.para, 15f, "#CCCCCC", arriba = 4)
-+        texto(f.peso, 15f, "#FF9A90", negritas = true, arriba = 4)
-+        fun esPro() { AlertDialog.Builder(this).setTitle(Plan.ES_PRO).setMessage("${f.nombre} no viene en GRATIS.").setPositiveButton("Ver PRO") { _, _ -> Plan.abrir(this) }.setNegativeButton("Cerrar", null).show() }
-+        if (candado) { en.setOnClickListener { esPro() }; botones("Instalar" to ::esPro); return }
-+        val no = f.no()
-+        when (f.va()) {
-+            Va.LISTO -> {
-+                texto("Instalado", 16f, negritas = true, arriba = 10)
-+                val l = arrayListOf<Pair<String, () -> Unit>>()
-+                if (f.nuevo) l.add("Actualizar" to f.instalar)
-+                l.add((if (f.peso.startsWith("No")) "Quitar" else "Borrar") to f.quitar)
-+                f.extra?.let { l.add(it) }
-+                botones(*l.toTypedArray(), fuerte = f.nuevo)
-+            }
-+            Va.BAJANDO -> {
-+                val t = texto("", 16f, negritas = true, arriba = 10)
-+                val b = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; scaleY = 3f; progressTintList = ColorStateList.valueOf(Color.parseColor("#FF1A1A")); progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#552222")) }
-+                en.addView(b, LinearLayout.LayoutParams(MATCH_PARENT, px(28)).apply { topMargin = px(6) })
-+                barras[f.id] = t to b
-+                botones(*listOfNotNull("Cancelar" to f.cancelar, f.extra).toTypedArray())
-+            }
-+            Va.NADA -> {
-+                if (no != null) texto(no, 14f, "#FFB74D")
-+                if (!f.cabe) f.extra?.let { botones(it) }
-+                else if (f.id in dijoNo) { texto("No instalado", 15f, "#999999"); botones(*listOfNotNull("Instalar" to { dijoNo.remove(f.id); f.instalar() }, f.extra).toTypedArray()) }
-+                else {
-+                    botones("Instalar" to f.instalar, "No gracias" to { dijoNo.add(f.id); Unit }, fuerte = true)
-+                    f.extra?.let { botones(it) }
-+                }
++    /** El del cel no lee fotos ni PDF: se le manda solo el texto */
++    private fun alLocal(c: Context, s: String, p: String, trae: Boolean, mio: Int) {
++        if (CerebroLocal.enUso(c) == null) { acabar("", ""); return }
++        CerebroLocal.preguntarAparte(c, s, CerebroLocal.sinMedio(p, 6000) + if (trae) SIN_ARCHIVO else "") { r ->
++            if (mio == turno) { val t = completo(r.orEmpty()); acabar(if (t.isEmpty()) "" else LOCAL, t) }
++        }
++    }
++
++    /** Ya no la quieres, o saliste de Escuela. A la que estaba pendiente se le contesta ("", ""). */
++    fun callar() = enPrincipal { soltar() }
++
++    private fun soltar() { turno++; CerebroLocal.callarAparte(); acabar("", "") }
++    private fun acabar(quien: String, texto: String) { val f = espera; espera = null; f?.invoke(quien, texto) }
++    /** La página llama desde otro hilo */
++    private fun enPrincipal(hacer: () -> Unit) { if (Looper.myLooper() == Looper.getMainLooper()) hacer() else Skills.main.post(hacer) }
++
++    /** Si el JSON se cortó por largo, lo cierra en lo último que sí quedó entero. "" = no se salvó nada. */
++    internal fun completo(t: String): String {
++        val a = t.indexOf('{')
++        if (a < 0) return t.trim()
++        var falta = ""; var comillas = false; var escapa = false
++        var corte = -1; var cola = ""
++        for (i in a until t.length) {
++            val x = t[i]
++            when {
++                escapa -> escapa = false
++                comillas -> if (x == '\\') escapa = true else if (x == '"') comillas = false
++                x == '"' -> comillas = true
++                x == '{' -> falta = "}$falta"
++                x == '[' -> falta = "]$falta"
++                x == '}' || x == ']' -> { falta = falta.drop(1); if (falta.isEmpty()) return t.trim(); corte = i + 1; cola = falta }
++                x == ',' -> { corte = i; cola = falta }
 +            }
 +        }
++        return if (corte < 0) "" else t.substring(a, corte) + cola
 +    }
 +}
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Persona.kt
-@@ línea 11
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Fuercitas.kt
+@@ línea 16
+  */
++object Fuercitas : Paquete("fuercitas", "https://raw.githubusercontent.com/segio102/Ejercicio/8626edfa1af70e337fa736ec5e3578943e2e3f46/ultron-voz/modulos/fuercitas.zip",
++    8_015_306L, "4eff47ad5185974b6962da434a62e6903f13a804a7dfb7f2f16c0d6a761c344f", 12_000_000L)
  
-+    private fun nombre() = Ajustes.yo
- 
++/**
++ * Un módulo que se baja aparte (Fuercitas, Escuela): un zip que se revisa y se abre en su carpeta.
++ * El link va fijo a un commit, con su peso y su huella; se cambian en las pruebas. [abierto]: lo que ocupa ya abierto.
++ */
++open class Paquete(private val id: String, @JvmField var url: String, @JvmField var bytes: Long, @JvmField var sha256: String, private val abierto: Long) {
+     private fun casa(ctx: Context) = File(ctx.noBackupFilesDir, "modulos").apply { mkdirs() }
++    private fun carpeta(ctx: Context) = File(casa(ctx), id)
+     private fun marca(ctx: Context) = File(carpeta(ctx), "version.txt")
+@@ línea 48
+         val libre = try { StatFs(casa(ctx).path).availableBytes } catch (_: Exception) { Long.MAX_VALUE }
++        return if (libre < bytes + abierto + 20_000_000L) "Falta espacio: necesita ${(bytes + abierto + 20_000_000L) / 1_000_000} MB libres y tienes ${libre / 1_000_000} MB." else null
+     }
+@@ línea 61
+         Thread {
++            val z = File(c.cacheDir, "$id.zip"); val nueva = File(casa(c), "$id.nueva")
++            val bien = try { bajar(z); if (sigue) abrir(c, z, nueva); sigue } catch (e: Exception) { Log.w("ULTRON", "$id: ${e.javaClass.simpleName} ${e.message}"); if (sigue && falla.isEmpty()) falla = "Se cortó la descarga. Intenta de nuevo."; false }
+             z.delete(); nueva.deleteRecursively()
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Plan.kt
-@@ línea 15
-  * GRATIS y PRO (skill ultron-models). Solo hay dos planes.
-+ * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria. Los 3 cerebros Normales del cel, sí.
-  * PRO: todo ilimitado, sin anuncios y al instante. Se activa con el código de PRO: aquí solo está su huella, nunca el código.
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Gemini.kt
+@@ línea 27
+     /** Fuera del hilo principal. [platica] = lo último: lo que dijiste y lo que se te contestó. */
++    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null, tipoFoto: String = "image/jpeg"): Dicho {
+         val k = Llaves.de(ID)
+@@ línea 32
+         l.put(parte("user", pregunta).apply {
++            if (foto != null) getJSONArray("parts").put(JSONObject().put("inline_data", JSONObject().put("mime_type", tipoFoto).put("data", Base64.encodeToString(foto, Base64.NO_WRAP))))
+         })
+@@ línea 59
+ 
++    /** Lo que dice Google cuando el problema sí es la key: mal copiada, vencida, bloqueada o sin permiso */
++    private val MALA = Regex("API[_ ]KEY|UNAUTHENTICATED|PERMISSION_DENIED|CONSUMER_SUSPENDED", RegexOption.IGNORE_CASE)
++    /** Fuera del hilo principal. true = sirve, false = la key no es válida, null = no se pudo saber. Solo pide la lista de modelos: no gasta tu cuota. */
++    fun valida(): Boolean? {
++        val k = Llaves.de(ID)
++        if (k.isEmpty()) return null
++        var f: java.io.File? = null
++        return try {
++            f = java.io.File.createTempFile("modelos", null, Ajustes.ctx.cacheDir)
++            val r = Red.bajar("${DIRECCION.trimEnd('/')}?pageSize=1", mapOf("x-goog-api-key" to k), f, 2_000_000, 15_000)
++            Log.i("ULTRON", "Gemini valida ${r.codigo}")
++            when {
++                r.codigo in 200..299 || r.codigo == 429 -> true
++                r.codigo in listOf(400, 401, 403) && MALA.containsMatchIn(r.cuerpo) -> false
++                else -> null
++            }
++        } catch (e: Exception) { Log.w("ULTRON", "Gemini valida: ${e.javaClass.simpleName}"); null } finally { f?.delete() }
++    }
++
++    /** [Probar] de Ajustes y por voz. Fuera del hilo principal. Si sirve, da PRO. */
++    fun probar() = when (Plan.revisaKey()) {
++        true -> "PRO activado: tu key de Gemini sirve ✅" + if (Modulos.faltaEscoger) ". Escoge qué instalar en Módulos" else ""
++        false -> "Esa key no sirve" + if (Plan.pro) "" else ". Estás en GRATIS"
++        null -> Plan.SE_REVISA
++    }
+ }
+
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Keys.kt
+@@ línea 68
+                 val k = u.de()
++                estado.text = "${u.nombre}: " + (if (k.isEmpty()) "✗ sin key" else "✓ con key") + when {
++                    nota.isNotEmpty() -> "\n$nota"
++                    u.nombre != "Gemini" || Plan.conCodigo -> ""
++                    k.isEmpty() -> "\n${Plan.MENSAJE_KEY}"
++                    Plan.porKey -> "\nPRO activado"
++                    Plan.keyMala -> "\nEsa key no sirve"
++                    else -> "\n${Plan.SE_REVISA}"
++                }
+                 if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
 @@ línea 79
-     fun freno(q: Cerebro.Pide): String? = when {
-+        q == Cerebro.Pide.BUSCAR && !Modulos.vivo -> if (pro) Modulos.FALTA_VIVO else "$ES_PRO Buscar en internet en vivo no viene en GRATIS."
-         pro -> null
-         q == Cerebro.Pide.CODIGO -> "$ES_PRO El código no viene en GRATIS."
-         else -> null
-@@ línea 109
-     /** 1 al abrir */
-+    fun alAbrir(a: Activity) { if (abierto || pro || !Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.bloqueado) return; abierto = true; anuncio(a, false) }
-     /** 1 cada 5 preguntas, cuando ya acabó de hablar */
-@@ línea 166
-                 Historial.pensando = false
-+                if (bien) di(LISTO_PRO + if (Modulos.faltaEscoger) " Escoge qué instalar en Ajustes, en Módulos." else "") else if (loDa(c, t)) di("Ese código no es.") else sigue()
-             }
+             pon(estado, 0, 18); pon(campo, 0, 0)
++            boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); pintar()
++                if (era == Plan.pro) aviso("Key de ${u.nombre} borrada") }      // si volviste a GRATIS, eso ya lo dice Plan
+             pintar()
+@@ línea 93
+                 if (probar == null) pintar("Guardada. Pruébala abajo, con PROBAR VOZ")
++                else if (!hayInternet()) pintar(if (u.nombre == "Gemini") "" else "Sin internet para probarla")      // Gemini: PRO activado, o se revisa cuando haya internet
+                 else { pintar("Probando…"); val k = u.de(); probar { r -> if (u.de() == k) pintar(r) } }
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/PlanActivity.kt
-@@ línea 60
-             Triple("Preguntas al día", "${Plan.PREGUNTAS}", "Ilimitadas"), Triple("Comandos al día", "${Plan.COMANDOS}", "Ilimitados"), Triple("Audios al día", "${Plan.AUDIOS}", "Ilimitados"),
-+            Triple("Respuesta", "5 a 8 s", "Al instante"), Triple("Anuncios", "Sí", "No"), Triple("Cerebros del celular", "3 Normales", "Los 6, con Coder"),
-             Triple("Código", "No", "Sí"), Triple("Internet en vivo", "No", "Sí"), Triple("Fotos y archivos", "No", "Sí"), Triple("Se acuerda de la plática", "No", "Sí"),
-@@ línea 80
-                     if (isFinishing) return@runOnUiThread
-+                    if (bien) { Toast.makeText(this, Plan.LISTO_PRO, Toast.LENGTH_LONG).show(); pintar(); if (Modulos.faltaEscoger) Modulos.abrir(this) }
-                     else { b?.isEnabled = true; b?.text = "ACTIVAR PRO"; Toast.makeText(this, "Ese código no es.", Toast.LENGTH_SHORT).show() }
-@@ línea 115
-         val foto = android.widget.ImageView(this).apply { scaleType = android.widget.ImageView.ScaleType.CENTER_CROP; contentDescription = "ULTRON"
-+            try { setImageBitmap(assets.open("metal/avatar.webp").use { android.graphics.BitmapFactory.decodeStream(it) }) } catch (_: Exception) { } }
-         caja.addView(foto, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = px(12) })
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Rescate.kt
-@@ línea 45
- 
-+    private fun yo() = Ajustes.yo
-     private fun hoy() = SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX")).format(Date())
-@@ línea 73
-                 // Buscar en internet no escribe un código
-+                if (r == null && red && Modulos.vivo && Tavily.hay && !busco && sigue() && !codigo) try {
-                     val x = enInternet(pregunta, platica, sigue)
-@@ línea 145
-             else if (!Plan.pro) "No encontré respuesta. Buscar en internet en vivo es de PRO."
-+            else if (!Modulos.vivo) "No encontré respuesta. ${Modulos.FALTA_VIVO}"
-             else "No encontré respuesta. Reformula la pregunta" + (if (Gemini.hay && Tavily.hay) "." else ", o agrega tu key de ${listOfNotNull("Gemini".takeIf { !Gemini.hay }, "Tavily".takeIf { !Tavily.hay }).joinToString(" y ")} en Ajustes, en Keys.")
-
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Servidor.kt
-@@ línea 52
-         for ((yo, el) in platica) a.put(JSONObject().put("yo", yo).put("ultron", el))
-+        return JSONObject(String(pedir("/preguntar", JSONObject().put("texto", t).put("platica", a).put("codigo", codigo).put("vivo", Modulos.vivo), if (codigo) 180_000 else 60_000), Charsets.UTF_8)).getString("respuesta")
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Llaves.kt
+@@ línea 17
+     /** "" = no hay */
++    @Synchronized fun de(id: String): String {
++        leidas[id]?.let { return it }
+         // Nunca guardaste ninguna: ni se abre el almacén
++        val k = if (!File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists()) "" else
++            try { caja()?.getString(id, "") ?: "" } catch (e: Exception) { Log.w("ULTRON", "No pude leer una key: ${e.javaClass.simpleName}"); return "" }      // falló esta vez: la próxima se vuelve a leer
++        leidas[id] = k
++        return k
+     }
+@@ línea 43
+         leidas[id] = k
++        if (id == Gemini.ID) Plan.keyPuesta()      // con ella hay PRO gratis: se revisa sola
+         return null
+@@ línea 61
+     @Synchronized fun borrar(id: String) {
++        val eraPro = id == Gemini.ID && Plan.pro
++        val bien = try { !File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists() || caja()?.edit()?.remove(id)?.commit() == true } catch (_: Exception) { false }
++        if (!bien) { Skills.main.post { android.widget.Toast.makeText(Ajustes.ctx, "El celular no dejó borrar la key. Intenta otra vez.", android.widget.Toast.LENGTH_LONG).show() }; return }
+         leidas[id] = ""
++        if (id == Gemini.ID) Plan.keyQuitada(eraPro)
      }
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/UltronAppPermissions.kt
-@@ línea 119
- 
-+    fun negado() = "No tengo permiso para esa app, ${Ajustes.yo}."
- 
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/MainActivity.kt
+@@ línea 77
+         abre(R.id.btnEntrenador, EntrenadorActivity::class.java)
++        abre(R.id.btnEscuela, EscuelaActivity::class.java)
+         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/UltronComandos.kt
-@@ línea 27
- 
-+    private fun yo() = Ajustes.yo
- 
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/ManualActivity.kt
+@@ línea 48
+             "Oye ULTRON, modo entrenador" to "abre las lecciones de Ritmo, con racha y puntos",
++            "Oye ULTRON, modo escuela" to "abre tus lecciones y ejercicios de secundaria",
+             "Oye ULTRON, hoy gasté 150 en comida" to "lo registra en Modo Negocio",
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/UltronSpotify.kt
-@@ línea 13
- 
-+    private fun yo() = Ajustes.yo
-     fun noInstalado() = "No tienes Spotify instalado, ${yo()}"
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Modulos.kt
+@@ línea 7
+  * Lo que quieres y lo que no (skill ultron-netlify-descarga). El APK va chiquito y cada quien instala lo suyo en Ajustes > Módulos.
++ * Fuercitas, Escuela y los cerebros sí se descargan. Las voces y la memoria con internet no ocupan espacio: instalar es prenderlas.
+  */
+@@ línea 32
+     private const val FUER = "(?:(?:el|la|las|los|modulo|de) )*(?:fuercitas|pulso final|modo entrenador|entrenador)$"
++    /** "quita el modo escuela" no va aquí: eso apaga el Modo Foco */
++    private const val ESC = "(?:(?:el|la|mi|modulo|modo|de) )*escuela$"
++    private val PON_ESC = Regex("$YO(?:instala|instalar|instalame|descarga|descargar|baja|bajar|bajame) $ESC")
++    private val QUITA_ESC = Regex("$YO(?:(?:borra|borrar|elimina|desinstala) $ESC|quita (?:el )?modulo (?:de )?(?:la )?escuela$)")
+     private val ABRE = Regex("$YO(?:(?:abre|abreme|muestra|muestrame|ver|ve a|quiero) )?(?:(?:los|mis|el|la|pantalla|de) )*modulos$|$YO(?:que puedo instalar|instala(?:r)? modulos)$")
+@@ línea 45
+             else { Skills.main.post { Comandos.preguntar("Se borra Fuercitas. Tu racha y tus puntos se quedan. ¿Lo borro?", "Sin cambios.") { Fuercitas.borrar(ctx); Comandos.responder("Listo. Borré Fuercitas.") } }; "" }
++        c.matches(PON_ESC) -> if (Escuela.instalado(ctx)) "Escuela ya está instalada." else { abrir(ctx); "Aquí está Escuela. Pícale Instalar." }
++        c.matches(QUITA_ESC) -> if (!Escuela.instalado(ctx)) "No tienes Escuela instalada."
++            else { Skills.main.post { Comandos.preguntar("Se borra Escuela. Tu avance se queda. ¿La borro?", "Sin cambios.") { Escuela.borrar(ctx); Comandos.responder("Listo. Borré Escuela.") } }; "" }
+         else -> null
 
-===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
-@@ línea 69
-         val servidor = key.isEmpty() && Servidor.hay
-+        // No instalaste la voz de Ultron, no hay key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
-+        if (!Modulos.voz || (key.isEmpty() && !servidor) || (!esFija(t) && !Plan.hayAudio)) {
-             sistema(t, g, alTerminar); return
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/ModulosActivity.kt
+@@ línea 61
+         extra(Extra.VOZ, "Voz de Ultron", "Te contesta con la voz de Ultron. Necesita internet." + if (Ajustes.keyFish.isEmpty() && !Servidor.hay) " Todavía te falta la key de Fish Audio en Ajustes." else ""),
++        Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", peso(Fuercitas), false,
+             { if (Fuercitas.bajando) Va.BAJANDO else if (Fuercitas.instalado(this)) Va.LISTO else Va.NADA }, { Fuercitas.pct }, { "Descargando... ${Fuercitas.pct}%" }, { Fuercitas.falla.ifEmpty { Fuercitas.porQueNo(this) } },
++            { paquete(Fuercitas, "Fuercitas quedó instalado.") }, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
++        Fila("escuela", "Escuela", "Matemáticas de 1° y 2° de secundaria. Lecciones y ejercicios sin internet. El examen, el refuerzo y los resúmenes son PRO.", peso(Escuela), false,
++            { if (Escuela.bajando) Va.BAJANDO else if (Escuela.instalado(this)) Va.LISTO else Va.NADA }, { Escuela.pct }, { "Descargando... ${Escuela.pct}%" }, { Escuela.falla.ifEmpty { Escuela.porQueNo(this) } },
++            { paquete(Escuela, "Escuela quedó instalada.") }, { quitar("¿Borrar Escuela?", "Tu avance se queda. La puedes instalar otra vez cuando quieras.") { Escuela.borrar(this) } }, { Escuela.cancelar() }, nuevo = Escuela.hayNuevo(this),
++            extra = if (Escuela.instalado(this) && !Escuela.bajando) "Abrir" to { startActivity(Intent(this, EscuelaActivity::class.java)) } else null),
+         cerebro(true),
+@@ línea 92
+     }
++    private fun peso(p: Paquete) = if (p.bytes < 1_000_000) "%.0f KB".format(p.bytes / 1e3) else "%.0f MB".format(p.bytes / 1e6)
++    private fun paquete(p: Paquete, ya: String) {
++        fun va() = p.instalar(this) { bien -> Toast.makeText(applicationContext, if (bien) ya else p.falla.ifEmpty { "Descarga cancelada." }, Toast.LENGTH_LONG).show(); if (!isFinishing) pintar() }
+         if (!BajaCerebro.soloDatos(this)) { va(); return }
++        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage("¿Seguro? Son ${peso(p)} con datos.").setPositiveButton("Sí, con datos") { _, _ -> va(); pintar() }.setNegativeButton("No", null).show()
+     }
+@@ línea 157
+                 l.add((if (f.peso.startsWith("No")) "Quitar" else "Borrar") to f.quitar)
++                if (!f.nuevo) f.extra?.let { l.add(it) }
+                 botones(*l.toTypedArray(), fuerte = f.nuevo)
++                if (f.nuevo) f.extra?.let { botones(it) }      // tres en una fila no caben
+             }
 
-===== CAMBIA: ultron-voz/app/src/main/res/layout/activity_ajustes.xml
-@@ línea 54
- 
-+        <!-- ===== MÓDULOS: qué quieres y qué no ===== -->
-+        <LinearLayout style="@style/Tarjeta">
-+            <TextView style="@style/Titulo" android:text="MÓDULOS" />
-+            <TextView style="@style/Etiqueta" android:text="Instala lo que quieres y borra lo que no: cerebros, voces, Fuercitas y memoria." />
-+            <Button android:id="@+id/btnModulos" style="@style/BotonPrin" android:text="Abrir módulos" />
-+        </LinearLayout>
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Plan.kt
+@@ línea 16
+  * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria. Los 3 cerebros Normales del cel, sí.
++ * PRO: todo ilimitado, sin anuncios y al instante. Es gratis para quien mete SU key de Gemini y sirve (skill ultron-pro-por-key).
++ * También se activa con el código de PRO: aquí solo está su huella, nunca el código.
+  * El silencio, las llamadas y el Anti-Robo no cuentan ni se frenan.
+@@ línea 26
+     private const val CADA = 5
++    /** Apagado: no se cobra nada. Se prende hasta que Sergio ponga la IA para todos. */
++    const val COBRAR_PRO = false
++    const val MENSAJE_KEY = "Mete tu key de Gemini y te damos PRO gratis, porque la key la pones tú"
++    const val SE_REVISA = "Se revisa cuando haya internet"
++    /** Solo se enseña con COBRAR_PRO */
+     const val PRECIO = "$49 al mes"
+@@ línea 46
+     // ================= PRO =================
++    val conCodigo: Boolean get() = p().getBoolean("pro", false)
++    val pro: Boolean get() = conCodigo || porKey
+     val nombre get() = if (pro) "PRO" else "GRATIS"
+@@ línea 65
+     }
 +
-         <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
++    // ================= PRO por tu key de Gemini =================
++    // Se guarda la huella de la key que ya sirvió, nunca la key. Si la guardada es otra o ya no está, no hay PRO.
++    private class Vista(val key: String, val huella: String, val es: Boolean)
++    private class Revision(val key: String, val sirve: Boolean, val hora: Long)
++    @Volatile private var vista: Vista? = null
++    @Volatile private var ultima: Revision? = null
++    @Volatile private var revisando = ""
++    private val candado = Any()
++    /** La pantalla del plan se vuelve a pintar */
++    @JvmField var alCambiar: (() -> Unit)? = null
++
++    /** ¿La key de Gemini guardada ahorita es la que ya se validó? Se pregunta a cada rato: la huella solo se saca una vez. */
++    val porKey: Boolean get() {
++        val h = p().getString("key_huella", null) ?: return false
++        val k = Llaves.de(Gemini.ID)
++        if (k.isEmpty()) return false
++        vista?.let { if (it.key == k && it.huella == h) return it.es }
++        return (huella(k) == h).also { vista = Vista(k, h, it) }
++    }
++    private fun huella(k: String): String {
++        val sal = p().getString("key_sal", null) ?: java.util.UUID.randomUUID().toString().also { p().edit().putString("key_sal", it).commit() }
++        return Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest("$sal|$k".toByteArray()), Base64.NO_WRAP)
++    }
++    val keyMala: Boolean get() = ultima.let { it != null && !it.sirve && it.key == Llaves.de(Gemini.ID) }
++    /** Hay key de Gemini y todavía no se sabe si sirve */
++    val porRevisar: Boolean get() = !conCodigo && Gemini.hay && !porKey && !keyMala
++
++    /** Le pregunta a Google. Fuera del hilo principal. true = PRO, false = no sirve, null = no se pudo saber. */
++    fun revisaKey(): Boolean? { synchronized(candado) {
++        val k = Llaves.de(Gemini.ID)
++        if (k.isEmpty()) return null
++        // Se acaba de revisar esa misma
++        ultima?.let { if (it.key == k && android.os.SystemClock.elapsedRealtime() - it.hora < 15_000) return it.sirve }
++        val r = Gemini.valida() ?: return null
++        if (Llaves.de(Gemini.ID) != k) return null      // la cambiaste mientras tanto
++        val era = pro
++        if (r) p().edit().putString("key_huella", huella(k)).commit() else p().edit().remove("key_huella").commit()
++        ultima = Revision(k, r, android.os.SystemClock.elapsedRealtime())
++        if (r && !era) di("PRO activado: tu key de Gemini sirve.")
++        cambio()
++        return r
++    } }
++
++    /** Al abrir: la key que ya tenías (de otra versión, o puesta sin internet) se revisa sola. Si ya sirvió, no hace nada. Se puede llamar cuando sea. */
++    fun revisarKey(ctx: Context) {
++        if (!porRevisar) return
++        val k = Llaves.de(Gemini.ID)
++        if (revisando == k) return
++        revisando = k
++        Skills.hilo.execute {
++            try { if (hayInternet(ctx)) revisaKey() } finally { if (revisando == k) revisando = "" }
++            if (porRevisar) vigilar()
++        }
++    }
++
++    /** No había internet: en cuanto regrese, se revisa. Una vez por minuto y máximo 5; luego, hasta que vuelvas a abrir. */
++    private var vigia: android.net.ConnectivityManager.NetworkCallback? = null
++    private var intento = 0L
++    private var van = 0
++    @Synchronized private fun vigilar() {
++        if (vigia != null) return
++        intento = 0; van = 0
++        val v = object : android.net.ConnectivityManager.NetworkCallback() {
++            override fun onCapabilitiesChanged(red: android.net.Network, c: android.net.NetworkCapabilities) {
++                if (!porRevisar || van >= 5) { yaNoVigiles(); return }
++                val ya = android.os.SystemClock.elapsedRealtime()
++                if (!c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) || intento > 0 && ya - intento < 60_000) return
++                intento = ya; van++
++                revisarKey(Ajustes.ctx)
++            }
++        }
++        try { redes().registerDefaultNetworkCallback(v); vigia = v } catch (_: Exception) { }
++    }
++    @Synchronized private fun yaNoVigiles() { vigia?.let { try { redes().unregisterNetworkCallback(it) } catch (_: Exception) { } }; vigia = null }
++    private fun redes() = Ajustes.ctx.getSystemService(android.net.ConnectivityManager::class.java)
++
++    /** Las llama Llaves. Aquí no se borra nada más: ni avance, ni cerebros, ni módulos. */
++    internal fun keyPuesta() { cambio(); Skills.main.post { revisarKey(Ajustes.ctx) } }
++    internal fun keyQuitada(eraPro: Boolean) {
++        p().edit().remove("key_huella").commit()
++        vista = null; ultima = null
++        if (eraPro && !conCodigo) di("Quitaste tu key: volviste a GRATIS. No se borró nada.")
++        cambio()
++    }
++    private fun di(t: String) { Skills.main.post { if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, t, android.widget.Toast.LENGTH_LONG).show() } }
++    private fun cambio() { Skills.main.post { Historial.repintar(); alCambiar?.invoke() } }
++
+     fun codigoParaServidor() = Llaves.de(LLAVE).removePrefix("codigo-pro:")
+@@ línea 180
+     val sinPreguntas get() = !pro && quedan == 0
++    fun yaNoHay() = if (extras < EXTRAS) "Ya usaste tus preguntas de hoy. Ve un anuncio y te doy una más, o mete tu key de Gemini y te damos PRO gratis." else "Ya usaste tus preguntas de hoy. Mañana tienes $PREGUNTAS más, o mete tu key de Gemini y te damos PRO gratis."
+ 
+@@ línea 194
+     }
++    const val SIN_COMANDOS = "Ya usaste tus 100 comandos de hoy. Mañana tienes otros 100, o mete tu key de Gemini y te damos PRO gratis."
+ 
+@@ línea 202
+     private var abierto = false
++    private var espero = false
+     private var viendo = false
+     /** 1 al abrir */
++    fun alAbrir(a: Activity) {
++        // Tu key se está revisando: a lo mejor ya eres PRO, así que esta vez no hay anuncio
++        if (porRevisar) { revisarKey(a); if (!espero && hayInternet(a)) { espero = true; return } }
++        if (abierto || pro || !Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.bloqueado) return
++        abierto = true; anuncio(a, false)
++    }
+     /** 1 cada 5 preguntas, cuando ya acabó de hablar */
+@@ línea 228
+     fun orden(ctx: Context, c: String): String? {
++        if (c.matches(VER)) { abrir(ctx); return if (pro) "Tienes PRO: todo ilimitado." else "Tienes GRATIS. Mete tu key de Gemini y te damos PRO gratis." }
+         if (c.matches(CUANTAS)) return if (pro) "Tienes PRO: ilimitado." else "Hoy te quedan $quedan preguntas, ${(COMANDOS - comandos).coerceAtLeast(0)} comandos y ${(AUDIOS - audios).coerceAtLeast(0)} audios."
+@@ línea 253
+ 
++    private val KEY_GEMINI = Regex("(?<![\\w-])(?:AIza|AQ\\.)[\\w.-]{29,}[\\w-]")
+     /**
+@@ línea 259
+     fun revisar(c: String, t: String, sigue: () -> Unit): Boolean {
++        // Pegaste tu key de Gemini en el chat: queda tapada y no se le manda a ningún cerebro. Solo se guarda si venía sola y no tenías otra.
++        KEY_GEMINI.find(t)?.let {
++            val resto = t.replace(KEY_GEMINI, " ").trim()
++            Historial.agregar("user", t.replace(KEY_GEMINI, "••••••••").replace(Regex("nvapi-[\\w-]+"), "••••••••"), local = true)
++            Comandos.responder(when {
++                "nvapi-" in t || resto.split(Regex("\\s+")).size > 8 || Nvidia.haz(resto) -> "Tu mensaje trae una key y no se la paso a ninguna IA. Quítala y mándalo otra vez."
++                it.value == Llaves.de(Gemini.ID) -> if (porKey) "Esa key ya está guardada y tienes PRO." else { revisarKey(Ajustes.ctx); "Esa key ya está guardada. La estoy revisando." }
++                Gemini.hay -> "Ya tienes una key de Gemini. Para cambiarla, pégala en Ajustes, en KEYS."
++                else -> Llaves.guardar(Gemini.ID, it.value) ?: "Listo. Guardé tu key de Gemini. Si sirve, te doy PRO."
++            })
++            return true
++        }
+         val l = posibles(c, t)
+@@ línea 274
+         fun di(r: String) { Historial.agregar("user", "••••••••", local = true); Comandos.responder(r) }
++        if (conCodigo) { if (codigoParaServidor() !in l) return false; di("Ya tienes PRO: todo ilimitado."); return true }
+         Historial.pensando = true
+
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/PlanActivity.kt
+@@ línea 18
+ 
++/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy, PRO gratis con tu key de Gemini y dónde se pone el código de PRO. Aquí no se pide ninguna tarjeta. */
+ class PlanActivity : Activity() {
+@@ línea 31
+     }
++    override fun onResume() { super.onResume(); Sistema.appVisible = true; Plan.alCambiar = { if (!isFinishing) pintar() }; pintar(); Plan.revisarKey(this) }
++    override fun onPause() { Plan.alCambiar = null; Sistema.appVisible = false; super.onPause() }
+ 
+@@ línea 56
+         }
++        if (!Plan.conCodigo) tarjetaKey()
+         val t = tarjeta()
+@@ línea 63
+             Triple("Código", "No", "Sí"), Triple("Internet en vivo", "No", "Sí"), Triple("Fotos y archivos", "No", "Sí"), Triple("Se acuerda de la plática", "No", "Sí"),
++            Triple("Voz", "Ultron", "Ultron, Gojo o la tuya"), Triple("Modo Escuela", "Lecciones y ejercicios", "También examen, refuerzo y resúmenes"),
++            Triple("Precio", "$0", Plan.PRECIO))) if (a != "Precio" || Plan.COBRAR_PRO) fila(t, a, b, c)
++        if (Plan.conCodigo) return
+         val k = tarjeta()
+@@ línea 87
+         }
++        if (Plan.COBRAR_PRO) texto("Comprar PRO (${Plan.PRECIO}) todavía no se puede: se activa cuando ULTRON esté en Play Store. Aquí nunca se pide una tarjeta.", 14f, "#AAAAAA", arriba = 14, en = k)
++    }
++
++    /** PRO gratis con tu key. La key se pone en Ajustes, en KEYS: aquí no hay otro campo. */
++    private fun tarjetaKey() {
++        val g = tarjeta()
++        if (Plan.porKey) {
++            texto("PRO con tu key de Gemini", 20f, negritas = true, arriba = 0, en = g)
++            texto("Si la quitas vuelves a GRATIS, pero no pierdes nada: tu avance, tus cerebros y tus módulos se quedan.", 16f, "#DDDDDD", en = g)
++            boton("VER MI KEY EN AJUSTES", false, g) { aKeys() }
++        } else {
++            texto(Plan.MENSAJE_KEY, 20f, negritas = true, arriba = 0, en = g)
++            if (Gemini.hay) texto(if (Plan.keyMala) "Esa key no sirve. Pega otra en Ajustes." else "Ya tienes una key guardada. ${Plan.SE_REVISA}.", 16f, "#FF6A5E", en = g)
++            Enlaces.poner(texto("Consíguela gratis aquí:\nhttps://aistudio.google.com/apikey", 17f, "#DDDDDD", arriba = 12, en = g))
++            boton("METER MI KEY", true, g) { aKeys() }
++        }
++        texto("La key es tuya y se guarda cifrada solo en tu cel. Google pide tener 18 años y, en su versión gratis, puede leer lo que mandas.", 14f, "#AAAAAA", arriba = 14, en = g)
+     }
++    private fun aKeys() = startActivity(android.content.Intent(this, AjustesActivity::class.java).putExtra("ir", "keys"))
+ 
+@@ línea 109
+         val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, px(7), 0, px(7)) }
++        fun celda(t: String, peso: Float, color: String) = f.addView(TextView(this).apply { text = t; textSize = 14.5f; setPadding(0, 0, px(8), 0); setTextColor(Color.parseColor(color)); if (titulo) setTypeface(null, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, peso))
++        celda(a, 1.05f, "#BBBBBB"); celda(b, 1f, if (titulo) "#CCCCCC" else "#FFFFFF"); celda(c, 1.05f, "#FF6A5E")
+         en.addView(f, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+@@ línea 138
+         texto("Preguntas ilimitadas, respuesta al instante, código, fotos e internet en vivo. Sin anuncios.", 17f, "#EEEEEE", 8, negritas = false)
++        texto(if (Plan.COBRAR_PRO) Plan.PRECIO else Plan.MENSAJE_KEY, if (Plan.COBRAR_PRO) 24f else 19f, "#FFFFFF", 10)
+         fun boton(t: String, color: String, al: () -> Unit) = Button(this).apply { text = t; isAllCaps = false; textSize = 17f; setTextColor(Color.WHITE); backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(color)); setOnClickListener { al() } }
+             .also { caja.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, px(60)).apply { topMargin = px(12) }) }
++        boton(if (Plan.COBRAR_PRO) "Ver PRO" else "PRO gratis con mi key", "#FF1A1A") { Plan.abrir(this); finish() }
+         cerrar = boton("", "#330000") { if (faltan <= 0) finish() }
+
+===== CAMBIA: ultron-voz/app/src/main/java/mx/ultron/voz/Servidor.kt
+@@ línea 8
+  * Los 2 servidores, GRATIS y PRO (código en ultron-voz/servidor/). Nunca se mezclan: cada plan solo le habla al suyo.
++ * El PRO es solo para quien tiene código. Con PRO por tu key de Gemini se usa el GRATIS: no hay código, y esa key nunca se manda aquí.
+  * Las keys viven allá, no en la app: con esto tus amigos entran sin key. Mientras no haya link, ULTRON sigue con las keys de Ajustes.
+@@ línea 17
+     private fun p() = Ajustes.ctx.getSharedPreferences("plan", android.content.Context.MODE_PRIVATE)
++    private val base get() = if (Plan.conCodigo) PRO else GRATIS
+     val hay get() = base.isNotEmpty()
+@@ línea 26
+ 
++    private fun cabeza(): Map<String, String> = if (Plan.conCodigo) mapOf("Authorization" to "Bearer ${pase()}") else emptyMap()
+ 
+@@ línea 42
+         var (n, b) = Red.postBytes("$base$ruta", cabeza(), cuerpo, espera)
++        if (n == 401 && Plan.conCodigo) { pase(otro = true); val r = Red.postBytes("$base$ruta", cabeza(), cuerpo, espera); n = r.first; b = r.second }
+         if (n in 200..299) return b
+         val dicho = try { JSONObject(String(b, Charsets.UTF_8)).optString("dicho") } catch (_: Exception) { "" }
++        // PRO por tu key: el límite del servidor GRATIS no te frena, siguen tus keys
++        if (n in listOf(402, 403, 413, 429) && !(Plan.porKey && !Plan.conCodigo) && dicho.isNotEmpty()) throw Freno(dicho)
+         throw Exception("Servidor $n")
+
+===== CAMBIA: ultron-voz/app/src/main/res/layout/activity_main.xml
+@@ línea 79
+         android:background="#0A0000"
++        android:baselineAligned="false"
+         android:orientation="horizontal"
+@@ línea 89
+             android:layout_height="48dp"
++            android:layout_weight="1.1"
++            android:autoSizeMaxTextSize="13sp"
++            android:autoSizeMinTextSize="8sp"
++            android:autoSizeStepGranularity="0.5sp"
++            android:autoSizeTextType="uniform"
+             android:backgroundTint="#330000"
++            android:maxLines="1"
+             android:paddingStart="4dp"
+@@ línea 108
+             android:layout_weight="1.2"
++            android:autoSizeMaxTextSize="13sp"
++            android:autoSizeMinTextSize="8sp"
++            android:autoSizeStepGranularity="0.5sp"
++            android:autoSizeTextType="uniform"
++            android:backgroundTint="#330000"
++            android:maxLines="1"
++            android:paddingStart="4dp"
++            android:paddingEnd="4dp"
++            android:contentDescription="Modo Entrenador"
++            android:text="🏋️ ENTRENADOR"
++            android:textColor="#FFFFFF"
++            android:textSize="13sp" />
++
++        <!-- Lecciones y ejercicios de secundaria -->
++        <Button
++            android:id="@+id/btnEscuela"
++            android:layout_width="0dp"
++            android:layout_height="48dp"
++            android:layout_weight="0.95"
++            android:autoSizeMaxTextSize="13sp"
++            android:autoSizeMinTextSize="8sp"
++            android:autoSizeStepGranularity="0.5sp"
++            android:autoSizeTextType="uniform"
+             android:backgroundTint="#330000"
++            android:maxLines="1"
+             android:paddingStart="4dp"
+             android:paddingEnd="4dp"
++            android:contentDescription="Modo Escuela"
++            android:text="📚 ESCUELA"
+             android:textColor="#FFFFFF"
 
 ===== CAMBIA: ultron-voz/build-local.sh
 @@ línea 21
  cp -r app/src/main/res/* build/res/
-+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="51" android:versionName="7.4.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
++sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="52" android:versionName="7.5">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
  aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -A app/src/main/assets -I "$FW" -F build/sin_firmar.apk
 
-===== NUEVO: ultron-voz/modulos/arma.py
+===== CAMBIA: ultron-voz/modulos/arma.py
 @@ línea 1
-+"""Hace fuercitas.zip, el módulo que ULTRON descarga aparte. Siempre sale igual si no cambió nada. Al final dice el peso y la huella que van en Fuercitas.kt."""
-+import hashlib, os, zipfile
-+aqui = os.path.dirname(os.path.abspath(__file__)); de = os.path.join(aqui, 'fuercitas'); sale = os.path.join(aqui, 'fuercitas.zip')
-+l = sorted(os.path.relpath(os.path.join(r, n), de) for r, _, fs in os.walk(de) for n in fs)
-+with zipfile.ZipFile(sale, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-+    for n in l:
-+        i = zipfile.ZipInfo(n.replace(os.sep, '/'), (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
-+        z.writestr(i, open(os.path.join(de, n), 'rb').read(), compresslevel=9)
-+b = open(sale, 'rb').read()
-+print(len(l), 'archivos', sum(os.path.getsize(os.path.join(de, n)) for n in l), 'bytes abiertos'); print('BYTES', len(b)); print('SHA256', hashlib.sha256(b).hexdigest())
-
-===== NUEVO: ultron-voz/netlify/arma.py
-@@ línea 1
-+"""Arma la carpeta para Netlify con el APK que ya está en ultron-voz/ULTRON-Voz.apk.
-+
-+  python3 ultron-voz/netlify/arma.py                                   # sin saber todavía el link
-+  python3 ultron-voz/netlify/arma.py https://TU-SITIO.netlify.app      # ya con tu link: ULTRON busca ahí las versiones nuevas
-+
-+Sale ultron-descarga/ (index.html, ultron.apk, icono.png) y, si pones --zip RUTA, el mismo contenido en un ZIP.
-+El diseño se cambia en pagina.html. El link se guarda en sitio.txt.
-+"""
-+import base64, os, re, shutil, sys, zipfile
-+A = os.path.dirname(os.path.abspath(__file__)); V = os.path.dirname(A); R = os.path.dirname(V); D = os.path.join(R, 'ultron-descarga')
-+args = sys.argv[1:]; zip_ = None
-+if '--zip' in args: i = args.index('--zip'); zip_ = args[i + 1]; del args[i:i + 2]
-+guardado = os.path.join(A, 'sitio.txt')
-+sitio = args[0].rstrip('/') if args else (open(guardado).read().strip() if os.path.exists(guardado) else '')
-+if sitio and not re.fullmatch(r'https://[a-z0-9-]+\.netlify\.app', sitio): sys.exit('El link debe ser como https://tu-sitio.netlify.app')
-+if args: open(guardado, 'w').write(sitio + '\n')
-+codigo, version = re.search(r'android:versionCode="(\d+)" android:versionName="([\d.]+)"', open(os.path.join(V, 'build-local.sh')).read()).groups()
-+apk = os.path.join(V, 'ULTRON-Voz.apk'); peso = os.path.getsize(apk)
-+if peso > 50_000_000: sys.exit('El APK pasa de 50 MB: súbelo a GitHub Releases y deja en Netlify solo la página.')
-+b64 = lambda *p: base64.b64encode(open(os.path.join(V, *p), 'rb').read()).decode()
-+h = open(os.path.join(A, 'pagina.html'), encoding='utf8').read()
-+for k, x in {'CODIGO': codigo, 'VERSION': version, 'BYTES': str(peso), 'MB': f'{peso / 1e6:.1f}', 'SITIO': sitio, 'CARA': b64('app', 'src', 'main', 'res', 'drawable-nodpi', 'ultron_entrada.webp'), 'METAL': b64('app', 'src', 'main', 'assets', 'metal', 'metal-negro.webp'),
-+             'ORBITRON': b64('modulos', 'fuercitas', 'orbitron-900.woff2'), 'CHAKRA': b64('modulos', 'fuercitas', 'chakra-600.woff2')}.items(): h = h.replace(f'@@{k}@@', x)
-+assert '@@' not in h
-+shutil.rmtree(D, ignore_errors=True); os.makedirs(D)
-+open(os.path.join(D, 'index.html'), 'w', encoding='utf8').write(h)
-+shutil.copyfile(apk, os.path.join(D, 'ultron.apk')); shutil.copyfile(os.path.join(V, 'graficos', 'icono_512.png'), os.path.join(D, 'icono.png'))
-+if zip_:
-+    with zipfile.ZipFile(zip_, 'w', zipfile.ZIP_DEFLATED) as z:
-+        for n in ('index.html', 'ultron.apk', 'icono.png'): z.write(os.path.join(D, n), n)
-+print(f'Lista: ultron-descarga/ · ULTRON {version} ({codigo}) · {peso / 1e6:.1f} MB · link: {sitio or "todavía no"}')
-
-===== NUEVO: ultron-voz/netlify/pagina.html
-@@ línea 1
-+<!DOCTYPE html>
-+<html lang="es-MX"><head><meta charset="utf-8"><meta name="ultron" content="@@CODIGO@@|@@VERSION@@|@@BYTES@@|@@SITIO@@">
-+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ULTRON para Android</title>
-+<meta name="description" content="Descarga ULTRON @@VERSION@@ para Android. Pesa @@MB@@ MB."><meta name="theme-color" content="#000000"><link rel="icon" href="icono.png">
-+<style>
-+@font-face{font-family:Orbitron;font-weight:900;font-display:swap;src:url(data:font/woff2;base64,@@ORBITRON@@) format("woff2")}
-+@font-face{font-family:Chakra;font-weight:600;font-display:swap;src:url(data:font/woff2;base64,@@CHAKRA@@) format("woff2")}
-+*{box-sizing:border-box;margin:0}
-+body{background:#000;color:#eee;font:600 17px/1.45 Chakra,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-+main{max-width:460px;margin:0 auto;padding-bottom:40px}
-+.cara{position:relative;height:min(62vh,520px);min-height:360px;background:#000 url(data:image/webp;base64,@@CARA@@) center 22%/cover no-repeat}
-+.cara:after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 45%,#000 98%),radial-gradient(60% 30% at 56% 42%,#ff1a1a2e,#0000);animation:ojo 5s ease-in-out infinite}
-+@keyframes ojo{50%{opacity:.82}}
-+h1{position:absolute;z-index:1;left:0;right:0;bottom:6px;text-align:center;font:900 clamp(44px,15vw,68px)/1 Orbitron,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(#fff 8%,#ffb3ab 34%,#e0141a 56%,#5a0206 78%,#ff5a4e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:#0000;filter:drop-shadow(0 2px 0 #2a0002) drop-shadow(0 0 18px #ff1a1a66)}
-+section{padding:0 20px}
-+.datos{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 10px;white-space:nowrap;margin:14px 0 20px;color:#c9c9cf;font-size:16px}
-+.datos b{color:#fff}.datos i{color:#ff3b30;font-style:normal}
-+.baja{display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;padding:10px 18px;border-radius:14px;text-decoration:none;color:#fff;font:900 clamp(17px,5.1vw,21px)/1.1 Orbitron,sans-serif;text-align:center;
-+background:linear-gradient(#ffffff40,#ffffff08 46%,#0000 47%),linear-gradient(#ff3329,#c40a10 55%,#7c0207);border:1px solid #ff8076;box-shadow:inset 0 1px 0 #ffffff80,inset 0 -3px 6px #3d0000,0 6px 0 #3a0003,0 14px 34px #ff1a1a59;transition:transform .12s,box-shadow .12s}
-+.baja:active{transform:translateY(5px);box-shadow:inset 0 1px 0 #ffffff55,inset 0 -3px 6px #3d0000,0 1px 0 #3a0003,0 4px 14px #ff1a1a59}
-+.baja:focus-visible{outline:3px solid #fff;outline-offset:4px}
-+.baja svg{flex:none;width:28px;height:28px}
-+h2{margin:38px 0 12px;font:600 19px Chakra,sans-serif;color:#ff6a5e}
-+ol{list-style:none;padding:4px 18px;counter-reset:p;border-radius:14px;border:1px solid #55555c;background:linear-gradient(#0008,#000b),url(data:image/webp;base64,@@METAL@@) center/cover;box-shadow:inset 0 1px 0 #ffffff33,0 10px 24px #000}
-+li{counter-increment:p;display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #ffffff1c}li:last-child{border:0}
-+li:before{content:counter(p);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 35% 28%,#ff6a5e,#b1080d 55%,#4a0004);box-shadow:inset 0 0 0 1px #ff8a8055,0 2px 4px #000}
-+li small{display:block;color:#b9b9c0;font-size:15px}
-+.pie{margin-top:22px;text-wrap:balance;color:#a2a2aa;font-size:15px;text-align:center}
-+@media(prefers-reduced-motion:reduce){.cara:after{animation:none}.baja{transition:none}}
-+</style></head>
-+<body><main>
-+<div class="cara"><h1>ULTRON</h1></div>
-+<section>
-+<p class="datos"><span>Versión <b>@@VERSION@@</b></span><i>/</i><span><b>@@MB@@ MB</b></span><i>/</i><span>Android 8 o más</span></p>
-+<a class="baja" href="/ultron.apk" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10.5 12 16l5.5-5.5M4 20.5h16"/></svg>DESCARGAR ULTRON</a>
-+<h2>Cómo se instala</h2>
-+<ol>
-+<li><span>Descarga<small>Pícale al botón rojo.</small></span></li>
-+<li><span>Pica el archivo<small>Se llama ultron.apk. Está en tus Descargas.</small></span></li>
-+<li><span>Permitir instalar<small>Android lo pregunta porque no viene de Play Store.</small></span></li>
-+<li><span>Instalar de todas formas<small>Solo si Play Protect pregunta.</small></span></li>
-+</ol>
-+<p class="pie">Adentro escoges qué instalar y qué no. No funciona en iPhone.</p>
-+</section></main></body></html>
-
-===== CAMBIA: ultron-voz/servidor/ultron.js
-@@ línea 83
- 
-+async function pensar(env, { texto, platica, codigo, vivo }) {
-   const pro = env.PLAN === 'pro';
-   let reglas = REGLAS + (SI(env.MODELO_CODIGO) ? REGLAS_CODIGO : ' No escribas código: si te lo piden, contesta solo "Eso es PRO, we."') + ` Hoy es ${hoy()}.`;
-+  if (pro && vivo && env.TAVILY_API_KEY && !codigo && VIVO.test(texto)) {
-     const e = await buscar(env, texto);
-@@ línea 150
-   let respuesta;
-+  try { respuesta = await pensar(env, { texto, platica, codigo, vivo: d.vivo !== false }); if (!respuesta) throw new Error('vacía'); }
-   catch (e) {
++"""Hace fuercitas.zip y escuela.zip, los módulos que ULTRON descarga aparte. Siempre salen igual si no cambió nada. Al final dice el peso y la huella que van en Fuercitas.kt y Escuela.kt."""
+ import hashlib, os, zipfile
++aqui = os.path.dirname(os.path.abspath(__file__))
++for m in ('fuercitas', 'escuela'):
++    de = os.path.join(aqui, m); sale = os.path.join(aqui, m + '.zip')
++    l = sorted(os.path.relpath(os.path.join(r, n), de) for r, _, fs in os.walk(de) for n in fs)
++    with zipfile.ZipFile(sale, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
++        for n in l:
++            i = zipfile.ZipInfo(n.replace(os.sep, '/'), (2026, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16
++            z.writestr(i, open(os.path.join(de, n), 'rb').read(), compresslevel=9)
++    b = open(sale, 'rb').read()
++    print(m.upper(), len(l), 'archivos', sum(os.path.getsize(os.path.join(de, n)) for n in l), 'bytes abiertos'); print('BYTES', len(b)); print('SHA256', hashlib.sha256(b).hexdigest())

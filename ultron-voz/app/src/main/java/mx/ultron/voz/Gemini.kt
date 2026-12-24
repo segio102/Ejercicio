@@ -25,12 +25,12 @@ object Gemini {
     private fun parte(rol: String, t: String) = JSONObject().put("role", rol).put("parts", JSONArray().put(JSONObject().put("text", t)))
 
     /** Fuera del hilo principal. [platica] = lo último: lo que dijiste y lo que se te contestó. */
-    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null): Dicho {
+    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null, tipoFoto: String = "image/jpeg"): Dicho {
         val k = Llaves.de(ID)
         val l = JSONArray()
         for ((yo, el) in platica) l.put(parte("user", yo)).put(parte("model", el))
         l.put(parte("user", pregunta).apply {
-            if (foto != null) getJSONArray("parts").put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", Base64.encodeToString(foto, Base64.NO_WRAP))))
+            if (foto != null) getJSONArray("parts").put(JSONObject().put("inline_data", JSONObject().put("mime_type", tipoFoto).put("data", Base64.encodeToString(foto, Base64.NO_WRAP))))
         })
         val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistema)))).put("contents", l)
             // Lo que piensa también cuenta en el máximo
@@ -57,6 +57,29 @@ object Gemini {
         throw NoPudo(dicho)
     }
 
-    /** [Probar] de Ajustes. Fuera del hilo principal. */
-    fun probar() = try { pensar("Contesta corto.", emptyList(), "Hola"); "Gemini conectado ✅" } catch (e: NoPudo) { "${e.dicho.replaceFirstChar { it.uppercase() }}." }
+    /** Lo que dice Google cuando el problema sí es la key: mal copiada, vencida, bloqueada o sin permiso */
+    private val MALA = Regex("API[_ ]KEY|UNAUTHENTICATED|PERMISSION_DENIED|CONSUMER_SUSPENDED", RegexOption.IGNORE_CASE)
+    /** Fuera del hilo principal. true = sirve, false = la key no es válida, null = no se pudo saber. Solo pide la lista de modelos: no gasta tu cuota. */
+    fun valida(): Boolean? {
+        val k = Llaves.de(ID)
+        if (k.isEmpty()) return null
+        var f: java.io.File? = null
+        return try {
+            f = java.io.File.createTempFile("modelos", null, Ajustes.ctx.cacheDir)
+            val r = Red.bajar("${DIRECCION.trimEnd('/')}?pageSize=1", mapOf("x-goog-api-key" to k), f, 2_000_000, 15_000)
+            Log.i("ULTRON", "Gemini valida ${r.codigo}")
+            when {
+                r.codigo in 200..299 || r.codigo == 429 -> true
+                r.codigo in listOf(400, 401, 403) && MALA.containsMatchIn(r.cuerpo) -> false
+                else -> null
+            }
+        } catch (e: Exception) { Log.w("ULTRON", "Gemini valida: ${e.javaClass.simpleName}"); null } finally { f?.delete() }
+    }
+
+    /** [Probar] de Ajustes y por voz. Fuera del hilo principal. Si sirve, da PRO. */
+    fun probar() = when (Plan.revisaKey()) {
+        true -> "PRO activado: tu key de Gemini sirve ✅" + if (Modulos.faltaEscoger) ". Escoge qué instalar en Módulos" else ""
+        false -> "Esa key no sirve" + if (Plan.pro) "" else ". Estás en GRATIS"
+        null -> Plan.SE_REVISA
+    }
 }

@@ -14,7 +14,8 @@ import javax.crypto.spec.PBEKeySpec
 /**
  * GRATIS y PRO (skill ultron-models). Solo hay dos planes.
  * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria. Los 3 cerebros Normales del cel, sí.
- * PRO: todo ilimitado, sin anuncios y al instante. Se activa con el código de PRO: aquí solo está su huella, nunca el código.
+ * PRO: todo ilimitado, sin anuncios y al instante. Es gratis para quien mete SU key de Gemini y sirve (skill ultron-pro-por-key).
+ * También se activa con el código de PRO: aquí solo está su huella, nunca el código.
  * El silencio, las llamadas y el Anti-Robo no cuentan ni se frenan.
  */
 object Plan {
@@ -23,6 +24,11 @@ object Plan {
     const val AUDIOS = 5
     const val EXTRAS = 2
     private const val CADA = 5
+    /** Apagado: no se cobra nada. Se prende hasta que Sergio ponga la IA para todos. */
+    const val COBRAR_PRO = false
+    const val MENSAJE_KEY = "Mete tu key de Gemini y te damos PRO gratis, porque la key la pones tú"
+    const val SE_REVISA = "Se revisa cuando haya internet"
+    /** Solo se enseña con COBRAR_PRO */
     const val PRECIO = "$49 al mes"
     const val ES_PRO = "Eso es PRO, we."
     const val PENSANDO = "ULTRON está pensando..."
@@ -38,7 +44,8 @@ object Plan {
     private fun p() = Ajustes.ctx.getSharedPreferences("plan", Context.MODE_PRIVATE)
 
     // ================= PRO =================
-    val pro: Boolean get() = p().getBoolean("pro", false)
+    val conCodigo: Boolean get() = p().getBoolean("pro", false)
+    val pro: Boolean get() = conCodigo || porKey
     val nombre get() = if (pro) "PRO" else "GRATIS"
 
     private fun limpio(c: String) = c.lowercase(Locale.ROOT).filter { it in 'a'..'z' || it in '0'..'9' }
@@ -56,6 +63,94 @@ object Plan {
         Skills.main.post { Historial.repintar() }
         return true
     }
+
+    // ================= PRO por tu key de Gemini =================
+    // Se guarda la huella de la key que ya sirvió, nunca la key. Si la guardada es otra o ya no está, no hay PRO.
+    private class Vista(val key: String, val huella: String, val es: Boolean)
+    private class Revision(val key: String, val sirve: Boolean, val hora: Long)
+    @Volatile private var vista: Vista? = null
+    @Volatile private var ultima: Revision? = null
+    @Volatile private var revisando = ""
+    private val candado = Any()
+    /** La pantalla del plan se vuelve a pintar */
+    @JvmField var alCambiar: (() -> Unit)? = null
+
+    /** ¿La key de Gemini guardada ahorita es la que ya se validó? Se pregunta a cada rato: la huella solo se saca una vez. */
+    val porKey: Boolean get() {
+        val h = p().getString("key_huella", null) ?: return false
+        val k = Llaves.de(Gemini.ID)
+        if (k.isEmpty()) return false
+        vista?.let { if (it.key == k && it.huella == h) return it.es }
+        return (huella(k) == h).also { vista = Vista(k, h, it) }
+    }
+    private fun huella(k: String): String {
+        val sal = p().getString("key_sal", null) ?: java.util.UUID.randomUUID().toString().also { p().edit().putString("key_sal", it).commit() }
+        return Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest("$sal|$k".toByteArray()), Base64.NO_WRAP)
+    }
+    val keyMala: Boolean get() = ultima.let { it != null && !it.sirve && it.key == Llaves.de(Gemini.ID) }
+    /** Hay key de Gemini y todavía no se sabe si sirve */
+    val porRevisar: Boolean get() = !conCodigo && Gemini.hay && !porKey && !keyMala
+
+    /** Le pregunta a Google. Fuera del hilo principal. true = PRO, false = no sirve, null = no se pudo saber. */
+    fun revisaKey(): Boolean? { synchronized(candado) {
+        val k = Llaves.de(Gemini.ID)
+        if (k.isEmpty()) return null
+        // Se acaba de revisar esa misma
+        ultima?.let { if (it.key == k && android.os.SystemClock.elapsedRealtime() - it.hora < 15_000) return it.sirve }
+        val r = Gemini.valida() ?: return null
+        if (Llaves.de(Gemini.ID) != k) return null      // la cambiaste mientras tanto
+        val era = pro
+        if (r) p().edit().putString("key_huella", huella(k)).commit() else p().edit().remove("key_huella").commit()
+        ultima = Revision(k, r, android.os.SystemClock.elapsedRealtime())
+        if (r && !era) di("PRO activado: tu key de Gemini sirve.")
+        cambio()
+        return r
+    } }
+
+    /** Al abrir: la key que ya tenías (de otra versión, o puesta sin internet) se revisa sola. Si ya sirvió, no hace nada. Se puede llamar cuando sea. */
+    fun revisarKey(ctx: Context) {
+        if (!porRevisar) return
+        val k = Llaves.de(Gemini.ID)
+        if (revisando == k) return
+        revisando = k
+        Skills.hilo.execute {
+            try { if (hayInternet(ctx)) revisaKey() } finally { if (revisando == k) revisando = "" }
+            if (porRevisar) vigilar()
+        }
+    }
+
+    /** No había internet: en cuanto regrese, se revisa. Una vez por minuto y máximo 5; luego, hasta que vuelvas a abrir. */
+    private var vigia: android.net.ConnectivityManager.NetworkCallback? = null
+    private var intento = 0L
+    private var van = 0
+    @Synchronized private fun vigilar() {
+        if (vigia != null) return
+        intento = 0; van = 0
+        val v = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(red: android.net.Network, c: android.net.NetworkCapabilities) {
+                if (!porRevisar || van >= 5) { yaNoVigiles(); return }
+                val ya = android.os.SystemClock.elapsedRealtime()
+                if (!c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) || intento > 0 && ya - intento < 60_000) return
+                intento = ya; van++
+                revisarKey(Ajustes.ctx)
+            }
+        }
+        try { redes().registerDefaultNetworkCallback(v); vigia = v } catch (_: Exception) { }
+    }
+    @Synchronized private fun yaNoVigiles() { vigia?.let { try { redes().unregisterNetworkCallback(it) } catch (_: Exception) { } }; vigia = null }
+    private fun redes() = Ajustes.ctx.getSystemService(android.net.ConnectivityManager::class.java)
+
+    /** Las llama Llaves. Aquí no se borra nada más: ni avance, ni cerebros, ni módulos. */
+    internal fun keyPuesta() { cambio(); Skills.main.post { revisarKey(Ajustes.ctx) } }
+    internal fun keyQuitada(eraPro: Boolean) {
+        p().edit().remove("key_huella").commit()
+        vista = null; ultima = null
+        if (eraPro && !conCodigo) di("Quitaste tu key: volviste a GRATIS. No se borró nada.")
+        cambio()
+    }
+    private fun di(t: String) { Skills.main.post { if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, t, android.widget.Toast.LENGTH_LONG).show() } }
+    private fun cambio() { Skills.main.post { Historial.repintar(); alCambiar?.invoke() } }
+
     fun codigoParaServidor() = Llaves.de(LLAVE).removePrefix("codigo-pro:")
 
     // ================= Lo de hoy =================
@@ -83,7 +178,7 @@ object Plan {
         else -> null
     }
     val sinPreguntas get() = !pro && quedan == 0
-    fun yaNoHay() = if (extras < EXTRAS) "Ya usaste tus preguntas de hoy. Ve un anuncio y te doy una más, o pásate a PRO." else "Ya usaste tus preguntas de hoy. Mañana tienes $PREGUNTAS más, o pásate a PRO."
+    fun yaNoHay() = if (extras < EXTRAS) "Ya usaste tus preguntas de hoy. Ve un anuncio y te doy una más, o mete tu key de Gemini y te damos PRO gratis." else "Ya usaste tus preguntas de hoy. Mañana tienes $PREGUNTAS más, o mete tu key de Gemini y te damos PRO gratis."
 
     /** Lo que nunca se frena: callarlo, llamar, apagar una alarma, el Anti-Robo y tu plan */
     private val LIBRE = Regex("^(?:(?:oye|ultron|por favor) )*(?:callate|silencio|calla|para|parale|alto|basta|detente|ya no hables|deja de (?:hablar|sonar|escuchar)|duermete|apagate|apaga te|desactivate|" +
@@ -97,7 +192,7 @@ object Plan {
         mas("comandos")
         return true
     }
-    const val SIN_COMANDOS = "Ya usaste tus 100 comandos de hoy. Mañana tienes otros 100, o pásate a PRO."
+    const val SIN_COMANDOS = "Ya usaste tus 100 comandos de hoy. Mañana tienes otros 100, o mete tu key de Gemini y te damos PRO gratis."
 
     /** ¿Lo dice con la voz de Fish? Al sexto audio del día sigue la voz del celular. */
     val hayAudio get() = pro || audios < AUDIOS
@@ -105,9 +200,15 @@ object Plan {
 
     // ================= Anuncios (los propios, mientras no haya cuenta de AdMob) =================
     private var abierto = false
+    private var espero = false
     private var viendo = false
     /** 1 al abrir */
-    fun alAbrir(a: Activity) { if (abierto || pro || !Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.bloqueado) return; abierto = true; anuncio(a, false) }
+    fun alAbrir(a: Activity) {
+        // Tu key se está revisando: a lo mejor ya eres PRO, así que esta vez no hay anuncio
+        if (porRevisar) { revisarKey(a); if (!espero && hayInternet(a)) { espero = true; return } }
+        if (abierto || pro || !Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.bloqueado) return
+        abierto = true; anuncio(a, false)
+    }
     /** 1 cada 5 preguntas, cuando ya acabó de hablar */
     fun tocaAnuncio(a: Activity) {
         if (pro || p().getInt("para_anuncio", 0) < CADA || Historial.pensando || Voz.hablando || !Sistema.appVisible) return
@@ -125,7 +226,7 @@ object Plan {
     const val LISTO_PRO = "Listo, ya eres PRO. Todo ilimitado."
     /** null = no era de esto */
     fun orden(ctx: Context, c: String): String? {
-        if (c.matches(VER)) { abrir(ctx); return if (pro) "Tienes PRO: todo ilimitado." else "Tienes GRATIS. Aquí está tu plan." }
+        if (c.matches(VER)) { abrir(ctx); return if (pro) "Tienes PRO: todo ilimitado." else "Tienes GRATIS. Mete tu key de Gemini y te damos PRO gratis." }
         if (c.matches(CUANTAS)) return if (pro) "Tienes PRO: ilimitado." else "Hoy te quedan $quedan preguntas, ${(COMANDOS - comandos).coerceAtLeast(0)} comandos y ${(AUDIOS - audios).coerceAtLeast(0)} audios."
         return null
     }
@@ -150,15 +251,28 @@ object Plan {
     }
     private fun limpias(c: String) = c.split(" ").map { limpio(it) }.filter { it.isNotEmpty() }
 
+    private val KEY_GEMINI = Regex("(?<![\\w-])(?:AIza|AQ\\.)[\\w.-]{29,}[\\w-]")
     /**
      * Revisa si ahí viene el código. Lo hace en otro hilo, porque la huella tarda a propósito. false = no hay nada que revisar.
      * El código nunca queda escrito en el chat ni se le manda a ningún cerebro. [sigue] = no era el código, era otra cosa.
      */
     fun revisar(c: String, t: String, sigue: () -> Unit): Boolean {
+        // Pegaste tu key de Gemini en el chat: queda tapada y no se le manda a ningún cerebro. Solo se guarda si venía sola y no tenías otra.
+        KEY_GEMINI.find(t)?.let {
+            val resto = t.replace(KEY_GEMINI, " ").trim()
+            Historial.agregar("user", t.replace(KEY_GEMINI, "••••••••").replace(Regex("nvapi-[\\w-]+"), "••••••••"), local = true)
+            Comandos.responder(when {
+                "nvapi-" in t || resto.split(Regex("\\s+")).size > 8 || Nvidia.haz(resto) -> "Tu mensaje trae una key y no se la paso a ninguna IA. Quítala y mándalo otra vez."
+                it.value == Llaves.de(Gemini.ID) -> if (porKey) "Esa key ya está guardada y tienes PRO." else { revisarKey(Ajustes.ctx); "Esa key ya está guardada. La estoy revisando." }
+                Gemini.hay -> "Ya tienes una key de Gemini. Para cambiarla, pégala en Ajustes, en KEYS."
+                else -> Llaves.guardar(Gemini.ID, it.value) ?: "Listo. Guardé tu key de Gemini. Si sirve, te doy PRO."
+            })
+            return true
+        }
         val l = posibles(c, t)
         if (l.isEmpty()) return false
         fun di(r: String) { Historial.agregar("user", "••••••••", local = true); Comandos.responder(r) }
-        if (pro) { if (codigoParaServidor() !in l) return false; di("Ya tienes PRO: todo ilimitado."); return true }
+        if (conCodigo) { if (codigoParaServidor() !in l) return false; di("Ya tienes PRO: todo ilimitado."); return true }
         Historial.pensando = true
         Skills.hilo.execute {
             val bien = l.any { activar(it) }

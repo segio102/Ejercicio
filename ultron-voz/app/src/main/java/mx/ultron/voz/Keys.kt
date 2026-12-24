@@ -66,11 +66,19 @@ object Keys {
             }
             fun pintar(nota: String = "") {
                 val k = u.de()
-                estado.text = "${u.nombre}: " + (if (k.isEmpty()) "✗ sin key" else "✓ con key") + if (nota.isNotEmpty()) "\n$nota" else ""
+                estado.text = "${u.nombre}: " + (if (k.isEmpty()) "✗ sin key" else "✓ con key") + when {
+                    nota.isNotEmpty() -> "\n$nota"
+                    u.nombre != "Gemini" || Plan.conCodigo -> ""
+                    k.isEmpty() -> "\n${Plan.MENSAJE_KEY}"
+                    Plan.porKey -> "\nPRO activado"
+                    Plan.keyMala -> "\nEsa key no sirve"
+                    else -> "\n${Plan.SE_REVISA}"
+                }
                 if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
             }
             pon(estado, 0, 18); pon(campo, 0, 0)
-            boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); u.borrar(); pintar(); aviso("Key de ${u.nombre} borrada") }
+            boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); pintar()
+                if (era == Plan.pro) aviso("Key de ${u.nombre} borrada") }      // si volviste a GRATIS, eso ya lo dice Plan
             pintar()
             Triple(u, campo, ::pintar)
         }
@@ -83,7 +91,7 @@ object Keys {
                 campo.setText("")
                 val probar = u.probar
                 if (probar == null) pintar("Guardada. Pruébala abajo, con PROBAR VOZ")
-                else if (!hayInternet()) pintar("Sin internet para probarla")
+                else if (!hayInternet()) pintar(if (u.nombre == "Gemini") "" else "Sin internet para probarla")      // Gemini: PRO activado, o se revisa cuando haya internet
                 else { pintar("Probando…"); val k = u.de(); probar { r -> if (u.de() == k) pintar(r) } }
             }
             if (nuevas.size > malas) Nvidia.keyNueva()      // lo que quedó en pausa ya puede salir

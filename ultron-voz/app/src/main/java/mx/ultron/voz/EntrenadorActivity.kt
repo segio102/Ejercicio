@@ -79,6 +79,8 @@ class EntrenadorActivity : Activity() {
     }
 
     private val cliente = object : WebViewClient() {
+        // Android cerró la página por falta de memoria: se cierra ella y no ULTRON
+        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { aviso("Se acabó la memoria del cel. Ábrelo otra vez: tu avance está guardado."); finish(); return true }
         override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
             if (r.url.host != SITIO) return null
             val ruta = (r.url.path ?: "").trimStart('/').removePrefix("ritmo/").ifEmpty { "index.html" }

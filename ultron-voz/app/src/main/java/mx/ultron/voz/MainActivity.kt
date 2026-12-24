@@ -75,6 +75,7 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         abre(R.id.btnNegocio, NegocioActivity::class.java)
         abre(R.id.btnEntrenador, EntrenadorActivity::class.java)
+        abre(R.id.btnEscuela, EscuelaActivity::class.java)
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
         // Primera vez: "¿Qué quieres instalar?", luego el Manual, y al final el chat
         val antes = listOfNotNull(ManualActivity::class.java.takeIf { !Ajustes.manualVisto }, ModulosActivity::class.java.takeIf { !Ajustes.modulosVistos }).map { Intent(this, it) }

@@ -16,7 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy y dónde se pone el código de PRO. Aquí no se pide ninguna tarjeta. */
+/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy, PRO gratis con tu key de Gemini y dónde se pone el código de PRO. Aquí no se pide ninguna tarjeta. */
 class PlanActivity : Activity() {
     private lateinit var caja: LinearLayout
     private val dp by lazy { resources.displayMetrics.density }
@@ -29,8 +29,8 @@ class PlanActivity : Activity() {
         caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(16), px(16), px(16), px(28)) }
         setContentView(ScrollView(this).apply { setBackgroundColor(Color.BLACK); isFillViewport = true; addView(caja, MATCH_PARENT, WRAP_CONTENT) })
     }
-    override fun onResume() { super.onResume(); Sistema.appVisible = true; pintar() }
-    override fun onPause() { Sistema.appVisible = false; super.onPause() }
+    override fun onResume() { super.onResume(); Sistema.appVisible = true; Plan.alCambiar = { if (!isFinishing) pintar() }; pintar(); Plan.revisarKey(this) }
+    override fun onPause() { Plan.alCambiar = null; Sistema.appVisible = false; super.onPause() }
 
     private fun texto(t: String, tam: Float, color: String = "#FFFFFF", negritas: Boolean = false, arriba: Int = 8, en: LinearLayout = caja) = TextView(this).apply {
         text = t; textSize = tam; setTextColor(Color.parseColor(color)); if (negritas) setTypeface(null, Typeface.BOLD)
@@ -54,14 +54,16 @@ class PlanActivity : Activity() {
             texto("Hoy llevas ${Plan.preguntas} de ${Plan.PREGUNTAS + Plan.extras} preguntas, ${Plan.comandos} de ${Plan.COMANDOS} comandos y ${Plan.audios} de ${Plan.AUDIOS} audios.", 16f, "#DDDDDD", en = yo)
             if (Plan.extras < Plan.EXTRAS) boton("Ver un anuncio: +1 pregunta", false, yo) { Plan.anuncio(this, true) }
         }
+        if (!Plan.conCodigo) tarjetaKey()
         val t = tarjeta()
         fila(t, "", "GRATIS", "PRO", true)
         for ((a, b, c) in listOf(
             Triple("Preguntas al día", "${Plan.PREGUNTAS}", "Ilimitadas"), Triple("Comandos al día", "${Plan.COMANDOS}", "Ilimitados"), Triple("Audios al día", "${Plan.AUDIOS}", "Ilimitados"),
             Triple("Respuesta", "5 a 8 s", "Al instante"), Triple("Anuncios", "Sí", "No"), Triple("Cerebros del celular", "3 Normales", "Los 6, con Coder"),
             Triple("Código", "No", "Sí"), Triple("Internet en vivo", "No", "Sí"), Triple("Fotos y archivos", "No", "Sí"), Triple("Se acuerda de la plática", "No", "Sí"),
-            Triple("Voz", "Ultron", "Ultron, Gojo o la tuya"), Triple("Precio", "$0", Plan.PRECIO))) fila(t, a, b, c)
-        if (pro) return
+            Triple("Voz", "Ultron", "Ultron, Gojo o la tuya"), Triple("Modo Escuela", "Lecciones y ejercicios", "También examen, refuerzo y resúmenes"),
+            Triple("Precio", "$0", Plan.PRECIO))) if (a != "Precio" || Plan.COBRAR_PRO) fila(t, a, b, c)
+        if (Plan.conCodigo) return
         val k = tarjeta()
         texto("¿Tienes código de PRO?", 18f, negritas = true, arriba = 0, en = k)
         val campo = EditText(this).apply {
@@ -83,13 +85,30 @@ class PlanActivity : Activity() {
                 }
             }
         }
-        texto("Comprar PRO (${Plan.PRECIO}) todavía no se puede: se activa cuando ULTRON esté en Play Store. Aquí nunca se pide una tarjeta.", 14f, "#AAAAAA", arriba = 14, en = k)
+        if (Plan.COBRAR_PRO) texto("Comprar PRO (${Plan.PRECIO}) todavía no se puede: se activa cuando ULTRON esté en Play Store. Aquí nunca se pide una tarjeta.", 14f, "#AAAAAA", arriba = 14, en = k)
     }
+
+    /** PRO gratis con tu key. La key se pone en Ajustes, en KEYS: aquí no hay otro campo. */
+    private fun tarjetaKey() {
+        val g = tarjeta()
+        if (Plan.porKey) {
+            texto("PRO con tu key de Gemini", 20f, negritas = true, arriba = 0, en = g)
+            texto("Si la quitas vuelves a GRATIS, pero no pierdes nada: tu avance, tus cerebros y tus módulos se quedan.", 16f, "#DDDDDD", en = g)
+            boton("VER MI KEY EN AJUSTES", false, g) { aKeys() }
+        } else {
+            texto(Plan.MENSAJE_KEY, 20f, negritas = true, arriba = 0, en = g)
+            if (Gemini.hay) texto(if (Plan.keyMala) "Esa key no sirve. Pega otra en Ajustes." else "Ya tienes una key guardada. ${Plan.SE_REVISA}.", 16f, "#FF6A5E", en = g)
+            Enlaces.poner(texto("Consíguela gratis aquí:\nhttps://aistudio.google.com/apikey", 17f, "#DDDDDD", arriba = 12, en = g))
+            boton("METER MI KEY", true, g) { aKeys() }
+        }
+        texto("La key es tuya y se guarda cifrada solo en tu cel. Google pide tener 18 años y, en su versión gratis, puede leer lo que mandas.", 14f, "#AAAAAA", arriba = 14, en = g)
+    }
+    private fun aKeys() = startActivity(android.content.Intent(this, AjustesActivity::class.java).putExtra("ir", "keys"))
 
     private fun fila(en: LinearLayout, a: String, b: String, c: String, titulo: Boolean = false) {
         val f = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(0, px(7), 0, px(7)) }
-        fun celda(t: String, peso: Float, color: String) = f.addView(TextView(this).apply { text = t; textSize = 15f; setTextColor(Color.parseColor(color)); if (titulo) setTypeface(null, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, peso))
-        celda(a, 1.25f, "#BBBBBB"); celda(b, .8f, if (titulo) "#CCCCCC" else "#FFFFFF"); celda(c, 1.05f, "#FF6A5E")
+        fun celda(t: String, peso: Float, color: String) = f.addView(TextView(this).apply { text = t; textSize = 14.5f; setPadding(0, 0, px(8), 0); setTextColor(Color.parseColor(color)); if (titulo) setTypeface(null, Typeface.BOLD) }, LinearLayout.LayoutParams(0, WRAP_CONTENT, peso))
+        celda(a, 1.05f, "#BBBBBB"); celda(b, 1f, if (titulo) "#CCCCCC" else "#FFFFFF"); celda(c, 1.05f, "#FF6A5E")
         en.addView(f, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
     }
 }
@@ -117,10 +136,10 @@ class AnuncioActivity : Activity() {
         caja.addView(foto, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f).apply { topMargin = px(12) })
         Metal.letras(texto("ULTRON PRO", 34f, "#FF2A2A", 16))
         texto("Preguntas ilimitadas, respuesta al instante, código, fotos e internet en vivo. Sin anuncios.", 17f, "#EEEEEE", 8, negritas = false)
-        texto(Plan.PRECIO, 24f, "#FFFFFF", 10)
+        texto(if (Plan.COBRAR_PRO) Plan.PRECIO else Plan.MENSAJE_KEY, if (Plan.COBRAR_PRO) 24f else 19f, "#FFFFFF", 10)
         fun boton(t: String, color: String, al: () -> Unit) = Button(this).apply { text = t; isAllCaps = false; textSize = 17f; setTextColor(Color.WHITE); backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor(color)); setOnClickListener { al() } }
             .also { caja.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, px(60)).apply { topMargin = px(12) }) }
-        boton("Ver PRO", "#FF1A1A") { Plan.abrir(this); finish() }
+        boton(if (Plan.COBRAR_PRO) "Ver PRO" else "PRO gratis con mi key", "#FF1A1A") { Plan.abrir(this); finish() }
         cerrar = boton("", "#330000") { if (faltan <= 0) finish() }
         setContentView(caja)
         contar()

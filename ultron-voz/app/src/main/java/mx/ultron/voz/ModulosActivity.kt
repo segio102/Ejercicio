@@ -59,9 +59,13 @@ class ModulosActivity : Activity() {
     private fun filas(): List<Fila> = listOf(
         cerebro(false),
         extra(Extra.VOZ, "Voz de Ultron", "Te contesta con la voz de Ultron. Necesita internet." + if (Ajustes.keyFish.isEmpty() && !Servidor.hay) " Todavía te falta la key de Fish Audio en Ajustes." else ""),
-        Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", "%.0f MB".format(Fuercitas.bytes / 1e6), false,
+        Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", peso(Fuercitas), false,
             { if (Fuercitas.bajando) Va.BAJANDO else if (Fuercitas.instalado(this)) Va.LISTO else Va.NADA }, { Fuercitas.pct }, { "Descargando... ${Fuercitas.pct}%" }, { Fuercitas.falla.ifEmpty { Fuercitas.porQueNo(this) } },
-            ::fuercitas, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
+            { paquete(Fuercitas, "Fuercitas quedó instalado.") }, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
+        Fila("escuela", "Escuela", "Matemáticas de 1° y 2° de secundaria. Lecciones y ejercicios sin internet. El examen, el refuerzo y los resúmenes son PRO.", peso(Escuela), false,
+            { if (Escuela.bajando) Va.BAJANDO else if (Escuela.instalado(this)) Va.LISTO else Va.NADA }, { Escuela.pct }, { "Descargando... ${Escuela.pct}%" }, { Escuela.falla.ifEmpty { Escuela.porQueNo(this) } },
+            { paquete(Escuela, "Escuela quedó instalada.") }, { quitar("¿Borrar Escuela?", "Tu avance se queda. La puedes instalar otra vez cuando quieras.") { Escuela.borrar(this) } }, { Escuela.cancelar() }, nuevo = Escuela.hayNuevo(this),
+            extra = if (Escuela.instalado(this) && !Escuela.bajando) "Abrir" to { startActivity(Intent(this, EscuelaActivity::class.java)) } else null),
         cerebro(true),
         extra(Extra.VOZ_PRO, "Voz rápida, Gojo y clonar voz", "Contesta más rápido, y escoges entre Ultron, Gojo o tu propia voz."),
         extra(Extra.VIVO, "Memoria e internet en vivo", "Se acuerda de la plática y busca lo de hoy en internet."))
@@ -86,10 +90,11 @@ class ModulosActivity : Activity() {
             .setPositiveButton("Sí, con datos") { _, _ -> BajaCerebro.empezar(this, m, datos = true); pintar() }
             .setNegativeButton("Esperar el WiFi") { _, _ -> BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
     }
-    private fun fuercitas() {
-        fun va() = Fuercitas.instalar(this) { bien -> Toast.makeText(applicationContext, if (bien) "Fuercitas quedó instalado." else Fuercitas.falla.ifEmpty { "Descarga cancelada." }, Toast.LENGTH_LONG).show(); if (!isFinishing) pintar() }
+    private fun peso(p: Paquete) = if (p.bytes < 1_000_000) "%.0f KB".format(p.bytes / 1e3) else "%.0f MB".format(p.bytes / 1e6)
+    private fun paquete(p: Paquete, ya: String) {
+        fun va() = p.instalar(this) { bien -> Toast.makeText(applicationContext, if (bien) ya else p.falla.ifEmpty { "Descarga cancelada." }, Toast.LENGTH_LONG).show(); if (!isFinishing) pintar() }
         if (!BajaCerebro.soloDatos(this)) { va(); return }
-        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage("¿Seguro? Son %.0f MB con datos.".format(Fuercitas.bytes / 1e6)).setPositiveButton("Sí, con datos") { _, _ -> va(); pintar() }.setNegativeButton("No", null).show()
+        AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage("¿Seguro? Son ${peso(p)} con datos.").setPositiveButton("Sí, con datos") { _, _ -> va(); pintar() }.setNegativeButton("No", null).show()
     }
     private fun quitar(t: String, dice: String, al: () -> Unit) { AlertDialog.Builder(this).setTitle(t).setMessage(dice).setPositiveButton("Borrar") { _, _ -> al(); pintar() }.setNegativeButton("No", null).show() }
 
@@ -150,8 +155,9 @@ class ModulosActivity : Activity() {
                 val l = arrayListOf<Pair<String, () -> Unit>>()
                 if (f.nuevo) l.add("Actualizar" to f.instalar)
                 l.add((if (f.peso.startsWith("No")) "Quitar" else "Borrar") to f.quitar)
-                f.extra?.let { l.add(it) }
+                if (!f.nuevo) f.extra?.let { l.add(it) }
                 botones(*l.toTypedArray(), fuerte = f.nuevo)
+                if (f.nuevo) f.extra?.let { botones(it) }      // tres en una fila no caben
             }
             Va.BAJANDO -> {
                 val t = texto("", 16f, negritas = true, arriba = 10)

@@ -15,10 +15,13 @@ object Llaves {
     private val leidas = HashMap<String, String>()
 
     /** "" = no hay */
-    @Synchronized fun de(id: String): String = leidas.getOrPut(id) {
+    @Synchronized fun de(id: String): String {
+        leidas[id]?.let { return it }
         // Nunca guardaste ninguna: ni se abre el almacén
-        if (!File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists()) return@getOrPut ""
-        try { caja()?.getString(id, "") ?: "" } catch (e: Exception) { Log.w("ULTRON", "No pude leer una key: ${e.javaClass.simpleName}"); "" }
+        val k = if (!File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists()) "" else
+            try { caja()?.getString(id, "") ?: "" } catch (e: Exception) { Log.w("ULTRON", "No pude leer una key: ${e.javaClass.simpleName}"); return "" }      // falló esta vez: la próxima se vuelve a leer
+        leidas[id] = k
+        return k
     }
 
     private fun caja(): SharedPreferences? {
@@ -38,6 +41,7 @@ object Llaves {
         val bien = try { caja()?.edit()?.putString(id, k)?.commit() == true } catch (e: Exception) { false }
         if (!bien) return "El celular no permitió guardarla cifrada. No se guardó."
         leidas[id] = k
+        if (id == Gemini.ID) Plan.keyPuesta()      // con ella hay PRO gratis: se revisa sola
         return null
     }
 
@@ -55,7 +59,10 @@ object Llaves {
     }
 
     @Synchronized fun borrar(id: String) {
-        try { caja()?.edit()?.remove(id)?.commit() } catch (_: Exception) { }
+        val eraPro = id == Gemini.ID && Plan.pro
+        val bien = try { !File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists() || caja()?.edit()?.remove(id)?.commit() == true } catch (_: Exception) { false }
+        if (!bien) { Skills.main.post { android.widget.Toast.makeText(Ajustes.ctx, "El celular no dejó borrar la key. Intenta otra vez.", android.widget.Toast.LENGTH_LONG).show() }; return }
         leidas[id] = ""
+        if (id == Gemini.ID) Plan.keyQuitada(eraPro)
     }
 }
