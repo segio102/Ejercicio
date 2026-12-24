@@ -44,8 +44,7 @@ class SkillsAjustes(private val a: Activity) {
         a.findViewById<Switch>(R.id.swSkillVideo).apply { isChecked = Ajustes.skillVideo; setOnCheckedChangeListener { _, on -> Ajustes.skillVideo = on; pintar() } }
         for (s in servicios) cuales.addView(RadioButton(a).apply { tag = s.id; setTextColor(0xFFFFFFFF.toInt()); textSize = 16f; minHeight = (44 * a.resources.displayMetrics.density).toInt(); id = View.generateViewId() })
         cuales.setOnCheckedChangeListener { g, id -> val t = g.findViewById<RadioButton>(id)?.tag ?: return@setOnCheckedChangeListener; cual = servicios.first { it.id == t }; pintar() }
-        campo.isSaveEnabled = false      // Android no guarda copia de lo que escribes aquí
-        cuenta.isSaveEnabled = false
+        Keys.cuidar(a, campo, cuenta)
         ver(false)
         ojito.setOnClickListener { ver(campo.transformationMethod is PasswordTransformationMethod) }
         a.findViewById<Button>(R.id.btnGuardarSkill).setOnClickListener { guardar() }
@@ -72,7 +71,7 @@ class SkillsAjustes(private val a: Activity) {
     }
 
     private fun terminar(s: Servicio, falla: String?) {
-        if (falla == null) { campo.setText(""); cuenta.setText(""); ver(false); marcar(s) }
+        if (falla == null) { Llaves.olvidaCopia(a, campo.text.toString()); campo.setText(""); cuenta.setText(""); ver(false); marcar(s) }
         aviso(falla ?: "Key de ${s.nombre} guardada")
     }
 

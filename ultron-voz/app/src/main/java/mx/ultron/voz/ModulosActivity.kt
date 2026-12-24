@@ -152,6 +152,7 @@ class ModulosActivity : Activity() {
         when (f.va()) {
             Va.LISTO -> {
                 texto("Instalado", 16f, negritas = true, arriba = 10)
+                if (f.nuevo && no != null) texto(no, 14f, "#FFB74D")      // no entró el nuevo: sigues con el de antes
                 val l = arrayListOf<Pair<String, () -> Unit>>()
                 if (f.nuevo) l.add("Actualizar" to f.instalar)
                 l.add((if (f.peso.startsWith("No")) "Quitar" else "Borrar") to f.quitar)

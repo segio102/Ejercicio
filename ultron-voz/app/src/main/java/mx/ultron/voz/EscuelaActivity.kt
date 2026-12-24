@@ -231,7 +231,7 @@ class EscuelaActivity : Activity() {
         toma = null
         revokeUriPermission(Fotos.uri(n), PRESTAR)
         val f = Fotos.toma(this, n)
-        if (bien && f != null && f.length() > 0) { Fotos.deCamara(this, n, alEntrar); return }
+        if (bien && f != null && f.length() > 0) { fotoAviso("Abriendo tu foto…"); Fotos.deCamara(this, n, alEntrar); return }
         f?.delete()
         if (bien) fotoAviso("La cámara no guardó la foto. Tómala otra vez o elígela de la galería.")
     }
@@ -253,7 +253,7 @@ class EscuelaActivity : Activity() {
     }
     private fun volvioGaleria(d: Intent) {
         val us = (d.clipData?.let { c -> (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } }?.ifEmpty { null } ?: listOfNotNull(d.data)).filter { it.scheme == "content" }.distinct()
-        if (us.isEmpty()) fotoAviso("Esa foto no se pudo abrir. Prueba con otra.") else Fotos.deGaleria(this, us, Build.VERSION.SDK_INT >= 35 && us.size > 1, alEntrar)      // antes de Android 15 la galería no las numera
+        if (us.isEmpty()) fotoAviso("Esa foto no se pudo abrir. Prueba con otra.") else { fotoAviso(if (us.size > 1) "Abriendo tus fotos…" else "Abriendo tu foto…"); Fotos.deGaleria(this, us, Build.VERSION.SDK_INT >= 35 && us.size > 1, alEntrar) }      // antes de Android 15 la galería no las numera
     }
 
     private fun entraron(n: Int, di: String) { if (n > 0) fotosAhora(n); if (di.isNotEmpty()) fotoAviso(di) }

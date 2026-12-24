@@ -14,7 +14,7 @@ import java.net.URL
 
 /**
  * ¿Hay ULTRON nuevo? Una vez al día lee la primera parte de la página de descarga, donde viene la versión. Nunca actualiza solo: pregunta, y el APK lo baja tu navegador.
- * Android solo lo instala encima si trae la misma firma: un APK de otro no entra.
+ * Solo ofrece el de las dos direcciones oficiales. Android solo lo instala encima si trae la misma firma: un APK de otro no entra.
  */
 object Actualiza {
     /** La copia de la carpeta de Netlify que está en GitHub. Sirve mientras no se sabe el link de Netlify; cuando ya se sabe, esta misma página lo dice y ULTRON lo guarda. */
@@ -23,6 +23,11 @@ object Actualiza {
 
     private val DATOS = Regex("<meta name=\"ultron\" content=\"(\\d{1,6})\\|([\\d.]{1,12})\\|(\\d{1,12})\\|([a-z0-9.:/-]*)\">")
     private val NETLIFY = Regex("https://[a-z0-9-]+\\.netlify\\.app")
+    /** El Netlify de Sergio, o "" si todavía no se sabe */
+    private val sitio get() = Ajustes.sitio.takeIf { it.matches(NETLIFY) } ?: ""
+    private fun oficial(link: String) = link == "$GITHUB/ultron.apk" || sitio.isNotEmpty() && link == "$sitio/ultron.apk"
+    /** Dónde está el original. Sin Netlify va directo al APK: GitHub no enseña la página, solo su código. */
+    val pagina get() = sitio.ifEmpty { "$GITHUB/ultron.apk" }
     private const val DIA = 24 * 3600_000L
 
     private fun yo(ctx: Context) = ctx.packageManager.getPackageInfo(ctx.packageName, 0).let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
@@ -32,7 +37,7 @@ object Actualiza {
 
     /** La que está publicada, o null si no se pudo leer. Fuera del hilo principal. */
     private fun publicada(): Nueva? {
-        for (base in listOf(Ajustes.sitio, GITHUB).filter { it.isNotEmpty() }.distinct()) try {
+        for (base in listOf(sitio, GITHUB).filter { it.isNotEmpty() }.distinct()) try {
             val c = URL("$base/index.html").openConnection() as HttpURLConnection
             try {
                 c.connectTimeout = 10_000; c.readTimeout = 10_000; c.instanceFollowRedirects = false
@@ -40,8 +45,8 @@ object Actualiza {
                 val b = ByteArray(4096); var n = 0
                 c.inputStream.use { i -> while (n < b.size) { val x = i.read(b, n, b.size - n); if (x < 0) break; n += x } }
                 val m = DATOS.find(String(b, 0, n, Charsets.UTF_8)) ?: continue
-                val (codigo, version, bytes, sitio) = m.destructured
-                if (sitio.matches(NETLIFY)) Ajustes.sitio = sitio
+                val (codigo, version, bytes, nuevo) = m.destructured
+                if (base == GITHUB && nuevo.matches(NETLIFY)) Ajustes.sitio = nuevo      // solo GitHub dice cuál es el Netlify
                 return Nueva(codigo.toLong(), version, bytes.toLong(), "$base/ultron.apk")
             } finally { c.disconnect() }
         } catch (e: Exception) { Log.i("ULTRON", "actualización: ${e.javaClass.simpleName}") }
@@ -67,11 +72,13 @@ object Actualiza {
         buscar(a) { _, n -> if (n != null && !a.isFinishing && !a.isDestroyed && Sistema.appVisible) preguntar(a, n) }
     }
 
+    /** Lo abre tu navegador */
+    fun abrir(a: Activity, link: String) { try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) } catch (_: ActivityNotFoundException) { Toast.makeText(a, "No encontré tu navegador.", Toast.LENGTH_LONG).show() } }
+
     fun preguntar(a: Activity, n: Nueva) {
+        if (!oficial(n.link)) return
         Ajustes.revisado = System.currentTimeMillis()
         AlertDialog.Builder(a).setTitle("Hay Ultron nuevo, ¿lo descargas?").setMessage("Versión ${n.version} · %.1f MB. Se instala encima y no se borra nada.".format(java.util.Locale.US, n.bytes / 1e6))
-            .setPositiveButton("Descargar") { _, _ ->
-                try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(n.link))) } catch (_: ActivityNotFoundException) { Toast.makeText(a, "No encontré tu navegador.", Toast.LENGTH_LONG).show() }
-            }.setNegativeButton("Ahora no", null).show()
+            .setPositiveButton("Descargar") { _, _ -> abrir(a, n.link) }.setNegativeButton("Ahora no", null).show()
     }
 }

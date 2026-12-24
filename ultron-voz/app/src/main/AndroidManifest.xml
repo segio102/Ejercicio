@@ -94,8 +94,11 @@
         </intent>
     </queries>
 
+    <!-- Nada de ULTRON sale en respaldos ni al pasar tus datos a otro cel. En Android 12+, allowBackup no frena ese paso: lo frena res/xml/sin_transferir.xml -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/sin_transferir"
+        android:fullBackupContent="@xml/sin_respaldo"
         android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -114,9 +117,10 @@
             </intent-filter>
         </activity>
 
+        <!-- Solo la abre Ultron: ninguna otra app le puede mandar comandos -->
         <activity
             android:name=".MainActivity"
-            android:exported="true"
+            android:exported="false"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 

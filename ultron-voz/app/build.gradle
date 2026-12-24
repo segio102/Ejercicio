@@ -12,12 +12,29 @@ android {
         applicationId 'mx.ultron.voz'
         minSdk 26
         targetSdk 34
-        versionCode 53
-        versionName '7.6'
+        versionCode 54
+        versionName '7.7'
+    }
+
+    // La firma de Sergio, por variables. Sin ella el release sale sin firmar: nunca se hace una nueva
+    signingConfigs {
+        sergio {
+            if (System.getenv('KS')) {
+                storeFile file(System.getenv('KS'))
+                storePassword System.getenv('KS_CLAVE')
+                keyAlias System.getenv('KS_ALIAS')
+                keyPassword System.getenv('KS_CLAVE')
+            }
+        }
     }
 
     buildTypes {
-        release { minifyEnabled false }
+        release {
+            debuggable false
+            minifyEnabled true
+            proguardFiles 'reglas.pro', 'ocr/reglas.pro'
+            if (System.getenv('KS')) signingConfig signingConfigs.sergio
+        }
     }
 
     compileOptions {

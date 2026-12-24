@@ -92,11 +92,14 @@ object Historial {
         cargado = true
         try {
             val a = JSONArray(Ajustes.historialJson)
+            var habiaKey = false
             for (i in 0 until a.length()) {
                 val o = a.getJSONObject(i)
                 if (o.optBoolean("local") && (if (o.getString("rol") == "assistant") RASTRO else TAPADA).containsMatchIn(o.getString("texto"))) continue
-                lista.add(Mensaje(o.getString("rol"), o.getString("texto").replace(HECHA, "$1:"), o.optBoolean("local"), media = o.optString("media")))
+                val t = Llaves.tapar(o.getString("texto")); if (t != o.getString("texto")) habiaKey = true
+                lista.add(Mensaje(o.getString("rol"), t.replace(HECHA, "$1:"), o.optBoolean("local"), media = o.optString("media")))
             }
+            if (habiaKey) guardar()      // una que se pegó en versiones de antes: ya no se queda escrita
         } catch (_: Exception) { }
     }
 

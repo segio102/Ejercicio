@@ -11,7 +11,7 @@ Manda sobre cualquier regla anterior de cobrar PRO.
 - Quien mete **su propia key de Gemini** tiene todo el PRO, sin pagar, en cuanto la key se valida: modo escuela completo, los 6 cerebros y todo lo demás.
 - En pantalla: **"Mete tu key de Gemini y te damos PRO gratis, porque la key la pones tú"**.
 - Si quita su key vuelve a GRATIS. No se le borra su avance ni sus cerebros.
-- El código de PRO de Sergio sigue sirviendo. Nunca se escribe en ningún archivo.
+- El código de PRO de Sergio está dormido: solo contaría con `COBRAR_PRO = true`. Nunca se escribe en ningún archivo.
 
 ## Todavía NO se cobra
 - `COBRAR_PRO = false` en `Plan.kt`. Con eso apagado no salen precios, pagos ni suscripciones, ni hay anuncios para desbloquear PRO.

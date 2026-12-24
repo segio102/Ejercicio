@@ -9,6 +9,8 @@ import android.text.SpannableString
 import android.text.style.RelativeSizeSpan
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -33,7 +35,7 @@ object Keys {
         Una("Groq", "groq|grok|groc|grock|grog|croq", { GroqTurbo.key }, { GroqTurbo.guardar(it) }, { GroqTurbo.borrar() }, { GroqTurbo.probar(it) }),
         Una("Gemini", "gemini|geminis|yemini", { Llaves.de(Gemini.ID) }, { Llaves.deOtro(it, "Gemini") ?: Llaves.guardar(Gemini.ID, it) }, { Llaves.borrar(Gemini.ID) }, atras { Gemini.probar() }),
         Una("Tavily", "tavily|tavili|tabili|tavely", { Llaves.de(Tavily.ID) }, { Llaves.deOtro(it, "Tavily") ?: Llaves.guardar(Tavily.ID, it) }, { Llaves.borrar(Tavily.ID) }, atras { Tavily.probar() }),
-        Una("Fish Audio", "fish|fish audio|fis", { Ajustes.keyFish }, { Ajustes.keyFish = it; null }, { Ajustes.keyFish = "" }, null))
+        Una("Fish Audio", "fish|fish audio|fis", { Ajustes.keyFish }, { Llaves.guardar(Llaves.FISH, it) }, { Ajustes.keyFish = "" }, null))
 
     /** null = guardada. La de NVIDIA en el campo de otro no se guarda: se le mandaría al servicio equivocado. */
     private fun guardar(u: Una, texto: String): String? {
@@ -41,6 +43,12 @@ object Keys {
         if (u.nombre != "NVIDIA" && k.startsWith("nvapi-")) return "Esa es la key de NVIDIA, no la de ${u.nombre}."
         if (u.nombre == "Fish Audio") Llaves.deOtro(k, u.nombre)?.let { return it }
         return u.guardar(k)
+    }
+
+    /** Donde se teclea una key: no sale en capturas, el teclado no la aprende y Android no guarda copia de lo que escribes */
+    fun cuidar(a: Activity, vararg campos: EditText) {
+        a.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        for (c in campos) { c.isSaveEnabled = false; c.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO; c.imeOptions = c.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING }
     }
 
     /** La tarjeta KEYS, hasta arriba de Ajustes */
@@ -62,7 +70,7 @@ object Keys {
                 contentDescription = "Tu key de ${u.nombre}"
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; typeface = Typeface.DEFAULT      // si no, sale en letra de máquina
                 minimumHeight = (52 * dp).toInt(); setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#666666"))
-                isSaveEnabled = false; importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO      // Android no guarda copia de lo que escribes aquí
+                cuidar(a, this)
             }
             fun pintar(nota: String = "") {
                 val k = u.de()
@@ -88,7 +96,7 @@ object Keys {
             for ((u, campo, pintar) in nuevas) {
                 val falla = guardar(u, campo.text.toString())
                 if (falla != null) { malas++; pintar(falla); continue }      // lo que pegaste se queda para que lo corrijas
-                campo.setText("")
+                Llaves.olvidaCopia(a, campo.text.toString()); campo.setText("")
                 val probar = u.probar
                 if (probar == null) pintar("Guardada. Pruébala abajo, con PROBAR VOZ")
                 else if (!hayInternet()) pintar(if (u.nombre == "Gemini") "" else "Sin internet para probarla")      // Gemini: PRO activado, o se revisa cuando haya internet

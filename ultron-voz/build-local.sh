@@ -1,11 +1,23 @@
 #!/bin/bash
-# Compila ULTRON-Voz.apk sin Android Studio (aapt + kotlinc + d8). Uso interno.
+# Compila ULTRON-Voz.apk sin Android Studio (aapt + kotlinc + R8). Uso interno.
+# Firma: KS=archivo KS_ALIAS=alias KS_CLAVE=contraseña, por variables. La contraseña nunca se escribe aquí ni se pasa como argumento.
 set -e
 cd "$(dirname "$0")"
 FW=${FW:?ruta a android-all.jar}        # org.robolectric:android-all:14-robolectric-10818077
 KOTLINC=${KOTLINC:?ruta a kotlinc/}     # kotlin-compiler-2.4.0
-KS=${KS:-$HOME/.ultron.keystore}
-LIBS=${LIBS:-$HOME/.cache/ultron-libs}  # d8 y lo de cifrar las keys (se bajan solos la primera vez)
+LIBS=${LIBS:-$HOME/.cache/ultron-libs}  # R8 y lo de cifrar las keys (se bajan solos la primera vez)
+SALE=${SALE:-ULTRON-Voz.apk}
+
+# ===== La firma de Sergio =====
+# Huella de su certificado (es pública). Sin su firma no hay APK, y aquí NUNCA se hace una nueva: nadie podría actualizar sin desinstalar.
+HUELLA=e888b57044c7f5efb59bd6aeb8c5e27de004d7e52bf75321e2f17e03f153d5ed
+alto() { echo "ALTO: $1" >&2; exit 1; }
+[ -n "$KS" ] && [ -s "$KS" ] || alto "falta el archivo de la firma de Sergio (KS). No se hace una nueva: pídesela."
+[ -n "$KS_ALIAS" ] || alto "falta KS_ALIAS, el alias de la firma."
+[ -n "$KS_CLAVE" ] || alto "falta KS_CLAVE, la contraseña de la firma."
+export KS_CLAVE
+CERT=$(keytool -exportcert -keystore "$KS" -alias "$KS_ALIAS" -storepass:env KS_CLAVE 2>/dev/null | sha256sum | cut -d' ' -f1)
+[ "$CERT" = "$HUELLA" ] || alto "esa no es la firma de Sergio, o la contraseña o el alias están mal."
 
 # ===== Librerías =====
 G=https://dl.google.com/dl/android/maven2; M=https://maven-central.storage-download.googleapis.com/maven2
@@ -21,13 +33,15 @@ baja seguridad.aar $G/androidx/security/security-crypto/1.1.0/security-crypto-1.
 baja tink.jar $M/com/google/crypto/tink/tink-android/1.8.0/tink-android-1.8.0.jar 5efe8f1cb6e75814ae06793d5ff8d9b01e6f88ef97ecc062d14ebc27027dbf78
 baja collection.jar $G/androidx/collection/collection-jvm/1.4.2/collection-jvm-1.4.2.jar 984ce9bd780055eafb8a105aca3f514686bf7b1b6272ec7c645a98ce40fc7db4
 baja annotation-1.3.0.jar $G/androidx/annotation/annotation/1.3.0/annotation-1.3.0.jar 97dc45afefe3a1e421da42b8b6e9f90491477c45fc6178203e3a5e8a05ee8553
+# Solo para compilar: anotaciones que menciona la de arriba
+baja jspecify.jar $M/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar 1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab
 
 rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/aar build/ocr build/assets/licencias
 cp -r app/src/main/res/* build/res/; cp -r app/src/main/assets/* build/assets/; cp -r app/src/main/jniLibs build/lib
 
 # ===== Leer fotos sin internet: ML Kit con el modelo adentro (Ocr.kt) =====
 # app/ocr/librerias.txt: cada librería con su versión fija y su sha256; si no cuadra, no se arma
-cat app/ocr/reglas.pro > build/ocr/reglas.pro
+cat app/reglas.pro app/ocr/reglas.pro > build/ocr/reglas.pro
 while read -r suma ruta; do
   f=$(basename "$ruta")
   case $ruta in javax/*) baja "$f" "$M/$ruta" $suma;; *) baja "$f" "$G/$ruta" $suma;; esac
@@ -38,32 +52,40 @@ while read -r suma ruta; do
 done < app/ocr/librerias.txt
 # Sin estadísticas a Google: quien las manda por internet (CctBackendFactory) no entra al APK ni al manifest
 zip -qd build/ocr/transport-backend-cct-2.3.3.jar '*/CctBackendFactory.class'
-# Se recorta una sola vez; se rehace si cambian las librerías o las reglas
-OCR="$LIBS/ocr-$(cat build/ocr/reglas.pro app/ocr/librerias.txt "$LIBS/r8.jar" | sha256sum | cut -c1-12).zip"
-if [ ! -s "$OCR" ]; then
-  java -cp "$LIBS/r8.jar" com.android.tools.r8.R8 --release --min-api 26 --no-data-resources --map-diagnostics info none \
-    --lib "$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")" --lib "$FW" --classpath "$LIBS/collection.jar" --classpath "$LIBS/annotation-1.3.0.jar" \
-    --pg-conf build/ocr/reglas.pro --output build/ocr/ocr.zip build/ocr/*.jar
-  mv build/ocr/ocr.zip "$OCR"
-fi
 unzip -qo "$LIBS/text-recognition-16.0.1.aar" 'assets/*' -d build
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" jni/arm64-v8a/libmlkit_google_ocr_pipeline.so > build/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" third_party_licenses.txt | xz -9e > build/assets/licencias/mlkit.txt.xz
 
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="53" android:versionName="7.6">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="54" android:versionName="7.7">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 # -0 tflite: el modelo va sin comprimir, como lo hace Gradle
-aapt package -f -m -J build/gen -M build/AndroidManifest.xml -S build/res -A build/assets -0 tflite -I "$FW" -F build/sin_firmar.apk
+# -G: qué clases nombran el manifest y las pantallas
+aapt package -f -m -J build/gen -G build/pantallas.pro -M build/AndroidManifest.xml -S build/res -A build/assets -0 tflite -I "$FW" -F build/sin_firmar.apk
 javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
 unzip -p "$LIBS/seguridad.aar" classes.jar > build/aar/seguridad.jar
 "$KOTLINC/bin/kotlinc" -nowarn -jvm-target 1.8 -Xlambdas=class -Xsam-conversions=class -Xno-call-assertions -Xno-param-assertions \
-  -classpath "$FW:build/obj:build/aar/seguridad.jar:$(ls build/ocr/*.jar | tr '\n' :)" -d build/obj $(find app/src/main/java -name '*.kt')
-# app/hogar/hogar.dex: TV, Bocinas, Alarmas e Internet, ya compilados
-java -cp "$LIBS/r8.jar" com.android.tools.r8.D8 --release --min-api 26 --lib "$FW" --output build/dex $(find build/obj -name '*.class') \
-  app/hogar/hogar.dex build/aar/seguridad.jar "$KOTLINC/lib/kotlin-stdlib.jar" "$LIBS"/{tink,collection}.jar "$OCR"
+  -classpath "$FW:build/obj:build/aar/seguridad.jar:$LIBS/jspecify.jar:$(ls build/ocr/*.jar | tr '\n' :)" -d build/obj $(find app/src/main/java -name '*.kt')
+
+# ===== R8: recorta, optimiza y ofusca todo junto =====
+# app/hogar/hogar.dex (TV, Bocinas, Alarmas e Internet) ya viene compilado: entra tal cual, y lo que usa de ULTRON y de Kotlin se queda con su nombre
+R8() { java -cp "$LIBS/r8.jar" "$@"; }
+JDK=$(dirname "$(dirname "$(readlink -f "$(command -v java)")")"); STD="$KOTLINC/lib/kotlin-stdlib.jar"
+(cd build/obj && zip -qr ../ultron.jar .)
+R8 com.android.tools.r8.tracereferences.TraceReferences --keep-rules --lib "$JDK" --lib "$FW" --target build/ultron.jar --target "$STD" --source app/hogar/hogar.dex --output build/hogar.pro
+R8 com.android.tools.r8.R8 --release --min-api 26 --no-data-resources --map-diagnostics info none --lib "$JDK" --lib "$FW" --classpath "$LIBS/annotation-1.3.0.jar" --classpath "$LIBS/jspecify.jar" \
+  --pg-conf build/ocr/reglas.pro --pg-conf build/pantallas.pro --pg-conf build/hogar.pro --pg-map-output build/mapa.txt --output build/dex \
+  build/ultron.jar build/aar/seguridad.jar "$STD" "$LIBS"/{tink,collection}.jar build/ocr/*.jar
+# build/mapa.txt traduce los errores del APK. No va al repo: quien lo tenga deshace la ofuscación.
+#   java -cp r8.jar com.android.tools.r8.retrace.Retrace mapa.txt error.txt
+cp app/hogar/hogar.dex "build/dex/classes$(($(ls build/dex/*.dex | wc -l) + 1)).dex"
 # build/lib: el motor del cerebro local (nativo/compila.sh) y el que lee fotos. En 32 bits no corren: libnada.so solo es para que Android deje instalar ULTRON.
 (cd build && zip -qj sin_firmar.apk dex/*.dex && zip -qr sin_firmar.apk lib)
 zipalign -f 4 build/sin_firmar.apk build/alineado.apk
-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass ultron123 -keypass ultron123 -alias ultron -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ULTRON" >/dev/null 2>&1
-apksigner sign --ks "$KS" --ks-pass pass:ultron123 --key-pass pass:ultron123 --out "${SALE:=ULTRON-Voz.apk}" build/alineado.apk
-rm -f "$SALE.idsig"
-apksigner verify "$SALE" && echo "APK listo: $SALE"
+# v2 y v3: con minSdk 26 la v1 no se usa
+rm -f "$SALE"
+apksigner sign --ks "$KS" --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_CLAVE --key-pass env:KS_CLAVE --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out build/firmado.apk build/alineado.apk
+rm -f build/firmado.apk.idsig
+SALIO=$(apksigner verify --print-certs build/firmado.apk 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+[ "$SALIO" = "$HUELLA" ] || { rm -f build/firmado.apk; alto "el APK no salió con la firma de Sergio. Se borró."; }
+if aapt dump badging build/firmado.apk | grep -q '^application-debuggable'; then rm -f build/firmado.apk; alto "el APK salió en modo de pruebas (debuggable). Se borró."; fi
+mv build/firmado.apk "$SALE"
+echo "APK listo: $SALE"

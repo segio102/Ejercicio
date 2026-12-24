@@ -2,6 +2,7 @@ package mx.ultron.voz
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -79,7 +80,8 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
         // Primera vez: "¿Qué quieres instalar?", luego el Manual, y al final el chat
         val antes = listOfNotNull(ManualActivity::class.java.takeIf { !Ajustes.manualVisto }, ModulosActivity::class.java.takeIf { !Ajustes.modulosVistos }).map { Intent(this, it) }
-        if (antes.isNotEmpty()) startActivities(antes.toTypedArray())
+        if (!Firma.original(this)) alterado()
+        else if (antes.isNotEmpty()) startActivities(antes.toTypedArray())
         else probar(intent)
         aviso.setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         btnEscucha.setOnClickListener {
@@ -98,6 +100,12 @@ class MainActivity : Activity() {
         pedirPermisos()
         Hogar.principal(this)
         Canva.principal(this)
+    }
+
+    /** Alguien cambió este APK y le puso otra firma. Las keys tampoco se usan (Llaves.kt). */
+    private fun alterado() {
+        AlertDialog.Builder(this).setTitle("Este Ultron fue modificado").setMessage("No es el original y podría robarte tu key. Bórralo y baja el original.").setCancelable(false)
+            .setPositiveButton("Bajar el original") { _, _ -> Actualiza.abrir(this, Actualiza.pagina); finishAffinity() }.setNegativeButton("Cerrar") { _, _ -> finishAffinity() }.show()
     }
 
     /** La primera vez pide micrófono, notificaciones y llamadas */

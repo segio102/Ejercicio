@@ -1,17 +1,12 @@
 package mx.ultron.voz
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
-import java.security.KeyStore
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
@@ -42,35 +37,23 @@ object GroqTurbo {
     private const val ARCHIVO = "ultron_groq"
     private var leida: String? = null                        // null = todavía no se lee
 
-    val key: String get() = leida ?: leer().also { leida = it }
+    val key: String get() = if (!Firma.original(Ajustes.ctx)) "" else leida ?: leer()?.also { leida = it } ?: ""
 
-    private fun leer(): String {
+    /** null = ahorita no se pudo leer */
+    private fun leer(): String? {
         // Nunca guardaste key: ni se abre el almacén
-        if (!File(Ajustes.ctx.dataDir, "shared_prefs/$ARCHIVO.xml").exists()) return ""
-        return try { caja()?.getString("key", "") ?: "" } catch (e: Exception) { Log.w("ULTRON", "No pude leer la key de Groq: ${e.javaClass.simpleName}"); "" }
-    }
-
-    private fun caja(): SharedPreferences? {
-        val c = Ajustes.ctx
-        fun abrir() = EncryptedSharedPreferences.create(c, ARCHIVO, MasterKey.Builder(c).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM)
-        repeat(2) { try { return abrir() } catch (e: Exception) { Log.w("ULTRON", "Almacén cifrado: ${e.javaClass.simpleName}") } }
-        // Android perdió la llave con que se cifró: lo de adentro ya no se puede leer. Se empieza limpio y pides la key otra vez.
-        return try {
-            c.deleteSharedPreferences(ARCHIVO)
-            KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(MasterKey.DEFAULT_MASTER_KEY_ALIAS)
-            abrir()
-        } catch (e: Exception) { Log.w("ULTRON", "Sin almacén cifrado: ${e.javaClass.simpleName}"); null }
+        if (!Llaves.existe(ARCHIVO)) return ""
+        return try { Llaves.caja(ARCHIVO)?.getString("key", "") } catch (e: Exception) { Log.w("ULTRON", "No pude leer la key de Groq: ${e.javaClass.simpleName}"); null }
     }
 
     /** null = guardada. Si no, por qué no. Nunca la guarda sin cifrar. */
     fun guardar(texto: String): String? {
+        if (!Firma.original(Ajustes.ctx)) return Llaves.MODIFICADO
         val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
         if (k.isEmpty()) return "Pega tu key primero."
         Llaves.deOtro(k, "Groq")?.let { return it }
         if (!k.matches(Regex("[A-Za-z0-9_-]{20,200}"))) return "El texto no parece una key de Groq. Cópiala completa."
-        val bien = try { caja()?.edit()?.putString("key", k)?.commit() == true } catch (e: Exception) { Log.w("ULTRON", "No guardé la key: ${e.javaClass.simpleName}"); false }
-        if (!bien) return "El celular no permitió guardarla cifrada. No se guardó."
+        if (!Llaves.poner(Llaves.caja(ARCHIVO, limpia = true), "key", k)) return "El celular no permitió guardarla cifrada. No se guardó."
         leida = k
         olvidarFallas()
         return null

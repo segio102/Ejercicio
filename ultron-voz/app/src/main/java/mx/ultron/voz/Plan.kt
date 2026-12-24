@@ -15,7 +15,7 @@ import javax.crypto.spec.PBEKeySpec
  * GRATIS y PRO (skill ultron-models). Solo hay dos planes.
  * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria. Los 3 cerebros Normales del cel, sí.
  * PRO: todo ilimitado, sin anuncios y al instante. Es gratis para quien mete SU key de Gemini y sirve (skill ultron-pro-por-key).
- * También se activa con el código de PRO: aquí solo está su huella, nunca el código.
+ * El código de PRO está dormido: solo cuenta con COBRAR_PRO. Aquí solo está su huella, nunca el código.
  * El silencio, las llamadas y el Anti-Robo no cuentan ni se frenan.
  */
 object Plan {
@@ -44,7 +44,8 @@ object Plan {
     private fun p() = Ajustes.ctx.getSharedPreferences("plan", Context.MODE_PRIVATE)
 
     // ================= PRO =================
-    val conCodigo: Boolean get() = p().getBoolean("pro", false)
+    /** Dormido mientras no se cobre: quien lo tenía puesto usa su key. No se le borra. */
+    val conCodigo: Boolean get() = COBRAR_PRO && p().getBoolean("pro", false)
     val pro: Boolean get() = conCodigo || porKey
     val nombre get() = if (pro) "PRO" else "GRATIS"
 
@@ -57,7 +58,7 @@ object Plan {
     }
     /** true = ya eres PRO. Tarda medio segundo a propósito: así no se puede adivinar probando. */
     fun activar(codigo: String): Boolean {
-        if (!esEl(codigo)) return false
+        if (!COBRAR_PRO || !esEl(codigo)) return false
         p().edit().putBoolean("pro", true).commit()
         Llaves.guardar(LLAVE, "codigo-pro:" + limpio(codigo))
         Skills.main.post { Historial.repintar() }
@@ -66,6 +67,9 @@ object Plan {
 
     // ================= PRO por tu key de Gemini =================
     // Se guarda la huella de la key que ya sirvió, nunca la key. Si la guardada es otra o ya no está, no hay PRO.
+    // La huella va cifrada junto a las keys (Llaves), con la llave de este cel: copiarla o escribirla a mano en los archivos no da PRO.
+    const val VALIDADA = "plan_validada"
+    private const val NINGUNA = "ninguna-validada"
     private class Vista(val key: String, val huella: String, val es: Boolean)
     private class Revision(val key: String, val sirve: Boolean, val hora: Long)
     @Volatile private var vista: Vista? = null
@@ -77,16 +81,21 @@ object Plan {
 
     /** ¿La key de Gemini guardada ahorita es la que ya se validó? Se pregunta a cada rato: la huella solo se saca una vez. */
     val porKey: Boolean get() {
-        val h = p().getString("key_huella", null) ?: return false
         val k = Llaves.de(Gemini.ID)
         if (k.isEmpty()) return false
+        val h = Llaves.de(VALIDADA).ifEmpty { mudar(k) }
         vista?.let { if (it.key == k && it.huella == h) return it.es }
         return (huella(k) == h).also { vista = Vista(k, h, it) }
     }
-    private fun huella(k: String): String {
-        val sal = p().getString("key_sal", null) ?: java.util.UUID.randomUUID().toString().also { p().edit().putString("key_sal", it).commit() }
-        return Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest("$sal|$k".toByteArray()), Base64.NO_WRAP)
+    private fun huella(k: String, sal: String = "ultron") = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest("$sal|$k".toByteArray()), Base64.NO_WRAP)
+    /** En la 7.6 la huella iba sin cifrar. Se pasa una sola vez y ya eres PRO sin revisar otra vez; después, esos archivos ya no cuentan. */
+    private fun mudar(k: String): String = synchronized(Llaves) {
+        Llaves.de(VALIDADA).ifEmpty {
+            val sal = p().getString("key_sal", null)
+            (if (sal != null && p().getString("key_huella", null) == huella(k, sal)) huella(k) else NINGUNA).also { validada(it) }
+        }
     }
+    private fun validada(h: String) { if (Llaves.aparte(VALIDADA, h)) p().edit().remove("key_huella").remove("key_sal").commit() }
     val keyMala: Boolean get() = ultima.let { it != null && !it.sirve && it.key == Llaves.de(Gemini.ID) }
     /** Hay key de Gemini y todavía no se sabe si sirve */
     val porRevisar: Boolean get() = !conCodigo && Gemini.hay && !porKey && !keyMala
@@ -100,7 +109,7 @@ object Plan {
         val r = Gemini.valida() ?: return null
         if (Llaves.de(Gemini.ID) != k) return null      // la cambiaste mientras tanto
         val era = pro
-        if (r) p().edit().putString("key_huella", huella(k)).commit() else p().edit().remove("key_huella").commit()
+        validada(if (r) huella(k) else NINGUNA)
         ultima = Revision(k, r, android.os.SystemClock.elapsedRealtime())
         if (r && !era) di("PRO activado: tu key de Gemini sirve.")
         cambio()
@@ -141,9 +150,9 @@ object Plan {
     private fun redes() = Ajustes.ctx.getSystemService(android.net.ConnectivityManager::class.java)
 
     /** Las llama Llaves. Aquí no se borra nada más: ni avance, ni cerebros, ni módulos. */
-    internal fun keyPuesta() { cambio(); Skills.main.post { revisarKey(Ajustes.ctx) } }
+    internal fun keyPuesta() { if (Llaves.de(VALIDADA).isEmpty()) validada(NINGUNA); cambio(); Skills.main.post { revisarKey(Ajustes.ctx) } }
     internal fun keyQuitada(eraPro: Boolean) {
-        p().edit().remove("key_huella").commit()
+        if (Llaves.de(VALIDADA).isNotEmpty()) validada(NINGUNA) else p().edit().remove("key_huella").remove("key_sal").commit()
         vista = null; ultima = null
         if (eraPro && !conCodigo) di("Quitaste tu key: volviste a GRATIS. No se borró nada.")
         cambio()
@@ -260,13 +269,19 @@ object Plan {
         // Pegaste tu key de Gemini en el chat: queda tapada y no se le manda a ningún cerebro. Solo se guarda si venía sola y no tenías otra.
         KEY_GEMINI.find(t)?.let {
             val resto = t.replace(KEY_GEMINI, " ").trim()
-            Historial.agregar("user", t.replace(KEY_GEMINI, "••••••••").replace(Regex("nvapi-[\\w-]+"), "••••••••"), local = true)
+            Historial.agregar("user", Llaves.tapar(t), local = true)
             Comandos.responder(when {
                 "nvapi-" in t || resto.split(Regex("\\s+")).size > 8 || Nvidia.haz(resto) -> "Tu mensaje trae una key y no se la paso a ninguna IA. Quítala y mándalo otra vez."
                 it.value == Llaves.de(Gemini.ID) -> if (porKey) "Esa key ya está guardada y tienes PRO." else { revisarKey(Ajustes.ctx); "Esa key ya está guardada. La estoy revisando." }
                 Gemini.hay -> "Ya tienes una key de Gemini. Para cambiarla, pégala en Ajustes, en KEYS."
-                else -> Llaves.guardar(Gemini.ID, it.value) ?: "Listo. Guardé tu key de Gemini. Si sirve, te doy PRO."
+                else -> Llaves.guardar(Gemini.ID, it.value) ?: run { Llaves.olvidaCopia(Ajustes.ctx, it.value); "Listo. Guardé tu key de Gemini. Si sirve, te doy PRO." }
             })
+            return true
+        }
+        // La de otro servicio: tampoco se queda escrita ni se le manda a nadie
+        if (Llaves.OTRAS.containsMatchIn(t)) {
+            Historial.agregar("user", Llaves.tapar(t), local = true)
+            Comandos.responder("Tu mensaje trae una key y no se la paso a ninguna IA. Para usarla, pégala en Ajustes, en KEYS.")
             return true
         }
         val l = posibles(c, t)
@@ -275,10 +290,11 @@ object Plan {
         if (conCodigo) { if (codigoParaServidor() !in l) return false; di("Ya tienes PRO: todo ilimitado."); return true }
         Historial.pensando = true
         Skills.hilo.execute {
-            val bien = l.any { activar(it) }
+            val bien = l.any { if (COBRAR_PRO) activar(it) else esEl(it) }
             Skills.main.post {
                 Historial.pensando = false
-                if (bien) di(LISTO_PRO + if (Modulos.faltaEscoger) " Escoge qué instalar en Ajustes, en Módulos." else "") else if (loDa(c, t)) di("Ese código no es.") else sigue()
+                if (!COBRAR_PRO && (bien || loDa(c, t))) di(if (pro) "Ya tienes PRO: todo ilimitado." else "El código de PRO ya no se usa. $MENSAJE_KEY.")
+                else if (bien) di(LISTO_PRO + if (Modulos.faltaEscoger) " Escoge qué instalar en Ajustes, en Módulos." else "") else if (loDa(c, t)) di("Ese código no es.") else sigue()
             }
         }
         return true

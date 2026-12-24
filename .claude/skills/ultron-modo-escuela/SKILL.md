@@ -19,9 +19,7 @@ Sale de Escuela V14.1 (`index.html` de la raíz, skill `exam-prep-secundaria`). 
 Es un módulo de "¿Qué quieres instalar?". No va dentro del APK.
 
 ## Para publicar un cambio de la página
-1. Correr `arma.py`.
-2. Commit y push del zip.
-3. Poner en `Escuela.kt` ese commit, el peso y la huella. Luego se compila el APK.
+Los pasos están en la skill `ultron-proteccion-robo`, en "Publicar uno": subir la versión, firmar, push, y poner commit y huella.
 
 ## GRATIS y PRO
 - **GRATIS:** lecciones y ejercicios, sin internet.

@@ -97,10 +97,10 @@ object Fotos {
     /** Van después de las que ya tenías: por la hora en que se tomaron si todas la traen; si no, como las escogiste. [enOrden] = la galería te las numeró 1, 2, 3: se respeta. */
     fun deGaleria(ctx: Context, us: List<Uri>, enOrden: Boolean = false, listo: (Int, String) -> Unit) {
         val caben = max(0, MAX - lista(ctx).size)
-        meter(ctx, min(us.size, caben), us.size > caben, listo, enOrden) { c, i -> copia(c, us[i]) }
+        meter(ctx, us.size, false, listo, enOrden, caben) { c, i -> copia(c, us[i]) }
     }
 
-    private fun meter(ctx: Context, n: Int, sobran: Boolean, listo: (Int, String) -> Unit, enOrden: Boolean = false, saca: (Context, Int) -> File) {
+    private fun meter(ctx: Context, n: Int, sobran: Boolean, listo: (Int, String) -> Unit, enOrden: Boolean = false, tope: Int = MAX, saca: (Context, Int) -> File) {
         val c = ctx.applicationContext
         val mio = turno
         enCurso.incrementAndGet()
@@ -110,6 +110,7 @@ object Fotos {
                 val hechas = ArrayList<Pair<String, File>>()
                 for (i in 0 until n) {
                     if (mio != turno) break
+                    if (hechas.size >= tope) { mas = true; break }      // las dañadas no quitan lugar
                     var cruda: File? = null
                     val chica = File(carpeta(c), "chica_${System.nanoTime()}")
                     try {

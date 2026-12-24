@@ -16,7 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy, PRO gratis con tu key de Gemini y dónde se pone el código de PRO. Aquí no se pide ninguna tarjeta. */
+/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy y PRO gratis con tu key de Gemini. El código de PRO está dormido: su lugar solo sale con COBRAR_PRO. Aquí no se pide ninguna tarjeta. */
 class PlanActivity : Activity() {
     private lateinit var caja: LinearLayout
     private val dp by lazy { resources.displayMetrics.density }
@@ -63,7 +63,7 @@ class PlanActivity : Activity() {
             Triple("Código", "No", "Sí"), Triple("Internet en vivo", "No", "Sí"), Triple("Fotos y archivos", "No", "Sí"), Triple("Se acuerda de la plática", "No", "Sí"),
             Triple("Voz", "Ultron", "Ultron, Gojo o la tuya"), Triple("Modo Escuela", "Lecciones y ejercicios", "También examen, refuerzo y resúmenes"),
             Triple("Precio", "$0", Plan.PRECIO))) if (a != "Precio" || Plan.COBRAR_PRO) fila(t, a, b, c)
-        if (Plan.conCodigo) return
+        if (!Plan.COBRAR_PRO || Plan.conCodigo) return
         val k = tarjeta()
         texto("¿Tienes código de PRO?", 18f, negritas = true, arriba = 0, en = k)
         val campo = EditText(this).apply {
@@ -85,7 +85,7 @@ class PlanActivity : Activity() {
                 }
             }
         }
-        if (Plan.COBRAR_PRO) texto("Comprar PRO (${Plan.PRECIO}) todavía no se puede: se activa cuando ULTRON esté en Play Store. Aquí nunca se pide una tarjeta.", 14f, "#AAAAAA", arriba = 14, en = k)
+        texto("Comprar PRO (${Plan.PRECIO}) todavía no se puede: se activa cuando ULTRON esté en Play Store. Aquí nunca se pide una tarjeta.", 14f, "#AAAAAA", arriba = 14, en = k)
     }
 
     /** PRO gratis con tu key. La key se pone en Ajustes, en KEYS: aquí no hay otro campo. */

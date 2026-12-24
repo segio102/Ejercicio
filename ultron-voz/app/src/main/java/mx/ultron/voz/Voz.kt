@@ -96,13 +96,15 @@ object Voz {
                 } catch (e: Exception) {
                     val red = sinInternet(e)
                     // Sin internet: reintenta Fish una sola vez
-                    if (red && intento == 0 && g == gen) { intento++; Log.w("ULTRON", "Fish sin internet, reintento: ${e.message}"); Thread.sleep(1200); continue }
-                    Log.e("ULTRON", "Fish falló", e)
+                    if (red && intento == 0 && g == gen) { intento++; Log.w("ULTRON", "Fish sin internet, reintento: ${e.javaClass.simpleName}"); Thread.sleep(1200); continue }
+                    // Sin lo demás que diga el error: podría traer la key
+                    val falla = e.message?.takeIf { it.startsWith("Voz Fish") }
+                    Log.e("ULTRON", "Fish falló: ${falla?.take(18) ?: e.javaClass.simpleName}")
                     main.post {
                         if (g != gen) return@post
                         // El texto ya está en el chat; nunca se queda callado: voz del celular
                         if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
-                        else if (!servidor) error(e.message ?: "Voz Fish: error desconocido.")
+                        else if (!servidor) error(falla ?: "Voz Fish: error desconocido.")
                         sistema(t, g, alTerminar)
                     }
                     return@execute
