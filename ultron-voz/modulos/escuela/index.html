@@ -839,7 +839,7 @@ function titulos(t){const o={ti:"",id:"",pu:[],pa:[],pr:[]},suelto=[];let k="";
 
 const resF=r=>({titulo:"",idea:"",puntos:[],palabras:[],preguntas:[],faltan:[],mat:"",g:"",q:"",...r});
 const nomF=r=>r.titulo||(r.mat?"Apunte de "+r.mat:"Mi apunte"),preF=r=>`${r.preguntas.length||""} pregunta${r.preguntas.length===1?"":"s"} para repasar`.trim();
-const resFHTML=r=>`<h1>${esc(nomF(r))}</h1><p class="sub">${esc(r.mat)} · ${esc(r.g)} de secundaria</p>${r.q?`<span class="quien">${esc(r.q)}</span>`:""}`;
+const resFHTML=r=>`<h1>${esc(nomF(r))}</h1><p class="sub">${esc(r.mat)} · ${esc(r.g)} de secundaria</p>${r.q?`<span class="quien">${esc(r.q)}</span><p class="tx small">Se puede equivocar: compáralo con tu apunte.</p>`:""}`;
 const cuerpoF=r=>`${r.idea?`<div class="card ai"><b>Idea principal</b><p class="tx big">${esc(r.idea)}</p></div>`:""}
   ${r.puntos.length?`<div class="card"><b>Puntos importantes</b><ul>${r.puntos.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
   ${r.palabras.length?`<div class="card"><b>Palabras difíciles</b>${r.palabras.map(w=>`<p class="tx"><b>${esc(w[0])}:</b> ${esc(w[1])}</p>`).join("")}</div>`:""}
