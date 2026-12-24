@@ -51,7 +51,7 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
-    <!-- Modo Entrenador: contar tus repeticiones con la cámara, dentro del cel. Se pide hasta que la usas. -->
+    <!-- Modo Entrenador: contar tus repeticiones con la cámara, dentro del cel. Modo Escuela: la foto de tu apunte. Se pide hasta que la usas. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
@@ -65,6 +65,8 @@
     <!-- Android 11+: para ver las apps que Ultron abre y los servicios de voz -->
     <queries>
         <intent><action android:name="android.speech.RecognitionService" /></intent>
+        <!-- Modo Escuela: la cámara, para la foto de tu apunte -->
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
         <package android:name="com.whatsapp" />
         <package android:name="com.google.android.youtube" />
         <package android:name="com.spotify.music" />
@@ -137,6 +139,12 @@
             android:launchMode="singleTop"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Le presta a la cámara un archivo temporal para la foto del apunte, solo mientras la toma -->
+        <provider
+            android:name=".FotosProvider"
+            android:authorities="mx.ultron.voz.fotos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- Panel CEREBRO y su descarga -->
         <activity

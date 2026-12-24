@@ -78,10 +78,21 @@ object Red {
 
     class Respuesta(val codigo: Int, val cuerpo: String, val espera: Long?)
 
+    /** Para parar una petición a medias: cancelaste y no tiene caso seguir gastando tus datos */
+    class Corte {
+        @Volatile private var c: HttpURLConnection? = null
+        @Volatile private var ya = false
+        internal fun va(x: HttpURLConnection?) { c = x; if (ya) x?.disconnect() }
+        fun cortar() { ya = true; val x = c; if (x != null) Skills.hilo.execute { try { x.disconnect() } catch (_: Exception) { } } }
+        val cortado get() = ya
+    }
+
     /** POST JSON con prisa: si no contesta pronto, mejor que siga el otro. No sigue redirecciones: la key no va a otro lado. */
-    fun postRapido(url: String, headers: Map<String, String>, json: String, espera: Int = 15000): Respuesta {
+    fun postRapido(url: String, headers: Map<String, String>, json: String, espera: Int = 15000, corte: Corte? = null): Respuesta {
         val c = abrir(url, "POST", headers)
         try {
+            corte?.va(c)
+            if (corte?.cortado == true) throw java.io.IOException("cancelado")
             c.connectTimeout = 6000
             c.readTimeout = espera
             c.instanceFollowRedirects = false
@@ -90,7 +101,7 @@ object Red {
             c.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
             val (code, b) = leer(c)
             return Respuesta(code, String(b, Charsets.UTF_8), c.getHeaderField("retry-after")?.toDoubleOrNull()?.let { Math.ceil(it).toLong() })
-        } finally { c.disconnect() }
+        } finally { corte?.va(null); c.disconnect() }
     }
 
     /**

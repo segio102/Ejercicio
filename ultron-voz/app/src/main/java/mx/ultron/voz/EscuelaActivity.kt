@@ -1,12 +1,21 @@
 package mx.ultron.voz
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.provider.MediaStore
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
@@ -32,17 +41,76 @@ class EscuelaActivity : Activity() {
         private const val INICIO = "https://$SITIO/escuela/index.html"
         const val FALTA = "Te falta instalar Escuela. Pícale Instalar."
         private const val ARCHIVO = 22
+        private const val CAMARA = 23
+        private const val GALERIA = 24
+        private const val PRESTAR = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        /** Lo que se dice de un jalón. Más largo, Fish tarda mucho en empezar. */
+        private const val PARTE = 500
+        /** La que está abierta ahorita: las fotos le avisan a ella, aunque Android la haya vuelto a crear */
+        private var viva: EscuelaActivity? = null
+        val abierta get() = viva != null
+        private val alEntrar = { n: Int, di: String -> viva?.entraron(n, di) ?: Unit }
+
+        /** En pedazos por oraciones. Cada renglón acaba en punto, para que no lea la lista de corrido. */
+        internal fun partes(t: String): List<String> {
+            val r = ArrayList<String>(); val s = StringBuilder()
+            fun corta() { if (s.isNotEmpty()) r.add(s.toString()); s.setLength(0) }
+            for (l in t.lines().map { it.trim() }.filter { it.isNotEmpty() }) for (o in (if (l.last() in ".!?…:;,") l else "$l.").split(Regex("(?<=[.!?…])(?<!^\\d{1,2}\\.)\\s+"))) {
+                var x = o
+                while (x.length > PARTE) {
+                    corta()
+                    val c = x.lastIndexOfAny(charArrayOf(',', ';', ':'), PARTE - 1).takeIf { it > PARTE / 3 } ?: x.lastIndexOf(' ', PARTE - 1).takeIf { it > 0 } ?: (PARTE - 1)
+                    r.add(x.take(c + 1).trim()); x = x.drop(c + 1).trim()
+                }
+                if (s.length + x.length + 1 > PARTE) corta()
+                if (x.isNotEmpty()) { if (s.isNotEmpty()) s.append(' '); s.append(x) }
+            }
+            corta()
+            return r.filter { Voz.limpiar(it).any { c -> c.isLetterOrDigit() } }
+        }
     }
 
     private lateinit var web: WebView
+    private lateinit var marco: FrameLayout
+    /** La página ya cargó. Lo que le toque saber antes de eso espera en [cola]. */
+    private var cargada = false
+    private val cola = ArrayList<String>()
+    /** El archivo donde la cámara está guardando la foto */
+    private var toma: String? = null
+    /** Estás en la cámara o en la galería */
+    private var fuera = false
+    private var toque = 0L
+    /** Cambia cuando hay que callarse: lo que faltaba por leer ya no sigue */
+    private var lectura = 0
     private var pideArchivo: ValueCallback<Array<Uri>>? = null
 
-    @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Ajustes.init(this)
         if (!Escuela.instalado(this)) { aviso(FALTA); startActivity(Intent(this, ModulosActivity::class.java)); finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)      // a media lección no se apaga
+        // Al abrir no queda ninguna foto de antes. Si Android cerró la app con la cámara abierta, sí se conservan.
+        if (b == null) Fotos.limpiar(this) else { toma = b.getString("toma"); Fotos.restos(this, toma) }
+        viva = this
+        marco = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0A0000")) }
+        setContentView(marco)
+        ponPagina(b)
+        if (b == null) ofrecerNueva()
+    }
+    /** Hay una Escuela más nueva: tú decides. Mientras, sirve la que tienes. */
+    private fun ofrecerNueva() {
+        if (!Escuela.hayNuevo(this) || Escuela.bajando || !hayInternet(this)) return
+        AlertDialog.Builder(this).setTitle("Hay Escuela nueva").setMessage("Trae mejoras y arreglos. Pesa ${Escuela.bytes / 1000} KB y tu avance se queda.")
+            .setPositiveButton("Actualizar") { _, _ -> Escuela.instalar(this) { bien ->
+                aviso(if (bien) "Escuela quedó actualizada." else Escuela.falla.ifEmpty { "Descarga cancelada." })
+                if (bien && !isFinishing && !isDestroyed) ponPagina(null)
+            } }.setNegativeButton("Después", null).show()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
+    private fun ponPagina(b: Bundle?) {
+        cargada = false
+        if (::web.isInitialized) { marco.removeView(web); web.destroy() }
         web = WebView(this).apply {
             setBackgroundColor(Color.parseColor("#0A0000"))
             settings.javaScriptEnabled = true
@@ -54,21 +122,26 @@ class EscuelaActivity : Activity() {
             webViewClient = cliente
             webChromeClient = chrome
         }
-        setContentView(FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0A0000")); addView(web, FrameLayout.LayoutParams(-1, -1)) })
+        marco.addView(web, FrameLayout.LayoutParams(-1, -1))
         if (b == null || web.restoreState(b) == null) web.loadUrl(INICIO)
     }
 
-    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (::web.isInitialized) web.saveState(o) }
+    override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); if (::web.isInitialized) web.saveState(o); toma?.let { o.putString("toma", it) } }
     override fun onResume() {
         super.onResume(); Sistema.appVisible = true
         if (::web.isInitialized) { web.onResume(); web.evaluateJavascript("window.ultronCambio&&ultronCambio()", null) }      // pudo cambiar PRO, el internet o el cerebro
     }
     override fun onPause() {
         Sistema.appVisible = false
-        if (::web.isInitialized) { Voz.parar(); if (isFinishing) EscuelaIA.callar(); web.onPause() }
+        if (::web.isInitialized) { callar(); if (isFinishing) { EscuelaIA.callar(); Fotos.limpiar(this) }; web.onPause() }
         super.onPause()
     }
-    override fun onDestroy() { if (::web.isInitialized) { (web.parent as? FrameLayout)?.removeView(web); web.destroy() }; super.onDestroy() }
+    override fun onDestroy() {
+        // Si ya abriste Escuela otra vez, las fotos son de la nueva
+        if (viva === this) { viva = null; if (isFinishing) Fotos.limpiar(this) }
+        if (::web.isInitialized) { (web.parent as? FrameLayout)?.removeView(web); web.destroy() }
+        super.onDestroy()
+    }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
@@ -77,8 +150,10 @@ class EscuelaActivity : Activity() {
     }
 
     private val cliente = object : WebViewClient() {
-        // Android cerró la página por falta de memoria: se cierra ella y no ULTRON
-        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { aviso("Se acabó la memoria del cel. Ábrelo otra vez: tu avance está guardado."); finish(); return true }
+        override fun onPageStarted(v: WebView, url: String?, icono: Bitmap?) { if (v === web) cargada = false }
+        override fun onPageFinished(v: WebView, url: String?) { if (v === web) { cargada = true; cola.forEach { v.evaluateJavascript(it, null) }; cola.clear() } }
+        // Android cerró la página por falta de memoria: se cierra ella y no ULTRON. Si estás en la cámara se vuelve a cargar, para no perder la foto.
+        override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean { if (fuera && !isFinishing && !isDestroyed) { if (v === web) ponPagina(null); return true }; aviso("Se acabó la memoria del cel. Ábrelo otra vez: tu avance está guardado."); finish(); return true }
         private fun nada() = WebResourceResponse("text/plain", "utf-8", 404, "No esta", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse? {
             if (r.url.host != SITIO) return if (r.url.scheme in listOf("http", "https")) nada() else null      // la página no sale a internet
@@ -114,10 +189,104 @@ class EscuelaActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == CAMARA) { fuera = false; volvioCamara(resultCode == RESULT_OK); return }
+        if (requestCode == GALERIA) { fuera = false; if (resultCode == RESULT_OK && data != null) volvioGaleria(data); return }
         if (requestCode != ARCHIVO) return
         pideArchivo?.onReceiveValue(data?.data?.takeIf { resultCode == RESULT_OK }?.let { arrayOf(it) })
         pideArchivo = null
     }
+
+    // ================= 📷 Foto de mi apunte =================
+    private fun puedoFoto(): Boolean {
+        val ya = SystemClock.elapsedRealtime()
+        if (isFinishing || isDestroyed || ya - toque < 1000) return false      // dos toques seguidos abren una sola cámara
+        toque = ya
+        if (Fotos.lista(this).size >= Fotos.MAX) { fotoAviso("Ya tienes ${Fotos.MAX} fotos, es el máximo. Quita una para poner otra."); return false }
+        return true
+    }
+    private fun tomar() {
+        if (!puedoFoto()) return
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) abrirCamara()
+        else requestPermissions(arrayOf(Manifest.permission.CAMERA), CAMARA)
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != CAMARA || grantResults.isEmpty()) return
+        if (grantResults[0] == PackageManager.PERMISSION_GRANTED) abrirCamara() else fotoAviso("Sin permiso de cámara no puedo tomarla. Puedes elegirla de la galería.")
+    }
+    @Suppress("DEPRECATION")
+    private fun abrirCamara() {
+        toma?.let { Fotos.toma(this, it)?.delete() }
+        val n = Fotos.nuevaToma(this)
+        toma = n
+        if (n == null) { fotoAviso("No hay espacio en tu cel para la foto."); return }
+        val u = Fotos.uri(n)
+        val i = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u).addFlags(PRESTAR)
+        i.clipData = ClipData.newRawUri("", u)
+        try { startActivityForResult(i, CAMARA); fuera = true }
+        catch (_: Exception) { Fotos.toma(this, n)?.delete(); toma = null; fotoAviso("No pude abrir la cámara. Elige la foto de la galería.") }
+    }
+    private fun volvioCamara(bien: Boolean) {
+        val n = toma ?: return
+        toma = null
+        revokeUriPermission(Fotos.uri(n), PRESTAR)
+        val f = Fotos.toma(this, n)
+        if (bien && f != null && f.length() > 0) { Fotos.deCamara(this, n, alEntrar); return }
+        f?.delete()
+        if (bien) fotoAviso("La cámara no guardó la foto. Tómala otra vez o elígela de la galería.")
+    }
+
+    @Suppress("DEPRECATION")
+    private fun elegir() {
+        if (!puedoFoto()) return
+        val caben = Fotos.MAX - Fotos.lista(this).size
+        if (Build.VERSION.SDK_INT >= 33) try {
+            val i = Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*")
+            val n = minOf(caben, MediaStore.getPickImagesMaxLimit())
+            if (n > 1) i.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, n).putExtra("android.provider.extra.PICK_IMAGES_IN_ORDER", true)      // con 1, el máximo no se manda: Android lo rechaza
+            startActivityForResult(i, GALERIA); fuera = true
+            return
+        } catch (_: ActivityNotFoundException) { }
+        try {
+            startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, caben > 1), GALERIA); fuera = true
+        } catch (_: ActivityNotFoundException) { fotoAviso("No encontré tu galería.") }
+    }
+    private fun volvioGaleria(d: Intent) {
+        val us = (d.clipData?.let { c -> (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } }?.ifEmpty { null } ?: listOfNotNull(d.data)).filter { it.scheme == "content" }.distinct()
+        if (us.isEmpty()) fotoAviso("Esa foto no se pudo abrir. Prueba con otra.") else Fotos.deGaleria(this, us, Build.VERSION.SDK_INT >= 35 && us.size > 1, alEntrar)      // antes de Android 15 la galería no las numera
+    }
+
+    private fun entraron(n: Int, di: String) { if (n > 0) fotosAhora(n); if (di.isNotEmpty()) fotoAviso(di) }
+    private fun fotosAhora(n: Int) = aPagina("ultronFotos", "JSON.parse(UltronApp.fotos()),$n")
+    private fun fotoAviso(t: String) = aPagina("ultronFotoAviso", JSONObject.quote(t))
+    /** Si la página todavía está cargando, le llega en cuanto acabe */
+    private fun aPagina(f: String, datos: String) {
+        if (isDestroyed || !::web.isInitialized) return
+        val js = "(function v(n){window.$f?$f($datos):n&&setTimeout(v,200,n-1)})(50)"
+        if (cargada) web.evaluateJavascript(js, null) else cola.add(js)
+    }
+
+    private fun resumir(id: Int, ids: String, sistema: String, preguntaGemini: String, preguntaLocal: String) {
+        if (isFinishing || isDestroyed) return
+        val pide = ids.split(",").mapNotNull { it.trim().toIntOrNull() }.distinct().take(Fotos.MAX)
+        val fs = pide.mapNotNull { Fotos.archivo(this, it) }
+        if (!Plan.pro || pide.isEmpty()) { contesta(id, "", ""); return }
+        // Android limpió la carpeta temporal: con una menos, los números de página ya no serían los tuyos
+        if (fs.size < pide.size) { contesta(id, "", ""); fotosAhora(0); fotoAviso("Se perdió una foto. Tómala otra vez."); return }
+        fun js(t: String) { if (!isDestroyed) web.evaluateJavascript(t, null) }
+        EscuelaIA.fotos(applicationContext, fs, sistema, preguntaGemini, preguntaLocal,
+            paso = { js("window.ultronPaso&&ultronPaso($id,${JSONObject.quote(it)})") },
+            mala = { js("window.ultronFotoMala&&ultronFotoMala($id,[${it.joinToString(",")}])") },
+            listo = { quien, texto -> contesta(id, quien, texto) })
+    }
+
+    // ================= Leer todo en voz alta =================
+    private fun leer(l: List<String>, i: Int, mio: Int) {
+        if (mio != lectura) return
+        if (i < l.size && Sistema.appVisible) Voz.decir(l[i]) { leer(l, i + 1, mio) }
+        else if (!isDestroyed) web.evaluateJavascript("window.ultronVozFin&&ultronVozFin()", null)
+    }
+    private fun callar() { lectura++; Voz.parar() }
 
     private fun aviso(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
 
@@ -130,8 +299,20 @@ class EscuelaActivity : Activity() {
             val archivo = try { if (base64.isEmpty()) null else Base64.decode(base64, Base64.DEFAULT) } catch (_: IllegalArgumentException) { runOnUiThread { contesta(id, "", "") }; return }
             runOnUiThread { if (!isFinishing && !isDestroyed) EscuelaIA.pedir(applicationContext, sistema, pregunta, archivo, mime) { quien, texto -> contesta(id, quien, texto) } }
         }
-        @JavascriptInterface fun decir(t: String) = runOnUiThread { if (Sistema.appVisible && t.isNotBlank()) Voz.decir(t.take(600)) }
-        @JavascriptInterface fun callar() = runOnUiThread { Voz.parar() }
+        @JavascriptInterface fun decir(t: String) = runOnUiThread { if (Sistema.appVisible && t.isNotBlank()) { lectura++; Voz.decir(t.take(600)) } }
+        /** Todo el texto, en partes. Se corta con callar() o al salir. */
+        @JavascriptInterface fun decirLargo(t: String) { val l = partes(t); runOnUiThread { if (Sistema.appVisible && l.isNotEmpty()) leer(l, 0, ++lectura) } }
+        @JavascriptInterface fun callar() = runOnUiThread { this@EscuelaActivity.callar() }
+        @JavascriptInterface fun copiar(t: String): Boolean = try { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Resumen", t)); true } catch (_: Exception) { false }
+
+        // Fotos del apunte
+        @JavascriptInterface fun fotoTomar() = runOnUiThread { tomar() }
+        @JavascriptInterface fun fotoGaleria() = runOnUiThread { elegir() }
+        @JavascriptInterface fun fotos() = Fotos.lista(applicationContext).joinToString(",", "[", "]") { "{\"id\":$it}" }
+        @JavascriptInterface fun fotoVer(id: Int) = Fotos.miniatura(applicationContext, id)
+        @JavascriptInterface fun fotoQuitar(id: Int) = Fotos.quitar(applicationContext, id)
+        @JavascriptInterface fun fotosLimpiar() = Fotos.limpiar(applicationContext)
+        @JavascriptInterface fun fotosResumen(idPet: Int, ids: String, sistema: String, preguntaGemini: String, preguntaLocal: String) = runOnUiThread { resumir(idPet, ids, sistema, preguntaGemini, preguntaLocal) }
         /** Le picaste Cancelar: que deje de pensar */
         @JavascriptInterface fun pararIA() = runOnUiThread { EscuelaIA.callar() }
         @JavascriptInterface fun abrirPlan() = runOnUiThread { Plan.abrir(this@EscuelaActivity) }

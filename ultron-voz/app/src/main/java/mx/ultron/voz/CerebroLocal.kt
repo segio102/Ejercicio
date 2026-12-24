@@ -199,16 +199,17 @@ object CerebroLocal {
 
     /**
      * Para Escuela: con su propio [sistema], sin la plática y sin escribir nada en el chat. En el hilo principal, y ahí contesta siempre, una sola vez: null = no pudo o se canceló.
+     * [corto]: el texto no cupo y se le quitó algo de en medio.
      * Si el chat está pensando, espera a que acabe. Si el chat pregunta, el chat va primero y esta se cancela.
      */
-    fun preguntarAparte(ctx: Context, sistema: String, pregunta: String, maximo: Int = 700, listo: (String?) -> Unit) {
+    fun preguntarAparte(ctx: Context, sistema: String, pregunta: String, maximo: Int = 700, corto: () -> Unit = {}, listo: (String?) -> Unit) {
         val c = ctx.applicationContext
         callarAparte()
         val mio = turnoAparte
         aparte = listo
         main.removeCallbacks(dormirR)
         hilo.execute {
-            val r = despierto(c) { if (mio == turnoAparte) pensar(c, emptyList(), pregunta, false, { mio == turnoAparte }, sistema, maximo) else null }
+            val r = despierto(c) { if (mio == turnoAparte) pensar(c, emptyList(), pregunta, false, { mio == turnoAparte }, sistema, maximo, corto) else null }
             main.post {
                 if (mio != turnoAparte) return@post      // ya se le contestó al cancelar
                 aparte = null
@@ -227,13 +228,13 @@ object CerebroLocal {
     }
 
     /** [vale] = todavía la quieres. Con [sistema] es de Escuela: no pinta en el chat y sale tal cual, aunque se corte. */
-    private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, vale: () -> Boolean, sistema: String? = null, maximo: Int = if (codigo) 1400 else 450): String? {
+    private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, vale: () -> Boolean, sistema: String? = null, maximo: Int = if (codigo) 1400 else 450, corto: () -> Unit = {}): String? {
         if (caliente(c) || !prender(c, enUso(c) ?: return null)) return null
         val cabe = CONTEXTO - maximo - 16
         var texto = armar(platica, manda, codigo, sistema).toByteArray()
         if (sistema != null) {      // si no cabe, se quita de en medio: al principio va el tema y al final el formato
             var m = manda
-            while (Llama.cuenta(h, texto) > cabe && m.length > 1000) { m = sinMedio(m, m.length * 3 / 4); texto = armar(platica, m, codigo, sistema).toByteArray() }
+            while (Llama.cuenta(h, texto) > cabe && m.length > 1000) { corto(); m = sinMedio(m, m.length * 3 / 4); texto = armar(platica, m, codigo, sistema).toByteArray() }
         } else if (Llama.cuenta(h, texto) > cabe) texto = armar(emptyList(), manda, codigo).toByteArray()
         if (Llama.cuenta(h, texto) > cabe) return null      // no le cabe
         val sb = ByteArrayOutputStream()

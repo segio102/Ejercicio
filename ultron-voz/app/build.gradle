@@ -12,8 +12,8 @@ android {
         applicationId 'mx.ultron.voz'
         minSdk 26
         targetSdk 34
-        versionCode 52
-        versionName '7.5'
+        versionCode 53
+        versionName '7.6'
     }
 
     buildTypes {
@@ -32,4 +32,6 @@ android {
 dependencies {
     // EncryptedSharedPreferences: las keys se guardan cifradas
     implementation 'androidx.security:security-crypto:1.1.0'
+    // Leer fotos sin internet (Ocr.kt). build-local.sh además le quita el envío de estadísticas a Google
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
 }

@@ -16,6 +16,9 @@ object Gemini {
     /** Los tres tienen versión gratis (Carbon y Neon no). Cada uno con su cuota: si se acaba la de uno, sigue el otro. */
     private val MODELOS = listOf("gemini-helium", "gemini-4-hydrogen", "gemini-3.5-flash-lite")
 
+    /** Google acepta 20 MB por pedido, ya con las fotos en base64. Se deja espacio para el texto. */
+    private const val FOTOS_MAX = 18_000_000L
+
     val hay get() = Llaves.de(ID).isNotEmpty()
 
     class NoPudo(val dicho: String) : Exception(dicho)
@@ -24,21 +27,30 @@ object Gemini {
 
     private fun parte(rol: String, t: String) = JSONObject().put("role", rol).put("parts", JSONArray().put(JSONObject().put("text", t)))
 
-    /** Fuera del hilo principal. [platica] = lo último: lo que dijiste y lo que se te contestó. */
-    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null, tipoFoto: String = "image/jpeg"): Dicho {
+    private fun imagen(b: ByteArray, tipo: String) = JSONObject().put("inline_data", JSONObject().put("mime_type", tipo).put("data", Base64.encodeToString(b, Base64.NO_WRAP)))
+
+    /** Fuera del hilo principal. [platica] = lo último: lo que dijiste y lo que se te contestó. [fotos] = varias páginas en jpeg, en orden. */
+    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null, tipoFoto: String = "image/jpeg", fotos: List<ByteArray> = emptyList(), corte: Red.Corte? = null): Dicho {
         val k = Llaves.de(ID)
+        val pesan = fotos.sumOf { (it.size + 2L) / 3 * 4 }
+        if (pesan > FOTOS_MAX) throw NoPudo("las fotos pesan demasiado")
         val l = JSONArray()
         for ((yo, el) in platica) l.put(parte("user", yo)).put(parte("model", el))
         l.put(parte("user", pregunta).apply {
-            if (foto != null) getJSONArray("parts").put(JSONObject().put("inline_data", JSONObject().put("mime_type", tipoFoto).put("data", Base64.encodeToString(foto, Base64.NO_WRAP))))
+            val partes = getJSONArray("parts")
+            if (foto != null) partes.put(imagen(foto, tipoFoto))
+            fotos.forEachIndexed { i, b -> partes.put(JSONObject().put("text", "Página ${i + 1}:")).put(imagen(b, "image/jpeg")) }
         })
         val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistema)))).put("contents", l)
             // Lo que piensa también cuenta en el máximo
-            .put("generationConfig", JSONObject().put("maxOutputTokens", maximo).put("thinkingConfig", JSONObject().put("thinkingLevel", "low"))).toString()
+            .put("generationConfig", JSONObject().put("maxOutputTokens", maximo).put("thinkingConfig", JSONObject().put("thinkingLevel", "low")).apply { if (fotos.isNotEmpty()) put("responseMimeType", "application/json") }).toString()
+        // Con datos lentos, las fotos tardan en subir: un segundo más por cada 50 KB
+        val normal = if (maximo > 6000) 90_000 else 40_000
+        val espera = if (fotos.isEmpty()) normal else minOf(normal + pesan / 50, 120_000L).toInt()
         var dicho = "Gemini no respondió correctamente"
         for (m in MODELOS) {
             if (!sigue()) throw NoPudo("lo cancelaste")
-            val r = try { Red.postRapido("$DIRECCION$m:generateContent", mapOf("x-goog-api-key" to k), json, if (maximo > 6000) 90_000 else 40_000) }
+            val r = try { Red.postRapido("$DIRECCION$m:generateContent", mapOf("x-goog-api-key" to k), json, espera, corte) }
                 catch (e: Exception) { Log.w("ULTRON", "Gemini sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Gemini") }      // sin el mensaje: podría traer la key
             if (r.codigo in 200..299) {
                 val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { JSONObject() }

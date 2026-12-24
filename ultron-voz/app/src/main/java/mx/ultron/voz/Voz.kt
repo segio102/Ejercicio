@@ -78,7 +78,7 @@ object Voz {
         }
         val codigo = Ajustes.codigoFish
         val fija = esFija(t)
-        Log.d("ULTRON", "Hablando: $t")
+        Log.d("ULTRON", "Hablando: ${t.length} letras")
         borrarAudiosViejos()
         estado(true)   // silencio mientras llega el audio nuevo: nunca se toca el anterior
         hilo.execute {

@@ -141,6 +141,7 @@ class MainActivity : Activity() {
         Avisos.alAbrir()
         Nvidia.alAbrir()      // lo que quedó en pausa sin internet
         Limpieza.alAbrir(this)
+        if (!EscuelaActivity.abierta) Skills.hilo.execute { Fotos.viejas(applicationContext) }
         BajaCerebro.retomar(this)
         CerebroLocal.alEscribir = { pintarParcial() }
         Hogar.alAbrir(this)
