@@ -226,7 +226,7 @@ index c59ecbf..68237d9 100644
      private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, vale: () -> Boolean, sistema: String? = null, maximo: Int = if (codigo) 1400 else 450, corto: () -> Unit = {}): String? {
          if (caliente(c) || !prender(c, enUso(c) ?: return null)) return null
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Escuela.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Escuela.kt
-index 93c1c95..2721575 100644
+index 93c1c95..83d6069 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Escuela.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Escuela.kt
 @@ -1,8 +1,8 @@
@@ -239,8 +239,8 @@ index 93c1c95..2721575 100644
   */
 -object Escuela : Paquete("escuela", 4, 53_341L, "945b0f4f2966a7f81bafa42c435fdee5271eefb08da20541732cde536a356a8e", 500_000L,
 -    "569542b9dc471262683d5c11976ad4f16e08ed01adde3af6c33430521cfa1e95", "4593e31e781c6799b8223945c525ce2bfa6f2869d9324d68027d296700b80eb9", "d0fb1a8c5391135293d4d7a541aef0b9b52ea906ce9366c3c65e66772d474342")
-+object Escuela : Paquete("escuela", 5, 117_843L, "38ab27eb64cd885e18b21a64b36a95822ab72892b1f76744a5a2a2f5a5089ae8", 500_000L,
-+    "945b0f4f2966a7f81bafa42c435fdee5271eefb08da20541732cde536a356a8e", "569542b9dc471262683d5c11976ad4f16e08ed01adde3af6c33430521cfa1e95", "4593e31e781c6799b8223945c525ce2bfa6f2869d9324d68027d296700b80eb9", "d0fb1a8c5391135293d4d7a541aef0b9b52ea906ce9366c3c65e66772d474342")
++object Escuela : Paquete("escuela", 6, 117_849L, "ff0b1a381ffad72c713fc299a546197ca9ae235dd664455e24076988da76a58d", 500_000L,
++    "38ab27eb64cd885e18b21a64b36a95822ab72892b1f76744a5a2a2f5a5089ae8", "945b0f4f2966a7f81bafa42c435fdee5271eefb08da20541732cde536a356a8e", "569542b9dc471262683d5c11976ad4f16e08ed01adde3af6c33430521cfa1e95", "4593e31e781c6799b8223945c525ce2bfa6f2869d9324d68027d296700b80eb9", "d0fb1a8c5391135293d4d7a541aef0b9b52ea906ce9366c3c65e66772d474342")
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuelaActivity.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/EscuelaActivity.kt
 index 9725c0e..b3a6dba 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/EscuelaActivity.kt
@@ -881,18 +881,28 @@ index 5b5d961..3bd18b9 100644
      private val TOMA = Regex("toma_\\d{1,19}\\.jpg")
      private val FECHA = Regex("[12]\\d{3}:\\d\\d:\\d\\d \\d\\d:\\d\\d:\\d\\d")
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Fuercitas.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Fuercitas.kt
-index 62424c6..c474611 100644
+index 62424c6..869d52a 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Fuercitas.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Fuercitas.kt
-@@ -28,7 +28,7 @@ object Fuercitas : Paquete("fuercitas", 1, 8_015_306L, "4eff47ad5185974b6962da43
+@@ -28,15 +28,15 @@ object Fuercitas : Paquete("fuercitas", 1, 8_015_306L, "4eff47ad5185974b6962da43
  open class Paquete(private val id: String, private val version: Int, @JvmField var bytes: Long, @JvmField var sha256: String, private val abierto: Long, private vararg val viejas: String) {
      companion object {
          /** AL PUBLICAR MÓDULOS: el commit de GitHub (los 40 caracteres) donde ya están los .zip con sus .firma. Es uno solo para todos. */
 -        const val COMMIT = "b2b4458b07acd83b2c33dbc506d51e7eddfb7e86"
-+        const val COMMIT = "24e464eb165d71c96fba29090ac73b7f1ea964cd"
++        const val COMMIT = "021011f8089f5924527828e51e587c3c1f668054"
          /** SOLO PRUEBAS: "http://127.0.0.1:puerto", para bajar de un servidor de mentiras. En la app siempre es null. */
          @JvmField var sitioPrueba: String? = null
          const val MODIFICADO = "Este módulo fue modificado. No se instaló."
+         const val CAMBIO = "Este módulo fue modificado. Instálalo otra vez."
+         const val INCOMPLETO = "Llegó incompleto. Intenta de nuevo."
+         const val SOLO_OFICIAL = "Los módulos solo se bajan de la página oficial de Ultron."
+-        /** Lo que corre dentro de la página */
+-        private val CORRE = Regex("\\.(html?|m?js|wasm|svg)$", RegexOption.IGNORE_CASE)
++        /** Lo que corre dentro de la página, y las lecciones */
++        private val CORRE = Regex("\\.(html?|m?js|json|wasm|svg)$", RegexOption.IGNORE_CASE)
+     }
+     private class NoEntra(val dice: String) : IOException(dice)
+ 
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Gemini.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Gemini.kt
 index 6dc8c66..774d76c 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Gemini.kt
@@ -1702,17 +1712,79 @@ index 53fc9cf..729d87c 100644
      private fun aKeys() = startActivity(android.content.Intent(this, AjustesActivity::class.java).putExtra("ir", "keys"))
  
 diff --git a/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt b/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
-index b256bb5..c60ed99 100644
+index b256bb5..1e10717 100644
 --- a/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
 +++ b/ultron-voz/app/src/main/java/mx/ultron/voz/Voz.kt
-@@ -203,6 +203,7 @@ object Voz {
+@@ -203,7 +203,9 @@ object Voz {
                      ttsListo = st == TextToSpeech.SUCCESS
                      val m = tts
                      if (!ttsListo || m == null) {
 +                        tts = null; try { m?.shutdown() } catch (_: Exception) { }      // no arrancó: la próxima vez se intenta de cero, sin quedarse esperándola
                          error("Voz del celular no disponible.")
++                        if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, "Tu cel no tiene voz instalada.", android.widget.Toast.LENGTH_LONG).show()
                          if (g == gen) { estado(false); alTerminar?.invoke() }
                          if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)
+                         return@post
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher.png b/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher.png
+new file mode 100644
+index 0000000..cc07363
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher_foreground.png b/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher_foreground.png
+new file mode 100644
+index 0000000..672a71f
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher_foreground.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher_round.png b/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher_round.png
+new file mode 100644
+index 0000000..c7fa2a9
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-hdpi/ic_launcher_round.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher.png b/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher.png
+new file mode 100644
+index 0000000..7bd914d
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher_foreground.png b/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher_foreground.png
+new file mode 100644
+index 0000000..0b41c5e
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher_foreground.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher_round.png b/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher_round.png
+new file mode 100644
+index 0000000..b8a7a5b
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-mdpi/ic_launcher_round.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher.png b/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher.png
+new file mode 100644
+index 0000000..c89af3c
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher_foreground.png b/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher_foreground.png
+new file mode 100644
+index 0000000..0ebd4af
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher_foreground.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher_round.png b/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher_round.png
+new file mode 100644
+index 0000000..9c7a147
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xhdpi/ic_launcher_round.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher.png b/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher.png
+new file mode 100644
+index 0000000..f0c78c5
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher_foreground.png b/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher_foreground.png
+new file mode 100644
+index 0000000..d77f68d
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher_foreground.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher_round.png b/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher_round.png
+new file mode 100644
+index 0000000..7ce08b5
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xxhdpi/ic_launcher_round.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher.png b/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher.png
+new file mode 100644
+index 0000000..db761ab
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher_foreground.png b/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher_foreground.png
+new file mode 100644
+index 0000000..4288c3d
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher_foreground.png differ
+diff --git a/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher_round.png b/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher_round.png
+new file mode 100644
+index 0000000..29e6a48
+Binary files /dev/null and b/ultron-voz/app/src/prueba/res/mipmap-xxxhdpi/ic_launcher_round.png differ
 diff --git a/ultron-voz/app/src/prueba/res/values/strings.xml b/ultron-voz/app/src/prueba/res/values/strings.xml
 new file mode 100644
 index 0000000..958f5db
@@ -1771,7 +1843,7 @@ index 5bbf48c..996fdb5 100755
  mv build/firmado.apk "$SALE"
  echo "APK listo: $SALE"
 diff --git a/ultron-voz/modulos/arma.py b/ultron-voz/modulos/arma.py
-index 2b1c701..552c456 100644
+index 2b1c701..7b9d714 100644
 --- a/ultron-voz/modulos/arma.py
 +++ b/ultron-voz/modulos/arma.py
 @@ -8,7 +8,7 @@ import base64, hashlib, os, re, ssl, subprocess, sys, tempfile, threading, zipfi
@@ -1779,7 +1851,7 @@ index 2b1c701..552c456 100644
  MODULOS = {      # módulo: versión
      'fuercitas': 1,
 -    'escuela': 4,
-+    'escuela': 5,
++    'escuela': 6,
  }
  HUELLA = 'e888b57044c7f5efb59bd6aeb8c5e27de004d7e52bf75321e2f17e03f153d5ed'      # el certificado de Sergio
  aqui = os.path.dirname(os.path.abspath(__file__))
@@ -3990,7 +4062,7 @@ index 0000000..85a039f
 +}
 \ No newline at end of file
 diff --git a/ultron-voz/modulos/escuela/index.html b/ultron-voz/modulos/escuela/index.html
-index ac1697d..4826dfb 100644
+index ac1697d..013b413 100644
 --- a/ultron-voz/modulos/escuela/index.html
 +++ b/ultron-voz/modulos/escuela/index.html
 @@ -6,7 +6,7 @@
@@ -4577,7 +4649,7 @@ index ac1697d..4826dfb 100644
 +
 +// ---------- Mini examen ----------
 +// x = {id, h: huella de sus preguntas, o: orden de las opciones, a: lo que contestaste, k: en cuál vas, s: la que tienes marcada, n: calificación al acabar}
-+const huellaX=l=>{const t=JSON.stringify(l.qs);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+":"+h};
++const huellaX=l=>{const t=JSON.stringify(l.qs);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;return t.length+":"+h};
 +const xDe=l=>{const x=PA.x;return x&&x.id===l.id&&x.h===huellaX(l)&&x.o.length===NX&&x.k>=0&&x.k<NX?x:null}; // si corrigieron las preguntas, se empieza otra vez
 +const enX=l=>{const x=xDe(l);return x&&x.n==null?x:null};
 +const mezcla=()=>{const v=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};

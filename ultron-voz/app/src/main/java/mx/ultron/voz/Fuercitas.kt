@@ -28,15 +28,15 @@ object Fuercitas : Paquete("fuercitas", 1, 8_015_306L, "4eff47ad5185974b6962da43
 open class Paquete(private val id: String, private val version: Int, @JvmField var bytes: Long, @JvmField var sha256: String, private val abierto: Long, private vararg val viejas: String) {
     companion object {
         /** AL PUBLICAR MÓDULOS: el commit de GitHub (los 40 caracteres) donde ya están los .zip con sus .firma. Es uno solo para todos. */
-        const val COMMIT = "24e464eb165d71c96fba29090ac73b7f1ea964cd"
+        const val COMMIT = "021011f8089f5924527828e51e587c3c1f668054"
         /** SOLO PRUEBAS: "http://127.0.0.1:puerto", para bajar de un servidor de mentiras. En la app siempre es null. */
         @JvmField var sitioPrueba: String? = null
         const val MODIFICADO = "Este módulo fue modificado. No se instaló."
         const val CAMBIO = "Este módulo fue modificado. Instálalo otra vez."
         const val INCOMPLETO = "Llegó incompleto. Intenta de nuevo."
         const val SOLO_OFICIAL = "Los módulos solo se bajan de la página oficial de Ultron."
-        /** Lo que corre dentro de la página */
-        private val CORRE = Regex("\\.(html?|m?js|wasm|svg)$", RegexOption.IGNORE_CASE)
+        /** Lo que corre dentro de la página, y las lecciones */
+        private val CORRE = Regex("\\.(html?|m?js|json|wasm|svg)$", RegexOption.IGNORE_CASE)
     }
     private class NoEntra(val dice: String) : IOException(dice)
 

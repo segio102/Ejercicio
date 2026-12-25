@@ -205,6 +205,7 @@ object Voz {
                     if (!ttsListo || m == null) {
                         tts = null; try { m?.shutdown() } catch (_: Exception) { }      // no arrancó: la próxima vez se intenta de cero, sin quedarse esperándola
                         error("Voz del celular no disponible.")
+                        if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, "Tu cel no tiene voz instalada.", android.widget.Toast.LENGTH_LONG).show()
                         if (g == gen) { estado(false); alTerminar?.invoke() }
                         if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)
                         return@post
