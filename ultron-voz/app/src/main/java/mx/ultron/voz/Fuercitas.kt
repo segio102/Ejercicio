@@ -28,7 +28,7 @@ object Fuercitas : Paquete("fuercitas", 1, 8_015_306L, "4eff47ad5185974b6962da43
 open class Paquete(private val id: String, private val version: Int, @JvmField var bytes: Long, @JvmField var sha256: String, private val abierto: Long, private vararg val viejas: String) {
     companion object {
         /** AL PUBLICAR MÓDULOS: el commit de GitHub (los 40 caracteres) donde ya están los .zip con sus .firma. Es uno solo para todos. */
-        const val COMMIT = "b2b4458b07acd83b2c33dbc506d51e7eddfb7e86"
+        const val COMMIT = "24e464eb165d71c96fba29090ac73b7f1ea964cd"
         /** SOLO PRUEBAS: "http://127.0.0.1:puerto", para bajar de un servidor de mentiras. En la app siempre es null. */
         @JvmField var sitioPrueba: String? = null
         const val MODIFICADO = "Este módulo fue modificado. No se instaló."
