@@ -1,0 +1,668 @@
+{
+ "grado": 1,
+ "slug": "matematicas",
+ "materia": "Matemáticas",
+ "campo": "Saberes y pensamiento científico",
+ "lecciones": [
+  {
+   "id": "1-matematicas-01",
+   "materia": "Matemáticas",
+   "titulo": "Segmentos y tipos de ángulos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 14,
+   "explicacion": "Una recta no tiene principio ni fin. Si marcas dos puntos en ella, el pedazo que queda en medio es un segmento: ese sí empieza y termina, y lo puedes medir con una regla.\n\nCuando dos segmentos se juntan o se cruzan en un punto, aparece un ángulo. El punto donde se tocan es el vértice y los segmentos son los lados. El ángulo mide qué tan abiertos están los lados, no qué tan largos son, y se mide en grados con el transportador.\n\nSegún su medida tienen nombre. Agudo: menos de 90°. Recto: 90° exactos, como la esquina de una hoja. Obtuso: más de 90° y menos de 180°. Llano: 180°, los lados forman una línea recta. Entrante o cóncavo: más de 180° y menos de 360°. Completo: 360°, una vuelta entera.",
+   "ejemplo": "Abres una puerta que estaba cerrada hasta que queda perpendicular a la pared: giró 90°, un ángulo recto. La sigues empujando otros 40°. Ahora el ángulo es 90° + 40° = 130°. Como 130° está entre 90° y 180°, es un ángulo obtuso.",
+   "reto": {
+    "q": "Las manecillas de un reloj forman 60° y después avanzan hasta formar el triple. ¿Qué tipo de ángulo forman ahora?",
+    "o": [
+     "Agudo",
+     "Obtuso",
+     "Llano",
+     "Entrante o cóncavo"
+    ],
+    "a": 2,
+    "e": "El triple de 60° es 60° × 3 = 180°. Un ángulo de 180° es llano: sus lados quedan en línea recta."
+   }
+  },
+  {
+   "id": "1-matematicas-02",
+   "materia": "Matemáticas",
+   "titulo": "La circunferencia y sus líneas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 23,
+   "explicacion": "Una circunferencia es la línea curva y cerrada en la que todos los puntos están a la misma distancia del centro. Piensa en el aro de una bicicleta: el aro es la circunferencia y el eje está en el centro.\n\nDentro de ella se trazan varias líneas. El radio va del centro a un punto de la curva. La cuerda une dos puntos de la curva. El diámetro es la cuerda que pasa por el centro; es la más larga posible y mide lo mismo que dos radios.\n\nTambién hay rectas que se acercan desde fuera. La secante corta la circunferencia en dos puntos. La tangente la toca en uno solo, y ahí forma 90° con el radio. El arco es un pedazo de la propia curva.",
+   "ejemplo": "Una rueda de bicicleta tiene rayos de 30 cm desde el eje hasta el aro: ese es el radio. El diámetro mide 2 × 30 = 60 cm. Cuando la rueda está parada en el piso, el piso la toca en un solo punto, así que el piso hace de tangente.",
+   "reto": {
+    "q": "Una cuerda de una circunferencia mide 18 cm y pasa por el centro. ¿Cuánto mide el radio?",
+    "o": [
+     "9 cm",
+     "18 cm",
+     "36 cm",
+     "No se puede saber sin medirlo"
+    ],
+    "a": 0,
+    "e": "Si la cuerda pasa por el centro, es un diámetro. El radio es la mitad: 18 ÷ 2 = 9 cm."
+   }
+  },
+  {
+   "id": "1-matematicas-03",
+   "materia": "Matemáticas",
+   "titulo": "De decimal a fracción y de fracción a decimal",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 27,
+   "explicacion": "Un decimal y una fracción pueden ser dos formas de escribir la misma cantidad: medio litro es 1/2 y también es 0.5.\n\nPara pasar de decimal a fracción, cuenta las cifras que hay después del punto. Con una cifra, el denominador es 10; con dos, 100; con tres, 1000. Arriba va el número sin el punto. Después simplificas, es decir, divides arriba y abajo entre el mismo número hasta que ya no se pueda.\n\nPara pasar de fracción a decimal, divide el numerador entre el denominador. A veces la división termina, como 3/4 = 0.75. Otras veces una cifra se repite sin fin, como 1/3 = 0.333... Ese decimal se llama periódico. No pasa nada: la fracción es la forma exacta de escribirlo.",
+   "ejemplo": "Compras 0.35 kg de queso. Tiene dos cifras después del punto, así que es 35/100. Divides arriba y abajo entre 5 y queda 7/20. Para comprobar, divides 7 ÷ 20 = 0.35. Es la misma cantidad.",
+   "reto": {
+    "q": "¿Qué fracción simplificada es igual a 0.45?",
+    "o": [
+     "4/5",
+     "45/10",
+     "5/9",
+     "9/20"
+    ],
+    "a": 3,
+    "e": "0.45 = 45/100. Si divides arriba y abajo entre 5, queda 9/20. Lo compruebas con 9 ÷ 20 = 0.45."
+   }
+  },
+  {
+   "id": "1-matematicas-04",
+   "materia": "Matemáticas",
+   "titulo": "¿Se puede armar ese triángulo?",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 30,
+   "explicacion": "No cualquier trío de medidas forma un triángulo. Imagina tres popotes. Si uno es demasiado largo, los otros dos se acuestan sobre él y nunca se alcanzan a tocar.\n\nLa regla se llama desigualdad del triángulo: la suma de dos lados siempre debe ser mayor que el tercero. Se tiene que cumplir con las tres parejas, pero hay un atajo: suma los dos lados más cortos y compáralos con el más largo. Si la suma es mayor, sí hay triángulo.\n\nSi la suma es igual al lado largo, los lados cortos quedan acostados y solo ves un segmento. Si es menor, ni siquiera se juntan. Esta regla también te dice entre qué medidas puede estar un tercer lado: más que la resta de los otros dos y menos que su suma.",
+   "ejemplo": "Tienes varillas de 5, 7 y 10 cm. Sumas las dos cortas: 5 + 7 = 12. Como 12 es mayor que 10, sí forman un triángulo. Si cambias la de 10 por una de 13, ya no: 12 es menor que 13 y las puntas no se alcanzan.",
+   "reto": {
+    "q": "¿Con cuál trío de medidas SÍ se puede construir un triángulo?",
+    "o": [
+     "3, 4 y 8 cm",
+     "6, 8 y 11 cm",
+     "5, 5 y 10 cm",
+     "2, 9 y 12 cm"
+    ],
+    "a": 1,
+    "e": "6 + 8 = 14, que es mayor que 11. En los otros tríos, los dos lados cortos suman menos o lo mismo que el largo."
+   }
+  },
+  {
+   "id": "1-matematicas-05",
+   "materia": "Matemáticas",
+   "titulo": "Convertir un problema en ecuación",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 33,
+   "explicacion": "Una ecuación es una igualdad con un número escondido. Ese número se llama incógnita y se representa con una letra, casi siempre x. Es lineal cuando la incógnita no lleva exponente como x² ni x³.\n\nLo difícil no es resolverla, sino armarla. Primero lee el problema y decide qué te preguntan: eso será x. Luego traduce lo que cuenta la historia a operaciones con x. Al final busca dos cantidades que valgan lo mismo y pon el signo igual entre ellas.\n\nPara despejar x, deshaz las operaciones haciendo lo mismo en ambos lados. Si algo suma, réstalo; si algo multiplica, divide. No termines ahí: cambia x por tu resultado en la historia original y revisa que tenga sentido.",
+   "ejemplo": "Un taxi cobra 15 pesos al subir y 8 pesos por kilómetro. Pagaste 71 pesos. ¿Cuántos kilómetros fueron? Llama x a los kilómetros: 8x + 15 = 71. Restas 15: 8x = 56. Divides entre 8: x = 7. Compruebas: 8 × 7 + 15 = 71.",
+   "reto": {
+    "q": "Ahorras 40 pesos cada semana y ya tenías 60. ¿Qué ecuación sirve para saber en cuántas semanas (x) juntas 300 pesos?",
+    "o": [
+     "60x + 40 = 300",
+     "100x = 300",
+     "40x + 60 = 300",
+     "40x − 60 = 300"
+    ],
+    "a": 2,
+    "e": "Cada semana suma 40, por eso es 40x, y los 60 se suman una sola vez. Al resolver, x = 6 semanas."
+   }
+  },
+  {
+   "id": "1-matematicas-06",
+   "materia": "Matemáticas",
+   "titulo": "El cero y los números negativos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 39,
+   "explicacion": "Hay cantidades que están por debajo de cero: una temperatura muy fría, una deuda, un sótano. Para ellas usamos números negativos, que llevan el signo menos: −4, −10.\n\nEn la recta numérica, el cero es el punto de partida. No es positivo ni negativo. A la derecha van los positivos y a la izquierda los negativos. Un número siempre es mayor que cualquiera que esté a su izquierda. Por eso −2 es mayor que −9, aunque el 9 parezca más grande: tener una deuda de 2 pesos es mejor que deber 9.\n\nDos números a la misma distancia del cero, uno de cada lado, son opuestos, como 6 y −6. Esa distancia se llama valor absoluto y nunca es negativa: el valor absoluto de −6 es 6.",
+   "ejemplo": "En un edificio, la planta baja es el 0. Subes al elevador en el sótano −3 y vas al piso 5. Del −3 al 0 hay 3 niveles, y del 0 al 5 hay otros 5. En total subes 3 + 5 = 8 niveles.",
+   "reto": {
+    "q": "¿Cuál lista va de menor a mayor?",
+    "o": [
+     "−7, −3, 0, 2",
+     "0, −3, −7, 2",
+     "−3, −7, 0, 2",
+     "2, 0, −3, −7"
+    ],
+    "a": 0,
+    "e": "En la recta, −7 es el que está más a la izquierda; luego siguen −3, 0 y 2."
+   }
+  },
+  {
+   "id": "1-matematicas-07",
+   "materia": "Matemáticas",
+   "titulo": "El círculo y sus pedazos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 42,
+   "explicacion": "Es fácil confundirlos: la circunferencia es solo la orilla, y el círculo es la orilla con todo lo de adentro. Un anillo se parece a la circunferencia; una tortilla, al círculo.\n\nAl cortar un círculo salen figuras con nombre propio. Si cortas por el diámetro, obtienes dos semicírculos. El sector circular queda entre dos radios, como una rebanada de pizza. El segmento circular queda entre una cuerda y su arco, como cuando cortas la orilla con un solo tajo recto. La corona circular es lo que queda entre dos circunferencias con el mismo centro, como una rondana.\n\nLa vuelta completa mide 360°. Por eso el ángulo de un sector te dice qué parte del círculo es: divide sus grados entre 360.",
+   "ejemplo": "Partes una pizza en 8 rebanadas iguales con cortes por el centro. Cada rebanada es un sector circular de 360° ÷ 8 = 45°. Si te comes 2, comiste un sector de 90°, que es 90/360 = 1/4 de la pizza.",
+   "reto": {
+    "q": "Un sector circular mide 120°. ¿Qué parte del círculo es?",
+    "o": [
+     "1/2 del círculo",
+     "1/4 del círculo",
+     "1/12 del círculo",
+     "1/3 del círculo"
+    ],
+    "a": 3,
+    "e": "La vuelta completa mide 360°. Entonces 120/360 = 1/3."
+   }
+  },
+  {
+   "id": "1-matematicas-08",
+   "materia": "Matemáticas",
+   "titulo": "Propiedades de la suma y la multiplicación",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 47,
+   "explicacion": "Hay tres reglas que te dejan acomodar una operación para que sea más fácil, sin cambiar el resultado.\n\nConmutativa: el orden no importa. 4 + 9 da lo mismo que 9 + 4, y 6 × 7 lo mismo que 7 × 6. Asociativa: puedes agrupar como te convenga. En (17 + 6) + 4 es más rápido sumar primero 6 + 4, y queda 17 + 10. Las dos sirven para sumar y para multiplicar, pero no para restar ni dividir: 8 − 3 no es igual que 3 − 8.\n\nDistributiva: un número que multiplica a una suma se reparte a cada sumando. En letras, a × (b + c) = a × b + a × c. También funciona con una resta dentro del paréntesis. Es el truco para multiplicar de memoria.",
+   "ejemplo": "Compras 6 cuadernos de 23 pesos. Para calcular sin papel, separa 23 en 20 + 3. Luego reparte el 6: 6 × 20 = 120 y 6 × 3 = 18. Sumas 120 + 18 = 138 pesos. Usaste la propiedad distributiva.",
+   "reto": {
+    "q": "¿Qué operación da lo mismo que 7 × (10 + 4)?",
+    "o": [
+     "7 × 10 + 4",
+     "7 × 10 + 7 × 4",
+     "(7 + 10) × 4",
+     "7 + 10 × 7 + 4"
+    ],
+    "a": 1,
+    "e": "El 7 multiplica a los dos sumandos: 70 + 28 = 98, igual que 7 × 14."
+   }
+  },
+  {
+   "id": "1-matematicas-09",
+   "materia": "Matemáticas",
+   "titulo": "De los puntos a las figuras",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 52,
+   "explicacion": "Todo dibujo geométrico empieza con puntos. Si los unes con segmentos y vas cambiando de dirección, sale una línea quebrada o poligonal. Cuando esa línea regresa al punto donde empezó, sin cruzarse, encierra una región: ya tienes un polígono.\n\nCada polígono tiene lados, vértices y ángulos, en la misma cantidad. Es regular si todos sus lados miden lo mismo y todos sus ángulos también. Si algo cambia, es irregular.\n\nEn las esquinas puedes calcular ángulos sin medirlos. Cuando dos segmentos se cruzan forman cuatro ángulos. Los que quedan de frente, unidos por el vértice, son iguales: se llaman opuestos por el vértice. Los que están juntos suman 180°, porque entre los dos completan una línea recta. Con un solo ángulo sacas los otros tres.",
+   "ejemplo": "Dos calles rectas se cruzan y una de las esquinas mide 70°. La esquina de enfrente también mide 70°. Las otras dos son vecinas de la primera: 180° − 70° = 110° cada una. Compruebas la vuelta completa: 70 + 110 + 70 + 110 = 360°.",
+   "reto": {
+    "q": "Dos segmentos se cruzan y uno de los ángulos mide 35°. ¿Cuánto mide el ángulo que está junto a él?",
+    "o": [
+     "35°",
+     "55°",
+     "145°",
+     "325°"
+    ],
+    "a": 2,
+    "e": "Dos ángulos vecinos en un cruce suman 180°. Entonces 180° − 35° = 145°."
+   }
+  },
+  {
+   "id": "1-matematicas-10",
+   "materia": "Matemáticas",
+   "titulo": "Triángulos: clases y construcción",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 59,
+   "explicacion": "Los triángulos se clasifican de dos maneras. Por sus lados: equilátero si los tres miden igual, isósceles si dos miden igual y escaleno si todos son distintos. Por sus ángulos: acutángulo si los tres son agudos, rectángulo si uno mide 90° y obtusángulo si uno mide más de 90°.\n\nUn triángulo puede tener los dos apellidos. La escuadra de 45°, por ejemplo, es rectángulo e isósceles. Además, los tres ángulos interiores siempre suman 180°, sin excepción.\n\nPara construirlo con regla y compás cuando conoces los tres lados, traza el más largo. Abre el compás a la medida del segundo y dibuja un arco desde un extremo. Haz lo mismo con el tercero desde el otro extremo. Donde se cruzan los arcos está el vértice que falta.",
+   "ejemplo": "Un triángulo tiene ángulos de 40° y 100°. El tercero mide 180° − 40° − 100° = 40°. Como tiene un ángulo mayor de 90°, es obtusángulo. Y como dos ángulos son iguales, los lados frente a ellos también: es isósceles.",
+   "reto": {
+    "q": "Un triángulo tiene un ángulo de 90° y otro de 25°. ¿Cuánto mide el tercero?",
+    "o": [
+     "65°",
+     "75°",
+     "115°",
+     "155°"
+    ],
+    "a": 0,
+    "e": "Los tres suman 180°. Entonces 180° − 90° − 25° = 65°."
+   }
+  },
+  {
+   "id": "1-matematicas-11",
+   "materia": "Matemáticas",
+   "titulo": "Cuadriláteros: clases y construcción",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 62,
+   "explicacion": "Un cuadrilátero es un polígono de cuatro lados. Para clasificarlo, fíjate en cuántas parejas de lados paralelos tiene, es decir, lados que nunca se juntarían aunque los alargaras.\n\nCon dos parejas es un paralelogramo. Ahí están el cuadrado, con lados iguales y cuatro ángulos rectos; el rectángulo, con ángulos rectos; el rombo, con cuatro lados iguales; y el romboide, que no tiene ángulos rectos ni todos los lados iguales. Con una sola pareja es un trapecio. Sin ninguna, es un trapezoide.\n\nSus ángulos interiores siempre suman 360°, porque una diagonal lo parte en dos triángulos y cada uno aporta 180°. Para trazar un rectángulo, dibuja la base, levanta con la escuadra dos líneas a 90° de la misma medida y une las puntas.",
+   "ejemplo": "Un papalote en forma de cuadrilátero tiene ángulos de 80°, 110° y 110°. Para el cuarto, sumas los conocidos: 80 + 110 + 110 = 300. Luego restas de 360: 360 − 300 = 60. El ángulo que falta mide 60°.",
+   "reto": {
+    "q": "¿Qué cuadrilátero tiene los cuatro lados iguales pero ningún ángulo recto?",
+    "o": [
+     "El cuadrado",
+     "El trapecio",
+     "El rectángulo",
+     "El rombo"
+    ],
+    "a": 3,
+    "e": "El rombo que no es cuadrado tiene sus cuatro lados iguales y sus ángulos no miden 90°. El cuadrado sí tiene ángulos rectos."
+   }
+  },
+  {
+   "id": "1-matematicas-12",
+   "materia": "Matemáticas",
+   "titulo": "Perímetro y área de polígonos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 66,
+   "explicacion": "El perímetro es la medida de la orilla: suma todos los lados. Sirve para saber cuánta cerca necesita un terreno. El área es lo que cabe adentro, en unidades cuadradas como cm² o m². Sirve para saber cuánto pasto comprar.\n\nÁreas básicas: rectángulo, base × altura; triángulo, base × altura ÷ 2. En un polígono regular, multiplica el perímetro por la apotema y divide entre 2. La apotema va del centro a la mitad de un lado. La fórmula funciona porque el polígono se parte en triángulos iguales, y la apotema es la altura de cada uno.\n\nSi el polígono es irregular, no hay fórmula única. Córtalo en rectángulos y triángulos, saca el área de cada pieza y súmalas. Todas las medidas deben estar en la misma unidad.",
+   "ejemplo": "Un cuarto tiene forma de L. Lo partes en dos rectángulos: uno de 5 m por 3 m y otro de 2 m por 2 m. Las áreas son 5 × 3 = 15 m² y 2 × 2 = 4 m². El cuarto mide 15 + 4 = 19 m².",
+   "reto": {
+    "q": "Un hexágono regular tiene lados de 10 cm y apotema de 8.7 cm. ¿Cuál es su área aproximada?",
+    "o": [
+     "522 cm²",
+     "261 cm²",
+     "87 cm²",
+     "60 cm²"
+    ],
+    "a": 1,
+    "e": "El perímetro es 6 × 10 = 60 cm. El área es 60 × 8.7 ÷ 2 = 261 cm². Si olvidas dividir entre 2, sale 522."
+   }
+  },
+  {
+   "id": "1-matematicas-13",
+   "materia": "Matemáticas",
+   "titulo": "Contorno y área del círculo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 69,
+   "explicacion": "Toma cualquier objeto redondo, mide su orilla con un hilo y divídela entre el diámetro. Siempre sale un poco más de 3. Ese número se llama pi, se escribe π y vale aproximadamente 3.14. Sus decimales no terminan ni se repiten en un patrón.\n\nDe ahí sale la primera fórmula: la circunferencia mide π × diámetro, que es lo mismo que 2 × π × radio.\n\nEl área, lo que ocupa el círculo por dentro, es π × r², es decir, π por el radio multiplicado por sí mismo. Cuidado con dos errores comunes: r² no es el radio por 2, y si te dan el diámetro, primero hay que sacar la mitad. El contorno se da en cm o m; el área, en cm² o m².",
+   "ejemplo": "Una mesa redonda tiene 1 m de radio. Para ponerle cinta en la orilla necesitas 2 × 3.14 × 1 = 6.28 m. Para cubrirla con tela, el área es 3.14 × 1 × 1 = 3.14 m². Son dos preguntas distintas y dos unidades distintas.",
+   "reto": {
+    "q": "Un plato tiene 20 cm de diámetro. Con π = 3.14, ¿cuál es su área?",
+    "o": [
+     "62.8 cm²",
+     "1 256 cm²",
+     "314 cm²",
+     "31.4 cm²"
+    ],
+    "a": 2,
+    "e": "El radio es la mitad del diámetro: 10 cm. El área es 3.14 × 10 × 10 = 314 cm²."
+   }
+  },
+  {
+   "id": "1-matematicas-14",
+   "materia": "Matemáticas",
+   "titulo": "Medir longitudes y distancias",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 70,
+   "explicacion": "La longitud dice cuánto mide algo de un extremo al otro. Para un segmento, basta poner la regla y restar: marca final menos marca inicial. Si empieza en el 3 y acaba en el 11, mide 11 − 3 = 8, aunque no empiece en cero.\n\nLa distancia entre dos puntos es la longitud del segmento recto que los une, el camino más corto. No es lo mismo que el recorrido. Entre tu casa y la escuela puede haber 400 m en línea recta, pero si rodeas la manzana caminas más.\n\nEn una recta numérica, la distancia es la resta de las posiciones, siempre sin signo. Entre −2 y 5 hay 7 unidades. Antes de comparar medidas, pásalas a la misma unidad: 1 km son 1000 m, 1 m son 100 cm y 1 cm son 10 mm.",
+   "ejemplo": "Tres árboles están en fila. Del primero al segundo hay 1.5 m, y del segundo al tercero, 80 cm. Conviertes: 1.5 m = 150 cm. Sumas 150 + 80 = 230 cm. La distancia del primero al tercero es 2.3 m.",
+   "reto": {
+    "q": "En una recta numérica, el punto A está en −4 y el punto B en 9. ¿Qué distancia hay entre ellos?",
+    "o": [
+     "13 unidades",
+     "5 unidades",
+     "−5 unidades",
+     "36 unidades"
+    ],
+    "a": 0,
+    "e": "De −4 a 0 hay 4 unidades y de 0 a 9 hay 9. En total, 4 + 9 = 13. Una distancia nunca es negativa."
+   }
+  },
+  {
+   "id": "1-matematicas-15",
+   "materia": "Matemáticas",
+   "titulo": "¿Qué operación va primero?",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 74,
+   "explicacion": "Mira 2 + 3 × 4. Si sumas primero da 20; si multiplicas primero da 14. Para que todas las personas lleguen al mismo resultado, existe un orden acordado llamado jerarquía de operaciones.\n\nPrimero se resuelve lo que está dentro de paréntesis. Después, potencias y raíces. Luego, multiplicaciones y divisiones. Al final, sumas y restas. Así que el resultado correcto es 14.\n\nHay un detalle que confunde: la multiplicación no le gana a la división, ni la suma a la resta. Son del mismo nivel, y se resuelven de izquierda a derecha, como vienen. Por ejemplo, 20 ÷ 2 × 5 es 10 × 5 = 50. Un buen hábito es escribir un renglón por cada paso y resolver una sola cosa en cada uno.",
+   "ejemplo": "Resuelve 18 − (4 + 2) × 2 + 3². Paréntesis: 18 − 6 × 2 + 3². Potencia: 18 − 6 × 2 + 9. Multiplicación: 18 − 12 + 9. Ahora de izquierda a derecha: 6 + 9 = 15.",
+   "reto": {
+    "q": "¿Cuánto es 5 + 6 × (9 − 7)²?",
+    "o": [
+     "44",
+     "149",
+     "121",
+     "29"
+    ],
+    "a": 3,
+    "e": "Paréntesis: 9 − 7 = 2. Potencia: 2² = 4. Multiplicación: 6 × 4 = 24. Suma: 5 + 24 = 29."
+   }
+  },
+  {
+   "id": "1-matematicas-16",
+   "materia": "Matemáticas",
+   "titulo": "Del español al lenguaje algebraico",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 80,
+   "explicacion": "El álgebra es un idioma. Usa letras para hablar de cantidades que no conoces o que pueden cambiar. Si dices \"la edad de Lupita\", en álgebra escribes simplemente x.\n\nHay palabras que se traducen casi siempre igual. \"Aumentado en\" o \"más\" es suma. \"Disminuido en\" o \"menos\" es resta. \"El doble\" es 2x, \"el triple\" es 3x y \"la mitad\" es x/2. \"El cuadrado de un número\" es x². Cuando un número va pegado a una letra, se están multiplicando.\n\nEl orden importa mucho. \"El doble de un número, más 5\" es 2x + 5. En cambio, \"el doble de la suma de un número y 5\" es 2(x + 5): el paréntesis avisa que primero se suma. Con x = 3 dan 11 y 16, así que no son lo mismo.",
+   "ejemplo": "Mateo tiene x años. Su hermana tiene 4 años menos: x − 4. Su papá tiene el triple que Mateo: 3x. Si Mateo tiene 13, su hermana tiene 13 − 4 = 9 y su papá 3 × 13 = 39. Una sola letra describe a los tres.",
+   "reto": {
+    "q": "¿Cómo se escribe \"el triple de un número, disminuido en 7\"?",
+    "o": [
+     "3(x − 7)",
+     "3x − 7",
+     "7 − 3x",
+     "x³ − 7"
+    ],
+    "a": 1,
+    "e": "El triple de un número es 3x y después se le quita 7. Con paréntesis, 3(x − 7), le quitarías 7 antes de triplicar."
+   }
+  },
+  {
+   "id": "1-matematicas-17",
+   "materia": "Matemáticas",
+   "titulo": "Rectas paralelas y distancia a una recta",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 84,
+   "explicacion": "Dos rectas del mismo plano son paralelas si nunca se cruzan, por más que las alargues. Los rieles del tren o los renglones de tu cuaderno dan esa idea. Entre ellas siempre hay la misma separación.\n\n¿Cómo mides la distancia de un punto a una recta? Desde el punto podrías llegar a la recta por muchos caminos, pero el más corto es el que cae derechito, formando 90°. Ese segmento se llama perpendicular, y su longitud es la distancia. Se traza con una escuadra.\n\nPara la distancia entre dos paralelas haces lo mismo: eliges cualquier punto de una y trazas la perpendicular hasta la otra. No importa qué punto elijas, siempre sale igual. Si te sale distinto en dos lugares, las rectas no son paralelas.",
+   "ejemplo": "Una casa está frente a una carretera recta. Por una vereda inclinada caminas 50 m para llegar; por otra que cae a 90° caminas 30 m. La distancia de la casa a la carretera es 30 m, porque es la que se mide con la perpendicular.",
+   "reto": {
+    "q": "Mides la separación entre dos rectas con perpendiculares en dos lugares: salen 6 cm y 5 cm. ¿Qué puedes concluir?",
+    "o": [
+     "Son paralelas y están a 5.5 cm",
+     "Son paralelas y están a 6 cm",
+     "No son paralelas",
+     "Son perpendiculares entre sí"
+    ],
+    "a": 2,
+    "e": "Entre rectas paralelas la distancia es la misma en todos lados. Como cambió, las rectas se acercan y en algún punto se cruzan."
+   }
+  },
+  {
+   "id": "1-matematicas-18",
+   "materia": "Matemáticas",
+   "titulo": "Qué tan dispersos están los datos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 90,
+   "explicacion": "Dos equipos pueden tener el mismo promedio y ser muy distintos: uno muy parejo y otro con altas y bajas. La dispersión dice qué tan separados están los datos entre sí.\n\nPara analizarla, primero busca el centro: la media, que es el promedio; la mediana, que es el dato de en medio; y la moda, el que más se repite. Luego mira qué tan lejos quedan los demás. Si casi todos están cerca del centro, hay poca dispersión.\n\nLas frecuencias ayudan a verlo. La frecuencia absoluta es cuántas veces aparece un dato. La relativa es esa cantidad dividida entre el total, y se puede escribir como fracción, decimal o porcentaje. Todas las relativas juntas suman 1, o sea 100%.",
+   "ejemplo": "Goles de Ana en 4 partidos: 2, 2, 3, 1. Goles de Eva: 0, 6, 0, 2. Las dos suman 8, y 8 ÷ 4 = 2 de media. Pero Ana siempre anda entre 1 y 3, mientras Eva va de 0 a 6. Los datos de Eva están más dispersos.",
+   "reto": {
+    "q": "En un grupo de 25 estudiantes, 10 llegan caminando. ¿Cuál es la frecuencia relativa de \"caminando\"?",
+    "o": [
+     "0.40",
+     "10",
+     "2.5",
+     "0.25"
+    ],
+    "a": 0,
+    "e": "La frecuencia relativa es la absoluta entre el total: 10 ÷ 25 = 0.40, que es el 40%. El 10 es la frecuencia absoluta."
+   }
+  },
+  {
+   "id": "1-matematicas-19",
+   "materia": "Matemáticas",
+   "titulo": "Media, mediana, moda y rango",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 100,
+   "explicacion": "Son números que resumen una lista completa. La media o promedio se saca sumando todos los datos y dividiendo entre cuántos son. La mediana es el dato que queda a la mitad cuando los ordenas de menor a mayor. Si hay dos en medio, promedias esos dos. La moda es el dato que más se repite; puede haber una, varias o ninguna.\n\nEl rango no habla del centro, sino de la amplitud: es el dato mayor menos el menor.\n\n¿Cuál conviene usar? La media se deja jalar por los valores extremos. Si en un grupo casi todos reciben 20 pesos y una persona recibe 500, el promedio engaña. Ahí la mediana describe mejor a la mayoría. La moda sirve para elegir lo más común, como la talla que más se vende.",
+   "ejemplo": "Minutos que tardan cinco amigos en llegar a la escuela: 10, 12, 12, 15 y 51. Media: 100 ÷ 5 = 20. Mediana: 12. Moda: 12. Rango: 51 − 10 = 41. Quien tarda 51 minutos subió la media, y por eso 12 los describe mejor.",
+   "reto": {
+    "q": "¿Cuál es la mediana de 9, 4, 7, 10, 5 y 8?",
+    "o": [
+     "7",
+     "8.5",
+     "7.17",
+     "7.5"
+    ],
+    "a": 3,
+    "e": "Ordenados son 4, 5, 7, 8, 9 y 10. En medio quedan 7 y 8, y su promedio es 15 ÷ 2 = 7.5. Los datos hay que ordenarlos antes."
+   }
+  },
+  {
+   "id": "1-matematicas-20",
+   "materia": "Matemáticas",
+   "titulo": "Recolectar datos y hacer tablas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 109,
+   "explicacion": "Antes de sacar conclusiones necesitas buenos datos. Hay tres herramientas comunes. El cuestionario es la lista de preguntas ya escrita. La encuesta aplica las mismas preguntas a muchas personas, para comparar respuestas. La entrevista es una plática con una persona, con preguntas más abiertas, para conocer detalles.\n\nUna buena pregunta es clara y no empuja la respuesta. \"¿Verdad que el recreo es muy corto?\" ya trae la opinión metida. Mejor: \"¿Qué opinas de la duración del recreo?\". También importa a quién preguntas. Si solo encuestas a tu equipo de futbol, no sabrás qué deporte prefiere toda la escuela.\n\nDespués organizas las respuestas en una tabla de frecuencias: una columna con cada respuesta y otra con cuántas veces apareció. Los totales deben coincidir con las personas que contestaron.",
+   "ejemplo": "Preguntas a 20 personas cuál es su fruta favorita. Tu tabla dice: mango 9, sandía 6, plátano 5. Compruebas el total: 9 + 6 + 5 = 20. Coincide, así que no se te perdió ninguna respuesta. El mango fue la más elegida.",
+   "reto": {
+    "q": "Quieres saber qué taller prefiere toda la escuela. ¿Qué plan te da los datos más confiables?",
+    "o": [
+     "Preguntar solo a quienes ya van al taller de música",
+     "Encuestar a estudiantes de todos los grupos, elegidos al azar",
+     "Entrevistar a tu mejor amigo durante todo el recreo completo",
+     "Preguntar: \"¿Verdad que música es el mejor taller?\""
+    ],
+    "a": 1,
+    "e": "Al elegir personas al azar de todos los grupos, las respuestas se parecen más a las de la escuela completa. Los otros planes se inclinan hacia una respuesta."
+   }
+  },
+  {
+   "id": "1-matematicas-21",
+   "materia": "Matemáticas",
+   "titulo": "Gráficas de barras y circulares",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 113,
+   "explicacion": "Una gráfica te deja ver en segundos lo que una tabla tarda en decir. La de barras compara cantidades: cada categoría tiene una barra y la altura es su frecuencia. Las barras llevan el mismo ancho, y la escala avanza parejo desde cero. Si la escala empieza en otro número, una diferencia pequeña puede parecer enorme.\n\nLa gráfica circular muestra partes de un todo. El círculo completo es el 100% y cada sector es la porción de una categoría. Para saber cuántos grados le tocan, divide su frecuencia entre el total y multiplica por 360.\n\nUsa barras si quieres comparar cuál es mayor. Usa la circular si te interesa qué parte del total representa cada una. Las dos necesitan título y nombres claros.",
+   "ejemplo": "De 40 personas, 10 leen en la noche. En barras, dibujas una barra de altura 10. En la circular, 10 ÷ 40 = 0.25, que es el 25%. Sus grados son 0.25 × 360 = 90°. Ocupa un cuarto del círculo.",
+   "reto": {
+    "q": "En una encuesta de 30 personas, 12 prefieren el agua de jamaica. ¿Cuántos grados le tocan en una gráfica circular?",
+    "o": [
+     "40°",
+     "120°",
+     "144°",
+     "12°"
+    ],
+    "a": 2,
+    "e": "12 ÷ 30 = 0.4, y 0.4 × 360 = 144°. El 40 es el porcentaje, no los grados."
+   }
+  },
+  {
+   "id": "1-matematicas-22",
+   "materia": "Matemáticas",
+   "titulo": "Sumar y restar fracciones y decimales con signo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 121,
+   "explicacion": "Empieza por los signos. Si los dos números tienen el mismo signo, suma y deja ese signo: −3 + (−5) = −8. Si tienen signos distintos, resta el menor del mayor, sin ver el signo, y pon el del que tenga mayor valor absoluto: −9 + 4 = −5. Restar es sumar el opuesto: 2 − (−6) es 2 + 6 = 8.\n\nCon decimales, alinea los puntos y rellena con ceros: 3.5 − 1.25 se escribe 3.50 − 1.25 = 2.25.\n\nCon fracciones de distinto denominador, primero busca fracciones equivalentes que tengan el mismo. Para 1/2 + 1/3 usas sextos: 3/6 + 2/6 = 5/6. Los numeradores se suman, el denominador se queda. Nunca sumes los denominadores.",
+   "ejemplo": "El agua de una cisterna baja 3/4 de metro y luego sube 1/2 metro. Escribes −3/4 + 1/2. Pasas a cuartos: −3/4 + 2/4. Signos distintos: 3 − 2 = 1, y gana el signo de 3/4. Resultado: −1/4. Quedó 1/4 de metro por debajo de donde empezó.",
+   "reto": {
+    "q": "¿Cuánto es −2.5 + 0.75?",
+    "o": [
+     "−1.75",
+     "−3.25",
+     "1.75",
+     "−2.25"
+    ],
+    "a": 0,
+    "e": "Signos distintos: 2.50 − 0.75 = 1.75, y se queda el signo de 2.5, que tiene mayor valor absoluto."
+   }
+  },
+  {
+   "id": "1-matematicas-23",
+   "materia": "Matemáticas",
+   "titulo": "Multiplicar y dividir fracciones y decimales",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 124,
+   "explicacion": "La regla de los signos es corta: signos iguales dan positivo, signos distintos dan negativo. Vale para multiplicar y para dividir. Así, −4 × −3 = 12 y −12 ÷ 4 = −3.\n\nPara multiplicar fracciones, multiplica arriba con arriba y abajo con abajo: 2/3 × 4/5 = 8/15. Para dividir, multiplica la primera por la segunda volteada: 2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6.\n\nCon decimales, multiplica como si no hubiera punto. Al final cuenta las cifras decimales de los dos números y ponlas en el resultado: 0.6 × 0.7 = 0.42. Para dividir, recorre el punto lo mismo en los dos hasta que el divisor quede entero: 4.5 ÷ 0.5 es igual que 45 ÷ 5 = 9. No siempre crece lo que multiplicas ni baja lo que divides.",
+   "ejemplo": "Tienes 3/4 de litro de jugo y lo sirves en vasos de 1/8 de litro. ¿Cuántos llenas? Divides 3/4 ÷ 1/8 = 3/4 × 8/1 = 24/4 = 6 vasos. El resultado es mayor que 3/4 porque los vasos son pequeños.",
+   "reto": {
+    "q": "¿Cuánto es (−2/5) × (3/4), ya simplificado?",
+    "o": [
+     "3/10",
+     "−8/15",
+     "−5/9",
+     "−3/10"
+    ],
+    "a": 3,
+    "e": "Signos distintos dan negativo. 2 × 3 = 6 y 5 × 4 = 20, así que es −6/20, que simplificado es −3/10."
+   }
+  },
+  {
+   "id": "1-matematicas-24",
+   "materia": "Matemáticas",
+   "titulo": "Porcentajes en la vida diaria",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 128,
+   "explicacion": "Porcentaje quiere decir \"de cada cien\". El 30% son 30 de cada 100, y por eso se puede escribir como 30/100 o 0.30.\n\nPara sacar un porcentaje de una cantidad, multiplica por su decimal: el 30% de 250 es 0.30 × 250 = 75. También hay atajos mentales. El 50% es la mitad, el 25% es la cuarta parte y el 10% es dividir entre 10. Con el 10% armas otros: el 5% es la mitad del 10% y el 20% es el doble.\n\nPara saber qué porcentaje es una parte del total, divide la parte entre el total y multiplica por 100. En un descuento, restas; en un aumento o un impuesto, sumas. En una gráfica, el 100% es el círculo completo o la barra entera.",
+   "ejemplo": "Unos tenis cuestan 800 pesos y tienen 15% de descuento. El 10% es 80 y el 5% es 40, así que el 15% es 120. Pagas 800 − 120 = 680 pesos. Otra forma: pagas el 85%, y 0.85 × 800 = 680.",
+   "reto": {
+    "q": "En un examen de 40 preguntas contestaste bien 34. ¿Qué porcentaje de aciertos tuviste?",
+    "o": [
+     "34%",
+     "85%",
+     "74%",
+     "94%"
+    ],
+    "a": 1,
+    "e": "34 ÷ 40 = 0.85, y 0.85 × 100 = 85%. El 34 es el número de aciertos, no el porcentaje."
+   }
+  },
+  {
+   "id": "1-matematicas-25",
+   "materia": "Matemáticas",
+   "titulo": "Probabilidad, azar e incertidumbre",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 136,
+   "explicacion": "Hay situaciones en las que conoces lo que puede pasar, pero no lo que va a pasar. Eso es azar: lanzar un dado, sacar un papelito sin ver. La falta de certeza se llama incertidumbre, y la probabilidad la mide con un número.\n\nCuando todos los resultados tienen la misma oportunidad, divide los casos favorables entre los casos posibles. El resultado va de 0 a 1. Cero significa imposible y uno significa seguro. También se escribe como fracción o porcentaje.\n\nLa probabilidad no adivina. Si la de un volado es 1/2, en 10 lanzamientos no saldrán por fuerza 5 águilas. Pero si lanzas cientos de veces, la proporción se va acercando a la mitad. Y la moneda no tiene memoria: después de tres águilas seguidas, la siguiente sigue siendo 1/2.",
+   "ejemplo": "En una bolsa hay 3 canicas rojas, 5 azules y 2 verdes. En total son 10. La probabilidad de sacar una azul sin ver es 5/10 = 1/2, o 50%. La de sacar una verde es 2/10 = 1/5, o 20%. La de sacar una negra es 0.",
+   "reto": {
+    "q": "Lanzas un dado común de seis caras. ¿Cuál es la probabilidad de que salga un número mayor que 4?",
+    "o": [
+     "1/6",
+     "1/2",
+     "1/3",
+     "2/3"
+    ],
+    "a": 2,
+    "e": "Mayores que 4 solo están el 5 y el 6: son 2 casos de 6. Entonces 2/6 = 1/3. El 4 no cuenta porque no es mayor que sí mismo."
+   }
+  },
+  {
+   "id": "1-matematicas-26",
+   "materia": "Matemáticas",
+   "titulo": "Contar sin hacer la lista completa",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 145,
+   "explicacion": "A veces quieres saber cuántas opciones hay sin escribirlas una por una. Hay dos principios que lo resuelven.\n\nEl multiplicativo se usa cuando tomas una decisión y además otra. Multiplica las opciones de cada paso. Con 3 playeras y 2 pantalones armas 3 × 2 = 6 conjuntos, porque cada playera va con los dos pantalones. Un diagrama de árbol lo muestra: cada rama se abre en más ramas.\n\nEl aditivo se usa cuando eliges una cosa o la otra, pero no las dos. Entonces sumas. Si vas a comprar un solo postre y hay 4 sabores de helado o 3 de gelatina, tienes 4 + 3 = 7 opciones. Fíjate en las palabras: \"y\" suele pedir multiplicar, \"o\" suele pedir sumar.",
+   "ejemplo": "En una fonda, la comida lleva una sopa, un guisado y un agua. Hay 2 sopas, 4 guisados y 3 aguas. Como eliges una de cada cosa, multiplicas: 2 × 4 × 3 = 24 comidas distintas. Escribirlas todas te tomaría toda la hoja.",
+   "reto": {
+    "q": "Para ir a otro pueblo puedes tomar una de 5 rutas de camión o una de 3 rutas de tren. ¿Cuántas formas tienes de ir?",
+    "o": [
+     "8",
+     "15",
+     "2",
+     "53"
+    ],
+    "a": 0,
+    "e": "Usas un camión o un tren, no los dos. Por el principio aditivo, 5 + 3 = 8."
+   }
+  },
+  {
+   "id": "1-matematicas-27",
+   "materia": "Matemáticas",
+   "titulo": "Permutaciones y combinaciones",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 149,
+   "explicacion": "La pregunta clave es: ¿importa el orden? Si cambiar el orden da un resultado distinto, son permutaciones. Si no cambia nada, son combinaciones.\n\nPara acomodar en fila objetos distintos, multiplica las opciones que van quedando. Con 4 libros: 4 × 3 × 2 × 1 = 24 formas. Ese producto se llama factorial y se escribe 4!. Si algo se puede repetir, como los dígitos de un candado, las opciones no bajan: 3 dígitos del 0 al 9 dan 10 × 10 × 10 = 1 000 claves.\n\nEn las combinaciones, cuenta primero como si el orden importara y luego divide entre las formas repetidas. Para elegir una pareja entre 5 personas: 5 × 4 = 20, pero Ana con Luis es igual que Luis con Ana. Divides entre 2 y quedan 10.",
+   "ejemplo": "Seis equipos juegan un torneo, todos contra todos una sola vez. ¿Cuántos partidos hay? Cada partido es una pareja y el orden no importa. Calculas 6 × 5 = 30 y divides entre 2: son 15 partidos.",
+   "reto": {
+    "q": "Cinco personas corren una carrera y no hay empates. ¿De cuántas formas se pueden repartir el primer, segundo y tercer lugar?",
+    "o": [
+     "15",
+     "10",
+     "125",
+     "60"
+    ],
+    "a": 3,
+    "e": "Aquí el orden sí importa. Hay 5 opciones para el primer lugar, 4 para el segundo y 3 para el tercero: 5 × 4 × 3 = 60."
+   }
+  },
+  {
+   "id": "1-matematicas-28",
+   "materia": "Matemáticas",
+   "titulo": "Relaciones lineales y pendiente",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 154,
+   "explicacion": "Una relación es lineal cuando, cada vez que x aumenta 1, y cambia siempre la misma cantidad. Al dibujarla en el plano cartesiano sale una línea recta. Se escribe y = mx + b.\n\nLa letra m es la pendiente: dice cuánto cambia y por cada unidad de x. La letra b es el valor de y cuando x es cero, el punto de arranque.\n\nSi la pendiente es positiva, la recta sube de izquierda a derecha, como el dinero que ahorras cada semana. Si es negativa, la recta baja, como el agua de un tinaco que se vacía. Entre más grande sea el cambio, más inclinada queda. Para sacar la pendiente con dos puntos, divide lo que cambió y entre lo que cambió x.",
+   "ejemplo": "Un tinaco tiene 500 litros y pierde 20 litros por minuto. Se escribe y = −20x + 500. La pendiente es −20, así que la recta baja. Después de 10 minutos quedan −20 × 10 + 500 = 300 litros. Se vacía en 500 ÷ 20 = 25 minutos.",
+   "reto": {
+    "q": "Una recta pasa por los puntos (0, 4) y (3, 10). ¿Cuál es su pendiente?",
+    "o": [
+     "6",
+     "2",
+     "4",
+     "−2"
+    ],
+    "a": 1,
+    "e": "y cambió 10 − 4 = 6 y x cambió 3 − 0 = 3. La pendiente es 6 ÷ 3 = 2. El 4 es donde arranca la recta."
+   }
+  },
+  {
+   "id": "1-matematicas-29",
+   "materia": "Matemáticas",
+   "titulo": "¿Es proporcional o no?",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 159,
+   "explicacion": "Dos cantidades son proporcionales cuando crecen juntas al mismo ritmo: si una se duplica, la otra también. Si 1 kilo de naranja cuesta 25 pesos, 2 kilos cuestan 50 y 3 cuestan 75.\n\nHay una prueba rápida con la tabla: divide y entre x en cada renglón. Si siempre da lo mismo, la relación es proporcional, y ese número es la constante de proporcionalidad. Se escribe y = kx.\n\nEn la gráfica, una relación proporcional es una línea recta que pasa por el origen, el punto (0, 0). Si es recta pero arranca en otro lado, no es proporcional. Pasa, por ejemplo, cuando hay un pago fijo al inicio. Y si la gráfica se curva, tampoco lo es. No basta con que las dos cantidades aumenten.",
+   "ejemplo": "Un internet cobra 10 pesos de entrada más 5 pesos por hora. Por 1 hora pagas 15; por 2 horas, 20. Divides: 15 ÷ 1 = 15 y 20 ÷ 2 = 10. No dan lo mismo, así que no es proporcional, aunque la gráfica sea una recta.",
+   "reto": {
+    "q": "¿Qué pares de valores (x, y) son de una relación proporcional?",
+    "o": [
+     "(1, 5), (2, 6), (3, 7)",
+     "(1, 1), (2, 4), (3, 9)",
+     "(2, 14), (3, 21), (5, 35)",
+     "(1, 12), (2, 22), (3, 32)"
+    ],
+    "a": 2,
+    "e": "En todos, y ÷ x da 7: 14 ÷ 2, 21 ÷ 3 y 35 ÷ 5. En las otras opciones el cociente cambia."
+   }
+  },
+  {
+   "id": "1-matematicas-30",
+   "materia": "Matemáticas",
+   "titulo": "Rectas notables en triángulos y cuadriláteros",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 170,
+   "explicacion": "En un triángulo hay cuatro líneas especiales. La altura sale de un vértice y cae a 90° sobre el lado opuesto o su prolongación. La mediana va de un vértice a la mitad del lado opuesto. La bisectriz parte un ángulo en dos iguales. La mediatriz corta un lado por la mitad y a 90°, y no tiene que pasar por un vértice.\n\nCada tipo tiene tres líneas, y las tres se cruzan en un punto. Las alturas, en el ortocentro. Las medianas, en el baricentro, que es donde el triángulo se equilibra. Las bisectrices, en el incentro. Las mediatrices, en el circuncentro.\n\nEn un cuadrilátero se trazan diagonales, que unen vértices no seguidos: siempre son dos. La altura de un paralelogramo es la distancia entre dos lados paralelos.",
+   "ejemplo": "Recorta un triángulo de cartón y marca la mitad de cada lado. Une cada mitad con el vértice de enfrente: trazaste las tres medianas. Pon el dedo o un lápiz justo donde se cruzan. El cartón se queda en equilibrio, porque ese punto es el baricentro.",
+   "reto": {
+    "q": "¿Qué recta notable parte un ángulo de 70° en dos ángulos de 35°?",
+    "o": [
+     "La bisectriz",
+     "La mediatriz",
+     "La mediana",
+     "La altura del triángulo"
+    ],
+    "a": 0,
+    "e": "La bisectriz divide un ángulo en dos partes iguales: 70° ÷ 2 = 35°. La mediana divide un lado, no un ángulo."
+   }
+  },
+  {
+   "id": "1-matematicas-31",
+   "materia": "Matemáticas",
+   "titulo": "Resolver ecuaciones paso a paso",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 177,
+   "explicacion": "Imagina una balanza equilibrada. Si quitas o agregas algo de un lado, tienes que hacer lo mismo en el otro. Con esa idea se resuelven los tres tipos de ecuación lineal.\n\nForma Ax = B, como 4x = 20. Divide ambos lados entre 4: x = 5.\n\nForma Ax + B = C, como 3x + 7 = 22. Primero resta 7 en ambos lados: 3x = 15. Luego divide entre 3: x = 5.\n\nForma Ax + B = Cx + D, con x en los dos lados, como 5x + 2 = 3x + 10. Junta las x: resta 3x en ambos lados y queda 2x + 2 = 10. Entonces 2x = 8 y x = 4. Siempre comprueba: 5 × 4 + 2 = 22 y 3 × 4 + 10 = 22.",
+   "ejemplo": "Un gimnasio cobra 200 pesos de inscripción y 50 por clase. Otro cobra 80 de inscripción y 70 por clase. ¿Con cuántas clases cuestan igual? 50x + 200 = 70x + 80. Restas 50x y 80: 120 = 20x. Entonces x = 6 clases, y pagas 500 pesos en cualquiera.",
+   "reto": {
+    "q": "¿Cuánto vale x en 7x − 4 = 4x + 11?",
+    "o": [
+     "15",
+     "1.36",
+     "2.33",
+     "5"
+    ],
+    "a": 3,
+    "e": "Restas 4x: 3x − 4 = 11. Sumas 4: 3x = 15. Divides entre 3: x = 5. Compruebas: 31 = 31."
+   }
+  },
+  {
+   "id": "1-matematicas-32",
+   "materia": "Matemáticas",
+   "titulo": "Eventos independientes, dependientes y excluyentes",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 183,
+   "explicacion": "Cuando hay dos eventos, conviene preguntar cómo se afectan.\n\nSon independientes si el resultado de uno no cambia la probabilidad del otro, como lanzar una moneda y luego un dado. Para que pasen los dos, multiplicas: 1/2 × 1/6 = 1/12.\n\nSon dependientes si el primero cambia las condiciones del segundo. Pasa cuando sacas un papelito y no lo regresas: en la bolsa queda uno menos. También multiplicas, pero usando la probabilidad ya cambiada.\n\nSon mutuamente excluyentes si no pueden pasar al mismo tiempo, como que en un solo dado salga 2 y salga 5. Para saber la probabilidad de que ocurra uno o el otro, sumas: 1/6 + 1/6 = 2/6 = 1/3. No confundas: excluyentes no es lo mismo que independientes.",
+   "ejemplo": "Una caja tiene 4 gises blancos y 6 de colores. Sacas dos sin regresar el primero. Que el primero sea blanco: 4/10. Ahora quedan 9 gises y 3 blancos: 3/9. Que ambos sean blancos: 4/10 × 3/9 = 12/90 = 2/15. Son eventos dependientes.",
+   "reto": {
+    "q": "Lanzas dos volados seguidos. ¿Cuál es la probabilidad de que salga águila en los dos?",
+    "o": [
+     "1/2",
+     "1/4",
+     "1/3",
+     "2/2"
+    ],
+    "a": 1,
+    "e": "El primer volado no afecta al segundo, son independientes. Multiplicas 1/2 × 1/2 = 1/4."
+   }
+  },
+  {
+   "id": "1-matematicas-33",
+   "materia": "Matemáticas",
+   "titulo": "Trazar círculos con distintos datos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 189,
+   "explicacion": "Para trazar una circunferencia solo necesitas dos cosas: dónde está el centro y cuánto mide el radio. Lo que cambia es la información que te dan.\n\nSi conoces el centro y el radio, abre el compás a esa medida, apoya la punta en el centro y gira. Si conoces el centro y un punto de la orilla, abre el compás de uno al otro. Si te dan el diámetro, marca su punto medio: ese es el centro y el radio es la mitad.\n\nSi te dan tres puntos que no están en línea recta, únelos con dos segmentos y traza la mediatriz de cada uno, la recta que lo corta por la mitad a 90°. Donde se cruzan está el centro, a la misma distancia de los tres. Solo hay una circunferencia que pasa por ellos.",
+   "ejemplo": "Encuentras un pedazo de plato roto y quieres saber de qué tamaño era. Calcas la orilla y marcas tres puntos. Los unes con dos segmentos y trazas sus mediatrices. Se cruzan a 12 cm de cada punto. El radio era de 12 cm y el plato medía 24 cm de diámetro.",
+   "reto": {
+    "q": "Quieres trazar la circunferencia que pasa por tres puntos que no están alineados. ¿Dónde está el centro?",
+    "o": [
+     "En el punto que queda en medio de los otros dos",
+     "En la mitad del segmento más largo de todos",
+     "Donde se cruzan las mediatrices de los segmentos",
+     "Donde se cruzan las bisectrices de los ángulos"
+    ],
+    "a": 2,
+    "e": "Todo punto de una mediatriz está a la misma distancia de los dos extremos. Donde se cruzan dos mediatrices, la distancia a los tres puntos es igual: es el radio."
+   }
+  }
+ ]
+}

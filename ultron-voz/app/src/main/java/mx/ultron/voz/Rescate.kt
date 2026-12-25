@@ -32,6 +32,9 @@ object Rescate {
     /** En un chiste o un cuento, un "no sé" es de un personaje */
     private val CUENTO = Regex("\\b(chiste|cuento|cuentame|historia|poema|cancion|dialogo|escribe|escribeme|traduce|traduceme|como se dice|adivinanza)\\b")
 
+    /** Contestó solo la palabra de que no sabe: eso no se enseña */
+    fun esMarca(dicho: String) = MARCA.containsMatchIn(dicho)
+
     fun juzgar(pregunta: String, dicho: String): Que {
         if (MARCA.containsMatchIn(dicho)) return Que.NO_SABE
         if (CUENTO.containsMatchIn(normalizar(pregunta))) return Que.BIEN
@@ -57,13 +60,14 @@ object Rescate {
         var negados = if (dijo != null && juzgar(pregunta, dijo) == Que.NO_QUIERE) 1 else 0
         val red = hayInternet(c)
         val codigo = q == Cerebro.Pide.CODIGO
+        val ya = Cerebro.yaGemini
         Historial.pensando = true
         hilo.execute {
-            var noSupo = dijo != null      // alguien sí contestó, pero no supo
+            var noSupo = dijo != null || ya == true      // alguien sí contestó, pero no supo
             var r: String? = null
             var fuentes = ""
             try {
-                if (red && Gemini.hay) try {
+                if (red && Gemini.hay && ya == null) try {
                     Cerebro.va("GEMINI")
                     val g = Gemini.pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), sigue, if (codigo) 24_000 else 6000)
                     val como = if (g.negado) Que.NO_QUIERE else juzgar(pregunta, g.texto)
@@ -84,6 +88,24 @@ object Rescate {
         }
     }
 
+    /** Escogiste Gemini en Ajustes: él primero. [siNo] = no pudo (false) o no supo (true), y sigue lo de siempre. La pregunta ya está en el chat. */
+    fun gemini(ctx: Context, pregunta: String, manda: String, codigo: Boolean, platica: List<Pair<String, String>>, siNo: (Boolean) -> Unit) {
+        val c = ctx.applicationContext
+        val mio = ++turno
+        porDecir = null
+        Historial.pensando = true
+        Cerebro.va("GEMINI")
+        hilo.execute {
+            var r: String? = null
+            var supo = true
+            try {
+                val g = Gemini.pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), { mio == turno }, if (codigo) 24_000 else 6000)
+                if (g.negado || juzgar(pregunta, g.texto) != Que.NO_SABE) r = g.texto.ifEmpty { NO_PUEDO } else supo = false
+            } catch (e: Throwable) { Log.i("ULTRON", "Gemini: ${(e as? Gemini.NoPudo)?.dicho ?: e.javaClass.simpleName}") }
+            main.post { if (mio == turno) { val x = r; if (x != null) Cerebro.entregar(c, pregunta, x) else siNo(!supo) } }
+        }
+    }
+
     /** "Busca en internet quién ganó" → "quién ganó" */
     private val BUSCA = Regex("^\\s*(?:oye,? )?(?:ultron,? )?(?:busca|búscame|buscame|investiga|googlea)\\b(?: en (?:internet|google|la web))?|\\s+en (?:internet|google)[.?!]*\\s*$", RegexOption.IGNORE_CASE)
 
@@ -96,8 +118,8 @@ object Rescate {
         return r to Enlaces.fuentes(r, urls)
     }
 
-    /** "Busca en internet…", "noticias", "cuánto cuesta hoy": primero Tavily. Si no puede, sigue Groq en silencio. La pregunta ya está en el chat. */
-    fun buscar(ctx: Context, pregunta: String, platica: List<Pair<String, String>>) {
+    /** "Busca en internet…", "noticias", "cuánto cuesta hoy": primero Tavily. Si no puede, sigue Groq en silencio, o [siNo]. La pregunta ya está en el chat. */
+    fun buscar(ctx: Context, pregunta: String, platica: List<Pair<String, String>>, siNo: (() -> Unit)? = null) {
         val c = ctx.applicationContext
         val mio = ++turno
         porDecir = null
@@ -110,7 +132,7 @@ object Rescate {
             main.post {
                 if (!sigue()) return@post
                 val r = x
-                if (r != null) Cerebro.entregar(c, pregunta, r.first, r.second) else Cerebro.seguir(c, pregunta, pregunta, Cerebro.Pide.BUSCAR, if (hallo) NO_SE else null, busco = true)
+                if (r != null) Cerebro.entregar(c, pregunta, r.first, r.second) else if (siNo != null) siNo() else Cerebro.seguir(c, pregunta, pregunta, Cerebro.Pide.BUSCAR, if (hallo) NO_SE else null, busco = true)
             }
         }
     }

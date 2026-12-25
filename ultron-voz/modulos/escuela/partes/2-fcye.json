@@ -1,0 +1,308 @@
+{
+ "grado": 2,
+ "slug": "fcye",
+ "materia": "Formación Cívica y Ética",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "2-fcye-01",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Pertenecer a una comunidad con identidad propia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 222,
+   "explicacion": "Tu identidad es la respuesta a la pregunta \"¿quién soy?\". Se forma con tu historia, tus gustos, tu lengua, tus creencias y también con los grupos a los que perteneces.\n\nLos grupos primarios son los más cercanos, como la familia y las amistades: ahí hay cariño y trato directo. Los secundarios son más grandes y se organizan por un objetivo, como la escuela o un equipo deportivo. Sentir que un grupo te acepta y te toma en cuenta se llama sentido de pertenencia.\n\nTienes derecho a expresar tu identidad y a que la respeten. La Ley General de los Derechos de Niñas, Niños y Adolescentes lo protege. Pertenecer no debe costarte tu dignidad: un grupo sano no te exige humillar a nadie, ponerte en riesgo ni dejar de ser tú.",
+   "ejemplo": "En un salón, Dani escucha rock y viste de negro, Itzel baila son jarocho y Beto casi no habla porque acaba de llegar. El grupo decide armar una lista de música con una canción de cada quien. Nadie tuvo que cambiar sus gustos para participar: eso es una relación incluyente.",
+   "reto": {
+    "q": "¿Cuál de estos es un grupo primario?",
+    "o": [
+     "La escuela donde estudias",
+     "El club deportivo de tu ciudad",
+     "La empresa donde trabaja alguien",
+     "La familia con la que convives"
+    ],
+    "a": 3,
+    "e": "En los grupos primarios hay trato cercano y lazos de cariño. Los otros se organizan por un objetivo y son secundarios."
+   }
+  },
+  {
+   "id": "2-fcye-02",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Igualdad y derechos de los grupos vulnerados",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 230,
+   "explicacion": "A lo largo de la historia, algunos grupos han recibido menos oportunidades: pueblos indígenas y afromexicanos, mujeres, personas con discapacidad, personas migrantes, personas mayores y población LGBTIQ+, entre otros. No son vulnerables por ser como son. Quedan en desventaja porque la sociedad les pone barreras, y por eso es más justo decir que sus derechos han sido vulnerados.\n\nLa Constitución prohíbe la discriminación en su artículo 1. Pero a veces no basta con tratar igual a todas las personas. Las acciones afirmativas son medidas temporales que apoyan a un grupo en desventaja para emparejar el punto de partida, como becas o lugares reservados.\n\nTú también puedes ayudar: no reírte de burlas, usar palabras respetuosas, revisar si tu escuela es accesible y avisar a una persona adulta cuando alguien sea excluido.",
+   "ejemplo": "Una escuela tiene solo escaleras. Le dice a todo el alumnado: \"la biblioteca del segundo piso está abierta para cualquiera\". Parece igual para todos, pero Leo usa silla de ruedas y no puede subir. Poner una rampa o bajar los libros quita la barrera y hace real su derecho.",
+   "reto": {
+    "q": "¿Para qué sirve una acción afirmativa?",
+    "o": [
+     "Para emparejar oportunidades de un grupo en desventaja",
+     "Para premiar a quien ya tiene más ventajas",
+     "Para separar a los grupos y evitar que convivan",
+     "Para quitar derechos a la mayoría de forma permanente y total"
+    ],
+    "a": 0,
+    "e": "Es una medida temporal que compensa barreras y ayuda a que la igualdad sea real."
+   }
+  },
+  {
+   "id": "2-fcye-03",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Movimientos sociales por la igualdad y la libertad",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 237,
+   "explicacion": "Un movimiento social es la acción organizada y sostenida de muchas personas para lograr un cambio. Gran parte de los derechos que hoy tienes empezó así.\n\nEn México, obreros y campesinos lograron que sus derechos entraran a la Constitución de 1917, y las mujeres consiguieron el voto pleno en 1953. En Argentina, las Madres de Plaza de Mayo marcharon desde 1977 para exigir saber dónde estaban sus hijos desaparecidos. En varios países de América Latina, los pueblos indígenas se han organizado para defender sus tierras, sus lenguas y su autonomía.\n\nEstos movimientos comparten rasgos: detectan una injusticia, se organizan, usan medios como marchas, cartas o huelgas, y buscan que el cambio quede en las leyes. Combatir la desigualdad es una responsabilidad compartida entre gobierno, empresas y sociedad.",
+   "ejemplo": "En una secundaria, las alumnas no podían usar la cancha en el recreo. Juntaron firmas, hablaron con la dirección y propusieron un horario por turnos, que quedó escrito en el reglamento. Hubo injusticia, organización, medio pacífico y cambio en las reglas: los mismos pasos de un movimiento social, en pequeño.",
+   "reto": {
+    "q": "¿Qué distingue a un movimiento social de una queja individual?",
+    "o": [
+     "Una persona publica su molestia un solo día",
+     "Siempre depende de un partido político",
+     "Muchas personas se organizan por un cambio",
+     "Nunca busca cambiar las leyes ni las reglas"
+    ],
+    "a": 2,
+    "e": "Un movimiento reúne a muchas personas, se mantiene en el tiempo y busca un cambio común."
+   }
+  },
+  {
+   "id": "2-fcye-04",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Desigualdad y derecho a una vida digna",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 245,
+   "explicacion": "La desigualdad socioeconómica existe cuando los ingresos, los servicios y las oportunidades están mal repartidos. No es solo que alguien gane menos: es que, por nacer en cierto lugar o familia, tenga menos posibilidades de ir a la escuela, curarse o vivir en una casa segura.\n\nSus efectos se encadenan. Una familia sin dinero suficiente come peor, se enferma más y tal vez sus hijos dejen la escuela para trabajar. Con menos estudios, es más difícil conseguir un buen empleo, y el ciclo se repite.\n\nLa Constitución reconoce derechos que buscan romperlo: educación, salud, alimentación, agua, vivienda y trabajo digno. Para cumplirlos hacen falta becas, servicios públicos de calidad y salarios justos. También suma la solidaridad organizada, como las cooperativas o los comedores comunitarios.",
+   "ejemplo": "Ana y Raúl sacan las mismas calificaciones. Ana llega a la escuela en diez minutos y tiene internet. Raúl camina una hora y trabaja por las tardes. Su esfuerzo no es distinto, sus condiciones sí. Una beca y transporte escolar ayudarían a que Raúl compita en condiciones parecidas.",
+   "reto": {
+    "q": "¿Qué medida ayuda a romper el ciclo de la desigualdad?",
+    "o": [
+     "Cobrar cuotas más altas en las escuelas públicas",
+     "Pedir a los estudiantes que dejen la escuela para trabajar",
+     "Ofrecer servicios solo donde la gente tiene más dinero",
+     "Becas y servicios de salud para quien los necesita"
+    ],
+    "a": 3,
+    "e": "Las becas y la salud quitan obstáculos. Las otras medidas agrandan la distancia entre familias."
+   }
+  },
+  {
+   "id": "2-fcye-05",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Crear y transformar normas y leyes justas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 253,
+   "explicacion": "Las normas y leyes no son eternas: las hacen personas y se pueden cambiar cuando dejan de ser justas. En 1953, por ejemplo, se cambió la Constitución para que las mujeres votaran en todas las elecciones. En 2011 otra reforma puso los derechos humanos en el centro del artículo 1 y obligó a todas las autoridades a respetarlos y protegerlos.\n\nA nivel federal, una ley empieza con una iniciativa. Pueden presentarla la presidencia, diputadas y diputados, senadoras y senadores, los congresos de los estados y también la ciudadanía si junta suficientes firmas. Las dos cámaras la discuten y votan, y al final se publica en el Diario Oficial de la Federación.\n\nUna buena norma es clara, trata con igualdad, respeta los derechos humanos y toma en cuenta a las personas a las que afecta.",
+   "ejemplo": "El reglamento de un salón dice: \"Quien llegue tarde no entra en todo el día\". El grupo nota que afecta a quienes viven lejos y les quita su derecho a aprender. Proponen: \"Quien llegue tarde entra a la siguiente clase y se pone al corriente\". La regla sigue pidiendo puntualidad, pero ya es justa.",
+   "reto": {
+    "q": "¿Quiénes pueden presentar una iniciativa de ley federal, además de legisladores y presidencia?",
+    "o": [
+     "Las empresas extranjeras con oficinas en México",
+     "La ciudadanía, si junta las firmas necesarias",
+     "Los jueces de cada municipio",
+     "Solo los partidos con más votos"
+    ],
+    "a": 1,
+    "e": "La iniciativa ciudadana está en la Constitución: con las firmas que pide la ley, la gente puede proponer leyes."
+   }
+  },
+  {
+   "id": "2-fcye-06",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Resolver conflictos sociales con mediación",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 259,
+   "explicacion": "Un conflicto aparece cuando dos partes tienen intereses o ideas que chocan. Es normal; lo importante es cómo se resuelve. Hay varios caminos pacíficos. En el diálogo y la negociación, las partes hablan y ceden un poco. En la mediación, una tercera persona neutral ayuda a que se entiendan, pero no decide por ellas. En el arbitraje, la tercera parte sí decide, y en un juicio lo hace una jueza o un juez con base en la ley.\n\nAmérica Latina tiene buenos ejemplos. En los años ochenta, México, Colombia, Panamá y Venezuela formaron el Grupo Contadora para impulsar la paz en Centroamérica. En enero de 1992 se firmaron en el Castillo de Chapultepec, en México, los acuerdos que terminaron la guerra civil de El Salvador, con la ONU como mediadora.",
+   "ejemplo": "Dos equipos quieren la misma cancha a la misma hora. Sofía, que no juega en ninguno, los sienta a hablar, pide que cada quien explique lo que necesita y anota las propuestas. Los equipos acuerdan alternar los días. Sofía medió: ayudó, pero el acuerdo fue de ellos.",
+   "reto": {
+    "q": "¿Qué hace una persona mediadora?",
+    "o": [
+     "Decide quién gana y castiga a quien pierde",
+     "Defiende a la parte que tiene razón para que gane",
+     "Ayuda a que las partes lleguen a su propio acuerdo",
+     "Pide a las partes que olviden el problema sin hablarlo"
+    ],
+    "a": 2,
+    "e": "La mediación es neutral: facilita el diálogo, y son las partes quienes construyen el acuerdo."
+   }
+  },
+  {
+   "id": "2-fcye-07",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Decidir con cultura de paz e interculturalidad",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 265,
+   "explicacion": "La paz no es solo que no haya guerra. Es convivir con justicia, respeto y diálogo. A los valores y conductas que rechazan la violencia y resuelven los problemas hablando se les llama cultura de paz.\n\nLa interculturalidad va de la mano: personas de culturas distintas conviven en condiciones de igualdad, se escuchan y aprenden entre sí. Es más que tolerar al otro. Implica que ninguna cultura se crea superior.\n\nPara tomar una buena decisión usa pensamiento crítico y juicio ético: ¿qué está pasando y cómo lo sé?, ¿a quién afecta?, ¿qué opciones hay?, ¿cuál respeta los derechos de todas las personas?, ¿qué consecuencias tendrá? Los retos son grandes, como el racismo, la violencia normalizada y los mensajes de odio en internet. Por eso cada decisión cuenta.",
+   "ejemplo": "Una escuela con alumnado mixteco hará su festival solo en español. El comité se pregunta a quién deja fuera. Decide que las presentaciones sean en mixteco y en español, y que las familias propongan las danzas. Revisaron la información, pensaron en los afectados y eligieron la opción más justa.",
+   "reto": {
+    "q": "¿Qué describe mejor a la interculturalidad?",
+    "o": [
+     "Culturas distintas conviven con igualdad y aprenden entre sí",
+     "Una cultura enseña a las demás cómo deben vivir",
+     "Cada cultura vive separada de las demás para evitar problemas",
+     "Todas las culturas dejan sus costumbres para ser iguales"
+    ],
+    "a": 0,
+    "e": "La interculturalidad pide trato igual y aprendizaje mutuo, sin borrar ni separar a nadie."
+   }
+  },
+  {
+   "id": "2-fcye-08",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Personas y organizaciones que construyen paz",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 273,
+   "explicacion": "La paz se construye con acciones de personas, grupos e instituciones. Un ejemplo mexicano es Alfonso García Robles, diplomático que impulsó el Tratado de Tlatelolco. Ese acuerdo de 1967 prohíbe las armas nucleares en América Latina y el Caribe. Por su labor recibió en 1982 el Premio Nobel de la Paz, compartido con la sueca Alva Myrdal.\n\nTambién hay personas defensoras de derechos humanos. Berta Cáceres, indígena lenca de Honduras, protegió un río de su comunidad y fue asesinada en 2016. Su caso recuerda que esa labor necesita protección.\n\nEn México, la Comisión Nacional de los Derechos Humanos, creada en 1990, recibe quejas contra autoridades. A nivel internacional trabajan la ONU y la Corte Interamericana de Derechos Humanos. Además hay organizaciones de la sociedad civil: grupos ciudadanos, sin fines de lucro, que acompañan a víctimas, educan o cuidan el ambiente.",
+   "ejemplo": "Un grupo de estudiantes nota muchos pleitos a la salida. Forman un equipo de paz: pintan un mural, piden iluminación al municipio y crean un buzón para avisar de conflictos, que revisa una maestra. No resuelven todo solos, pero juntan acción individual, colectiva y autoridad.",
+   "reto": {
+    "q": "¿Qué logró el Tratado de Tlatelolco de 1967?",
+    "o": [
+     "Prohibir las armas nucleares en América Latina y el Caribe",
+     "Crear la Comisión Nacional de los Derechos Humanos",
+     "Terminar la guerra civil de El Salvador",
+     "Reconocer el voto de las mujeres en México"
+    ],
+    "a": 0,
+    "e": "El tratado mantiene a la región libre de armas nucleares, y García Robles fue uno de sus principales impulsores."
+   }
+  },
+  {
+   "id": "2-fcye-09",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Ética para un desarrollo sustentable",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 283,
+   "explicacion": "El desarrollo sustentable busca cubrir las necesidades de hoy sin quitarles a las generaciones futuras la posibilidad de cubrir las suyas. Une tres partes: cuidar la naturaleza, lograr bienestar social y tener una economía que funcione.\n\nLa ética entra cuando nos preguntamos qué es lo correcto y no solo qué es lo más barato o cómodo. Ayudan valores como la responsabilidad, la solidaridad, la justicia y el respeto a todas las formas de vida. La Constitución reconoce en su artículo 4 el derecho a un medio ambiente sano y al agua.\n\nMuchas comunidades muestran que se puede. La milpa combina maíz, frijol y calabaza y ayuda a conservar el suelo. En la Sierra Norte de Oaxaca, comunidades zapotecas cuidan y aprovechan su bosque de manera colectiva. También cuentan el ahorro de agua, la composta y el transporte público.",
+   "ejemplo": "Un ejido puede cortar todos sus árboles este año y ganar mucho una sola vez. O puede cortar una parte, replantar y tener madera, agua y empleo por décadas. La segunda opción cuida el bosque, da ingresos y piensa en quienes aún no nacen: es sustentable.",
+   "reto": {
+    "q": "¿Cuál decisión es más sustentable para una comunidad con bosque?",
+    "o": [
+     "Vender toda la madera este año para ganar más",
+     "Prohibir que la comunidad viva cerca del bosque",
+     "Cortar solo una parte de los árboles y replantar cada año",
+     "Cambiar todo el bosque por un estacionamiento"
+    ],
+    "a": 2,
+    "e": "Usar una parte y replantar cubre necesidades de hoy sin dejar sin bosque a quienes vienen."
+   }
+  },
+  {
+   "id": "2-fcye-10",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Juicio ético ante la injusticia y la discriminación",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 293,
+   "explicacion": "Hacer un juicio ético es valorar si una acción es justa usando razones, no solo gustos o costumbres. Que algo se haya hecho siempre no significa que esté bien.\n\nTres ideas ayudan a revisar un caso. La inclusión pregunta quién queda fuera y qué barrera hay que quitar. La interculturalidad pregunta si se respeta a cada cultura en igualdad. La perspectiva de género pregunta si alguien recibe trato distinto por ideas sobre lo que deben hacer mujeres y hombres.\n\nIgualdad formal es que la ley diga que todas las personas valen lo mismo. Igualdad sustantiva es que se cumpla en la vida real: mismo salario por el mismo trabajo, tareas del hogar compartidas, acceso a cualquier carrera. Un juicio ético no se queda en opinar: propone qué hacer para reparar la injusticia.",
+   "ejemplo": "En una casa, solo a Mariana le toca lavar los platos porque es mujer; su hermano sale a jugar. Hechos: el trato es distinto. Razón: se basa en un estereotipo de género. Juicio: es injusto. Propuesta: un rol semanal donde se turnen todas las personas que viven ahí.",
+   "reto": {
+    "q": "La ley dice que mujeres y hombres son iguales, y en una empresa ya ganan lo mismo por el mismo trabajo. ¿Qué se logró ahí?",
+    "o": [
+     "Un estereotipo de género",
+     "Igualdad sustantiva",
+     "Una acción discriminatoria",
+     "Una costumbre sin cambio"
+    ],
+    "a": 1,
+    "e": "La igualdad sustantiva es cuando lo que dice la ley se cumple en la vida diaria."
+   }
+  },
+  {
+   "id": "2-fcye-11",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Prevenir la violencia escolar, de género y la trata",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 301,
+   "explicacion": "La violencia escolar puede ser física, verbal, psicológica, sexual o digital. La violencia de género se ejerce contra alguien por su género y afecta sobre todo a niñas y mujeres. La trata de personas es captar o retener a alguien, muchas veces con engaños, para explotarle. Todas dañan la dignidad y ninguna es culpa de quien la vive.\n\nPara prevenir: desconfía de ofertas de trabajo o noviazgos en línea que piden secreto, fotos o verse a solas; cuida tus datos, y no difundas burlas ni imágenes de otras personas.\n\nSi te pasa o lo ves, cuéntalo a una persona adulta de confianza y guarda pruebas, como mensajes. Las escuelas deben tener protocolos para actuar. En una emergencia marca 911. La Línea Nacional contra la Trata es 800 5533 000. Existen leyes, fiscalías e instituciones que protegen a las víctimas.",
+   "ejemplo": "A Vale le escribe un desconocido: le ofrece ser modelo, le pide no decirle a su familia y verse sola en otra ciudad. Vale nota tres alertas: promesa muy fácil, secreto y cita a solas. No contesta, guarda capturas y se lo enseña a su tía, que la ayuda a reportarlo.",
+   "reto": {
+    "q": "Alguien que conociste en línea te ofrece un trabajo y te pide mantenerlo en secreto. ¿Qué conviene hacer?",
+    "o": [
+     "Ir a la cita con rapidez para no perder la oportunidad",
+     "Mandarle tus fotos y datos para que confirme el empleo",
+     "Borrar todo y no decírselo a nadie para evitar problemas",
+     "Guardar los mensajes y contárselo a alguien adulto"
+    ],
+    "a": 3,
+    "e": "El secreto es una señal de alerta. Las pruebas y el apoyo de una persona adulta ayudan a protegerte y denunciar."
+   }
+  },
+  {
+   "id": "2-fcye-12",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "El Estado de derecho democrático",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 309,
+   "explicacion": "Hay Estado de derecho cuando todas las personas, incluidas las autoridades, deben obedecer la ley. Es democrático cuando esa ley la hacen representantes elegidos por la gente y respeta los derechos humanos.\n\nSus rasgos principales son estos. La Constitución es la ley más importante. El poder se divide en Ejecutivo, Legislativo y Judicial para que nadie lo tenga todo. Los tribunales deben ser imparciales, independientes y eficaces: juzgar sin favoritismos, sin presiones y a tiempo. Los derechos y libertades tienen protección, y la ciudadanía participa y elige a sus representantes.\n\nEn tu entorno lo fortaleces cuando conoces tus derechos, cumples acuerdos, rechazas dar o recibir sobornos, denuncias abusos y participas en asambleas. Si una autoridad viola tus derechos, existe el juicio de amparo, con el que un tribunal puede frenar ese abuso.",
+   "ejemplo": "Un policía detiene al hijo de un alcalde y a un vendedor por la misma falta. Si solo sanciona al vendedor, no hay Estado de derecho, porque la ley depende de quién eres. Si a los dos se les aplica la misma regla y pueden defenderse, sí lo hay.",
+   "reto": {
+    "q": "¿Qué situación muestra un Estado de derecho?",
+    "o": [
+     "Un gobernante cambia una sentencia porque no le gustó",
+     "Un juez favorece a su amigo en un juicio",
+     "Una autoridad recibe la sanción que marca la ley",
+     "Una persona con dinero evita una multa pagando un soborno"
+    ],
+    "a": 2,
+    "e": "En un Estado de derecho nadie está por encima de la ley, tampoco las autoridades."
+   }
+  },
+  {
+   "id": "2-fcye-13",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Ciudadanía digital contra la violencia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 319,
+   "explicacion": "Ser ciudadana o ciudadano digital es usar internet con derechos y también con responsabilidad. Tienes derecho a informarte, a expresarte y a que se respete tu privacidad. A cambio, te toca verificar antes de compartir, cuidar tus contraseñas y tratar bien a las personas.\n\nLa tecnología fortalece la democracia cuando sirve para consultar información pública, firmar peticiones, seguir debates y organizarse. La debilita cuando circulan noticias falsas o mensajes de odio.\n\nTambién puede ayudar contra la violencia escolar y de género. Un proyecto sencillo sigue estos pasos: identificar el problema, investigar en fuentes confiables, elegir un medio, como un podcast, un video o un formulario anónimo, difundir y evaluar resultados. Cuida siempre la identidad de las víctimas. Difundir imágenes íntimas de alguien sin su permiso es violencia digital y es un delito en México.",
+   "ejemplo": "Un grupo hace una encuesta anónima sobre burlas en chats. De 40 respuestas, 26 dicen haberlas visto: 26/40 = 65%. Con ese dato graban un audio de dos minutos con consejos y los lugares donde pedir ayuda. Un mes después repiten la encuesta para saber si algo cambió.",
+   "reto": {
+    "q": "Te llega al chat una foto humillante de una compañera. ¿Qué haría una buena ciudadanía digital?",
+    "o": [
+     "No reenviarla, apoyar a la compañera y avisar a una persona adulta",
+     "Reenviarla con un mensaje que diga que está mal",
+     "Guardarla para enseñarla en persona y no por chat",
+     "Comentar con un emoji para que el grupo no se enoje"
+    ],
+    "a": 0,
+    "e": "Reenviar, aunque sea con crítica, aumenta el daño. Frenar la difusión y pedir ayuda protege a la víctima."
+   }
+  },
+  {
+   "id": "2-fcye-14",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Participación, organizaciones y partidos políticos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 331,
+   "explicacion": "En un gobierno democrático las autoridades llegan por el voto, tienen un tiempo limitado y deben respetar la ley. Ese es su alcance y también su límite: pueden tomar decisiones por todos, pero no pueden hacer lo que quieran.\n\nLa participación va más allá de votar. Los partidos políticos son organizaciones que presentan candidaturas y propuestas para llegar al gobierno. Las organizaciones sociales no buscan cargos: defienden causas, como la salud, la vivienda o el ambiente. En México votas desde los 18 años, pero desde antes puedes opinar, reunirte y proponer.\n\n¿Quién evalúa al gobierno? La ciudadanía, los medios de comunicación, las universidades, las organizaciones sociales y órganos como la Auditoría Superior de la Federación, que revisa el uso del dinero público. Evaluar es comparar lo prometido con lo cumplido, usando datos.",
+   "ejemplo": "Una alcaldesa prometió arreglar 10 parques. Una organización de vecinos los visita, toma fotos y encuentra 6 terminados. Publica el resultado: 6 de 10, es decir, 60%. No insulta ni aplaude a ciegas, muestra evidencia y pide fecha para los 4 que faltan.",
+   "reto": {
+    "q": "¿Qué diferencia a un partido político de una organización social?",
+    "o": [
+     "El partido solo puede tratar temas de ecología",
+     "La organización social hace las leyes del país",
+     "La organización social elige a los jueces",
+     "El partido busca llegar al gobierno con candidaturas"
+    ],
+    "a": 3,
+    "e": "Los partidos compiten por cargos públicos; las organizaciones sociales defienden causas sin buscar esos cargos."
+   }
+  },
+  {
+   "id": "2-fcye-15",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Vigilar los recursos públicos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 341,
+   "explicacion": "Los recursos públicos son de todas las personas: vienen de impuestos, derechos y otros ingresos, como los del petróleo. Así se pagan escuelas, hospitales, calles y seguridad. El artículo 134 constitucional pide manejarlos con eficiencia, eficacia, economía, transparencia y honradez.\n\nLa transparencia significa que el gobierno muestre en qué gasta. La rendición de cuentas es que explique sus decisiones y responda si algo salió mal. La corrupción es usar un cargo para beneficio propio, y le quita dinero a lo que más se necesita.\n\nTú puedes vigilar. El artículo 6 reconoce el derecho a pedir información pública sin explicar para qué la quieres. También existen comités de contraloría social, donde la gente revisa obras y programas. La participación sirve más cuando es organizada, informada y responsable: con pruebas, sin rumores y pensando en el bien común.",
+   "ejemplo": "En una escuela llegan 50,000 pesos para mejoras. El comité de familias anota los gastos: pintura 18,000, baños 24,500 y focos 3,500. Suman 46,000, así que faltan por explicar 4,000. Piden los recibos y publican todo en el periódico mural. Eso es vigilar con datos.",
+   "reto": {
+    "q": "¿Qué es la rendición de cuentas?",
+    "o": [
+     "Que cada familia pague más impuestos cada año",
+     "Que las autoridades expliquen sus gastos",
+     "Que el gobierno guarde en secreto sus compras",
+     "Que una empresa privada decida el presupuesto"
+    ],
+    "a": 1,
+    "e": "Rendir cuentas es informar, justificar y responder por el uso del dinero y del poder públicos."
+   }
+  }
+ ]
+}

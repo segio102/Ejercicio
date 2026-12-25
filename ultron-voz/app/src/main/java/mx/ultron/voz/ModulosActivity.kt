@@ -26,6 +26,7 @@ import mx.ultron.voz.Modulos.Extra
 
 /** "¿Qué quieres instalar?": sale la primera vez, y después en Ajustes > Módulos. Nada se descarga hasta que le picas Instalar. */
 class ModulosActivity : Activity() {
+    private companion object { const val INCLUIDA = "Ya viene incluida" }
     private enum class Va { NADA, BAJANDO, LISTO }
     private class Fila(val id: String, val nombre: String, val para: String, val peso: String, val pro: Boolean, val va: () -> Va, val pct: () -> Int = { 0 }, val como: () -> String = { "" },
                        val no: () -> String? = { null }, val instalar: () -> Unit, val quitar: () -> Unit, val cancelar: () -> Unit = {}, val nuevo: Boolean = false, val cabe: Boolean = true, val extra: Pair<String, () -> Unit>? = null)
@@ -62,10 +63,8 @@ class ModulosActivity : Activity() {
         Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", peso(Fuercitas), false,
             { if (Fuercitas.bajando) Va.BAJANDO else if (Fuercitas.instalado(this)) Va.LISTO else Va.NADA }, { Fuercitas.pct }, { "Descargando... ${Fuercitas.pct}%" }, { Fuercitas.falla.ifEmpty { Fuercitas.porQueNo(this) } },
             { paquete(Fuercitas, "Fuercitas quedó instalado.") }, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
-        Fila("escuela", "Escuela", "Secundaria: Matemáticas de 1° y 2°, y Biología de 1°. Lecciones y ejercicios sin internet. El examen, el refuerzo, los resúmenes y las fotos de tus apuntes son PRO.", peso(Escuela), false,
-            { if (Escuela.bajando) Va.BAJANDO else if (Escuela.instalado(this)) Va.LISTO else Va.NADA }, { Escuela.pct }, { "Descargando... ${Escuela.pct}%" }, { Escuela.falla.ifEmpty { Escuela.porQueNo(this) } },
-            { paquete(Escuela, "Escuela quedó instalada.") }, { quitar("¿Borrar Escuela?", "Tu avance se queda. La puedes instalar otra vez cuando quieras.") { Escuela.borrar(this) } }, { Escuela.cancelar() }, nuevo = Escuela.hayNuevo(this),
-            extra = if (Escuela.instalado(this) && !Escuela.bajando) "Abrir" to { startActivity(Intent(this, EscuelaActivity::class.java)) } else null),
+        Fila("escuela", "Escuela", "Secundaria, 1° y 2°, con las lecciones de todas las materias. Funciona sin internet desde que instalas Ultron. El examen, el refuerzo, los resúmenes y las fotos de tus apuntes son PRO.", INCLUIDA, false,
+            { Va.LISTO }, instalar = {}, quitar = {}, extra = "Abrir" to { startActivity(Intent(this, EscuelaActivity::class.java)) }),
         cerebro(true),
         extra(Extra.VOZ_PRO, "Voz rápida, Gojo y clonar voz", "Contesta más rápido, y escoges entre Ultron, Gojo o tu propia voz."),
         extra(Extra.VIVO, "Memoria e internet en vivo", "Se acuerda de la plática y busca lo de hoy en internet."))
@@ -150,7 +149,7 @@ class ModulosActivity : Activity() {
         if (candado) { en.setOnClickListener { esPro() }; botones("Instalar" to ::esPro); return }
         val no = f.no()
         when (f.va()) {
-            Va.LISTO -> {
+            Va.LISTO -> if (f.peso == INCLUIDA) f.extra?.let { botones(it, fuerte = true) } else {
                 texto("Instalado", 16f, negritas = true, arriba = 10)
                 if (f.nuevo && no != null) texto(no, 14f, "#FFB74D")      // no entró el nuevo: sigues con el de antes
                 val l = arrayListOf<Pair<String, () -> Unit>>()

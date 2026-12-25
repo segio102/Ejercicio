@@ -1,0 +1,488 @@
+{
+ "grado": 1,
+ "slug": "geografia",
+ "materia": "Geografía",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "1-geografia-01",
+   "materia": "Geografía",
+   "titulo": "Acciones contra la desigualdad",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 16,
+   "explicacion": "La desigualdad socioeconómica aparece cuando unas personas tienen mucho más acceso que otras a ingresos, escuela, salud, agua o vivienda. No se arregla sola: hacen falta acciones de gobiernos, empresas, organizaciones y vecinos.\n\nAlgunas acciones son becas, clínicas en zonas alejadas, salarios justos, caminos, apoyo a pequeños productores e impuestos bien usados. A nivel mundial, los países de la ONU acordaron en 2015 los 17 Objetivos de Desarrollo Sostenible, con metas para el año 2030. El objetivo 10 trata justo de reducir las desigualdades.\n\nUna buena acción ataca la causa y no solo el síntoma. Regalar comida un día ayuda, pero crear empleo y escuela cerca de la gente cambia su situación por más tiempo.",
+   "ejemplo": "En un pueblo, muchas jóvenes dejan la secundaria porque la más cercana queda a dos horas. Una despensa no resuelve eso. Transporte escolar gratuito o una secundaria en el pueblo sí atacan la causa, porque quitan el obstáculo que les impedía estudiar.",
+   "reto": {
+    "q": "En una colonia la gente se enferma seguido porque no tiene agua potable. ¿Qué acción ataca la causa del problema?",
+    "o": [
+     "Repartir pastillas para el dolor una vez al año",
+     "Poner un letrero que diga que hay enfermos",
+     "Instalar una red de agua potable",
+     "Pedir a las familias que se muden a otra colonia"
+    ],
+    "a": 2,
+    "e": "La causa es la falta de agua limpia. Con la red, las enfermedades bajan; las otras opciones no quitan el origen."
+   }
+  },
+  {
+   "id": "1-geografia-02",
+   "materia": "Geografía",
+   "titulo": "Los mares de México y su riqueza",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 20,
+   "explicacion": "El agua de los océanos es salada y nunca está quieta. Las olas las forma sobre todo el viento, las mareas se deben a la atracción de la Luna y el Sol, y las corrientes marinas son como ríos dentro del mar que llevan agua cálida o fría de un lugar a otro.\n\nMéxico tiene cerca de 11 mil kilómetros de costa continental. Al oeste están el océano Pacífico y el golfo de California; al este, el golfo de México y el mar Caribe.\n\nEsos mares dan trabajo y dinero: pesca, puertos para comerciar, turismo de playa, sal y petróleo. También dan servicios que no se cobran, como regular el clima. Si se pesca de más o se contamina, se pierde el recurso y el empleo que depende de él.",
+   "ejemplo": "Un puerto pesquero respeta la veda, que es el tiempo en que se prohíbe capturar una especie porque se está reproduciendo. Durante esos meses gana menos con ella, pero al terminar hay más animales adultos. Así la pesca sigue dando de comer año tras año.",
+   "reto": {
+    "q": "¿Qué causa principalmente las mareas?",
+    "o": [
+     "Los barcos que entran a los puertos",
+     "El viento que sopla sobre la superficie del mar",
+     "La cantidad de sal del agua",
+     "La atracción de la Luna y el Sol"
+    ],
+    "a": 3,
+    "e": "La gravedad de la Luna y del Sol hace subir y bajar el nivel del mar. El viento forma sobre todo las olas."
+   }
+  },
+  {
+   "id": "1-geografia-03",
+   "materia": "Geografía",
+   "titulo": "Resolver en paz los conflictos por la tierra",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 27,
+   "explicacion": "Un territorio puede ser reclamado por dos comunidades, por un pueblo y una empresa, o por dos países. Resolverlo con violencia deja daños y casi nunca cierra el problema. Las salidas pacíficas son el diálogo, la mediación, el arbitraje y los tribunales.\n\nEn la mediación, alguien imparcial ayuda a que las partes lleguen a su propio acuerdo. En el arbitraje, una tercera parte decide. En ambos casos cuentan los documentos, los mapas y la historia del lugar.\n\nLos pueblos indígenas tienen además un derecho especial: la consulta previa, libre e informada. Lo reconoce el Convenio 169 de la OIT, que México ratificó en 1990. Significa que se les debe preguntar antes de aprobar proyectos que afecten su territorio.",
+   "ejemplo": "El río Bravo cambió su cauce en el siglo XIX y un terreno mexicano llamado El Chamizal quedó del lado de Estados Unidos. No hubo guerra por eso. Tras un arbitraje en 1911 y años de pláticas, los dos países firmaron un tratado en 1963 y México recibió el terreno en 1967.",
+   "reto": {
+    "q": "Dos ejidos pelean un manantial y piden a una persona neutral que les ayude a llegar a un acuerdo propio. ¿Cómo se llama esa salida?",
+    "o": [
+     "Expropiación por parte del gobierno",
+     "Mediación",
+     "Arbitraje, porque la persona neutral decide",
+     "Invasión"
+    ],
+    "a": 1,
+    "e": "En la mediación la persona neutral ayuda a dialogar, pero el acuerdo lo toman las partes. En el arbitraje decide el tercero."
+   }
+  },
+  {
+   "id": "1-geografia-04",
+   "materia": "Geografía",
+   "titulo": "Las placas tectónicas en movimiento",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 30,
+   "explicacion": "La Tierra tiene capas: la corteza, que es delgada y rocosa; el manto, muy caliente y que fluye muy despacio; y el núcleo, con una parte externa líquida y una interna sólida. La corteza y la parte alta del manto están partidas en bloques enormes llamados placas tectónicas.\n\nLas placas se mueven unos centímetros al año. Si chocan, el límite es convergente: se levantan montañas o una placa se mete debajo de otra, lo que se llama subducción. Si se separan, es divergente y nace corteza nueva. Si se deslizan de lado, es transformante.\n\nEn México se encuentran cinco placas: Norteamericana, del Pacífico, de Cocos, de Rivera y del Caribe. Por eso hay tantos sismos y volcanes.",
+   "ejemplo": "Frente a las costas de Guerrero y Oaxaca, la placa de Cocos avanza y se hunde debajo de la Norteamericana. Las dos se empujan, así que el límite es convergente, con subducción. Ahí se acumula energía que se libera en forma de sismos.",
+   "reto": {
+    "q": "Dos placas se separan en el fondo del mar y sale magma que forma corteza nueva. ¿Qué tipo de límite es?",
+    "o": [
+     "Divergente",
+     "Convergente entre dos continentes",
+     "Convergente con subducción",
+     "Transformante"
+    ],
+    "a": 0,
+    "e": "Divergente quiere decir que se alejan. El hueco se rellena con magma que se enfría y se vuelve corteza."
+   }
+  },
+  {
+   "id": "1-geografia-05",
+   "materia": "Geografía",
+   "titulo": "Por qué hay conflictos por el territorio",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 38,
+   "explicacion": "Un conflicto territorial es una disputa por el control o el uso de un lugar. Casi nunca tiene una sola causa: se juntan varias. Puede haber recursos valiosos como agua, petróleo, minerales o tierra fértil, límites mal marcados, diferencias políticas o culturales y desigualdad.\n\nLas consecuencias también son varias. Ambientales: bosques quemados o agua contaminada. Sociales: familias que tienen que dejar su casa, lo que se llama desplazamiento forzado. Económicas: cultivos, comercios y caminos que dejan de funcionar. Políticas: desconfianza entre gobiernos o comunidades.\n\nPara entender un conflicto conviene hacer tres preguntas: quiénes participan, qué quiere cada parte y desde cuándo empezó. Con eso se ven mejor las causas y las posibles salidas.",
+   "ejemplo": "Ecuador y Perú se enfrentaron en 1995 por una zona de montaña en la cordillera del Cóndor, donde la frontera no estaba bien marcada. Hubo muertes, gente desplazada y gasto militar. En 1998 firmaron la paz y fijaron la frontera. La causa principal fue un límite sin definir.",
+   "reto": {
+    "q": "Un pueblo tuvo que dejar sus casas por una disputa armada de tierras. ¿Qué tipo de consecuencia es, sobre todo?",
+    "o": [
+     "Climática, por la falta de lluvia",
+     "Social, por el desplazamiento forzado",
+     "Tectónica, por el movimiento de placas",
+     "Ambiental, por la erosión del suelo"
+    ],
+    "a": 1,
+    "e": "Cuando la gente pierde su hogar y su comunidad, el daño es social. Se llama desplazamiento forzado."
+   }
+  },
+  {
+   "id": "1-geografia-06",
+   "materia": "Geografía",
+   "titulo": "Las desigualdades socioeconómicas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 42,
+   "explicacion": "Hay desigualdad socioeconómica cuando el lugar donde naces, tu origen o el dinero de tu familia deciden cuántas oportunidades tienes. Se nota en el ingreso, la escuela, la salud, la vivienda y hasta en el internet.\n\nSus causas se combinan: riqueza repartida entre pocas manos, empleos mal pagados, servicios concentrados en las ciudades grandes, discriminación y una historia de despojo hacia ciertos pueblos. En México, varios estados del sur tienen más pobreza que los del norte, aunque dentro de cada estado también hay contrastes.\n\nLos efectos se heredan. Quien deja la escuela por trabajar suele conseguir empleos con menos sueldo, y a sus hijos les puede pasar lo mismo. Por eso se habla de un círculo de pobreza, que se rompe con derechos y oportunidades.",
+   "ejemplo": "Dos familias ganan en promedio 15 mil pesos al mes. Suena parejo, pero una gana 26 mil y la otra 4 mil: (26 + 4) / 2 = 15. El promedio esconde la desigualdad. Por eso conviene ver también cómo se reparte el ingreso.",
+   "reto": {
+    "q": "Tres familias ganan 5, 7 y 48 mil pesos al mes. El promedio es de 20 mil. ¿Qué puedes concluir?",
+    "o": [
+     "La mayoría de las familias gana más de 20 mil",
+     "Las tres familias viven igual de bien",
+     "El promedio oculta que dos ganan mucho menos",
+     "No hay desigualdad, porque el promedio es alto"
+    ],
+    "a": 2,
+    "e": "Dos de las tres ganan 5 y 7 mil, muy por debajo de 20 mil. Un solo ingreso alto sube el promedio."
+   }
+  },
+  {
+   "id": "1-geografia-07",
+   "materia": "Geografía",
+   "titulo": "Agua dulce: ríos, lagos y acuíferos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 46,
+   "explicacion": "Casi toda el agua del planeta es salada: solo entre 2 y 3 de cada 100 litros son de agua dulce, y la mayor parte de ella está congelada en glaciares y polos. Lo que usamos sale de ríos, lagos y agua subterránea.\n\nEl ciclo del agua la renueva. El Sol la evapora, el vapor se condensa en nubes, cae como lluvia o nieve, y luego corre por los ríos o se infiltra al subsuelo. Los depósitos subterráneos se llaman acuíferos.\n\nEl reparto no es parejo. En México llueve mucho en el sureste, donde está el Usumacinta, el río más caudaloso del país. En cambio, el norte es seco. El lago natural más grande es Chapala, en Jalisco y Michoacán.",
+   "ejemplo": "Una ciudad saca de su acuífero 10 millones de metros cúbicos al año, pero la lluvia solo le regresa 7 millones. Cada año pierde 10 − 7 = 3 millones. El acuífero está sobreexplotado: los pozos tendrán que ser más hondos y un día puede no alcanzar.",
+   "reto": {
+    "q": "¿Dónde está la mayor parte del agua dulce del planeta?",
+    "o": [
+     "Congelada en glaciares y polos",
+     "En las nubes y el vapor del aire",
+     "En los océanos y mares",
+     "En los ríos y lagos de todos los continentes"
+    ],
+    "a": 0,
+    "e": "La mayor parte del agua dulce es hielo. Los ríos y lagos guardan muy poquita, y la de los mares es salada."
+   }
+  },
+  {
+   "id": "1-geografia-08",
+   "materia": "Geografía",
+   "titulo": "Cómo nace el relieve",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 54,
+   "explicacion": "El relieve es el conjunto de formas que tiene la superficie terrestre. Las fuerzas internas lo construyen: el movimiento de las placas y el calor del interior pliegan las rocas, las rompen en fallas y levantan volcanes. Son procesos que suelen tardar millones de años.\n\nEn los continentes hay montañas, mesetas, que son zonas altas y planas, llanuras, que son bajas y planas, y depresiones, más hundidas que lo que las rodea. En el fondo del mar también hay relieve: plataforma continental, talud, llanuras abisales, dorsales y fosas.\n\nEn México destacan la Sierra Madre Occidental, la Oriental, la del Sur y el Sistema Volcánico Transversal, donde está el Pico de Orizaba, la montaña más alta del país.",
+   "ejemplo": "Si empujas un mantel por los dos lados, se arruga. Algo parecido pasa cuando dos placas aprietan capas de roca: se pliegan y forman una cordillera. Así nació el Himalaya, por el choque de la placa de la India con la de Eurasia.",
+   "reto": {
+    "q": "Una zona es extensa, plana y está a 2 mil metros de altura. ¿Qué forma de relieve es?",
+    "o": [
+     "Fosa",
+     "Llanura",
+     "Depresión",
+     "Meseta"
+    ],
+    "a": 3,
+    "e": "Meseta es un terreno alto y plano. La llanura también es plana, pero baja."
+   }
+  },
+  {
+   "id": "1-geografia-09",
+   "materia": "Geografía",
+   "titulo": "Las fuerzas que desgastan el relieve",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 59,
+   "explicacion": "Mientras las fuerzas internas levantan montañas, las externas las van rebajando. El proceso tiene tres pasos: la erosión arranca y desgasta el material, el transporte se lo lleva y la sedimentación lo deposita en otro lado. Antes, la intemperie ya rompió la roca con cambios de temperatura, agua y seres vivos.\n\nLos agentes son el agua de los ríos, el mar, el viento, el hielo de los glaciares y la gravedad. Cada uno deja su huella: los ríos abren cañones y valles, el mar forma acantilados y playas, el viento hace dunas y los glaciares tallan valles en forma de U.\n\nLa actividad humana acelera todo. Si se quitan los árboles de una ladera, la lluvia arrastra la tierra mucho más rápido.",
+   "ejemplo": "El río Grijalva corre por el fondo del Cañón del Sumidero, en Chiapas, con paredes que llegan a unos mil metros. Un corte así no lo hizo una sola creciente: la corteza se movió y se fracturó, y el agua fue desgastando la roca durante millones de años.",
+   "reto": {
+    "q": "Un río llega al mar, pierde fuerza y suelta la arena que cargaba, formando un delta. ¿Qué paso del proceso es?",
+    "o": [
+     "Plegamiento de las rocas",
+     "Sedimentación",
+     "Transporte de materiales",
+     "Erosión"
+    ],
+    "a": 1,
+    "e": "Sedimentar es depositar. Al perder velocidad, el agua ya no puede cargar la arena y la deja ahí."
+   }
+  },
+  {
+   "id": "1-geografia-10",
+   "materia": "Geografía",
+   "titulo": "El campo y la ciudad",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 65,
+   "explicacion": "En México, INEGI llama rural a la localidad con menos de 2,500 habitantes y urbana a la que tiene 2,500 o más. En el espacio rural suelen pesar la agricultura, la ganadería y los bosques. En el urbano hay más población junta, comercios, industrias y servicios.\n\nEn 1950, más de la mitad de la población mexicana era rural. En 2020 solo lo era cerca del 21%. Ese cambio se llama urbanización: la gente se muda buscando empleo y escuela, y las ciudades crecen.\n\nLas dos zonas se necesitan. El campo da alimentos y agua; la ciudad, mercados y hospitales. También comparten retos: en la ciudad, tráfico, ruido y basura; en el campo, servicios lejanos y abandono de tierras.",
+   "ejemplo": "Una localidad tenía 2,100 habitantes y era rural. Llegó una fábrica, se mudaron familias y ahora viven ahí 3,400 personas. Con el criterio de INEGI ya es urbana. Cambió el número de habitantes, pero también el uso del suelo: donde había milpas ahora hay calles.",
+   "reto": {
+    "q": "Una localidad tiene 1,800 habitantes. Según el criterio de INEGI, ¿cómo se clasifica?",
+    "o": [
+     "Urbana, si tiene al menos una fábrica",
+     "Urbana, porque pasa de mil",
+     "Rural, porque no llega a 2,500",
+     "Rural, solo si todos siembran"
+    ],
+    "a": 2,
+    "e": "El criterio es el número de habitantes: menos de 2,500 es rural, sin importar a qué se dedique la gente."
+   }
+  },
+  {
+   "id": "1-geografia-11",
+   "materia": "Geografía",
+   "titulo": "México, un país pluricultural",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 71,
+   "explicacion": "La identidad nacional es lo que nos hace sentir parte de un mismo país: historia, símbolos, comida y fiestas. Pero no hay una sola manera de ser mexicano. La Constitución reconoce que la nación es pluricultural, es decir, que viven en ella muchas culturas.\n\nHay pueblos indígenas con 68 lenguas agrupadas en 11 familias, comunidades afromexicanas, personas migrantes que llegaron de otros países y grupos urbanos con su propia música, ropa y formas de hablar.\n\nNinguna cultura vale más que otra. Conocer las costumbres de los demás no te quita la tuya; al contrario, la enriquece. Lo que sí daña al país es burlarse de una lengua o de un origen, porque la gente deja de usarla y se pierde.",
+   "ejemplo": "En un salón, una alumna habla mixteco con su abuela, otro alumno llegó de Honduras y otra es de la Costa Chica, de familia afromexicana. Los tres festejan distinto el Día de Muertos. Los tres forman parte de la identidad del país, sin tener que ser iguales.",
+   "reto": {
+    "q": "¿Qué significa que México sea una nación pluricultural?",
+    "o": [
+     "Que cada estado del país tiene una sola cultura",
+     "Que solo cuentan las culturas antiguas",
+     "Que todos deben tener las mismas costumbres",
+     "Que en ella conviven muchas culturas"
+    ],
+    "a": 3,
+    "e": "Pluri significa varios. La Constitución reconoce esa diversidad y el derecho de cada pueblo a conservar su cultura."
+   }
+  },
+  {
+   "id": "1-geografia-12",
+   "materia": "Geografía",
+   "titulo": "Cuando la población crece",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 77,
+   "explicacion": "La población cambia por tres motivos: nacimientos, muertes y migración. El crecimiento natural es nacimientos menos defunciones. Si además llega más gente de la que se va, la población crece todavía más.\n\nMéxico pasó de unos 26 millones de habitantes en 1950 a 126 millones en 2020. Creció rápido porque bajó la mortalidad, gracias a vacunas, agua limpia y hospitales, mientras seguían naciendo muchos bebés. Hoy crece más despacio.\n\nTampoco está repartida igual: hay zonas muy llenas, como el centro del país, y otras casi vacías, como los desiertos. Más población pide más agua, vivienda, empleo y transporte. El impacto ambiental depende de cuántos somos, pero también de cuánto consumimos.",
+   "ejemplo": "Un municipio tiene 20,000 habitantes. En un año nacen 400 personas y mueren 100. Su crecimiento natural es 400 − 100 = 300 personas. Como porcentaje: 300 / 20,000 = 0.015, o sea 1.5%. Si nadie llega ni se va, terminará el año con 20,300.",
+   "reto": {
+    "q": "En un pueblo hubo 250 nacimientos y 90 defunciones en el año. Nadie llegó ni se fue. ¿Cuánto creció?",
+    "o": [
+     "160 personas",
+     "340 personas",
+     "250 personas",
+     "90 personas"
+    ],
+    "a": 0,
+    "e": "Crecimiento natural es nacimientos menos defunciones: 250 − 90 = 160."
+   }
+  },
+  {
+   "id": "1-geografia-13",
+   "materia": "Geografía",
+   "titulo": "Pirámides de población y censos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 81,
+   "explicacion": "Una pirámide de población es una gráfica de barras que muestra cuántas personas hay por edad y por sexo. Abajo van las niñas y los niños; arriba, las personas mayores. Normalmente los hombres se ponen de un lado y las mujeres del otro.\n\nSu forma cuenta una historia. Base ancha: nacen muchos bebés y la población es joven. Base que se angosta y parte alta que se ensancha: nacen menos y la población envejece. Eso ayuda a decidir si hacen falta más primarias o más atención para personas mayores.\n\nLos datos vienen del censo, que cuenta a toda la población y su vivienda. En México lo hace INEGI cada diez años, en los terminados en cero. Ayuda a calcular indicadores como natalidad, mortalidad y esperanza de vida.",
+   "ejemplo": "La pirámide de un municipio tiene una base muy ancha y una punta delgada. Con eso ya puedes deducir que hay muchos niños y pocas personas mayores. Si el gobierno local solo puede construir una cosa, una escuela le servirá a más gente que un asilo.",
+   "reto": {
+    "q": "Una pirámide de población tiene la base angosta y la parte de arriba ancha. ¿Qué indica?",
+    "o": [
+     "Que el censo se hizo mal",
+     "Que hay más hombres que mujeres",
+     "Una población con muchos bebés",
+     "Una población que envejece"
+    ],
+    "a": 3,
+    "e": "Base angosta significa pocos nacimientos y parte alta ancha, muchas personas mayores."
+   }
+  },
+  {
+   "id": "1-geografia-14",
+   "materia": "Geografía",
+   "titulo": "Las cuencas hidrográficas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 86,
+   "explicacion": "Una cuenca es un territorio donde toda la lluvia escurre hacia un mismo lugar: un río, un lago o el mar. La separan de las cuencas vecinas las partes más altas, que forman una línea llamada parteaguas.\n\nSi el agua llega al mar, la cuenca es exorreica. Si termina en un lago o laguna interior, es endorreica. En México la autoridad del agua administra 757 cuencas agrupadas en 37 regiones hidrológicas.\n\nDe ellas dependen el riego, el agua de las ciudades, la pesca y la electricidad de las presas. Como todo está conectado, lo que pasa arriba afecta abajo: si se talan los cerros o se tiran desechos en la parte alta, la parte baja recibe lodo, inundaciones y agua sucia.",
+   "ejemplo": "El río Nazas baja de las montañas de Durango y sus aguas iban a dar a lagunas del desierto de Coahuila, sin llegar al mar. Es una cuenca endorreica. El Lerma, unido al Santiago por el lago de Chapala, sí termina en el Pacífico: es exorreica.",
+   "reto": {
+    "q": "Un río nace en la sierra y desemboca en el golfo de México. ¿Qué tipo de cuenca forma?",
+    "o": [
+     "Exorreica",
+     "Subterránea",
+     "Endorreica",
+     "Cerrada, sin salida"
+    ],
+    "a": 0,
+    "e": "Su agua sale al mar, así que es exorreica. La endorreica termina tierra adentro."
+   }
+  },
+  {
+   "id": "1-geografia-15",
+   "materia": "Geografía",
+   "titulo": "El Índice de Desarrollo Humano",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 94,
+   "explicacion": "El Índice de Desarrollo Humano, o IDH, mide la calidad de vida sin fijarse solo en el dinero. Lo publica desde 1990 el Programa de las Naciones Unidas para el Desarrollo. Combina tres cosas: salud, medida con la esperanza de vida; educación, con los años de escuela; e ingreso por persona.\n\nEl resultado va de 0 a 1. Mientras más cerca de 1, mejor. Menos de 0.550 es bajo; de 0.550 a 0.699, medio; de 0.700 a 0.799, alto; y 0.800 o más, muy alto.\n\nSirve para comparar lugares y ver en qué falta trabajar. Ojo: es un promedio. Un país puede tener buen IDH y aun así esconder regiones muy pobres, por eso también se calcula por estado y por municipio.",
+   "ejemplo": "El municipio A tiene IDH de 0.61 y el B de 0.82. A queda en nivel medio y B en muy alto. Al revisar las partes, resulta que en A casi todos dejan la escuela a los 12 años. Ya sabes por dónde empezar: por la educación.",
+   "reto": {
+    "q": "Un país tiene un IDH de 0.745. ¿En qué nivel está?",
+    "o": [
+     "Bajo",
+     "Medio",
+     "Alto",
+     "Muy alto"
+    ],
+    "a": 2,
+    "e": "El nivel alto va de 0.700 a 0.799 y 0.745 cae ahí."
+   }
+  },
+  {
+   "id": "1-geografia-16",
+   "materia": "Geografía",
+   "titulo": "Clima y regiones naturales",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 100,
+   "explicacion": "El estado del tiempo es cómo está la atmósfera hoy: si llueve, hace calor o hay viento. El clima es el comportamiento promedio de muchos años, normalmente 30 o más. El primero cambia en horas; el segundo describe un lugar.\n\nEl clima depende de la latitud, la altitud, la cercanía al mar y el relieve. Al combinarse con el suelo, la vegetación y la fauna, forma regiones naturales. En zonas tropicales están la selva y la sabana; en las secas, el desierto y la estepa; en las templadas, el bosque y la pradera; en las frías, la taiga y la tundra.\n\nMéxico tiene varias a la vez: selvas en el sureste, desiertos en el norte y bosques templados en las sierras.",
+   "ejemplo": "Mérida y Toluca están en latitudes parecidas, pero en Mérida hace calor casi todo el año y en Toluca hace frío. La diferencia es la altitud: Mérida está casi al nivel del mar y Toluca a más de 2,600 metros. A mayor altura, menor temperatura.",
+   "reto": {
+    "q": "¿Cuál frase habla del clima y no del estado del tiempo?",
+    "o": [
+     "Hoy amaneció nublado en Puebla",
+     "En Sonora los veranos suelen ser muy calurosos",
+     "Ayer hubo mucho viento en Oaxaca",
+     "Mañana va a llover por la tarde"
+    ],
+    "a": 1,
+    "e": "El clima es lo que suele pasar a lo largo de muchos años. Hoy, ayer y mañana describen el tiempo."
+   }
+  },
+  {
+   "id": "1-geografia-17",
+   "materia": "Geografía",
+   "titulo": "Biodiversidad y países megadiversos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 108,
+   "explicacion": "La biodiversidad es la variedad de vida: distintas especies, diferencias dentro de cada especie y diversos ecosistemas. Hay más en las zonas cálidas y húmedas, porque ahí sobran energía y agua durante todo el año.\n\nSolo 17 países se consideran megadiversos, y México es uno de ellos. Tiene cerca de una de cada diez especies conocidas y destaca en el mundo por sus reptiles, mamíferos, anfibios y plantas. Eso se debe a su relieve variado, a sus muchos climas y a que aquí se juntan especies del norte y del sur de América.\n\nMuchas son endémicas, es decir, viven solo en un lugar, como el ajolote de Xochimilco. Si pierden su hábitat, desaparecen del planeta.",
+   "ejemplo": "En una selva viven 80 especies de árboles; en una plantación, solo eucaliptos. Llega una plaga que ataca al eucalipto. La plantación puede perderse completa, mientras que en la selva casi todos los árboles siguen en pie. La variedad protege al ecosistema.",
+   "reto": {
+    "q": "El teporingo es un conejo que solo vive en volcanes del centro de México. ¿Qué tipo de especie es?",
+    "o": [
+     "Invasora",
+     "Migratoria",
+     "Endémica",
+     "Doméstica"
+    ],
+    "a": 2,
+    "e": "Endémica significa que vive de forma natural únicamente en una región. Por eso es tan frágil si se daña su hábitat."
+   }
+  },
+  {
+   "id": "1-geografia-18",
+   "materia": "Geografía",
+   "titulo": "El suelo: origen y problemas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 111,
+   "explicacion": "El suelo no es simple tierra. Se forma cuando la roca se rompe por el agua, el aire y las raíces, y se mezcla con restos de plantas y animales. Es lentísimo: juntar un centímetro puede tardar cientos de años.\n\nTiene capas llamadas horizontes. Arriba está la más oscura, rica en materia orgánica o humus, donde crecen las raíces; abajo, la roca que le dio origen. No todos los suelos sirven para lo mismo: unos retienen bien el agua y son buenos para cultivar, otros son delgados y convienen más para bosque o pastizal.\n\nSus problemas principales son la erosión, la contaminación con químicos o basura, la acumulación de sales por mal riego y cubrirlo con cemento.",
+   "ejemplo": "Dos laderas iguales reciben la misma lluvia. Una tiene árboles y la otra está pelona. En la primera, las raíces sujetan la tierra y el agua baja casi limpia. En la segunda baja café: se está llevando la capa fértil. Reforestar o sembrar en terrazas frena esa pérdida.",
+   "reto": {
+    "q": "¿Por qué se dice que el suelo es casi imposible de recuperar en una vida humana?",
+    "o": [
+     "Porque solo existe en las selvas",
+     "Porque tarda siglos en formarse",
+     "Porque está formado únicamente por roca",
+     "Porque las plantas se lo comen cada año"
+    ],
+    "a": 1,
+    "e": "Un centímetro puede tardar cientos de años en formarse, pero la erosión se lo lleva en pocas lluvias."
+   }
+  },
+  {
+   "id": "1-geografia-19",
+   "materia": "Geografía",
+   "titulo": "Problemas sociales y ambientales cercanos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 116,
+   "explicacion": "En toda comunidad hay problemas sociales, como inseguridad, falta de empleo o de servicios, y ambientales, como basura, aire sucio, calor extremo o escasez de agua. Muchas veces van juntos y uno empeora al otro, por eso se les llama socioambientales.\n\nPara analizarlos conviene ir por pasos: describir qué pasa y dónde, buscar las causas, ver a quién afecta más y revisar qué se ha intentado. Observar, preguntar a vecinos y usar mapas ayuda mucho.\n\nNo pega igual a todos. Las familias con menos recursos suelen vivir en zonas de más riesgo y tienen menos con qué recuperarse. Reconocer eso es parte de entender el problema, no solo el daño que se ve.",
+   "ejemplo": "En una calle queman basura cada semana. Problema: humo y tos. Causa inmediata: la quema. Causa de fondo: el camión recolector pasa cada quince días. Más afectados: bebés y personas mayores. Con ese análisis se ve que pedir recolección semanal sirve más que solo regañar a quien quema.",
+   "reto": {
+    "q": "En un barrio, los niños se enferman por un canal lleno de basura. ¿Cuál es la mejor pregunta para hallar la causa de fondo?",
+    "o": [
+     "¿De qué color es el agua del canal?",
+     "¿Cuántos canales hay en otros países?",
+     "¿Cuántos días faltaron a la escuela?",
+     "¿Por qué la basura termina en el canal?"
+    ],
+    "a": 3,
+    "e": "Preguntar por qué llega ahí la basura lleva al origen, que es donde se puede actuar."
+   }
+  },
+  {
+   "id": "1-geografia-20",
+   "materia": "Geografía",
+   "titulo": "Las actividades económicas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 120,
+   "explicacion": "Las actividades económicas se agrupan en tres sectores. El primario obtiene recursos de la naturaleza: agricultura, ganadería, pesca, explotación forestal y minería, aunque algunas clasificaciones ponen la minería en el secundario. El secundario transforma esos recursos en productos: industria, construcción y energía. El terciario ofrece servicios: comercio, transporte, turismo, escuela y salud.\n\nUn proceso productivo es la cadena de pasos que lleva una materia prima hasta quien la usa. Puede ser artesanal, con mucho trabajo a mano, o industrial, con máquinas y grandes cantidades.\n\nCada espacio económico tiene ventajas y costos. Una mina da empleo, pero puede contaminar el agua. Por eso se busca producir gastando menos recursos, con pago justo y con menos daño.",
+   "ejemplo": "Sigue el camino de una playera. Se cosecha algodón: sector primario. Una fábrica hace la tela y la cose: secundario. Un camión la lleva y una tienda la vende: terciario. Si falla un paso, por ejemplo una sequía que daña el algodón, toda la cadena lo resiente.",
+   "reto": {
+    "q": "¿Qué actividad pertenece al sector secundario?",
+    "o": [
+     "Fabricar muebles con madera",
+     "Atender un hotel de playa",
+     "Sembrar maíz",
+     "Pescar camarón en el mar"
+    ],
+    "a": 0,
+    "e": "El secundario transforma materias primas en productos. Pescar y sembrar son primarias; el hotel es un servicio."
+   }
+  },
+  {
+   "id": "1-geografia-21",
+   "materia": "Geografía",
+   "titulo": "Cómo la producción cambia un lugar",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 128,
+   "explicacion": "La forma de producir ordena el espacio. Donde hay un puerto crecen bodegas y carreteras; junto a una fábrica aparecen colonias, tiendas y rutas de camión. También cambia la vida de la gente: horarios, oficios y hasta la comida.\n\nEsos cambios traen beneficios y contradicciones. Una región puede producir mucha riqueza y tener trabajadores pobres, porque la ganancia se va a otro lado. Quien siembra suele recibir una parte pequeña de lo que tú pagas en la tienda, ya que en medio hay intermediarios.\n\nPor eso existen alternativas como las cooperativas, donde quienes trabajan son dueños y deciden juntos, y el comercio justo, que busca pagar un precio digno a los productores.",
+   "ejemplo": "Un kilo de café tostado se vende en 200 pesos y al productor le tocan 40. Su parte es 40 / 200 = 0.20, o sea 20%. Si varias familias forman una cooperativa, tuestan y venden directo, pueden quedarse con una parte mayor del mismo kilo.",
+   "reto": {
+    "q": "Una caja de fruta se vende en 100 pesos y a quien la cultivó le tocan 25. ¿Qué parte del precio recibe?",
+    "o": [
+     "50%",
+     "25%",
+     "75%",
+     "4%"
+    ],
+    "a": 1,
+    "e": "25 / 100 = 0.25, que es 25%. El resto se queda en transporte, intermediarios y tienda."
+   }
+  },
+  {
+   "id": "1-geografia-22",
+   "materia": "Geografía",
+   "titulo": "Tu responsabilidad con el ambiente",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 132,
+   "explicacion": "Ser responsable es hacerte cargo de lo que haces y de lo que dejas de hacer. Frente a un problema socioambiental, eso incluye informarte, participar y cumplir acuerdos. No todos tenemos la misma responsabilidad: una empresa que tira desechos a un río o un gobierno que no vigila pesan más que una persona.\n\nAun así, tus decisiones cuentan. Puedes reducir lo que compras, reutilizar, separar residuos y gastar menos agua y luz. Lo más poderoso suele ser lo colectivo: brigadas, asambleas y peticiones formales a la autoridad.\n\nLa Constitución dice que toda persona tiene derecho a un medio ambiente sano. Exigirlo con respeto y con pruebas también es una forma de cuidar a tu comunidad.",
+   "ejemplo": "En una secundaria, una llave gotea y pierde 30 litros al día. En 200 días son 30 × 200 = 6,000 litros. Un grupo tomó fotos, midió la fuga con una cubeta y entregó un escrito a la dirección. Con datos en la mano, la repararon.",
+   "reto": {
+    "q": "Tu grupo quiere que arreglen una fuga de agua en la calle. ¿Qué acción tiene más posibilidades de funcionar?",
+    "o": [
+     "Dejar de tomar agua en la escuela durante un mes",
+     "Esperar a que alguien más se dé cuenta de la fuga",
+     "Quejarse solamente con los amigos en el recreo",
+     "Entregar un reporte con fotos y firmas a la autoridad"
+    ],
+    "a": 3,
+    "e": "Un reporte formal con pruebas y apoyo de más personas llega a quien puede resolverlo."
+   }
+  },
+  {
+   "id": "1-geografia-23",
+   "materia": "Geografía",
+   "titulo": "Por qué tiembla en México",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 136,
+   "explicacion": "La mayoría de los sismos ocurre cuando el movimiento de las placas tectónicas acumula tensión y de pronto las rocas se rompen o se deslizan. El punto dentro de la Tierra donde empieza se llama foco o hipocentro; el lugar de la superficie justo arriba es el epicentro.\n\nLa magnitud mide la energía que libera el sismo y es una sola. La intensidad describe cómo se sintió y qué daños causó, así que cambia de un lugar a otro. En la costa del Pacífico mexicano tiembla seguido por la subducción de la placa de Cocos.\n\nHoy nadie puede predecir el día y la hora de un sismo. Lo que sí funciona es prepararse: construir bien, hacer simulacros y tener un plan familiar.",
+   "ejemplo": "Un sismo de magnitud 7 ocurre lejos de dos pueblos. En el pueblo A, con suelo blando, se caen bardas; en el B, sobre roca firme, apenas se mueven las lámparas. La magnitud es la misma para los dos, pero la intensidad fue mayor en A.",
+   "reto": {
+    "q": "¿Qué dato de un sismo cambia según el lugar donde estás?",
+    "o": [
+     "La intensidad",
+     "La hora en que empezó en el foco",
+     "La placa que lo causó",
+     "La magnitud"
+    ],
+    "a": 0,
+    "e": "La intensidad describe efectos y daños en cada sitio. La magnitud es un solo valor para todo el sismo."
+   }
+  },
+  {
+   "id": "1-geografia-24",
+   "materia": "Geografía",
+   "titulo": "Los sismos del 19 de septiembre",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 139,
+   "explicacion": "El 19 de septiembre de 1985, a las 7:17 de la mañana, un sismo de magnitud 8.1 con origen en la costa de Michoacán causó miles de muertes, sobre todo en la Ciudad de México. Buena parte de la ciudad está sobre el fondo de un antiguo lago, un suelo blando que hace más fuertes las sacudidas.\n\nEl 19 de septiembre de 2017, a las 13:14, otro de magnitud 7.1 golpeó el centro del país. Fue menor, pero su origen estaba mucho más cerca, entre Puebla y Morelos. También hubo derrumbes, entre ellos escuelas.\n\nEn ambos, la gente salió a rescatar y a repartir ayuda. De ahí vienen mejores reglas de construcción, la alerta sísmica y los simulacros. En 2022 hubo otro ese mismo día. La fecha repetida es coincidencia: los sismos no siguen el calendario.",
+   "ejemplo": "Tu escuela hace un simulacro. Suena la alerta, dejas tus cosas y sigues la ruta marcada sin correr, sin gritar y sin empujar, hasta la zona segura. Si no alcanzas a salir, te quedas lejos de ventanas y de muebles que puedan caer. Practicarlo ayuda a que lo recuerdes aunque sientas nervios.",
+   "reto": {
+    "q": "El sismo de 2017 fue de menor magnitud que el de 1985, pero dañó mucho la capital. ¿Por qué?",
+    "o": [
+     "Porque duró más de una hora",
+     "Porque liberó más energía que el de 1985",
+     "Porque se originó mucho más cerca",
+     "Porque ocurrió de noche, con todos dormidos"
+    ],
+    "a": 2,
+    "e": "La cercanía del origen aumenta la sacudida. Además, el suelo blando de la ciudad la hace más fuerte."
+   }
+  }
+ ]
+}

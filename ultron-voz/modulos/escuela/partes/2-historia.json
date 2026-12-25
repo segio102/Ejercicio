@@ -1,0 +1,648 @@
+{
+ "grado": 2,
+ "slug": "historia",
+ "materia": "Historia",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "2-historia-01",
+   "materia": "Historia",
+   "titulo": "Del Mediterráneo al Atlántico: los viajes de Colón",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 14,
+   "explicacion": "Durante siglos, las especias y la seda de Asia llegaron a Europa pasando por el Mediterráneo. En 1453 el Imperio otomano tomó Constantinopla y ese comercio se volvió más caro y difícil. Por eso varios reinos buscaron otra ruta por mar.\n\nPortugal navegó bordeando África. En la península ibérica, Isabel de Castilla y Fernando de Aragón se habían casado en 1469 y unieron fuerzas. El 2 de enero de 1492 tomaron Granada, el último reino musulmán de la península.\n\nEse mismo año apoyaron a Cristóbal Colón, que proponía llegar a Asia navegando hacia el oeste. Zarpó en agosto y el 12 de octubre de 1492 llegó a una isla del Caribe. Él creyó que estaba en Asia, pero era un continente que los europeos no conocían y donde ya vivían millones de personas.",
+   "ejemplo": "Imagina que siempre compras en una tienda y de pronto cobran mucho más por dejarte pasar. Tienes dos salidas: rodear la calle o buscar un camino nuevo. Portugal rodeó África; Castilla apostó por cruzar el Atlántico. Así se entiende por qué los puertos atlánticos se volvieron tan valiosos.",
+   "reto": {
+    "q": "¿Qué buscaba Colón cuando navegó hacia el oeste en 1492?",
+    "o": [
+     "Un continente que ya aparecía en los mapas de Castilla",
+     "Un paso para rodear las costas de África",
+     "Una ruta nueva para llegar a Asia",
+     "Un lugar para refugiarse de los otomanos"
+    ],
+    "a": 2,
+    "e": "Quería llegar a Asia cruzando el Atlántico, porque el comercio por el Mediterráneo se había complicado."
+   }
+  },
+  {
+   "id": "2-historia-02",
+   "materia": "Historia",
+   "titulo": "El inicio de la colonización europea",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 21,
+   "explicacion": "Después del primer viaje de Colón, Castilla y Portugal discutieron a quién le tocaban las tierras nuevas. En 1493 el papa Alejandro VI emitió las Bulas Alejandrinas, que favorecían a Castilla y le encargaban difundir el cristianismo. En 1494 los dos reinos firmaron el Tratado de Tordesillas: trazaron una línea imaginaria 370 leguas al oeste de las islas de Cabo Verde. Lo que quedaba al oeste sería para Castilla y lo del este, para Portugal. A los pueblos que ya vivían ahí nadie les preguntó.\n\nLa colonización empezó en las Antillas. Los taínos y otros pueblos fueron obligados a buscar oro y a trabajar la tierra. Los abusos, el hambre y las enfermedades traídas de Europa redujeron muchísimo su población en pocas décadas. Algunos frailes, como Antonio de Montesinos en 1511, denunciaron el maltrato.",
+   "ejemplo": "¿Por qué en Brasil se habla portugués y en México español? La línea de Tordesillas ayuda a explicarlo. Una parte del este de Sudamérica quedó del lado portugués y ahí se formó la colonia de Brasil; las tierras que hoy son México quedaron del lado de Castilla.",
+   "reto": {
+    "q": "¿Qué hizo el Tratado de Tordesillas de 1494?",
+    "o": [
+     "Repartió las tierras nuevas entre Castilla y Portugal",
+     "Prohibió a los demás reinos navegar por el océano Atlántico",
+     "Reconoció el gobierno de los pueblos taínos",
+     "Terminó la guerra entre Castilla y Granada"
+    ],
+    "a": 0,
+    "e": "El tratado fijó una línea para dividir las tierras entre los dos reinos, sin consultar a sus habitantes."
+   }
+  },
+  {
+   "id": "2-historia-03",
+   "materia": "Historia",
+   "titulo": "La caída de México-Tenochtitlan",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 28,
+   "explicacion": "En 1519 Hernán Cortés llegó a la costa del Golfo con unos cientos de hombres. Los mexicas dominaban un territorio enorme y cobraban tributo a muchos pueblos. Varios de ellos, sobre todo los tlaxcaltecas, se aliaron con los españoles después de enfrentarlos.\n\nEl resultado no se explica solo por los caballos, el acero o la pólvora. Las alianzas fueron decisivas: miles de guerreros indígenas pelearon junto a los españoles. También pesó la viruela, que llegó en 1520 y mató a muchísimas personas, entre ellas al tlatoani Cuitláhuac.\n\nTras un sitio de cerca de tres meses, sin agua dulce ni comida, Tenochtitlan cayó el 13 de agosto de 1521 y Cuauhtémoc fue capturado. Después, españoles y aliados indígenas sometieron a otros pueblos, aunque algunas regiones resistieron por mucho tiempo, como el área maya y el norte.",
+   "ejemplo": "Compara dos frases: \"Unos cientos de españoles vencieron a los mexicas\" y \"Una alianza de españoles y miles de indígenas venció a una ciudad enferma y sitiada\". La segunda explica mejor lo que pasó, porque toma en cuenta las alianzas, la viruela y el sitio.",
+   "reto": {
+    "q": "¿Qué factor ayuda a explicar la derrota mexica, además de las armas europeas?",
+    "o": [
+     "La ayuda militar que enviaron los portugueses",
+     "Un terremoto que destruyó los templos de la ciudad",
+     "La decisión de los mexicas de entregar la ciudad sin pelear contra nadie",
+     "La alianza de los españoles con pueblos como el tlaxcalteca"
+    ],
+    "a": 3,
+    "e": "Miles de guerreros indígenas aliados participaron en la guerra, y además la viruela debilitó a la ciudad."
+   }
+  },
+  {
+   "id": "2-historia-04",
+   "materia": "Historia",
+   "titulo": "Los pueblos indígenas en la Nueva España",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 38,
+   "explicacion": "Tras la conquista, la vida de los pueblos indígenas cambió por completo. La Corona los consideró sus vasallos: en teoría eran libres, pero debían pagar tributo y trabajar para otros.\n\nEn la encomienda, un español recibía el tributo y el trabajo de un grupo de indígenas y, a cambio, debía protegerlos y evangelizarlos. Hubo tantos abusos que la Corona la limitó con las Leyes Nuevas de 1542. En el repartimiento, los pueblos mandaban por turnos trabajadores a minas, campos y obras, con una paga muy baja. Con el tiempo creció el peonaje en las haciendas, donde las deudas podían atar a las familias.\n\nLos frailes franciscanos, dominicos y agustinos dirigieron la evangelización. Fundaron conventos y aprendieron lenguas indígenas, pero también destruyeron templos e imágenes. Además llegaron el trigo, las vacas, las ovejas y el arado, que cambiaron el campo.",
+   "ejemplo": "Un pueblo recibe la orden de enviar cada semana a varios hombres a trabajar en una mina. Van por turnos, les pagan poco y luego los sustituyen otros. Eso es repartimiento. Si el pueblo entregara tributo y trabajo a un español en particular, sería encomienda.",
+   "reto": {
+    "q": "Un pueblo tenía que mandar por turnos a trabajadores a las minas a cambio de una paga baja. ¿Cómo se llamaba ese sistema?",
+    "o": [
+     "Encomienda",
+     "Repartimiento",
+     "Virreinato",
+     "Evangelización"
+    ],
+    "a": 1,
+    "e": "El trabajo obligatorio por turnos era el repartimiento; en la encomienda, el tributo y el trabajo iban a un encomendero."
+   }
+  },
+  {
+   "id": "2-historia-05",
+   "materia": "Historia",
+   "titulo": "Las culturas indígenas bajo el dominio español",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 47,
+   "explicacion": "El nuevo orden colonial organizó a la población en dos grupos con reglas distintas: la república de españoles y la república de indios. Los pueblos de indios tenían su propio cabildo, con gobernador y alcaldes indígenas, tierras comunales y una caja para los gastos de todos. Eso sí, debían obedecer a las autoridades españolas y pagar tributo.\n\nA muchas familias dispersas las juntaron en pueblos nuevos con iglesia y plaza, llamados congregaciones, para controlarlas y evangelizarlas mejor.\n\nLas culturas indígenas no desaparecieron. Se adaptaron y resistieron: siguieron hablando sus lenguas, sembrando la milpa y curándose con plantas. También usaron el alfabeto para escribir en náhuatl y en otras lenguas. En el siglo XVI, sabios nahuas trabajaron con fray Bernardino de Sahagún en la obra que hoy conocemos como Códice Florentino.",
+   "ejemplo": "En 1552, en el Colegio de Santa Cruz de Tlatelolco, el médico indígena Martín de la Cruz explicó cómo curar con plantas y Juan Badiano lo tradujo al latín. Ese libro es un buen ejemplo de mezcla: saberes indígenas guardados en un formato y un idioma europeos.",
+   "reto": {
+    "q": "¿Qué muestra mejor que las culturas indígenas siguieron vivas durante la Colonia?",
+    "o": [
+     "Dejaron de pagar tributo desde el siglo XVI",
+     "Conservaron sus lenguas y saberes, y hasta los escribieron",
+     "Gobernaron la república de españoles",
+     "Vivieron separadas de la Iglesia y de cualquier autoridad colonial"
+    ],
+    "a": 1,
+    "e": "Pagaban tributo y tenían autoridades españolas encima, pero mantuvieron lenguas, cultivos y conocimientos."
+   }
+  },
+  {
+   "id": "2-historia-06",
+   "materia": "Historia",
+   "titulo": "El Virreinato: minas, gobierno y sociedad",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 51,
+   "explicacion": "La Nueva España fue un virreinato desde 1535, cuando llegó Antonio de Mendoza, el primer virrey. Él representaba al rey y gobernaba junto con la Real Audiencia, que impartía justicia. Desde España, el Consejo de Indias preparaba las leyes. En las ciudades mandaban los cabildos.\n\nLa plata movía la economía. Zacatecas, Guanajuato, Taxco, Pachuca y San Luis Potosí crecieron por sus minas. Alrededor de ellas surgieron haciendas que producían maíz, trigo, animales y cuero. La Corona controlaba el comercio y cobraba impuestos, como el quinto real sobre los metales. Desde el siglo XVI, la Nao de China unió Acapulco con Manila.\n\nLa cultura mezcló raíces indígenas, españolas, africanas y asiáticas. La universidad abrió en 1553 y en el siglo XVII destacó Sor Juana Inés de la Cruz, una de las grandes escritoras de nuestra lengua.",
+   "ejemplo": "Sigue el camino de una moneda de plata: sale de una mina de Zacatecas, viaja en recua hasta la capital, donde se acuña, y de ahí va a Acapulco. En la Nao de China cruza el Pacífico para comprar seda y porcelana en Manila. Un metal novohispano conectaba América con Asia.",
+   "reto": {
+    "q": "¿Quién representaba al rey de España en la Nueva España?",
+    "o": [
+     "El arzobispo de México",
+     "El Consejo de Indias",
+     "El dueño de las minas",
+     "El virrey"
+    ],
+    "a": 3,
+    "e": "El virrey gobernaba en nombre del rey; el Consejo de Indias trabajaba desde España."
+   }
+  },
+  {
+   "id": "2-historia-07",
+   "materia": "Historia",
+   "titulo": "Esclavitud y exclusión en la Nueva España",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 57,
+   "explicacion": "Entre los siglos XVI y XIX, millones de personas africanas fueron arrancadas de su tierra y vendidas como esclavas en América. A la Nueva España llegaron muchos miles, sobre todo por Veracruz, y trabajaron en ingenios de azúcar, minas, haciendas y casas.\n\nNo lo aceptaron en silencio. Algunas personas escapaban y formaban comunidades libres; a quienes huían les decían cimarrones. El caso más famoso es el de Yanga, líder de una rebelión en la zona de Córdoba, Veracruz. En 1609 el virreinato mandó tropas en su contra. Tras la lucha y la negociación, en las décadas siguientes se reconoció un pueblo de personas libres, que hoy lleva el nombre de Yanga.\n\nLa sociedad colonial daba derechos distintos según el origen. A las personas mestizas, mulatas y de otras mezclas las llamaban castas y les cerraban muchos puestos, escuelas y oficios.",
+   "ejemplo": "Dos personas hacen el mismo trabajo en una hacienda. Una puede estudiar en la universidad y tener un cargo por ser hija de españoles; a la otra se lo niegan por ser hija de una mujer africana. No cambia su capacidad, cambia el trato. Eso es exclusión, y sus huellas todavía se notan en el racismo.",
+   "reto": {
+    "q": "¿Qué hizo importante al movimiento encabezado por Yanga?",
+    "o": [
+     "Ayudó a que se reconociera un pueblo de gente libre",
+     "Terminó con la esclavitud en toda América",
+     "Expulsó a los españoles del puerto de Veracruz",
+     "Consiguió que las castas gobernaran junto con el virrey"
+    ],
+    "a": 0,
+    "e": "La resistencia llevó a negociar un pueblo libre. La esclavitud siguió legal en la Nueva España hasta el siglo XIX."
+   }
+  },
+  {
+   "id": "2-historia-08",
+   "materia": "Historia",
+   "titulo": "Antecedentes de la Independencia de 1810",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 65,
+   "explicacion": "La Independencia no surgió de un día para otro. Dentro de la Nueva España había enojo. Las reformas borbónicas del siglo XVIII subieron impuestos y dieron los mejores cargos a peninsulares, es decir, a personas nacidas en España. Criollos, mestizos, castas e indígenas tenían motivos diferentes para querer un cambio.\n\nDe fuera llegaron ideas y ejemplos: la Ilustración, que hablaba de libertad e igualdad; la independencia de Estados Unidos en 1776; la Revolución Francesa en 1789, y la independencia de Haití en 1804.\n\nEn 1808 Napoleón invadió España y obligó al rey a dejar el trono. ¿Quién debía mandar entonces? En la Ciudad de México, el Ayuntamiento propuso formar una junta de gobierno, pero un golpe quitó al virrey y encarceló a los que apoyaban la idea. En 1809 se descubrió otra conspiración en Valladolid, hoy Morelia.",
+   "ejemplo": "Clasifica estas causas. \"Napoleón invade España\": externa, porque pasó fuera. \"Los criollos no alcanzan los puestos altos\": interna, porque ocurría aquí. \"Se lee sobre la Revolución Francesa\": externa, porque la idea venía de otro país. Una causa sola no basta; juntas explican el estallido.",
+   "reto": {
+    "q": "¿Cuál de estas fue una causa interna del movimiento de Independencia?",
+    "o": [
+     "La invasión de Napoleón a España en 1808",
+     "La independencia de las colonias que formaron Estados Unidos",
+     "El enojo de los criollos sin cargos altos",
+     "La Revolución Francesa y sus ideas de igualdad"
+    ],
+    "a": 2,
+    "e": "El descontento criollo venía de la vida dentro de la Nueva España; las otras tres ocurrieron en otros países."
+   }
+  },
+  {
+   "id": "2-historia-09",
+   "materia": "Historia",
+   "titulo": "La guerra de Independencia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 73,
+   "explicacion": "En 1810, en Querétaro, un grupo con Josefa Ortiz, Ignacio Allende y Juan Aldama conspiraba para cambiar el gobierno. Los descubrieron, y en la madrugada del 16 de septiembre Miguel Hidalgo llamó al pueblo de Dolores a levantarse. Miles se unieron, sobre todo indígenas y gente del campo. Hidalgo ordenó abolir la esclavitud, pero fue capturado y fusilado en 1811.\n\nJosé María Morelos siguió la lucha con un ejército mejor organizado. En 1813 presentó los Sentimientos de la Nación, que pedían independencia, soberanía del pueblo y fin de las castas. Fue fusilado en 1815.\n\nVicente Guerrero resistió en las montañas. En 1821 Agustín de Iturbide, que había combatido a los insurgentes, pactó con Guerrero. El Plan de Iguala ofrecía independencia, religión católica y unión. El 27 de septiembre de 1821 el Ejército Trigarante entró a la Ciudad de México.",
+   "ejemplo": "Ordena la guerra en cuatro etapas: inicio con Hidalgo (1810 a 1811), organización con Morelos (1811 a 1815), resistencia en guerrillas con Guerrero (1815 a 1820) y consumación con Iturbide y Guerrero (1821). Fueron 11 años: 1821 − 1810 = 11.",
+   "reto": {
+    "q": "¿Qué documento presentó Morelos en 1813?",
+    "o": [
+     "El Plan de Iguala",
+     "La Constitución de Cádiz",
+     "Los Tratados de Córdoba",
+     "Los Sentimientos de la Nación"
+    ],
+    "a": 3,
+    "e": "Los Sentimientos de la Nación reunían sus ideas sobre independencia e igualdad. El Plan de Iguala es de 1821."
+   }
+  },
+  {
+   "id": "2-historia-10",
+   "materia": "Historia",
+   "titulo": "El país después de la guerra",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 79,
+   "explicacion": "En 1821 México era independiente, pero estaba en ruinas: minas inundadas, campos abandonados, deudas y caminos inseguros.\n\nLa primera forma de gobierno fue un imperio. En 1822 Agustín de Iturbide fue proclamado emperador con el apoyo del ejército, del alto clero y de familias criollas ricas. Pronto chocó con el Congreso, lo disolvió y perdió aliados. Antonio López de Santa Anna, entre otros, se levantó contra él, y en marzo de 1823 dejó el trono.\n\nEntonces se eligió la república. La Constitución de 1824 creó una federación de estados y dividió el poder en Ejecutivo, Legislativo y Judicial. Guadalupe Victoria fue el primer presidente. Hubo avances, pero también límites: la religión católica fue la única permitida y el clero y los militares conservaron sus tribunales especiales, llamados fueros.",
+   "ejemplo": "En un imperio, el poder se concentra en una persona que puede heredarlo. En la república federal de 1824 había presidente por un tiempo limitado, un Congreso que hacía leyes y estados con gobierno propio. Piensa en la diferencia entre un salón donde manda una sola persona y otro con mesa directiva elegida y tareas repartidas.",
+   "reto": {
+    "q": "¿Qué estableció la Constitución de 1824?",
+    "o": [
+     "Un imperio gobernado por Iturbide",
+     "Una república federal con tres poderes",
+     "Un virreinato que dependía de España",
+     "Una república con libertad para elegir la religión"
+    ],
+    "a": 1,
+    "e": "Creó una federación de estados con poderes separados, aunque mantuvo el catolicismo como única religión permitida."
+   }
+  },
+  {
+   "id": "2-historia-11",
+   "materia": "Historia",
+   "titulo": "Rumbo a la construcción de un Estado",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 84,
+   "explicacion": "Los primeros gobiernos discutían una pregunta de fondo: ¿cómo organizar el país? Los federalistas querían estados con autonomía para decidir sus asuntos. Los centralistas querían un gobierno fuerte en la capital y departamentos que obedecieran. En 1836 ganó el centralismo con una constitución conocida como las Siete Leyes.\n\nLa inestabilidad fue enorme: golpes militares, presidentes que duraban meses y un gobierno sin dinero, porque casi todo se iba en el ejército y en pagar deudas.\n\nEsa debilidad tuvo consecuencias. Texas se separó en 1836. Francia bloqueó los puertos en 1838, en la llamada guerra de los Pasteles. Entre 1846 y 1848 Estados Unidos invadió el país. Con el Tratado de Guadalupe Hidalgo, México perdió cerca de la mitad de su territorio, incluido lo que hoy es California y Nuevo México.",
+   "ejemplo": "Piensa en quién decide el horario de las escuelas de Yucatán. Con federalismo, lo resuelve el gobierno del estado porque conoce su clima y su gente. Con centralismo, lo decide la capital y se aplica igual en todos lados. Ese tipo de diferencia provocó pleitos durante décadas.",
+   "reto": {
+    "q": "¿Qué defendían los centralistas?",
+    "o": [
+     "Estados con autonomía para decidir sus propios asuntos",
+     "Que México volviera a ser parte del reino de España",
+     "Un gobierno fuerte que decidiera desde la capital",
+     "Que el país se uniera por completo a Estados Unidos"
+    ],
+    "a": 2,
+    "e": "El centralismo concentraba las decisiones en la capital; la autonomía de los estados era la idea federalista."
+   }
+  },
+  {
+   "id": "2-historia-12",
+   "materia": "Historia",
+   "titulo": "Santa Anna y la Revolución de Ayutla",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 91,
+   "explicacion": "A mediados del siglo XIX había dos proyectos de país. Los liberales, como Benito Juárez y Melchor Ocampo, querían igualdad ante la ley, separar a la Iglesia del Estado y una república federal. Los conservadores, como Lucas Alamán, defendían la tradición, los privilegios de la Iglesia y del ejército, y un gobierno central fuerte.\n\nEn 1853 los conservadores trajeron de vuelta a Antonio López de Santa Anna. Gobernó como dictador: censuró periódicos, persiguió a sus opositores, cobró impuestos muy raros y se hizo llamar Alteza Serenísima. También vendió a Estados Unidos el territorio de La Mesilla.\n\nEn marzo de 1854 Florencio Villarreal proclamó en el estado de Guerrero el Plan de Ayutla, y Juan Álvarez encabezó la lucha. Exigían la salida del dictador y un congreso que hiciera otra constitución. La rebelión se extendió y Santa Anna dejó el país en 1855.",
+   "ejemplo": "Lee estas ideas y ubícalas. \"Todas las personas deben ser juzgadas por los mismos tribunales\": liberal. \"La Iglesia debe conservar sus tribunales y privilegios\": conservadora. \"El país necesita un congreso y una nueva constitución\": Plan de Ayutla. Fijarte en la palabra clave te ayuda a reconocer cada proyecto.",
+   "reto": {
+    "q": "¿Qué pedía el Plan de Ayutla de 1854?",
+    "o": [
+     "Quitar a Santa Anna y hacer otra constitución",
+     "Nombrar emperador a Santa Anna y cerrar el Congreso",
+     "Recuperar por las armas los territorios de Texas y California",
+     "Traer a un príncipe europeo para que gobernara el país"
+    ],
+    "a": 0,
+    "e": "El plan buscaba terminar con la dictadura y crear otra constitución, que llegó en 1857."
+   }
+  },
+  {
+   "id": "2-historia-13",
+   "materia": "Historia",
+   "titulo": "Leyes de Reforma y Constitución de 1857",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 98,
+   "explicacion": "Tras la salida de Santa Anna gobernó una nueva generación liberal. En ese tiempo la Iglesia católica tenía muchas propiedades, tribunales propios y el control de los registros de nacimientos, matrimonios y defunciones.\n\nPrimero vinieron leyes como la Ley Juárez (1855), que limitó los fueros, y la Ley Lerdo (1856), que obligó a corporaciones como la Iglesia y los pueblos indígenas a vender tierras. Esto último también dañó a muchas comunidades.\n\nLa Constitución de 1857 reconoció derechos como la libertad de expresión, de enseñanza y de imprenta. Los conservadores la rechazaron y estalló la guerra.\n\nDurante el conflicto, el gobierno de Juárez expidió las Leyes de Reforma, a partir de 1859: los bienes del clero pasaron a la nación, se crearon el matrimonio civil y el Registro Civil, y en 1860 llegó la libertad de cultos.",
+   "ejemplo": "Antes de la Reforma, para demostrar que habías nacido necesitabas la fe de bautizo de una parroquia. Desde 1859 ese trámite le toca al Estado, en el Registro Civil. Tu acta de nacimiento viene de esa idea: tus derechos no dependen de la religión que tengas.",
+   "reto": {
+    "q": "¿Cuál de estos cambios vino de las Leyes de Reforma?",
+    "o": [
+     "La creación del Registro Civil",
+     "La creación de los fueros militares",
+     "La fundación de la Nueva España",
+     "La abolición de la república"
+    ],
+    "a": 0,
+    "e": "El Registro Civil quitó a la Iglesia el control de nacimientos, matrimonios y defunciones y se lo dio al Estado."
+   }
+  },
+  {
+   "id": "2-historia-14",
+   "materia": "Historia",
+   "titulo": "La Guerra de Reforma",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 106,
+   "explicacion": "La Constitución de 1857 dividió al país. En diciembre de ese año los conservadores se levantaron con el Plan de Tacubaya y empezó la Guerra de Reforma, o Guerra de Tres Años (1858 a 1861).\n\nHubo dos gobiernos a la vez: el liberal de Benito Juárez, instalado en Veracruz, y el conservador en la Ciudad de México, con Félix Zuloaga y luego Miguel Miramón. Los dos buscaron apoyo de fuera en 1859. Los conservadores firmaron con España el Tratado Mon-Almonte. Los liberales negociaron con Estados Unidos el Tratado McLane-Ocampo, que daba derechos de paso por el territorio, pero el Senado de ese país no lo aprobó.\n\nLos liberales ganaron en Calpulalpan en diciembre de 1860. Sin dinero, Juárez suspendió el pago de la deuda externa en 1861. España, Francia e Inglaterra firmaron entonces la Convención de Londres para cobrar juntas.",
+   "ejemplo": "Sigue la cadena: tres años de guerra dejan sin dinero al gobierno, el gobierno suspende los pagos, tres países acreedores se unen y mandan barcos a Veracruz en 1861. Así, un conflicto dentro del país abrió la puerta a una intervención de fuera.",
+   "reto": {
+    "q": "¿Por qué España, Francia e Inglaterra firmaron la Convención de Londres en 1861?",
+    "o": [
+     "Para apoyar al gobierno de Juárez en su guerra contra los conservadores",
+     "Para repartirse el territorio que perdió España",
+     "Para exigir el pago de la deuda que México había suspendido",
+     "Para celebrar el triunfo liberal en Calpulalpan"
+    ],
+    "a": 2,
+    "e": "México suspendió los pagos por falta de dinero, y los tres países se aliaron para reclamar."
+   }
+  },
+  {
+   "id": "2-historia-15",
+   "materia": "Historia",
+   "titulo": "El Segundo Imperio mexicano",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 114,
+   "explicacion": "España e Inglaterra negociaron y se retiraron en 1862, pero Francia siguió. Napoleón III quería influencia en América y varios conservadores mexicanos deseaban una monarquía. El 5 de mayo de 1862 el ejército mandado por Ignacio Zaragoza venció a los franceses en Puebla, con ayuda de gente de la sierra. Al año siguiente llegaron más tropas y ocuparon la capital.\n\nEn 1864 Maximiliano de Habsburgo llegó como emperador junto con Carlota. Para sorpresa de los conservadores, conservó varias leyes liberales, así que perdió su apoyo sin ganarse a los republicanos.\n\nJuárez no se rindió: llevó su gobierno de un lugar a otro, hasta Paso del Norte, hoy Ciudad Juárez. Mientras tanto, las guerrillas desgastaban a los invasores. Francia retiró su ejército entre 1866 y 1867. Maximiliano fue capturado en Querétaro y fusilado el 19 de junio de 1867.",
+   "ejemplo": "A la presidencia de Juárez se le llama república itinerante porque el gobierno viajaba en carruajes con sus archivos. Es como un equipo que sigue jugando aunque le cierren su cancha: mientras hubo presidente y leyes, México no aceptó al Imperio como su gobierno legítimo.",
+   "reto": {
+    "q": "¿Por qué perdió fuerza el Imperio de Maximiliano?",
+    "o": [
+     "Inglaterra invadió el país para defender a Juárez",
+     "Francia retiró su ejército y la resistencia republicana continuó",
+     "Maximiliano renunció y regresó a Europa en 1865",
+     "Los republicanos aceptaron integrarse a su gobierno"
+    ],
+    "a": 1,
+    "e": "Sin tropas francesas ni apoyo firme en el país, el Imperio cayó en 1867."
+   }
+  },
+  {
+   "id": "2-historia-16",
+   "materia": "Historia",
+   "titulo": "La República restaurada",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 121,
+   "explicacion": "En julio de 1867 Benito Juárez regresó a la Ciudad de México. A la etapa que siguió, hasta 1876, se le llama República restaurada, porque volvió a funcionar el gobierno de la Constitución de 1857.\n\nEl reto era levantar un país cansado por tantos años de guerra. Se redujo el ejército, se intentó ordenar el gasto y se impulsó la educación. Una ley de 1867 para la capital y los territorios hizo obligatoria la primaria, aunque faltaban escuelas y maestros. La Escuela Nacional Preparatoria abrió en 1868. En 1873 empezó a correr completo el ferrocarril de México a Veracruz.\n\nTambién hubo rebeliones y pleitos por las reelecciones. Juárez murió en 1872 y lo siguió Sebastián Lerdo de Tejada. Cuando Lerdo quiso reelegirse, Porfirio Díaz se levantó con el Plan de Tuxtepec en 1876 y tomó el poder.",
+   "ejemplo": "Porfirio Díaz se rebeló usando el lema de la no reelección. Después gobernó por más de 30 años. Cuando estudies a un personaje, compara lo que prometió con lo que hizo: esa comparación es una buena herramienta para pensar como historiador o historiadora.",
+   "reto": {
+    "q": "¿Por qué se le llama República restaurada a la etapa de 1867 a 1876?",
+    "o": [
+     "Porque se recuperó el territorio perdido con Estados Unidos",
+     "Porque regresó el centralismo de las Siete Leyes",
+     "Porque Maximiliano reconoció la Constitución de 1857",
+     "Porque volvió a gobernar la república tras vencer al Imperio"
+    ],
+    "a": 3,
+    "e": "Con la derrota del Segundo Imperio volvió el gobierno republicano que Juárez había defendido."
+   }
+  },
+  {
+   "id": "2-historia-17",
+   "materia": "Historia",
+   "titulo": "El Porfiriato",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 124,
+   "explicacion": "Porfirio Díaz gobernó de 1876 a 1911, con una pausa entre 1880 y 1884. Su lema era orden y progreso. Logró estabilidad con acuerdos, pero también con censura, elecciones arregladas y represión.\n\nLa economía creció con inversión extranjera. Los ferrocarriles pasaron de unos 640 kilómetros en 1876 a más de 19 mil en 1910. Aumentaron la minería, los bancos, las fábricas y la exportación de productos como el henequén.\n\nLos beneficios se repartieron muy mal. Muchas comunidades perdieron sus tierras y las haciendas crecieron. Los peones vivían endeudados en la tienda de raya y las jornadas fabriles eran larguísimas. A pueblos como el yaqui se les hizo la guerra y se les deportó.\n\nLa oposición creció en periódicos como Regeneración, de los hermanos Flores Magón, y en las huelgas de Cananea (1906) y Río Blanco (1907), que fueron reprimidas.",
+   "ejemplo": "Dos datos del mismo periodo: las vías crecieron de 640 a más de 19 mil kilómetros, casi 30 veces más; y miles de familias campesinas se quedaron sin tierra. Los dos son ciertos. Por eso se dice que hubo crecimiento económico, pero con mucha desigualdad.",
+   "reto": {
+    "q": "¿Qué frase describe mejor al Porfiriato?",
+    "o": [
+     "Hubo elecciones libres y un cambio de presidente cada cuatro años",
+     "Se repartieron las haciendas entre los pueblos campesinos",
+     "Hubo crecimiento económico con mucha desigualdad",
+     "Se prohibió la inversión extranjera y se detuvo la construcción de vías"
+    ],
+    "a": 2,
+    "e": "Crecieron las vías, minas y fábricas, pero pocas personas se beneficiaron y se reprimió a quien protestaba."
+   }
+  },
+  {
+   "id": "2-historia-18",
+   "materia": "Historia",
+   "titulo": "Causas e inicio de la Revolución Mexicana",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 130,
+   "explicacion": "En 1910 se juntaron muchos enojos: campesinos sin tierra, obreros mal pagados, clases medias sin voz y un presidente de casi 80 años que quería reelegirse otra vez.\n\nFrancisco I. Madero, un empresario de Coahuila, recorrió el país como candidato pidiendo elecciones limpias. Díaz lo encarceló y se declaró ganador. Madero escapó y, con el Plan de San Luis, llamó a levantarse el 20 de noviembre de 1910 bajo el lema \"Sufragio efectivo, no reelección\". Pascual Orozco y Francisco Villa pelearon en el norte; Emiliano Zapata, en Morelos. Díaz renunció en mayo de 1911.\n\nMadero ganó la presidencia, pero no devolvió pronto las tierras. Zapata se rebeló con el Plan de Ayala en noviembre de 1911. En febrero de 1913, durante la Decena Trágica, Victoriano Huerta traicionó a Madero, que fue asesinado junto con el vicepresidente José María Pino Suárez.",
+   "ejemplo": "Madero y Zapata lucharon contra Díaz, pero no pedían lo mismo. Para Madero lo urgente era votar en elecciones limpias. Para Zapata lo urgente era devolver la tierra a los pueblos. Eso ayuda a entender por qué, al caer Díaz, los aliados terminaron enfrentados.",
+   "reto": {
+    "q": "¿Qué exigía Zapata en el Plan de Ayala?",
+    "o": [
+     "Devolver las tierras a los pueblos",
+     "Regresar a Porfirio Díaz al poder",
+     "Entregar la presidencia a Huerta",
+     "Crear un nuevo imperio en México"
+    ],
+    "a": 0,
+    "e": "El Plan de Ayala, de 1911, reclamaba tierras para los pueblos y desconocía a Madero por no cumplir."
+   }
+  },
+  {
+   "id": "2-historia-19",
+   "materia": "Historia",
+   "titulo": "Guerra entre revolucionarios y Constitución de 1917",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 140,
+   "explicacion": "En 1913 Venustiano Carranza, gobernador de Coahuila, desconoció a Huerta con el Plan de Guadalupe. Su Ejército Constitucionalista, con Álvaro Obregón y Francisco Villa, venció a Huerta en 1914. Zapata peleó en el sur.\n\nAl ganar, se dividieron. En la Convención de Aguascalientes, en octubre de 1914, los convencionistas, con Villa y Zapata, se enfrentaron a los constitucionalistas de Carranza y Obregón. En 1915 Obregón derrotó a Villa en las batallas del Bajío.\n\nCarranza convocó a un congreso en Querétaro. La Constitución del 5 de febrero de 1917 fue pionera en derechos sociales: educación laica y gratuita (artículo 3), tierra y recursos de la nación (artículo 27), y jornada de ocho horas y derecho de huelga (artículo 123).\n\nZapata fue asesinado en 1919 y Carranza en 1920, tras la rebelión de los sonorenses con el Plan de Agua Prieta.",
+   "ejemplo": "Relaciona cada demanda con su artículo. Una familia pide que la escuela pública no le cobre: artículo 3. Un pueblo reclama su tierra: artículo 27. Una trabajadora exige que no la obliguen a laborar 14 horas: artículo 123. Las luchas de la Revolución se convirtieron en leyes.",
+   "reto": {
+    "q": "¿Qué artículo de la Constitución de 1917 protege los derechos de los trabajadores?",
+    "o": [
+     "El artículo 3",
+     "El artículo 27",
+     "El artículo 130",
+     "El artículo 123"
+    ],
+    "a": 3,
+    "e": "El 123 trata del trabajo: jornada, salario y huelga. El 3 es de educación y el 27, de tierras y recursos."
+   }
+  },
+  {
+   "id": "2-historia-20",
+   "materia": "Historia",
+   "titulo": "Caudillos y gobiernos posrevolucionarios",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 148,
+   "explicacion": "Terminada la lucha más fuerte, los jefes militares tenían más peso que las leyes. A esos líderes con tropas y seguidores propios se les llama caudillos. Los de Sonora dominaron la década de 1920.\n\nÁlvaro Obregón gobernó de 1920 a 1924. Durante su gobierno se creó la Secretaría de Educación Pública en 1921, con José Vasconcelos al frente: hubo campañas contra el analfabetismo, bibliotecas y murales. Lo siguió Plutarco Elías Calles, de 1924 a 1928, que fundó el Banco de México en 1925.\n\nObregón fue reelecto en 1928, pero lo asesinaron antes de tomar el cargo. Para evitar más guerras entre caudillos, Calles impulsó en 1929 el Partido Nacional Revolucionario, el PNR. Entre 1928 y 1934 hubo tres presidentes, pero Calles, llamado Jefe Máximo, influía en las decisiones. Por eso esa etapa se conoce como Maximato.",
+   "ejemplo": "Antes del PNR, un general que quería ser presidente podía levantarse en armas. Con el partido, los grupos negociaban adentro quién sería candidato. Se cambiaron balazos por acuerdos, aunque no por una democracia plena, porque las decisiones seguían en pocas manos.",
+   "reto": {
+    "q": "¿Qué fue el Maximato?",
+    "o": [
+     "El gobierno de Obregón, cuando se fundó la SEP",
+     "Un periodo en que Calles influía en el gobierno sin ser presidente",
+     "Una rebelión de campesinos católicos contra el gobierno de Calles",
+     "La ley que repartió las haciendas del norte del país"
+    ],
+    "a": 1,
+    "e": "Entre 1928 y 1934 hubo tres presidentes, pero Calles, el Jefe Máximo, conservó gran parte del poder."
+   }
+  },
+  {
+   "id": "2-historia-21",
+   "materia": "Historia",
+   "titulo": "La rebelión cristera",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 154,
+   "explicacion": "La Constitución de 1917 puso límites a la Iglesia: no podía tener propiedades ni participar en política, y los estados podían fijar cuántos sacerdotes habría. Durante años eso casi no se aplicó.\n\nEn 1926 el presidente Calles decidió hacerlo cumplir con una ley que castigaba a quien la rompiera. Como protesta, los obispos suspendieron las misas públicas. Muchas familias católicas, sobre todo campesinas de Jalisco, Guanajuato y Michoacán, se levantaron en armas con el grito de \"Viva Cristo Rey\". Por eso les llamaron cristeros.\n\nHasta 1929 murieron decenas de miles de personas de los dos bandos. En junio de 1929 el gobierno y los obispos llegaron a un acuerdo: las leyes no cambiaron, pero se aplicaron con menos dureza y las iglesias volvieron a abrir para el culto.",
+   "ejemplo": "Mira el conflicto desde dos lados. El gobierno decía que ninguna institución podía estar por encima de la ley. Los cristeros decían que se les impedía practicar su fe. Entender las dos posturas te ayuda a ver por qué hoy se cuidan el Estado laico y la libertad de creencias.",
+   "reto": {
+    "q": "¿Qué detonó la rebelión cristera en 1926?",
+    "o": [
+     "La expropiación de las compañías petroleras",
+     "La aplicación estricta de las leyes que limitaban a la Iglesia",
+     "La fundación del Partido Nacional Revolucionario",
+     "La llegada de tropas francesas al puerto de Veracruz"
+    ],
+    "a": 1,
+    "e": "Calles hizo cumplir con castigos los límites a la Iglesia, y muchas familias católicas se levantaron en armas."
+   }
+  },
+  {
+   "id": "2-historia-22",
+   "materia": "Historia",
+   "titulo": "El cardenismo: reparto y organización social",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 155,
+   "explicacion": "Lázaro Cárdenas gobernó de 1934 a 1940, en el primer sexenio de la historia del país. Calles quiso seguir influyendo, pero Cárdenas buscó el apoyo de obreros y campesinos y en 1936 lo mandó al exilio. Así el poder quedó en el presidente y terminó el Maximato.\n\nRepartió cerca de 18 millones de hectáreas, más que todos los gobiernos anteriores juntos, muchas como ejidos. Apoyó las huelgas y la formación de la Confederación de Trabajadores de México (CTM) en 1936, y en 1938 nació la Confederación Nacional Campesina (CNC). Se fundaron miles de escuelas rurales y el Instituto Politécnico Nacional. También se dio refugio a miles de españoles que huían de la guerra.\n\nEn 1938 el partido oficial se reorganizó por sectores, lo que dio voz a los trabajadores, pero también los ató al gobierno.",
+   "ejemplo": "Un ejido funciona así: el gobierno entrega tierra a un grupo de familias. Cada familia trabaja una parcela, los bosques o pastos se usan en común y las decisiones importantes se toman en asamblea. En esos años las parcelas se podían heredar, pero no vender.",
+   "reto": {
+    "q": "¿Qué acción caracterizó la política agraria de Cárdenas?",
+    "o": [
+     "La venta de tierras comunales a compañías extranjeras",
+     "La devolución de las haciendas a sus antiguos dueños",
+     "El cierre de las escuelas rurales para ahorrar dinero",
+     "El reparto de millones de hectáreas, muchas como ejidos"
+    ],
+    "a": 3,
+    "e": "Repartió cerca de 18 millones de hectáreas, sobre todo mediante ejidos."
+   }
+  },
+  {
+   "id": "2-historia-23",
+   "materia": "Historia",
+   "titulo": "La expropiación petrolera de 1938",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 160,
+   "explicacion": "A principios del siglo XX, compañías de Estados Unidos, Gran Bretaña y otros países extraían el petróleo mexicano. Ganaban mucho y pagaban poco a sus trabajadores mexicanos. La Constitución de 1917 decía que el subsuelo es de la nación, pero las empresas se resistían a cumplir.\n\nEn 1937 el sindicato petrolero se fue a huelga para pedir mejores salarios. Las autoridades laborales le dieron la razón y la Suprema Corte lo confirmó, pero las compañías se negaron a obedecer. El 18 de marzo de 1938 Lázaro Cárdenas anunció por radio la expropiación de sus bienes. Ese mismo año se creó Petróleos Mexicanos.\n\nHubo boicot contra el petróleo mexicano, pero también apoyo popular: la gente donó joyas, dinero y hasta gallinas para pagar la indemnización. La cercanía de la Segunda Guerra Mundial ayudó a que Estados Unidos prefiriera negociar.",
+   "ejemplo": "Expropiar no es lo mismo que robar. El Estado toma un bien por utilidad pública, con base en la ley, y debe pagar una indemnización. Por ejemplo, si se necesita un terreno para una carretera, se le paga a su dueño. En 1938 se expropiaron los bienes de las compañías y después se les pagó.",
+   "reto": {
+    "q": "¿Cuál fue la causa inmediata de la expropiación petrolera?",
+    "o": [
+     "Las compañías no obedecieron el fallo laboral",
+     "El petróleo se había agotado en los pozos del Golfo",
+     "Estados Unidos pidió que México tomara el control de los pozos",
+     "Las compañías decidieron regalar sus instalaciones al país"
+    ],
+    "a": 0,
+    "e": "Desobedecieron el fallo laboral que confirmó la Suprema Corte, y el gobierno respondió con la expropiación."
+   }
+  },
+  {
+   "id": "2-historia-24",
+   "materia": "Historia",
+   "titulo": "El Estado mexicano después de la Revolución",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 163,
+   "explicacion": "Después de Cárdenas, el sistema político se volvió muy estable. El presidente tenía un poder enorme y el partido oficial, que en 1946 tomó el nombre de Partido Revolucionario Institucional (PRI), ganaba casi todas las elecciones. Los gobernadores solían depender del visto bueno del centro.\n\nManuel Ávila Camacho (1940 a 1946) habló de unidad nacional: bajar los conflictos internos ante la Segunda Guerra Mundial. En mayo de 1942, tras el hundimiento de barcos petroleros mexicanos por submarinos alemanes, México entró a la guerra. En 1945 el Escuadrón 201 combatió en Filipinas. En 1943 se creó el Seguro Social.\n\nEl partido organizó a la gente en sectores obrero, campesino y popular. Por medio de sus líderes, el gobierno negociaba apoyos a cambio de lealtad. A esa forma de atraer a grupos u opositores para controlarlos se le llama cooptación.",
+   "ejemplo": "Un grupo de colonos protesta porque no tiene agua. El gobierno le ofrece a su líder un cargo y el servicio, siempre que el grupo deje de protestar y apoye al partido. El problema se atiende, pero el grupo pierde independencia. Eso es cooptar.",
+   "reto": {
+    "q": "¿Qué significa que un gobierno coopte a un líder opositor?",
+    "o": [
+     "Lo enfrenta en un debate público y gana la discusión",
+     "Lo reconoce como ganador de unas elecciones limpias",
+     "Lo atrae con beneficios para controlarlo",
+     "Lo deja actuar con libertad y sin ofrecerle nada a cambio"
+    ],
+    "a": 2,
+    "e": "Cooptar es ganarse a alguien con beneficios para que deje de ser una oposición independiente."
+   }
+  },
+  {
+   "id": "2-historia-25",
+   "materia": "Historia",
+   "titulo": "Ilusión de modernidad: el milagro mexicano",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 169,
+   "explicacion": "Entre 1940 y 1970 la economía creció alrededor de 6% al año. A esa etapa se le llamó milagro mexicano. El gobierno apostó por la industria nacional: cobraba impuestos altos a productos extranjeros, construía carreteras y presas y apoyaba a los empresarios. La idea era fabricar aquí lo que antes se compraba afuera.\n\nLa vida cambió. Mucha gente dejó el campo y, para 1960, más de la mitad de la población ya vivía en localidades urbanas. Llegaron la televisión en 1950, los aparatos eléctricos y grandes obras como Ciudad Universitaria. Creció la clase media.\n\nPero la modernidad no llegó igual a todas partes. El campo recibió menos apoyo, los salarios de muchas familias no alcanzaban y alrededor de las ciudades crecieron colonias sin servicios. Por eso se habla de crecimiento sin desarrollo: se producía más, sin repartirlo bien.",
+   "ejemplo": "Imagina un pueblo que gana 100 pesos y luego 200. Creció al doble. Pero si 150 se quedan en una sola familia y 50 se reparten entre las otras 49, casi nadie vive mejor. Hubo crecimiento, no desarrollo, porque la mejora no llegó a la mayoría.",
+   "reto": {
+    "q": "¿Qué quiere decir crecimiento sin desarrollo?",
+    "o": [
+     "La población aumenta, pero las ciudades se van quedando vacías",
+     "El campo mejora, pero la industria deja de producir",
+     "Los salarios suben, pero las fábricas producen menos",
+     "La economía produce más, pero la mejora no llega a la mayoría"
+    ],
+    "a": 3,
+    "e": "El país producía más, pero la riqueza se concentraba y muchas familias seguían sin servicios ni buenos salarios."
+   }
+  },
+  {
+   "id": "2-historia-26",
+   "materia": "Historia",
+   "titulo": "Disidencia y represión entre 1940 y 1970",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 175,
+   "explicacion": "Disentir es no estar de acuerdo con quien tiene el poder. Durante el milagro mexicano había estabilidad, pero muchas personas señalaban problemas: sindicatos sin democracia, falta de tierras y elecciones poco limpias.\n\nEn 1958 y 1959 los ferrocarrileros, con Demetrio Vallejo, hicieron huelgas por mejores salarios y por elegir a sus propios líderes. El gobierno metió al ejército, hubo miles de despidos y Vallejo pasó más de once años en la cárcel. También protestaron maestros y, entre 1964 y 1965, médicos jóvenes de hospitales públicos.\n\nEn el campo, Rubén Jaramillo encabezó la lucha por la tierra en Morelos. En 1962 fue asesinado junto con su esposa y tres hijos. En los estados también se persiguió a movimientos locales.\n\nEstos casos muestran un patrón: el gobierno negociaba con quienes aceptaban sus reglas y reprimía a quienes pedían independencia.",
+   "ejemplo": "Para reconocer represión, pregúntate tres cosas: ¿la protesta era pacífica?, ¿la autoridad usó fuerza o cárcel para callarla?, ¿se castigó a alguien por sus ideas? En la huelga ferrocarrilera hubo ejército, despidos masivos y líderes presos, así que la respuesta apunta a represión.",
+   "reto": {
+    "q": "¿Qué pedían los ferrocarrileros en las huelgas de 1958 y 1959?",
+    "o": [
+     "El regreso de Porfirio Díaz y de sus ministros",
+     "Mejores salarios y libertad para elegir a sus líderes",
+     "La venta de los trenes a compañías extranjeras",
+     "El fin de la educación pública en las ciudades"
+    ],
+    "a": 1,
+    "e": "Querían mejor paga y un sindicato independiente. El gobierno respondió con ejército, despidos y cárcel."
+   }
+  },
+  {
+   "id": "2-historia-27",
+   "materia": "Historia",
+   "titulo": "La lucha de las mujeres por sus derechos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 179,
+   "explicacion": "Las mujeres participaron en todos los movimientos de nuestra historia, pero durante mucho tiempo la ley no las trató como ciudadanas completas: no podían votar ni ser candidatas.\n\nEn la Revolución, Hermila Galindo pidió el voto femenino al Congreso Constituyente, sin éxito. En 1916 se hicieron en Yucatán dos congresos feministas. En 1935 nació el Frente Único Pro Derechos de la Mujer, que reunió a miles de trabajadoras, maestras y campesinas. Cárdenas propuso una reforma en 1937, pero no se completó.\n\nEl avance llegó por pasos. En 1947 las mujeres pudieron votar en elecciones municipales de todo el país. El 17 de octubre de 1953 se publicó la reforma que les reconoció el voto en todas las elecciones y el derecho a ser electas. El 3 de julio de 1955 votaron por primera vez en una elección federal.",
+   "ejemplo": "Haz la cuenta. La Constitución se promulgó en 1917 y el voto pleno de las mujeres llegó en 1953: 1953 − 1917 = 36 años de espera. No fue un regalo. Hubo congresos, cartas, marchas y organizaciones que insistieron durante todo ese tiempo.",
+   "reto": {
+    "q": "¿Qué reconoció la reforma publicada el 17 de octubre de 1953?",
+    "o": [
+     "El derecho de las mujeres a votar solo en las elecciones de su municipio",
+     "La creación del primer congreso feminista en Yucatán",
+     "El derecho de las mujeres a votar y ser electas en todo el país",
+     "La jornada de ocho horas para trabajadoras del campo"
+    ],
+    "a": 2,
+    "e": "El voto municipal ya existía desde 1947; en 1953 se extendió a todas las elecciones."
+   }
+  },
+  {
+   "id": "2-historia-28",
+   "materia": "Historia",
+   "titulo": "El movimiento estudiantil de 1968",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 181,
+   "explicacion": "En julio de 1968 la policía capitalina golpeó a estudiantes tras unos pleitos entre escuelas. El 30 de julio el ejército derribó con un disparo de bazuca la puerta de una preparatoria. La indignación unió a la UNAM, al Politécnico y a muchas otras escuelas.\n\nEn agosto formaron el Consejo Nacional de Huelga y presentaron un pliego petitorio de seis puntos. Pedían libertad para los presos políticos, quitar a los jefes de la policía, desaparecer el cuerpo de granaderos y derogar los artículos que castigaban la llamada disolución social. También querían diálogo público.\n\nHubo marchas enormes, como la Marcha del Silencio (13 de septiembre). Días después el ejército ocupó Ciudad Universitaria. El 2 de octubre, tropas y hombres armados atacaron un mitin en Tlatelolco. Todavía no se sabe con certeza cuántas personas murieron. Diez días después empezaron los Juegos Olímpicos.",
+   "ejemplo": "En la Marcha del Silencio, miles de estudiantes caminaron sin gritar, algunos con la boca tapada. ¿Qué lograban así? Mostraban disciplina y respondían a quienes los llamaban violentos. A veces el modo de protestar es parte del mensaje.",
+   "reto": {
+    "q": "¿Cuál fue una de las demandas del pliego petitorio de 1968?",
+    "o": [
+     "Libertad para los presos políticos",
+     "Cancelar los Juegos Olímpicos",
+     "Repartir tierras en forma de ejidos",
+     "Nacionalizar las compañías petroleras"
+    ],
+    "a": 0,
+    "e": "El pliego pedía, entre otras cosas, liberar presos políticos y desaparecer a los granaderos. No pedía cancelar la Olimpiada."
+   }
+  },
+  {
+   "id": "2-historia-29",
+   "materia": "Historia",
+   "titulo": "Crisis y guerra sucia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 193,
+   "explicacion": "En los años setenta el modelo económico se agotó. El gobierno gastaba más de lo que recibía y pedía prestado. En 1976 el peso se devaluó, es decir, perdió valor frente al dólar. En 1982, con el precio del petróleo a la baja, México no pudo pagar su deuda y la crisis golpeó a las familias.\n\nLa represión siguió. El 10 de junio de 1971 un grupo de choque atacó una marcha estudiantil en la capital. Algunas personas creyeron que ya no había otro camino y formaron guerrillas, como las de Genaro Vázquez y Lucio Cabañas en Guerrero.\n\nEl Estado respondió con detenciones ilegales, tortura y desaparición de personas, muchas de ellas sin relación con las guerrillas. A eso se le conoce como guerra sucia. Familias como las del Comité Eureka, fundado en 1977 por Rosario Ibarra, exigieron su regreso.",
+   "ejemplo": "Rosendo Radilla, de Guerrero, fue detenido en un retén militar en 1974 y nunca se supo más de él. Su familia insistió por décadas. En 2009 la Corte Interamericana de Derechos Humanos condenó a México por su desaparición. Muestra que buscar justicia puede tardar, pero deja precedente.",
+   "reto": {
+    "q": "¿A qué se le llama guerra sucia en México?",
+    "o": [
+     "A la represión ilegal del Estado contra guerrillas y opositores",
+     "A la guerra de México contra los submarinos alemanes",
+     "Al conflicto armado entre villistas y carrancistas",
+     "A la competencia entre empresas por el petróleo"
+    ],
+    "a": 0,
+    "e": "Fue sucia porque el Estado violó la ley con detenciones ilegales, tortura y desapariciones."
+   }
+  },
+  {
+   "id": "2-historia-30",
+   "materia": "Historia",
+   "titulo": "La entrada de México a la globalización",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 198,
+   "explicacion": "Después de la crisis de 1982 el gobierno cambió de rumbo. Adoptó el neoliberalismo, un modelo que da más peso al mercado y reduce la participación del Estado en la economía. Se vendieron cientos de empresas públicas, entre ellas la telefónica y los bancos, y se quitaron barreras al comercio. México entró al GATT, un acuerdo mundial de comercio, en 1986. El 1 de enero de 1994 empezó el tratado de libre comercio con Estados Unidos y Canadá.\n\nLos efectos fueron desiguales. Crecieron las exportaciones, las maquiladoras del norte y la variedad de productos. En cambio, muchos pequeños productores del campo no pudieron competir con granos importados y aumentó la migración. A fines de 1994 otra crisis hizo perder empleos y casas.\n\nLa vida diaria también cambió: más marcas y series extranjeras, computadoras y, poco después, internet.",
+   "ejemplo": "Revisa la etiqueta de tu ropa. Quizá el algodón es de un país, la tela de otro y se cosió en un tercero. Eso es globalización: la producción, el comercio y la cultura de muchos países conectados. Tiene ventajas, como la variedad, y costos, como la competencia dura para talleres locales.",
+   "reto": {
+    "q": "¿Qué medida es típica del modelo neoliberal?",
+    "o": [
+     "Expropiar compañías extranjeras y cerrar fronteras",
+     "Repartir haciendas para formar ejidos colectivos",
+     "Vender empresas públicas y abrir el comercio",
+     "Subir los impuestos a todo producto importado"
+    ],
+    "a": 2,
+    "e": "El neoliberalismo reduce el papel del Estado y abre los mercados. Las otras opciones van en sentido contrario."
+   }
+  },
+  {
+   "id": "2-historia-31",
+   "materia": "Historia",
+   "titulo": "Impulso y resistencia al neoliberalismo",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 205,
+   "explicacion": "El cambio económico vino acompañado de tensión política. En la elección presidencial de 1988 el sistema que contaba los votos se interrumpió la noche de la elección. El partido oficial fue declarado ganador, pero la oposición denunció fraude y hubo grandes protestas.\n\nLa presión ciudadana dio resultados. En 1989 un partido de oposición ganó por primera vez una gubernatura, la de Baja California. En 1990 se creó el Instituto Federal Electoral y en 1996 dejó de depender del gobierno. En 1994 fue asesinado un candidato presidencial y el país vivió meses de miedo. En 1997 el PRI perdió la mayoría absoluta en la Cámara de Diputados.\n\nLa sociedad también se organizó. Tras los sismos de 1985 nacieron grupos de damnificados. Luego hubo movimientos de estudiantes, de maestros, de campesinos y de personas endeudadas con los bancos.",
+   "ejemplo": "En septiembre de 1985 miles de vecinos de la Ciudad de México hicieron brigadas de rescate sin esperar órdenes. Después, muchos siguieron juntos para exigir vivienda. Una emergencia les enseñó que organizados podían lograr más, y esa experiencia sirvió para luchas posteriores.",
+   "reto": {
+    "q": "¿Qué cambio ocurrió en las elecciones federales de 1997?",
+    "o": [
+     "Se creó el Partido Nacional Revolucionario",
+     "El PRI perdió la mayoría absoluta en la Cámara de Diputados",
+     "Las mujeres votaron por primera vez",
+     "Ganó por primera vez la oposición en Baja California"
+    ],
+    "a": 1,
+    "e": "Desde 1997 el partido oficial tuvo que negociar con la oposición en la Cámara. Lo de Baja California fue en 1989."
+   }
+  },
+  {
+   "id": "2-historia-32",
+   "materia": "Historia",
+   "titulo": "El EZLN y la resistencia indígena",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 214,
+   "explicacion": "El 1 de enero de 1994, el mismo día en que empezó el tratado de libre comercio, el Ejército Zapatista de Liberación Nacional (EZLN) tomó varios municipios de Chiapas. Lo formaban sobre todo indígenas tseltales, tsotsiles y choles. Pedían tierra, trabajo, salud, educación, democracia y justicia, tras siglos de pobreza y discriminación.\n\nLos combates duraron pocos días. Hubo muertos y marchas por la paz, y el 12 de enero el gobierno declaró el cese al fuego. Siguió el diálogo. En febrero de 1996 se firmaron los Acuerdos de San Andrés sobre derechos y cultura indígena.\n\nLa paz fue frágil. En diciembre de 1997 un grupo armado asesinó a 45 personas en Acteal. En 2001 se reformó la Constitución en materia indígena, pero el EZLN dijo que no respetaba lo acordado. Las comunidades zapatistas organizaron sus propios gobiernos, escuelas y clínicas.",
+   "ejemplo": "Autonomía quiere decir que una comunidad decide sobre su vida interna: cómo elegir a sus autoridades, en qué lengua enseñar, cómo cuidar su tierra. No significa separarse de México. Por ejemplo, un municipio que elige a sus autoridades en asamblea sigue siendo parte del país.",
+   "reto": {
+    "q": "¿Sobre qué tema fueron los Acuerdos de San Andrés de 1996?",
+    "o": [
+     "Comercio con Estados Unidos y Canadá",
+     "Privatización de los bancos",
+     "Organización de elecciones federales",
+     "Derechos y cultura indígena"
+    ],
+    "a": 3,
+    "e": "El gobierno y el EZLN firmaron acuerdos para reconocer derechos de los pueblos indígenas, como su autonomía."
+   }
+  }
+ ]
+}

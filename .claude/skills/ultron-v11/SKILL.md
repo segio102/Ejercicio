@@ -28,6 +28,8 @@ ULTRON NUNCA pregunta qué key usar. La elige solo y contesta. El usuario ya aut
 Correcto: "Oye que es la nasa" → "La NASA es la agencia espacial de Estados Unidos, se encarga de…"
 
 ## 3. Qué key usa, en silencio
+Esto es el modo **Automático**, el de siempre. Desde la 7.8 el usuario puede escoger Gemini o Nemotron en Ajustes (skill `nvidia-ultron`).
+
 | Tarea | Orden |
 |---|---|
 | CÓDIGO | NVIDIA → Groq → Gemini |

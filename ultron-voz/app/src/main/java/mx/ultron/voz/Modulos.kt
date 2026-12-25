@@ -5,7 +5,7 @@ import android.content.Intent
 
 /**
  * Lo que quieres y lo que no (skill ultron-netlify-descarga). El APK va chiquito y cada quien instala lo suyo en Ajustes > Módulos.
- * Fuercitas, Escuela y los cerebros sí se descargan. Las voces y la memoria con internet no ocupan espacio: instalar es prenderlas.
+ * Fuercitas y los cerebros sí se descargan. Escuela ya viene incluida. Las voces y la memoria con internet no ocupan espacio: instalar es prenderlas.
  */
 object Modulos {
     enum class Extra(val id: String, val pro: Boolean) { VOZ("voz", false), VOZ_PRO("voz_pro", true), VIVO("vivo", true) }
@@ -43,9 +43,8 @@ object Modulos {
         c.matches(PON) -> if (Fuercitas.instalado(ctx)) "Fuercitas ya está instalado." else { abrir(ctx); "Aquí está Fuercitas. Pícale Instalar." }
         c.matches(QUITA) -> if (!Fuercitas.instalado(ctx)) "No tienes Fuercitas instalado."
             else { Skills.main.post { Comandos.preguntar("Se borra Fuercitas. Tu racha y tus puntos se quedan. ¿Lo borro?", "Sin cambios.") { Fuercitas.borrar(ctx); Comandos.responder("Listo. Borré Fuercitas.") } }; "" }
-        c.matches(PON_ESC) -> if (Escuela.instalado(ctx)) "Escuela ya está instalada." else { abrir(ctx); "Aquí está Escuela. Pícale Instalar." }
-        c.matches(QUITA_ESC) -> if (!Escuela.instalado(ctx)) "No tienes Escuela instalada."
-            else { Skills.main.post { Comandos.preguntar("Se borra Escuela. Tu avance se queda. ¿La borro?", "Sin cambios.") { Escuela.borrar(ctx); Comandos.responder("Listo. Borré Escuela.") } }; "" }
+        c.matches(PON_ESC) -> "Escuela ya viene incluida. Di: abre escuela."
+        c.matches(QUITA_ESC) -> "Escuela viene incluida en Ultron y no se borra."
         else -> null
     }
 }

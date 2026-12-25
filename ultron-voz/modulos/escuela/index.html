@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <title>Escuela</title>
 <style>
-/* V14.1 en ULTRON · 1°, 2° y 3° de secundaria · Matemáticas de 1° y 2° vive aquí; las demás materias ya hechas vienen en datos/*.json.
+/* V14.1 en ULTRON · 1°, 2° y 3° de secundaria · El reto de Matemáticas de 1° y 2° vive aquí; las lecciones de los libros vienen en escuela_1.json y escuela_2.json.
    Fondo negro, rojo = lo principal, azul = examen/IA/apoyo. Letra del sistema, nada de internet. */
 /* Debe servir en WebView viejo (Chrome 83): nada de inset ni de gap en flex. */
 :root{color-scheme:dark;--red:#FF1A1A;--redD:#D90F0F;--blue:#4DB8FF;--card:#101114;--line:#2c2f36;--ink:#f5f6f8;--mute:#b6bac4;--grn:#3ddc84;--bad:#ff8a80;--amb:#ffc857;--foot:0px}
@@ -105,6 +105,9 @@ select:focus{outline:3px solid var(--blue);outline-offset:2px}
 .lee .btn.voz{min-height:50px;font-size:18px;margin:0 0 20px;padding:8px 14px}.lee .card{margin:20px 0;padding:16px 18px}.lee .card p{margin:4px 0 0}.lee .card>b:first-child{font-size:18px;color:var(--blue);margin-bottom:6px}
 .lee .cla{border-left:4px solid var(--red)}.lee .cla>b:first-child{color:var(--ink)}
 .lee .cla ul{margin:0;padding-left:22px}.lee .cla li{margin:10px 0;line-height:1.5}
+.lee .libro{font-size:16px;line-height:1.4;color:var(--mute);margin:-8px 0 16px}
+#amp{margin:20px 0}#amp .res{border-top:1px solid #1d5a82;margin-top:16px;padding-top:12px}#amp .res p{margin:0 0 12px}
+#reto{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}
 .btn small{display:block;font-size:15px;font-weight:500;line-height:1.3;margin-top:2px}
 .par{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}.par .btn{font-size:18px;padding:10px 8px}
 .rev{border-bottom:1px solid var(--line);padding:16px 0}.rev:last-child{border-bottom:0}
@@ -621,7 +624,7 @@ function voz(s){s=" "+String(s??"")+" ";
   return s.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu,"").replace(/\s+/g," ").replace(/ ([,.;:?!])/g,"$1").replace(/,,+/g,",").trim()}
 const LET="ABCD";
 // Solo la pregunta y las opciones: nunca cuál es la buena.
-function leerQ(){const c=S.cur,E=S.exam;let q;if(VIEW==="px")q=pregX();else if(VIEW==="exam"){const it=E.qs[E.k];q=qEx(it)}else q=getQ(c.i,c.base+c.k);if(!q)return;U(VIEW==="px"&&window.UltronApp.decirLargo?"decirLargo":"decir",`${voz(q.q)} Opciones. ${q.o.map((o,x)=>`${LET[x]}: ${voz(o)}.`).join(" ")}`)}
+function leerQ(){const c=S.cur,E=S.exam;let q;if(enPaq())q=pregP();else if(VIEW==="exam"){const it=E.qs[E.k];q=qEx(it)}else q=getQ(c.i,c.base+c.k);if(!q)return;U(enPaq()&&window.UltronApp.decirLargo?"decirLargo":"decir",`${voz(q.q)} Opciones. ${q.o.map((o,x)=>`${LET[x]}: ${voz(o)}.`).join(" ")}`)}
 function leerFallo(){const c=S.cur;if(VIEW!=="lesson"||!c||c.ans==null)return;const q=getQ(c.i,c.base+c.k);if(!q||c.ans===q.a)return;U("decir",`Contestaste ${voz(q.o[c.ans])}. ${voz(q.w[c.ans]||"")} La correcta es ${voz(q.o[q.a])}. ${voz(q.e)}`)}
 const btnVoz=(f,t)=>enApp()?`<button class="btn voz" onclick="${f}()">🔊 ${t}</button>`:"";
 document.addEventListener("visibilitychange",()=>{if(document.hidden){U("callar");if(HABLA){HABLA=false;pintaVoz()}}});
@@ -649,7 +652,7 @@ function rSetup(){
 function setPages(v){S.pages=Math.max(1,Math.min(2000,parseInt(v)||1));save();rSetup()}
 function resetAll(){cancelaIA();paraLec();CAV=null;const keep={grado:S.grado,mat:S.mat,pages:S.pages};S={...fresh(),...keep};AP=null;LS.del(KEY_S+"_ap");save()}
 // Ver otro grado o abrir otra materia ya hecha no borra nada. Solo empezar otro reto de Matemáticas reinicia el que llevas, y antes pregunta.
-function cambio(nuevo){if(hasProgress()){dlg("¿Cambiar "+nuevo.what+"?",(EXTRAS?"Al cambiar de materia o de grado se REINICIA todo: se borra tu progreso, examen, refuerzo, chat y apuntes.":`Llevas un reto de ${S.mat} de ${S.grado}. Si empiezas el de ${nuevo.set.grado||S.grado}, se REINICIA todo: se borra su progreso, examen, refuerzo, chat y apuntes. El avance de tus otras materias se queda.`)+(apuntes().length?" Lo que guardaste en “Mis apuntes” no se borra.":"")+(EXTRAS&&Object.keys(hechas()).length?" Las lecciones que ya creó la IA se quedan guardadas.":""),()=>{Object.assign(S,nuevo.set);resetAll();rSetup()},"Sí, reiniciar")}else{cancelaIA();Object.assign(S,nuevo.set,{ai:{},chat:[]});save();rSetup()}}
+function cambio(nuevo){if(hasProgress()){dlg("¿Cambiar "+nuevo.what+"?",(EXTRAS?"Al cambiar de materia o de grado se REINICIA todo: se borra tu progreso, examen, refuerzo, chat y apuntes.":`Llevas un reto de ${S.mat} de ${S.grado}. Si empiezas el de ${nuevo.set.grado||S.grado}, se REINICIA todo: se borra su progreso, examen, refuerzo, chat y apuntes. El avance de tus lecciones y de tus otras materias se queda.`)+(apuntes().length?" Lo que guardaste en “Mis apuntes” no se borra.":"")+(EXTRAS&&Object.keys(hechas()).length?" Las lecciones que ya creó la IA se quedan guardadas.":""),()=>{Object.assign(S,nuevo.set);resetAll();rSetup()},"Sí, reiniciar")}else{cancelaIA();Object.assign(S,nuevo.set,{ai:{},chat:[]});save();rSetup()}}
 function pickGrado(g){if(g===G())return;PA.g=g;saveP();if(BANKS[g]&&!hasProgress()){cambio({what:"de grado",set:{grado:g}});return}rSetup()}
 function pickMat(m){const g=G();if(!g||!hasMat(g,m)||g===S.grado&&m===S.mat)return;cambio({what:g===S.grado?"de materia":"de grado",set:{grado:g,mat:m}})}
 function subirAp(inp){const f=inp.files&&inp.files[0];if(!f)return;if(f.size>(/^image/.test(f.type)?25e6:8e6)){$("apNow").textContent="El archivo pesa mucho. Sube uno más ligero.";return}
@@ -878,77 +881,134 @@ JSON: {"resumen":"resumen en 4 renglones del tema que pregunta, con un dato conc
   S.chat.push({r:"ia",t:ans,q});save();renderChat()}
 
 // ---------- MATERIAS YA HECHAS ----------
-// Vienen en datos/: indice.json dice cuáles hay y cada una trae su archivo. Agregar una materia = agregar su archivo y su línea, sin tocar esta página.
+// Lecciones de los libros SEP: escuela_1.json y escuela_2.json, dentro de la app (los arma arma_lecciones.py). 3° todavía no tiene.
 // No piden key, PRO ni internet. El avance se guarda con el id de la lección: si se corrige un texto, no se pierde.
+// Hay de dos: con "reto" (1 pregunta, en la misma pantalla) y las de Biología, con "examen" de 5.
 const enPaq=()=>/^(mat|pl|px|pr)$/.test(VIEW);
-const NX=5,PASA=4,NOABRE="Esta materia no se pudo abrir. Vuelve a instalar Escuela desde Módulos.";
-let IDX; // undefined = abriendo · null = no se pudo · lista de {k,g,m,f,n}
-let PAQ={}; // archivo → "…" abriendo · null no se pudo · la materia
-const traeJSON=f=>fetch("datos/"+f,{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(f);return r.json()});
-function abreIndice(){return traeJSON("indice.json").then(leeIndice).catch(()=>null).then(x=>{IDX=x;if(VIEW==="setup"||enPaq())repinta()})}
-function leeIndice(d){if(!d||!Array.isArray(d.paquetes))return null;const ya={};
-  return d.paquetes.map(x=>{x=obj(x);const g=GRADOS[Number(x.grado)-1],m=VIEJAS[txt(x.materia)]||txt(x.materia),f=txt(x.archivo);return {k:`${Number(x.grado)}|${m}`,g,m,f,n:Math.max(0,Math.floor(Number(x.lecciones))||0)}})
-    .filter(e=>e.g&&e.m&&/^[\w-]+\.json$/.test(e.f)&&!(BANKS[e.g]&&BANKS[e.g][e.m])&&!ya[e.k]&&(ya[e.k]=1))}
+const NX=5,PASA=4,NOABRE="Cierra Escuela y ábrela otra vez. Si sigue igual, vuelve a instalar ULTRON.";
+const LIBROS={"1°":"escuela_1.json","2°":"escuela_2.json"};
+// slug → nombre con que se guarda el avance desde antes ("1|Ciencias"): no cambiarlos
+const SLUGS={espanol:"Español",matematicas:"Matemáticas",biologia:"Ciencias",fisica:"Ciencias",historia:"Historia",geografia:"Geografía",fcye:"FCyE",ingles:"Inglés",artes:"Artes",tecnologia:TALLER,edfisica:"Educación Física"};
+const ORDEN=["Español","Matemáticas","Ciencias","Historia","Geografía","FCyE","Inglés","Artes",TALLER,"Educación Física"];
+let GR={}; // grado → undefined abriendo · null no se pudo · lista de materias {k,g,m,n,L,malas,fuente}
+function abreLibro(g){delete GR[g];return fetch(LIBROS[g],{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(g);return r.json()}).then(d=>leeLibro(d,g)).catch(()=>null).then(x=>{GR[g]=x;if(VIEW==="setup"||enPaq())repinta()})}
+function otroIntento(){const g=enPaq()?gradoDe():G();if(LIBROS[g]&&GR[g]!==undefined){abreLibro(g);repinta()}}
 // Se revisa la forma antes de usarla. Una lección mal hecha se salta y se avisa; si no queda ninguna, la materia no abre.
-function leeMat(d){d=obj(d);if(!Array.isArray(d.lecciones))return null;const ya=new Set(),T={},L=[];
-  (Array.isArray(d.temas)?d.temas:[]).forEach(t=>{t=obj(t);if(txt(t.id))T["t:"+txt(t.id)]=txt(t.titulo)});
-  d.lecciones.forEach(x=>{const l=leeLecc(x);if(l&&!ya.has(l.id)){ya.add(l.id);l.tema=T["t:"+l.t]||"";L.push(l)}});
-  return L.length?{fuente:txt(d.fuente),L,malas:d.lecciones.length-L.length}:null}
-function leeLecc(x){x=obj(x);const v=a=>(Array.isArray(a)?a:[]).map(txt).filter(Boolean),l={id:txt(x.id),t:txt(x.tema),n:txt(x.titulo),ex:v(x.explica),ej:txt(x.ejemplo),cl:v(x.claves)};
-  l.qs=(Array.isArray(x.examen)?x.examen:[]).map(obj).map(q=>({q:txt(q.q),o:v(q.o),a:q.a,e:txt(q.e)})).filter(q=>q.q&&q.o.length===4&&new Set(q.o).size===4&&[0,1,2,3].includes(q.a));
-  return /^\d[\w-]{0,59}$/.test(l.id)&&l.n&&l.ex.length&&l.qs.length===NX&&x.examen.length===NX?l:null}
-const materia=()=>IDX&&IDX.find(e=>e.k===PA.m)||null;
+function leeLibro(d,g){d=obj(d);if(!Array.isArray(d.materias)||!Array.isArray(d.lecciones))return null;const ya=new Set(),todas=[];
+  d.lecciones.forEach(x=>{const l=leeLecc(x);if(l&&!ya.has(l.id)){ya.add(l.id);todas.push(l)}});
+  const v=d.materias.map(x=>{x=obj(x);const s=txt(x.slug),m=SLUGS[s],T={},L=m?todas.filter(l=>l.id.startsWith(`${g[0]}-${s}-`)):[],lib=[...new Set(L.map(l=>l.lib).filter(Boolean))];
+    (Array.isArray(x.temas)?x.temas:[]).forEach(t=>{t=obj(t);if(txt(t.id))T["t:"+txt(t.id)]=txt(t.titulo)});
+    // Biología va por temas; una materia que usa dos libros, por libro
+    L.forEach(l=>{l.tema=T["t:"+l.t]||"";if(!l.tema&&lib.length>1){l.t=l.lib;l.grupo="Libro: "+l.lib}});
+    return {k:`${g[0]}|${m}`,g,m,n:m==="Ciencias"?matName(m,g):txt(x.nombre)||m,L,malas:Math.max(0,(Math.floor(Number(x.lecciones))||0)-L.length),lib:lib.length===1?lib[0]:"",
+      fuente:`libros de la SEP${txt(d.ciclo)?", ciclo "+txt(d.ciclo):""}${txt(d.coleccion)?", colección "+txt(d.coleccion):""}`}}).filter((e,i,a)=>e.m&&a.findIndex(y=>y.k===e.k)===i);
+  return v.some(e=>e.L.length)?v:null}
+function leeLecc(x){x=obj(x);const v=a=>(Array.isArray(a)?a:[]).map(txt).filter(Boolean),pag=Math.floor(Number(x.pagina)),una=!Array.isArray(x.examen);
+  const l={id:txt(x.id),t:txt(x.tema),n:txt(x.titulo),mat:txt(x.materia),lib:txt(x.libro),pag:pag>0?pag:0,ex:una?txt(x.explicacion).split(/\n+/).map(txt).filter(Boolean):v(x.explica),ej:txt(x.ejemplo),cl:v(x.claves),reto:una};
+  const qs=una?[x.reto]:x.examen,total=una?1:NX;
+  l.qs=qs.map(obj).map(q=>({q:txt(q.q),o:v(q.o),a:q.a,e:txt(q.e)})).filter(q=>q.q&&q.o.length===4&&new Set(q.o).size===4&&[0,1,2,3].includes(q.a));
+  return /^\d[\w-]{0,59}$/.test(l.id)&&l.n&&l.ex.length&&l.qs.length===total&&qs.length===total?l:null}
+const gradoDe=()=>GRADOS.find(g=>g[0]===String(PA.m||"")[0]); // el de la materia abierta
+const materia=()=>(GR[gradoDe()]||[]).find(e=>e.k===PA.m)||null;
 const notaL=id=>obj(PA.v[id]);
-const van=(e,d)=>d?d.L.filter(l=>notaL(l.id).ok).length:Math.min(e.n,Object.values(PA.v).filter(v=>v&&v.ok&&v.p===e.k).length);
+const van=e=>e.L.filter(l=>notaL(l.id).ok).length;
+const libroDe=l=>l.lib?`Libro: ${l.lib}${l.pag?`, página ${l.pag} aprox.`:""}`:"";
 
-// La lista del inicio: primero lo que ya se puede abrir, luego lo que falta.
-function matsHTML(g,reto){
-  const hechas=(IDX||[]).filter(e=>e.g===g),ms=["Matemáticas",...matsDe(g).filter(m=>m!=="Matemáticas")];hechas.forEach(e=>{if(!ms.includes(e.m))ms.push(e.m)});
-  const si=[],no=[];ms.forEach(m=>{const e=hechas.find(e=>e.m===m),n=esc(matName(m,g));
-    if(hasMat(g,m)&&!e){const on=reto&&S.mat===m,c=on?doneCount():0;si.push(`<button class="mat ${on?"on":""}" aria-pressed="${on}" onclick="pickMat('${m}')"><span class="nm"><b>${n}</b><small>${c?`${c} de ${NL}`:NL} lecciones</small></span><span class="fl" aria-hidden="true">${on?"✓":"›"}</span></button>`)}
-    else if(e){const d=PAQ[e.f],c=van(e,d&&d.L?d:null),t=d&&d.L?d.L.length:e.n;si.push(`<button class="mat" onclick="abreMat(${IDX.indexOf(e)})"><span class="nm"><b>${n}</b><small>${d===null?"No se pudo abrir":c?`${c} de ${t} lecciones`:t?`${t} lecciones`:"Lecciones"}</small></span><span class="fl" aria-hidden="true">›</span></button>`)}
-    else no.push(`<div class="mat pr"><span class="nm"><b>${n}</b></span><small>${IDX===undefined?"…":IDX?"Pronto":"No se pudo abrir"}</small></div>`)});
-  return `${IDX===null?`<div class="why" role="alert"><p class="tx">Las materias no se pudieron abrir. Vuelve a instalar Escuela desde Módulos.</p></div>`:""}${IDX&&!si.length?`<p class="tx small">Las materias de ${g} vienen en camino.</p>`:""}<div class="mats">${si.join("")}${no.join("")}</div>`}
-function abreMat(i){const e=IDX&&IDX[i];if(!e)return;PA.m=e.k;if(PAQ[e.f]===null)delete PAQ[e.f];show("mat")}
+// La lista del inicio. En 1° y 2° solo sale lo que se puede abrir; 3° todavía no tiene lecciones.
+function matsHTML(g,reto){const es=GR[g],fila=(clic,n,s,on)=>`<button class="mat ${on?"on":""}" ${on===undefined?"":`aria-pressed="${on}" `}onclick="${clic}"><span class="nm"><b>${n}</b><small>${s}</small></span><span class="fl" aria-hidden="true">${on?"✓":"›"}</span></button>`;
+  if(!LIBROS[g])return `<p class="tx small">Las materias de ${g} vienen en camino.</p><div class="mats">${["Matemáticas",...matsDe(g).filter(m=>m!=="Matemáticas")].map(m=>`<div class="mat pr"><span class="nm"><b>${esc(matName(m,g))}</b></span><small>Pronto</small></div>`).join("")}</div>`;
+  const h=ORDEN.map(m=>{const e=(es||[]).find(e=>e.m===m),mate=m==="Matemáticas";let r="";
+    if(hasMat(g,m)&&(mate||!e)){const on=reto&&S.mat===m,c=on?doneCount():0;r+=fila(`pickMat('${m}')`,mate?"Matemáticas: tu reto":esc(matName(m,g)),`${c?`${c} de ${NL}`:NL} lecciones${mate?" con ejercicios y examen":""}`,on)}
+    if(e){const c=van(e),t=e.L.length;r+=fila(`abreMat('${m}')`,esc(e.n)+(mate?": lecciones":""),t?`${c?`${c} de ${t}`:t} ${t===1?"lección":"lecciones"}${mate?" de tu libro":""}`:"No se pudo abrir")}
+    return r}).join("");
+  return `${es===null?`<div class="why" role="alert"><p class="tx"><b>Las lecciones de ${g} no se pudieron abrir.</b> ${NOABRE} Tu avance sigue guardado.</p><button class="btn ghost" onclick="otroIntento()">Intentar otra vez</button></div>`:es?"":`<p class="tx small load" role="status">Abriendo tus lecciones…</p>`}<div class="mats">${h}</div>`}
+function abreMat(m){const e=(GR[G()]||[]).find(e=>e.m===m);if(!e)return;PA.m=e.k;BUS="";show("mat")}
 // La materia abierta, o null después de pintar por qué no se puede.
-function paq(){const e=materia();
-  if(IDX&&!e){show("setup");return null} // ya no viene en el paquete
-  if(e&&PAQ[e.f]===undefined){PAQ[e.f]="…";traeJSON(e.f).then(leeMat).catch(()=>null).then(x=>{PAQ[e.f]=x;if(enPaq()&&PA.m===e.k||VIEW==="setup")repinta()})}
-  const d=e?PAQ[e.f]:null;if(d&&d.L)return d;
-  top_(e?esc(matName(e.m,e.g)):"Escuela");
-  $("app").innerHTML=IDX===undefined||d==="…"?`<p class="tx load" role="status">Abriendo…</p>`:`<div class="card no" role="alert"><b>No se pudo abrir</b><p class="tx">${NOABRE}</p><p class="tx small">Tu avance sigue guardado.</p></div>`;
-  foot(IDX===undefined||d==="…"?"":`<button class="btn ghost" onclick="show('setup')">Ver mis materias</button>`);return null}
+function paq(){const g=gradoDe(),v=GR[g],e=materia();
+  if(!LIBROS[g]||v&&!e){show("setup");return null} // ya no viene
+  if(e&&e.L.length)return e;
+  const abre=v===undefined;top_(e?esc(e.n):"Escuela");
+  $("app").innerHTML=abre?`<p class="tx load" role="status">Abriendo…</p>`:`<div class="card no" role="alert"><b>No se pudo abrir</b><p class="tx">${NOABRE}</p><p class="tx small">Tu avance sigue guardado.</p><button class="btn ghost" onclick="otroIntento()">Intentar otra vez</button></div>`;
+  foot(abre?"":`<button class="btn ghost" onclick="show('setup')">Ver mis materias</button>`);return null}
 // La lección abierta: {d,l,i}. Si ya no existe, regresa a la lista de lecciones.
 function lecc(){const d=paq();if(!d)return null;const i=d.L.findIndex(l=>l.id===PA.l);if(i<0){show("mat");return null}return {d,l:d.L[i],i}}
 
 // ---------- Sus lecciones ----------
 // Dónde sigue: la última que abriste si le falta, o la que va después; al final da la vuelta por las que saltaste.
 function sigue(d){const n=d.L.length,u=d.L.findIndex(l=>l.id===PA.u[PA.m]);for(let x=0;x<n;x++){const i=(Math.max(u,0)+x)%n;if(!notaL(d.L[i].id).ok)return i}return -1}
-function rMat(){const d=paq();if(!d)return;const e=materia(),n=van(e,d),t=d.L.length,s=sigue(d);top_(`${esc(e.g)} de secundaria`);
-  const temas=[];d.L.forEach((l,i)=>{let x=temas.find(x=>x.t===l.t);if(!x)temas.push(x={t:l.t,n:l.tema,v:[]});x.v.push(i)});
-  $("app").innerHTML=`<h1>${esc(matName(e.m,e.g))}</h1>
+const plana=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let BUS=""; // lo que buscas en la lista
+function rMat(){const d=paq();if(!d)return;const n=van(d),t=d.L.length,s=sigue(d),uno=d.L.every(l=>l.reto),busca=t>12&&!d.L.some(l=>l.tema);top_(`${esc(d.g)} de secundaria`);if(!busca)BUS="";
+  const temas=[];d.L.forEach((l,i)=>{let x=temas.find(x=>x.t===l.t);if(!x)temas.push(x={t:l.t,n:l.tema||l.grupo||"",v:[]});x.v.push(i)});
+  $("app").innerHTML=`<h1>${esc(d.n)}${d.m==="Matemáticas"?": lecciones":""}</h1>${uno&&d.lib?`<p class="sub">Libro: ${esc(d.lib)}</p>`:""}
   <div class="prog"><div class="bar"><i style="width:${n/t*100}%"></i></div><b>${n} de ${t}</b></div>
-  <p class="tx small">${n>=t?"¡Aprobaste todas las lecciones! Repasa la que quieras.":`Apruebas una lección con ${PASA} de ${NX} en su mini examen.`}</p>
-  ${d.malas?`<div class="why" role="alert"><p class="tx">${d.malas===1?"1 lección no se pudo":d.malas+" lecciones no se pudieron"} abrir. Vuelve a instalar Escuela desde Módulos.</p></div>`:""}
-  ${temas.map(x=>`${x.n?`<div class="tema"><h2>${esc(x.n)}</h2><span>${x.v.filter(i=>notaL(d.L[i].id).ok).length} de ${x.v.length}</span></div>`:""}<div class="path">${x.v.map(i=>{const l=d.L[i],v=notaL(l.id),r=v.m!=null;
-    return `<button class="les ${v.ok?"done":r?"mal":""}" onclick="abreLecc(${i})"><span class="num">${v.ok?"✓":i+1}</span><span class="nm"><b>${esc(l.n)}</b>${r?`<small>${v.ok?"Aprobada":"Falta aprobarla"} · mejor: ${v.m} de ${NX}</small>`:""}</span></button>`}).join("")}</div>`).join("")}
-  ${d.fuente?`<p class="tx small" style="margin-top:24px">Temas basados en: ${esc(d.fuente)}</p>`:""}`;
+  <p class="tx small">${n>=t?uno?"¡Hiciste todas las lecciones! Repasa la que quieras.":"¡Aprobaste todas las lecciones! Repasa la que quieras.":uno?"Una lección queda hecha cuando contestas bien su reto.":`Apruebas una lección con ${PASA} de ${NX} en su mini examen${d.L.some(l=>l.reto)?", o si contestas bien su reto":""}.`}</p>
+  ${d.malas?`<div class="why" role="alert"><p class="tx">${d.malas===1?"1 lección no se pudo":d.malas+" lecciones no se pudieron"} abrir. ${NOABRE}</p></div>`:""}
+  ${busca?`<input id="bus" type="search" aria-label="Buscar una lección" placeholder="Buscar una lección" autocomplete="off" value="${esc(BUS)}" oninput="BUS=this.value;filtra()"><p id="busN" class="tx small" role="status"></p>`:""}
+  ${temas.map(x=>`<section class="gru">${x.n?`<div class="tema"><h2>${esc(x.n)}</h2><span>${x.v.filter(i=>notaL(d.L[i].id).ok).length} de ${x.v.length}</span></div>`:""}<div class="path">${x.v.map(i=>{const l=d.L[i],v=notaL(l.id),r=v.m!=null,s=l.reto?[v.ok?"Hecha":r?"Falta pasar su reto":"",l.pag?"Página "+l.pag:""].filter(Boolean).join(" · "):r?`${v.ok?"Aprobada":"Falta aprobarla"} · mejor: ${v.m} de ${NX}`:"";
+    return `<button class="les ${v.ok?"done":r?"mal":""}" onclick="abreLecc(${i})"><span class="num">${v.ok?"✓":i+1}</span><span class="nm"><b>${esc(l.n)}</b>${s?`<small>${s}</small>`:""}</span></button>`}).join("")}</div></section>`).join("")}
+  <p class="tx small" style="margin-top:24px">Temas basados en: ${esc(d.fuente)}. Las explicaciones son nuestras.</p>`;filtra();
   foot(s<0?"":`<button class="btn" onclick="seguirMat()">${PA.u[PA.m]?"Seguir donde me quedé":"Empezar"}<small>Lección ${s+1}: ${esc(d.L[s].n)}</small></button>`)}
+// Esconde lo que no buscas, sin volver a pintar: así no se cierra el teclado.
+function filtra(){if(!$("bus"))return;const w=plana(BUS).split(/\s+/).filter(Boolean);let n=0;
+  document.querySelectorAll("#app .gru").forEach(g=>{let y=0;g.querySelectorAll(".les").forEach(b=>{const si=w.every(p=>plana(b.querySelector("b").textContent).includes(p));b.classList.toggle("hidden",!si);if(si)y++});g.classList.toggle("hidden",!y);n+=y});
+  $("busN").textContent=!w.length?"":n?`${n} ${n===1?"lección":"lecciones"}`:"Ninguna lección se llama así. Prueba con otra palabra."}
 function seguirMat(){const d=paq();if(!d)return;const i=sigue(d);if(i<0)return;const l=d.L[i],x=enX(l);abreLecc(i);if(x)show("px")}
-function abreLecc(i){const e=materia(),d=e&&PAQ[e.f],l=d&&d.L&&d.L[i];if(!l)return;PA.l=l.id;PA.u[PA.m]=l.id;show("pl")}
+function abreLecc(i){const d=materia(),l=d&&d.L[i];if(!l)return;PA.l=l.id;PA.u[PA.m]=l.id;show("pl")}
 
 // ---------- Una lección ----------
-function rPl(){const c=lecc();if(!c)return;const {d,l,i}=c,v=notaL(l.id),x=enX(l),fin=i+1>=d.L.length;top_(`Lección ${i+1} de ${d.L.length}`);
-  $("app").innerHTML=`<article class="lee">${l.tema?`<p class="tag" style="font-size:16px;margin:0 0 4px">${esc(l.tema)}</p>`:""}<h1>${esc(l.n)}</h1>
+function rPl(){const c=lecc();if(!c)return;if(c.l.reto){rLec(c);return}const {d,l,i}=c,v=notaL(l.id),x=enX(l),fin=i+1>=d.L.length;top_(`Lección ${i+1} de ${d.L.length}`);
+  $("app").innerHTML=`<article class="lee">${l.tema?`<p class="tag" style="font-size:16px;margin:0 0 4px">${esc(l.tema)}</p>`:""}<h1>${esc(l.n)}</h1>${libroDe(l)?`<p class="libro">${esc(libroDe(l))}</p>`:""}
   ${enApp()?`<button id="vozR" class="btn voz" onclick="oirLecc()">${HABLA?"Callar":"🔊 Escuchar"}</button>`:""}
   ${l.ex.map(t=>`<p>${esc(t)}</p>`).join("")}
   ${l.ej?`<div class="card ai"><b>Ejemplo</b><p>${esc(l.ej)}</p></div>`:""}
   ${l.cl.length?`<div class="card cla"><b>Ideas clave</b><ul>${l.cl.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></div>`:""}</article>
+  ${ampHTML(l)}
   ${v.m!=null?`<p class="tx small">Tu mejor calificación: ${v.m} de ${NX}${v.ok?" · aprobada":""}</p>`:""}
   ${v.ok&&!fin?`<button class="btn ghost" onclick="abreLecc(${i+1})">Siguiente lección</button>`:""}`;
   foot(`<button class="btn" onclick="${x?"show('px')":"nuevoX()"}">${x?`Seguir el mini examen<small>Vas en la pregunta ${x.k+1} de ${NX}</small>`:v.m!=null?"Repetir el mini examen":"Hacer el mini examen"}</button>`)}
 function oirLecc(){const c=lecc();if(!c)return;clearTimeout(HT);if(HABLA){HABLA=false;U("callar")}else{const l=c.l,t=[l.n,...l.ex,l.ej&&"Ejemplo.",l.ej,l.cl.length&&"Ideas clave.",...l.cl].filter(Boolean).map(t=>punto(voz(t))).join(" ");
   HABLA=true;U(window.UltronApp.decirLargo?"decirLargo":"decir",t);HT=setTimeout(()=>window.ultronVozFin(),15000+t.length*100)}pintaVoz()}
+
+// ---------- Una lección con reto ----------
+// PA.r = {id, h: huella de su pregunta, o: orden de las opciones, a: lo que contestaste}. Va aparte de PA.x: no toca el mini examen que lleves a medias en Biología.
+function retoDe(l){let r=PA.r;if(!(r&&r.id===l.id&&r.h===huellaX(l)&&Array.isArray(r.o)&&r.o.slice().sort().join()==="0,1,2,3"))r=PA.r={id:l.id,h:huellaX(l),o:mezcla(),a:null};if(![0,1,2,3].includes(r.a))r.a=null;return r}
+const pregR=l=>vistaX(l,{o:[retoDe(l).o]},0);
+const pregP=()=>{if(VIEW==="px")return pregX();const c=VIEW==="pl"&&lecc();return c&&c.l.reto?pregR(c.l):null};
+function rLec({d,l,i}){const v=notaL(l.id),r=retoDe(l),q=pregR(l),ya=r.a!=null,bien=r.a===q.a,fin=i+1>=d.L.length;top_(`Lección ${i+1} de ${d.L.length}`);
+  $("app").innerHTML=`<article class="lee"><p class="tag" style="font-size:16px;margin:0 0 4px">${esc(l.mat||d.n)}</p><h1>${esc(l.n)}</h1>${libroDe(l)?`<p class="libro">${esc(libroDe(l))}</p>`:""}
+  ${enApp()?`<button id="vozR" class="btn voz" onclick="oirLecc()">${HABLA?"Callar":"🔊 Escuchar"}</button>`:""}
+  ${l.ex.map(t=>`<p>${esc(t)}</p>`).join("")}
+  ${l.ej?`<div class="card ai"><b>Ejemplo</b><p>${esc(l.ej)}</p></div>`:""}</article>
+  ${ampHTML(l)}
+  <section id="reto"><h2>Tu reto</h2>${v.ok&&!ya?`<p class="tx small">Ya hiciste esta lección. Puedes contestar otra vez.</p>`:""}
+  ${preguntaHTML(q,i=>`${ya&&i===q.a?"good":""} ${ya&&i===r.a&&!bien?"bad":""}`,i=>ya?i===q.a?"✓":i===r.a?"✕":LET[i]:LET[i],ya,i=>`respR(${i})`).replace(ya?btnVoz("leerQ","Leer pregunta"):"","")}
+  ${ya?`<div class="card ${bien?"ok":"no"}" id="resp" role="status"><b>${bien?"¡Bien! Lección hecha":"Esa no es"}</b>${bien?"":`<p class="tx">La correcta es: <b>${esc(q.o[q.a])}</b></p>`}${q.e?`<p class="tx">${esc(q.e)}</p>`:""}${btnVoz("leerX","Escuchar por qué")}${bien?"":`<button class="btn" onclick="otraR()">Intentar otra vez</button>`}</div>`:""}</section>`;
+  foot(`<div class="par"><button class="btn ghost" ${i?"":"disabled"} onclick="abreLecc(${i-1})">Anterior</button><button class="btn ${v.ok?"":"ghost"}" onclick="${fin?"show('mat')":`abreLecc(${i+1})`}">${fin?"Ver mis lecciones":"Siguiente"}</button></div>`)}
+// Se califica al picar. Una lección hecha ya no se pierde.
+function respR(i){const c=lecc();if(!c||!c.l.reto)return;const l=c.l,r=retoDe(l);if(r.a!=null)return;U("callar");HABLA=false;r.a=i;
+  const v=notaL(l.id),si=i===pregR(l).a;PA.v[l.id]={m:si||v.ok?1:0,ok:si||!!v.ok,p:PA.m};saveP();repinta();const e=$("resp");if(e)e.scrollIntoView({block:"center"})}
+function otraR(){const c=lecc();if(!c)return;U("callar");HABLA=false;PA.r=null;retoDe(c.l);saveP();repinta();$("reto").scrollIntoView({block:"start"});scrollBy(0,-70)}
+
+// ---------- Ampliar explicación (en todas las lecciones): lo único de ellas que usa IA. La hace ULTRON; aquí no hay key ----------
+// id → {d: tu duda, pide y q: la que se mandó y la que ya se contestó, va: esperando, t: lo que contestó, av: por qué no se pudo, r: reloj por si nadie contesta; el cerebro del cel puede tardar 12 minutos}. No se guarda: la lección ya viene completa.
+const AMP={},ESPERA_AMP=13*60*1000,amp=id=>AMP[id]||(AMP[id]={d:""});
+// Con un mini examen a medias no se puede preguntar: se ve lo que ya te había contestado, nada más.
+function ampHTML(l){const a=amp(l.id),ex=!l.reto&&!!enX(l);return `<div class="card ai" id="amp"><b>¿Quieres saber más?</b>
+  ${a.va?`<p class="tx load" role="status">Pensando…</p>${enApp()&&window.UltronApp.ampliarParar?`<button class="btn ghost" onclick="U('ampliarParar')">Cancelar</button>`:""}`:ex?`<p class="tx small">Acaba tu mini examen y aquí amplías la explicación.</p>`:`<input id="ampD" aria-label="Tu duda, si tienes una" maxlength="300" autocomplete="off" placeholder="Tu duda (opcional)" value="${esc(a.d)}" oninput="amp(PA.l).d=this.value" onkeydown="if(event.key==='Enter')ampliar()">
+  <button class="btn j" onclick="ampliar()">Ampliar explicación</button>${enApp()&&!PRO()?`<p class="tx small">Cuenta como una de tus preguntas de hoy.</p>`:""}<p class="tx small">Lo contesta la IA. No escribas datos personales.</p>`}
+  ${a.av&&!ex?`<div class="why" role="alert"><p class="tx">${esc(a.av)}</p>${/key|clave/i.test(a.av)&&enApp()&&window.UltronApp.abrirKeys?`<button class="btn ghost" onclick="U('abrirKeys')">Poner mi key</button>`:""}</div>`:""}
+  ${a.t?`<div class="res" role="status"><p class="tag">Hecho por IA, puede equivocarse</p>${a.q?`<p><b>Tu duda:</b> ${esc(a.q)}</p>`:""}${a.t.map(p=>`<p>${esc(p)}</p>`).join("")}</div>`:""}</div>`}
+function ampliar(){const c=lecc();if(!c||VIEW!=="pl"||!c.l.reto&&enX(c.l))return;const l=c.l,a=amp(l.id);if(a.va)return;const p=window.UltronApp;
+  a.av=!p?"Esto se hace dentro de ULTRON.":!p.ampliar?"Actualiza ULTRON para ampliar la explicación.":txt(U("puedeAmpliar"));if(a.av){repinta();return}
+  a.va=true;a.r=setTimeout(()=>window.ultronAmplio(l.id,null,"Tardó demasiado. Intenta otra vez."),ESPERA_AMP);const e=document.activeElement;if(e&&e.blur)e.blur();repinta();
+  const duda=a.pide=a.d.trim().slice(0,300);try{p.ampliar(l.id,[l.n,...l.ex,l.ej&&"Ejemplo: "+l.ej,duda&&"Duda del alumno: "+duda].filter(Boolean).join("\n\n"))}catch(x){window.ultronAmplio(l.id,null,"No se pudo. Intenta otra vez.")}}
+// Contesta ULTRON. Lo que llega es texto y así se enseña; la lección no cambia.
+window.ultronAmplio=(id,t,aviso)=>{const a=AMP[String(id)];if(!a||!a.va)return;clearTimeout(a.r);a.va=false;
+  const v=sinPensar(typeof t==="string"?t:"").replace(/\*\*|`/g,"").slice(0,8000).split(/\n+/).map(x=>x.replace(/^\s*#+\s*/,"").replace(/^\s*[-*]\s+/,"• ").trim()).filter(Boolean);
+  if(v.length){a.t=v;a.q=a.pide;a.d=a.av=""}else a.av=t==null&&aviso===""?"":txt(aviso)||"No se pudo ampliar. Intenta otra vez."; // (null,"") = la cancelaste, o pediste otra
+  if(VIEW!=="pl"||PA.l!==String(id))return;const y=()=>$("amp").nextElementSibling.getBoundingClientRect().top,lejos=$("amp")&&$("amp").nextElementSibling&&$("amp").getBoundingClientRect().bottom<70,y0=lejos&&y();
+  repinta();if(lejos)scrollBy(0,y()-y0)}; // si ya ibas en el reto, no se te mueve
 
 // ---------- Mini examen ----------
 // x = {id, h: huella de sus preguntas, o: orden de las opciones, a: lo que contestaste, k: en cuál vas, s: la que tienes marcada, n: calificación al acabar}
@@ -959,12 +1019,12 @@ const mezcla=()=>{const v=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math
 const vistaX=(l,x,k)=>{const q=l.qs[k];return {q:q.q,o:x.o[k].map(i=>q.o[i]),a:x.o[k].indexOf(q.a),e:q.e}};
 function pregX(){const c=lecc(),x=c&&xDe(c.l);return x?vistaX(c.l,x,x.k):null}
 function nuevoX(){const c=lecc();if(!c)return;PA.x={id:c.l.id,h:huellaX(c.l),o:c.l.qs.map(mezcla),a:[],k:0,s:null,n:null};show("px")}
-function rPx(){const c=lecc();if(!c)return;const x=xDe(c.l);if(!x){show("pl");return}const q=vistaX(c.l,x,x.k),r=x.a[x.k],ya=r!=null,bien=r===q.a;top_("Mini examen");
+function rPx(){const c=lecc();if(!c)return;if(c.l.reto){show("pl");return}const x=xDe(c.l);if(!x){show("pl");return}const q=vistaX(c.l,x,x.k),r=x.a[x.k],ya=r!=null,bien=r===q.a;top_("Mini examen");
   $("app").innerHTML=`<div class="prog"><div class="bar"><i style="width:${(x.k+(ya?1:0))/NX*100}%"></i></div><b>Pregunta ${x.k+1} de ${NX}</b></div>
   ${preguntaHTML(q,i=>`${!ya&&x.s===i?"sel":""} ${ya&&i===q.a?"good":""} ${ya&&i===r&&!bien?"bad":""}`,i=>ya?i===q.a?"✓":i===r?"✕":LET[i]:LET[i],ya,i=>`marcaX(${i})`).replace(ya?btnVoz("leerQ","Leer pregunta"):"","")}
   ${ya?`<div class="card ${bien?"ok":"no"}" id="resp" role="status"><b>${bien?"¡Bien!":"Esa no es"}</b>${bien?"":`<p class="tx">La correcta es: <b>${esc(q.o[q.a])}</b></p>`}${q.e?`<p class="tx">${esc(q.e)}</p>`:""}${btnVoz("leerX","Escuchar por qué")}</div>`:""}`;
   foot(ya?`<button class="btn" onclick="sigX()">${x.k+1<NX?"Siguiente":"Ver mi calificación"}</button>`:`<button class="btn" ${x.s==null?"disabled":""} onclick="respX()">Responder</button>`)}
-function leerX(){const q=pregX();if(q)U(window.UltronApp.decirLargo?"decirLargo":"decir",`La correcta es ${punto(voz(q.o[q.a]))} ${voz(q.e)}`)}
+function leerX(){const q=pregP();if(q)U(window.UltronApp.decirLargo?"decirLargo":"decir",`La correcta es ${punto(voz(q.o[q.a]))} ${voz(q.e)}`)}
 function marcaX(i){const c=lecc(),x=c&&enX(c.l);if(!x||x.a[x.k]!=null)return;x.s=i;saveP();repinta()}
 // Se califica al contestar la última, aunque cierres antes de ver el resultado. Guarda la mejor; una lección aprobada ya no se pierde.
 function respX(){const c=lecc(),x=c&&enX(c.l);if(!x||x.s==null||x.a[x.k]!=null)return;U("callar");x.a[x.k]=x.s;x.s=null;
@@ -1136,10 +1196,10 @@ window.ultronCambio=()=>{olvida();if(CREA&&lec(CREA.c)){CREA=null;if(DLG==="crea
 if(P1&&S.view==="map")S.view="setup";
 if(!/^(apuntes?|mat|pl|px|pr)$/.test(S.view)&&!(S.view==="foto"&&G())&&(!S.grado||!S.mat||!hasMat(S.grado,S.mat)))S.view="setup";
 VIEW=S.view||"setup";if(VIEW==="lesson"&&!S.cur)VIEW="map";if(VIEW==="exam"&&!S.exam)VIEW="map";if(VIEW==="result"&&!S.last)VIEW="map";
-if(enPaq()&&(!PA.m||!G()))VIEW="setup";saveP();
+if(enPaq()&&(!LIBROS[gradoDe()]||!G()))VIEW="setup";saveP();
 if(VIEW==="foto")leeFotos();
 render();
-abreIndice();
+Object.keys(LIBROS).forEach(abreLibro);
 
 </script>
 </body>

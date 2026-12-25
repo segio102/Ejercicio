@@ -6,12 +6,27 @@ import android.util.Log
 
 /**
  * UN SOLO ULTRON. Lee lo que pides, escoge la key solo y contesta. Nunca pregunta cuál usar ni avisa cuál usó: la autorizaste al pegarla en Ajustes.
- * CÓDIGO → NVIDIA → Groq → Gemini. BUSCAR → Tavily → Groq → Gemini. INFO (todo lo demás) → Groq → Gemini → Tavily.
+ * En Ajustes escoges el cerebro. En Automático (así viene): CÓDIGO → NVIDIA → Groq → Gemini. BUSCAR → Tavily → Groq → Gemini. INFO (todo lo demás) → Groq → Gemini → Tavily.
+ * Con Gemini, él primero y luego lo de siempre. Con Nemotron, solo él: si falla, se dice por qué. BUSCAR no cambia.
  * Sin internet, sin keys o si todas fallaron: CerebroLocal, el que está dentro del cel, si ya lo descargaste.
  * Mientras se ve "Pensando…" y en el chat queda solo la respuesta final.
  */
 object Cerebro {
     enum class Pide { CODIGO, BUSCAR, INFO }
+    /** El cerebro que escogiste en Ajustes. [key] = la que ocupa. */
+    enum class Quien(val id: String, val nombre: String, val key: String) { AUTO("", "Automático", ""), GEMINI("gemini", "Gemini", "Gemini"), NEMOTRON("nemotron", "Nemotron", "NVIDIA") }
+
+    var elegido: Quien
+        get() = Ajustes.cerebroNube.let { x -> Quien.values().firstOrNull { it.id == x } } ?: Quien.AUTO
+        set(v) { callar(); Ajustes.cerebroNube = v.id; quien = ""; Historial.repintar() }
+    val conNemotron get() = elegido == Quien.NEMOTRON && Nvidia.hay
+    val conGemini get() = elegido == Quien.GEMINI && Gemini.hay
+    /** "" = ya tiene su key */
+    fun faltaDe(q: Quien) = if (q == Quien.NEMOTRON && !Nvidia.hay || q == Quien.GEMINI && !Gemini.hay) falta(q.key) else ""
+
+    /** En esta pregunta Gemini ya lo intentó: false = no pudo, true = no supo */
+    internal var yaGemini: Boolean? = null
+        private set
 
     private const val HOY = "(?:hoy|ahorita|ahora|actual|actuales|actualmente|en este momento|esta semana|este mes)"
     private val BUSCAR = Regex("\\b(?:busca|buscame|buscar|investiga|investigame|googlea|checa|encuentra) .*\\b(?:internet|google|la red|la web|en linea)\\b|^(?:(?:oye|ultron|por favor|me) )*(?:busca|buscame|investiga|investigame|googlea) |" +
@@ -34,9 +49,9 @@ object Cerebro {
     @Volatile private var turno = 0
     private var desde = 0L
     /** Deja de pensar */
-    fun callar() { turno++; Nvidia.callar(); Rescate.callar(); GroqTurbo.callar(); CerebroLocal.callar(); Historial.pensando = false }
+    fun callar() { turno++; Nvidia.callar(); Nemotron.callar(); Rescate.callar(); GroqTurbo.callar(); CerebroLocal.callar(); Historial.pensando = false }
 
-    private fun hayPara(q: Pide) = GroqTurbo.prendido || Gemini.hay || when (q) { Pide.CODIGO -> Nvidia.hay; else -> Tavily.hay }
+    private fun hayPara(q: Pide) = q != Pide.BUSCAR && conNemotron || GroqTurbo.prendido || Gemini.hay || when (q) { Pide.CODIGO -> Nvidia.hay; else -> Tavily.hay }
     fun falta(u: String) = "Te falta pegar la key de $u en Ajustes."
 
     /** Lo que no fue comando: lo piensa y lo dice. [manda] = lo que lee el cerebro, si trae un archivo tuyo pegado. */
@@ -44,6 +59,7 @@ object Cerebro {
         callar()
         if (Nvidia.pegoKey(t)) return
         val q = que(t, manda)
+        yaGemini = null
         desde = SystemClock.elapsedRealtime()
         // GRATIS: el código y buscar en internet son de PRO. Sin preguntas, contesta el del cel si ya lo tienes.
         Plan.freno(q)?.let { Historial.agregar("user", t, local = true); Comandos.responder(it); return }
@@ -52,7 +68,7 @@ object Cerebro {
             if (!local(ctx, t, manda, q, siNo = no)) { Historial.agregar("user", t, local = true); no() }
             return
         }
-        if (Servidor.hay && hayInternet(ctx)) { Historial.agregar("user", t); alServidor(ctx, t, manda, q); return }
+        if (Servidor.hay && elegido == Quien.AUTO && hayInternet(ctx)) { Historial.agregar("user", t); alServidor(ctx, t, manda, q); return }
         seguirSolo(ctx, t, manda, q)
     }
 
@@ -80,6 +96,19 @@ object Cerebro {
     }
 
     private fun seguirSolo(ctx: Context, t: String, manda: String, q: Pide) {
+        if (q != Pide.BUSCAR && hayInternet(ctx)) {
+            if (conNemotron) { Nemotron.preguntar(ctx, t, manda, q); return }
+            // Escogiste Nemotron y no hay key: se dice, no contesta otro
+            if (elegido == Quien.NEMOTRON) { Historial.agregar("user", t, local = true); Comandos.responder(UltronComandos.sinKey(t) ?: falta("NVIDIA")); return }
+            if (conGemini && yaGemini == null) {
+                Historial.agregar("user", t)
+                Rescate.gemini(ctx, t, manda, q == Pide.CODIGO, GroqTurbo.loUltimo()) { noSupo ->
+                    yaGemini = noSupo
+                    Historial.pensando = false; Historial.quitarUltimoSiEsUsuario(); seguirSolo(ctx, t, manda, q)
+                }
+                return
+            }
+        }
         if (Nvidia.atender(ctx, t, manda, q)) return
         if (!hayPara(q)) {
             val ya = UltronComandos.sinKey(t)
@@ -92,7 +121,7 @@ object Cerebro {
         if (q == Pide.BUSCAR && Tavily.hay) Rescate.buscar(ctx, t, GroqTurbo.loUltimo()) else seguir(ctx, t, manda, q, null)
     }
 
-    private fun keyDe(q: Pide) = when (q) { Pide.CODIGO -> "NVIDIA"; Pide.BUSCAR -> "Tavily"; Pide.INFO -> "Groq" }
+    private fun keyDe(q: Pide) = if (q != Pide.BUSCAR && elegido != Quien.AUTO) elegido.key else when (q) { Pide.CODIGO -> "NVIDIA"; Pide.BUSCAR -> "Tavily"; Pide.INFO -> "Groq" }
 
     /** Lo contesta el cerebro que está dentro del cel. [siNo] = no supo o no pudo. false = no está, o hay que buscar en internet. */
     fun local(ctx: Context, t: String, manda: String, q: Pide, yaEsta: Boolean = false, siNo: () -> Unit): Boolean {

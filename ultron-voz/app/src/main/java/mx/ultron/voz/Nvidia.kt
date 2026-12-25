@@ -60,7 +60,9 @@ object Nvidia {
         keyMala = false; pausa = 0
         return null
     }
-    fun borrar() { Llaves.borrar(ID); callar() }
+    fun borrar() { Llaves.borrar(ID); callar(); Nemotron.callar() }
+    /** Nemotron la acaba de usar: ya se sabe si sirve */
+    internal fun revisada(mala: Boolean) { keyMala = mala }
 
     // ================= Nadie pudo: en pausa =================
     private fun sinRed(ctx: Context) = (hay || hayPlatica) && !hayInternet(ctx)
@@ -326,6 +328,7 @@ object Nvidia {
         throw NoPudo(dicho)
     }
 
+    private const val TARDO = "Nemotron tardó, intenta otra vez"
     private const val EN_PAUSA = "Sin conexión con NVIDIA, en pausa. Tu key sigue guardada."
 
     /**
@@ -335,16 +338,18 @@ object Nvidia {
     fun probar(): String {
         val k = Llaves.de(ID)
         var falla = "cambió sus modelos"
-        for (m in MODELOS) {
+        val ultra = Cerebro.elegido == Cerebro.Quien.NEMOTRON
+        for (m in if (ultra) listOf(Nemotron.MODELO) else MODELOS) {
             val j = JSONObject().put("model", m).put("messages", JSONArray().put(mensaje("user", "ping"))).put("max_tokens", 16)
-            fun va() = Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), 20_000)
+            fun va() = Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), if (ultra) 60_000 else 20_000)      // el Ultra es grande: a veces tarda en arrancar
             // 400 con la key ya aceptada: 16 fue muy poco para un modelo que siempre piensa. Va otra vez con más.
             val r = try { va().let { if (it.codigo == 400) { j.put("max_tokens", 300); va() } else it } }
-                catch (e: Exception) { Log.w("ULTRON", "NVIDIA prueba: ${e.javaClass.simpleName}"); return EN_PAUSA }      // no es error de la key
+                catch (e: Exception) { Log.w("ULTRON", "NVIDIA prueba: ${e.javaClass.simpleName}"); return if (ultra && e is java.net.SocketTimeoutException && hayInternet()) TARDO else EN_PAUSA }      // no es error de la key
             Log.i("ULTRON", "NVIDIA prueba $m ${r.codigo}")
             when (r.codigo) {
-                in 200..299 -> { keyMala = false; pausa = 0; return "✅ NVIDIA conectada para código" }
+                in 200..299 -> { keyMala = false; pausa = 0; return if (ultra) "✅ NVIDIA conectada: Nemotron ya contesta" else "✅ NVIDIA conectada para código" }
                 404, 410 -> muertos[m] = System.currentTimeMillis()      // ese modelo ya no existe: el que sigue
+                403 if ultra && !Nemotron.esMala(403, r.cuerpo) -> return "Tu cuenta de NVIDIA no puede usar Nemotron (error 403). Tu key sigue guardada."
                 401, 403 -> { keyMala = true; return MALA }
                 402 -> return "Tu cuenta de NVIDIA no tiene saldo. Tu key sigue guardada."
                 429 -> return "La cuota de NVIDIA se agotó por ahora. Tu key sigue guardada."
@@ -370,13 +375,14 @@ object Nvidia {
     // ================= Por voz =================
     private const val YO = "^(?:oye )?(?:ultron )?(?:por favor )?"
     // Así escribe el teléfono "NVIDIA" cuando lo dices
-    const val ENV = "nvidia|n vidia|en vidia|envidia|nvidea|invidia"
+    const val ENV = "nvidia|n vidia|en vidia|envidia|nvidea|invidia|nemotron|nemotron ultra|nemo tron"
     private const val CON = "(?:(?:a|al|el|la|con|de|en|cerebro|modo|turbo|inteligencia) )*"
     private val CUALES = "$CON(${Keys.TODAS.joinToString("|") { it.voz }})"
     private val PIENSAN = "$CON(${Keys.TODAS.filter { it.probar != null }.joinToString("|") { it.voz }})"
     private const val VERBO = "(?:usa|usar|activa|prende|enciende|cambia|cambiate|pasa|pasate|ponte|pon|piensa|habla|conecta|conectate|quiero usar)"
     private const val KEY = "(?:api )?(?:keys?|kei|claves?|llaves?)"
     private val USA = Regex("$YO$VERBO $PIENSAN(?: por favor)?$")
+    private val AUTOMATICO = Regex("$YO(?:$VERBO )?(?:(?:a|al|el|en|con|tu|mi) )*(?:modo|cerebro)(?: en)?(?: modo)? automatico(?: por favor)?$")
     private val NO_USES = Regex("$YO(?:apaga|quita|desactiva|desconecta|ya no uses|no uses|deja de usar) $PIENSAN(?: por favor)?$")
     private val LA_KEY = Regex("$YO(?:(?:pon|ponle|agrega|guarda|pega|cambia|donde|como|saco|sacar|consigo|quiero|necesito|tengo) )*(?:(?:una|la|mi|tu) )*$KEY $CUALES$")
     private val PRUEBA = Regex("$YO(?:prueba|probar|pruebame|checa|verifica) (?:(?:mi|mis|la|las|tu|tus) )?$KEY(?: $CUALES)?$")
@@ -387,7 +393,13 @@ object Nvidia {
     private fun deCual(r: Regex, c: String) = r.find(c)?.groupValues?.get(1)?.takeIf { it.isNotEmpty() }?.let { x -> Keys.TODAS.first { x in it.voz.split("|") } }
 
     /** La escoge solo según lo que pidas: no se pregunta ni se avisa cuál */
-    private const val ELIJO = "Listo. Pregunta lo que quieras: yo elijo según lo que pidas."
+    private val ELIJO get() = if (Cerebro.elegido == Cerebro.Quien.AUTO) "Listo. Pregunta lo que quieras: yo elijo según lo que pidas." else "Ahorita contesta ${Cerebro.elegido.nombre}. Lo cambias en Ajustes, en Keys."
+    /** "usa nemotron" y "cambia a gemini" sí cambian el cerebro, igual que en Ajustes. Los demás nombres, no. */
+    private fun escoge(u: Keys.Una, c: String): String {
+        val q = when { u.nombre == "Gemini" -> Cerebro.Quien.GEMINI; Regex("\\bnemo ?tron\\b").containsMatchIn(c) -> Cerebro.Quien.NEMOTRON; else -> return ELIJO }
+        Cerebro.elegido = q
+        return "Listo. Ahora contesta ${q.nombre}."
+    }
     private fun falta(u: Keys.Una) = Cerebro.falta(u.nombre)
 
     /** null = no era de esto */
@@ -409,7 +421,8 @@ object Nvidia {
         c.matches(CANCELA) && cola().isNotEmpty() -> { cola(emptyList()); "Listo. Ya no hay preguntas en pausa." }
         c.matches(CUAL) -> if (!sinRed(ctx)) ELIJO else if (CerebroLocal.puede(ctx)) "No hay internet: contesto con el cerebro del celular." else "No hay internet. Lo que preguntes queda en pausa."
         c.matches(NO_USES) -> deCual(NO_USES, c)!!.let { if (it.de().isEmpty()) falta(it) else "Para quitarla, di: borrar key de ${it.nombre}." }
-        c.matches(USA) -> deCual(USA, c)!!.let { if (it.de().isEmpty()) falta(it) else ELIJO }
+        c.matches(USA) -> deCual(USA, c)!!.let { if (it.de().isEmpty()) falta(it) else escoge(it, c) }
+        c.matches(AUTOMATICO) -> { Cerebro.elegido = Cerebro.Quien.AUTO; ELIJO }
         c.matches(LA_KEY) -> deCual(LA_KEY, c)!!.let { pideKey(ctx, it) }
         else -> null
     }
@@ -427,7 +440,8 @@ object Nvidia {
         CerebroLocal.trabajando || (!hayInternet(ctx) || !hay && !hayPlatica) && CerebroLocal.puede(ctx) -> "LOCAL" to "#2ECC71"
         !hay && !hayPlatica -> "FALTA UNA KEY" to "#888888"
         !hayInternet(ctx) -> "PAUSADO\nSIN INTERNET" to "#FFC107"
+        Cerebro.conNemotron && (Cerebro.quien.isEmpty() || Cerebro.quien == "NVIDIA") -> if (keyMala) "REVISA\nTUS KEYS" to "#FFC107" else "NEMOTRON" to "#2ECC71"
         (hay && keyMala) || GroqTurbo.conKeyMala -> "REVISA\nTUS KEYS" to "#FFC107"
-        else -> (Cerebro.quien.takeIf { q -> Keys.TODAS.any { it.nombre.equals(q, true) && it.de().isNotEmpty() } } ?: listOfNotNull("NVIDIA".takeIf { hay }, "GROQ".takeIf { GroqTurbo.prendido }, "GEMINI".takeIf { Gemini.hay }, "TAVILY").first()) to "#2ECC71"
+        else -> (Cerebro.quien.takeIf { q -> Keys.TODAS.any { it.nombre.equals(q, true) && it.de().isNotEmpty() } } ?: listOfNotNull("GEMINI".takeIf { Cerebro.conGemini }, "NVIDIA".takeIf { hay }, "GROQ".takeIf { GroqTurbo.prendido }, "GEMINI".takeIf { Gemini.hay }, "TAVILY").first()) to "#2ECC71"
     }
 }

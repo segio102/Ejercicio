@@ -1,0 +1,528 @@
+{
+ "grado": 1,
+ "slug": "historia",
+ "materia": "Historia",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "1-historia-01",
+   "materia": "Historia",
+   "titulo": "Cómo llegaron las personas a América",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 153,
+   "explicacion": "Los primeros habitantes de América vinieron de otros continentes; aquí no surgió la especie humana. La idea más aceptada es que llegaron de Asia por el estrecho de Bering. Durante la última glaciación el nivel del mar bajó y quedó al descubierto un puente de tierra llamado Beringia.\n\nHay otras propuestas que la completan: que avanzaron en embarcaciones por la costa del Pacífico, o que algunos grupos cruzaron el océano desde las islas de Oceanía. Pudo haber varias oleadas.\n\nTampoco hay acuerdo total sobre la fecha. Mucho tiempo se habló de unos 13 mil años. Hoy huellas humanas halladas en White Sands, Nuevo México, se han fechado entre 21 mil y 23 mil años. Eran grupos nómadas que cazaban, pescaban y recolectaban.",
+   "ejemplo": "Un equipo encuentra una punta de lanza y, junto a ella, carbón de una fogata. Miden la edad del carbón y da 13 mil años. Luego aparece otro sitio con 20 mil. La teoría se corrige: así trabaja la ciencia, cambia cuando hay mejores pruebas.",
+   "reto": {
+    "q": "¿Por qué se pudo caminar de Asia a América durante la última glaciación?",
+    "o": [
+     "Porque los primeros grupos construyeron un puente",
+     "Porque el océano Pacífico se había secado por completo",
+     "Porque los dos continentes todavía eran uno solo",
+     "Porque bajó el nivel del mar y quedó tierra descubierta"
+    ],
+    "a": 3,
+    "e": "Mucha agua estaba congelada en glaciares, el mar bajó y apareció Beringia, un paso de tierra."
+   }
+  },
+  {
+   "id": "1-historia-02",
+   "materia": "Historia",
+   "titulo": "Las antiguas sociedades de América",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 159,
+   "explicacion": "Antes de la llegada de los europeos, América tenía muchas sociedades distintas. En Perú, la ciudad de Caral tiene cerca de 5 mil años. En la costa del golfo de México florecieron los olmecas, desde alrededor del 1200 a. C. Después vinieron Teotihuacan, los mayas, los mexicas y, en los Andes, los incas.\n\nNo todas eran grandes ciudades. En el norte y en la Patagonia hubo pueblos nómadas que vivían de la caza y la recolección, muy bien adaptados a climas duros. Eso no los hace menos avanzados, sino diferentes.\n\nMuchas compartían rasgos: cultivo de maíz, templos, observación del cielo, comercio a larga distancia y respeto por la naturaleza.",
+   "ejemplo": "Compara mayas e incas. Los mayas se organizaban en ciudades independientes y tenían escritura con glifos. Los incas formaron un gran imperio con caminos y llevaban cuentas con quipus, cuerdas con nudos. En común: agricultura en terrazas, templos y sacerdotes que observaban el cielo.",
+   "reto": {
+    "q": "¿Qué rasgo compartían los mayas y los incas?",
+    "o": [
+     "La agricultura y la observación del cielo",
+     "El registro de sus cuentas con quipus",
+     "El uso de caballos para el transporte",
+     "Un solo gobernante para los dos pueblos"
+    ],
+    "a": 0,
+    "e": "Los dos cultivaban y observaban el cielo. Los quipus eran de los incas y los caballos llegaron con los europeos."
+   }
+  },
+  {
+   "id": "1-historia-03",
+   "materia": "Historia",
+   "titulo": "Vida, muerte y tierra en los pueblos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 170,
+   "explicacion": "Para muchos pueblos indígenas y afromexicanos, la vida, la muerte y la tierra forman un ciclo. Nacer no es solo un asunto de familia: la comunidad recibe al bebé, a veces con ceremonias, nombres especiales y el apoyo de parteras.\n\nLa muerte no se ve como un final absoluto. Se recuerda a quienes ya no están, se les espera con ofrenda y se siente que siguen acompañando. Cada pueblo lo hace a su manera, con su propia música, comida y rezos.\n\nLa tierra se entiende como madre y no como mercancía. Por eso se le pide permiso antes de sembrar, se le da descanso y se defienden manantiales, cerros y bosques. Estas ideas siguen vivas y cambian con el tiempo.",
+   "ejemplo": "En 2011, la comunidad purépecha de Cherán, Michoacán, se organizó para detener la tala ilegal de su bosque. Después ganó en tribunales el derecho a elegir gobierno según sus propias costumbres. Para ellos, cuidar el bosque era cuidar su agua, su historia y su vida.",
+   "reto": {
+    "q": "¿Por qué muchos pueblos indígenas defienden cerros y manantiales más allá de su precio?",
+    "o": [
+     "Porque piensan venderlos más caros después",
+     "Porque no conocen el valor del dinero",
+     "Porque son parte de su vida y su cultura",
+     "Porque la ley les prohíbe salir de ahí"
+    ],
+    "a": 2,
+    "e": "La tierra se entiende como madre y como hogar de la comunidad, no como una mercancía."
+   }
+  },
+  {
+   "id": "1-historia-04",
+   "materia": "Historia",
+   "titulo": "Poder y comercio en Mesoamérica",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 176,
+   "explicacion": "Mesoamérica fue una región cultural que abarcó el centro y sur de México y parte de Centroamérica. Sus pueblos compartían el cultivo del maíz, las pirámides, el juego de pelota y varios dioses, aunque hablaran lenguas distintas.\n\nLa sociedad estaba dividida. Arriba, gobernantes, sacerdotes y nobles; en medio, comerciantes y artesanos; abajo, campesinos, que eran la mayoría, y personas en esclavitud. Los señoríos poderosos cobraban tributo: productos o trabajo que los pueblos sometidos tenían que entregar.\n\nEl comercio unía regiones lejanas. En los mercados se cambiaban jade, obsidiana, plumas, sal y mantas. El cacao llegó a usarse como moneda. Entre los mexicas, los comerciantes de largas distancias se llamaban pochtecas.",
+   "ejemplo": "En una tumba del sureste aparecen navajas de obsidiana verde, que venía de la sierra de Pachuca, a cientos de kilómetros. Como en esa zona no hay obsidiana verde, la única explicación es el intercambio. Un objeto pequeño demuestra que existía una red de comercio enorme.",
+   "reto": {
+    "q": "¿Qué era el tributo en Mesoamérica?",
+    "o": [
+     "Un juego ritual que se practicaba con una pelota de hule",
+     "Productos o trabajo que se entregaban al señorío dominante",
+     "Un regalo que hacían los gobernantes al pueblo cada año",
+     "El nombre que recibían los comerciantes mexicas"
+    ],
+    "a": 1,
+    "e": "Los pueblos sometidos debían entregar bienes o trabajo. Era obligatorio, no un regalo."
+   }
+  },
+  {
+   "id": "1-historia-05",
+   "materia": "Historia",
+   "titulo": "Escritura, números y calendarios",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 183,
+   "explicacion": "En Mesoamérica se escribía con glifos: dibujos que representaban ideas o sonidos. Los mayas llegaron a tener un sistema muy completo. Se escribía en piedra, cerámica y códices, libros de papel amate o de piel doblada como biombo.\n\nContaban de 20 en 20, un sistema llamado vigesimal. En la numeración maya, el punto vale 1, la barra vale 5 y una especie de concha es el cero, un invento que pocas culturas lograron.\n\nUsaban dos calendarios: uno solar de 365 días, para el año agrícola, y uno ritual de 260. Ambos volvían a coincidir cada 52 años. En la religión había dioses ligados a la lluvia, el maíz y el Sol, porque de ellos dependía la vida.",
+   "ejemplo": "Lee un número maya con tres barras y dos puntos encima: 3 × 5 = 15, más 2, son 17. ¿Y los calendarios? 52 años de 365 días dan 18,980 días. Si divides entre 260 sale exacto, 73 vueltas. Por eso coincidían cada 52 años.",
+   "reto": {
+    "q": "En la numeración maya, ¿qué número forman dos barras y cuatro puntos?",
+    "o": [
+     "6",
+     "24",
+     "9",
+     "14"
+    ],
+    "a": 3,
+    "e": "Cada barra vale 5 y cada punto 1: 2 × 5 + 4 = 14."
+   }
+  },
+  {
+   "id": "1-historia-06",
+   "materia": "Historia",
+   "titulo": "La etapa lítica en América",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 186,
+   "explicacion": "Lítico viene de piedra. La etapa lítica es el periodo más antiguo de la historia de América, cuando los grupos humanos usaban sobre todo herramientas de piedra. Va desde los primeros pobladores hasta que se consolidó la agricultura.\n\nSe conoce por dos tipos de pruebas. Las líticas son puntas de proyectil, raspadores y navajas. Las óseas son huesos humanos y de animales, a veces con marcas de corte. Así sabemos que se convivió con mamuts y otros animales hoy extintos.\n\nLa gente vivía en grupos pequeños que se movían siguiendo agua y alimento. Cazaban, pescaban, recolectaban, usaban el fuego y pintaban en cuevas. Poco a poco empezaron a cuidar plantas, y eso abrió camino a la vida en aldeas.",
+   "ejemplo": "En Santa Isabel Iztapan, Estado de México, se encontraron restos de mamut junto con herramientas de piedra. Que estén juntos importa mucho: indica que hubo personas ahí aprovechando al animal. Un hueso solo no diría eso; el contexto es la pista.",
+   "reto": {
+    "q": "Se halla un hueso de mamut con marcas de corte hechas con piedra. ¿Qué demuestra?",
+    "o": [
+     "Que hubo personas que aprovecharon al animal",
+     "Que el animal murió hace solo cien años",
+     "Que el mamut vivió en una aldea agrícola",
+     "Que los mamuts usaban herramientas"
+    ],
+    "a": 0,
+    "e": "Las marcas las dejó una herramienta. Son prueba de presencia y actividad humana junto al mamut."
+   }
+  },
+  {
+   "id": "1-historia-07",
+   "materia": "Historia",
+   "titulo": "Historia y mito: dos maneras de explicar",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 194,
+   "explicacion": "Todos los pueblos se han preguntado de dónde vienen. En la Antigüedad muchos respondieron con mitos: relatos sagrados con dioses y héroes que explican el origen del mundo, dan identidad y enseñan valores. No son mentiras para engañar; son otra forma de entender la vida.\n\nLa historia es distinta. Investiga cómo vivieron y cambiaron las sociedades, hace preguntas y busca pruebas. En la Grecia del siglo V a. C., Heródoto viajó, preguntó y comparó versiones, y por eso se le llama padre de la historia.\n\nLos historiadores también aprenden de los mitos: dicen mucho sobre lo que un pueblo creía, temía o admiraba, aunque no narren un hecho comprobable.",
+   "ejemplo": "El mito cuenta que los mexicas vieron un águila sobre un nopal y ahí fundaron su ciudad. La historia pregunta otra cosa: ¿cuándo?, ¿por qué en un islote?, ¿qué dicen los códices y las excavaciones? El mito explica el sentido; la historia busca comprobar los hechos.",
+   "reto": {
+    "q": "¿Qué hace diferente a la historia de un mito?",
+    "o": [
+     "Que nunca cambia aunque aparezcan datos nuevos",
+     "Que se apoya en pruebas que se pueden revisar",
+     "Que se cuenta únicamente de forma oral",
+     "Que siempre habla de dioses y de héroes"
+    ],
+    "a": 1,
+    "e": "La historia busca pruebas y se corrige cuando aparecen mejores. El mito explica el mundo con relatos sagrados."
+   }
+  },
+  {
+   "id": "1-historia-08",
+   "materia": "Historia",
+   "titulo": "Las fuentes de la historia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 197,
+   "explicacion": "Una fuente histórica es todo lo que nos da información del pasado. Puede ser escrita, como una carta o una ley; oral, como el relato de tu abuela; material, como una vasija o un edificio; visual, como una foto o una pintura; y también audio y video.\n\nSe dividen en dos. Las primarias se hicieron en la época que estudias o por alguien que la vivió. Las secundarias se hicieron después, analizando a las primarias, como un libro de texto o un documental.\n\nNinguna se acepta a ciegas. Pregunta quién la hizo, cuándo, para qué y qué dejó fuera. Luego compárala con otras. Si varias fuentes independientes coinciden, puedes confiar más.",
+   "ejemplo": "Quieres saber cómo fue el sismo de 1985 en tu colonia. Un periódico de ese día y el testimonio de tu tía, que lo vivió, son fuentes primarias. Un documental hecho 30 años después es secundaria. Si las tres mencionan el mismo edificio caído, el dato es más firme.",
+   "reto": {
+    "q": "Investigas la vida en un pueblo en 1920. ¿Cuál es una fuente primaria?",
+    "o": [
+     "Un video de internet hecho el mes pasado",
+     "Un libro de texto que resume esa época",
+     "Una carta escrita ahí ese mismo año",
+     "Una novela actual ambientada en 1920"
+    ],
+    "a": 2,
+    "e": "La carta se escribió en el momento y el lugar que estudias. Las otras se hicieron después."
+   }
+  },
+  {
+   "id": "1-historia-09",
+   "materia": "Historia",
+   "titulo": "El movimiento zapatista y la justicia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 201,
+   "explicacion": "Discriminar es tratar peor a alguien por su origen, lengua, sexo, edad u otra condición, y negarle derechos. Los pueblos indígenas de México la han vivido por siglos.\n\nEl 1 de enero de 1994, en Chiapas, el Ejército Zapatista de Liberación Nacional, formado sobre todo por indígenas, se levantó en armas. Pedía tierra, trabajo, salud, educación, democracia y justicia. Los combates duraron pocos días; mucha gente en el país salió a pedir paz, y siguió el diálogo.\n\nEn 1996 se firmaron los Acuerdos de San Andrés, sobre derechos y cultura indígena. Las zapatistas dieron a conocer además una Ley Revolucionaria de Mujeres, que reclamaba estudiar, trabajar con pago justo y elegir pareja. Hay opiniones distintas sobre el movimiento, pero puso el tema en la mesa de todo el país.",
+   "ejemplo": "En una comunidad, las mujeres no podían opinar en la asamblea. Con la idea de que tienen los mismos derechos, empezaron a hablar y luego a ocupar cargos. El cambio no llegó solo con armas o leyes: se dio cuando la propia comunidad cambió una costumbre injusta.",
+   "reto": {
+    "q": "¿Qué tema trataron los Acuerdos de San Andrés de 1996?",
+    "o": [
+     "Los derechos y la cultura indígena",
+     "La venta de petróleo a otros países",
+     "El cambio de nombre del estado de Chiapas",
+     "La frontera entre México y Guatemala"
+    ],
+    "a": 0,
+    "e": "Fueron acuerdos entre el gobierno federal y el EZLN sobre derechos y cultura de los pueblos indígenas."
+   }
+  },
+  {
+   "id": "1-historia-10",
+   "materia": "Historia",
+   "titulo": "El maíz, la planta que nos formó",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 206,
+   "explicacion": "El maíz no existía en la naturaleza como lo conoces. Hace unos 9 mil años, pueblos del actual territorio mexicano empezaron a seleccionar las mejores semillas de una planta silvestre llamada teocintle. Generación tras generación lograron mazorcas más grandes. Eso se llama domesticación.\n\nEl maíz permitió guardar alimento, vivir en un solo lugar y formar aldeas y ciudades. Se siembra en milpa, junto con frijol y calabaza, que se ayudan entre sí. Con la nixtamalización, cocerlo con cal, se vuelve más nutritivo.\n\nTambién es sagrado. En el Popol Vuh, libro de los mayas k'iche', los dioses hacen a las personas de masa de maíz. Hoy sigue en la tortilla, el tamal, el pozole y las fiestas.",
+   "ejemplo": "Mira la milpa como equipo. El maíz sirve de poste para que trepe el frijol. El frijol ayuda a poner nitrógeno en el suelo, que alimenta al maíz. La calabaza cubre la tierra con sus hojas, guarda humedad y frena la hierba. Juntos rinden mejor que separados.",
+   "reto": {
+    "q": "¿Cómo se obtuvo el maíz a partir del teocintle?",
+    "o": [
+     "Mezclando frijol y calabaza en una misma planta",
+     "Eligiendo y sembrando las mejores semillas por generaciones",
+     "Cociendo los granos con cal antes de sembrarlos",
+     "Trayendo semillas de Europa durante el siglo XVI"
+    ],
+    "a": 1,
+    "e": "Los pueblos antiguos escogían las semillas de mejores plantas y las volvían a sembrar. Eso es domesticar."
+   }
+  },
+  {
+   "id": "1-historia-11",
+   "materia": "Historia",
+   "titulo": "Cómo trabaja quien estudia historia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 210,
+   "explicacion": "Los historiadores siguen un método. Primero hacen una pregunta y reúnen fuentes. Después las critican: revisan si son auténticas y si dicen la verdad. Luego interpretan, es decir, explican por qué pasó algo. Al final lo escriben para que otras personas puedan revisarlo.\n\nEl método comparativo pone lado a lado dos sociedades o épocas para ver semejanzas y diferencias. Ayuda a descubrir causas que no se notan al ver un solo caso.\n\nDos historiadores pueden usar las mismas fuentes y llegar a interpretaciones diferentes, porque se hacen preguntas distintas. Eso no significa que todo valga: una buena interpretación se apoya en pruebas y admite dónde hay dudas.",
+   "ejemplo": "Compara dos ciudades antiguas: una junto a un río con canales y otra en una zona seca con depósitos de lluvia. Las dos crecieron porque resolvieron cómo tener agua, aunque de formas distintas. La comparación te deja una idea general: controlar el agua fue clave.",
+   "reto": {
+    "q": "Pones lado a lado Egipto antiguo y los mayas para buscar semejanzas y diferencias. ¿Qué método usas?",
+    "o": [
+     "El de encuesta",
+     "El experimental",
+     "El de entrevista oral",
+     "El comparativo"
+    ],
+    "a": 3,
+    "e": "Comparar dos casos para hallar parecidos y diferencias es el método comparativo."
+   }
+  },
+  {
+   "id": "1-historia-12",
+   "materia": "Historia",
+   "titulo": "Mujeres que lucharon por una vida digna",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 216,
+   "explicacion": "Durante siglos, en gran parte del mundo las mujeres no podían votar, estudiar una carrera ni manejar su propio dinero. Ser sujeto de derecho significa que la ley te reconoce como persona completa, con derechos y obligaciones. Eso se ganó con organización y mucho trabajo.\n\nEn 1893, Nueva Zelanda fue el primer país donde las mujeres pudieron votar en elecciones nacionales. Después otras lo lograron en más países.\n\nEn República Dominicana, las hermanas Patria, Minerva y María Teresa Mirabal se opusieron a la dictadura de Trujillo y fueron asesinadas el 25 de noviembre de 1960. En su memoria, la ONU dedica esa fecha a eliminar la violencia contra las mujeres.",
+   "ejemplo": "En una familia, el hermano puede estudiar en otra ciudad y a la hermana le dicen que mejor se quede, aunque tenga las mismas calificaciones. La ley ya les da el mismo derecho. Falta que la costumbre cambie: platicarlo y decidir con la misma regla para ambos es un paso.",
+   "reto": {
+    "q": "¿A quiénes recuerda el 25 de noviembre, día contra la violencia hacia las mujeres?",
+    "o": [
+     "A las reinas de la Antigüedad",
+     "A las obreras de la Ciudad de México",
+     "A las hermanas Mirabal",
+     "A las primeras votantes de Nueva Zelanda"
+    ],
+    "a": 2,
+    "e": "Las hermanas Mirabal fueron asesinadas ese día de 1960 por oponerse a una dictadura."
+   }
+  },
+  {
+   "id": "1-historia-13",
+   "materia": "Historia",
+   "titulo": "La lucha de las mujeres en México",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 220,
+   "explicacion": "El feminismo busca que mujeres y hombres tengan los mismos derechos y oportunidades. En México tiene más de un siglo. En enero de 1916 se hizo en Mérida, Yucatán, el Primer Congreso Feminista, con más de 600 asistentes, muchas de ellas maestras, que hablaron de educación, trabajo y voto.\n\nEl voto llegó por partes: en 1947 para elecciones municipales y el 17 de octubre de 1953 a nivel nacional. En 1955 las mexicanas votaron por primera vez en una elección federal.\n\nEn 1974 la Constitución estableció que mujeres y hombres son iguales ante la ley. La lucha sigue por sueldos parejos, reparto justo de las tareas de casa y una vida sin violencia.",
+   "ejemplo": "Ordena los pasos: 1916, congreso en Mérida; 1947, voto municipal; 1953, voto nacional; 1955, primera votación federal. De 1916 a 1953 pasaron 1953 − 1916 = 37 años. Los derechos no aparecieron de un día para otro: hubo décadas de reuniones, escritos y marchas.",
+   "reto": {
+    "q": "¿Qué se logró en México en 1953?",
+    "o": [
+     "El voto de las mujeres a nivel nacional",
+     "El Primer Congreso Feminista de Mérida",
+     "La entrada de las niñas a la primaria",
+     "El voto de las mujeres en municipios solamente"
+    ],
+    "a": 0,
+    "e": "El 17 de octubre de 1953 se reconoció su derecho a votar y ser elegidas en todo el país. El municipal fue en 1947."
+   }
+  },
+  {
+   "id": "1-historia-14",
+   "materia": "Historia",
+   "titulo": "Mitos del origen del mundo",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 223,
+   "explicacion": "Un mito fundacional cuenta cómo empezó el mundo, la humanidad o un pueblo. Casi todas las culturas tienen uno. En un relato chino, el gigante Pangu separa el cielo de la tierra. En el Popol Vuh maya, los dioses prueban con barro y con madera antes de crear a las personas de maíz.\n\nEn los Andes se cuenta que Manco Cápac y Mama Ocllo salieron del lago Titicaca y fundaron Cusco. En el centro de México, el mito del Quinto Sol dice que antes hubo otros mundos que fueron destruidos.\n\nSe parecen en varias cosas: al inicio hay caos u oscuridad, intervienen dioses y los elementos vienen del entorno. Cambian según el paisaje y la vida de cada pueblo.",
+   "ejemplo": "Fíjate en los materiales. Los mayas, agricultores de maíz, cuentan que somos de maíz. En Mesopotamia, entre ríos llenos de lodo, se decía que los dioses hicieron a la humanidad con arcilla. Cada pueblo usó lo que tenía cerca y consideraba valioso.",
+   "reto": {
+    "q": "Según el Popol Vuh, ¿de qué hicieron los dioses a las personas que sí funcionaron?",
+    "o": [
+     "De madera tallada",
+     "De piedra volcánica",
+     "De barro mojado",
+     "De masa de maíz"
+    ],
+    "a": 3,
+    "e": "Primero fallaron con barro y con madera. Las personas de maíz fueron las definitivas."
+   }
+  },
+  {
+   "id": "1-historia-15",
+   "materia": "Historia",
+   "titulo": "Niñez y juventud en la historia de México",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 232,
+   "explicacion": "Niñas, niños y jóvenes casi no salen en los libros, pero también hicieron historia. Entre los mexicas aprendían en casa los trabajos de la familia y más tarde iban a la escuela: el calmécac, sobre todo para la nobleza, y el telpochcalli, donde el pueblo se formaba en trabajo comunitario y guerra.\n\nPor siglos, muchos trabajaron desde pequeños en campos, talleres y minas. En el siglo XX creció la escuela pública y los jóvenes se volvieron un grupo con voz. El movimiento estudiantil de 1968 pidió libertades y diálogo, y fue reprimido el 2 de octubre en Tlatelolco.\n\nEn 1969 la ciudadanía se fijó en 18 años para todos. Hoy la ley reconoce a la niñez derechos propios, como opinar y ser escuchada.",
+   "ejemplo": "Una niña de 1900 en una hacienda quizá desgranaba maíz todo el día y no sabía leer. Una niña de hoy tiene derecho a la escuela, al juego y a no trabajar antes de los 15 años. Entre una y otra hay más de un siglo de cambios en las leyes.",
+   "reto": {
+    "q": "¿Qué escuela mexica formaba sobre todo a jóvenes del pueblo?",
+    "o": [
+     "El calmécac",
+     "El telpochcalli",
+     "El teocalli",
+     "El tianguis"
+    ],
+    "a": 1,
+    "e": "Al telpochcalli iban los jóvenes del pueblo; el calmécac recibía sobre todo a los nobles."
+   }
+  },
+  {
+   "id": "1-historia-16",
+   "materia": "Historia",
+   "titulo": "Afromexicanos: la tercera raíz",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 236,
+   "explicacion": "Durante el Virreinato llegaron a la fuerza a la Nueva España cientos de miles de personas africanas esclavizadas. Trabajaron en minas, ingenios de azúcar, ganado y casas. Su descendencia es la tercera raíz de México, junto con la indígena y la europea.\n\nMuchos resistieron. Yanga encabezó una comunidad de personas que huyeron de la esclavitud en Veracruz y, a principios del siglo XVII, consiguió que la reconocieran como pueblo libre. En 1829 el presidente Vicente Guerrero decretó el fin de la esclavitud.\n\nSu huella está en la música, la danza y la cocina. En 2019 la Constitución los reconoció, y en el censo de 2020 más de 2.5 millones de personas se identificaron como afromexicanas o afrodescendientes.",
+   "ejemplo": "En la Costa Chica de Guerrero y Oaxaca se baila la Danza de los Diablos en Día de Muertos, con máscaras y una quijada de animal como instrumento. Mezcla herencias africanas e indígenas y fiestas católicas. Una sola danza cuenta el encuentro de varias raíces.",
+   "reto": {
+    "q": "¿Por qué se habla de la tercera raíz de México?",
+    "o": [
+     "Porque llegó después del año 2000",
+     "Porque es la tercera lengua más hablada",
+     "Porque se suma a la indígena y la europea",
+     "Porque solo vive en tres estados del país"
+    ],
+    "a": 2,
+    "e": "La población de origen africano es una de las tres raíces principales, junto con la indígena y la europea."
+   }
+  },
+  {
+   "id": "1-historia-17",
+   "materia": "Historia",
+   "titulo": "Racismo y xenofobia en la historia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 241,
+   "explicacion": "El racismo es creer que un grupo vale más que otro por su color de piel o su origen. La xenofobia es el rechazo a personas de otros países. Las razas humanas no existen en la biología: son una idea que se usó para justificar la esclavitud y el despojo.\n\nA veces la discriminación fue ley. En la Nueva España, el origen de una persona definía sus impuestos y sus oficios. En Sudáfrica, desde 1948 y hasta principios de los años noventa, el apartheid separó por color de piel barrios, escuelas y playas.\n\nMéxico también tiene páginas dolorosas. En mayo de 1911, en Torreón, fueron asesinadas unas 300 personas de la comunidad china. Conocerlo ayuda a que no se repita.",
+   "ejemplo": "En un grupo de mensajes circula: los extranjeros nos quitan todo. Analízalo. ¿Quién lo dice y con qué datos? ¿Habla de una persona o culpa a todo un grupo? Culpar a todos por su país de origen es xenofobia. Lo correcto es no reenviarlo y, si puedes, decir por qué.",
+   "reto": {
+    "q": "Una tienda no atiende a una familia porque viene de otro país. ¿Qué es?",
+    "o": [
+     "Una estrategia de ventas",
+     "Un acuerdo comercial entre países",
+     "Libertad de expresión",
+     "Xenofobia"
+    ],
+    "a": 3,
+    "e": "Rechazar a alguien por ser extranjero es xenofobia, y es una forma de discriminación."
+   }
+  },
+  {
+   "id": "1-historia-18",
+   "materia": "Historia",
+   "titulo": "Aridoamérica: vivir en el desierto",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 245,
+   "explicacion": "Antes de los europeos, el norte del actual México y el sur de Estados Unidos incluían una región seca llamada Aridoamérica. Llueve poco y el suelo es difícil de cultivar, así que la mayoría de sus pueblos eran nómadas o seminómadas: se movían según la temporada para cazar, pescar y recolectar.\n\nConocían muy bien su entorno. Sabían dónde había agua, qué plantas curaban y cómo aprovechar nopales, mezquites, venados y conejos. Los mexicas llamaron chichimecas a muchos pueblos del norte, aunque eran grupos muy diferentes entre sí.\n\nDejaron pinturas rupestres impresionantes. En la sierra de San Francisco, en Baja California Sur, hay figuras enormes de personas y animales, reconocidas como Patrimonio Mundial.",
+   "ejemplo": "Un grupo pasa el verano donde maduran las vainas de mezquite. Las muele y guarda la harina. En invierno se mueve a otra zona con caza. No andan perdidos: siguen un calendario aprendido por generaciones. Moverse era la forma inteligente de vivir ahí.",
+   "reto": {
+    "q": "¿Por qué la mayoría de los pueblos de Aridoamérica eran nómadas?",
+    "o": [
+     "Porque seguían el agua y el alimento según la temporada",
+     "Porque no sabían hacer fuego ni herramientas",
+     "Porque vivían en una selva que se inundaba seguido",
+     "Porque los españoles les prohibían quedarse quietos"
+    ],
+    "a": 0,
+    "e": "Era una región seca, difícil de cultivar. Moverse les permitía aprovechar lo que daba cada lugar."
+   }
+  },
+  {
+   "id": "1-historia-19",
+   "materia": "Historia",
+   "titulo": "Oasisamérica: agua en tierra seca",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 249,
+   "explicacion": "Oasisamérica estaba entre Aridoamérica y Mesoamérica, en el noroeste de México y el suroeste de Estados Unidos. También era seca, pero tenía ríos y manantiales. Con canales de riego, sus pueblos sembraron maíz, frijol y calabaza y formaron aldeas.\n\nAhí vivieron las culturas anasazi, hohokam y mogollón. En Chihuahua creció Paquimé, o Casas Grandes, con casas de adobe de varios pisos, sistema de agua y criaderos de guacamayas. En Sonora, la cultura Trincheras hizo terrazas de piedra en los cerros.\n\nLa región estaba conectada. Turquesa del norte viajaba al sur, del sur llegaban plumas y cascabeles de cobre, y de la costa, conchas. Más tarde, con la llegada de los españoles, esas rutas cambiaron y entraron el ganado, el hierro y nuevos productos.",
+   "ejemplo": "En Paquimé se hallaron restos de guacamayas rojas, aves que viven en selvas muy lejanas, y conchas marinas, aunque la costa queda a cientos de kilómetros. Junta las pistas: la ciudad comerciaba con regiones distantes y sus plumas eran muy valiosas.",
+   "reto": {
+    "q": "¿Qué permitió a Oasisamérica tener agricultura y aldeas en una zona seca?",
+    "o": [
+     "El comercio de petróleo con Europa",
+     "Los ríos y los canales de riego",
+     "Los barcos que traían agua del mar",
+     "Las lluvias abundantes de la selva"
+    ],
+    "a": 1,
+    "e": "Aprovecharon ríos y manantiales con canales. Eso la distingue de Aridoamérica, más seca."
+   }
+  },
+  {
+   "id": "1-historia-20",
+   "materia": "Historia",
+   "titulo": "Pueblos originarios del norte, centro y sur",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 255,
+   "explicacion": "En el norte viven los kikapúes, en Coahuila, que vinieron de la región de los Grandes Lagos; los cucapás, ligados al río Colorado, entre Baja California y Sonora; y los seris o comcaac, en la costa de Sonora, pescadores y talladores de palo fierro.\n\nEn el centro están los matlatzincas y los tlahuicas, en el Estado de México, con pocos hablantes, y los purépechas, en Michoacán, famosos por el trabajo en cobre y por una lengua sin parientes cercanos conocidos.\n\nEn el sur están los ayapanecos, en Tabasco, cuya lengua casi desaparece; los lacandones, en la selva de Chiapas; y los huaves o ikoots, pescadores de las lagunas del istmo de Tehuantepec, en Oaxaca.",
+   "ejemplo": "Los cucapás se llaman a sí mismos gente del río. Cuando el Colorado empezó a llegar con muy poca agua por las presas y el riego, bajó la pesca y cambió su vida. El territorio y la cultura van juntos: si se daña uno, sufre la otra.",
+   "reto": {
+    "q": "¿Qué pueblo vive en la costa de Sonora y es conocido por la pesca y las tallas de palo fierro?",
+    "o": [
+     "Los lacandones",
+     "Los matlatzincas",
+     "Los seris o comcaac",
+     "Los purépechas"
+    ],
+    "a": 2,
+    "e": "Los seris o comcaac son del desierto y la costa de Sonora. Los lacandones viven en la selva de Chiapas."
+   }
+  },
+  {
+   "id": "1-historia-21",
+   "materia": "Historia",
+   "titulo": "Los pueblos originarios hoy",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 267,
+   "explicacion": "Los pueblos originarios descienden de quienes vivían aquí antes de la llegada de los españoles. No son cosa del pasado. En 2020, más de 7 millones de personas hablaban una lengua indígena; las que tienen más hablantes son el náhuatl, el maya y el tseltal.\n\nCada pueblo tiene su lengua, organización, vestido y fiestas. Muchos se gobiernan con asambleas y tequio, que es el trabajo gratuito en beneficio de todos.\n\nTambién enfrentan problemas serios: servicios lejanos, sueldos bajos, discriminación y despojo de tierras. Por eso mucha gente migra a ciudades o a otros países. A la vez resisten: hacen radio, música y literatura en su lengua, defienden su territorio y enseñan a los más jóvenes.",
+   "ejemplo": "Una familia mixteca se muda de Oaxaca a Baja California para trabajar en la cosecha. Allá forman un comité, celebran la fiesta de su pueblo y enseñan mixteco a los niños los sábados. Cambiaron de lugar, no de identidad.",
+   "reto": {
+    "q": "En un pueblo, todas las familias trabajan un sábado gratis para arreglar el camino. ¿Cómo se llama esa práctica?",
+    "o": [
+     "Tributo",
+     "Tequio",
+     "Censo",
+     "Trueque"
+    ],
+    "a": 1,
+    "e": "El tequio es trabajo comunitario en beneficio de todos. El tributo se entregaba a un señorío dominante."
+   }
+  },
+  {
+   "id": "1-historia-22",
+   "materia": "Historia",
+   "titulo": "El Holocausto: racismo de Estado",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 275,
+   "explicacion": "A veces el racismo no viene solo de personas, sino del propio gobierno. Eso pasó en Alemania con el régimen nazi, de 1933 a 1945. Su propaganda culpó a la población judía de los problemas del país. En 1935, las Leyes de Núremberg le quitaron la ciudadanía.\n\nEl odio creció por pasos: burlas, leyes injustas, despojo, encierro en guetos y, durante la Segunda Guerra Mundial, campos de concentración y exterminio. Fueron asesinados unos seis millones de judíos. A ese genocidio se le llama Holocausto. También se persiguió y asesinó al pueblo romaní o gitano, a personas con discapacidad, homosexuales y opositores.\n\nCada 27 de enero el mundo recuerda a las víctimas. Estudiarlo sirve para reconocer las primeras señales y frenarlas.",
+   "ejemplo": "Fíjate en el orden. Primero se repite que un grupo es el culpable de todo. Luego se le prohíben trabajos y escuelas. Después se le aísla. Cada paso parecía pequeño y mucha gente guardó silencio. La lección es actuar al inicio, cuando todavía es una burla o una ley injusta.",
+   "reto": {
+    "q": "¿Qué hicieron las Leyes de Núremberg de 1935?",
+    "o": [
+     "Dieron el voto a todas las personas de Alemania",
+     "Crearon la Organización de las Naciones Unidas",
+     "Terminaron con la Segunda Guerra Mundial",
+     "Quitaron la ciudadanía a la población judía"
+    ],
+    "a": 3,
+    "e": "Convirtieron el racismo en ley. La guerra empezó después, en 1939, y terminó en 1945."
+   }
+  },
+  {
+   "id": "1-historia-23",
+   "materia": "Historia",
+   "titulo": "El genocidio de Ruanda",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 278,
+   "explicacion": "Ruanda es un país pequeño de África. Ahí convivían hutus y tutsis, que compartían lengua y costumbres. Durante la época colonial, Bélgica marcó más la división: dio ventajas a los tutsis y registró a cada quien en una tarjeta de identidad.\n\nCon los años creció el rencor. En abril de 1994, tras la muerte del presidente en un ataque a su avión, extremistas hutus empezaron a matar a la población tutsi y a hutus que se oponían. En unos cien días fueron asesinadas alrededor de 800 mil personas. Varias estaciones de radio animaban al odio, y la comunidad internacional reaccionó tarde.\n\nDespués se creó un tribunal internacional para juzgar a los responsables, y las comunidades hicieron asambleas de justicia. Hoy el país trabaja en la reconciliación.",
+   "ejemplo": "La radio llamaba cucarachas a los tutsis. Quitarle a alguien su condición de persona con palabras hizo más fácil la violencia. Por eso, cuando oyes que a un grupo entero se le llama animal o plaga, no es una broma inocente: es una señal de alerta.",
+   "reto": {
+    "q": "¿Qué papel tuvieron algunas radios en el genocidio de Ruanda?",
+    "o": [
+     "Difundieron mensajes de odio contra los tutsis",
+     "Organizaron las elecciones del país ese año",
+     "Transmitieron solamente música y deportes",
+     "Avisaron a tiempo y lograron evitar la violencia"
+    ],
+    "a": 0,
+    "e": "Usaron el lenguaje para deshumanizar y animar a la violencia. Las palabras de odio tienen consecuencias."
+   }
+  },
+  {
+   "id": "1-historia-24",
+   "materia": "Historia",
+   "titulo": "Razones para combatir el racismo",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 280,
+   "explicacion": "La primera razón es científica: todas las personas somos de la misma especie y compartimos cerca del 99.9% de nuestro ADN. El color de piel es una adaptación a la luz del Sol y no dice nada de tu inteligencia ni de tu carácter.\n\nLa segunda es ética: toda persona tiene dignidad, es decir, vale por el hecho de existir. La tercera es práctica: el racismo quita empleo, salud y tranquilidad, y toda la sociedad pierde talento.\n\nSe combate con leyes y también a diario. Cuida tus palabras, no rías de apodos por color de piel, escucha a quien lo vivió y acompáñalo a pedir ayuda. Cada 21 de marzo se recuerda esta lucha en todo el mundo.",
+   "ejemplo": "En un convivio, alguien dice que una compañera morena no puede ser la princesa de la obra. Tú contestas: el papel es para quien mejor actúe. Luego lo comentan con la maestra y el grupo acuerda hacer audiciones. Una frase tranquila cambió una regla injusta.",
+   "reto": {
+    "q": "¿Qué dice la ciencia sobre las razas humanas?",
+    "o": [
+     "Que hay cinco especies distintas de seres humanos",
+     "Que el color de piel determina la inteligencia",
+     "Que somos una sola especie, con ADN casi igual",
+     "Que cada país tiene su propio tipo de ADN"
+    ],
+    "a": 2,
+    "e": "Compartimos cerca del 99.9% del ADN. Las diferencias de piel son adaptaciones superficiales."
+   }
+  },
+  {
+   "id": "1-historia-25",
+   "materia": "Historia",
+   "titulo": "Restos humanos antiguos en México",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 284,
+   "explicacion": "En México se han encontrado restos humanos muy antiguos. La Mujer del Peñón, hallada en 1959 en la Ciudad de México, tiene unos 12,700 años. Los huesos cuentan edad, salud, alimentación y trabajo, y ayudan a corregir la idea de que solo los hombres sostenían al grupo: las mujeres también conseguían alimento y hacían herramientas.\n\nEl llamado Hombre de Tepexpan se encontró en 1947 y causó polémica. Se creyó que tenía unos 10 mil años, pero un estudio de 2009 le calculó cerca de 4,700. Además, un análisis de ADN indicó que era una mujer.\n\nNaia es otro caso famoso: una adolescente de unos 15 o 16 años, hallada en 2007 en una cueva inundada de Tulum, Quintana Roo. Vivió hace unos 12 a 13 mil años.",
+   "ejemplo": "¿Por qué duró tantos años la duda de Tepexpan? En 1947 no se registró con cuidado en qué capa de tierra estaba el esqueleto. Sin ese dato, la fecha quedó floja. Décadas después, con mejores técnicas, se corrigió. Registrar bien vale tanto como encontrar.",
+   "reto": {
+    "q": "¿Dónde se encontraron los restos de Naia?",
+    "o": [
+     "En una pirámide de Teotihuacan",
+     "En el lago seco de Texcoco",
+     "En el desierto de Sonora",
+     "En una cueva inundada de Tulum"
+    ],
+    "a": 3,
+    "e": "Buzos la hallaron en 2007 en Hoyo Negro, una cueva hoy cubierta de agua en Quintana Roo."
+   }
+  },
+  {
+   "id": "1-historia-26",
+   "materia": "Historia",
+   "titulo": "Tres voces: Wollstonecraft, Beauvoir y Parks",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 295,
+   "explicacion": "Mary Wollstonecraft, escritora inglesa, publicó en 1792 Vindicación de los derechos de la mujer. Decía que las mujeres no son menos inteligentes: les faltaba la misma educación que a los hombres.\n\nSimone de Beauvoir, filósofa francesa, publicó en 1949 El segundo sexo. Explicó que muchas ideas sobre cómo debe ser una mujer no vienen de la naturaleza, sino de la sociedad, y por eso pueden cambiar.\n\nRosa Parks, costurera y activista estadounidense, se negó el 1 de diciembre de 1955 a ceder su asiento de autobús a un pasajero blanco en Montgomery. La arrestaron. La comunidad negra dejó de usar los autobuses por más de un año, y en 1956 la justicia prohibió separar los asientos por color de piel.",
+   "ejemplo": "Usa sus ideas hoy. Alguien dice: las niñas no sirven para las matemáticas. Wollstonecraft preguntaría si reciben la misma enseñanza. Beauvoir diría que es una idea aprendida. Parks haría algo concreto: inscribirse al concurso aunque le digan que no.",
+   "reto": {
+    "q": "¿Quién sostuvo en 1792 que a las mujeres les faltaba la misma educación, no inteligencia?",
+    "o": [
+     "Simone de Beauvoir",
+     "Mary Wollstonecraft",
+     "Minerva Mirabal",
+     "Rosa Parks"
+    ],
+    "a": 1,
+    "e": "Lo escribió en Vindicación de los derechos de la mujer. Beauvoir y Parks son del siglo XX."
+   }
+  }
+ ]
+}

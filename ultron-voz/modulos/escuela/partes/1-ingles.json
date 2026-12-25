@@ -1,0 +1,408 @@
+{
+ "grado": 1,
+ "slug": "ingles",
+ "materia": "Inglés",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "1-ingles-01",
+   "materia": "Inglés",
+   "titulo": "Art and Health: decir lo que te gusta",
+   "libro": "Projects and Readings",
+   "pagina": 10,
+   "explicacion": "Bailar, cantar o dibujar te mueve, te relaja y te acerca a otras personas. En inglés, para decir que disfrutas una actividad usas like (gustar), love (encantar) o enjoy (disfrutar), y el verbo que sigue lleva -ing: I like dancing (me gusta bailar), We love singing (nos encanta cantar).\n\nPara decir que algo no te gusta, pon don't antes de like: I don't like running (no me gusta correr). Con he, she o it, el verbo lleva una s: She enjoys painting (ella disfruta pintar). En negativo se usa doesn't y like pierde la s: He doesn't like singing.\n\nVocabulario: dance (bailar), sing (cantar), draw (dibujar), paint (pintar), healthy (saludable), mood (estado de ánimo).",
+   "ejemplo": "Leo: Do you like dancing? (¿Te gusta bailar?)\nAna: Yes! I love dancing. It is good for my mood. (¡Sí! Me encanta bailar. Es bueno para mi ánimo.)\nLeo: I don't like dancing, but I enjoy drawing. (No me gusta bailar, pero disfruto dibujar.)",
+   "reto": {
+    "q": "Completa la oración: My sister enjoys ___ in the afternoon.",
+    "o": [
+     "to painting",
+     "painted",
+     "painting",
+     "is painting"
+    ],
+    "a": 2,
+    "e": "Después de enjoy, el verbo que sigue va con -ing: enjoys painting (disfruta pintar)."
+   }
+  },
+  {
+   "id": "1-ingles-02",
+   "materia": "Inglés",
+   "titulo": "My Identity: quién soy con el verbo to be",
+   "libro": "Projects and Readings",
+   "pagina": 20,
+   "explicacion": "Tu identidad junta cómo eres tú y los grupos a los que perteneces: familia, amistades, barrio. Para presentarte en inglés necesitas el verbo to be (ser o estar), que cambia según la persona: I am, you are, he is, she is, it is, we are, they are. Al hablar casi siempre se acorta: I'm, you're, she's, we're.\n\nDespués pones un adjetivo o un sustantivo: I'm shy (soy tímida o tímido), He's a student (él es estudiante). Para negar agrega not: I'm not lazy. Para preguntar, el verbo va primero: Are you shy?\n\nOjo: la edad se dice con to be, no con have: I'm twelve years old (tengo doce años).\n\nVocabulario: friendly (amigable), funny (chistoso), brave (valiente), quiet (callado).",
+   "ejemplo": "Hi! I'm Sofía. I'm twelve years old. I'm quiet, but my friends are very funny. We are different, and we are a good team. (¡Hola! Soy Sofía. Tengo doce años. Soy callada, pero mis amistades son muy chistosas. Somos diferentes y somos un buen equipo.)",
+   "reto": {
+    "q": "¿Cómo dices en inglés \"Tengo trece años\"?",
+    "o": [
+     "I am thirteen years old.",
+     "I have thirteen years old.",
+     "I has thirteen years.",
+     "I are thirteen years old."
+    ],
+    "a": 0,
+    "e": "En inglés la edad se dice con el verbo to be, y con I la forma es am."
+   }
+  },
+  {
+   "id": "1-ingles-03",
+   "materia": "Inglés",
+   "titulo": "Coral Reefs: qué hay, con there is y there are",
+   "libro": "Projects and Readings",
+   "pagina": 28,
+   "explicacion": "Un arrecife de coral es como una ciudad bajo el mar: ahí viven miles de especies. Los corales son animales pequeñitos que juntos forman estructuras enormes.\n\nPara decir que algo existe en un lugar, en español usamos solo \"hay\". En inglés hay dos formas. There is va con una sola cosa: There is a turtle (hay una tortuga). There are va con dos o más: There are many fish (hay muchos peces). Fíjate que fish casi siempre se escribe igual en singular y en plural.\n\nPara negar: There isn't a shark (no hay un tiburón), There aren't any plastic bags (no hay bolsas de plástico). Para preguntar: Are there any crabs? (¿hay cangrejos?).\n\nVocabulario: reef (arrecife), sea (mar), turtle (tortuga), shark (tiburón), crab (cangrejo).",
+   "ejemplo": "Diver: Look! There is a big turtle near the coral. (¡Mira! Hay una tortuga grande cerca del coral.)\nFriend: Are there any sharks? (¿Hay tiburones?)\nDiver: No, there aren't. But there are a lot of small fish. (No, no hay. Pero hay muchos peces pequeños.)",
+   "reto": {
+    "q": "Completa la oración: ___ three crabs on the reef.",
+    "o": [
+     "There is",
+     "Is there",
+     "There be",
+     "There are"
+    ],
+    "a": 3,
+    "e": "Three crabs es plural (tres cangrejos), por eso se usa there are."
+   }
+  },
+  {
+   "id": "1-ingles-04",
+   "materia": "Inglés",
+   "titulo": "Stories: empezar un cuento con was y were",
+   "libro": "Projects and Readings",
+   "pagina": 36,
+   "explicacion": "Los cuentos clásicos suelen pasar en un tiempo lejano, tienen personajes buenos y malos, un problema y a veces magia. En inglés muchos empiezan con la frase Once upon a time (había una vez).\n\nPara contar cómo eran las cosas antes, usa el pasado de to be. Was va con I, he, she, it: The wolf was hungry (el lobo tenía hambre). Were va con you, we, they: The children were brave (los niños eran valientes). Para negar: wasn't y weren't.\n\nTambién puedes decir que algo había: There was a castle (había un castillo), There were two dragons (había dos dragones).\n\nVocabulario: tale (cuento), forest (bosque), witch (bruja), king (rey), queen (reina), happily ever after (felices para siempre).",
+   "ejemplo": "Once upon a time, there was a small dragon in the forest. He was not dangerous; he was lonely. The birds were his only friends. (Había una vez un dragón pequeño en el bosque. No era peligroso; se sentía solo. Los pájaros eran sus únicos amigos.)",
+   "reto": {
+    "q": "Completa la oración: Once upon a time, two sisters ___ in a castle.",
+    "o": [
+     "was",
+     "were",
+     "is",
+     "are"
+    ],
+    "a": 1,
+    "e": "El cuento está en pasado y two sisters es plural, así que toca were."
+   }
+  },
+  {
+   "id": "1-ingles-05",
+   "materia": "Inglés",
+   "titulo": "Food and Culture: hábitos con always y never",
+   "libro": "Projects and Readings",
+   "pagina": 46,
+   "explicacion": "Lo que comes dice mucho de dónde vienes: las recetas de tu familia, las fiestas y los ingredientes de tu región. Para platicar de tus costumbres usa el presente simple con palabras de frecuencia.\n\nDe más a menos: always (siempre), usually (normalmente), often (seguido), sometimes (a veces), never (nunca). En general van antes del verbo: We always eat tamales in February (siempre comemos tamales en febrero). Pero con el verbo to be van después: The soup is usually hot (la sopa normalmente está caliente).\n\nCon never el verbo queda en positivo, porque never ya niega: I never eat fish (nunca como pescado).\n\nVocabulario: breakfast (desayuno), lunch (comida de mediodía), dinner (cena), beans (frijoles), recipe (receta), spicy (picante).",
+   "ejemplo": "Mia: What do you eat for breakfast? (¿Qué desayunas?)\nBeto: I usually eat eggs and beans. On Sundays, my grandma always makes atole. (Normalmente como huevos con frijoles. Los domingos mi abuela siempre hace atole.)\nMia: I never drink coffee! (¡Yo nunca tomo café!)",
+   "reto": {
+    "q": "¿Qué oración tiene la palabra de frecuencia en el lugar correcto?",
+    "o": [
+     "We always cook together.",
+     "We cook always together.",
+     "Always we are cook together.",
+     "We cook together never."
+    ],
+    "a": 0,
+    "e": "La palabra de frecuencia va antes del verbo principal: always cook."
+   }
+  },
+  {
+   "id": "1-ingles-06",
+   "materia": "Inglés",
+   "titulo": "Community Needs: pedir soluciones con need",
+   "libro": "Projects and Readings",
+   "pagina": 56,
+   "explicacion": "Cuando en tu colonia falta agua, luz o un lugar para jugar, el primer paso es decir con claridad qué se necesita. En inglés se usa el verbo need (necesitar) de dos maneras.\n\nSi lo que falta es una cosa, pones need y el sustantivo: We need a new lamp (necesitamos una lámpara nueva). Si es una acción, pones need to y el verbo sin cambios: We need to save water (necesitamos ahorrar agua).\n\nCon he, she o it se dice needs: The park needs trees (el parque necesita árboles). En negativo: We don't need a new road (no necesitamos una calle nueva).\n\nVocabulario: tool (herramienta), build (construir), fix (arreglar), street light (lámpara de la calle), neighbor (vecino o vecina), rainwater (agua de lluvia).",
+   "ejemplo": "Our street is dark at night. We need two street lights. We also need to fix the broken bench. My neighbor has the tools. (Nuestra calle está oscura en la noche. Necesitamos dos lámparas. También necesitamos arreglar la banca rota. Mi vecino tiene las herramientas.)",
+   "reto": {
+    "q": "Completa la oración: The water tank is broken. We need ___ it.",
+    "o": [
+     "fix",
+     "fixing",
+     "to fix",
+     "fixes"
+    ],
+    "a": 2,
+    "e": "Después de need, si sigue una acción se pone to y el verbo sin cambios: need to fix (necesitamos arreglar)."
+   }
+  },
+  {
+   "id": "1-ingles-07",
+   "materia": "Inglés",
+   "titulo": "Is That Reading?!: lo que haces en este momento",
+   "libro": "Projects and Readings",
+   "pagina": 64,
+   "explicacion": "¿Solo cuenta leer novelas completas? No: también lees cuando sigues una receta, un cómic, un mensaje o la letra de una canción. Y puedes hacerlo despacio, a ratos y donde estés a gusto.\n\nPara decir lo que alguien hace justo ahora, usa el presente continuo: am, is o are más el verbo con -ing. I am reading a comic (estoy leyendo un cómic). They are reading the menu (están leyendo el menú). Para preguntar, el verbo to be va primero: Are you reading?\n\nPara decir dónde: in bed (en la cama), on the bus (en el camión), at home (en casa), at school (en la escuela).\n\nVocabulario: comic (cómic), lyrics (letra de una canción), message (mensaje), page (página).",
+   "ejemplo": "Mom: What are you doing? (¿Qué estás haciendo?)\nDani: I'm reading. (Estoy leyendo.)\nMom: Really? That's your phone. (¿De veras? Ese es tu teléfono.)\nDani: Yes, I'm reading the lyrics of a song. (Sí, estoy leyendo la letra de una canción.)",
+   "reto": {
+    "q": "¿Qué oración describe algo que pasa en este momento?",
+    "o": [
+     "She reads every Sunday.",
+     "She is reading on the bus.",
+     "She read two books last year.",
+     "She never reads at home."
+    ],
+    "a": 1,
+    "e": "El presente continuo (is + reading) indica que la acción está pasando ahora."
+   }
+  },
+  {
+   "id": "1-ingles-08",
+   "materia": "Inglés",
+   "titulo": "Think Before You Act: dar reglas de un juego",
+   "libro": "Projects and Readings",
+   "pagina": 70,
+   "explicacion": "En un juego decides todo el tiempo: pasar la pelota, esperar, correr o cambiar de plan. Para jugar bien hay que conocer las reglas, y en inglés las reglas se dan con el imperativo.\n\nEs muy fácil: usas el verbo solo, sin you. Throw the ball (lanza la pelota). Wait for your turn (espera tu turno). Para prohibir, pon don't antes: Don't push (no empujes). Si quieres sonar amable, agrega please.\n\nPara el orden de los pasos usa First (primero), Then (luego) y Finally (al final): First, make two teams.\n\nVocabulario: team (equipo), turn (turno), throw (lanzar), catch (atrapar), run (correr), win (ganar), choose (elegir).",
+   "ejemplo": "How to play: First, make two teams. Then, throw the ball to a teammate. Don't run with the ball! Finally, count your points. (Cómo jugar: Primero, hagan dos equipos. Luego, lanza la pelota a alguien de tu equipo. ¡No corras con la pelota! Al final, cuenten sus puntos.)",
+   "reto": {
+    "q": "¿Cómo se dice la regla \"No empujes\"?",
+    "o": [
+     "Not push.",
+     "You no push.",
+     "Doesn't push.",
+     "Don't push."
+    ],
+    "a": 3,
+    "e": "Para prohibir se usa don't y el verbo sin cambios: Don't push."
+   }
+  },
+  {
+   "id": "1-ingles-09",
+   "materia": "Inglés",
+   "titulo": "Let's Play With Words: rimas en inglés",
+   "libro": "Projects and Readings",
+   "pagina": 78,
+   "explicacion": "La poesía juega con el sonido, con las imágenes y con los sentimientos. Un juego clásico es la rima: dos palabras riman cuando terminan con el mismo sonido, como cat (gato) y hat (sombrero).\n\nEn inglés cuenta cómo suena la palabra, no cómo se escribe. Por eso blue (azul) rima con shoe (zapato), y night (noche) rima con kite (papalote), aunque sus letras finales sean distintas. Lee siempre en voz alta para comprobarlo.\n\nPara invitar a alguien a jugar usa Let's y el verbo: Let's play (juguemos), Let's write a poem (escribamos un poema).\n\nVocabulario: poem (poema), line (verso), sound (sonido), star (estrella), far (lejos), moon (luna), soon (pronto).",
+   "ejemplo": "Little star, you are so far.\nSay goodnight to the silver moon,\nthe sun is coming very soon.\n(Estrellita, estás muy lejos. Dile buenas noches a la luna plateada, el sol ya viene muy pronto.)\nRiman star con far, y moon con soon.",
+   "reto": {
+    "q": "¿Qué palabra rima con blue?",
+    "o": [
+     "ball",
+     "bird",
+     "black",
+     "shoe"
+    ],
+    "a": 3,
+    "e": "Blue y shoe terminan con el mismo sonido, una u larga, aunque se escriban distinto."
+   }
+  },
+  {
+   "id": "1-ingles-10",
+   "materia": "Inglés",
+   "titulo": "Technology: para qué usamos las herramientas",
+   "libro": "Projects and Readings",
+   "pagina": 88,
+   "explicacion": "El cuerpo humano puede hacer mucho, pero tiene límites. Por eso las sociedades inventaron herramientas y máquinas: el martillo hace más fuerte el golpe y la rueda ayuda a mover cosas pesadas.\n\nPara hablar de lo que alguien puede hacer usa can: I can carry a box (puedo cargar una caja). En negativo, can't: I can't lift a car (no puedo levantar un coche). Can nunca lleva s ni to: She can swim.\n\nPara decir la función de un objeto usa We use... to...: We use a hammer to hit nails (usamos un martillo para clavar clavos).\n\nVocabulario: hammer (martillo), wheel (rueda), knife (cuchillo), cut (cortar), lift (levantar), heavy (pesado), hand (mano).",
+   "ejemplo": "Teacher: Can you cut this rope with your hands? (¿Puedes cortar esta cuerda con las manos?)\nIván: No, I can't. We use a knife or scissors to cut it. (No, no puedo. Usamos un cuchillo o tijeras para cortarla.)\nTeacher: Good answer! (¡Buena respuesta!)",
+   "reto": {
+    "q": "Completa la oración: We use a wheel ___ heavy things.",
+    "o": [
+     "to move",
+     "moves",
+     "can move",
+     "moved"
+    ],
+    "a": 0,
+    "e": "La función de un objeto se dice con to y el verbo: to move (para mover)."
+   }
+  },
+  {
+   "id": "1-ingles-11",
+   "materia": "Inglés",
+   "titulo": "We Are Words: idiomas y origen, he speaks",
+   "libro": "Projects and Readings",
+   "pagina": 96,
+   "explicacion": "Las palabras que usas en casa, con tus amistades o en el mercado son parte de tu identidad. En México se hablan español, muchas lenguas indígenas y lenguas de personas que llegaron de otros países. Todas valen lo mismo.\n\nEn presente simple, con I, you, we y they el verbo no cambia: I speak Spanish (hablo español). Con he, she e it se agrega una s: My grandpa speaks Maya (mi abuelo habla maya). Have es especial: cambia a has.\n\nPara decir de dónde es alguien: She comes from Haiti (ella viene de Haití) o She is from Haiti.\n\nVocabulario: language (idioma o lengua), word (palabra), grandparents (abuelos), learn (aprender), proud (orgulloso). Los idiomas llevan mayúscula en inglés: Spanish, English, French.",
+   "ejemplo": "My name is Itzel. I speak Spanish, and my grandma speaks Nahuatl. She teaches me new words every week. My friend comes from Haiti and speaks French. (Me llamo Itzel. Hablo español y mi abuela habla náhuatl. Me enseña palabras nuevas cada semana. Mi amiga viene de Haití y habla francés.)",
+   "reto": {
+    "q": "Completa la oración: My uncle ___ English and Spanish.",
+    "o": [
+     "speak",
+     "speaks",
+     "speaking",
+     "am speak"
+    ],
+    "a": 1,
+    "e": "My uncle equivale a he, así que en presente simple el verbo lleva s: speaks."
+   }
+  },
+  {
+   "id": "1-ingles-12",
+   "materia": "Inglés",
+   "titulo": "Trash: cuánto tiramos, how much y how many",
+   "libro": "Projects and Readings",
+   "pagina": 108,
+   "explicacion": "La basura no desaparece cuando pasa el camión. Una buena idea es revisar cuánto tiras y aplicar las tres erres: reduce (reducir), reuse (reutilizar) y recycle (reciclar).\n\nPara preguntar cantidades, el inglés usa dos frases. How many va con cosas que se cuentan una por una y están en plural: How many bottles? (¿cuántas botellas?). How much va con cosas que no se cuentan por pieza: How much trash? (¿cuánta basura?), How much water?, How much paper?\n\nFíjate que trash, water y paper no llevan s en este uso. Si quieres contarlas, usa un recipiente o una unidad: two bags of trash (dos bolsas de basura).\n\nVocabulario: bottle (botella), can (lata), bag (bolsa), glass (vidrio), throw away (tirar).",
+   "ejemplo": "Eva: How much trash do we make every day? (¿Cuánta basura hacemos cada día?)\nRaúl: One big bag! (¡Una bolsa grande!)\nEva: And how many plastic bottles are in it? (¿Y cuántas botellas de plástico tiene?)\nRaúl: Six. We can reuse them. (Seis. Podemos reutilizarlas.)",
+   "reto": {
+    "q": "Completa la pregunta: ___ cans do you recycle every week?",
+    "o": [
+     "How much",
+     "How old",
+     "How many",
+     "How is"
+    ],
+    "a": 2,
+    "e": "Cans (latas) se cuentan una por una y la palabra está en plural, por eso va how many."
+   }
+  },
+  {
+   "id": "1-ingles-13",
+   "materia": "Inglés",
+   "titulo": "Social Networks: consejos con should",
+   "libro": "Projects and Readings",
+   "pagina": 116,
+   "explicacion": "En redes sociales puedes platicar, aprender y divertirte, pero también conviene cuidar tu información. Para dar consejos en inglés se usa should (deberías).\n\nLa fórmula es: persona, should y el verbo sin cambios. You should use a strong password (deberías usar una contraseña segura). Para decir que algo no es buena idea, usa shouldn't: You shouldn't share your address (no deberías compartir tu dirección). Should es igual para todas las personas; nunca lleva s ni to.\n\nSi alguien te molesta o te pide fotos o datos, no respondas, guarda la evidencia y cuéntale a una persona adulta de confianza: You should tell an adult you trust.\n\nVocabulario: password (contraseña), share (compartir), post (publicar), stranger (persona desconocida), block (bloquear), privacy (privacidad).",
+   "ejemplo": "Nora: A stranger is asking for my address. (Una persona desconocida me está pidiendo mi dirección.)\nLuis: You shouldn't answer. You should block that person and tell your mom. (No deberías contestar. Deberías bloquear a esa persona y decirle a tu mamá.)\nNora: You're right. Thanks! (Tienes razón. ¡Gracias!)",
+   "reto": {
+    "q": "¿Cuál es un buen consejo y está bien escrito?",
+    "o": [
+     "You should use a strong password.",
+     "You should to use a strong password.",
+     "You shoulds use a strong password.",
+     "You should share your password with strangers."
+    ],
+    "a": 0,
+    "e": "Should va seguido del verbo sin to y nunca lleva s. Compartir la contraseña con personas desconocidas es mal consejo."
+   }
+  },
+  {
+   "id": "1-ingles-14",
+   "materia": "Inglés",
+   "titulo": "Feelings: decir cómo te sientes y por qué",
+   "libro": "Projects and Readings",
+   "pagina": 122,
+   "explicacion": "Ponerle nombre a lo que sientes ayuda a entenderte y a llevarte mejor con las demás personas. Ninguna emoción es mala: todas avisan algo. Además, cada cultura las muestra a su manera.\n\nEn inglés usa feel (sentirse) y un adjetivo: I feel nervous (me siento nervioso o nerviosa). Con he o she es feels: She feels proud (se siente orgullosa). Los adjetivos en inglés no cambian por género ni por número.\n\nPara explicar la situación agrega when (cuando) o because (porque): I feel happy when I play with my dog. I'm sad because my friend moved away (estoy triste porque mi amiga se mudó).\n\nVocabulario: angry (enojado), scared (asustado), worried (preocupado), excited (emocionado), calm (tranquilo), bored (aburrido).",
+   "ejemplo": "Pau: Are you OK? (¿Estás bien?)\nHugo: I feel worried because I have an exam tomorrow. (Me siento preocupado porque tengo examen mañana.)\nPau: I feel calm when I study with music. Let's study together! (Yo me siento tranquila cuando estudio con música. ¡Estudiemos juntos!)",
+   "reto": {
+    "q": "Completa la oración: I feel ___ because there is a big spider on my bed!",
+    "o": [
+     "bored",
+     "proud",
+     "calm",
+     "scared"
+    ],
+    "a": 3,
+    "e": "Encontrar una araña grande en tu cama suele dar miedo, y scared significa asustado o asustada."
+   }
+  },
+  {
+   "id": "1-ingles-15",
+   "materia": "Inglés",
+   "titulo": "Women in History: contar el pasado",
+   "libro": "Projects and Readings",
+   "pagina": 128,
+   "explicacion": "Durante mucho tiempo los libros de historia hablaron poco de las mujeres, aunque ellas escribieron, investigaron, gobernaron y lucharon. Recuperar sus historias nos da una imagen más completa del pasado.\n\nPara contar hechos terminados se usa el pasado simple. Los verbos regulares llevan -ed: work, worked (trabajó); study, studied (estudió). Los irregulares cambian y se aprenden de memoria: write, wrote (escribió); have, had (tuvo); become, became (se volvió). La forma es igual para todas las personas.\n\nEn negativo usa didn't y el verbo regresa a su forma base: She didn't stop (no se detuvo). El año va con in: in 1911.\n\nVocabulario: writer (escritora), scientist (científica), fight for (luchar por), rights (derechos), win (ganar), pasado won.",
+   "ejemplo": "Marie Curie was a scientist. She was born in Poland and studied in Paris. She worked with radioactivity and won two Nobel Prizes, one in 1903 and one in 1911. (Marie Curie fue una científica. Nació en Polonia y estudió en París. Trabajó con la radiactividad y ganó dos premios Nobel, uno en 1903 y otro en 1911.)",
+   "reto": {
+    "q": "Completa la oración: Sor Juana ___ poems in the 17th century.",
+    "o": [
+     "writes",
+     "writed",
+     "wrote",
+     "is writing"
+    ],
+    "a": 2,
+    "e": "El siglo XVII ya pasó, y write es irregular: su pasado es wrote, no writed."
+   }
+  },
+  {
+   "id": "1-ingles-16",
+   "materia": "Inglés",
+   "titulo": "Indigenous and Afro-Mexican Roots: our, their",
+   "libro": "Projects and Readings",
+   "pagina": 138,
+   "explicacion": "México es resultado de muchos pueblos. Los pueblos indígenas y las comunidades afromexicanas han aportado lenguas, comida, música, técnicas de cultivo y formas de organizarse. En la Costa Chica de Guerrero y Oaxaca, por ejemplo, hay muchas comunidades afromexicanas.\n\nPara decir de quién es algo se usan los posesivos: my (mi), your (tu), his (su, de él), her (su, de ella), its (su, de una cosa o animal), our (nuestro) y their (su, de ellos o ellas). Van antes del sustantivo y nunca llevan s de plural: our songs, no ours songs.\n\nEn español \"su\" sirve para todo; en inglés debes pensar quién es el dueño: Ana and her drum; the dancers and their masks.\n\nVocabulario: roots (raíces), drum (tambor), mask (máscara), town (pueblo), dance (danza).",
+   "ejemplo": "My friend Yahir lives in a town on the Costa Chica. His family loves music. The dancers wear masks, and their drums are loud. Our country has many roots! (Mi amigo Yahir vive en un pueblo de la Costa Chica. Su familia ama la música. Los danzantes usan máscaras y sus tambores suenan fuerte. ¡Nuestro país tiene muchas raíces!)",
+   "reto": {
+    "q": "Completa la oración: The dancers are ready. ___ masks are beautiful.",
+    "o": [
+     "His",
+     "Their",
+     "Its",
+     "They"
+    ],
+    "a": 1,
+    "e": "Las máscaras son de the dancers (they), y el posesivo de they es their."
+   }
+  },
+  {
+   "id": "1-ingles-17",
+   "materia": "Inglés",
+   "titulo": "Where Does Our Food Come From?: preguntas",
+   "libro": "Projects and Readings",
+   "pagina": 150,
+   "explicacion": "Antes de llegar a tu plato, la comida pasó por el campo, el transporte y el mercado. Preguntar de dónde viene ayuda a valorar el trabajo de quienes la producen y a comer mejor.\n\nEn presente simple, las preguntas necesitan do o does. Do va con I, you, we y they: Where do apples come from? (¿de dónde vienen las manzanas?). Does va con he, she, it: Where does milk come from? (¿de dónde viene la leche?). El verbo principal queda sin s, porque does ya la trae.\n\nRespuestas: Milk comes from cows (la leche viene de las vacas). Apples come from trees.\n\nVocabulario: farm (granja), farmer (persona que cultiva), field (campo), corn (maíz), honey (miel), bee (abeja), wheat (trigo).",
+   "ejemplo": "Kid: Where does honey come from? (¿De dónde viene la miel?)\nFarmer: It comes from bees. (Viene de las abejas.)\nKid: And where do tortillas come from? (¿Y de dónde vienen las tortillas?)\nFarmer: They come from corn. We grow it here! (Vienen del maíz. ¡Aquí lo cultivamos!)",
+   "reto": {
+    "q": "Completa la pregunta: Where ___ bread come from?",
+    "o": [
+     "do",
+     "does",
+     "is",
+     "are"
+    ],
+    "a": 1,
+    "e": "Bread (pan) equivale a it, y en presente simple la pregunta con it lleva does."
+   }
+  },
+  {
+   "id": "1-ingles-18",
+   "materia": "Inglés",
+   "titulo": "Goals: metas con want to",
+   "libro": "Projects and Readings",
+   "pagina": 160,
+   "explicacion": "Tener metas propias te da dirección, y muchas también ayudan a quienes te rodean: si cuidas tu salud o aprendes algo nuevo, tu familia y tu grupo también ganan.\n\nPara decir lo que quieres hacer usa want to y el verbo sin cambios: I want to learn first aid (quiero aprender primeros auxilios). Con he o she es wants to: He wants to plant trees (quiere plantar árboles). En negativo: I don't want to give up (no quiero rendirme). Para preguntar: What do you want to do?\n\nSi quieres una cosa y no una acción, no lleva to: I want a bike.\n\nVocabulario: goal (meta), learn (aprender), help (ayudar), practice (practicar), together (juntos), give up (rendirse), healthy (saludable).",
+   "ejemplo": "My goal is simple: I want to walk to school every day. My brother wants to come with me. We want to be healthy and save money. (Mi meta es sencilla: quiero caminar a la escuela todos los días. Mi hermano quiere venir conmigo. Queremos estar sanos y ahorrar dinero.)",
+   "reto": {
+    "q": "¿Qué oración está bien escrita?",
+    "o": [
+     "She wants to help her community.",
+     "She want to help her community.",
+     "She wants help to her community.",
+     "She wants to helps her community."
+    ],
+    "a": 0,
+    "e": "Con she va wants, luego to y el verbo sin s: wants to help."
+   }
+  },
+  {
+   "id": "1-ingles-19",
+   "materia": "Inglés",
+   "titulo": "Working Together: proponer y ponerse de acuerdo",
+   "libro": "Projects and Readings",
+   "pagina": 168,
+   "explicacion": "Un equipo logra su meta cuando todas las personas pueden proponer, escuchar y llegar a acuerdos. En inglés hay frases muy útiles para eso.\n\nPara proponer: Let's play outside (juguemos afuera). Let's va con el verbo sin cambios. También How about...? (¿qué tal si...?), que lleva el verbo con -ing: How about making two teams? (¿qué tal si hacemos dos equipos?).\n\nPara responder: Good idea! (¡buena idea!), I agree (estoy de acuerdo), I don't agree (no estoy de acuerdo). Ojo: agree es un verbo, por eso no se dice I am agree.\n\nVocabulario: teammate (compañero o compañera de equipo), share (compartir), listen (escuchar), plan (plan), fair (feria, y también justo), goal (meta).",
+   "ejemplo": "Sam: Let's organize a sports fair. (Organicemos una feria deportiva.)\nLupita: Good idea! How about playing in small teams? (¡Buena idea! ¿Qué tal si jugamos en equipos pequeños?)\nSam: I agree. Everyone can play that way. (Estoy de acuerdo. Así todos pueden jugar.)",
+   "reto": {
+    "q": "¿Cómo se dice \"Estoy de acuerdo\"?",
+    "o": [
+     "I am agree.",
+     "I have agree.",
+     "I agree.",
+     "I agrees."
+    ],
+    "a": 2,
+    "e": "Agree es un verbo, no un adjetivo, así que no necesita am: I agree."
+   }
+  },
+  {
+   "id": "1-ingles-20",
+   "materia": "Inglés",
+   "titulo": "Culture Album: describir arte en inglés",
+   "libro": "Projects and Readings",
+   "pagina": 174,
+   "explicacion": "El inglés se habla en muchos países y cada uno tiene su propio arte. El steelpan es un tambor de metal de Trinidad y Tobago; el haka es una danza del pueblo maorí de Nueva Zelanda; en Escocia es famosa la gaita.\n\nPara describirlos necesitas el orden correcto: en inglés el adjetivo va antes del sustantivo, al revés de lo que suele pasar en español: a powerful dance (una danza poderosa). El adjetivo nunca lleva s: colorful paintings (pinturas coloridas).\n\nPara decir el origen: It is from New Zealand (es de Nueva Zelanda). Usa a antes de sonido de consonante y an antes de sonido de vocal: a song, an old song.\n\nVocabulario: painting (pintura), sculpture (escultura), song (canción), beautiful (hermoso), loud (ruidoso), famous (famoso).",
+   "ejemplo": "This is the haka. It is a powerful dance from New Zealand. The dancers have strong voices and serious faces. I think it is an amazing tradition. (Este es el haka. Es una danza poderosa de Nueva Zelanda. Los danzantes tienen voces fuertes y caras serias. Creo que es una tradición increíble.)",
+   "reto": {
+    "q": "¿Cómo se dice \"canciones hermosas\"?",
+    "o": [
+     "songs beautiful",
+     "beautifuls songs",
+     "songs beautifuls",
+     "beautiful songs"
+    ],
+    "a": 3,
+    "e": "El adjetivo va antes del sustantivo y no lleva s; solo songs va en plural."
+   }
+  }
+ ]
+}

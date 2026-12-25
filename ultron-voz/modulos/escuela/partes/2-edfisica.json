@@ -1,0 +1,148 @@
+{
+ "grado": 2,
+ "slug": "edfisica",
+ "materia": "Educación Física",
+ "campo": "De lo humano y lo comunitario",
+ "lecciones": [
+  {
+   "id": "2-edfisica-01",
+   "materia": "Educación Física",
+   "titulo": "Condición física y bienestar personal",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 132,
+   "explicacion": "Cuando mejoras tu condición física, lo notas en la vida diaria: te cansas menos, duermes mejor, te concentras más y suele mejorar tu ánimo. El corazón y los pulmones se vuelven más eficientes, y los músculos y huesos se fortalecen.\n\nLa mejora sigue unas reglas simples. Constancia: varias veces por semana. Progresión: aumentar poco a poco. Variedad: trabajar resistencia, fuerza y flexibilidad. Descanso: el cuerpo se recupera mientras duermes.\n\nPara saber si el esfuerzo es moderado usa la prueba del habla: puedes platicar, pero no cantar. Siempre calienta antes y baja el ritmo al final. Si hay dolor en el pecho, mareo o falta de aire, para y pide ayuda.",
+   "ejemplo": "Raúl se cansaba al caminar 10 minutos. Sumó 2 minutos cada semana, tres días por semana. Después de 5 semanas camina 10 + 5 × 2 = 20 minutos y puede platicar mientras lo hace. No se comparó con nadie: midió su propio avance y se siente con más energía.",
+   "reto": {
+    "q": "Vas caminando y puedes platicar, pero no cantar. ¿Cómo es tu esfuerzo?",
+    "o": [
+     "Peligroso",
+     "Máximo",
+     "Moderado",
+     "Nulo"
+    ],
+    "a": 2,
+    "e": "Es la prueba del habla. Si pudieras cantar sería ligero, y si solo te salieran palabras sueltas sería intenso."
+   }
+  },
+  {
+   "id": "2-edfisica-02",
+   "materia": "Educación Física",
+   "titulo": "Recreación, iniciación deportiva y comunidad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 134,
+   "explicacion": "Una actividad recreativa se hace por gusto, en el tiempo libre: bailar, volar un papalote, andar en bici, jugar en la calle cerrada. La iniciación deportiva es el primer acercamiento a un deporte, donde aprendes lo básico con juegos y reglas sencillas, sin presión por ganar.\n\nLas dos hacen bien a la persona y también a la comunidad. Crean amistades, juntan generaciones, dan vida a los parques y ofrecen formas sanas de usar el tiempo.\n\nPara que funcionen necesitan espacios seguros, limpios y abiertos para cualquier persona. Revisen el piso, eviten las horas de más sol, lleven agua, calienten antes y acuerden que quien se sienta mal puede parar sin que nadie se burle.",
+   "ejemplo": "Una colonia cierra una calle los domingos de 8 a 11 de la mañana. Hay bicis, cuerda, cachibol para personas mayores y una zona para aprender básquetbol. Al inicio van 30 vecinos y a los dos meses van 90, el triple. Ahora se conocen, se saludan y cuidan mejor su calle.",
+   "reto": {
+    "q": "¿Qué se busca en la iniciación deportiva?",
+    "o": [
+     "Aprender lo básico jugando",
+     "Elegir solo a los mejores",
+     "Ganar torneos profesionales",
+     "Entrenar sin descanso diario"
+    ],
+    "a": 0,
+    "e": "Es la primera etapa para conocer un deporte. Lo importante es aprender y disfrutar, no competir a alto nivel."
+   }
+  },
+  {
+   "id": "2-edfisica-03",
+   "materia": "Educación Física",
+   "titulo": "Actitudes asertivas en el juego",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 138,
+   "explicacion": "Ser asertivo es decir lo que piensas, sientes o necesitas con claridad y respeto. Hay otras dos formas de responder que no ayudan: la pasiva, cuando te callas aunque algo te moleste, y la agresiva, cuando gritas, insultas o empujas.\n\nUna frase asertiva se arma así: qué pasó, cómo te sentiste y qué propones. Se dice en primera persona, con voz tranquila y sin atacar.\n\nEn el juego la asertividad sirve para pedir el balón, reclamar una falta, poner un límite o decir \"necesito descansar\". Decir que algo te duele no es debilidad, es cuidarte. Y escuchar con atención la respuesta también es parte de ser asertivo.",
+   "ejemplo": "En futbol nadie te pasa el balón. Respuesta pasiva: te quedas callado y te vas triste. Agresiva: \"¡Son unos egoístas!\". Asertiva: \"Llevo rato sin tocar el balón y me siento fuera del juego. ¿Me lo pasan cuando esté libre por la derecha?\". La tercera explica el problema y propone una solución.",
+   "reto": {
+    "q": "Te empujan sin querer y te molesta. ¿Cuál es una respuesta asertiva?",
+    "o": [
+     "No decir nada, aunque sigas con molestia todo el día",
+     "Empujar de regreso para que sepa lo que se siente",
+     "\"Fíjate, tonto, siempre haces lo mismo con todos\"",
+     "\"Me dolió el empujón, ten más cuidado, por favor\""
+    ],
+    "a": 3,
+    "e": "Dice lo que pasó y pide algo con respeto. Insultar o empujar es agresivo, y callarse es pasivo."
+   }
+  },
+  {
+   "id": "2-edfisica-04",
+   "materia": "Educación Física",
+   "titulo": "Decidir de forma democrática",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 141,
+   "explicacion": "Decidir de forma democrática es que todas las personas involucradas puedan opinar y que su voz cuente. En la clase sirve para escoger juegos, cambiar reglas, repartir material o resolver un conflicto.\n\nPrimero se escuchan las propuestas. Luego se busca un consenso, es decir, un acuerdo que todos puedan aceptar aunque no sea su favorito. Si no se logra, se vota. La mayoría gana, pero no puede quitarle derechos a la minoría: nadie debe quedar excluido por una votación.\n\nDespués de decidir, todos cumplen y pasado un tiempo se revisa si funcionó. Hay algo que no se vota: la seguridad. Aunque la mayoría quiera seguir, si alguien se lastima o hay tormenta eléctrica, se para.",
+   "ejemplo": "En un grupo de 28, votan: 15 quieren futbol, 8 voleibol y 5 baile. Suman 15 + 8 + 5 = 28. Si solo siguen a la mayoría, 13 personas nunca harán lo que les gusta. Acuerdan rotar: dos semanas futbol, una de voleibol y una de baile. Así todos ganan algo.",
+   "reto": {
+    "q": "¿Qué decisión NO debe tomarse por votación?",
+    "o": [
+     "Escoger el color de los chalecos del equipo",
+     "Seguir jugando si alguien está lesionado",
+     "Decidir cuántos minutos durará cada tiempo",
+     "Elegir qué juego se hará el próximo jueves"
+    ],
+    "a": 1,
+    "e": "La seguridad y la salud de una persona están por encima de lo que quiera la mayoría."
+   }
+  },
+  {
+   "id": "2-edfisica-05",
+   "materia": "Educación Física",
+   "titulo": "Diseñar estrategias incluyentes",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 144,
+   "explicacion": "Una estrategia de juego es un plan para lograr la meta. Para armarla, analiza cinco cosas: el espacio, el tiempo, tu equipo, el rival y las reglas. Con eso imaginas opciones antes de moverte.\n\nEs incluyente cuando todas las personas tienen un papel que importa. No se trata de esconder a quien se le dificulta, sino de aprovechar lo que cada quien hace bien y ayudarle en lo que le cuesta. Alguien lento puede ser quien mejor ve los espacios y organiza al equipo.\n\nSi el juego deja fuera a alguien, se puede cambiar la regla, el balón, la distancia o el tamaño de la cancha. Antes de probar, calienten.",
+   "ejemplo": "En handball, tu equipo es rápido pero de baja estatura. Observan que el rival es alto y se cansa pronto. Plan: pases rápidos por abajo y mucho movimiento. Ana, que lanza poco, tiene buena vista y avisa quién está libre. Cada integrante tiene una tarea y el plan aprovecha lo que sí tienen.",
+   "reto": {
+    "q": "¿Qué hace que una estrategia sea incluyente?",
+    "o": [
+     "Que el plan lo conozca nada más el capitán",
+     "Que cada integrante tenga un papel que aporta",
+     "Que solo jueguen los más rápidos y fuertes del equipo",
+     "Que quien falla una vez se vaya a la banca"
+    ],
+    "a": 1,
+    "e": "Incluir es dar a cada persona una participación real, según lo que puede aportar."
+   }
+  },
+  {
+   "id": "2-edfisica-06",
+   "materia": "Educación Física",
+   "titulo": "Evaluar si la estrategia funcionó",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 147,
+   "explicacion": "Una estrategia se valora con evidencias, no solo con el marcador. Puedes perder habiendo jugado mejor que antes, o ganar por suerte. Pregúntense: ¿logramos lo que planeamos?, ¿todos participaron?, ¿qué salió bien?, ¿qué ajustamos?\n\nAyuda contar cosas: pases completos, balones recuperados, veces que cada quien tocó la pelota. Con esos números se compara un intento con otro.\n\nAl platicar, hablen de acciones y no de personas. \"Nos faltó cubrir la derecha\" ayuda. \"Perdimos por tu culpa\" lastima y no arregla nada. Cambien una sola cosa a la vez para saber qué funcionó, y usen esas pausas para tomar agua y ver cómo se siente cada quien.",
+   "ejemplo": "Primer tiempo: 20 pases intentados y 10 completos, 10/20 = 50 por ciento. El equipo nota que están muy lejos entre sí y decide acercarse. Segundo tiempo: 20 intentados y 15 completos, 15/20 = 75 por ciento. El ajuste sirvió, aunque el partido terminó empatado.",
+   "reto": {
+    "q": "Tu equipo pasó de completar 8 de 20 pases a 12 de 20. ¿Qué puedes concluir?",
+    "o": [
+     "La precisión bajó porque hubo más pases",
+     "La precisión quedó igual en los dos casos",
+     "La precisión subió de 8 a 12 por ciento",
+     "La precisión subió de 40 a 60 por ciento"
+    ],
+    "a": 3,
+    "e": "8/20 = 40 por ciento y 12/20 = 60 por ciento, así que mejoró 20 puntos."
+   }
+  },
+  {
+   "id": "2-edfisica-07",
+   "materia": "Educación Física",
+   "titulo": "Integrar capacidades, habilidades y destrezas",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 149,
+   "explicacion": "En una situación real no usas una capacidad a la vez. Al saltar por un balón combinas fuerza, velocidad, equilibrio, coordinación y una decisión tomada en un instante. Integrar es poner todo eso a trabajar junto.\n\nTu potencial motor es lo que puedes llegar a hacer con práctica, y es distinto en cada persona. Se desarrolla probando retos variados, solos y en grupo: un circuito, una coreografía, un juego nuevo, una caminata en el cerro con personas adultas.\n\nArma los retos por niveles y elige el tuyo. Calienta, revisa el espacio y el calzado, toma agua y baja el ritmo al final. Si aparece dolor, mareo o mucha fatiga, detente. Avanzar despacio también es avanzar.",
+   "ejemplo": "Circuito de 4 estaciones: saltar la cuerda (coordinación), sentadillas (fuerza), equilibrio en una línea y pases en pareja (precisión). Cada una dura 40 segundos con 20 de descanso: un minuto por estación, 4 minutos por vuelta. Quien quiera baja el ritmo o cambia el salto por marcha en su lugar.",
+   "reto": {
+    "q": "En un circuito, cada estación dura 30 segundos y hay 30 de descanso. Son 6 estaciones. ¿Cuánto dura una vuelta?",
+    "o": [
+     "6 minutos",
+     "30 minutos",
+     "3 minutos",
+     "12 minutos"
+    ],
+    "a": 0,
+    "e": "30 + 30 segundos es 1 minuto por estación, y 6 estaciones son 6 minutos."
+   }
+  }
+ ]
+}

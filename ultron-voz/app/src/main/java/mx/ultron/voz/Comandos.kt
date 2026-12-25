@@ -278,7 +278,7 @@ object Comandos {
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
-        // ----- "abre módulos", "instala Fuercitas", "borra Escuela" -----
+        // ----- "abre módulos", "instala Fuercitas" -----
         Modulos.comando(ctx, c)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
         // ----- "modo entrenador", "abre Ritmo" -----
@@ -288,8 +288,8 @@ object Comandos {
         // ----- "modo escuela", "abre escuela" -----
         if (c.matches(ESCUELA)) {
             usuario()
-            if (Escuela.instalado(ctx)) { responder("Modo Escuela."); Sistema.abrir(ctx, Intent(ctx, EscuelaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Escuela", avisar = false) }
-            else { responder(EscuelaActivity.FALTA); Modulos.abrir(ctx) }
+            responder("Modo Escuela.")
+            Sistema.abrir(ctx, Intent(ctx, EscuelaActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Escuela", avisar = false)
             return true
         }
 

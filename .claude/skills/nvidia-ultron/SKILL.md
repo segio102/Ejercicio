@@ -24,6 +24,9 @@ En Ajustes > Keys, agregar campo nuevo:
 
 Guardar la key en local, encriptada, nunca mostrarla completa. Solo mostrar nvapi-****1234
 
+## Nemotron como cerebro (7.8)
+En Ajustes > KEYS se escoge **Automático / Gemini / Nemotron** (`Cerebro.elegido`), o por voz: "usa Nemotron", "modo automático". Con Nemotron contesta `nvidia/nemotron-3-ultra-550b-a55b` (`Nemotron.kt`), plática y código. Si falla, sale el error con su número y **no** se pasa a otro cerebro. Buscar en internet y las fotos siguen igual. La key de NVIDIA sola no da PRO.
+
 ## Cómo funciona por dentro
 - Base URL: https://integrate.api.nvidia.com/v1
 - Endpoint: /chat/completions

@@ -1,0 +1,588 @@
+{
+ "grado": 2,
+ "slug": "artes",
+ "materia": "Artes",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "2-artes-01",
+   "materia": "Artes",
+   "titulo": "Arte, identidad y territorio",
+   "libro": "Lenguajes",
+   "pagina": 231,
+   "explicacion": "Tu identidad es la respuesta a “quién soy”. La forman lo personal, como tus gustos y tu historia, y lo que compartes con otros: familia, lengua, barrio, costumbres. También te conoces al convivir con quienes son diferentes. Ser distinto para los demás se llama otredad, y vale la pena reconocerla con respeto.\n\nEl territorio no es solo un pedazo de mapa. Para el arte es el lugar con sus sonidos, colores, recuerdos y afectos. Cuando sientes que eres parte de ese lugar y de su gente, hablamos de sentido de pertenencia.\n\nMuchas obras nacen de ahí: una canción que nombra un río, un bordado con las flores de la región, una foto de la calle de siempre. Hacer arte sobre tu entorno es una forma de decir de dónde eres.",
+   "ejemplo": "Haz un mapa afectivo: dibuja tu camino a la escuela sin medidas exactas. Agranda lo que te importa, como la tienda de tu tía o el árbol donde esperas a tus amigos, y elige un color por emoción. Cualquiera que lo vea sabrá qué significa ese lugar para ti.",
+   "reto": {
+    "q": "¿Qué obra expresa mejor el sentido de pertenencia?",
+    "o": [
+     "Un cartel de ofertas pegado en la puerta de una tienda",
+     "Un plano del barrio con las medidas exactas de cada calle",
+     "Un mural del barrio hecho con historias de sus vecinos",
+     "Una copia exacta de un paisaje que viste en internet"
+    ],
+    "a": 2,
+    "e": "Parte de la memoria y la gente del lugar. El plano da información, pero no un vínculo."
+   }
+  },
+  {
+   "id": "2-artes-02",
+   "materia": "Artes",
+   "titulo": "El arte y el bienestar",
+   "libro": "Lenguajes",
+   "pagina": 236,
+   "explicacion": "El sonido y el movimiento se sienten en todo el cuerpo. Cantar obliga a respirar profundo, bailar suelta la tensión y dibujar ayuda a sacar lo que cuesta decir con palabras. Por eso, en muchas culturas, la música y la danza han acompañado los momentos de duelo, de cuidado y de agradecimiento.\n\nTambién existe la arteterapia, que dirigen personas capacitadas para acompañar emociones difíciles por medio de la creación. Ahí no importa que la obra quede “bonita”, sino lo que ocurre al hacerla.\n\nEl arte puede recuperar espacios: un muro pintado entre vecinos o conciertos en un parque abandonado vuelven a reunir a la gente. Crear ayuda, pero no sustituye la atención de salud. Si algo te duele mucho o por mucho tiempo, habla con una persona adulta de confianza.",
+   "ejemplo": "Ejercicio de cinco minutos: pon una música tranquila, cierra los ojos y respira lento tres veces. Luego deja que el lápiz se mueva por la hoja siguiendo el ritmo, sin dibujar nada en especial. Al final ponle un título que diga cómo te sentías. No hay resultado correcto ni incorrecto.",
+   "reto": {
+    "q": "En la arteterapia, ¿qué es lo más importante?",
+    "o": [
+     "Lo que la persona expresa y vive al crear",
+     "Que gane un concurso de la escuela",
+     "Que la obra final se vea perfecta y bien pintada",
+     "Que la obra se venda a buen precio"
+    ],
+    "a": 0,
+    "e": "Se valora el proceso de crear y expresarse, no la belleza ni el precio del resultado."
+   }
+  },
+  {
+   "id": "2-artes-03",
+   "materia": "Artes",
+   "titulo": "Manifestaciones artísticas poco reconocidas",
+   "libro": "Lenguajes",
+   "pagina": 242,
+   "explicacion": "Durante mucho tiempo se llamó “arte” sobre todo a lo que estaba en museos, teatros y academias, casi siempre con modelos europeos. Lo demás quedaba con nombres que sonaban a menos: artesanía, folclor, grafiti. Pero un huipil, una danza de pueblo o un mural callejero también tienen técnica, diseño e ideas.\n\nCuando una expresión no se nombra, no se registra ni se enseña, corre el riesgo de perderse. Con ella se van palabras, saberes y formas de ver el mundo.\n\nPara cambiarlo podemos preguntar quién hizo la obra, dar crédito a la persona o a la comunidad, pagar lo justo y documentar con fotos, audios y entrevistas, siempre con permiso. Incluir más voces hace que la historia del arte quede más completa.",
+   "ejemplo": "En una feria hay un mantel bordado con un letrero que solo dice “artesanía, anónimo”. Una ficha más justa diría el nombre de la bordadora, su comunidad, la técnica, el tiempo que tardó y qué significan las figuras. La pieza es la misma, pero ahora se reconoce a su autora.",
+   "reto": {
+    "q": "¿Qué acción ayuda más a reconocer el arte de una comunidad?",
+    "o": [
+     "Copiar sus diseños sin avisarles ni pagarles",
+     "Venderlo sin decir de dónde viene",
+     "Guardarlo donde nadie lo pueda ver",
+     "Registrar quién lo hizo y qué significa"
+    ],
+    "a": 3,
+    "e": "Dar crédito y contar su significado hace visible a quien crea. Copiar o quitar el origen lo borra."
+   }
+  },
+  {
+   "id": "2-artes-04",
+   "materia": "Artes",
+   "titulo": "Artivismo: arte para cambiar algo",
+   "libro": "Lenguajes",
+   "pagina": 249,
+   "explicacion": "La palabra artivismo une arte y activismo. Se usa cuando alguien crea una obra para llamar la atención sobre un problema y mover a la gente a hacer algo: cuidar el agua, frenar la discriminación, defender un bosque.\n\nPuede ser un cartel, una canción, una obra de teatro callejera, una proyección en un muro o una acción colectiva en la plaza. Lo que la define no es la técnica, sino la intención y la participación de las personas.\n\nUna buena pieza de artivismo tiene mensaje claro, un lugar bien elegido y respeto por los demás. Antes de hacerla, investiga el problema con fuentes confiables, piensa a quién le hablas, pide permiso si vas a usar un espacio y propón una acción posible, no solo una queja.",
+   "ejemplo": "Problema: tiran botellas en el río. Un grupo junta 200 botellas y arma con ellas un pez gigante a la entrada de la escuela. Al lado pone un letrero: “Esto sacamos en una mañana” y la fecha de la próxima limpieza. Llama la atención, informa y además invita a actuar.",
+   "reto": {
+    "q": "¿Qué convierte a una obra en artivismo?",
+    "o": [
+     "Que se exhiba dentro de un museo",
+     "La intención de generar un cambio social",
+     "Que la haga una persona famosa y con premios",
+     "El uso de pintura en aerosol"
+    ],
+    "a": 1,
+    "e": "Lo que cuenta es el propósito y la participación. La técnica y el lugar pueden ser muchos."
+   }
+  },
+  {
+   "id": "2-artes-05",
+   "materia": "Artes",
+   "titulo": "Arte pop: lo cotidiano hecho arte",
+   "libro": "Lenguajes",
+   "pagina": 251,
+   "explicacion": "El arte pop surgió a mediados del siglo XX en Reino Unido y Estados Unidos. “Pop” viene de popular: sus artistas tomaron imágenes que la gente veía todos los días, como historietas, anuncios, envases y fotos de celebridades, y las llevaron a las galerías.\n\nSe reconoce por los colores planos y muy vivos, los contornos marcados y la repetición de una misma imagen. Mucho se hizo con serigrafía, una técnica de impresión con malla que permite sacar varias copias. Dos artistas importantes fueron Andy Warhol y Roy Lichtenstein.\n\nAl repetir un objeto común, el arte pop hace pensar en el consumo: ¿por qué queremos tanto esas cosas?, ¿qué merece estar en un museo? Puede verse como homenaje, como burla o como las dos.",
+   "ejemplo": "Elige un objeto sencillo, por ejemplo una concha de panadería. Dibújala cuatro veces iguales en una hoja dividida en cuatro partes. Pinta cada una con colores planos distintos: rosa y verde, azul y naranja, amarillo y morado, rojo y turquesa. Al repetirla, un pan de diario se vuelve un ícono.",
+   "reto": {
+    "q": "¿Qué característica es típica del arte pop?",
+    "o": [
+     "Rechazar todo lo que sale en anuncios",
+     "Repetir imágenes comunes con colores vivos",
+     "Pintar solo santos y escenas religiosas",
+     "Usar únicamente grises, sin contornos"
+    ],
+    "a": 1,
+    "e": "Usó imágenes de la vida diaria y de la publicidad, repetidas y con colores planos."
+   }
+  },
+  {
+   "id": "2-artes-06",
+   "materia": "Artes",
+   "titulo": "Collage, arte con desechos y escultura",
+   "libro": "Lenguajes",
+   "pagina": 252,
+   "explicacion": "No todo el arte se hace con pinceles. El collage consiste en pegar sobre una superficie materiales diferentes, como papel, tela y fotos, para crear una imagen nueva. Su nombre viene del verbo francés que significa pegar, y lo popularizaron Pablo Picasso y Georges Braque a principios del siglo XX.\n\nEl arte con desechos usa objetos tirados o encontrados. Al juntarlos cambian de significado y hacen pensar en cuánto consumimos y desperdiciamos.\n\nLa escultura trabaja en tres dimensiones: alto, ancho y profundidad, así que se puede ver desde varios lados. Se logra tallando, que es quitar material; modelando, que es dar forma a algo blando; vaciando en un molde, o ensamblando, que es unir piezas. Un desecho limpio puede servir para cualquiera de estas técnicas.",
+   "ejemplo": "Con tapas, cartón y una cuchara vieja puedes ensamblar un pájaro: la cuchara es la cola, dos tapas son los ojos y el cartón, las alas. Lava todo y evita vidrio, latas con filo y pilas. Quien lo mire verá primero un ave y después, con sorpresa, la basura.",
+   "reto": {
+    "q": "Una alumna quita trozos a un bloque de jabón hasta formar un gato. ¿Qué técnica usa?",
+    "o": [
+     "Modelado",
+     "Ensamblaje",
+     "Collage",
+     "Tallado"
+    ],
+    "a": 3,
+    "e": "Tallar es quitar material de un bloque. Modelar es dar forma a algo blando, y ensamblar es unir piezas."
+   }
+  },
+  {
+   "id": "2-artes-07",
+   "materia": "Artes",
+   "titulo": "Teatro para resolver problemas",
+   "libro": "Lenguajes",
+   "pagina": 255,
+   "explicacion": "El teatro no siempre necesita telón ni butacas. El teatro social se hace en la calle, la escuela o la plaza, y habla de lo que vive la comunidad: discriminación, acoso, falta de agua. Suele crearse en grupo; todos proponen la historia, los personajes y el final.\n\nUna de sus formas es el teatro foro, impulsado por el brasileño Augusto Boal. Se representa una escena corta donde alguien sufre una injusticia y termina mal. Después se repite, y quien está en el público puede decir “alto”, tomar el lugar de un personaje e intentar otra salida.\n\nAsí el público deja de solo mirar. Se ensaya, en un espacio seguro, cómo actuar en la vida real, y se descubre que hay más de una solución.",
+   "ejemplo": "Escena: en el recreo se burlan de un compañero por su forma de hablar y nadie hace nada. Segunda vuelta: una alumna dice “alto”, entra como testigo, se pone a su lado y le propone ir juntos con la maestra. El grupo comenta si funcionaría y qué más se puede hacer.",
+   "reto": {
+    "q": "En el teatro foro, ¿qué puede hacer el público?",
+    "o": [
+     "Entrar a la escena y probar otra solución",
+     "Votar por el actor que actuó mejor",
+     "Leer el guion en lugar de ver la obra",
+     "Mirar en silencio y aplaudir cuando baje el telón"
+    ],
+    "a": 0,
+    "e": "Quien mira se vuelve parte de la acción y ensaya cómo cambiar el conflicto."
+   }
+  },
+  {
+   "id": "2-artes-08",
+   "materia": "Artes",
+   "titulo": "El paisaje sonoro",
+   "libro": "Lenguajes",
+   "pagina": 256,
+   "explicacion": "Cierra los ojos y escucha: todo lo que oyes en un lugar forma su paisaje sonoro. Incluye sonidos de la naturaleza, como lluvia y viento; de los animales, como grillos y perros; y de las personas, como voces, motores y campanas.\n\nLos artistas los graban, los mezclan o los imitan para crear obras que se oyen en vez de verse. Así pueden contar cómo es un lugar, conservar un sonido que está desapareciendo o hacernos notar el ruido que ya no percibimos.\n\nPara describir un sonido piensa en sus cualidades: altura (grave o agudo), intensidad (fuerte o suave), duración (largo o corto) y timbre, que es el color propio de cada fuente y nos deja distinguir una flauta de una guitarra.",
+   "ejemplo": "Paisaje de una mañana en un barrio, en 40 segundos: gallo a lo lejos, escoba sobre el piso, silbato del camotero o campana de la basura, puerta que se cierra, pasos que corren y el timbre de la escuela. Solo con sonidos se entiende la hora, el lugar y la prisa.",
+   "reto": {
+    "q": "Oyes la misma nota, igual de fuerte y de larga, en una flauta y en un violín, y sabes cuál es cuál. ¿Qué cualidad lo permite?",
+    "o": [
+     "La duración",
+     "La altura",
+     "El timbre",
+     "La intensidad"
+    ],
+    "a": 2,
+    "e": "Nota, fuerza y duración son iguales; lo que cambia es el timbre, el color de cada instrumento."
+   }
+  },
+  {
+   "id": "2-artes-09",
+   "materia": "Artes",
+   "titulo": "Colectivos artísticos y orgullo",
+   "libro": "Lenguajes",
+   "pagina": 257,
+   "explicacion": "Un colectivo artístico es un grupo que crea en conjunto y con una meta común. Comparten ideas, trabajo y a veces firman con un solo nombre. Los hay en la ciudad y en el campo, y muchos nacen para mostrar con orgullo una identidad que otros han despreciado.\n\nUn ejemplo es el hip hop, que nació en el Bronx, en Nueva York, en los años setenta, entre jóvenes de barrios pobres. Reúne cuatro elementos: el rap, la mezcla de música o DJ, el baile o breaking y el grafiti. Hoy hay rap en lenguas originarias de México.\n\nTambién hay colectivos que, desde las artes visuales, el teatro o el cartel, piden igualdad para las mujeres y respeto a la diversidad sexual.",
+   "ejemplo": "Cuatro amigas forman un colectivo. Una escribe rimas sobre el mercado donde trabaja su familia, otra crea la base con golpes en cajas de madera, otra hace el cartel y otra organiza la función. Todas deciden el mensaje: “Vender también es saber”. La obra es de las cuatro.",
+   "reto": {
+    "q": "¿Qué hace que un grupo sea un colectivo artístico?",
+    "o": [
+     "Que todos sus integrantes estudiaron arte",
+     "Que solo una persona decide, firma y cobra todo",
+     "Que trabaja nada más en las ciudades",
+     "Que crea en conjunto con un propósito común"
+    ],
+    "a": 3,
+    "e": "Lo esencial es crear en grupo y con una meta compartida. Puede ser en el campo o en la ciudad, con o sin estudios."
+   }
+  },
+  {
+   "id": "2-artes-10",
+   "materia": "Artes",
+   "titulo": "Murales y arte de gran formato",
+   "libro": "Lenguajes",
+   "pagina": 261,
+   "explicacion": "Un mural es una obra hecha sobre un muro, de un tamaño que obliga a mirarla de lejos y caminarla. En México tomó fuerza en la década de 1920, después de la Revolución, cuando se pintaron edificios públicos para que cualquiera pudiera verlos. Diego Rivera, José Clemente Orozco y David Alfaro Siqueiros fueron sus figuras más conocidas.\n\nUna técnica tradicional es el fresco: se pinta con pigmentos en agua sobre una capa de cal todavía húmeda; al secar, el color queda dentro del muro.\n\nHoy se usan también acrílico, aerosol, mosaico, esténcil y fotos gigantes impresas. Siguen contando historias de la comunidad. Para hacer uno se pide permiso, se hace un boceto y se pasa a la pared con una cuadrícula que ayuda a guardar las proporciones.",
+   "ejemplo": "Tu boceto mide 30 por 20 centímetros y lo divides en cuadros de 5 cm: quedan 6 por 4, o sea 24 cuadros. En la pared trazas también 6 por 4 cuadros, pero de 50 cm. El mural medirá 3 por 2 metros, 10 veces más por lado. Copias cuadro por cuadro.",
+   "reto": {
+    "q": "¿Para qué sirve la cuadrícula al hacer un mural?",
+    "o": [
+     "Para decorar el fondo del mural con cuadros",
+     "Para que el color entre en la cal húmeda",
+     "Para ampliar el boceto sin deformarlo",
+     "Para que la pintura seque más rápido"
+    ],
+    "a": 2,
+    "e": "Al copiar cuadro por cuadro se conservan las proporciones del dibujo."
+   }
+  },
+  {
+   "id": "2-artes-11",
+   "materia": "Artes",
+   "titulo": "Radios indígenas y comunitarias",
+   "libro": "Lenguajes",
+   "pagina": 263,
+   "explicacion": "Una radio comunitaria no busca ganar dinero: la maneja la propia comunidad para informarse, compartir su música y tomar decisiones. En muchos pueblos es el medio que avisa de una asamblea, de una tormenta o de una campaña de vacunación.\n\nLas radios indígenas transmiten en la lengua del lugar, y eso la mantiene viva: los niños la oyen en noticias, cuentos y canciones, no solo en casa. En 1979 empezó a transmitir en Tlapa, Guerrero, La Voz de la Montaña, una emisora pública con programas en lenguas originarias de la región.\n\nHacer radio también es un trabajo artístico. Hay que elegir voces, ritmo, música, efectos y silencios. Y es colectivo: hay quien investiga, quien locuta, quien opera el audio y quien consigue las historias.",
+   "ejemplo": "Programación de una tarde: 4:00, avisos de la comunidad en mixteco y español. 4:15, una señora explica cómo se tiñe la palma. 4:30, música de la banda del pueblo, con el nombre de sus integrantes. 4:50, un cuento narrado por alumnos de la secundaria.",
+   "reto": {
+    "q": "¿Qué diferencia a una radio comunitaria de una comercial?",
+    "o": [
+     "Tiene prohibido dar noticias y avisos",
+     "La maneja la comunidad y no busca ganancias",
+     "Solo puede transmitir música de banda",
+     "Se oye únicamente por internet y de noche"
+    ],
+    "a": 1,
+    "e": "Su fin es servir a la comunidad, que decide qué se transmite. La comercial vive de vender anuncios."
+   }
+  },
+  {
+   "id": "2-artes-12",
+   "materia": "Artes",
+   "titulo": "El rito y sus elementos artísticos",
+   "libro": "Lenguajes",
+   "pagina": 265,
+   "explicacion": "Un rito es un acto que se repite siguiendo un orden y que tiene un significado para el grupo. Puede ser religioso, como una ofrenda, o cívico, como los honores a la bandera. Lo importante no es solo lo que se hace, sino lo que representa.\n\nMuchos ritos reúnen varias artes: música, danza, vestuario, máscaras, flores, comida y un espacio preparado. El cuerpo es el centro, porque con gestos y pasos dice lo que las palabras no alcanzan.\n\nDetrás suele haber una cosmogonía, es decir, un relato sobre el origen del mundo. Los ritos también organizan a la gente: se reparten cargos, se toman acuerdos y se refuerza la unión. Por eso se miran con respeto y se pide permiso antes de tomar fotos.",
+   "ejemplo": "En la Ceremonia Ritual de los Voladores, cuatro personas descienden girando desde un poste alto, atadas con cuerdas, mientras otra toca flauta y tambor en la punta. Une danza, música y vestuario, y se asocia con pedir fertilidad y armonía con la naturaleza. La Unesco la reconoció en 2009.",
+   "reto": {
+    "q": "¿Qué distingue a un rito de una rutina, como lavarse los dientes?",
+    "o": [
+     "Que tiene un significado simbólico para el grupo",
+     "Que se repite varias veces y con cierto orden",
+     "Que se hace siempre en silencio y a solas",
+     "Que toma mucho más tiempo que la rutina"
+    ],
+    "a": 0,
+    "e": "Las dos cosas se repiten, pero el rito representa algo para la comunidad."
+   }
+  },
+  {
+   "id": "2-artes-13",
+   "materia": "Artes",
+   "titulo": "Cómo valorar una obra",
+   "libro": "Lenguajes",
+   "pagina": 271,
+   "explicacion": "Decir “está bonito” es apenas el principio. Para valorar una obra ayuda seguir pasos: describe lo que ves u oyes sin juzgar; analiza cómo está hecha, con qué materiales, colores, formas o ritmos; interpreta qué puede significar; y al final da tu opinión con razones.\n\nLa belleza no tiene una sola medida. Lo que un lugar o una época considera hermoso puede ser distinto en otro. A esas normas de lo “correcto” se les llama canon, y muchas veces dejaron fuera el arte de mujeres y de pueblos originarios.\n\nPor eso agrega otras preguntas: ¿para qué se hizo?, ¿qué significa para quien la creó?, ¿qué me hace sentir? Una obra puede incomodarte y ser muy valiosa.",
+   "ejemplo": "Un jarrón de barro. Describo: es negro, brillante, con flores caladas. Analizo: el calado deja pasar la luz y hace ligera una pieza pesada. Interpreto: las flores pueden hablar del campo de la región. Valoro: me parece logrado, porque el brillo y los huecos contrastan.",
+   "reto": {
+    "q": "“Los tonos azules y las figuras encorvadas me hacen pensar en la tristeza”. ¿En qué paso estás?",
+    "o": [
+     "Interpretar",
+     "Medir",
+     "Copiar",
+     "Describir"
+    ],
+    "a": 0,
+    "e": "Ya no solo dices lo que ves (azul, encorvadas), sino lo que puede significar."
+   }
+  },
+  {
+   "id": "2-artes-14",
+   "materia": "Artes",
+   "titulo": "Contracultura: arte desde la orilla",
+   "libro": "Lenguajes",
+   "pagina": 273,
+   "explicacion": "La cultura dominante es el conjunto de gustos, valores y normas que la mayoría acepta o que tiene más difusión. La contracultura aparece cuando un grupo, muchas veces de jóvenes, la cuestiona y propone otra forma de vivir, vestirse, hacer música o arte.\n\nEl movimiento hippie, el punk y el rock mexicano de los años setenta son ejemplos. Como no tenían lugar en los grandes medios, sus integrantes inventaron los propios: conciertos en espacios pequeños, casetes copiados a mano y fanzines, revistas caseras fotocopiadas.\n\nA veces, con los años, lo que era rebelde se vuelve moda y se vende en las tiendas. Rebelarse con arte no significa dañar: se puede criticar una idea sin lastimar a personas ni destruir lo que es de todos.",
+   "ejemplo": "Un fanzine: dobla una hoja carta tres veces, siempre por la mitad, y ábrela; quedan 8 partes. Con un corte al centro y un doblez se arma un librito de 8 páginas. Llénalo de dibujos, letras de canciones y opiniones, fotocópialo e intercámbialo. No necesitas editorial para que te lean.",
+   "reto": {
+    "q": "Un estilo nació como protesta y hoy se vende en todos los centros comerciales. ¿Qué le pasó?",
+    "o": [
+     "Regresó a ser clandestino y secreto",
+     "La cultura dominante lo volvió moda",
+     "Dejó de existir por completo",
+     "Se convirtió en una ley"
+    ],
+    "a": 1,
+    "e": "Cuando el mercado adopta lo rebelde, se vuelve parte de aquello que criticaba."
+   }
+  },
+  {
+   "id": "2-artes-15",
+   "materia": "Artes",
+   "titulo": "Investigar para crear",
+   "libro": "Lenguajes",
+   "pagina": 277,
+   "explicacion": "Una obra casi nunca sale de la nada. Antes de crear, los artistas investigan: observan, leen, entrevistan, visitan lugares, prueban materiales y guardan todo en una bitácora, que es un cuaderno con notas, bocetos, fotos y dudas.\n\nLa experiencia también es una fuente. Lo que has vivido, lo que sabe tu cuerpo y lo que te contó tu familia sirven para crear, igual que un libro.\n\nEn la investigación-acción se va más lejos: el grupo estudia un problema de su comunidad, hace una propuesta artística, ve qué pasó y la mejora. Es un ciclo. A diferencia de un experimento con una sola respuesta, aquí el resultado puede ser una pregunta nueva. Equivocarse forma parte del camino y también se anota.",
+   "ejemplo": "Tema: el río de mi pueblo. Observo durante una semana y dibujo. Entrevisto a dos personas mayores: antes se pescaba ahí. Pruebo a pintar con tierra de la orilla. Presento cinco pinturas y pregunto qué sintieron. Una vecina pide una con peces, así que hago la sexta.",
+   "reto": {
+    "q": "¿Para qué sirve la bitácora de una persona artista?",
+    "o": [
+     "Para presumir solamente las obras ya terminadas",
+     "Para anotar los precios de cada material de la tienda",
+     "Para registrar ideas, pruebas y dudas del proceso",
+     "Para copiar las obras de otros sin que se note"
+    ],
+    "a": 2,
+    "e": "Guarda el camino completo, incluso los errores, y ayuda a decidir qué sigue."
+   }
+  },
+  {
+   "id": "2-artes-16",
+   "materia": "Artes",
+   "titulo": "El arte en la escuela",
+   "libro": "Lenguajes",
+   "pagina": 283,
+   "explicacion": "En la escuela, el arte no es un adorno para los festivales. Dibujar una célula, cantar una tabla o actuar un hecho histórico ayuda a entender y a recordar, porque participan el cuerpo, la emoción y el pensamiento.\n\nTambién enseña a trabajar en equipo, a escuchar y a encontrar varias soluciones para un mismo problema. No hace falta tener “talento”; hace falta practicar y atreverse.\n\nLa escuela misma puede ser un espacio cultural: una exposición en los pasillos, un concierto en el patio, un club de lectura. Para organizar un evento se define el propósito, se reparten tareas, se hace un calendario, se consiguen los materiales, se difunde y, al final, se evalúa qué salió bien y qué mejorar.",
+   "ejemplo": "Exposición “Lo que comemos en casa”. Lunes: cada quien trae una foto o un dibujo. Martes: escribe una ficha con título, autor y materiales. Miércoles: un equipo monta los trabajos a la altura de los ojos. Jueves: se invita a las familias. Viernes: se leen los comentarios del cuaderno de visitas.",
+   "reto": {
+    "q": "Tu grupo va a organizar una exposición. ¿Qué conviene decidir primero?",
+    "o": [
+     "Quién limpia al final",
+     "La música de la salida",
+     "El color de los listones",
+     "El propósito y el tema"
+    ],
+    "a": 3,
+    "e": "Del propósito dependen las demás decisiones: qué se muestra, a quién se invita y cómo se acomoda."
+   }
+  },
+  {
+   "id": "2-artes-17",
+   "materia": "Artes",
+   "titulo": "Interculturalidad y diálogo de saberes",
+   "libro": "Lenguajes",
+   "pagina": 289,
+   "explicacion": "En un mismo lugar conviven muchas culturas. Eso es multiculturalidad. La interculturalidad pide algo más: que se escuchen, aprendan entre sí y se traten como iguales. Si una cultura decide todo y las demás solo se adaptan, todavía no hay diálogo.\n\nEl diálogo de saberes reúne conocimientos distintos, por ejemplo el de una universidad y el de una partera o un campesino, sin decir de antemano que uno vale más.\n\nEn el arte esto invita a revisar ideas heredadas de la época colonial, como creer que lo europeo es arte y lo indígena es solo decoración. También marca una diferencia: colaborar es ponerse de acuerdo, dar crédito y repartir beneficios; tomar un diseño ajeno sin permiso es apropiación.",
+   "ejemplo": "Una diseñadora quiere usar un bordado tradicional. Con diálogo: visita la comunidad, pregunta qué significa, le dicen que una figura es sagrada y no debe ir en zapatos, acuerdan otra, firman un trato, ponen los nombres de las bordadoras y reparten la ganancia.",
+   "reto": {
+    "q": "¿Cuál de estas situaciones es intercultural?",
+    "o": [
+     "Una escuela pide a los alumnos dejar su lengua en casa",
+     "Una marca copia un bordado de un pueblo y le cambia el nombre",
+     "Dos músicos de culturas distintas crean una pieza de común acuerdo",
+     "Dos pueblos viven cerca, pero nunca se hablan ni se visitan"
+    ],
+    "a": 2,
+    "e": "Hay intercambio y trato de iguales. Vivir cerca sin hablarse es solo multiculturalidad."
+   }
+  },
+  {
+   "id": "2-artes-18",
+   "materia": "Artes",
+   "titulo": "Música y danza en la fiesta",
+   "libro": "Lenguajes",
+   "pagina": 293,
+   "explicacion": "La fiesta de una comunidad es una obra de muchas manos. Unos tocan, otros bailan, cocinan, adornan las calles o hacen los cohetes. Ahí se aprende sin pizarrón: los más jóvenes miran, imitan y un día toman el lugar de los mayores.\n\nLa música marca el ritmo, que es la manera en que se ordenan los sonidos largos, cortos, fuertes y suaves. El pulso es el latido constante que puedes seguir con el pie. La danza traduce ese pulso en pasos, y su dibujo en el suelo, en filas, círculos o cruces, se llama trazo coreográfico.\n\nLa comida también es expresión artística: combina colores, olores y texturas, y guarda la memoria de quien enseñó la receta.",
+   "ejemplo": "En un fandango de son jarocho, la gente rodea una tarima de madera. Los pies que zapatean suenan como tambor y se suman a las jaranas; quien baila también hace música. Alguien canta un verso y otra persona le contesta. No hay escenario: se participa por turnos.",
+   "reto": {
+    "q": "Sigues una canción golpeando parejo con el pie, siempre igual. ¿Qué estás marcando?",
+    "o": [
+     "El pulso",
+     "La melodía",
+     "El timbre",
+     "El trazo coreográfico"
+    ],
+    "a": 0,
+    "e": "El pulso es ese latido regular. La melodía es la sucesión de notas que se canta."
+   }
+  },
+  {
+   "id": "2-artes-19",
+   "materia": "Artes",
+   "titulo": "La máscara y sus sentidos",
+   "libro": "Lenguajes",
+   "pagina": 295,
+   "explicacion": "Una máscara cambia a quien la usa. Al cubrir el rostro, la persona deja de ser ella por un rato y se vuelve anciano, jaguar, diablo o antepasado. Por eso aparece en danzas, carnavales, teatro y lucha libre.\n\nPuede tener varias funciones: representar un personaje, relacionarse con lo sagrado, burlarse de los poderosos sin que se sepa quién lo dice, proteger o acompañar a los muertos, como las de jade halladas en tumbas mayas.\n\nPara leer una máscara observa el material (madera, cuero, papel, piedra), los rasgos exagerados y el color. Luego piensa en el cuerpo: como la cara no se mueve, el gesto pasa a los hombros, las manos y el paso. Una máscara guardada en una vitrina muestra solo la mitad de su sentido.",
+   "ejemplo": "Los parachicos de Chiapa de Corzo, Chiapas, bailan en enero con máscara de madera tallada y pintada, una montera de fibra parecida a una cabellera, sarape y un sonajero llamado chinchín. La máscara sola es una pieza bella; con música y calles llenas se vuelve danza.",
+   "reto": {
+    "q": "Quien baila con máscara no puede mover la cara. ¿Con qué expresa las emociones?",
+    "o": [
+     "Con el precio del traje",
+     "Con el nombre de la danza",
+     "Con las cejas, la sonrisa y la mirada",
+     "Con la postura, las manos y el paso"
+    ],
+    "a": 3,
+    "e": "Al quedar fijo el rostro, todo el cuerpo se encarga de expresar."
+   }
+  },
+  {
+   "id": "2-artes-20",
+   "materia": "Artes",
+   "titulo": "Adaptar una obra a otro arte",
+   "libro": "Lenguajes",
+   "pagina": 299,
+   "explicacion": "Adaptar es llevar una historia, un mito o un saber antiguo a otro lenguaje artístico: un cuento se vuelve danza, una leyenda se vuelve cortometraje, un códice inspira un mural. No es copiar, es traducir con creatividad.\n\nCada lenguaje tiene sus recursos. La novela cuenta pensamientos; el teatro los muestra con diálogo y acción; la danza, con el cuerpo; la música, con ritmo y melodía. Por eso hay que decidir qué se conserva, qué se corta y qué se inventa.\n\nUn camino: resume la historia en tres o cuatro momentos, elige la emoción principal, busca cómo decirla en el nuevo lenguaje, haz una prueba y corrígela. Menciona siempre la obra original, y si viene de una comunidad, consulta con ella.",
+   "ejemplo": "La Llorona en teatro de sombras. Momentos: el río de noche, el grito, la huida. Emoción: miedo con tristeza. Recursos: una sábana, una lámpara y siluetas de cartón; para que la figura crezca, se acerca a la lámpara. Casi sin palabras: solo agua, un lamento y pasos que corren.",
+   "reto": {
+    "q": "El cuento dice: “Ella se sentía atrapada”. ¿Cómo lo dirías en danza?",
+    "o": [
+     "Saliendo del escenario antes de empezar",
+     "Moviéndose en un espacio cada vez más pequeño",
+     "Leyendo la frase en voz alta frente al público",
+     "Escribiendo la palabra atrapada en un cartel"
+    ],
+    "a": 1,
+    "e": "La danza habla con el cuerpo y el espacio. Leer o escribir la frase usa otro lenguaje."
+   }
+  },
+  {
+   "id": "2-artes-21",
+   "materia": "Artes",
+   "titulo": "To'on: el arte del nosotros",
+   "libro": "Lenguajes",
+   "pagina": 309,
+   "explicacion": "To'on significa “nosotros” en maya yucateco. Pensar el arte desde el nosotros cambia las preguntas: en lugar de “¿qué quiero hacer yo?”, se dice “¿qué necesitamos decir juntos y cómo hacemos para que nadie quede fuera?”.\n\nUna creación comunitaria parte de un problema o un sueño compartido. El grupo platica, decide por acuerdo, reparte tareas según lo que cada quien sabe y usa medios a su alcance: radio, carteles, celulares, plazas.\n\nLa inclusión se planea. Hay que pensar en quien no ve, no oye, usa silla de ruedas o habla otra lengua: agregar audio, subtítulos, letras grandes, una rampa o una traducción. Así más personas disfrutan la obra, y también más personas pueden crearla.",
+   "ejemplo": "Un grupo hace un video sobre su mercado. Ponen subtítulos en español y en maya, describen en voz alta lo que se ve, graban a la altura de una silla de ruedas y proyectan en una plaza sin escalones. Una compañera sorda dirige la cámara. Nadie es solo invitado: todos son autores.",
+   "reto": {
+    "q": "¿Qué agregarías a un video para que lo entienda una persona sorda?",
+    "o": [
+     "Más volumen",
+     "Subtítulos",
+     "Narración en audio",
+     "Música de fondo"
+    ],
+    "a": 1,
+    "e": "Los subtítulos pasan el sonido a texto. La narración en audio ayuda a personas ciegas."
+   }
+  },
+  {
+   "id": "2-artes-22",
+   "materia": "Artes",
+   "titulo": "Leer una fotografía documental",
+   "libro": "Múltiples lenguajes",
+   "pagina": 30,
+   "explicacion": "Una fotografía documental registra la vida real: una escuela, un oficio, una fiesta. Con los años se vuelve memoria, porque muestra ropa, objetos y costumbres que ya cambiaron. Pero no es un espejo perfecto: alguien eligió el momento, el lugar y qué dejar fuera del cuadro.\n\nPara leerla, primero describe: quiénes aparecen, qué hacen, qué hay alrededor. Después mira la técnica: el encuadre, que es lo que entra en la foto; el ángulo, desde arriba, de frente o desde abajo; la luz y el enfoque. Al final interpreta qué quería mostrar.\n\nEl ángulo influye mucho. Desde abajo, en contrapicado, una persona parece poderosa; desde arriba, en picado, parece pequeña. El pie de foto con lugar y fecha completa la información.",
+   "ejemplo": "Foto de un salón antiguo. Veo: bancas dobles, tinteros, ningún aparato eléctrico. Técnica: ángulo a la altura de los ojos de los niños, luz de ventana. Interpreto: quien la tomó quiso ponerse a su nivel y no mirarlos desde arriba. Falta saber: año, lugar y nombre de quien fotografió.",
+   "reto": {
+    "q": "Quieres que un niño disfrazado de héroe se vea enorme y fuerte. ¿Cómo tomas la foto?",
+    "o": [
+     "De espaldas y muy lejos",
+     "Sin enfocar y a oscuras",
+     "Desde arriba, en picado",
+     "Desde abajo, en contrapicado"
+    ],
+    "a": 3,
+    "e": "La toma desde abajo hace que la figura domine la imagen. Desde arriba se vería pequeño."
+   }
+  },
+  {
+   "id": "2-artes-23",
+   "materia": "Artes",
+   "titulo": "El surrealismo",
+   "libro": "Múltiples lenguajes",
+   "pagina": 36,
+   "explicacion": "El surrealismo fue un movimiento artístico que nació en París. En 1924 el escritor André Breton publicó su manifiesto, un texto donde proponía crear desde los sueños y el inconsciente, sin que la razón lo controlara todo. Influyeron las ideas de Sigmund Freud sobre los sueños.\n\nEn estas obras se juntan cosas que no van juntas, cambian los tamaños, y lo imposible se pinta con mucho detalle, como si fuera real. Otros artistas usaron el azar: manchas, texturas frotadas o dibujos hechos sin pensar.\n\nMéxico fue refugio de varias creadoras y creadores durante la guerra en Europa. Aquí vivieron y trabajaron Remedios Varo, nacida en España, y Leonora Carrington, nacida en Inglaterra, con mundos llenos de magia, ciencia y animales extraños.",
+   "ejemplo": "Juego del cadáver exquisito: dobla una hoja en tres. La primera persona dibuja una cabeza y la tapa, dejando solo dos rayitas; la segunda dibuja el tronco, y la tercera, las piernas. Al abrir la hoja sale un ser que nadie imaginó por completo. El azar hizo de coautor.",
+   "reto": {
+    "q": "¿Qué escena es más propia de un cuadro surrealista?",
+    "o": [
+     "Un pez que vuela sobre una mesa dormida",
+     "Un mapa con los ríos y montañas de una región",
+     "Un frutero pintado tal como se ve",
+     "Un retrato oficial de un gobernante"
+    ],
+    "a": 0,
+    "e": "Junta cosas imposibles, como en un sueño, y rompe la lógica de lo cotidiano."
+   }
+  },
+  {
+   "id": "2-artes-24",
+   "materia": "Artes",
+   "titulo": "Los alebrijes: imaginar criaturas",
+   "libro": "Múltiples lenguajes",
+   "pagina": 44,
+   "explicacion": "Los alebrijes son figuras de seres fantásticos que mezclan partes de varios animales y se cubren de colores intensos. Su creación se atribuye al cartonero Pedro Linares, de la Ciudad de México, quien contaba que los había soñado cuando estaba enfermo, en los años treinta.\n\nÉl los hacía con cartonería: una estructura de alambre o carrizo cubierta con capas de papel y engrudo, que se deja secar y luego se pinta. En pueblos de Oaxaca, como San Antonio Arrazola y San Martín Tilcajete, se tallan figuras de colores en madera de copal.\n\nPara diseñar uno, combina rasgos con intención: ¿qué fuerza le da cada parte? Después decora con patrones, que son formas repetidas como puntos, líneas y escamas, y busca contrastes de color.",
+   "ejemplo": "Diseño: cuerpo de ajolote, porque se regenera; alas de murciélago, porque se guía en la oscuridad; cola de cometa, porque ilumina. Color base morado con puntos amarillos, que contrastan porque son complementarios. Nombre: Nochelote. Cada parte dice algo de quien lo inventó.",
+   "reto": {
+    "q": "¿En qué orden se hace un alebrije de cartonería?",
+    "o": [
+     "Pintura, estructura, secado y papel con engrudo",
+     "Papel con engrudo, pintura, estructura y secado",
+     "Estructura, papel con engrudo, secado y pintura",
+     "Secado, pintura, papel con engrudo y estructura"
+    ],
+    "a": 2,
+    "e": "Primero va el esqueleto, luego las capas de papel. Se pinta hasta que está seco."
+   }
+  },
+  {
+   "id": "2-artes-25",
+   "materia": "Artes",
+   "titulo": "Técnica mixta: capas, color y textura",
+   "libro": "Múltiples lenguajes",
+   "pagina": 50,
+   "explicacion": "Una obra de técnica mixta combina varios materiales en la misma pieza: acrílico, tinta, gis, recortes de periódico, arena. Se trabaja por capas. Unas tapan a otras y algunas dejan ver lo que hay debajo, así que la imagen guarda huellas de cómo se hizo.\n\nEl color da el ánimo. Los cálidos, como rojo, naranja y amarillo, parecen acercarse y se asocian con energía; los fríos, como azul, verde y violeta, parecen alejarse y se sienten más calmados. Juntos crean contraste.\n\nLa textura puede ser real, si la notas al tocar, o visual, si solo parece rugosa. Cuando una figura no tiene detalles y es solo una silueta, quien la mira le pone rostro, historia y emoción.",
+   "ejemplo": "Pega trozos de periódico en una cartulina. Cuando seque, pásale acrílico azul aguado para que las letras se alcancen a leer. Encima, con una esponja, pon manchas naranjas. Al final dibuja con gis blanco el perfil de una persona. Hay cuatro capas, y las palabras quedan “dentro” de la figura.",
+   "reto": {
+    "q": "Quieres que una silueta parezca acercarse a quien mira, sobre un fondo azul. ¿De qué color la pintas?",
+    "o": [
+     "Verde azulado",
+     "Violeta",
+     "Azul marino",
+     "Naranja"
+    ],
+    "a": 3,
+    "e": "El naranja es cálido y contrasta con el azul. Los otros son fríos y se perderían en el fondo."
+   }
+  },
+  {
+   "id": "2-artes-26",
+   "materia": "Artes",
+   "titulo": "Composición: campo y ciudad en foto",
+   "libro": "Múltiples lenguajes",
+   "pagina": 72,
+   "explicacion": "Componer es decidir cómo se acomodan las cosas dentro del cuadro. Dos personas pueden retratar la misma calle y contar algo muy distinto según lo que incluyan, lo que recorten y desde dónde disparen.\n\nHay ayudas sencillas. La regla de los tercios divide la imagen con dos líneas verticales y dos horizontales, como un juego de gato; lo importante se coloca sobre las líneas o en sus cruces, y no siempre al centro. Las líneas guía, como un camino, una barda o unas vías, llevan la mirada hacia un punto. Y el espacio vacío da calma o soledad.\n\nUna serie de fotos permite comparar. Si pones juntas imágenes del campo y de la ciudad, se notan ritmos, trabajos y espacios diferentes, y también lo que comparten.",
+   "ejemplo": "Quieres fotografiar a un campesino en su parcela. Colócalo en uno de los cruces de la derecha, mirando hacia la izquierda, donde queda el campo abierto. Usa los surcos como líneas guía. Luego toma a una vendedora en una avenida con la misma composición: al verlas juntas, la comparación salta sola.",
+   "reto": {
+    "q": "En una foto, las vías del tren empiezan abajo y llegan hasta una estación lejana. ¿Para qué sirven?",
+    "o": [
+     "Para dividir la foto en dos colores iguales",
+     "Para ocultar la estación a quien mira",
+     "Para guiar la mirada a la estación",
+     "Para que la foto salga con más luz"
+    ],
+    "a": 2,
+    "e": "Funcionan como líneas guía: el ojo las recorre hasta el punto donde terminan."
+   }
+  },
+  {
+   "id": "2-artes-27",
+   "materia": "Artes",
+   "titulo": "El cortometraje y sus planos",
+   "libro": "Múltiples lenguajes",
+   "pagina": 76,
+   "explicacion": "Un cortometraje es una película breve; suele durar menos de 30 minutos. Como hay poco tiempo, cuenta una sola situación, con pocos personajes y un cambio claro. Cada imagen debe decir algo.\n\nEl lenguaje del cine se arma con planos. El plano general muestra el lugar completo; el plano medio, a la persona de la cintura para arriba; el primer plano, el rostro y sus emociones, y el plano detalle, algo pequeño como una mano o una llave. Al unirlos en el montaje se crea el ritmo.\n\nTambién cuentan el sonido, la luz y los silencios. Muchas veces un gesto explica más que un diálogo, y un objeto que se repite se vuelve símbolo. Al terminar, escribe una reseña con la ficha, de qué trata y tu opinión con razones.",
+   "ejemplo": "Historia en cuatro planos. General: una parada de autobús vacía y lluvia. Medio: una señora mira el reloj. Detalle: una carta arrugada en su mano. Primer plano: levanta la vista y sonríe. Nadie habla, pero entiendes que esperaba a alguien y que llegó.",
+   "reto": {
+    "q": "Quieres que se note una lágrima de la protagonista. ¿Qué plano usas?",
+    "o": [
+     "Plano general",
+     "Primer plano",
+     "Plano medio",
+     "Una pantalla en negro"
+    ],
+    "a": 1,
+    "e": "El primer plano acerca el rostro y deja ver la emoción. En uno general la lágrima no se vería."
+   }
+  },
+  {
+   "id": "2-artes-28",
+   "materia": "Artes",
+   "titulo": "Leer una pintura con muchos detalles",
+   "libro": "Múltiples lenguajes",
+   "pagina": 90,
+   "explicacion": "Pieter Brueghel el Viejo fue un pintor flamenco del siglo XVI; trabajó en Amberes y Bruselas, en la actual Bélgica. Sus cuadros están llenos de figuras pequeñas que hacen cosas distintas, así que se leen casi como un relato con muchas escenas.\n\nPara no perderte, mira por partes. Empieza por el conjunto: ¿qué lugar es y qué ambiente dan los colores? Sigue con los planos: el primero, abajo y con figuras grandes; el medio; y el fondo, arriba, con todo más pequeño. Eso da profundidad. Después elige una zona y observa los detalles.\n\nAl final busca los símbolos. Un reloj de arena puede hablar del paso del tiempo; una calavera, de que nadie es eterno. Pregúntate qué idea une todas las escenas y qué detalle te llevó a pensarlo.",
+   "ejemplo": "Cuadro imaginario de un mercado. Primer plano: una niña grande y clara compra pan. Plano medio: dos hombres discuten por una balanza. Fondo: diminuta, una tormenta se acerca. Un perro se lleva un pescado y nadie lo ve. Posible idea: cada quien va en lo suyo y no nota lo que viene.",
+   "reto": {
+    "q": "En una pintura hay una casa muy pequeña en la parte de arriba y un árbol grande abajo. ¿Qué efecto da?",
+    "o": [
+     "Que la casa está lejos y el árbol cerca",
+     "Que la casa es más importante que el árbol",
+     "Que el cuadro está colgado al revés",
+     "Que la casa es de juguete y el árbol es real"
+    ],
+    "a": 0,
+    "e": "Lo pequeño y alto se percibe lejano; lo grande y bajo, cercano. Así se crea profundidad."
+   }
+  },
+  {
+   "id": "2-artes-29",
+   "materia": "Artes",
+   "titulo": "Narrar solo con imágenes y símbolos",
+   "libro": "Múltiples lenguajes",
+   "pagina": 133,
+   "explicacion": "Hay historias gráficas sin una sola palabra. Todo se entiende por la secuencia, es decir, el orden de las viñetas, y por los símbolos, que son imágenes que representan una idea. Un árbol con raíces profundas puede ser un pueblo; un corte en el tronco, una herida; un brote nuevo, la vida que sigue.\n\nEste recurso sirve para hablar de temas difíciles, como una guerra o una conquista, con respeto y sin mostrarlo todo. También permite que lo lea gente de cualquier lengua.\n\nLa técnica ayuda. En los dibujos en blanco y negro de alto contraste casi no hay grises, lo que da fuerza y dramatismo. Si se agrega un solo color, la mirada se va hacia él. Repetir un elemento en cada cuadro permite notar qué cambió.",
+   "ejemplo": "Cuatro viñetas sin texto. 1: una semilla en tierra seca. 2: una bota la pisa. 3: la misma tierra bajo la lluvia, con una grieta. 4: por la grieta sale una hoja verde, el único color. Se entiende que algo quiso acabar con ella y no pudo: un símbolo de resistencia.",
+   "reto": {
+    "q": "Una historieta es en blanco y negro, menos un pañuelo rojo que sale en cada viñeta. ¿Para qué sirve ese color?",
+    "o": [
+     "Para que la mirada siga el pañuelo",
+     "Para indicar quién la dibujó",
+     "Para ahorrar tinta de color negro",
+     "Para señalar que es un sueño"
+    ],
+    "a": 0,
+    "e": "Un solo color entre blanco y negro atrae la vista y marca lo importante de la secuencia."
+   }
+  }
+ ]
+}

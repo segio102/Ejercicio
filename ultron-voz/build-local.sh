@@ -15,6 +15,9 @@ SALE=${SALE:-ULTRON-Voz.apk}
 # Huella de su certificado (es pública). Sin su firma no hay APK, y aquí NUNCA se hace una nueva: nadie podría actualizar sin desinstalar.
 HUELLA=e888b57044c7f5efb59bd6aeb8c5e27de004d7e52bf75321e2f17e03f153d5ed
 alto() { echo "ALTO: $1" >&2; exit 1; }
+# Sin sus lecciones, Escuela saldría vacía
+ESCUELA=modulos/escuela/index.html
+for f in $ESCUELA app/src/main/assets/escuela_1.json app/src/main/assets/escuela_2.json; do [ -s "$f" ] || alto "falta $f, de Modo Escuela. Las lecciones se hacen con: python3 modulos/escuela/arma_lecciones.py"; done
 [ -n "$KS" ] && [ -s "$KS" ] || alto "falta el archivo de la firma de Sergio (KS). No se hace una nueva: pídesela."
 [ -n "$KS_ALIAS" ] || alto "falta KS_ALIAS, el alias de la firma."
 [ -n "$KS_CLAVE" ] || alto "falta KS_CLAVE, la contraseña de la firma."
@@ -41,6 +44,8 @@ baja jspecify.jar $M/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar 1fad6e6be755
 
 rm -rf build && mkdir -p build/gen build/obj build/res build/dex build/aar build/ocr build/assets/licencias
 cp -r app/src/main/res/* build/res/; cp -r app/src/main/assets/* build/assets/; cp -r app/src/main/jniLibs build/lib
+# Modo Escuela viene en el APK: su página se edita en modulos/escuela. Los JSON los hace modulos/escuela/arma_lecciones.py
+mkdir -p build/assets/escuela; cp "$ESCUELA" build/assets/escuela/index.html
 
 # ===== Leer fotos sin internet: ML Kit con el modelo adentro (Ocr.kt) =====
 # app/ocr/librerias.txt: cada librería con su versión fija y su sha256; si no cuadra, no se arma
@@ -59,12 +64,12 @@ unzip -qo "$LIBS/text-recognition-16.0.1.aar" 'assets/*' -d build
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" jni/arm64-v8a/libmlkit_google_ocr_pipeline.so > build/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" third_party_licenses.txt | xz -9e > build/assets/licencias/mlkit.txt.xz
 
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="55" android:versionName="7.7.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="57" android:versionName="7.8">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 RES=(-S build/res)
 if [ "$PRUEBA" = 1 ]; then
   # El paquete de los recursos también cambia: Canva.kt y hogar.dex los buscan por packageName (con --rename-manifest-package no los hallarían).
   # Las clases y R siguen en mx.ultron.voz, por eso aquí van con su nombre completo.
-  sed -i -e 's#package="mx.ultron.voz" android:versionCode="[0-9]*" android:versionName="[^"]*"#package="'$APP'" android:versionCode="56" android:versionName="7.8 prueba 1"#' -e 's#android:name="\.#android:name="mx.ultron.voz.#' build/AndroidManifest.xml
+  sed -i -e 's#package="mx.ultron.voz" android:versionCode="[0-9]*" android:versionName="[^"]*"#package="'$APP'" android:versionCode="57" android:versionName="7.8 prueba 2"#' -e 's#android:name="\.#android:name="mx.ultron.voz.#' build/AndroidManifest.xml
   RES=(-S app/src/prueba/res -S build/res)      # sus nombres, encima de los normales
 fi
 sed -i 's#${applicationId}#'$APP'#g' build/AndroidManifest.xml

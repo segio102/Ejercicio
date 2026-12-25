@@ -3,7 +3,6 @@ package mx.ultron.voz
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -32,14 +31,15 @@ import java.io.ByteArrayInputStream
 import org.json.JSONObject
 
 /**
- * 📚 MODO ESCUELA: lecciones, ejercicios, refuerzo y examen de secundaria, sin internet. Es el módulo Escuela (Escuela.kt), que se instala aparte.
- * La página nunca ve la key ni sale a internet: le pide el resumen a EscuelaIA, que usa Gemini o el cerebro del cel, y las lecciones que faltan a EscuelaLecciones.
+ * 📚 MODO ESCUELA: lecciones, ejercicios, refuerzo y examen de secundaria, sin internet. Viene dentro del APK: la página en assets/escuela y las lecciones en assets/escuela_1.json y escuela_2.json. La firma del APK las cuida.
+ * La página nunca ve la key ni sale a internet: le pide el resumen a EscuelaIA, que usa Gemini o el cerebro del cel, y ampliar una explicación a EscuelaAmplia.
  */
 class EscuelaActivity : Activity() {
     companion object {
         private const val SITIO = EntrenadorActivity.SITIO
         private const val INICIO = "https://$SITIO/escuela/index.html"
-        const val FALTA = "Te falta instalar Escuela. Pícale Instalar."
+        /** Lo único que la página puede pedir → dónde está en assets */
+        private val TRAE = mapOf("index.html" to "escuela/index.html", "escuela_1.json" to "escuela_1.json", "escuela_2.json" to "escuela_2.json")
         private const val ARCHIVO = 22
         private const val CAMARA = 23
         private const val GALERIA = 24
@@ -87,7 +87,6 @@ class EscuelaActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         Ajustes.init(this)
-        if (!Escuela.instalado(this)) { aviso(FALTA); startActivity(Intent(this, ModulosActivity::class.java)); finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)      // a media lección no se apaga
         // Al abrir no queda ninguna foto de antes. Si Android cerró la app con la cámara abierta, sí se conservan.
         if (b == null) Fotos.limpiar(this) else { toma = b.getString("toma"); Fotos.restos(this, toma) }
@@ -95,16 +94,6 @@ class EscuelaActivity : Activity() {
         marco = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0A0000")) }
         setContentView(marco)
         ponPagina(b)
-        if (b == null) ofrecerNueva()
-    }
-    /** Hay una Escuela más nueva: tú decides. Mientras, sirve la que tienes. */
-    private fun ofrecerNueva() {
-        if (!Escuela.hayNuevo(this) || Escuela.bajando || !hayInternet(this)) return
-        AlertDialog.Builder(this).setTitle("Hay Escuela nueva").setMessage("Trae mejoras y arreglos. Pesa ${Escuela.bytes / 1000} KB y tu avance se queda.")
-            .setPositiveButton("Actualizar") { _, _ -> Escuela.instalar(this) { bien ->
-                aviso(if (bien) "Escuela quedó actualizada." else Escuela.falla.ifEmpty { "Descarga cancelada." })
-                if (bien && !isFinishing && !isDestroyed) ponPagina(null)
-            } }.setNegativeButton("Después", null).show()
     }
 
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
@@ -133,7 +122,7 @@ class EscuelaActivity : Activity() {
     }
     override fun onPause() {
         Sistema.appVisible = false
-        if (::web.isInitialized) { callar(); if (isFinishing) { EscuelaIA.callar(); EscuelaLecciones.parar(); Fotos.limpiar(this) }; web.onPause() }
+        if (::web.isInitialized) { callar(); if (isFinishing) { EscuelaIA.callar(); EscuelaAmplia.callar(); EscuelaLecciones.parar(); Fotos.limpiar(this) }; web.onPause() }
         super.onPause()
     }
     override fun onDestroy() {
@@ -159,8 +148,8 @@ class EscuelaActivity : Activity() {
             if (r.url.host != SITIO) return if (r.url.scheme in listOf("http", "https")) nada() else null      // la página no sale a internet
             val ruta = (r.url.path ?: "").trimStart('/').removePrefix("escuela/").ifEmpty { "index.html" }
             return try {
-                val tipo = when (val x = ruta.substringAfterLast('.').lowercase()) { "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(x) ?: "text/plain" }
-                WebResourceResponse(tipo, if (tipo.startsWith("text/") || tipo == "application/json") "utf-8" else null, (Escuela.archivo(this@EscuelaActivity, ruta) ?: return nada()).inputStream())
+                val tipo = when (val x = ruta.substringAfterLast('.').lowercase()) { "html" -> "text/html"; "js" -> "text/javascript"; "json" -> "application/json"; "svg" -> "image/svg+xml"; else -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(x) ?: "text/plain" }
+                WebResourceResponse(tipo, if (tipo.startsWith("text/") || tipo == "application/json") "utf-8" else null, assets.open(TRAE[ruta] ?: return nada()))
             } catch (_: java.io.IOException) { nada() }
         }
         override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
@@ -280,6 +269,13 @@ class EscuelaActivity : Activity() {
             listo = { quien, texto -> contesta(id, quien, texto) })
     }
 
+    // ================= Ampliar explicación =================
+    private fun amplia(id: String, texto: String) {
+        if (isFinishing || isDestroyed) return
+        fun js(t: String?) = if (t == null) "null" else JSONObject.quote(t)
+        EscuelaAmplia.pedir(applicationContext, texto) { r, aviso -> if (!isDestroyed) web.evaluateJavascript("window.ultronAmplio&&ultronAmplio(${js(id)},${js(r)},${js(aviso)})", null) }
+    }
+
     // ================= Las lecciones que faltan =================
     private fun crearLeccion(id: Int, clave: String, materia: String, grado: String, titulo: String) {
         if (isFinishing || isDestroyed) return
@@ -323,7 +319,15 @@ class EscuelaActivity : Activity() {
         @JavascriptInterface fun fotosLimpiar() = Fotos.limpiar(applicationContext)
         @JavascriptInterface fun fotosResumen(idPet: Int, ids: String, sistema: String, preguntaGemini: String, preguntaLocal: String) = runOnUiThread { resumir(idPet, ids, sistema, preguntaGemini, preguntaLocal) }
         /** Le picaste Cancelar: que deje de pensar */
-        @JavascriptInterface fun pararIA() = runOnUiThread { EscuelaIA.callar() }
+        @JavascriptInterface fun pararIA() = runOnUiThread { EscuelaIA.callar(); EscuelaAmplia.callar() }
+
+        // Ampliar explicación, con el cerebro que escogiste
+        /** "" = se puede. Si no, qué falta: "Sin internet", "Te falta pegar tu key en Ajustes"… */
+        @JavascriptInterface fun puedeAmpliar() = EscuelaAmplia.puede(applicationContext)
+        /** [texto] = título, explicación, ejemplo y tu duda. Contesta en ultronAmplio(id, texto o null, aviso o null). */
+        @JavascriptInterface fun ampliar(id: String?, texto: String?) = runOnUiThread { amplia(id.orEmpty(), texto.orEmpty()) }
+        /** Cancela solo la ampliación: contesta (id, null, ""). Un resumen de fotos sigue. */
+        @JavascriptInterface fun ampliarParar() = runOnUiThread { EscuelaAmplia.callar() }
 
         // Las lecciones que faltan. Leer las que ya están hechas no pide PRO ni internet.
         @JavascriptInterface fun leccionCrear(idPet: Int, clave: String?, materia: String?, grado: String?, titulo: String?) = runOnUiThread { crearLeccion(idPet, clave.orEmpty(), materia.orEmpty(), grado.orEmpty(), titulo.orEmpty()) }

@@ -1,0 +1,808 @@
+{
+ "grado": 2,
+ "slug": "fisica",
+ "materia": "Física",
+ "campo": "Saberes y pensamiento científico",
+ "lecciones": [
+  {
+   "id": "2-fisica-01",
+   "materia": "Física",
+   "titulo": "Cómo viaja la señal de tu celular",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 112,
+   "explicacion": "Cuando mandas un mensaje, tu teléfono convierte la información en ondas electromagnéticas. Una antena cercana las recibe y las pasa a una red de cables y centrales que busca al otro teléfono. Todo ocurre casi al instante, porque estas ondas viajan por el aire a unos 300,000 km por segundo.\n\nCada onda tiene frecuencia, que es cuántas veces vibra en un segundo y se mide en hertz, y longitud de onda, que es la distancia entre dos crestas. Al multiplicarlas obtienes la velocidad: v = f × λ. Por eso, a mayor frecuencia, menor longitud de onda.\n\nRadio, televisión, GPS, wifi y Bluetooth usan ondas de este tipo con frecuencias distintas. Así cada aparato escucha la suya y no se revuelven las señales.",
+   "ejemplo": "Una estación de FM transmite a 100 MHz, es decir 100,000,000 de vibraciones por segundo. La longitud de onda es λ = v ÷ f = 300,000,000 ÷ 100,000,000 = 3 m. Cada onda de esa estación mide 3 metros, un poco más que la altura de un cuarto.",
+   "reto": {
+    "q": "Una estación de AM transmite a 1,000,000 Hz. ¿Cuánto mide su longitud de onda?",
+    "o": [
+     "3 m",
+     "300 m",
+     "30 m",
+     "3,000 m"
+    ],
+    "a": 1,
+    "e": "λ = 300,000,000 m/s ÷ 1,000,000 Hz = 300 m. Con menor frecuencia, la onda es más larga."
+   }
+  },
+  {
+   "id": "2-fisica-02",
+   "materia": "Física",
+   "titulo": "Gatos hidráulicos, barcos y submarinos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 115,
+   "explicacion": "Los líquidos en reposo permiten hacer cosas sorprendentes. El principio de Pascal dice que, si aprietas un líquido encerrado, el aumento de presión llega igual a todas partes. Con eso funcionan los frenos hidráulicos y los gatos que levantan coches: empujas un pistón pequeño y otro más grande recibe una fuerza mayor.\n\nLa fuerza crece tantas veces como sea mayor el área del segundo pistón. No es energía gratis: el pistón chico tiene que recorrer mucha más distancia.\n\nEl principio de Arquímedes explica la flotación: un líquido empuja hacia arriba con una fuerza igual al peso del líquido que el objeto desplaza. Un barco de acero flota porque su forma hueca desplaza mucha agua. Un submarino llena o vacía tanques para bajar o subir.",
+   "ejemplo": "En un gato hidráulico, el pistón chico mide 5 cm² y el grande 200 cm². El grande tiene 200 ÷ 5 = 40 veces más área. Si empujas con 50 N, del otro lado salen 50 × 40 = 2,000 N. Con eso levantas algo de unos 200 kg.",
+   "reto": {
+    "q": "¿Qué hace un submarino para sumergirse?",
+    "o": [
+     "Llena sus tanques con aire",
+     "Reduce su peso soltando carga",
+     "Calienta el agua que lo rodea",
+     "Deja entrar agua a sus tanques"
+    ],
+    "a": 3,
+    "e": "Con agua en los tanques pesa más sin cambiar su volumen. Cuando su peso supera al empuje, baja."
+   }
+  },
+  {
+   "id": "2-fisica-03",
+   "materia": "Física",
+   "titulo": "Cambio climático: qué hacemos las personas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 121,
+   "explicacion": "El tiempo es lo que pasa hoy: si llueve o hace calor. El clima es lo que suele pasar en un lugar durante muchos años; se estudia con periodos de unos 30 años. Un día frío no contradice que el planeta se esté calentando.\n\nEl clima ha cambiado antes por causas naturales, pero el calentamiento actual se debe sobre todo a actividades humanas. Al quemar carbón, petróleo y gas soltamos dióxido de carbono. Talar bosques empeora el problema, porque los árboles lo absorben. El ganado, los arrozales y la basura enterrada emiten metano.\n\nEntre 2011 y 2020 la superficie de la Tierra estuvo, en promedio, cerca de 1.1 °C más caliente que entre 1850 y 1900. Parece poco, pero alcanza para derretir hielo, subir el nivel del mar y volver más intensas las olas de calor.",
+   "ejemplo": "Supón que un coche emite 0.2 kg de dióxido de carbono por kilómetro. Si recorre 20 km diarios para ir a la escuela, emite 0.2 × 20 = 4 kg al día. En 200 días de clases son 800 kg. Si cuatro estudiantes comparten el viaje, a cada quien le tocan 200 kg.",
+   "reto": {
+    "q": "¿Cuál es la causa principal del calentamiento global actual?",
+    "o": [
+     "La quema de combustibles fósiles",
+     "Las erupciones de volcanes",
+     "Los cambios de estación",
+     "El calor que sale del centro de la Tierra"
+    ],
+    "a": 0,
+    "e": "Carbón, petróleo y gas sueltan dióxido de carbono al quemarse, y ese gas se acumula y retiene calor."
+   }
+  },
+  {
+   "id": "2-fisica-04",
+   "materia": "Física",
+   "titulo": "Movimiento rectilíneo uniforme (MRU)",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 127,
+   "explicacion": "Algo tiene movimiento rectilíneo uniforme cuando avanza en línea recta y siempre con la misma velocidad. En tiempos iguales recorre distancias iguales.\n\nLa fórmula es v = d ÷ t: velocidad igual a distancia entre tiempo. De ahí salen otras dos: d = v × t y t = d ÷ v. Cuida las unidades. Si la velocidad está en metros por segundo, el tiempo debe ir en segundos. Para pasar de km/h a m/s divides entre 3.6.\n\nEn una gráfica de distancia contra tiempo se ve una recta inclinada; mientras más inclinada, más rápido va. En una de velocidad contra tiempo sale una línea horizontal, porque la velocidad no cambia. En la vida real casi nada se mueve así todo el tiempo, pero sirve muy bien para calcular.",
+   "ejemplo": "Una bicicleta va en línea recta a 5 m/s durante 3 minutos. Primero convierte: 3 × 60 = 180 segundos. Luego d = 5 × 180 = 900 m. Si la escuela está a 1,500 m, tarda 1,500 ÷ 5 = 300 segundos, que son 5 minutos.",
+   "reto": {
+    "q": "Un camión con velocidad constante recorre 240 km en 3 horas. ¿Cuánto recorre en 5 horas?",
+    "o": [
+     "480 km",
+     "720 km",
+     "400 km",
+     "320 km"
+    ],
+    "a": 2,
+    "e": "Su velocidad es 240 ÷ 3 = 80 km/h, y 80 × 5 = 400 km."
+   }
+  },
+  {
+   "id": "2-fisica-05",
+   "materia": "Física",
+   "titulo": "Movimiento con aceleración (MRUA)",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 129,
+   "explicacion": "Cuando la velocidad cambia, hay aceleración. Si cambia siempre lo mismo en cada segundo y el camino es recto, se llama movimiento rectilíneo uniformemente acelerado.\n\nLa aceleración se calcula con a = (velocidad final − velocidad inicial) ÷ tiempo, y se mide en m/s². Una aceleración de 2 m/s² quiere decir que cada segundo la velocidad aumenta 2 m/s. Si algo que avanza va frenando, el valor sale negativo.\n\nLas dos fórmulas básicas son: velocidad final = vi + a × t, y distancia = vi × t + ½ × a × t². Un objeto que cae cerca del suelo es un buen ejemplo: si casi no hay aire que lo frene, acelera 9.8 m/s². En la gráfica de distancia contra tiempo aparece una curva, no una recta.",
+   "ejemplo": "Una patineta parte del reposo y acelera a 2 m/s² durante 5 s. Velocidad final: 0 + 2 × 5 = 10 m/s. Distancia: 0 × 5 + ½ × 2 × 25 = 25 m. En el primer segundo solo avanzó 1 m; después recorrió cada vez más.",
+   "reto": {
+    "q": "Una moto va a 4 m/s y acelera a 3 m/s² durante 6 s. ¿Qué velocidad alcanza?",
+    "o": [
+     "18 m/s",
+     "13 m/s",
+     "22 m/s",
+     "72 m/s"
+    ],
+    "a": 2,
+    "e": "Velocidad final = 4 + 3 × 6 = 4 + 18 = 22 m/s. No olvides sumar la velocidad que ya llevaba."
+   }
+  },
+  {
+   "id": "2-fisica-06",
+   "materia": "Física",
+   "titulo": "Energía cinética, trabajo y potencial",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 133,
+   "explicacion": "La energía cinética es la que tiene algo por moverse. Se calcula con Ec = ½ × m × v², con la masa en kilogramos y la velocidad en metros por segundo; el resultado sale en joules (J). Como la velocidad va al cuadrado, ir al doble de rápido da cuatro veces más energía. Por eso los choques a gran velocidad son tan peligrosos.\n\nLa energía potencial gravitatoria se guarda al subir un objeto: Ep = m × g × h, con g = 9.8 m/s². Más alto o más pesado significa más energía guardada.\n\nEl trabajo es la forma de pasar energía con una fuerza. Si empujas en la dirección del movimiento, W = F × d. Si empujas una pared y no se mueve, te cansas, pero no haces trabajo sobre ella.",
+   "ejemplo": "Una mochila de 2 kg se mueve a 3 m/s. Su energía cinética es ½ × 2 × 9 = 9 J. Si la subes a una repisa de 1.5 m, gana energía potencial: 2 × 9.8 × 1.5 = 29.4 J. Ese es justo el trabajo mínimo que hiciste para subirla.",
+   "reto": {
+    "q": "Un coche duplica su velocidad. ¿Qué pasa con su energía cinética?",
+    "o": [
+     "Se hace cuatro veces mayor",
+     "Se hace el doble",
+     "Se queda igual",
+     "Se reduce a la mitad"
+    ],
+    "a": 0,
+    "e": "En la fórmula la velocidad está al cuadrado, así que 2² = 4: la energía se multiplica por cuatro."
+   }
+  },
+  {
+   "id": "2-fisica-07",
+   "materia": "Física",
+   "titulo": "La energía mecánica se conserva",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 137,
+   "explicacion": "La energía mecánica es la suma de la cinética y la potencial: Em = Ec + Ep. Si solo actúa la gravedad y no hay fricción, esa suma no cambia. La energía pasa de una forma a otra, pero el total queda igual.\n\nPiensa en un columpio. En el punto más alto se detiene un instante: toda la energía es potencial. Al bajar gana velocidad y la potencial se vuelve cinética. Abajo va lo más rápido que puede, y al subir ocurre lo contrario.\n\nEn la realidad el columpio acaba parándose porque la fricción y el aire convierten parte de la energía en calor. No desapareció: dejó de ser mecánica. La energía total, contando el calor, siempre se conserva.",
+   "ejemplo": "Una pelota de 0.5 kg cae desde 5 m, casi sin resistencia del aire. Arriba tiene Ep = 0.5 × 9.8 × 5 = 24.5 J y Ec = 0. Justo antes de tocar el suelo tiene Ec = 24.5 J. Al despejar la velocidad sale √98, unos 9.9 m/s.",
+   "reto": {
+    "q": "Un carrito sin fricción tiene 600 J de energía mecánica. En una curva su energía potencial es 250 J. ¿Cuánta energía cinética tiene ahí?",
+    "o": [
+     "850 J",
+     "600 J",
+     "250 J",
+     "350 J"
+    ],
+    "a": 3,
+    "e": "La suma debe seguir siendo 600 J, así que Ec = 600 − 250 = 350 J."
+   }
+  },
+  {
+   "id": "2-fisica-08",
+   "materia": "Física",
+   "titulo": "De qué está hecha la materia",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 140,
+   "explicacion": "Las propiedades de un material dependen de dos cosas: qué átomos tiene y cómo están acomodados. Cambia el acomodo y tendrás un material distinto, aunque los átomos sean los mismos.\n\nEsa idea se fue armando con el tiempo. En 1896 Henri Becquerel notó que el uranio emitía radiación por sí solo. Marie Curie estudió el fenómeno, lo llamó radiactividad y, junto con Pierre Curie, descubrió el polonio y el radio en 1898. Así se vio que los átomos no eran bolitas eternas: algunos núcleos se transforman.\n\nDespués se supo que el núcleo tiene protones y neutrones, y que estos se forman con partículas aún menores, llamadas quarks. Hoy hay microscopios que logran imágenes de átomos, y con ese conocimiento se diseñan materiales para pantallas, medicinas y chips.",
+   "ejemplo": "El oxígeno que respiras tiene moléculas de dos átomos, O₂. El ozono tiene tres átomos del mismo elemento, O₃. Ese cambio basta para que sean muy distintos: el primero te mantiene con vida, y el segundo irrita los pulmones si lo respiras, aunque en lo alto nos protege del Sol.",
+   "reto": {
+    "q": "Dos sólidos están hechos solo de átomos del mismo elemento, pero uno es duro y el otro blando. ¿Qué lo explica?",
+    "o": [
+     "Uno tiene átomos y el otro no",
+     "Sus átomos están acomodados de forma distinta",
+     "Uno de los dos tiene que ser radiactivo",
+     "Los átomos del duro están quietos por completo"
+    ],
+    "a": 1,
+    "e": "Las propiedades dependen también del acomodo y de cómo se unen los átomos, no solo de cuáles son."
+   }
+  },
+  {
+   "id": "2-fisica-09",
+   "materia": "Física",
+   "titulo": "Magnitudes y unidades del SI",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 144,
+   "explicacion": "Una magnitud física es algo que se puede medir, como la masa, el tiempo o la temperatura. Medir es comparar contra una unidad acordada. Por eso un resultado siempre lleva número y unidad: decir \"mide 5\" no dice nada.\n\nEl Sistema Internacional tiene siete unidades básicas: metro (longitud), kilogramo (masa), segundo (tiempo), ampere (corriente eléctrica), kelvin (temperatura), mol (cantidad de sustancia) y candela (intensidad luminosa).\n\nLas demás son derivadas, porque se forman combinando las básicas. La velocidad usa metro entre segundo; la fuerza usa el newton, que es kg × m/s²; la energía usa el joule. Para convertir, multiplica por equivalencias. Usar el mismo sistema permite que personas de cualquier país entiendan y repitan un experimento.",
+   "ejemplo": "Un letrero dice 72 km/h y lo quieres en m/s. Un kilómetro son 1,000 m y una hora son 3,600 s. Entonces 72 × 1,000 ÷ 3,600 = 20 m/s. En cada segundo el coche avanza 20 metros, casi el largo de dos autobuses.",
+   "reto": {
+    "q": "¿Cuál de estas es una unidad derivada del SI?",
+    "o": [
+     "El newton",
+     "El kelvin",
+     "El segundo",
+     "La candela"
+    ],
+    "a": 0,
+    "e": "El newton combina kilogramo, metro y segundo. Las otras tres son unidades básicas."
+   }
+  },
+  {
+   "id": "2-fisica-10",
+   "materia": "Física",
+   "titulo": "Ciencia y tecnología que cambiaron el mundo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 152,
+   "explicacion": "La ciencia se construye entre muchas personas y en muchos países. México ha dado aportes importantes. Guillermo González Camarena patentó en 1940 un sistema de televisión a color. Luis Ernesto Miramontes sintetizó en 1951 la noretisterona, una sustancia que se usó en algunas de las primeras pastillas anticonceptivas. Manuel Sandoval Vallarta investigó los rayos cósmicos.\n\nEn otros países, Michael Faraday mostró en 1831 que un imán en movimiento puede producir corriente eléctrica, base de las plantas que generan luz. Marie Curie abrió el estudio de la radiactividad, que hoy también se usa en hospitales.\n\nCada avance cambia la vida diaria, y no siempre solo para bien. Por eso conviene preguntarse a quién beneficia, qué riesgos trae y cómo usarlo con responsabilidad.",
+   "ejemplo": "En 1974, el químico mexicano Mario Molina y Sherwood Rowland advirtieron que los gases CFC de aerosoles y refrigeradores dañaban la capa de ozono. En 1987 se firmó el Protocolo de Montreal para dejar de usarlos. Molina recibió el Premio Nobel de Química en 1995. La ciencia ayudó a tomar una decisión mundial.",
+   "reto": {
+    "q": "¿Qué efecto de los CFC estudió Mario Molina?",
+    "o": [
+     "La contaminación de los ríos",
+     "El aumento de los sismos",
+     "El daño a la capa de ozono",
+     "La pérdida de color en las telas"
+    ],
+    "a": 2,
+    "e": "Molina y Rowland explicaron que esos gases liberan cloro en lo alto de la atmósfera y destruyen el ozono."
+   }
+  },
+  {
+   "id": "2-fisica-11",
+   "materia": "Física",
+   "titulo": "Leyes de Kepler",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 163,
+   "explicacion": "Johannes Kepler usó años de observaciones de Tycho Brahe para describir cómo se mueven los planetas. Lo resumió en tres leyes.\n\nPrimera: las órbitas son elipses, como círculos un poco aplastados, y el Sol está en uno de los focos, no en el centro. Segunda: la línea que une al planeta con el Sol cubre áreas iguales en tiempos iguales. En la práctica, el planeta va más rápido cuando está cerca del Sol y más lento cuando está lejos.\n\nTercera: los planetas más lejanos tardan más en dar la vuelta, con una relación exacta. Si el tiempo T va en años y la distancia media a en unidades astronómicas, entonces T² = a³. Una unidad astronómica es la distancia media de la Tierra al Sol.",
+   "ejemplo": "Imagina un planeta a 4 unidades astronómicas del Sol. Según la tercera ley, T² = 4³ = 64, así que T = 8 años. Está 4 veces más lejos que la Tierra, pero tarda 8 veces más en dar una vuelta, no 4.",
+   "reto": {
+    "q": "Según la segunda ley, ¿cuándo se mueve más rápido un planeta?",
+    "o": [
+     "Cuando está más lejos del Sol",
+     "Cuando está más cerca del Sol",
+     "Siempre va igual de rápido",
+     "Cuando otro planeta le tapa el Sol"
+    ],
+    "a": 1,
+    "e": "Cerca del Sol la línea es corta, así que el planeta debe avanzar más para cubrir la misma área en el mismo tiempo."
+   }
+  },
+  {
+   "id": "2-fisica-12",
+   "materia": "Física",
+   "titulo": "Ley de la gravitación universal",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 167,
+   "explicacion": "Isaac Newton se dio cuenta de que la misma fuerza que hace caer una fruta mantiene a la Luna girando alrededor de la Tierra. Todos los cuerpos con masa se atraen.\n\nLa fuerza es F = G × m₁ × m₂ ÷ d². Crece si las masas son mayores y disminuye con el cuadrado de la distancia entre los centros: al doble de distancia, la fuerza es la cuarta parte. G es un número muy pequeño, por eso no sientes cómo te atrae tu mochila, pero sí cómo te atrae el planeta entero.\n\nLa Luna no se cae porque también avanza de lado; cae sin parar alrededor de la Tierra. No confundas masa y peso: la masa es la misma en todos lados, y el peso depende de la gravedad del lugar.",
+   "ejemplo": "Una persona tiene 50 kg de masa. En la Tierra pesa 50 × 9.8 = 490 N. En la Luna la gravedad es de 1.6 m/s², así que pesa 50 × 1.6 = 80 N. Su masa sigue siendo 50 kg, pero podría saltar mucho más alto.",
+   "reto": {
+    "q": "Si la distancia entre dos cuerpos se hace el triple, ¿qué pasa con su atracción?",
+    "o": [
+     "Baja a la tercera parte",
+     "Aumenta al triple",
+     "Se vuelve cero",
+     "Baja a la novena parte"
+    ],
+    "a": 3,
+    "e": "La fuerza se divide entre el cuadrado de la distancia: 3² = 9, así que queda 1/9."
+   }
+  },
+  {
+   "id": "2-fisica-13",
+   "materia": "Física",
+   "titulo": "El efecto invernadero",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 169,
+   "explicacion": "La luz del Sol atraviesa la atmósfera y calienta el suelo y el mar. La superficie caliente devuelve energía en forma de radiación infrarroja, que no vemos pero sentimos como calor. Algunos gases del aire absorben parte de esa radiación y la vuelven a emitir en todas direcciones, también hacia abajo. A eso se le llama efecto invernadero.\n\nEs natural y necesario. Sin él, la temperatura media del planeta sería de unos 18 °C bajo cero en lugar de unos 15 °C, y casi toda el agua estaría congelada.\n\nEl problema es que hemos aumentado esos gases, sobre todo el dióxido de carbono. Si la manta es más gruesa, el planeta guarda más calor. El efecto invernadero no es malo; lo dañino es reforzarlo demasiado rápido.",
+   "ejemplo": "Compara dos planetas. Mercurio es el más cercano al Sol, pero casi no tiene atmósfera y de noche se enfría muchísimo. Venus está más lejos y tiene una atmósfera muy gruesa de dióxido de carbono: su superficie ronda los 465 °C de día y de noche. El efecto invernadero hace la diferencia.",
+   "reto": {
+    "q": "¿Qué hacen los gases de efecto invernadero?",
+    "o": [
+     "Impiden que entre la luz del Sol",
+     "Producen calor al chocar con el ozono",
+     "Convierten el calor en oxígeno",
+     "Absorben y reemiten radiación infrarroja"
+    ],
+    "a": 3,
+    "e": "Dejan pasar casi toda la luz visible, pero atrapan parte del calor infrarrojo que sale de la superficie."
+   }
+  },
+  {
+   "id": "2-fisica-14",
+   "materia": "Física",
+   "titulo": "Aprovechar la energía del Sol",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 177,
+   "explicacion": "El Sol produce su energía al unir núcleos de hidrógeno para formar helio, un proceso llamado fusión nuclear. Una parte pequeña llega a la Tierra, y aun así es enorme.\n\nHay dos maneras comunes de usarla. Los paneles fotovoltaicos convierten la luz en electricidad con materiales semiconductores, como el silicio. Los calentadores solares usan el calor directamente: el agua pasa por tubos oscuros que absorben la radiación. También hay hornos solares que concentran la luz con superficies brillantes.\n\nVentajas: no quema nada al funcionar y México recibe mucho sol. Desventajas: de noche no produce y con nubes rinde menos, así que se necesitan baterías o conexión a la red. Para calcular la energía multiplica potencia por tiempo; si usas kilowatts y horas, sale en kilowatt-hora.",
+   "ejemplo": "Un panel de 400 W recibe el equivalente a 5 horas de buen sol al día. Energía: 0.4 kW × 5 h = 2 kWh. Con 4 paneles son 8 kWh diarios. Si en una casa se usan 6 kWh al día, alcanza y sobran 2 kWh.",
+   "reto": {
+    "q": "¿Cuánta energía producen 3 paneles de 500 W en 4 horas de buen sol?",
+    "o": [
+     "2 kWh",
+     "6 kWh",
+     "60 kWh",
+     "1.5 kWh"
+    ],
+    "a": 1,
+    "e": "Son 3 × 0.5 kW = 1.5 kW, y 1.5 × 4 h = 6 kWh."
+   }
+  },
+  {
+   "id": "2-fisica-15",
+   "materia": "Física",
+   "titulo": "Calor y cómo se transfiere",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 183,
+   "explicacion": "El calor es energía que pasa de un cuerpo caliente a uno frío. No es lo mismo que la temperatura, que indica qué tan agitadas están, en promedio, las partículas.\n\nSe transfiere de tres maneras. Por conducción, cuando las partículas chocan y se pasan la energía, como en una cuchara metida en sopa caliente. Por convección, cuando un líquido o un gas se mueve y lleva la energía consigo: lo caliente sube y lo frío baja. Por radiación, con ondas que no necesitan materia; así nos llega el calor del Sol.\n\nPara calcular el calor se usa Q = m × c × ΔT. La letra c es el calor específico: cuánta energía necesita 1 kg de esa sustancia para subir 1 °C. El del agua es alto, cerca de 4,186 J/(kg·°C).",
+   "ejemplo": "Quieres calentar 1 kg de agua, que es un litro, de 20 °C a 70 °C. El cambio de temperatura es 50 °C. Q = 1 × 4,186 × 50 = 209,300 J. Para 2 litros necesitas el doble. Por eso tapar la olla y no calentar de más ahorra gas.",
+   "reto": {
+    "q": "En una olla, el agua caliente del fondo sube y la fría baja. ¿Cómo se está transfiriendo el calor?",
+    "o": [
+     "Por conducción",
+     "Por radiación",
+     "Por convección",
+     "Por evaporación"
+    ],
+    "a": 2,
+    "e": "El propio líquido se mueve y lleva la energía de un lugar a otro: eso es convección."
+   }
+  },
+  {
+   "id": "2-fisica-16",
+   "materia": "Física",
+   "titulo": "Máquinas térmicas y motores",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 187,
+   "explicacion": "Una máquina térmica convierte parte del calor en movimiento. Toma calor de una fuente caliente, usa una parte para hacer trabajo y suelta el resto en un lugar más frío. Nunca aprovecha todo: es una ley de la naturaleza, no un defecto de fábrica.\n\nSu eficiencia es el trabajo útil entre el calor que recibió, por 100 para verlo en porcentaje.\n\nEn el motor de combustión interna, el combustible se quema dentro de los cilindros. Muchos trabajan en cuatro tiempos: admisión, entra aire con combustible; compresión, el pistón lo aprieta; expansión, la mezcla se quema y empuja el pistón; escape, salen los gases. El vaivén del pistón se convierte en giro de las ruedas. Los gases que salen contaminan, así que importa darle mantenimiento.",
+   "ejemplo": "Un motor recibe 1,000 J de calor y realiza 250 J de trabajo. Eficiencia: 250 ÷ 1,000 = 0.25, es decir 25 %. Los otros 750 J salen por el escape, el radiador y la fricción. Por eso el motor se siente tan caliente después de un viaje.",
+   "reto": {
+    "q": "Una máquina recibe 2,000 J de calor y hace 600 J de trabajo. ¿Cuál es su eficiencia?",
+    "o": [
+     "30 %",
+     "70 %",
+     "33 %",
+     "60 %"
+    ],
+    "a": 0,
+    "e": "600 ÷ 2,000 = 0.30, que es 30 %. El 70 % restante es el calor que no se aprovechó."
+   }
+  },
+  {
+   "id": "2-fisica-17",
+   "materia": "Física",
+   "titulo": "Fricción y fuerzas en equilibrio",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 190,
+   "explicacion": "Sobre casi todo actúan varias fuerzas a la vez. Para saber qué pasa, súmalas tomando en cuenta su dirección. Si la suma es cero, el objeto está en equilibrio: si estaba quieto, sigue quieto; si se movía, sigue en línea recta con la misma velocidad.\n\nLa fricción aparece cuando dos superficies se tocan y se opone a que una resbale sobre otra. La estática actúa mientras nada se mueve y va creciendo conforme empujas, hasta un límite. La cinética actúa cuando ya resbala y suele ser menor; por eso cuesta más arrancar un mueble que seguir moviéndolo.\n\nLa fricción estorba en los engranes, y se usa aceite para reducirla. Pero también la necesitas: sin ella no podrías caminar, frenar ni sostener un lápiz.",
+   "ejemplo": "Empujas una caja con 40 N y no se mueve. Está en equilibrio, así que la fricción estática vale 40 N en sentido contrario. En vertical también: si la caja pesa 100 N, el piso la empuja hacia arriba con 100 N. Todas las fuerzas suman cero.",
+   "reto": {
+    "q": "Mueves un baúl en línea recta a velocidad constante, empujando con 60 N en horizontal. ¿Cuánto vale la fricción?",
+    "o": [
+     "Más de 60 N, en sentido contrario",
+     "60 N, en sentido contrario",
+     "0 N, porque ya se mueve",
+     "30 N, en el mismo sentido"
+    ],
+    "a": 1,
+    "e": "La velocidad no cambia, así que las fuerzas se equilibran: la fricción debe valer 60 N y oponerse al movimiento."
+   }
+  },
+  {
+   "id": "2-fisica-18",
+   "materia": "Física",
+   "titulo": "Equilibrio térmico",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 195,
+   "explicacion": "Si juntas un cuerpo caliente con uno frío, el calor pasa del caliente al frío. El primero se enfría y el segundo se calienta hasta que los dos llegan a la misma temperatura. Entonces se dice que están en equilibrio térmico y ya no hay paso neto de calor.\n\nAsí funciona un termómetro: esperas un momento para que llegue al equilibrio con tu cuerpo, y luego lees su temperatura, que ya es la misma que la tuya.\n\nAl mezclar dos cantidades de la misma sustancia, sin que se pierda calor, la temperatura final es un promedio que toma en cuenta las masas: multiplica cada masa por su temperatura, suma y divide entre la masa total. La final siempre queda entre las dos iniciales.",
+   "ejemplo": "Mezclas 1 kg de agua a 80 °C con 1 kg a 20 °C. Final: (1 × 80 + 1 × 20) ÷ 2 = 50 °C. Si fueran 3 kg de la fría: (80 + 60) ÷ 4 = 35 °C. Hay más agua fría, así que el resultado se acerca más a los 20 °C.",
+   "reto": {
+    "q": "Mezclas 2 kg de agua a 30 °C con 1 kg a 60 °C, sin perder calor. ¿A qué temperatura quedan?",
+    "o": [
+     "40 °C",
+     "45 °C",
+     "50 °C",
+     "90 °C"
+    ],
+    "a": 0,
+    "e": "(2 × 30 + 1 × 60) ÷ 3 = 120 ÷ 3 = 40 °C. No es 45 °C porque hay más agua fría."
+   }
+  },
+  {
+   "id": "2-fisica-19",
+   "materia": "Física",
+   "titulo": "La historia de la idea del átomo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 198,
+   "explicacion": "¿Se puede partir la materia para siempre? En la Grecia antigua, Demócrito pensó que no: al final quedarían piezas mínimas, los átomos, palabra que significa \"sin división\". Aristóteles no estuvo de acuerdo y su idea de los elementos dominó durante siglos. Ninguno de los dos podía probarlo con experimentos.\n\nEn 1808 John Dalton volvió al átomo con datos de química. Propuso que cada elemento tiene su propio tipo de átomo y que los compuestos se forman al combinarlos en proporciones fijas y sencillas.\n\nLa prueba más convincente llegó a principios del siglo XX. En 1905 Albert Einstein explicó por qué los granitos flotando en agua se mueven sin parar: los golpean moléculas invisibles. Jean Perrin lo midió después y casi nadie volvió a dudar de los átomos.",
+   "ejemplo": "Echa una gota de colorante en un vaso de agua quieta y no la muevas. Poco a poco el color se reparte solo. Las moléculas del agua están en movimiento constante y empujan a las del colorante en todas direcciones. Si repites con agua caliente ocurre más rápido, porque se mueven más.",
+   "reto": {
+    "q": "¿Qué demostró que unos granitos flotando en agua se movieran sin parar?",
+    "o": [
+     "Que los granitos están vivos",
+     "Que el agua es una sola pieza sin huecos",
+     "Que los golpean moléculas en movimiento",
+     "Que la luz empuja al agua hacia abajo"
+    ],
+    "a": 2,
+    "e": "Einstein explicó ese movimiento por los choques con moléculas, y las mediciones de Perrin lo confirmaron."
+   }
+  },
+  {
+   "id": "2-fisica-20",
+   "materia": "Física",
+   "titulo": "Fenómenos meteorológicos extremos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 204,
+   "explicacion": "Huracanes, sequías, olas de calor y lluvias torrenciales son fenómenos extremos: se salen mucho de lo normal en un lugar.\n\nUn huracán es como una máquina que funciona con calor. Se forma sobre mar cálido, de unos 26 °C o más. El agua se evapora, sube, se enfría y se condensa en nubes; al condensarse libera calor, que hace subir más aire y mantiene el ciclo. La rotación de la Tierra ayuda a que gire. Al entrar a tierra se debilita, porque ya no recibe vapor del mar.\n\nUn planeta más caliente evapora más agua y el aire puede guardar más vapor, así que las lluvias fuertes tienden a ser más intensas. Para cuidarte, sigue los avisos de Protección Civil, ten lista una mochila de emergencia y llama al 911 si hay peligro.",
+   "ejemplo": "Durante una tormenta ves el rayo y oyes el trueno 6 segundos después. La luz llega casi al instante; el sonido viaja a unos 340 m/s. Distancia: 340 × 6 = 2,040 m, unos 2 km. Está cerca: entra a un edificio o a un coche cerrado y no te pongas bajo un árbol.",
+   "reto": {
+    "q": "¿Por qué un huracán pierde fuerza al entrar a tierra?",
+    "o": [
+     "La Tierra deja de girar en esa zona",
+     "El suelo enfría la luz del Sol",
+     "Las ciudades absorben todo su viento",
+     "Deja de recibir vapor del mar cálido"
+    ],
+    "a": 3,
+    "e": "Su energía viene del agua del mar que se evapora y luego se condensa. Sin ese vapor, el ciclo se apaga."
+   }
+  },
+  {
+   "id": "2-fisica-21",
+   "materia": "Física",
+   "titulo": "Fuentes de energía renovables y no renovables",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 208,
+   "explicacion": "La energía que usas en casa sale de alguna fuente. Las renovables se reponen de forma natural en poco tiempo: Sol, viento, agua en movimiento, calor del interior de la Tierra y biomasa. Las no renovables se acaban, porque la naturaleza tarda millones de años en formarlas o porque hay una cantidad fija.\n\nEntre las no renovables están los combustibles fósiles: carbón, petróleo y gas natural. El uranio de las plantas nucleares tampoco se renueva, pero no es fósil y no suelta dióxido de carbono al generar electricidad, aunque deja residuos que hay que guardar con mucho cuidado.\n\nTodas tienen costos: una presa cambia un río y un parque eólico ocupa terreno. Por eso conviene combinar fuentes y, sobre todo, gastar menos. La energía más limpia es la que no hace falta producir.",
+   "ejemplo": "Un foco viejo de 60 W y uno LED de 10 W alumbran parecido. Si los usas 5 horas diarias por 30 días son 150 horas. El viejo gasta 60 × 150 = 9,000 Wh, es decir 9 kWh. El LED gasta 1.5 kWh. Ahorras 7.5 kWh al mes con un solo cambio.",
+   "reto": {
+    "q": "¿Cuál de estas fuentes es no renovable, pero no es un combustible fósil?",
+    "o": [
+     "El gas natural",
+     "El uranio",
+     "El viento",
+     "El carbón"
+    ],
+    "a": 1,
+    "e": "El uranio se agota, pero no viene de restos de seres vivos. El gas y el carbón sí son fósiles, y el viento es renovable."
+   }
+  },
+  {
+   "id": "2-fisica-22",
+   "materia": "Física",
+   "titulo": "Gases de la combustión y contaminación",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 222,
+   "explicacion": "Al quemar algo, el combustible se combina con el oxígeno del aire y libera energía. Si hay suficiente oxígeno, los combustibles con carbono e hidrógeno producen sobre todo dióxido de carbono y vapor de agua.\n\nEl dióxido de carbono es el gas de efecto invernadero que más hemos aumentado. Hay otros: el metano, que sale de basureros, ganado y fugas de gas; el óxido nitroso, relacionado con fertilizantes; y gases industriales con flúor. El vapor de agua también retiene calor, pero su cantidad depende de la temperatura.\n\nSi falta oxígeno, la combustión es incompleta y aparecen hollín y monóxido de carbono, un gas tóxico que no se ve ni huele. Por eso nunca se prende un anafre ni una planta de luz dentro de un cuarto cerrado.",
+   "ejemplo": "Quemar un litro de gasolina produce alrededor de 2.3 kg de dióxido de carbono. Pesa más que la gasolina porque suma el oxígeno que tomó del aire. Un tanque de 40 litros produce 40 × 2.3 = 92 kg. Si compartes el coche entre cuatro, a cada persona le tocan 23 kg.",
+   "reto": {
+    "q": "¿Por qué es peligroso prender un anafre de carbón en un cuarto cerrado?",
+    "o": [
+     "Produce demasiado oxígeno",
+     "Enfría el aire de golpe",
+     "Convierte el aire en vapor de agua",
+     "Produce monóxido de carbono, un gas tóxico"
+    ],
+    "a": 3,
+    "e": "Con poco oxígeno la combustión es incompleta y suelta monóxido de carbono, que no se nota y puede matar."
+   }
+  },
+  {
+   "id": "2-fisica-23",
+   "materia": "Física",
+   "titulo": "Herramientas para explorar el Universo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 226,
+   "explicacion": "Casi todo lo que sabemos del espacio viene de la luz que nos llega. Los telescopios ópticos la juntan: los refractores usan lentes y los reflectores, espejos. Entre más grande sea la lente o el espejo, más luz reciben y mejor se ven los objetos débiles.\n\nPero el Universo también emite radiación que el ojo no ve. Los radiotelescopios captan ondas de radio con antenas enormes. En Puebla está el Gran Telescopio Milimétrico, con una antena de 50 metros. Otros aparatos detectan infrarrojo, ultravioleta o rayos X; muchos se ponen en el espacio porque la atmósfera bloquea parte de esa radiación.\n\nLas sondas viajan hasta los planetas para medir de cerca. Las Voyager, lanzadas en 1977, visitaron los planetas gigantes y ya salieron de la burbuja de viento solar que rodea al Sol.",
+   "ejemplo": "Próxima Centauri, la estrella más cercana al Sol, está a unos 4.2 años luz. Su luz tarda 4.2 años en llegar. La imagen que capta hoy un telescopio salió de la estrella hace más de cuatro años. Mirar lejos en el espacio es también mirar hacia el pasado.",
+   "reto": {
+    "q": "¿Por qué los telescopios de rayos X se colocan en el espacio?",
+    "o": [
+     "La atmósfera bloquea los rayos X",
+     "En el espacio hay más electricidad",
+     "En la Tierra pesan demasiado para girar",
+     "Los rayos X solo salen de los planetas"
+    ],
+    "a": 0,
+    "e": "El aire absorbe los rayos X que vienen del cosmos, así que hay que medirlos por encima de la atmósfera."
+   }
+  },
+  {
+   "id": "2-fisica-24",
+   "materia": "Física",
+   "titulo": "Imanes y campo magnético",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 233,
+   "explicacion": "Un imán atrae al hierro, al níquel y al cobalto, pero no a todos los metales: el cobre y el aluminio casi no reaccionan. Cada imán tiene dos polos, norte y sur. Polos iguales se rechazan y polos distintos se atraen.\n\nAlrededor del imán hay un campo magnético, la zona donde se siente su fuerza. Se dibuja con líneas que por fuera salen del norte y entran por el sur. Donde las líneas están más juntas, la fuerza es mayor; por eso los polos son la parte más intensa.\n\nLa Tierra también se comporta como un gran imán, gracias a los metales líquidos que se mueven en su núcleo externo. Por eso la brújula se orienta de norte a sur. Ese campo, además, desvía parte de las partículas que lanza el Sol.",
+   "ejemplo": "Pon un imán debajo de una hoja y espolvorea limadura de hierro encima. Los pedacitos se acomodan en curvas que van de un polo al otro: dibujan el campo magnético. En los extremos se amontonan más, porque ahí la fuerza es mayor. No acerques imanes potentes a tarjetas ni a marcapasos.",
+   "reto": {
+    "q": "Partes un imán de barra por la mitad. ¿Qué obtienes?",
+    "o": [
+     "Un polo norte y un polo sur separados",
+     "Dos pedazos de metal sin magnetismo",
+     "Dos imanes, cada uno con norte y sur",
+     "Un imán y un pedazo que ya no atrae"
+    ],
+    "a": 2,
+    "e": "Los polos no se pueden separar así: cada pedazo vuelve a tener su propio norte y su propio sur."
+   }
+  },
+  {
+   "id": "2-fisica-25",
+   "materia": "Física",
+   "titulo": "Materiales y para qué sirven",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 239,
+   "explicacion": "Cada objeto está hecho de un material elegido por sus propiedades. Los metales conducen bien el calor y la electricidad y se pueden doblar. Las cerámicas aguantan mucho calor, pero se rompen con un golpe. Los polímeros, como el plástico y el hule, son ligeros y aislantes. Los compuestos juntan dos o más, como el concreto reforzado con varilla.\n\nAl elegir, fíjate en algunas propiedades: dureza, que es resistir rayones; elasticidad, que es recuperar la forma; densidad, que es cuánta masa cabe en un volumen; y conductividad.\n\nTambién cuenta qué pasa después: si se puede reparar, reutilizar o reciclar. El mejor material no es el más caro, sino el que cumple la función, es seguro y deja menos daño.",
+   "ejemplo": "¿Por qué muchas bicicletas ligeras son de aluminio? Su densidad es de 2.7 g/cm³ y la del hierro es cercana a 7.9 g/cm³. Una pieza de 100 cm³ pesa 270 g si es de aluminio y 790 g si es de hierro. Además, el aluminio resiste mejor la humedad.",
+   "reto": {
+    "q": "¿Por qué un cable eléctrico lleva cobre por dentro y plástico por fuera?",
+    "o": [
+     "El plástico conduce y el cobre aísla",
+     "El cobre es ligero y el plástico es pesado",
+     "El cobre conduce y el plástico aísla",
+     "Los dos conducen, pero el plástico adorna"
+    ],
+    "a": 2,
+    "e": "El cobre deja pasar la corriente con facilidad y el plástico evita que llegue a tu mano o a otro cable."
+   }
+  },
+  {
+   "id": "2-fisica-26",
+   "materia": "Física",
+   "titulo": "Medir en la comunidad",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 245,
+   "explicacion": "Mucho antes del metro, la gente ya medía con lo que tenía a la mano. La cuarta es la distancia entre el pulgar y el meñique con la mano abierta. El codo, el pie y el paso también vienen del cuerpo. En pueblos y mercados aún se vende por puño, manojo, costal o lata, y varias culturas de México crearon sus propias medidas para comerciar.\n\nEstas unidades son prácticas, pero tienen un problema: no todas las manos ni todos los costales son iguales. Si dos personas miden la misma mesa con su mano, obtienen números distintos.\n\nPara ponerse de acuerdo se usan unidades fijas, como el metro, el litro y el kilogramo. Puedes seguir usando las tradicionales si buscas su equivalencia: mide tu cuarta una vez con regla y tendrás un instrumento siempre contigo.",
+   "ejemplo": "La cuarta de Lupe mide 18 cm y la de su abuelo 22 cm. Los dos quieren 7 cuartas de listón. A Lupe le tocan 7 × 18 = 126 cm y a su abuelo 7 × 22 = 154 cm. Hay 28 cm de diferencia. Si piden 1.30 m, nadie se confunde.",
+   "reto": {
+    "q": "Una mesa mide 8 cuartas de 20 cm. ¿Cuántas cuartas contará alguien cuya cuarta mide 16 cm?",
+    "o": [
+     "10",
+     "6.4",
+     "8",
+     "12"
+    ],
+    "a": 0,
+    "e": "La mesa mide 8 × 20 = 160 cm, y 160 ÷ 16 = 10. Con una mano más chica se cuentan más cuartas."
+   }
+  },
+  {
+   "id": "2-fisica-27",
+   "materia": "Física",
+   "titulo": "Medir bien y escribir números enormes",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 249,
+   "explicacion": "La metrología es la ciencia de medir. Cada instrumento sirve para algo: la cinta para longitudes, el vernier para piezas pequeñas, la balanza para masas, el cronómetro para tiempos. La marca más pequeña indica qué tan fino puede medir.\n\nNinguna medida es perfecta. Hay error por el instrumento, por la forma de leerlo o por el ambiente. Para reducirlo, revisa que empiece en cero, mira la escala de frente y repite varias veces para sacar un promedio.\n\nLos números muy grandes o muy pequeños se escriben en notación científica: un número desde 1 hasta menos de 10, por una potencia de 10. Mueve el punto y cuenta los lugares. Si el número original es menor que 1, el exponente es negativo. El orden de magnitud es la potencia de 10 más cercana.",
+   "ejemplo": "La distancia media de la Tierra al Sol es de unos 150,000,000 km. Mueves el punto 8 lugares y queda 1.5 × 10⁸ km. Un grosor de 0.00005 m se escribe 5 × 10⁻⁵ m, porque moviste el punto 5 lugares hacia el otro lado.",
+   "reto": {
+    "q": "¿Cómo se escribe 0.00032 en notación científica?",
+    "o": [
+     "3.2 × 10⁴",
+     "3.2 × 10⁻³",
+     "3.2 × 10⁻⁵",
+     "3.2 × 10⁻⁴"
+    ],
+    "a": 3,
+    "e": "El punto se mueve 4 lugares hasta quedar en 3.2, y como el número es menor que 1, el exponente es −4."
+   }
+  },
+  {
+   "id": "2-fisica-28",
+   "materia": "Física",
+   "titulo": "Mitigar y adaptarse al cambio climático",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 257,
+   "explicacion": "Frente al cambio climático hay dos tipos de acciones, y hacen falta las dos.\n\nMitigar es atacar la causa: emitir menos gases de efecto invernadero o retirar parte de ellos. Cuentan usar transporte público o bicicleta, ahorrar electricidad, desperdiciar menos comida, cambiar a energías limpias y cuidar los bosques.\n\nAdaptarse es prepararse para los efectos que ya ocurren: alertas contra inundaciones, captación de agua de lluvia, sombra en las calles, cultivos que resistan la sequía. No quita la causa, pero protege a la gente.\n\nHay acciones que hacen las dos cosas. Un árbol en la banqueta absorbe dióxido de carbono y además refresca la calle. Lo que haces cuenta, y cuenta más si se organiza la escuela, la colonia o el municipio. Empieza por ver qué problema tiene tu comunidad.",
+   "ejemplo": "Una escuela sufre calor y falta de agua. Instala un techo que junta lluvia: con 100 m² de techo y 10 mm de lluvia se captan hasta 1,000 litros. Eso es adaptación. También cambia sus focos por LED para gastar menos electricidad. Eso es mitigación.",
+   "reto": {
+    "q": "¿Cuál de estas acciones es de adaptación y no de mitigación?",
+    "o": [
+     "Ir a la escuela en bicicleta",
+     "Poner una alarma contra inundaciones",
+     "Cambiar una planta de carbón por paneles solares",
+     "Reducir el desperdicio de comida"
+    ],
+    "a": 1,
+    "e": "La alarma protege de un efecto que ya ocurre, pero no reduce emisiones. Las otras tres sí las reducen."
+   }
+  },
+  {
+   "id": "2-fisica-29",
+   "materia": "Física",
+   "titulo": "La Gran Explosión y el Universo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 261,
+   "explicacion": "La explicación más aceptada sobre el Universo dice que hace unos 13,800 millones de años todo estaba muy caliente y muy apretado, y desde entonces se ha ido expandiendo y enfriando. Se le llama Gran Explosión o Big Bang, aunque no fue un estallido en un lugar vacío: es el espacio mismo el que se estira.\n\nHay varias pruebas. Georges Lemaître y Edwin Hubble, en la década de 1920, mostraron que las galaxias lejanas se alejan, y más rápido las que están más lejos. En 1965 se dio a conocer una radiación muy débil que llega de todas partes, resto de aquella época caliente. Y hay mucho hidrógeno y helio, como predice la teoría.\n\nCon el tiempo, la gravedad juntó el gas en estrellas y galaxias. El Sistema Solar se formó hace unos 4,600 millones de años.",
+   "ejemplo": "Dibuja puntos en un globo e ínflalo un poco. Al seguir inflando, cada punto se aleja de los demás, y los más separados se alejan más rápido entre sí. Ninguno es el centro. Los puntos son como galaxias y la superficie del globo es como el espacio que se estira.",
+   "reto": {
+    "q": "¿Qué observación apoya que el Universo se expande?",
+    "o": [
+     "Las galaxias lejanas se alejan de nosotros",
+     "El Sol sale todos los días por el este",
+     "La Luna siempre muestra la misma cara",
+     "Las estrellas parecen titilar de noche"
+    ],
+    "a": 0,
+    "e": "Si el espacio se estira, las galaxias se separan. Eso se observó en la década de 1920 y se sigue midiendo."
+   }
+  },
+  {
+   "id": "2-fisica-30",
+   "materia": "Física",
+   "titulo": "Resolver problemas con el método científico",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 265,
+   "explicacion": "La física nació de preguntas comunes: ¿por qué se cae esto?, ¿por qué no enciende aquello? Para responderlas no basta con opinar; hay que buscar evidencia.\n\nUn camino útil es este: observa y describe el problema, haz una pregunta concreta, propón una hipótesis que se pueda poner a prueba, experimenta, analiza los datos y saca una conclusión. Si la hipótesis falla, no perdiste el tiempo: ya sabes algo nuevo y propones otra. No es una receta rígida; muchas veces regresas a un paso anterior.\n\nEn el experimento cambia una sola cosa a la vez, la variable, y deja lo demás igual. Si cambias dos, no sabrás cuál causó el resultado. Comparte lo que hiciste para que alguien más pueda repetirlo.",
+   "ejemplo": "Tu linterna no enciende. Hipótesis 1: las pilas se acabaron. Las pruebas en otra linterna y sí funcionan, así que descartas esa idea. Hipótesis 2: el foco está fundido. Cambias solo el foco y enciende. Conclusión: era el foco, y lo sabes porque cambiaste una cosa a la vez.",
+   "reto": {
+    "q": "Quieres saber si el agua salada se congela más lento que la dulce. ¿Cuál es la mejor prueba?",
+    "o": [
+     "Poner la salada en un vaso grande y la dulce en uno chico",
+     "Meter la salada al congelador y dejar la dulce en la mesa",
+     "Usar vasos iguales con igual cantidad de agua y cambiar solo la sal",
+     "Preguntar a varias personas cuál creen que gana"
+    ],
+    "a": 2,
+    "e": "Si lo único distinto es la sal, la diferencia de tiempo se puede atribuir a ella."
+   }
+  },
+  {
+   "id": "2-fisica-31",
+   "materia": "Física",
+   "titulo": "Modelos atómicos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 270,
+   "explicacion": "Un modelo es una representación que ayuda a explicar algo que no podemos ver directo. El del átomo fue cambiando cuando aparecieron nuevas pruebas.\n\nDalton, en 1808, lo imaginó como una esfera que no se divide. En 1897 J. J. Thomson descubrió el electrón, con carga negativa, y pensó en una esfera positiva con electrones incrustados. En 1911 Ernest Rutherford propuso que casi toda la masa está en un núcleo pequeñísimo y positivo. En 1913 Niels Bohr colocó a los electrones en niveles de energía fijos. Hoy se habla de nubes: zonas donde es más probable encontrarlos.\n\nEl núcleo tiene protones, positivos, y neutrones, sin carga. Un átomo neutro tiene igual número de protones que de electrones, y el número de protones dice qué elemento es.",
+   "ejemplo": "El núcleo es unas 100,000 veces más pequeño que el átomo. Si el átomo fuera tan grande como una cancha de 100 m, el núcleo mediría 100 ÷ 100,000 = 0.001 m, o sea 1 mm: un granito de arena en medio. Casi todo lo demás es espacio vacío.",
+   "reto": {
+    "q": "Rutherford lanzó partículas contra una lámina de oro y casi todas la atravesaron sin desviarse. ¿Qué indicó eso?",
+    "o": [
+     "Que el oro no está hecho de átomos",
+     "Que el átomo es casi todo espacio vacío",
+     "Que los electrones pesan más que el núcleo",
+     "Que el átomo es una esfera maciza"
+    ],
+    "a": 1,
+    "e": "Pasaron porque casi no había con qué chocar. Las pocas que rebotaron dieron con el núcleo, pequeño y con casi toda la masa."
+   }
+  },
+  {
+   "id": "2-fisica-32",
+   "materia": "Física",
+   "titulo": "Partículas y estados de la materia",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 274,
+   "explicacion": "El modelo de partículas dice que todo está hecho de piezas muy pequeñas que se mueven sin parar, con espacios vacíos entre ellas y fuerzas que las atraen. A mayor temperatura, más se agitan.\n\nEn un sólido están juntas y ordenadas y solo vibran en su lugar; por eso conserva forma y volumen. En un líquido siguen cerca, pero resbalan unas sobre otras; mantiene su volumen y toma la forma del recipiente. En un gas están muy separadas y se mueven libremente; llena todo el espacio y se puede comprimir.\n\nAl calentar o enfriar cambia el estado: fusión, de sólido a líquido; evaporación, de líquido a gas; condensación, de gas a líquido; solidificación, de líquido a sólido. Las partículas son las mismas; cambian su movimiento y su distancia.",
+   "ejemplo": "Tapa con el dedo la punta de una jeringa sin aguja llena de aire y empuja el émbolo: se comprime. Ahora llénala de agua y repite: casi no se mueve. En el aire hay mucho espacio entre partículas; en el agua ya están juntas y no se pueden acercar mucho más.",
+   "reto": {
+    "q": "Se calienta un gas dentro de un recipiente cerrado y rígido. ¿Qué pasa?",
+    "o": [
+     "Sus partículas se hacen más grandes",
+     "Aumenta el número de partículas",
+     "Sus partículas se ordenan y quedan quietas",
+     "Sus partículas van más rápido y sube la presión"
+    ],
+    "a": 3,
+    "e": "Con más temperatura se mueven más rápido y golpean más las paredes. La cantidad y el tamaño de las partículas no cambian."
+   }
+  },
+  {
+   "id": "2-fisica-33",
+   "materia": "Física",
+   "titulo": "Fuerza, velocidad y aceleración",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 279,
+   "explicacion": "Una fuerza es un empujón o un jalón. Puede poner algo en movimiento, frenarlo, desviarlo o deformarlo. Se mide en newtons (N) y se dibuja con una flecha, porque importan su tamaño y su dirección.\n\nSi actúan varias, calcula la fuerza neta. Las que van en el mismo sentido se suman; las contrarias se restan. Lo que queda es lo que cambia el movimiento.\n\nLa rapidez solo dice qué tan aprisa vas. La velocidad agrega hacia dónde. Por eso, dar una vuelta a 30 km/h es cambiar de velocidad, aunque el velocímetro no se mueva. La aceleración es el cambio de velocidad entre el tiempo: a = (vf − vi) ÷ t. Si hay fuerza neta, hay aceleración; si la fuerza neta es cero, la velocidad no cambia.",
+   "ejemplo": "Dos personas jalan una cuerda: una con 30 N a la derecha y otra con 12 N a la izquierda. Fuerza neta: 30 − 12 = 18 N a la derecha, y hacia allá acelera. Aparte, una moto pasa de 0 a 12 m/s en 4 s: su aceleración es 12 ÷ 4 = 3 m/s².",
+   "reto": {
+    "q": "Un auto pasa de 20 m/s a 8 m/s en 3 segundos. ¿Cuál es su aceleración?",
+    "o": [
+     "4 m/s²",
+     "−12 m/s²",
+     "−36 m/s²",
+     "−4 m/s²"
+    ],
+    "a": 3,
+    "e": "(8 − 20) ÷ 3 = −12 ÷ 3 = −4 m/s². El signo negativo indica que va frenando."
+   }
+  },
+  {
+   "id": "2-fisica-34",
+   "materia": "Física",
+   "titulo": "Las tres leyes de Newton",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 287,
+   "explicacion": "Isaac Newton publicó en 1687 tres leyes que explican el movimiento.\n\nPrimera, la inercia: un objeto quieto sigue quieto y uno en movimiento sigue en línea recta con la misma velocidad, a menos que una fuerza neta lo cambie. Por eso te vas hacia adelante cuando el camión frena, y por eso existe el cinturón de seguridad.\n\nSegunda: la fuerza neta es igual a la masa por la aceleración, F = m × a. Con la misma fuerza, algo con más masa acelera menos.\n\nTercera, acción y reacción: si empujas algo, ese algo te empuja con la misma fuerza en sentido contrario. Las dos fuerzas no se anulan, porque actúan sobre cuerpos distintos. Al caminar empujas el piso hacia atrás y el piso te empuja hacia adelante.",
+   "ejemplo": "Empujas un carrito de 20 kg con una fuerza neta de 60 N. Aceleración: a = F ÷ m = 60 ÷ 20 = 3 m/s². Si le subes otros 20 kg y empujas igual, a = 60 ÷ 40 = 1.5 m/s². Con el doble de masa, acelera la mitad.",
+   "reto": {
+    "q": "Con patines puestos, empujas una pared con 80 N y te vas hacia atrás. ¿Por qué?",
+    "o": [
+     "La pared absorbe tu fuerza y luego la suelta",
+     "La pared te empuja con 80 N en sentido contrario",
+     "Tu fuerza rebota y regresa con la mitad",
+     "Los patines empujan a la pared con más fuerza"
+    ],
+    "a": 1,
+    "e": "Es la tercera ley: a tu empuje le corresponde otro de igual tamaño y sentido contrario, que actúa sobre ti."
+   }
+  },
+  {
+   "id": "2-fisica-35",
+   "materia": "Física",
+   "titulo": "Presión y principio de Pascal",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 291,
+   "explicacion": "La presión dice qué tan repartida está una fuerza: P = F ÷ A. Se mide en pascales (Pa), que son newtons sobre metro cuadrado. Con la misma fuerza, un área más chica da más presión; por eso un cuchillo afilado corta mejor y los zapatos anchos se hunden menos en la arena.\n\nDentro de un líquido, la presión aumenta con la profundidad: P = densidad × g × h. No depende de la forma del recipiente. Por eso te duelen los oídos al bajar en una alberca honda.\n\nEl principio de Pascal agrega algo más: si aprietas un líquido encerrado, el aumento de presión se transmite completo a todos sus puntos y en todas direcciones. En la prensa hidráulica, F₁ ÷ A₁ = F₂ ÷ A₂.",
+   "ejemplo": "Una persona pesa 600 N y la suela de sus dos zapatos cubre 0.03 m². Presión: 600 ÷ 0.03 = 20,000 Pa. En una alberca, a 2 m de profundidad, el agua agrega 1,000 × 9.8 × 2 = 19,600 Pa. Son casi iguales.",
+   "reto": {
+    "q": "Una caja pesa 200 N y su base mide 0.5 m². ¿Qué presión ejerce sobre el piso?",
+    "o": [
+     "100 Pa",
+     "250 Pa",
+     "400 Pa",
+     "4,000 Pa"
+    ],
+    "a": 2,
+    "e": "P = F ÷ A = 200 ÷ 0.5 = 400 Pa. Al dividir entre un número menor que 1, el resultado crece."
+   }
+  },
+  {
+   "id": "2-fisica-36",
+   "materia": "Física",
+   "titulo": "Densidad y principio de Arquímedes",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 295,
+   "explicacion": "La densidad es la masa entre el volumen: densidad = m ÷ V. Dice qué tan concentrada está la materia. La del agua es 1 g/cm³, igual a 1,000 kg/m³. No depende del tamaño: una astilla y un tronco de la misma madera tienen casi la misma densidad.\n\nEl principio de Arquímedes dice que todo objeto dentro de un líquido recibe un empuje hacia arriba, igual al peso del líquido que desplaza. Se calcula con la densidad del líquido × g × el volumen sumergido.\n\nSi el objeto es menos denso que el líquido, flota; si es más denso, se hunde; si son iguales, queda suspendido. Por eso el hielo flota y es más fácil flotar en el mar que en un río: el agua salada es más densa.",
+   "ejemplo": "Metes al agua una piedra de 1.3 kg y 500 cm³. Desplaza 500 cm³ de agua, que son 0.5 kg. Empuje: 0.5 × 9.8 = 4.9 N. La piedra pesa 1.3 × 9.8 = 12.74 N, más que el empuje, así que se hunde. Dentro del agua se siente como si pesara 7.84 N.",
+   "reto": {
+    "q": "Un objeto tiene 90 g de masa y 100 cm³ de volumen. ¿Qué hace en agua dulce?",
+    "o": [
+     "Flota, porque su densidad es 0.9 g/cm³",
+     "Se hunde, porque pesa 90 g",
+     "Se hunde, porque su densidad es 1.1 g/cm³",
+     "Queda suspendido, porque desplaza agua"
+    ],
+    "a": 0,
+    "e": "Su densidad es 90 ÷ 100 = 0.9 g/cm³, menor que la del agua, que es 1 g/cm³."
+   }
+  },
+  {
+   "id": "2-fisica-37",
+   "materia": "Física",
+   "titulo": "Carga, corriente, voltaje y resistencia",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 301,
+   "explicacion": "La materia tiene cargas positivas y negativas. Las iguales se rechazan y las distintas se atraen. Al frotar un globo en el pelo, pasan electrones de uno al otro y los dos quedan cargados.\n\nCuando las cargas se mueven por un cable hay corriente eléctrica, I, que se mide en amperes. Lo que las impulsa es el voltaje, V, en volts, que da la pila o el contacto. La resistencia, R, en ohms, mide cuánto se opone el material al paso de la corriente. Un metal tiene poca; el hule tiene muchísima.\n\nEn muchos conductores se cumple la ley de Ohm: V = I × R. Con más voltaje pasa más corriente; con más resistencia pasa menos. Para que circule, el circuito debe estar cerrado: el interruptor solo abre o cierra el camino.",
+   "ejemplo": "Conectas una pila de 9 V a una resistencia de 450 ohms. La corriente es I = V ÷ R = 9 ÷ 450 = 0.02 A, que son 20 miliamperes. Eso basta para encender un LED pequeño. Si pones una de 900 ohms, la corriente baja a la mitad: 10 miliamperes.",
+   "reto": {
+    "q": "Un aparato de 4 ohms se conecta a una batería de 12 V. ¿Qué corriente pasa?",
+    "o": [
+     "48 A",
+     "3 A",
+     "0.33 A",
+     "8 A"
+    ],
+    "a": 1,
+    "e": "I = V ÷ R = 12 ÷ 4 = 3 A."
+   }
+  },
+  {
+   "id": "2-fisica-38",
+   "materia": "Física",
+   "titulo": "Usar la electricidad con seguridad",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 308,
+   "explicacion": "La electricidad se convierte en lo que necesitas: luz en un foco, calor en una parrilla, movimiento en una licuadora y sonido en una bocina. La potencia, en watts, dice cuánta energía usa un aparato cada segundo, y se calcula con P = V × I.\n\nTambién puede lastimar o causar incendios. No conectes muchos aparatos potentes en el mismo contacto: los cables se calientan. No uses cables pelados ni toques aparatos con las manos mojadas. Los fusibles y las pastillas cortan la corriente cuando es demasiada. Si una pastilla se bota, pide a una persona adulta que busque la causa antes de subirla.\n\nSi alguien recibe una descarga, no lo toques mientras siga en contacto, porque la corriente pasaría por ti. Baja el interruptor general, avisa a una persona adulta y llama al 911.",
+   "ejemplo": "En un multicontacto que aguanta 15 A conectas un calentador de 1,500 W y una plancha de 1,200 W. Potencia total: 2,700 W. En México el contacto da unos 127 V, así que I = 2,700 ÷ 127 ≈ 21 A. Se pasa del límite y el cable se puede quemar. Usa un solo aparato a la vez y conéctalo directo al contacto de la pared.",
+   "reto": {
+    "q": "Alguien recibe una descarga y sigue pegado al cable. ¿Qué haces primero?",
+    "o": [
+     "Cortar la corriente sin tocar a la persona",
+     "Jalarla de la mano lo más rápido que puedas",
+     "Echarle agua para que se enfríe el cable",
+     "Darle algo de tomar mientras llega ayuda"
+    ],
+    "a": 0,
+    "e": "Si la tocas, la corriente puede pasar por ti. Primero se corta la electricidad y enseguida se llama al 911."
+   }
+  },
+  {
+   "id": "2-fisica-39",
+   "materia": "Física",
+   "titulo": "Cuando electricidad e imanes se juntan",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 317,
+   "explicacion": "Durante mucho tiempo se creyó que la electricidad y el magnetismo no tenían relación. En 1820 Hans Christian Oersted notó que una brújula se movía al pasar corriente por un cable cercano. La corriente crea un campo magnético a su alrededor.\n\nSi enrollas el cable alrededor de un clavo de hierro, formas un electroimán: atrae mientras hay corriente y casi se apaga cuando la cortas. Con más vueltas o más corriente es más fuerte. Con esta idea trabajan motores, timbres y grúas de chatarra.\n\nEn 1831 Michael Faraday encontró el camino inverso: si el campo magnético cambia dentro de una bobina, aparece corriente. Se llama inducción electromagnética. Los generadores de las plantas eléctricas la usan: algo hace girar imanes o bobinas y se produce electricidad.",
+   "ejemplo": "Un ventilador y un generador eólico son casi lo mismo al revés. En el ventilador entra corriente, el motor crea fuerzas magnéticas y las aspas giran. En el generador, el viento hace girar las aspas, el campo magnético cambia dentro de las bobinas y sale corriente. Uno gasta electricidad y el otro la produce.",
+   "reto": {
+    "q": "Dejas un imán quieto dentro de una bobina conectada a un foquito y no enciende. ¿Por qué?",
+    "o": [
+     "Porque los imanes solo funcionan de noche",
+     "Porque la bobina debe ser de plástico",
+     "Porque el campo magnético no está cambiando",
+     "Porque el foquito rechaza al polo norte"
+    ],
+    "a": 2,
+    "e": "La inducción necesita un campo que cambie. Si mueves el imán hacia adentro y hacia afuera, aparece corriente."
+   }
+  },
+  {
+   "id": "2-fisica-40",
+   "materia": "Física",
+   "titulo": "Ondas electromagnéticas y la luz",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 320,
+   "explicacion": "Un campo eléctrico que cambia produce uno magnético, y uno magnético que cambia produce uno eléctrico. Los dos se empujan y avanzan juntos: eso es una onda electromagnética. James Clerk Maxwell lo explicó en el siglo XIX y dedujo que la luz es una de ellas.\n\nNo necesitan materia para viajar. En el vacío todas van a unos 300,000 km/s. Se distinguen por su frecuencia. De menor a mayor: radio, microondas, infrarrojo, luz visible, ultravioleta, rayos X y rayos gamma. A mayor frecuencia, más energía; por eso los rayos X se usan con protección y conviene cuidarse del ultravioleta con sombra o bloqueador.\n\nLa luz visible es una franja pequeña. El rojo tiene la menor frecuencia y el violeta la mayor. La luz blanca es la mezcla de todos los colores.",
+   "ejemplo": "El Sol está a unos 150,000,000 km y la luz viaja a 300,000 km/s. Tiempo: 150,000,000 ÷ 300,000 = 500 segundos, que son 8 minutos con 20 segundos. La luz que ves ahora salió del Sol hace más de 8 minutos.",
+   "reto": {
+    "q": "¿Cuál de estas ondas tiene mayor frecuencia y energía?",
+    "o": [
+     "Las microondas",
+     "La luz roja",
+     "Las ondas de radio",
+     "Los rayos X"
+    ],
+    "a": 3,
+    "e": "En el espectro, los rayos X están después de la luz visible y del ultravioleta. Radio, microondas y luz roja tienen menor frecuencia."
+   }
+  }
+ ]
+}

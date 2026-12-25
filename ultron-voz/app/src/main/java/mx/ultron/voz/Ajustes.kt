@@ -190,6 +190,10 @@ object Ajustes {
     var cerebroCual: String
         get() = s("cerebro_cual", "normal")
         set(v) = put("cerebro_cual", v)
+    /** Quién contesta el chat con internet: "" = Automático, "gemini" o "nemotron" */
+    var cerebroNube: String
+        get() = s("cerebro_nube")
+        set(v) = put("cerebro_nube", v)
     /** El que escogiste con "Usar este". "" = todavía no escoges. */
     var cerebroUso: String
         get() = s("cerebro_uso")

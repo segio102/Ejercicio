@@ -1,0 +1,408 @@
+{
+ "grado": 2,
+ "slug": "matematicas",
+ "materia": "Matemáticas",
+ "campo": "Saberes y pensamiento científico",
+ "lecciones": [
+  {
+   "id": "2-matematicas-01",
+   "materia": "Matemáticas",
+   "titulo": "Cómo trazar polígonos regulares",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 14,
+   "explicacion": "Un polígono regular tiene todos sus lados iguales y todos sus ángulos iguales. Para trazarlo sin adivinar necesitas dos datos: cuántos lados tiene y cuánto miden sus ángulos.\n\nEl ángulo central es el que se forma en el centro al unirlo con dos vértices vecinos. Se calcula con 360° ÷ n, donde n es el número de lados. El ángulo interior, el que queda dentro de la figura en cada esquina, es 180° menos el ángulo central.\n\nCon compás y transportador hay un camino fácil: traza un círculo, marca el ángulo central una y otra vez desde el centro hasta dar la vuelta completa y une los puntos que quedaron sobre la circunferencia. Si conoces el lado, traza el primero, mide el ángulo interior en su extremo y repite.",
+   "ejemplo": "Quieres un pentágono regular. Ángulo central: 360° ÷ 5 = 72°. Ángulo interior: 180° − 72° = 108°. Dibuja un círculo, marca un radio, mide 72° cinco veces seguidas y une las cinco marcas. Para revisar, mide una esquina con el transportador: debe dar 108°.",
+   "reto": {
+    "q": "¿Cuánto mide cada ángulo interior de un decágono regular (10 lados)?",
+    "o": [
+     "36°",
+     "140°",
+     "144°",
+     "150°"
+    ],
+    "a": 2,
+    "e": "El ángulo central es 360° ÷ 10 = 36°, y el interior es 180° − 36° = 144°."
+   }
+  },
+  {
+   "id": "2-matematicas-02",
+   "materia": "Matemáticas",
+   "titulo": "Áreas escritas con álgebra",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 17,
+   "explicacion": "Cuando no conoces la medida de un lado, puedes llamarla x y escribir el área como una expresión. Un cuadrado de lado x tiene área x². Un rectángulo de lados x y 3 tiene área 3x. Al juntar piezas así aparecen expresiones de la forma ax² + bx + c.\n\nLa x² cuenta cuadrados grandes, la x cuenta tiras y el número solo cuenta cuadritos de una unidad. Para multiplicar (x + 3)(x + 2), multiplica cada parte del primer paréntesis por cada parte del segundo y suma los términos parecidos.\n\nSi además sabes cuánto vale el área, igualas la expresión con ese número y obtienes una ecuación cuadrática. Pasando todo a un lado queda ax² + bx + c = 0. Como x es una medida, solo te sirven los valores positivos.",
+   "ejemplo": "Un cartel mide x + 3 de largo y x + 2 de ancho, en decímetros. Su área es x² + 2x + 3x + 6 = x² + 5x + 6. Si el área es 20, entonces x² + 5x − 14 = 0. Con x = 2 se cumple: 4 + 10 − 14 = 0. El cartel mide 5 por 4.",
+   "reto": {
+    "q": "¿Qué expresión da el área de un rectángulo de lados x + 4 y x + 1?",
+    "o": [
+     "x² + 5x + 4",
+     "x² + 4x + 5",
+     "x² + 4",
+     "2x + 5"
+    ],
+    "a": 0,
+    "e": "Al multiplicar queda x² + x + 4x + 4, y al juntar las x resulta x² + 5x + 4."
+   }
+  },
+  {
+   "id": "2-matematicas-03",
+   "materia": "Matemáticas",
+   "titulo": "Leyes de los exponentes",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 22,
+   "explicacion": "Un exponente dice cuántas veces se multiplica la base por sí misma: 2³ = 2 × 2 × 2 = 8. De esa idea salen reglas que ahorran mucho trabajo, siempre que la base sea la misma.\n\nAl multiplicar, los exponentes se suman: x³ × x⁴ = x⁷. Al dividir, se restan: x⁹ ÷ x² = x⁷. Si una potencia se eleva a otra, se multiplican: (x³)² = x⁶. Cuando hay un producto dentro del paréntesis, el exponente de afuera llega a cada factor: (3x)² = 9x².\n\nDos casos especiales: cualquier número distinto de cero elevado a la 0 vale 1, y un exponente negativo significa dividir, por ejemplo 2⁻³ = 1/8. Los números que acompañan a las letras, llamados coeficientes, se multiplican o dividen como siempre.",
+   "ejemplo": "Simplifica (6x⁵ × 2x³) ÷ 4x². Primero multiplica: 6 × 2 = 12 y 5 + 3 = 8, queda 12x⁸. Luego divide: 12 ÷ 4 = 3 y 8 − 2 = 6. El resultado es 3x⁶. Prueba con x = 1: (6 × 2) ÷ 4 = 3, y 3x⁶ también da 3.",
+   "reto": {
+    "q": "¿Cuál es el resultado de (2x³)² × x?",
+    "o": [
+     "2x⁷",
+     "4x⁶",
+     "4x⁹",
+     "4x⁷"
+    ],
+    "a": 3,
+    "e": "(2x³)² = 4x⁶, porque el 2 también se eleva al cuadrado. Al multiplicar por x se suma 1 al exponente: 4x⁷."
+   }
+  },
+  {
+   "id": "2-matematicas-04",
+   "materia": "Matemáticas",
+   "titulo": "Desigualdades: cuando hay muchas respuestas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 27,
+   "explicacion": "Una ecuación dice que dos cosas valen lo mismo. Una desigualdad dice que una es mayor o menor que la otra, y usa los signos <, >, ≤ y ≥. Por eso casi siempre tiene muchas soluciones, no una sola.\n\nSe resuelve casi igual que una ecuación: sumas, restas, multiplicas o divides lo mismo en los dos lados hasta dejar sola a la x. Hay una regla que no debes olvidar: si multiplicas o divides los dos lados entre un número negativo, el signo se voltea.\n\n¿Por qué? Porque 2 < 5, pero −2 > −5. En la recta numérica, los negativos se ordenan al revés. Al final, prueba un número que cumpla tu respuesta para ver si de verdad funciona.",
+   "ejemplo": "Tienes 120 pesos y ahorras 45 cada semana. Quieres juntar al menos 390. Escribe 120 + 45s ≥ 390. Resta 120: 45s ≥ 270. Divide entre 45: s ≥ 6. Necesitas 6 semanas o más. Prueba: 120 + 45 × 6 = 390.",
+   "reto": {
+    "q": "¿Cuál es la solución de −2x + 3 > 11?",
+    "o": [
+     "x > −4",
+     "x < −4",
+     "x > 4",
+     "x < 7"
+    ],
+    "a": 1,
+    "e": "Al restar 3 queda −2x > 8. Al dividir entre −2 el signo se voltea y queda x < −4."
+   }
+  },
+  {
+   "id": "2-matematicas-05",
+   "materia": "Matemáticas",
+   "titulo": "Sistemas 2×2 por reducción",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 34,
+   "explicacion": "Un sistema de dos ecuaciones con dos incógnitas pide un par de valores, uno para x y otro para y, que cumplan las dos ecuaciones al mismo tiempo.\n\nEl método de reducción, también llamado de suma y resta, elimina una letra. Acomodas las ecuaciones una debajo de la otra y buscas que una incógnita tenga el mismo número en las dos. Si los signos son contrarios, sumas; si son iguales, restas. Si los números no coinciden, multiplica antes una ecuación completa por lo que haga falta.\n\nQueda una ecuación con una sola letra. La resuelves, metes ese valor en cualquiera de las originales y sacas la otra. Por último, comprueba el par en las dos ecuaciones, no solo en una.",
+   "ejemplo": "Dos cuadernos y tres plumas cuestan 84 pesos; dos cuadernos y una pluma, 52. Las ecuaciones son 2c + 3p = 84 y 2c + p = 52. Al restar se van los cuadernos: 2p = 32, así que p = 16. Entonces 2c = 52 − 16 = 36 y c = 18.",
+   "reto": {
+    "q": "Resuelve por reducción: x + y = 14, x − y = 4. ¿Cuál es la solución?",
+    "o": [
+     "x = 5, y = 9",
+     "x = 9, y = 5",
+     "x = 10, y = 4",
+     "x = 18, y = −4"
+    ],
+    "a": 1,
+    "e": "Al sumar las ecuaciones queda 2x = 18, así que x = 9. Luego y = 14 − 9 = 5."
+   }
+  },
+  {
+   "id": "2-matematicas-06",
+   "materia": "Matemáticas",
+   "titulo": "Sistemas 2×2 por igualación",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 37,
+   "explicacion": "La igualación parte de una idea simple: si dos cosas son iguales a y, entonces son iguales entre sí.\n\nLos pasos son estos. Primero despeja la misma letra en las dos ecuaciones. Luego iguala las dos expresiones que obtuviste; así desaparece esa letra y te queda una ecuación normal. Resuélvela y usa el valor en cualquiera de los despejes para hallar la otra incógnita.\n\nEste método conviene mucho cuando las ecuaciones ya vienen despejadas, como y = 2x + 1. También se puede ver en una gráfica: cada ecuación es una recta, y la solución es el punto donde se cruzan. Si las rectas son paralelas y distintas no hay solución, porque nunca se tocan.",
+   "ejemplo": "Un taxi cobra 20 pesos de salida y 8 por kilómetro; otro cobra 35 de salida y 5 por kilómetro. ¿Cuándo cuestan igual? Iguala: 20 + 8k = 35 + 5k. Queda 3k = 15, k = 5. A los 5 kilómetros los dos cobran 60 pesos.",
+   "reto": {
+    "q": "¿En qué punto se cruzan y = 3x − 2 y y = x + 6?",
+    "o": [
+     "x = 2, y = 4",
+     "x = 4, y = 6",
+     "x = 2, y = 8",
+     "x = 4, y = 10"
+    ],
+    "a": 3,
+    "e": "Al igualar, 3x − 2 = x + 6 da 2x = 8 y x = 4. Entonces y = 4 + 6 = 10."
+   }
+  },
+  {
+   "id": "2-matematicas-07",
+   "materia": "Matemáticas",
+   "titulo": "Sistemas 2×2 por sustitución",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 39,
+   "explicacion": "Sustituir es cambiar una cosa por otra que vale lo mismo. En un sistema de ecuaciones, despejas una letra en una ecuación y metes esa expresión en el lugar de la letra en la otra.\n\nPor ejemplo, si y = x + 2 y además 3x + 2y = 19, cambia la y por (x + 2): 3x + 2(x + 2) = 19. Ahora solo hay x. Al resolver queda 5x + 4 = 19 y x = 3. Regresas al despeje y obtienes y = 5.\n\nUsa siempre paréntesis al sustituir, porque el número de afuera multiplica a todo lo que entra. Este método es cómodo cuando una letra ya está sola o tiene coeficiente 1. Los tres métodos dan el mismo resultado; elige el que te deje menos cuentas.",
+   "ejemplo": "A una obra entraron 50 personas y se juntaron 1,550 pesos. El boleto de adulto costó 40 y el infantil 25. Como a = 50 − n, sustituyes: 40(50 − n) + 25n = 1,550. Queda 2,000 − 15n = 1,550, así que n = 30 y a = 20.",
+   "reto": {
+    "q": "Si x = 2y y x + 3y = 20, ¿cuánto valen x y y?",
+    "o": [
+     "x = 8, y = 4",
+     "x = 4, y = 8",
+     "x = 10, y = 5",
+     "x = 14, y = 2"
+    ],
+    "a": 0,
+    "e": "Al sustituir x queda 2y + 3y = 20, así que y = 4 y x = 2 × 4 = 8."
+   }
+  },
+  {
+   "id": "2-matematicas-08",
+   "materia": "Matemáticas",
+   "titulo": "Proporcionalidad inversa",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 41,
+   "explicacion": "Dos cantidades son inversamente proporcionales cuando al multiplicar una por un número, la otra se divide entre ese mismo número. Si una se hace el doble, la otra baja a la mitad. Pasa, por ejemplo, con la velocidad y el tiempo de un mismo recorrido.\n\nLa pista para reconocerlas es que su producto siempre da lo mismo. Ese número se llama constante de proporcionalidad, k. Se escribe x × y = k, o también y = k/x.\n\nEn una tabla lo compruebas multiplicando cada pareja. En una gráfica no sale una recta, sino una curva llamada hipérbola que baja rápido al principio y luego más despacio, sin llegar a tocar los ejes. Cuidado: que una cantidad baje cuando la otra sube no basta; el producto debe ser constante.",
+   "ejemplo": "Seis llaves iguales llenan una cisterna en 4 horas. La constante es 6 × 4 = 24. Con 8 llaves tardan 24 ÷ 8 = 3 horas, y con 3 llaves tardan 24 ÷ 3 = 8 horas. La regla es t = 24/n, donde n es el número de llaves.",
+   "reto": {
+    "q": "Cinco personas pintan una barda en 12 días. Al mismo ritmo, ¿cuántos días tardan 4 personas?",
+    "o": [
+     "9.6",
+     "13",
+     "15",
+     "20"
+    ],
+    "a": 2,
+    "e": "La constante es 5 × 12 = 60. Con 4 personas son 60 ÷ 4 = 15 días; con menos gente se tarda más."
+   }
+  },
+  {
+   "id": "2-matematicas-09",
+   "materia": "Matemáticas",
+   "titulo": "Figuras a escala",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 47,
+   "explicacion": "Dibujar a escala es hacer una figura más grande o más chica sin deformarla. Los ángulos se quedan iguales y todos los lados se multiplican por el mismo número, llamado factor de escala.\n\nEn un plano, 1:50 significa que 1 cm del dibujo representa 50 cm reales. Para pasar de lo real al plano, divides; para pasar del plano a lo real, multiplicas. Pon antes las dos medidas en la misma unidad.\n\nUn triángulo se construye con compás si tienes sus tres lados, o con transportador si tienes ángulos y un lado. Para cuadriláteros y polígonos irregulares ayuda trazar una diagonal: parte la figura en triángulos, copias cada uno a escala y listo. Las diagonales y alturas también cambian con el mismo factor.",
+   "ejemplo": "Un cuarto rectangular mide 4 m por 3 m y lo quieres dibujar a escala 1:50. En centímetros son 400 y 300. Divide entre 50: el dibujo mide 8 cm por 6 cm. La diagonal real mide 5 m, así que en el plano debe medir 10 cm.",
+   "reto": {
+    "q": "Un terreno mide 35 m de largo. ¿Cuánto mide en un plano a escala 1:500?",
+    "o": [
+     "70 cm",
+     "17.5 cm",
+     "0.7 cm",
+     "7 cm"
+    ],
+    "a": 3,
+    "e": "35 m son 3,500 cm, y 3,500 ÷ 500 = 7 cm."
+   }
+  },
+  {
+   "id": "2-matematicas-10",
+   "materia": "Matemáticas",
+   "titulo": "Teselaciones: cubrir sin huecos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 52,
+   "explicacion": "Teselar es cubrir una superficie con figuras que se repiten, sin dejar huecos ni encimarlas. Lo ves en pisos, panales y algunos bordados.\n\nEl secreto está en los vértices: los ángulos que se juntan en un punto deben sumar exactamente 360°. Por eso, si usas un solo polígono regular, su ángulo interior tiene que dividir a 360 sin que sobre nada. Solo tres lo logran: el triángulo equilátero (60°), el cuadrado (90°) y el hexágono (120°).\n\nTambién puedes combinar polígonos o usar figuras irregulares. Cualquier triángulo y cualquier cuadrilátero sirven para teselar si los giras y acomodas bien. Para crear un diseño propio, recorta un pedazo de un lado de un cuadrado y pégalo en el lado contrario: la pieza sigue embonando.",
+   "ejemplo": "¿Se puede teselar solo con pentágonos regulares? Cada ángulo mide 108°. Tres juntos suman 324° y dejan un hueco de 36°; cuatro suman 432° y se enciman. No se puede. En cambio, dos octágonos y un cuadrado sí cierran: 135° + 135° + 90° = 360°.",
+   "reto": {
+    "q": "En un vértice se juntan dos dodecágonos regulares, cada uno con ángulo de 150°. ¿Qué polígono regular cierra el hueco?",
+    "o": [
+     "Un triángulo equilátero",
+     "Un cuadrado",
+     "Un hexágono",
+     "Un pentágono"
+    ],
+    "a": 0,
+    "e": "Los dos dodecágonos suman 300°. Faltan 60°, que es el ángulo del triángulo equilátero."
+   }
+  },
+  {
+   "id": "2-matematicas-11",
+   "materia": "Matemáticas",
+   "titulo": "Círculos que se cruzan con otras figuras",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 57,
+   "explicacion": "Muchas figuras se forman cuando un círculo se cruza con un cuadrado, un rectángulo o un triángulo. Para medirlas bastan dos fórmulas: la circunferencia mide π × diámetro y el área del círculo es π × r². Aquí usamos π = 3.14.\n\nSi solo aparece una parte del círculo, calcula el círculo completo y toma la fracción que se ve: la mitad para un semicírculo, un cuarto para una esquina de 90°.\n\nPara el área de una región sombreada, pregúntate si hay que sumar piezas o quitar una de otra. Para el perímetro, recorre con el dedo solo la orilla de la región: suma los arcos y los segmentos que tocas, y no cuentes las líneas que quedan por dentro.",
+   "ejemplo": "En cada esquina de un cuadrado de 10 cm de lado hay un cuarto de círculo de radio 5 cm. Los cuatro cuartos forman un círculo completo: 3.14 × 25 = 78.5 cm². El cuadrado tiene 100 cm². La región que queda en medio mide 100 − 78.5 = 21.5 cm².",
+   "reto": {
+    "q": "A una hoja de 8 cm por 4 cm se le recorta un semicírculo cuyo diámetro es el lado de 8 cm. ¿Qué área queda? Usa π = 3.14.",
+    "o": [
+     "25.12 cm²",
+     "6.88 cm²",
+     "19.44 cm²",
+     "57.12 cm²"
+    ],
+    "a": 1,
+    "e": "La hoja mide 32 cm². El semicírculo de radio 4 mide 3.14 × 16 ÷ 2 = 25.12 cm². Quedan 32 − 25.12 = 6.88 cm²."
+   }
+  },
+  {
+   "id": "2-matematicas-12",
+   "materia": "Matemáticas",
+   "titulo": "Conversión de unidades",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 62,
+   "explicacion": "El sistema métrico va de diez en diez. Del metro salen múltiplos, como el kilómetro (1,000 m), y submúltiplos, como el centímetro (0.01 m) y el milímetro (0.001 m). Con el litro y el gramo se usan los mismos prefijos: kilo es mil, centi es una centésima y mili es una milésima.\n\nPara pasar a una unidad más chica multiplicas, porque caben más. Para pasar a una más grande divides.\n\nEl sistema inglés no va de diez en diez, así que conviene saber sus equivalencias: 1 pulgada = 2.54 cm, 1 libra ≈ 0.454 kg, 1 milla ≈ 1.609 km y 1 galón de Estados Unidos ≈ 3.785 litros. Un pie tiene 12 pulgadas. Antes de comparar dos medidas, ponlas en la misma unidad.",
+   "ejemplo": "Una llave es de 3/4 de pulgada. En decimal es 0.75, y 0.75 × 2.54 = 1.905 cm, o sea 19.05 mm. Por eso una llave de 19 mm es casi del mismo tamaño. Un paquete de 4 libras pesa 4 × 0.454 = 1.816 kg, casi 2 kilos.",
+   "reto": {
+    "q": "Una pantalla mide 20 pulgadas de diagonal. ¿Cuántos centímetros son?",
+    "o": [
+     "7.87 cm",
+     "22.54 cm",
+     "50.8 cm",
+     "508 cm"
+    ],
+    "a": 2,
+    "e": "Cada pulgada son 2.54 cm, y 20 × 2.54 = 50.8 cm."
+   }
+  },
+  {
+   "id": "2-matematicas-13",
+   "materia": "Matemáticas",
+   "titulo": "Perímetro y área de figuras compuestas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 69,
+   "explicacion": "Una figura compuesta está hecha de figuras simples pegadas, como una casa dibujada con un rectángulo y un triángulo.\n\nPara el área tienes dos caminos. Uno es partir la figura en rectángulos, triángulos o semicírculos, calcular cada área y sumar. El otro es imaginar una figura grande completa y restar lo que le falta. Los dos dan lo mismo, así que puedes usar uno para comprobar el otro.\n\nEl perímetro es diferente: solo cuenta la orilla de afuera. Las líneas que dibujaste para partir la figura no se suman. Antes de empezar, busca las medidas que faltan; muchas veces salen restando otras que sí tienes. Recuerda que el perímetro va en centímetros o metros, y el área en unidades cuadradas.",
+   "ejemplo": "A un rectángulo de 10 m por 8 m le falta en una esquina un pedazo de 4 m por 3 m, y queda en forma de L. Área: 80 − 12 = 68 m². Perímetro: los dos cortes nuevos miden lo mismo que lo que se quitó, así que sigue siendo 36 m.",
+   "reto": {
+    "q": "Un jardín es un rectángulo de 12 m por 6 m con un semicírculo pegado en un lado de 6 m. ¿Cuál es su área? Usa π = 3.14.",
+    "o": [
+     "86.13 m²",
+     "100.26 m²",
+     "90.84 m²",
+     "128.52 m²"
+    ],
+    "a": 0,
+    "e": "El rectángulo mide 72 m². El semicírculo tiene radio 3: 3.14 × 9 ÷ 2 = 14.13 m². En total son 86.13 m²."
+   }
+  },
+  {
+   "id": "2-matematicas-14",
+   "materia": "Matemáticas",
+   "titulo": "Reunir, ordenar y comunicar datos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 80,
+   "explicacion": "Todo estudio empieza con una pregunta clara. Después decides a quién vas a preguntar: la población es el grupo completo que te interesa y la muestra es la parte que sí consultas. Una muestra variada, elegida al azar, representa mejor al grupo.\n\nLas respuestas pueden ser cualidades, como el color favorito, o cantidades, como la edad. Se ordenan en una tabla: la frecuencia dice cuántas veces salió cada respuesta y la frecuencia relativa la compara con el total, en fracción, decimal o porcentaje.\n\nPara comunicar, elige bien la gráfica. Las barras sirven para comparar categorías; la circular, para ver partes de un todo; el histograma, para cantidades agrupadas en intervalos. En la circular, cada ángulo es la frecuencia relativa por 360°. Pon título, unidades y fuente.",
+   "ejemplo": "Le preguntas a 40 estudiantes cómo llegan a la escuela: 18 caminan, 12 usan camión, 6 bicicleta y 4 coche. Porcentaje que camina: 18 ÷ 40 = 0.45, es decir 45 %. Los demás son 30 %, 15 % y 10 %. Suman 100 %, así que la tabla está completa.",
+   "reto": {
+    "q": "En una encuesta a 25 personas, 10 prefieren el futbol. ¿Qué ángulo le toca en una gráfica circular?",
+    "o": [
+     "40°",
+     "100°",
+     "144°",
+     "160°"
+    ],
+    "a": 2,
+    "e": "La frecuencia relativa es 10 ÷ 25 = 0.4, y 0.4 × 360° = 144°."
+   }
+  },
+  {
+   "id": "2-matematicas-15",
+   "materia": "Matemáticas",
+   "titulo": "Media, mediana y moda para decidir",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 86,
+   "explicacion": "Las medidas de tendencia central resumen muchos datos en un solo número. La media se obtiene sumando todo y dividiendo entre la cantidad de datos. La mediana es el valor de en medio cuando los ordenas de menor a mayor; si son dos los de en medio, se promedian. La moda es el que más se repite.\n\nNo siempre cuentan la misma historia. Un dato muy alto o muy bajo jala la media, pero casi no mueve la mediana. Por eso conviene la mediana cuando hay valores raros.\n\nLa moda es útil para decidir qué talla o sabor surtir más, y también sirve con datos que no son números. Antes de confiar en un promedio, mira los datos: puede ser un valor que nadie tuvo.",
+   "ejemplo": "Una cooperativa vendió 9, 8, 44, 9 y 10 tortas en cinco días. Media: 80 ÷ 5 = 16. Ordenados son 8, 9, 9, 10, 44, así que la mediana es 9 y la moda también. El día de 44 hubo festival. Para un día normal conviene preparar unas 9 o 10.",
+   "reto": {
+    "q": "Tus traslados duraron 12, 14, 15, 16 y 63 minutos; el último día hubo un choque. ¿Qué valor describe mejor un día normal?",
+    "o": [
+     "La media, 24 minutos",
+     "La mediana, 15 minutos",
+     "El valor mayor, 63 minutos",
+     "La resta del mayor y el menor, 51 minutos"
+    ],
+    "a": 1,
+    "e": "El 63 es un dato raro que sube la media a 24. La mediana casi no se afecta y se parece a los días comunes."
+   }
+  },
+  {
+   "id": "2-matematicas-16",
+   "materia": "Matemáticas",
+   "titulo": "Rango y desviación estándar",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 89,
+   "explicacion": "Dos grupos pueden tener el mismo promedio y ser muy distintos. Las medidas de dispersión dicen qué tan separados están los datos.\n\nEl rango es la más rápida: el dato mayor menos el menor. Solo mira los extremos, así que un valor raro la cambia mucho.\n\nLa desviación estándar toma en cuenta todos los datos y dice qué tanto se alejan, más o menos, de la media. Sus pasos: calcula la media; resta la media a cada dato; eleva al cuadrado cada resta; suma los cuadrados; divide entre el número de datos menos uno, que da la varianza; saca raíz cuadrada. Si sale chica, los datos están juntos y son parejos. Si sale grande, están dispersos. Vale 0 solo cuando todos son iguales.",
+   "ejemplo": "Datos: 4, 6 y 8 goles. La media es 6. Las restas son −2, 0 y 2; sus cuadrados son 4, 0 y 4, que suman 8. Divide entre 3 − 1 = 2: la varianza es 4. La raíz es 2, así que la desviación estándar es 2 goles. El rango es 8 − 4 = 4.",
+   "reto": {
+    "q": "¿Cuál es la desviación estándar de 10, 13 y 16? Divide entre el número de datos menos uno.",
+    "o": [
+     "6",
+     "9",
+     "13",
+     "3"
+    ],
+    "a": 3,
+    "e": "La media es 13 y los cuadrados son 9, 0 y 9, que suman 18. La varianza es 18 ÷ 2 = 9 y su raíz es 3."
+   }
+  },
+  {
+   "id": "2-matematicas-17",
+   "materia": "Matemáticas",
+   "titulo": "Leer la tendencia y la variación",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 92,
+   "explicacion": "Los datos cambian, y lo interesante es saber cómo. Para describirlos junta dos miradas: un valor que los represente, como la media o la mediana, y una medida de cuánto varían, como el rango o la desviación estándar.\n\nSi todos son iguales no hay variación. Si están cerca del centro, la variación es poca y puedes predecir con más confianza. Si están regados, el promedio dice poco por sí solo.\n\nCuando los datos van en el tiempo, busca la dirección general: suben, bajan o se mantienen. Una subida o bajada suelta no cambia la tendencia; hay que ver el conjunto. Y ten cuidado: que algo haya subido hasta hoy no garantiza que seguirá igual. Una gráfica de líneas ayuda mucho a verlo.",
+   "ejemplo": "Dos rutas de camión tardan 20 minutos en promedio. Ruta A: 19, 20, 21, 20 y 20, con rango 2. Ruta B: 10, 30, 15, 25 y 20, con rango 20. Si tienes examen a primera hora te conviene la A: varía poco y casi siempre llega a tiempo.",
+   "reto": {
+    "q": "Una biblioteca prestó 40, 46, 44, 51 y 55 libros en cinco semanas. ¿Qué describe mejor los datos?",
+    "o": [
+     "Bajan desde la tercera semana",
+     "No cambian, porque se parecen entre sí",
+     "Suben en general, con una baja pequeña",
+     "No tienen tendencia, porque una semana bajó"
+    ],
+    "a": 2,
+    "e": "De 40 a 55 la dirección general es hacia arriba. La baja de 46 a 44 es una variación pequeña que no cambia la tendencia."
+   }
+  },
+  {
+   "id": "2-matematicas-18",
+   "materia": "Matemáticas",
+   "titulo": "Probabilidad clásica y frecuencial",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 98,
+   "explicacion": "Un experimento es aleatorio cuando no puedes saber el resultado antes de hacerlo, como lanzar una moneda o un dado.\n\nLa probabilidad clásica se calcula sin hacer el experimento: divides los resultados que te sirven entre todos los posibles. Solo funciona si todos tienen la misma oportunidad de salir. La probabilidad frecuencial sí necesita hacer pruebas: divides las veces que ocurrió algo entre el total de intentos.\n\nCon pocos intentos las dos pueden ser muy distintas. Mientras más veces repites, la frecuencial suele acercarse a la clásica. Registra los resultados en una tabla con conteo y frecuencia relativa; así nada se te pierde. Ojo: el dado no tiene memoria, así que un número que no ha salido no está obligado a salir.",
+   "ejemplo": "Lanzas una moneda 50 veces y salen 28 águilas. Probabilidad frecuencial: 28 ÷ 50 = 0.56. Probabilidad clásica: un resultado favorable de dos posibles, 1 ÷ 2 = 0.5. No son iguales, pero están cerca. Con 1,000 lanzamientos lo esperable es que se parezcan todavía más.",
+   "reto": {
+    "q": "Lanzas un dado 60 veces y el 6 sale 15 veces. ¿Cuáles son las probabilidades del 6?",
+    "o": [
+     "Frecuencial 1/6 y clásica 1/4",
+     "Frecuencial 1/4 y clásica 1/6",
+     "Las dos valen 1/6",
+     "Frecuencial 15 y clásica 6"
+    ],
+    "a": 1,
+    "e": "La frecuencial sale de las pruebas: 15 ÷ 60 = 1/4. La clásica es un caso favorable de seis posibles: 1/6."
+   }
+  },
+  {
+   "id": "2-matematicas-19",
+   "materia": "Matemáticas",
+   "titulo": "Probabilidad en fracción, decimal y %",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 103,
+   "explicacion": "La probabilidad de un evento siempre está entre 0 y 1. Cero significa que es imposible y uno que es seguro. Si vale un medio, tiene la misma oportunidad de ocurrir que de no ocurrir.\n\nEl mismo valor se puede escribir de tres formas. Como fracción: casos favorables sobre casos totales. Como decimal: haces la división. Como porcentaje: multiplicas el decimal por 100. Así, 1/4, 0.25 y 25 % son lo mismo. Pasarlas a la misma forma ayuda a comparar dos juegos o dos riesgos.\n\nTambién sirve conocer el evento contrario, el complemento. Como entre los dos cubren todo, sus probabilidades suman 1. Si la probabilidad de ganar es 0.2, la de no ganar es 1 − 0.2 = 0.8.",
+   "ejemplo": "En una rifa hay 40 boletos y compraste 6. Tu probabilidad de ganar es 6/40 = 3/20. Al dividir queda 0.15, que es 15 %. La de no ganar es 1 − 0.15 = 0.85, o 85 %. Si compras 4 más tienes 10/40, que ya es 25 %.",
+   "reto": {
+    "q": "Una ruleta tiene 8 partes iguales y 3 son azules. ¿Cuál es la probabilidad de que caiga en azul?",
+    "o": [
+     "0.38, o 3.8 %",
+     "0.6, o 60 %",
+     "2.67, o 267 %",
+     "0.375, o 37.5 %"
+    ],
+    "a": 3,
+    "e": "Son 3 casos de 8 posibles: 3 ÷ 8 = 0.375, y por 100 da 37.5 %."
+   }
+  },
+  {
+   "id": "2-matematicas-20",
+   "materia": "Matemáticas",
+   "titulo": "Sucesiones cuadráticas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 106,
+   "explicacion": "En una sucesión lineal siempre sumas lo mismo: 3, 5, 7, 9. En una cuadrática lo que sumas va cambiando, pero con un orden. Por eso su regla lleva n², donde n es el lugar que ocupa cada término.\n\nPara reconocerla, resta cada término del siguiente y luego resta esas diferencias entre sí. Si las segundas diferencias son todas iguales y no son cero, es cuadrática.\n\nLa regla tiene la forma an² + bn + c, y el número a es la mitad de la segunda diferencia. Con a encontrado, prueba con los primeros términos para hallar lo que falta. Pasa mucho con figuras: un cuadrado formado con puntos necesita 1, 4, 9 y 16, es decir n² puntos. Siempre comprueba tu regla con varios lugares.",
+   "ejemplo": "Sucesión: 3, 8, 15, 24. Diferencias: 5, 7, 9. Segundas diferencias: 2, 2, así que a = 1 y la regla empieza con n². Al quitar 1, 4, 9 y 16 quedan 2, 4, 6 y 8, que es 2n. La regla es n² + 2n. El quinto término es 25 + 10 = 35.",
+   "reto": {
+    "q": "¿Qué regla genera la sucesión 5, 8, 13, 20?",
+    "o": [
+     "n² + 4",
+     "3n + 2",
+     "2n² + 3",
+     "n² + 2n + 2"
+    ],
+    "a": 0,
+    "e": "Con n = 1, 2, 3 y 4 queda 1 + 4 = 5, 4 + 4 = 8, 9 + 4 = 13 y 16 + 4 = 20."
+   }
+  }
+ ]
+}

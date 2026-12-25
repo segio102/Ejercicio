@@ -15,12 +15,15 @@ android {
         applicationId prueba ? 'mx.ultron.voz.prueba' : 'mx.ultron.voz'
         minSdk 26
         targetSdk 34
-        versionCode prueba ? 56 : 55
-        versionName prueba ? '7.8 prueba 1' : '7.7.1'
+        versionCode 57
+        versionName prueba ? '7.8 prueba 2' : '7.8'
     }
 
     // Sus nombres, encima de los normales
     if (prueba) sourceSets { release.res.srcDirs = ['src/prueba/res']; debug.res.srcDirs = ['src/prueba/res'] }
+
+    // La página de Modo Escuela (la copia de aquí abajo)
+    sourceSets { main.assets.srcDir "$buildDir/escuela" }
 
     // La firma de Sergio, por variables. Sin ella el release sale sin firmar: nunca se hace una nueva
     signingConfigs {
@@ -51,6 +54,20 @@ android {
         jvmTarget = '1.8'
     }
 }
+
+// Modo Escuela viene en el APK: su página se edita en modulos/escuela, y sus lecciones son assets/escuela_1.json y escuela_2.json
+tasks.register('revisaEscuela') {
+    doLast {
+        for (f in ['../modulos/escuela/index.html', 'src/main/assets/escuela_1.json', 'src/main/assets/escuela_2.json'])
+            if (!file(f).exists()) throw new GradleException("Falta $f, de Modo Escuela. Las lecciones se hacen con modulos/escuela/arma_lecciones.py")
+    }
+}
+tasks.register('ponEscuela', Copy) {
+    dependsOn 'revisaEscuela'
+    from('../modulos/escuela') { include 'index.html' }
+    into "$buildDir/escuela/escuela"
+}
+preBuild.dependsOn 'ponEscuela'
 
 dependencies {
     // EncryptedSharedPreferences: las keys se guardan cifradas

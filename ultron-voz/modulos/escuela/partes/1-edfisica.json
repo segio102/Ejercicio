@@ -1,0 +1,188 @@
+{
+ "grado": 1,
+ "slug": "edfisica",
+ "materia": "Educación Física",
+ "campo": "De lo humano y lo comunitario",
+ "lecciones": [
+  {
+   "id": "1-edfisica-01",
+   "materia": "Educación Física",
+   "titulo": "Capacidades, habilidades y destrezas motrices",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 117,
+   "explicacion": "Las capacidades son la base con la que cuenta tu cuerpo, como la fuerza, la resistencia, la velocidad, la flexibilidad y la coordinación. Las habilidades motrices son acciones que aprendes con práctica: correr, saltar, lanzar, atrapar, girar. Una destreza es una habilidad que ya haces con precisión y soltura.\n\nEn la adolescencia el cuerpo crece rápido y a ritmos distintos. Por eso a veces sientes torpeza o te cansas más. Es normal y pasa con el movimiento y la paciencia. No te compares: compárate con lo que tú hacías antes.\n\nAntes de moverte fuerte, calienta de 5 a 10 minutos. Si sientes dolor, mareo o te falta el aire, detente y avisa.",
+   "ejemplo": "Lanzar una pelota a un compañero es una habilidad. Para hacerlo usas capacidades: fuerza en el brazo y coordinación entre ojo y mano. Después de practicar varias semanas logras que le llegue al pecho 9 de cada 10 veces, casi sin pensarlo. Eso ya es una destreza.",
+   "reto": {
+    "q": "¿Cuál de estas opciones es una habilidad motriz?",
+    "o": [
+     "La resistencia",
+     "El crecimiento",
+     "Saltar la cuerda",
+     "La flexibilidad"
+    ],
+    "a": 2,
+    "e": "Saltar es una acción que se aprende y se practica. La flexibilidad y la resistencia son capacidades."
+   }
+  },
+  {
+   "id": "1-edfisica-02",
+   "materia": "Educación Física",
+   "titulo": "Disponibilidad corporal: elegir cómo moverte",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 120,
+   "explicacion": "Tener disponibilidad corporal es contar con varias maneras de moverte y escoger la que mejor va con cada situación. Piensa en ella como una caja de herramientas: entre más movimientos conoces, más opciones tienes.\n\nIncluye tres cosas. Conocer tu cuerpo, es decir, saber qué puedes hacer hoy y qué te cuesta. Controlar el movimiento, para frenar, girar o cambiar de ritmo. Y decidir con calma, tomando en cuenta el espacio, a las demás personas y lo que sientes.\n\nSe desarrolla probando cosas distintas: bailar, jugar, trepar en lugares seguros, equilibrarte. Empieza con lo fácil, sube la dificultad poco a poco y para si algo te duele.",
+   "ejemplo": "En un juego tienes que cruzar una zona con conos sin que te toquen. Una persona cruza corriendo derecho y otra avanza en zigzag. Tú notas que hay poco espacio entre los conos, así que eliges pasos cortos y rápidos para no chocar. Escogiste el movimiento que servía para ese momento.",
+   "reto": {
+    "q": "¿Quién muestra mejor su disponibilidad corporal?",
+    "o": [
+     "Quien ajusta su forma de moverse según la situación",
+     "Quien repite siempre el mismo movimiento aunque falle",
+     "Quien aguanta el dolor con tal de seguir en el juego",
+     "Quien evita probar movimientos que no conoce todavía"
+    ],
+    "a": 0,
+    "e": "La disponibilidad corporal es tener opciones y elegir bien. Aguantar dolor no es una virtud, es una señal para detenerse."
+   }
+  },
+  {
+   "id": "1-edfisica-03",
+   "materia": "Educación Física",
+   "titulo": "Diversidad y sentido de pertenencia",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 124,
+   "explicacion": "En cualquier grupo hay cuerpos, edades, gustos, orígenes, ritmos y maneras de moverse diferentes. Eso es diversidad, y vuelve más rico el juego. No existe un cuerpo correcto para hacer actividad física.\n\nEl sentido de pertenencia es sentir que eres parte del grupo, que tu presencia cuenta y que puedes participar sin burlas. Se construye con acciones: llamar a cada quien por su nombre, escuchar, repartir turnos y adaptar las reglas para que haya lugar para todos.\n\nLos juegos tradicionales también crean pertenencia. En México hay muchos, como la pelota mixteca o la pelota purépecha, que conectan a las personas con su comunidad y su historia. Si alguien es excluido o molestado, avisa a un docente.",
+   "ejemplo": "En el grupo hay un compañero que usa silla de ruedas y quieren jugar voleibol. Le preguntan cómo se siente más cómodo y, con su idea, acuerdan jugar todos sentados y bajar la red. Ahora todos juegan desde la misma altura. No le hicieron un favor a una persona: cambiaron el juego para que el equipo completo participara.",
+   "reto": {
+    "q": "Una compañera nueva se queda sola en la clase. ¿Qué acción crea pertenencia?",
+    "o": [
+     "Ponerla siempre en la banca para que solo observe",
+     "Escogerla al final porque aún no sabe las reglas",
+     "Dejarla sola hasta que ella misma pida permiso de entrar",
+     "Invitarla al equipo y preguntarle qué le gusta jugar"
+    ],
+    "a": 3,
+    "e": "Pertenecer es sentirse parte. Invitar y tomar en cuenta su opinión le da un lugar real en el grupo."
+   }
+  },
+  {
+   "id": "1-edfisica-04",
+   "materia": "Educación Física",
+   "titulo": "Deporte educativo y colaboración",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 129,
+   "explicacion": "El deporte educativo usa el juego y las reglas para aprender. Ganar puede ser divertido, pero no es lo principal: importa que participes, mejores y convivas. Por eso las reglas, la cancha o el material se pueden cambiar.\n\nTrabajar en equipo no es solo jugar al mismo tiempo. Requiere una meta común, comunicarse, repartir funciones, apoyar a quien falla y reconocer lo que cada persona aporta. Rotar los puestos ayuda a que todos aprendan y nadie se quede sin jugar.\n\nTambién se cuida a los rivales, porque sin ellos no hay juego. Calienten juntos, revisen que el espacio esté libre de obstáculos y detengan la actividad si alguien se lastima.",
+   "ejemplo": "Un equipo de básquetbol pierde el balón porque dos personas lo piden siempre y las demás no lo tocan. Acuerdan una regla: antes de tirar, el balón debe pasar por tres manos distintas. Al principio van más lento, pero luego hay más opciones para anotar y todo el equipo participa.",
+   "reto": {
+    "q": "¿Qué distingue al deporte educativo?",
+    "o": [
+     "Que solo jueguen los expertos",
+     "Que todos participen y aprendan",
+     "Que gane siempre el más fuerte",
+     "Que las reglas nunca cambien"
+    ],
+    "a": 1,
+    "e": "Su propósito es aprender y convivir por medio del juego, así que se adapta para que participe todo el grupo."
+   }
+  },
+  {
+   "id": "1-edfisica-05",
+   "materia": "Educación Física",
+   "titulo": "Los elementos de la condición física",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 133,
+   "explicacion": "La condición física es lo que te permite hacer tus actividades con energía y sin agotarte pronto. No se nota en cómo te ves, sino en cómo te sientes y en lo que puedes hacer.\n\nTiene cuatro elementos básicos. Resistencia: mantener un esfuerzo por un buen rato. Fuerza: vencer o sostener un peso, incluido el tuyo. Velocidad: moverte en poco tiempo. Flexibilidad: mover tus articulaciones con amplitud.\n\nPara mejorarlos, sé constante, avanza de forma gradual y descansa. Empieza con calentamiento y termina con vuelta a la calma y estiramientos suaves. Toma agua. Si tienes una condición de salud, consulta a personal médico. Con dolor o mareo, para.",
+   "ejemplo": "Subes las escaleras de tu casa con las bolsas del mandado. Usas fuerza para cargarlas y resistencia si son varios viajes. Al correr en el patio jugando a \"la traes\" usas velocidad. Al agacharte por una moneda debajo de la cama usas flexibilidad. La condición física aparece todo el día.",
+   "reto": {
+    "q": "¿Qué elemento usas más al caminar a buen paso durante 40 minutos?",
+    "o": [
+     "Flexibilidad",
+     "Resistencia",
+     "Velocidad",
+     "Fuerza máxima"
+    ],
+    "a": 1,
+    "e": "Es un esfuerzo moderado que se sostiene por largo tiempo, y eso depende sobre todo de la resistencia."
+   }
+  },
+  {
+   "id": "1-edfisica-06",
+   "materia": "Educación Física",
+   "titulo": "Hábitos activos y saludables",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 137,
+   "explicacion": "Un hábito es algo que haces seguido, casi sin pensarlo. Un estilo de vida activo junta varios: moverte cada día, dormir bien, tomar agua, comer variado, descansar de las pantallas y convivir.\n\nLa Organización Mundial de la Salud recomienda que niñas, niños y adolescentes de 5 a 17 años sumen en promedio al menos 60 minutos diarios de actividad física moderada o intensa. Se puede juntar en partes y cuenta casi todo: caminar rápido, bailar, andar en bici, jugar.\n\nPara crear un hábito, empieza con algo pequeño, ponle hora y lugar, y hazlo con alguien. Si un día fallas, sigue al siguiente. El objetivo es sentirte bien, no cambiar tu cuerpo para parecerte a otra persona.",
+   "ejemplo": "Diana quiere moverse más. Camina a buen paso 15 minutos a la escuela y 15 de regreso, juega 20 minutos en el recreo y baila 10 minutos en su casa. Suma: 15 + 15 + 20 + 10 = 60 minutos. No fue a un gimnasio ni compró nada, solo aprovechó su día.",
+   "reto": {
+    "q": "Caminas rápido 25 minutos y juegas futbol 20. ¿Cuántos minutos te faltan para llegar a 60?",
+    "o": [
+     "45 minutos",
+     "25 minutos",
+     "5 minutos",
+     "15 minutos"
+    ],
+    "a": 3,
+    "e": "25 + 20 = 45, y 60 − 45 = 15 minutos."
+   }
+  },
+  {
+   "id": "1-edfisica-07",
+   "materia": "Educación Física",
+   "titulo": "Actividad física para convivir en paz",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 141,
+   "explicacion": "Moverse en grupo enseña a convivir. En un juego practicas cosas que sirven en la vida: esperar turno, respetar acuerdos, cuidar a los demás, perder sin enojarte y ganar sin burlarte.\n\nLa solidaridad es ayudar sin que te lo pidan. La colaboración es trabajar juntos por una meta. La empatía es tratar de entender cómo se siente otra persona. Las tres ayudan a construir una cultura de paz, donde los conflictos se resuelven hablando y no con golpes o insultos.\n\nSi hay un desacuerdo, hagan una pausa, escuchen a cada parte y busquen un acuerdo que las dos acepten. Repetir la jugada suele ser mejor que discutir diez minutos. Si alguien se lastima, el juego se detiene.",
+   "ejemplo": "En un partido, dos personas dicen que el balón salió y otras dos que no. En vez de gritar, paran, cada lado explica lo que vio y deciden repetir la jugada. Tardan un minuto. Al terminar, los dos equipos se dan la mano. Resolvieron un conflicto sin violencia.",
+   "reto": {
+    "q": "Un compañero del otro equipo se cae y tú tienes el balón libre. ¿Qué muestra empatía?",
+    "o": [
+     "Detenerte y ver si está bien",
+     "Anotar rápido antes de que se pare",
+     "Reírte para que no sienta pena",
+     "Reclamarle por estorbar la jugada"
+    ],
+    "a": 0,
+    "e": "La empatía es ponerte en su lugar. La salud de una persona vale más que un punto."
+   }
+  },
+  {
+   "id": "1-edfisica-08",
+   "materia": "Educación Física",
+   "titulo": "Decidir solo y en equipo durante el juego",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 148,
+   "explicacion": "En el juego decides a cada momento: pasar, avanzar, esperar, defender. Una decisión individual la tomas tú con lo que ves y sabes hacer. Una decisión colectiva se acuerda entre varias personas y todos la respetan.\n\nPara decidir bien, sigue tres pasos: observa (dónde hay espacio, quién está libre), piensa en tus opciones y sus consecuencias, y actúa. Luego revisa qué pasó. Al principio cuesta, pero con práctica se vuelve más rápido.\n\nEn equipo conviene hablar antes y durante el juego, con señas o palabras cortas. Escuchen a quien casi no habla, porque puede haber visto algo importante. Y una decisión siempre va primero: si alguien siente dolor o mareo, se detiene.",
+   "ejemplo": "Juegan a quemados y quedan tres personas de tu equipo. Decisión individual: tú prefieres moverte por el fondo porque ahí te da más tiempo de reaccionar. Decisión colectiva: acuerdan que cuando una persona tenga la pelota, las otras dos distraigan. Cada quien decidió algo, pero con un plan compartido.",
+   "reto": {
+    "q": "¿Cuál es una decisión colectiva?",
+    "o": [
+     "Un jugador opta por frenar antes de la línea",
+     "Tú decides girar a la derecha para esquivar",
+     "El equipo vota quién será portero primero",
+     "Una jugadora elige lanzar con la izquierda"
+    ],
+    "a": 2,
+    "e": "Votar es tomar un acuerdo entre todos. Las otras decisiones las toma una sola persona."
+   }
+  },
+  {
+   "id": "1-edfisica-09",
+   "materia": "Educación Física",
+   "titulo": "Pensamiento creativo y estratégico al jugar",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 151,
+   "explicacion": "Pensar de forma creativa es imaginar soluciones diferentes. Pensar de forma estratégica es escoger un plan para llegar a la meta con lo que tienes. En el juego trabajan juntas: primero salen ideas y luego eliges la que más conviene.\n\nUna estrategia es el plan general, por ejemplo defender cerca de la meta y atacar cuando el rival se canse. Una táctica es la acción concreta para cumplirlo, como un pase largo por la orilla.\n\nPara entrenar esta forma de pensar, cambia algo del juego: menos espacio, dos pelotas, usar la otra mano. Cada cambio te obliga a buscar otra salida. Antes de probar algo nuevo, calienten y revisen que nadie corra peligro.",
+   "ejemplo": "En \"la traes\", un equipo pierde porque todos corren al mismo lado. Alguien propone separarse en tres zonas y otra persona sugiere hacer una finta antes de cambiar de dirección. Lo prueban y duran más. La división en zonas es la estrategia, y la finta es una táctica para cumplirla.",
+   "reto": {
+    "q": "Tu equipo decide cansar al rival con muchos pases cortos antes de atacar. ¿Qué es eso?",
+    "o": [
+     "Una estrategia",
+     "Un calentamiento",
+     "Una falta",
+     "Una capacidad"
+    ],
+    "a": 0,
+    "e": "Es un plan general para alcanzar la meta. Cada pase concreto sería una táctica dentro de ese plan."
+   }
+  }
+ ]
+}

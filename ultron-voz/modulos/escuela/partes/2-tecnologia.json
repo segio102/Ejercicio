@@ -1,0 +1,508 @@
+{
+ "grado": 2,
+ "slug": "tecnologia",
+ "materia": "Tecnología / Taller",
+ "campo": "De lo humano y lo comunitario",
+ "lecciones": [
+  {
+   "id": "2-tecnologia-01",
+   "materia": "Tecnología / Taller",
+   "titulo": "Sistemas técnicos artesanales",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 15,
+   "explicacion": "En un sistema artesanal, una persona o un grupo pequeño conoce y realiza casi todo el proceso, desde escoger el material hasta terminar la pieza. Se trabaja sobre todo a mano, con herramientas sencillas, y el saber se aprende al lado de alguien con experiencia.\n\nSus ventajas: cada pieza es única, se aprovechan materiales de la región y se conserva la cultura. Sus límites: se produce poco, toma más tiempo y la calidad depende mucho de la habilidad de quien trabaja.\n\nEn estos sistemas la persona controla la herramienta de principio a fin. Por eso el precio de una artesanía incluye horas de trabajo y años de aprendizaje, no solo el material.",
+   "ejemplo": "Una alfarera junta el barro, lo limpia, modela una olla, la deja secar, la decora y la hornea. En cinco días termina 10 ollas. Si vende cada una en 200 pesos recibe 2000 pesos, y de ahí paga leña, pintura y su tiempo. Regatearle es no reconocer ese trabajo.",
+   "reto": {
+    "q": "¿Qué caracteriza a un sistema técnico artesanal?",
+    "o": [
+     "Un robot arma las piezas sin que nadie lo cuide",
+     "Cada trabajador hace un solo movimiento repetido",
+     "La misma persona realiza casi todo el proceso",
+     "Se fabrican miles de piezas idénticas cada hora"
+    ],
+    "a": 2,
+    "e": "En lo artesanal, quien trabaja domina el proceso completo. La producción en serie es propia de la industria."
+   }
+  },
+  {
+   "id": "2-tecnologia-02",
+   "materia": "Tecnología / Taller",
+   "titulo": "Sistemas técnicos industriales",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 20,
+   "explicacion": "En un sistema industrial se produce en grandes cantidades con máquinas y división del trabajo: cada persona o máquina se encarga de una parte. Las piezas salen iguales porque se siguen medidas fijas, llamadas estándares.\n\nEste modelo creció con la Revolución Industrial, que empezó en Gran Bretaña en el siglo XVIII con las máquinas textiles y la de vapor. Más tarde, la línea de montaje llevó el producto de una estación a otra.\n\nVentajas: rapidez, precio más bajo y piezas de repuesto que embonan. Costos: trabajo repetitivo, más consumo de energía y más residuos. Por eso se necesitan normas de seguridad, descansos y cuidado del ambiente.",
+   "ejemplo": "En una fábrica de mesas, una persona corta, otra lija, otra atornilla y otra revisa. Entre las cuatro hacen 80 mesas en 8 horas, o sea, 80 ÷ 8 = 10 mesas por hora. Una sola persona que hiciera todo tardaría mucho más, aunque quizá su mesa tendría detalles únicos.",
+   "reto": {
+    "q": "¿Qué significa división del trabajo?",
+    "o": [
+     "Que cada quien se encarga de una parte del proceso",
+     "Que una persona hace sola el producto completo",
+     "Que el equipo trabaja solo la mitad de los días",
+     "Que las ganancias se reparten en partes iguales entre todos"
+    ],
+    "a": 0,
+    "e": "Dividir el trabajo es separar el proceso en tareas y asignarlas. Así se produce más rápido."
+   }
+  },
+  {
+   "id": "2-tecnologia-03",
+   "materia": "Tecnología / Taller",
+   "titulo": "Sistemas técnicos automatizados",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 23,
+   "explicacion": "Un sistema automatizado hace tareas por sí mismo, siguiendo instrucciones que alguien programó. Las personas no desaparecen: lo diseñan, lo vigilan y lo reparan.\n\nSuele tener tres partes. El sensor detecta algo, como temperatura, luz o movimiento. El controlador recibe esa información y decide según su programa. El actuador realiza la acción: mover, abrir, calentar.\n\nAlgunos sistemas revisan el resultado y se corrigen solos, como un refrigerador que enfría hasta llegar a cierta temperatura. Otros solo cumplen un tiempo, como un tostador sencillo. La automatización ayuda en tareas pesadas o peligrosas, pero cambia los empleos, así que la gente necesita capacitarse.",
+   "ejemplo": "Una lámpara de la calle se prende sola al anochecer. Sensor: una celda que mide la luz. Controlador: un circuito que compara, \"hay poca luz, entonces enciende\". Actuador: el interruptor que deja pasar la corriente al foco. En la mañana, el mismo sensor detecta luz y el sistema la apaga.",
+   "reto": {
+    "q": "En una puerta automática, ¿qué hace el sensor?",
+    "o": [
+     "Repara la puerta si se atora",
+     "Empuja la puerta para abrirla",
+     "Decide cuánto tiempo abrirla",
+     "Detecta que alguien se acerca"
+    ],
+    "a": 3,
+    "e": "El sensor capta información del entorno. El motor es el actuador que mueve la puerta y el controlador toma la decisión."
+   }
+  },
+  {
+   "id": "2-tecnologia-04",
+   "materia": "Tecnología / Taller",
+   "titulo": "Daños por usar y transformar materiales",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 25,
+   "explicacion": "Obtener y transformar materiales deja huella: minas que cambian el paisaje, humo, agua contaminada, ruido y basura. Además puede afectar la salud de quienes trabajan o viven cerca, por polvos, solventes o sustancias tóxicas.\n\nPrevenir es mejor que limpiar. A nivel personal: usar protección, ventilar, leer etiquetas y no tirar aceite ni pintura al drenaje. A nivel comunitario: vigilar que se cumplan las normas, separar residuos y denunciar descargas ilegales.\n\nLa tecnología también repara y evita daños: plantas que tratan el agua, filtros para el humo y procesos que reutilizan lo que sobra. Una buena pregunta antes de fabricar algo es a dónde irá a parar cuando ya no sirva.",
+   "ejemplo": "El aceite de cocina usado, tirado por el fregadero, puede tapar la tubería y complica limpiar el agua. En una colonia guardan el aceite frío en botellas, lo llevan a un centro de acopio y ahí lo convierten en jabón o biodiésel. El residuo pasó de daño a materia prima.",
+   "reto": {
+    "q": "¿Cuál es una acción preventiva, no una reparación?",
+    "o": [
+     "Pintar de nuevo las paredes manchadas",
+     "Poner un filtro antes de que salga el humo",
+     "Replantar los árboles que ya se secaron",
+     "Dar atención médica a la gente que ya respiró el humo"
+    ],
+    "a": 1,
+    "e": "Prevenir es actuar antes de que haya daño. Las otras acciones llegan cuando el daño ya ocurrió."
+   }
+  },
+  {
+   "id": "2-tecnologia-05",
+   "materia": "Tecnología / Taller",
+   "titulo": "De dónde viene la energía de mi comunidad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 31,
+   "explicacion": "La luz de tu casa empieza lejos. Una central genera electricidad, las líneas de alta tensión la transportan y los transformadores bajan el voltaje para que llegue segura a las casas.\n\nLa central puede usar fuentes no renovables, como el gas natural, el carbón o el combustible nuclear, o renovables, como el agua de una presa, el viento, el Sol o el calor del interior de la Tierra. En México, una gran parte de la electricidad sale de quemar gas natural.\n\nEn las casas también se usan gas y leña. La leña en lugares cerrados llena el aire de humo dañino, por eso hay estufas ahorradoras con chimenea. Cuidar la energía reduce gastos y contaminación.",
+   "ejemplo": "Una familia revisa su recibo: 240 kWh en dos meses, es decir, 240 ÷ 60 = 4 kWh por día. Cambian focos y desconectan aparatos que no usan. En el siguiente recibo bajan a 180 kWh. Ahorraron 60 kWh, que es 60/240 = 25 por ciento.",
+   "reto": {
+    "q": "¿Cuál de estas fuentes de energía es renovable?",
+    "o": [
+     "El carbón",
+     "El viento",
+     "El petróleo",
+     "El gas natural"
+    ],
+    "a": 1,
+    "e": "El viento se repone de forma natural. Los otros tres son combustibles fósiles que tardan millones de años en formarse."
+   }
+  },
+  {
+   "id": "2-tecnologia-06",
+   "materia": "Tecnología / Taller",
+   "titulo": "Herramientas, máquinas e instrumentos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 35,
+   "explicacion": "Los tres son medios técnicos, pero hacen cosas distintas. Una herramienta extiende la fuerza o la precisión de tu mano, como un martillo o unas tijeras. Una máquina tiene varias partes que transforman energía o fuerza para realizar un trabajo, como una bicicleta o una licuadora. Un instrumento sirve para medir u observar, como un termómetro, una regla o un microscopio.\n\nEscoger bien depende de la tarea, el material y la seguridad. También influye la comunidad: en zonas de cultivo abundan machetes y tractores, y en un hospital, los instrumentos de medición.\n\nTodos necesitan mantenimiento. Un instrumento descalibrado da datos falsos y una herramienta sin filo obliga a hacer más fuerza y causa accidentes.",
+   "ejemplo": "Una costurera hace un pantalón. Instrumento: la cinta métrica para tomar medidas. Herramienta: las tijeras para cortar la tela. Máquina: la de coser, que con un motor o un pedal mueve la aguja muchas veces por minuto. Cada una cumple una función que las otras no pueden cubrir.",
+   "reto": {
+    "q": "¿Cuál de estos es un instrumento?",
+    "o": [
+     "La lavadora",
+     "La pala",
+     "El desarmador",
+     "La báscula"
+    ],
+    "a": 3,
+    "e": "La báscula mide el peso. El desarmador y la pala son herramientas, y la lavadora es una máquina."
+   }
+  },
+  {
+   "id": "2-tecnologia-07",
+   "materia": "Tecnología / Taller",
+   "titulo": "Tecnología para resolver problemas de salud",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 43,
+   "explicacion": "La salud usa tecnología en tres momentos. Para prevenir: vacunas, agua potable y mosquiteros. Para diagnosticar, es decir, averiguar qué pasa: termómetro, análisis de sangre, ultrasonido. Para atender: sueros, prótesis y equipos de cirugía.\n\nTambién ayuda a acortar distancias. En la telemedicina, una persona de una comunidad lejana consulta a personal de salud por llamada o video. No sustituye todas las consultas, pero orienta y decide cuándo hay que trasladarse.\n\nUn problema común es que la tecnología no llega igual a todas partes. Por eso importan las soluciones baratas y fáciles de reparar. Y un cuidado: buscar síntomas en internet no reemplaza a una persona profesional de la salud.",
+   "ejemplo": "En un pueblo hay muchos mosquitos que transmiten dengue. En lugar de solo comprar medicinas, la comunidad pone tapas a los tinacos, voltea cubetas, instala mosquiteros y reporta los casos a la clínica con un mapa. Son tecnologías sencillas que previenen, porque quitan el agua donde se crían los mosquitos.",
+   "reto": {
+    "q": "¿Cuál tecnología sirve para diagnosticar?",
+    "o": [
+     "El ultrasonido",
+     "La vacuna",
+     "El mosquitero",
+     "La prótesis dental"
+    ],
+    "a": 0,
+    "e": "El ultrasonido da imágenes para saber qué ocurre dentro del cuerpo. La vacuna y el mosquitero previenen, y la prótesis atiende."
+   }
+  },
+  {
+   "id": "2-tecnologia-08",
+   "materia": "Tecnología / Taller",
+   "titulo": "Tecnología en educación y desarrollo social",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 47,
+   "explicacion": "En la educación, la tecnología abre caminos: libros, pizarrones, radio, televisión, plataformas y programas que leen en voz alta. En México, la Telesecundaria nació en 1968 para llevar clases por televisión a lugares donde faltaban escuelas.\n\nEl desarrollo social es que la gente viva mejor: con agua, vivienda, transporte, comunicación y participación. Ahí cuentan tecnologías como pozos, caminos, estufas sin humo o sistemas para captar lluvia.\n\nLa tecnología sola no resuelve nada. Funciona cuando la comunidad participa en decidir, sabe usarla, puede repararla y no la deja con una deuda imposible. Lo que llega de afuera sin preguntar suele terminar abandonado.",
+   "ejemplo": "Una comunidad recibe computadoras, pero no hay luz estable y nadie sabe repararlas. A los seis meses están guardadas. Otra comunidad primero pide un panel solar, capacita a dos jóvenes para el mantenimiento y arma un horario para usar el aula. Ahí siguen funcionando. La diferencia fue planear con la gente.",
+   "reto": {
+    "q": "¿Qué ayuda más a que una tecnología mejore la vida de una comunidad?",
+    "o": [
+     "Que alguien de fuera decida todo sin consultar",
+     "Que sea la más nueva y cara que haya en el mercado",
+     "Que la gente participe, la use y sepa repararla",
+     "Que se entregue rápido aunque nadie la haya pedido"
+    ],
+    "a": 2,
+    "e": "Si la comunidad decide, aprende y puede dar mantenimiento, la solución dura y responde a una necesidad real."
+   }
+  },
+  {
+   "id": "2-tecnologia-09",
+   "materia": "Tecnología / Taller",
+   "titulo": "Ciencia, tecnología y cultura digital",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 51,
+   "explicacion": "La ciencia busca entender cómo funciona el mundo. La tecnología usa ese y otros saberes para resolver problemas. Se ayudan entre sí: conocer la luz permitió hacer mejores lentes, y con lentes se construyeron microscopios y telescopios que dieron nuevos descubrimientos.\n\nLa cultura digital es la forma en que convivimos, aprendemos y creamos con medios digitales. Incluye saber buscar, crear contenido, colaborar en línea y actuar con respeto.\n\nLo que publicas deja una huella digital que puede durar años, aunque lo borres. Antes de subir algo, piensa si lo dirías de frente, si muestra a otras personas sin su permiso y si revela datos como tu escuela o tu dirección.",
+   "ejemplo": "Un equipo hace un video sobre un experimento. Buscan en dos fuentes serias, usan música libre de derechos, ponen los créditos y piden permiso a quienes salen. Antes de publicarlo tapan el escudo de la escuela. Aplicaron ciencia, tecnología y cultura digital responsable.",
+   "reto": {
+    "q": "¿Qué es la huella digital?",
+    "o": [
+     "El rastro de datos que dejas en internet",
+     "El tiempo que pasas frente a la pantalla",
+     "El número de aparatos que hay en tu casa",
+     "La clave para entrar a tus aplicaciones"
+    ],
+    "a": 0,
+    "e": "Todo lo que publicas, buscas o compartes deja información sobre ti. En este tema no se trata de la huella de tu dedo."
+   }
+  },
+  {
+   "id": "2-tecnologia-10",
+   "materia": "Tecnología / Taller",
+   "titulo": "Radio y televisión para la igualdad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 58,
+   "explicacion": "La igualdad significa que todas las personas tengan los mismos derechos y oportunidades. La radio y la televisión pueden ayudar porque llevan información, clases y cultura a mucha gente al mismo tiempo, incluso a quien no sabe leer o vive lejos.\n\nLas radios comunitarias e indígenas transmiten en las lenguas de la región, avisan de emergencias y dan voz a personas que casi nunca salen en los grandes medios. En la televisión, los subtítulos y la lengua de señas incluyen a personas sordas.\n\nPero también pueden repetir estereotipos, es decir, ideas simples y falsas sobre un grupo. Al ver un programa pregúntate quién aparece, quién falta y qué papel le dan a cada persona.",
+   "ejemplo": "En una serie, las mujeres siempre cocinan y los hombres siempre dirigen la empresa. Eso es un estereotipo, porque en la vida real hay ingenieras y hay hombres que cuidan su casa. Un grupo escribe un programa de radio escolar donde entrevista a una mecánica y a un enfermero.",
+   "reto": {
+    "q": "¿Cuál acción hace más incluyente a un programa de televisión?",
+    "o": [
+     "Repetir el mismo capítulo cada noche",
+     "Usar solo actores de la gran ciudad",
+     "Agregar subtítulos y lengua de señas",
+     "Subir el volumen de los comerciales"
+    ],
+    "a": 2,
+    "e": "Los subtítulos y la lengua de señas permiten que las personas sordas accedan al contenido."
+   }
+  },
+  {
+   "id": "2-tecnologia-11",
+   "materia": "Tecnología / Taller",
+   "titulo": "Celular y redes: oportunidades y cuidados",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 61,
+   "explicacion": "El teléfono inteligente juntó en un solo aparato teléfono, cámara, mapa, reloj e internet. Para muchas familias es su única forma de conectarse, así que puede abrir oportunidades: estudiar, vender productos, pedir ayuda o mantenerse cerca de alguien que migró.\n\nLas redes sociales permiten organizarse y dar visibilidad a causas que antes nadie escuchaba. También tienen riesgos: ciberacoso, noticias falsas, perfiles falsos, retos peligrosos y exceso de tiempo frente a la pantalla.\n\nPara aprovecharlas: cuenta privada, aceptar solo a personas que conoces, respetar la edad mínima, poner horarios y no participar en burlas. Si algo te incomoda o te da miedo, guarda capturas y habla con una persona adulta de confianza.",
+   "ejemplo": "En un grupo del salón suben una foto de un compañero para burlarse. Lucía no la comparte, guarda una captura, le pregunta a él cómo está y juntos avisan a su orientadora. Con eso frenó la cadena. Reírse o reenviarla, aunque \"solo sea broma\", también es participar en el ciberacoso.",
+   "reto": {
+    "q": "Alguien que no conoces te pide por redes tu dirección y una foto. ¿Qué haces?",
+    "o": [
+     "Darle una dirección falsa y seguir la plática",
+     "No responder, bloquearlo y contarle a un adulto",
+     "Pedirle primero la suya y luego mandar la tuya",
+     "Enviar solo la foto, porque eso no es peligroso"
+    ],
+    "a": 1,
+    "e": "Una cuenta desconocida que pide datos o fotos es una señal de alerta. Cortar el contacto y avisar te protege."
+   }
+  },
+  {
+   "id": "2-tecnologia-12",
+   "materia": "Tecnología / Taller",
+   "titulo": "Automatización, IA e igualdad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 66,
+   "explicacion": "La inteligencia artificial, o IA, es un tipo de programa que hace tareas que normalmente piden inteligencia humana, como reconocer voces, traducir o escribir. Muchos de esos programas aprenden buscando patrones en enormes cantidades de ejemplos. No sienten ni entienden como una persona.\n\nPuede favorecer la igualdad: describe imágenes a personas ciegas, pone subtítulos y traduce. También puede dañarla. Si aprende de datos injustos o incompletos, repite esos sesgos y trata peor a ciertos grupos. Y al automatizar tareas, algunos empleos cambian o desaparecen.\n\nÚsala como apoyo: revisa sus respuestas porque a veces inventa datos, no le des información privada y di cuándo la usaste en una tarea. Lo importante lo decide una persona.",
+   "ejemplo": "Un programa para reconocer rostros se entrenó casi solo con fotos de personas de piel clara. Al usarlo, se equivoca más con personas de piel morena. El problema no es que \"sea malo\", sino que sus ejemplos estaban incompletos. Solución: agregar datos variados, probarlo con más gente y que alguien revise los resultados.",
+   "reto": {
+    "q": "¿Por qué una IA puede dar respuestas injustas?",
+    "o": [
+     "Porque siempre quiere ganar dinero",
+     "Porque se enoja con algunas personas",
+     "Porque su pantalla es muy pequeña",
+     "Porque aprendió de datos con sesgos"
+    ],
+    "a": 3,
+    "e": "La IA repite los patrones de los datos con que aprendió. No tiene emociones ni deseos."
+   }
+  },
+  {
+   "id": "2-tecnologia-13",
+   "materia": "Tecnología / Taller",
+   "titulo": "Plan de acción: metas, medios e insumos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 68,
+   "explicacion": "Para pasar de la idea a la realidad se arma un plan de acción. Empieza con una meta clara: qué quieres lograr, cuánto, con qué y para cuándo. \"Mejorar el patio\" es vago. \"Plantar 12 árboles antes de junio\" se puede comprobar.\n\nDespués se define lo necesario. Las acciones son lo que se va a hacer, paso por paso. Los medios técnicos son las herramientas, máquinas e instrumentos, que se vuelven a usar. Los insumos son los materiales que se gastan o quedan dentro del producto, como semillas, pintura o clavos.\n\nTambién se anota quién se encarga, la fecha y el costo. Así se nota a tiempo si algo falta.",
+   "ejemplo": "Meta: pintar 2 bancas del patio este viernes. Acciones: lijar, limpiar, pintar y dejar secar. Medios técnicos: brochas y un cepillo. Insumos: 1 litro de pintura de 150 pesos y 3 lijas de 10 pesos. Costo: 150 + 3 × 10 = 180 pesos. Entre 6 personas tocan 30 pesos.",
+   "reto": {
+    "q": "Para hacer un librero de madera, ¿cuál es un insumo?",
+    "o": [
+     "El serrucho",
+     "El martillo",
+     "El metro plegable",
+     "El pegamento"
+    ],
+    "a": 3,
+    "e": "El pegamento se gasta y queda en el producto. El martillo, el serrucho y el metro son medios técnicos que se vuelven a usar."
+   }
+  },
+  {
+   "id": "2-tecnologia-14",
+   "materia": "Tecnología / Taller",
+   "titulo": "Procesos técnicos de servicios",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 74,
+   "explicacion": "Un producto lo puedes tocar y guardar. Un servicio es una actividad que alguien hace para cubrir una necesidad: transporte, salud, internet, limpieza, reparación. Muchas veces se produce y se usa al mismo tiempo, como una clase o un viaje en camión.\n\nLos servicios también son procesos técnicos: tienen pasos, personas capacitadas, equipo y control de calidad. Las tecnologías de la información ayudan a dar citas, seguir envíos o atender quejas. La industria depende de ellos, por ejemplo del mantenimiento y el transporte.\n\nTambién dejan impacto ambiental: gastan agua, combustible y energía, y generan residuos. Un buen servicio es puntual, seguro, accesible, trata bien a la gente y cuida el entorno.",
+   "ejemplo": "Servicio de recolección de basura. Pasos: planear la ruta, recoger, separar y llevar al destino final. Personas: chofer y recolectores con guantes. Equipo: camión. Si se acomoda la ruta y baja de 40 a 30 km diarios, en 6 días se dejan de recorrer 60 km y se ahorra combustible sin dejar calles fuera.",
+   "reto": {
+    "q": "¿Cuál de estos es un servicio?",
+    "o": [
+     "Un kilo de tortillas de maíz",
+     "Reparar una bicicleta",
+     "Una silla de madera",
+     "Un cuaderno rayado"
+    ],
+    "a": 1,
+    "e": "Reparar es una actividad que alguien realiza para otra persona. Los demás son productos que puedes tocar y guardar."
+   }
+  },
+  {
+   "id": "2-tecnologia-15",
+   "materia": "Tecnología / Taller",
+   "titulo": "Sistemas técnicos, naturaleza y sociedad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 80,
+   "explicacion": "Ningún sistema técnico vive aislado. Toma de la naturaleza materiales, agua y energía, y le devuelve productos y residuos. Se apoya en la ciencia para entender cómo funcionan las cosas. Y responde a la sociedad, que decide qué necesita, qué permite y quién se beneficia.\n\nLa relación va en los dos sentidos. Una presa da agua y electricidad, pero cambia el río y puede obligar a algunas familias a dejar sus tierras. Por eso, antes de construir se deben estudiar los efectos y consultar a la gente.\n\nLos saberes locales también son conocimiento. Quienes han vivido generaciones en un lugar conocen sus lluvias, suelos y plantas, y ese dato vale mucho.",
+   "ejemplo": "Un pueblo quiere un sistema para captar lluvia en la escuela. Naturaleza: llueve de junio a octubre. Ciencia: 1 mm de lluvia sobre 1 m² da 1 litro, así que un techo de 100 m² con 10 mm junta hasta 1000 litros. Sociedad: la asamblea acuerda quién limpia el filtro y para qué se usa el agua.",
+   "reto": {
+    "q": "Antes de construir una carretera se consulta a la comunidad. ¿Qué parte del sistema se toma en cuenta?",
+    "o": [
+     "La energía",
+     "El material",
+     "La sociedad",
+     "La máquina"
+    ],
+    "a": 2,
+    "e": "Consultar a las personas que serán afectadas o beneficiadas es atender la dimensión social del sistema técnico."
+   }
+  },
+  {
+   "id": "2-tecnologia-16",
+   "materia": "Tecnología / Taller",
+   "titulo": "Pensar con estrategia y creatividad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 86,
+   "explicacion": "Resolver un problema técnico pide dos formas de pensar. La creativa abre: busca muchas ideas sin juzgarlas todavía. La estratégica cierra: compara y escoge la que más conviene según tiempo, dinero, seguridad y resultado.\n\nUn buen camino es este. Define el problema en una frase. Haz una lluvia de ideas. Compara opciones con criterios claros. Planea las actividades: qué, quién, cuándo y con qué. Realiza, revisa y corrige.\n\nAl planear, ordena las tareas según dependan unas de otras y deja un poco de tiempo extra, porque casi siempre surge algo. Tener un plan B no es ser negativo, es estar preparado.",
+   "ejemplo": "Problema: el salón se calienta mucho. Ideas: ventilador, cortinas, árboles, pintar el techo de blanco. Se califica cada una de 1 a 5 en costo y rapidez. Cortinas: 4 + 5 = 9. Ventilador: 2 + 5 = 7. Árboles: 4 + 1 = 5. Empiezan con cortinas y plantan árboles para el futuro.",
+   "reto": {
+    "q": "En una lluvia de ideas, ¿qué conviene hacer al principio?",
+    "o": [
+     "Anotar todas las ideas sin criticarlas",
+     "Descartar las ideas que suenen raras",
+     "Elegir la primera idea y ya no buscar ninguna otra",
+     "Dejar que solo proponga una persona"
+    ],
+    "a": 0,
+    "e": "Primero se juntan opciones, porque una idea rara puede inspirar una buena. La comparación viene después."
+   }
+  },
+  {
+   "id": "2-tecnologia-17",
+   "materia": "Tecnología / Taller",
+   "titulo": "Metales y materiales pétreos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 91,
+   "explicacion": "Los metales salen de minerales que se extraen de minas y se funden. Son resistentes, brillan y conducen bien el calor y la electricidad. El acero es hierro con un poco de carbono. El cobre se usa en cables y el aluminio en latas y ventanas. Casi todos se pueden reciclar muchas veces.\n\nLos materiales pétreos vienen de rocas o de tierra: piedra, arena, grava, arcilla, y los que se fabrican con ellas, como el cemento, el ladrillo y el vidrio. Aguantan bien el peso, pero suelen romperse con golpes.\n\nSu extracción cambia el paisaje, gasta mucha agua o energía y levanta polvo. Reciclar metal y reutilizar escombro reduce ese daño.",
+   "ejemplo": "El concreto se hace con cemento, arena, grava y agua. Resiste mucho cuando lo aplastan, pero poco cuando lo estiran. Por eso en las trabes y los techos se ponen varillas de acero, que sí aguantan el estirón. Se combinan un pétreo y un metal para que cada uno cubra lo que al otro le falta.",
+   "reto": {
+    "q": "¿Por qué se usa cobre en los cables eléctricos?",
+    "o": [
+     "Porque es un material pétreo muy resistente",
+     "Porque se rompe fácil y pesa muy poco",
+     "Porque conduce muy bien la electricidad",
+     "Porque no deja pasar nada de corriente"
+    ],
+    "a": 2,
+    "e": "El cobre es un metal y un gran conductor. La cubierta de plástico es la que aísla."
+   }
+  },
+  {
+   "id": "2-tecnologia-18",
+   "materia": "Tecnología / Taller",
+   "titulo": "Textiles y madera",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 95,
+   "explicacion": "Los textiles se hacen con fibras que se hilan y se tejen. Hay naturales, como algodón, lana, seda y henequén, y sintéticas, como poliéster y nailon, que se fabrican a partir del petróleo. Las sintéticas secan rápido y duran, pero al lavarse sueltan fibras diminutas de plástico que llegan al agua.\n\nLa madera viene de los árboles. Es ligera para lo que aguanta, aísla del frío y es renovable, siempre que se corte con permiso y se reponga lo cortado. La tala ilegal acaba con bosques y con la casa de muchos animales.\n\nPara cuidar los dos materiales: repara, intercambia o dona ropa, compra lo necesario y prefiere madera de origen legal.",
+   "ejemplo": "Una playera de algodón tiene un hoyo pequeño. Opción 1: tirarla y comprar otra. Opción 2: coserla con un parche. Opción 3: cortarla para hacer trapos o una bolsa. Fabricar una playera nueva puede gastar miles de litros de agua, sobre todo para cultivar el algodón, así que alargar su vida ayuda mucho.",
+   "reto": {
+    "q": "¿Cuál de estas fibras es sintética?",
+    "o": [
+     "Poliéster",
+     "Lana",
+     "Henequén",
+     "Algodón"
+    ],
+    "a": 0,
+    "e": "El poliéster se fabrica a partir de derivados del petróleo. Las otras vienen de plantas o animales."
+   }
+  },
+  {
+   "id": "2-tecnologia-19",
+   "materia": "Tecnología / Taller",
+   "titulo": "Plásticos: uso y cuidado",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 100,
+   "explicacion": "La mayoría de los plásticos se hace a partir de petróleo o gas. Son ligeros, baratos, resisten el agua y se moldean con calor. Han servido mucho en hospitales, tuberías y empaques.\n\nHay dos grandes grupos. Los termoplásticos se ablandan con calor y se pueden moldear otra vez, como el de las botellas. Los termoestables ya no se funden una vez formados, como las resinas y la baquelita, y reciclarlos es muy difícil.\n\nEl problema es que duran muchísimo y se rompen en pedacitos llamados microplásticos, que llegan al mar y a los animales. Lo primero es reducir, luego reutilizar y al final reciclar. Nunca quemes plástico, porque suelta gases tóxicos.",
+   "ejemplo": "Un grupo de 30 estudiantes compra una botella de agua desechable al día, 5 días por semana: 30 × 5 = 150 botellas. Si cada quien lleva una botella que se rellena, se evitan 150 envases por semana. En 40 semanas de clases serían 150 × 40 = 6000 botellas menos.",
+   "reto": {
+    "q": "¿Qué acción conviene poner en primer lugar con los plásticos?",
+    "o": [
+     "Quemarlos para que ocupen menos",
+     "Enterrarlos en el patio o en un terreno baldío",
+     "Reciclarlos aunque compres de más",
+     "Reducir los que son de un solo uso"
+    ],
+    "a": 3,
+    "e": "El residuo que menos daña es el que no se produce. Quemar o enterrar plástico contamina el aire y el suelo."
+   }
+  },
+  {
+   "id": "2-tecnologia-20",
+   "materia": "Tecnología / Taller",
+   "titulo": "Procesos que mejoran la calidad de vida",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 106,
+   "explicacion": "La calidad de vida es qué tan bien puede vivir una persona o una comunidad. No depende solo del dinero. También cuentan la salud, la educación, la vivienda, el agua, la seguridad, el ambiente sano, el tiempo libre y la participación.\n\nPara medirla se usan datos, como la esperanza de vida o los años de escuela, y también se pregunta a la gente cómo se siente.\n\nUn proceso técnico mejora la calidad de vida si cumple varios criterios: atiende una necesidad real, es seguro, lo puede pagar y usar cualquiera, respeta la cultura del lugar y no daña el ambiente. Si solo beneficia a unos cuantos o deja contaminación, hay que replantearlo.",
+   "ejemplo": "En una colonia las calles son oscuras y la gente evita salir. Se instalan 15 lámparas solares. Criterios: necesidad real, sí, porque hubo una encuesta. Ambiente, sí, porque usan el Sol. Acceso, sí, porque alumbran la vía pública. Mantenimiento: un comité limpia los paneles. Ahora la gente vuelve al parque por la tarde.",
+   "reto": {
+    "q": "¿Cuál dato habla mejor de la calidad de vida en una comunidad?",
+    "o": [
+     "Cuántas letras tiene su nombre",
+     "Cuántas casas tienen agua potable",
+     "Cuántos anuncios hay en la avenida",
+     "De qué color pintaron el palacio"
+    ],
+    "a": 1,
+    "e": "El acceso al agua potable influye en la salud y la vida diaria. Los otros datos no dicen cómo vive la gente."
+   }
+  },
+  {
+   "id": "2-tecnologia-21",
+   "materia": "Tecnología / Taller",
+   "titulo": "Diagrama de Gantt: organizar el tiempo",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 111,
+   "explicacion": "Un diagrama de Gantt es una tabla que muestra qué tareas tiene un proyecto y cuándo se hace cada una. A la izquierda van las tareas, arriba van los días o semanas, y cada tarea se dibuja como una barra que ocupa el tiempo que dura.\n\nDe un vistazo ves qué se hace primero, qué tareas van al mismo tiempo y cuándo terminas. Algunas dependen de otras: no puedes pintar antes de lijar. Esas van una después de la otra.\n\nTambién sirve para dar seguimiento. Cada cierto tiempo comparas lo planeado con lo real, marcas el avance y, si hay retraso, ajustas: pides ayuda, cambias el orden o mueves la fecha.",
+   "ejemplo": "Periódico mural en una semana. Investigar: lunes y martes. Dibujar: martes y miércoles. Escribir: miércoles y jueves. Armar: viernes. En el diagrama, las barras de investigar y dibujar se enciman el martes, porque dos personas trabajan a la vez. Si el jueves no está listo el texto, el armado del viernes está en riesgo.",
+   "reto": {
+    "q": "Una tarea A dura 3 días. La tarea B dura 2 días y solo puede empezar cuando termina A. ¿Cuánto tardan las dos?",
+    "o": [
+     "2 días",
+     "5 días",
+     "6 días",
+     "3 días"
+    ],
+    "a": 1,
+    "e": "Como B depende de A, van una después de la otra: 3 + 2 = 5 días."
+   }
+  },
+  {
+   "id": "2-tecnologia-22",
+   "materia": "Tecnología / Taller",
+   "titulo": "Diagramas de flujo",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 116,
+   "explicacion": "Un diagrama de flujo es un dibujo de los pasos de un proceso, unidos con flechas que marcan el orden. Sirve para explicar cómo funciona algo, encontrar errores y programar computadoras.\n\nCada figura significa algo. El óvalo marca el inicio y el fin. El rectángulo es una acción. El rombo es una decisión, es decir, una pregunta de la que salen dos caminos, sí y no. El paralelogramo se usa para datos que entran o salen. Las flechas indican hacia dónde seguir.\n\nPara hacer uno, escribe los pasos en orden, ubica las preguntas y dibuja. Luego pruébalo siguiéndolo con el dedo: si te quedas sin salida, falta una flecha.",
+   "ejemplo": "Encender una lámpara que no prende. Óvalo: inicio. Rombo: ¿está conectada? No: conéctala. Sí: siguiente rombo, ¿el foco está fundido? Sí: con la lámpara desconectada, cámbialo. No: pide que la revise una persona adulta. Óvalo: fin. Con dos preguntas ya cubriste los casos más comunes.",
+   "reto": {
+    "q": "En un diagrama de flujo, ¿qué figura usas para la pregunta \"¿hay agua?\"?",
+    "o": [
+     "La flecha",
+     "El rectángulo",
+     "El óvalo",
+     "El rombo"
+    ],
+    "a": 3,
+    "e": "El rombo representa una decisión con dos salidas, sí y no."
+   }
+  },
+  {
+   "id": "2-tecnologia-23",
+   "materia": "Tecnología / Taller",
+   "titulo": "Planos, vistas y escala",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 120,
+   "explicacion": "Un plano es un dibujo técnico que muestra la forma y las medidas de un objeto o un lugar para que alguien más pueda construirlo. No busca verse bonito, busca ser exacto.\n\nUsa vistas. El alzado es lo que ves de frente. La planta es lo que ves desde arriba. El perfil es lo que ves de lado. Con las tres te imaginas la pieza completa.\n\nComo una casa no cabe en una hoja, se dibuja a escala. En la escala 1:100, 1 cm del dibujo vale 100 cm reales, o sea, 1 metro. Las cotas son las líneas con números que indican las medidas, y siempre se anotan las reales.",
+   "ejemplo": "Quieres dibujar tu cuarto, que mide 4 m por 3 m, a escala 1:50. Pasas a centímetros: 400 cm y 300 cm. Divides entre 50: 400 ÷ 50 = 8 cm y 300 ÷ 50 = 6 cm. En la hoja haces un rectángulo de 8 por 6 cm. Esa vista, desde arriba, es la planta.",
+   "reto": {
+    "q": "En un plano a escala 1:100, una pared mide 5 cm. ¿Cuánto mide en realidad?",
+    "o": [
+     "5 metros",
+     "20 metros",
+     "100 metros",
+     "50 metros"
+    ],
+    "a": 0,
+    "e": "5 cm × 100 = 500 cm, que son 5 metros."
+   }
+  },
+  {
+   "id": "2-tecnologia-24",
+   "materia": "Tecnología / Taller",
+   "titulo": "Servicios sustentables",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 124,
+   "explicacion": "Un servicio sustentable cubre una necesidad de hoy sin quitarles a otras personas, ni a quienes vendrán después, la posibilidad de cubrir las suyas. Busca equilibrio entre tres cosas: que cuide el ambiente, que sea justo con la gente y que se pueda pagar y mantener.\n\nSe puede aplicar en todos lados. En el transporte: camiones llenos en vez de muchos coches, bicicletas, rutas cortas. En el turismo: grupos pequeños guiados por la comunidad. En el agua: reparar fugas y captar lluvia. En la comida: productos de la región y menos desechables.\n\nPara evaluarlo, pregunta qué recursos gasta, a quién beneficia y si podrá seguir dentro de muchos años.",
+   "ejemplo": "Una comunidad ofrece recorridos por su bosque. Solo entran 20 personas al día, con guías locales, y parte del pago se usa para cuidar los senderos. Si entraran 500, ganarían más ese mes, pero dañarían el bosque y en poco tiempo ya nadie querría visitarlo. Limitar el número mantiene vivo el servicio.",
+   "reto": {
+    "q": "¿Qué opción describe un servicio de transporte más sustentable?",
+    "o": [
+     "Motos que dejan prendido el motor al esperar",
+     "Una camioneta que recorre rutas casi vacía",
+     "Un camión eficiente que lleva a 40 personas",
+     "40 coches con una sola persona en cada uno"
+    ],
+    "a": 2,
+    "e": "Llevar a muchas personas en un solo vehículo reparte el gasto de combustible y contamina menos por persona."
+   }
+  },
+  {
+   "id": "2-tecnologia-25",
+   "materia": "Tecnología / Taller",
+   "titulo": "Desarrollo y procesos sustentables",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 127,
+   "explicacion": "En 1987, un informe de las Naciones Unidas llamado Nuestro futuro común difundió la idea de desarrollo sustentable, o sostenible: atender las necesidades presentes sin arriesgar las de las generaciones futuras. Une lo ambiental, lo social y lo económico.\n\nUn proceso sustentable cuida cada etapa: escoge materiales con menor impacto, usa menos agua y energía, da condiciones dignas a quien trabaja y piensa qué pasará con el producto al final. A eso se le llama ver el ciclo de vida.\n\nEn la economía lineal se extrae, se fabrica, se usa y se tira. En la circular, lo que sobra vuelve a entrar: se repara, se reutiliza, se recicla o se hace composta.",
+   "ejemplo": "Una cafetería escolar tiraba 10 kg diarios de cáscaras. Ahora las convierte en composta para el huerto, y el huerto da jitomate y cilantro a la cafetería. En 20 días son 10 × 20 = 200 kg que no van a la basura. Lo que era residuo ahora es entrada de otro proceso: economía circular.",
+   "reto": {
+    "q": "¿Cuál caso es un ejemplo de economía circular?",
+    "o": [
+     "Usar frascos vacíos y lavados para envasar mermelada",
+     "Comprar platos desechables nuevos para cada fiesta",
+     "Extraer más arena del río cada vez que se acaba la anterior",
+     "Tirar un celular porque se le estrelló la pantalla"
+    ],
+    "a": 0,
+    "e": "El frasco vuelve a usarse en lugar de terminar en la basura. En las otras opciones se gasta y se desecha."
+   }
+  }
+ ]
+}

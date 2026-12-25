@@ -26,7 +26,10 @@ object Keys {
     const val SIN_FISH = "Sin key de Fish: usa la voz del celular"
     /** Por qué suena la voz del celular, en otra línea. "" = suena la de Fish */
     fun faltaVoz() = if (!Modulos.voz) "\nTe falta instalar Voz de Ultron en Módulos: suena la del celular" else if (Ajustes.keyFish.isEmpty()) "\n$SIN_FISH" else ""
-    class Una(val nombre: String, val voz: String, val de: () -> String, val guardar: (String) -> String?, val borrar: () -> Unit, val probar: (((String) -> Unit) -> Unit)?)
+    class Una(val nombre: String, val voz: String, val de: () -> String, val guardar: (String) -> String?, val borrar: () -> Unit, val probar: (((String) -> Unit) -> Unit)?) {
+        /** Cómo se lee en Ajustes. Por dentro se compara con [nombre]. */
+        val titulo get() = if (nombre == "NVIDIA") "NVIDIA (Nemotron)" else nombre
+    }
 
     private fun atras(que: () -> String): ((String) -> Unit) -> Unit = { listo -> thread { val r = que(); android.os.Handler(android.os.Looper.getMainLooper()).post { listo(r) } } }
 
@@ -58,6 +61,33 @@ object Keys {
         for (c in campos) { c.isSaveEnabled = false; c.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO; c.imeOptions = c.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING }
     }
 
+    /** Qué cerebro contesta el chat: tres botones y se ve cuál está puesto. Regresa cómo volverlos a pintar. */
+    private fun cerebro(a: Activity, pon: (View, Int, Int) -> Unit, boton: (String, String, Int, Int, () -> Unit) -> Button, aviso: (String) -> Unit): () -> Unit {
+        pon(TextView(a).apply { text = "Cerebro: ¿quién contesta el chat?"; textSize = 18f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD) }, 0, 8)
+        val l = ArrayList<Pair<Cerebro.Quien, Button>>()
+        val dice = TextView(a).apply { textSize = 15f }
+        fun pintar() {
+            val va = Cerebro.elegido
+            for ((q, b) in l) {
+                b.text = if (q == va) "✓ ${q.nombre}" else q.nombre
+                b.contentDescription = "Cerebro ${q.nombre}" + if (q == va) ", puesto" else ""
+                b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (q == va) "#FF1A1A" else "#330000"))
+            }
+            val falta = Cerebro.faltaDe(va)
+            dice.setTextColor(Color.parseColor(if (falta.isEmpty()) "#BBBBBB" else "#FFB74D"))
+            dice.text = falta.ifEmpty { when (va) {
+                Cerebro.Quien.AUTO -> "Escojo solo, según lo que pidas y las keys que tengas."
+                Cerebro.Quien.GEMINI -> "Gemini contesta primero. Si no puede, siguen tus otras keys."
+                Cerebro.Quien.NEMOTRON -> "Contesta Nemotron 3 Ultra de NVIDIA. Si falla, te digo por qué. Solo lee texto: las fotos las ve Gemini." +
+                    if (Plan.pro) "" else " La key de NVIDIA no da PRO: sigues en GRATIS."
+            } }
+        }
+        for (q in Cerebro.Quien.values()) l.add(q to boton(q.nombre, "#330000", 60, 8) { Cerebro.elegido = q; pintar(); aviso(Cerebro.faltaDe(q).ifEmpty { "Cerebro: ${q.nombre}" }) }.apply { isAllCaps = false; textSize = 18f })
+        pon(dice, 0, 6)
+        pintar()
+        return ::pintar
+    }
+
     /** La tarjeta KEYS, hasta arriba de Ajustes */
     fun ajustes(a: Activity) {
         val dp = a.resources.displayMetrics.density
@@ -70,12 +100,14 @@ object Keys {
         fun aviso(t: String) = Toast.makeText(a, t, Toast.LENGTH_LONG).show()
 
         val alDia = ArrayList<() -> Unit>()
+        val pintaCerebro = cerebro(a, ::pon, ::boton, ::aviso)
+        alDia.add(pintaCerebro)
         val renglones = TODAS.map { u ->
             val estado = TextView(a).apply { textSize = 16f; setTextColor(Color.WHITE) }
             val campo = EditText(a).apply {
                 textSize = 16f
-                hint = SpannableString("Pega la key de ${u.nombre} (vacío = no cambiar)").apply { setSpan(RelativeSizeSpan(0.75f), 0, length, 0) }      // que se lea completo
-                contentDescription = "Tu key de ${u.nombre}"
+                hint = SpannableString("Pega la key de ${u.titulo} (vacío = no cambiar)").apply { setSpan(RelativeSizeSpan(0.75f), 0, length, 0) }      // que se lea completo
+                contentDescription = "Tu key de ${u.titulo}"
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; typeface = Typeface.DEFAULT      // si no, sale en letra de máquina
                 minimumHeight = (52 * dp).toInt(); setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#666666"))
                 cuidar(a, this)
@@ -83,7 +115,8 @@ object Keys {
             var dice = ""
             fun pintar(nota: String = "") {
                 dice = nota
-                estado.text = "${u.nombre}: " + (if (u.de().isEmpty()) "✗ sin key" else "✓ con key") + nota.ifEmpty { Plan.estado(u.nombre) }.let { if (it.isEmpty()) "" else "\n$it" }
+                estado.text = "${u.titulo}: " + (if (u.de().isEmpty()) "✗ sin key" else "✓ con key") + nota.ifEmpty { Plan.estado(u.nombre) }.let { if (it.isEmpty()) "" else "\n$it" }
+                pintaCerebro()
                 if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
             }
             pon(estado, 0, 18); pon(campo, 0, 0)

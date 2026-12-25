@@ -1,0 +1,368 @@
+{
+ "grado": 1,
+ "slug": "artes",
+ "materia": "Artes",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "1-artes-01",
+   "materia": "Artes",
+   "titulo": "El arte también cuida la salud",
+   "libro": "Lenguajes",
+   "pagina": 268,
+   "explicacion": "Dibujar, cantar, bailar o actuar no solo es bonito: también ayuda a sentirse mejor. Cuando te concentras en crear, descansas de las preocupaciones y le das salida a emociones que cuesta decir con palabras.\n\nLos beneficios son de varios tipos. En el cuerpo, bailar mueve músculos y corazón, y cantar trabaja la respiración. En lo emocional, crear ayuda a bajar la tensión y a conocerte. En lo comunitario, un coro o un mural hacen que la gente conviva y se apoye.\n\nNo necesitas hacerlo perfecto para que te sirva: cuenta el proceso, no la calificación. Eso sí, el arte acompaña, pero no sustituye la atención de salud. Si la tristeza o la angustia no se van, habla con una persona adulta de confianza.",
+   "ejemplo": "Después de una semana pesada, un grupo decide tocar ritmos con botes y cucharas en el patio. Al principio nadie se coordina. Luego escuchan, se siguen y terminan riendo. Movieron el cuerpo, soltaron la tensión y convivieron: tres beneficios en una sola actividad, sin instrumentos caros.",
+   "reto": {
+    "q": "¿Cuál es un beneficio COMUNITARIO de pintar un mural en la colonia?",
+    "o": [
+     "Una persona descansa a solas",
+     "Quien pinta mejora su letra",
+     "Los vecinos conviven y cooperan",
+     "La pared se vuelve más gruesa"
+    ],
+    "a": 2,
+    "e": "Lo comunitario es lo que gana el grupo: convivencia, cooperación y sentido de pertenencia."
+   }
+  },
+  {
+   "id": "1-artes-02",
+   "materia": "Artes",
+   "titulo": "Cuerpo, espacio y tiempo en el arte",
+   "libro": "Lenguajes",
+   "pagina": 272,
+   "explicacion": "Toda obra se hace y se vive con el cuerpo, en un espacio y durante un tiempo. El cuerpo percibe por los sentidos: vista, oído, tacto, olfato y gusto. Percibir no es solo recibir un estímulo, sino darle significado. Por eso dos personas sienten cosas distintas ante la misma obra.\n\nEl espacio es el lugar donde ocurre: la hoja, el escenario, la plaza. También cuenta el vacío que se deja.\n\nEl tiempo aparece de varias formas: el momento en que se creó la obra, lo que dura y la época en que la miras. Una escultura puede durar siglos. Una función de danza es efímera, es decir, termina y ya no se repite igual. Lo que queda es un video y el recuerdo.",
+   "ejemplo": "Haz una frase de movimiento de ocho tiempos: camina lento y pegado al suelo en los primeros cuatro, y salta con los brazos abiertos en los otros cuatro. Usaste el cuerpo, cambiaste el espacio de bajo a alto y cambiaste el tiempo de lento a rápido. Eso ya es una secuencia de danza.",
+   "reto": {
+    "q": "¿Cuál de estas obras es efímera?",
+    "o": [
+     "Una función de danza en la plaza",
+     "Una escultura de bronce",
+     "Un mural pintado en un muro",
+     "Una fotografía impresa"
+    ],
+    "a": 0,
+    "e": "Efímero es lo que dura poco. La función existe mientras sucede y luego termina."
+   }
+  },
+  {
+   "id": "1-artes-03",
+   "materia": "Artes",
+   "titulo": "Discapacidad y creación artística",
+   "libro": "Lenguajes",
+   "pagina": 276,
+   "explicacion": "Hacer arte es un derecho de todas las personas. Una discapacidad puede ser motriz, visual, auditiva, intelectual o psicosocial, y muchas veces lo que limita no es el cuerpo, sino las barreras: un escenario sin rampa, una película sin subtítulos, una burla.\n\nLa discapacidad también abre lenguajes nuevos. Hay danza en silla de ruedas, teatro en lengua de señas, pintura hecha con la boca o el pie, y esculturas pensadas para tocarse.\n\nIncluir no es tener lástima ni aplaudir por compromiso. Es quitar barreras y reconocer el trabajo por su calidad. Lo respetuoso es decir \"persona con discapacidad\", preguntar qué apoyo necesita antes de ayudar y crear juntos, no decidir por ella.",
+   "ejemplo": "Ludwig van Beethoven perdió el oído poco a poco y siguió componiendo. Cuando se estrenó su Novena sinfonía, en 1824, ya casi no oía. Conocía tan bien la música que podía imaginarla. Su obra no se valora por lástima, sino porque es una gran composición.",
+   "reto": {
+    "q": "Tu grupo montará una obra. ¿Cuál acción quita una barrera para el público sordo?",
+    "o": [
+     "Subir mucho el volumen de la música",
+     "Pedirle que mejor no asista",
+     "Apagar todas las luces del lugar",
+     "Incluir intérprete de lengua de señas"
+    ],
+    "a": 3,
+    "e": "Con interpretación en lengua de señas, las personas sordas usuarias de ella pueden seguir los diálogos."
+   }
+  },
+  {
+   "id": "1-artes-04",
+   "materia": "Artes",
+   "titulo": "Los códigos del arte para incluir",
+   "libro": "Lenguajes",
+   "pagina": 281,
+   "explicacion": "Un código es un conjunto de signos con reglas que un grupo entiende. Las artes tienen los suyos. En la pintura son líneas, colores, formas y texturas. En la música, sonidos, silencios y ritmo. En la danza, gestos, posturas y desplazamientos. En el teatro se juntan voz, cuerpo, vestuario y luz.\n\nComo no dependen de una sola lengua, sirven para que se encuentren personas muy distintas. También ayudan a mirar con ojos críticos lo de todos los días: una foto o una canción pueden mostrar a quién se está dejando fuera.\n\nPara crear una propuesta incluyente, observa un problema, pregunta a quienes lo viven, elige un código artístico y prueba si el mensaje se entiende sin que lo expliques.",
+   "ejemplo": "En el recreo, un alumno que acaba de llegar y habla otra lengua se queda solo. El grupo inventa un juego de ritmos: uno aplaude una secuencia y el siguiente la repite y le agrega algo. No hacen falta palabras. En cinco minutos el nuevo compañero ya está proponiendo ritmos.",
+   "reto": {
+    "q": "¿Cuáles son códigos propios de la música?",
+    "o": [
+     "Líneas, colores y texturas",
+     "Sonidos, silencios y ritmo",
+     "Gestos, posturas y saltos",
+     "Vestuario, luz y escenografía"
+    ],
+    "a": 1,
+    "e": "La música se construye con sonido y silencio organizados en el tiempo."
+   }
+  },
+  {
+   "id": "1-artes-05",
+   "materia": "Artes",
+   "titulo": "El arte como lenguaje",
+   "libro": "Lenguajes",
+   "pagina": 286,
+   "explicacion": "El arte comunica, y para eso combina elementos. En lo visual, la línea puede dar calma si es horizontal o movimiento si es diagonal. El color y la forma dirigen la mirada. En lo sonoro, el tono dice si un sonido es agudo o grave, la intensidad si es fuerte o suave, y el timbre permite distinguir una guitarra de una flauta.\n\nEn la danza y el teatro, el cuerpo usa el espacio y el tiempo para contar.\n\nNingún elemento tiene un significado fijo: depende de la cultura y del conjunto. Por eso los códigos se construyen entre muchas personas que intercambian ideas. Conocerlos ayuda a valorar las expresiones de México, desde un textil bordado hasta una banda de viento.",
+   "ejemplo": "Imagina una escena de miedo con música alegre y luz rosa: ya no asusta, da risa. Los actores hacen lo mismo, pero cambiaste el sonido y el color. Ahora pon un tambor grave y lento con luz azul: vuelve la tensión. Así se nota que cada elemento habla.",
+   "reto": {
+    "q": "Escuchas una trompeta y un violín tocar la misma nota y los distingues sin verlos. ¿Por cuál cualidad del sonido?",
+    "o": [
+     "El tono",
+     "El timbre",
+     "La intensidad",
+     "La duración"
+    ],
+    "a": 1,
+    "e": "El timbre es la voz propia de cada instrumento. El tono es igual, porque tocan la misma nota."
+   }
+  },
+  {
+   "id": "1-artes-06",
+   "materia": "Artes",
+   "titulo": "Arte, patrimonio e identidad",
+   "libro": "Lenguajes",
+   "pagina": 292,
+   "explicacion": "La identidad personal es lo que te hace ser tú: tu historia, tus gustos, tu familia. La identidad colectiva es lo que compartes con un grupo: una lengua, una fiesta, una música, un lugar. El arte ayuda a construir las dos.\n\nCuando una comunidad considera valiosa una obra o una práctica y quiere heredarla, hablamos de patrimonio cultural. Puede ser material, como un templo, una vasija o un cuadro, o inmaterial, como una danza, un saber o una forma de cantar.\n\nPara interpretar una obra como patrimonio, pregunta quién la hizo, cuándo, para qué servía, qué símbolos tiene y qué significa hoy para la gente. Una identidad nacional incluyente no exige que todos sean iguales: reconoce muchas raíces.",
+   "ejemplo": "En un pueblo hay una iglesia antigua y también una receta de mole que las familias preparan juntas para la fiesta. La iglesia es patrimonio material: se puede tocar. El saber preparar el mole y compartirlo es patrimonio inmaterial: vive en las personas y se pierde si nadie lo aprende.",
+   "reto": {
+    "q": "¿Cuál es un ejemplo de patrimonio cultural INMATERIAL?",
+    "o": [
+     "Una pirámide abierta al público",
+     "Una vasija guardada en un museo",
+     "Un mural en un edificio antiguo",
+     "Una danza que se enseña de abuelos a nietos"
+    ],
+    "a": 3,
+    "e": "La danza es una práctica viva que se transmite entre personas. Las otras son bienes que se pueden tocar."
+   }
+  },
+  {
+   "id": "1-artes-07",
+   "materia": "Artes",
+   "titulo": "Las artes escénicas: danza y teatro",
+   "libro": "Lenguajes",
+   "pagina": 296,
+   "explicacion": "Las artes escénicas suceden en vivo, frente a un público: teatro, danza, música en concierto, circo, títeres. Lo especial es que artistas y espectadores comparten el mismo momento, y por eso ninguna función sale idéntica a otra.\n\nEl teatro cuenta una historia con actores que encarnan personajes por medio de la voz, el gesto y la acción. La danza se expresa con el movimiento del cuerpo, casi siempre con música, y no necesita palabras.\n\nLas dos trabajan con escenario, vestuario, luz y sonido. También nacen de lo cercano: una sobremesa, una pelea entre hermanos o una boda dan material para una escena. Representarlas permite ver lo de casa desde fuera y hablar de lo que sentimos.",
+   "ejemplo": "Convierte una escena familiar en teatro: tres personas quieren el mismo baño a las siete de la mañana. Hay personajes, un lugar y un conflicto. Ahora hazla en danza: sin hablar, una se estira frente a la puerta, otra gira impaciente y la tercera se cuela rodando. Mismo tema, distinto lenguaje.",
+   "reto": {
+    "q": "¿Qué tienen en común el teatro y la danza?",
+    "o": [
+     "Se presentan en vivo ante un público",
+     "Necesitan siempre diálogos hablados",
+     "Se hacen sin usar el cuerpo ni la voz",
+     "Quedan iguales en cada función"
+    ],
+    "a": 0,
+    "e": "Las dos son artes escénicas. La danza no necesita diálogos y cada función es distinta."
+   }
+  },
+  {
+   "id": "1-artes-08",
+   "materia": "Artes",
+   "titulo": "Reinterpretar obras tradicionales",
+   "libro": "Lenguajes",
+   "pagina": 301,
+   "explicacion": "Una tradición es algo que una comunidad repite y hereda: una danza, un canto, una artesanía, una fiesta. Pero heredar no es congelar. Cada generación le pone algo suyo, y gracias a eso la tradición sigue viva.\n\nReinterpretar es crear una versión nueva a partir de una obra que ya existe. Puedes cambiar los materiales, los instrumentos, el escenario o el punto de vista, y conservar su sentido.\n\nHacerlo con respeto pide tres cosas: investigar qué significa para la comunidad, dar crédito a su origen y pedir permiso si se trata de algo sagrado o de un diseño propio de un pueblo. Copiar sus diseños para venderlos sin reconocerlo no es homenaje, es aprovecharse de su trabajo.",
+   "ejemplo": "La ceremonia ritual de los voladores está en la lista de patrimonio inmaterial de la UNESCO desde 2009. Un grupo escolar no va a subir a un palo altísimo. Puede investigar su sentido, inventar una coreografía en el piso con giros en círculo y presentarla diciendo de qué ceremonia viene.",
+   "reto": {
+    "q": "¿Cuál es una reinterpretación respetuosa de una canción tradicional?",
+    "o": [
+     "Publicarla como si fuera un invento propio",
+     "Burlarse de la ropa de quienes la cantan",
+     "Tocarla con otro ritmo y decir de dónde viene",
+     "Prohibir que alguien cambie una sola de sus notas"
+    ],
+    "a": 2,
+    "e": "Reinterpretar permite cambios, siempre que se reconozca el origen y se cuide su sentido."
+   }
+  },
+  {
+   "id": "1-artes-09",
+   "materia": "Artes",
+   "titulo": "Comunicar sin palabras: gestos e ideogramas",
+   "libro": "Lenguajes",
+   "pagina": 306,
+   "explicacion": "No todo se dice hablando. Los sistemas alternativos de comunicación usan imágenes, gestos o movimientos en lugar de palabras, o junto con ellas.\n\nUn ideograma es un dibujo o signo que representa una idea completa. Las señales que ves en la calle funcionan así: las entiendes de un vistazo. El cuerpo también forma ideogramas: una postura o un gesto que concentra una idea, como abrir los brazos para recibir a alguien.\n\nEl significado de un gesto depende de la cultura y de la situación. Lo que aquí es amable, en otro lugar puede ofender. La danza, la pantomima y el teatro físico aprovechan esas claves. Ojo: las lenguas de señas no son simple mímica, son lenguas completas con su propia gramática.",
+   "ejemplo": "Pide a alguien que adivine tres ideas sin que hables. \"Frío\": te abrazas y encoges los hombros. \"Prisa\": miras la muñeca y mueves el pie. \"Orgullo\": espalda recta y barbilla arriba. Si acierta, tu cuerpo funcionó como un ideograma: una sola postura transmitió la idea completa.",
+   "reto": {
+    "q": "¿Qué es un ideograma?",
+    "o": [
+     "Una letra que representa un sonido",
+     "Una canción que no tiene letra",
+     "Un texto largo que explica un tema paso a paso",
+     "Un signo que representa una idea"
+    ],
+    "a": 3,
+    "e": "El ideograma comunica una idea completa de un vistazo, sin deletrear palabras."
+   }
+  },
+  {
+   "id": "1-artes-10",
+   "materia": "Artes",
+   "titulo": "Cultura y sociedad incluyente",
+   "libro": "Lenguajes",
+   "pagina": 310,
+   "explicacion": "Cultura no es solo lo que hay en los museos. Es la manera de vivir de un grupo: lo que come, cómo habla, sus creencias, su música, sus fiestas y sus formas de convivir. Por eso no existen personas \"sin cultura\".\n\nTampoco la producen solo los artistas famosos. Quien borda, cocina, cuenta historias, compone rimas o decora el altar también es productor de cultura. Tú lo eres.\n\nUna sociedad incluyente procura que todas las personas puedan participar y ser respetadas, sin importar su origen, edad, género, cuerpo o lengua. El arte ayuda cuando da espacio a voces que casi no se escuchan. Al organizar un evento pregúntate quién falta, por qué no está y qué se puede cambiar para que llegue.",
+   "ejemplo": "Una escuela organiza un festival. En vez de invitar solo al grupo de baile de siempre, abre lugar para un abuelo que toca el violín, una alumna que recita en náhuatl y un compañero que dibuja en vivo. Además pone rampa y entrada gratis. Más gente pudo mostrar su cultura.",
+   "reto": {
+    "q": "¿Quién es productor de cultura?",
+    "o": [
+     "Solo quien estudió en una escuela de arte",
+     "Solo quien ha expuesto en un museo",
+     "Cualquier persona que crea o transmite prácticas",
+     "Únicamente las personas con mucha fama"
+    ],
+    "a": 2,
+    "e": "La cultura la hacen todas las personas al crear, compartir y transmitir su forma de vida."
+   }
+  },
+  {
+   "id": "1-artes-11",
+   "materia": "Artes",
+   "titulo": "Ilustración y collage: crear con lo que tienes",
+   "libro": "Múltiples lenguajes",
+   "pagina": 12,
+   "explicacion": "Ilustrar es hacer imágenes que acompañan, explican o amplían un texto. Una buena ilustración no repite lo que ya dicen las palabras: agrega un gesto, un ambiente o una broma.\n\nEl collage es una técnica que arma una imagen nueva pegando materiales distintos: recortes, boletos, telas, papeles pintados, fotos. Cada pedazo trae su propia historia, y al juntarse cambian de significado.\n\nEn el arte no hay un solo color correcto. Un árbol puede ser azul si lo que buscas es mostrar tristeza o un sueño. Antes de pegar, acomoda las piezas, prueba varias composiciones, revisa los contrastes y decide qué debe verse primero. Si algo te falta, úsalo a tu favor: los límites despiertan ideas.",
+   "ejemplo": "Para ilustrar un recuerdo de viaje, recortas la silueta de un camión en un mapa viejo, usas un boleto como puerta y tapas de refresco como llantas. El mapa ya no sirve para ubicarse, ahora es la carrocería. Quien lo ve entiende \"viaje\" antes de leer una sola palabra.",
+   "reto": {
+    "q": "¿Qué caracteriza a la técnica del collage?",
+    "o": [
+     "Usa solamente lápiz de un color sobre papel",
+     "Une materiales distintos en una imagen",
+     "Se talla en un bloque de piedra",
+     "Copia una foto sin cambiar nada"
+    ],
+    "a": 1,
+    "e": "Collage es pegar y combinar materiales diversos para formar una composición nueva."
+   }
+  },
+  {
+   "id": "1-artes-12",
+   "materia": "Artes",
+   "titulo": "El círculo cromático",
+   "libro": "Múltiples lenguajes",
+   "pagina": 20,
+   "explicacion": "El círculo cromático ordena los colores para ver cómo se relacionan. Al pintar se parte de tres primarios tradicionales: rojo, amarillo y azul. Con ellos se mezclan los demás.\n\nSi juntas dos primarios obtienes un secundario: rojo con amarillo da naranja, amarillo con azul da verde, y azul con rojo da morado. Un primario con el secundario de al lado da un terciario, como el amarillo verdoso.\n\nLos cálidos (rojos, naranjas, amarillos) suelen sentirse cercanos y con energía. Los fríos (azules, verdes, violetas) dan calma o distancia. Los que quedan frente a frente en el círculo se llaman complementarios y juntos resaltan mucho. En las pantallas es distinto, porque mezclan luz: ahí los primarios son rojo, verde y azul.",
+   "ejemplo": "Quieres que un letrero naranja se vea de lejos. Buscas en el círculo el color de enfrente: el azul. Pintas el fondo azul y las letras naranjas, y saltan a la vista. Si el fondo fuera rojo o amarillo, que son vecinos del naranja, el letrero se perdería más.",
+   "reto": {
+    "q": "Al pintar con el círculo cromático tradicional, ¿cuál es el color complementario del rojo?",
+    "o": [
+     "Verde",
+     "Naranja",
+     "Morado",
+     "Amarillo"
+    ],
+    "a": 0,
+    "e": "El verde sale de amarillo con azul, los dos primarios que no son rojo, y queda justo enfrente."
+   }
+  },
+  {
+   "id": "1-artes-13",
+   "materia": "Artes",
+   "titulo": "El cortometraje",
+   "libro": "Múltiples lenguajes",
+   "pagina": 68,
+   "explicacion": "Un cortometraje es una película breve: por lo general dura menos de 30 minutos. Como hay poco tiempo, cuenta una sola historia, con pocos personajes y un conflicto claro.\n\nEl cine habla con imágenes en movimiento. El plano es lo que cabe en el cuadro: el plano general muestra el lugar completo, el medio muestra a la persona de la cintura hacia arriba y el primer plano acerca el rostro para que veas la emoción. También cuentan el color, la luz, la música, los silencios y el montaje, que es el orden en que se unen las tomas.\n\nSe hace por etapas: idea, guion, dibujo de las escenas (storyboard), grabación o animación, y edición. En la animación, muchas imágenes fijas pasan tan rápido que parecen moverse.",
+   "ejemplo": "Quieres mostrar que alguien extraña a su perro sin decirlo. Plano general: un patio vacío. Primer plano: una mano que toca una correa colgada. Primer plano del rostro, en silencio. Son tres tomas, cero palabras, y se entiende. Si cambias el orden, la historia se siente distinta: eso es el montaje.",
+   "reto": {
+    "q": "¿Qué plano conviene para mostrar una lágrima en la cara de un personaje?",
+    "o": [
+     "Plano general",
+     "Plano medio",
+     "Primer plano",
+     "Una toma del paisaje"
+    ],
+    "a": 2,
+    "e": "El primer plano se acerca al rostro y deja ver la emoción con detalle."
+   }
+  },
+  {
+   "id": "1-artes-14",
+   "materia": "Artes",
+   "titulo": "Fotografía documental: retratar el trabajo",
+   "libro": "Múltiples lenguajes",
+   "pagina": 74,
+   "explicacion": "La fotografía documental muestra la realidad: oficios, calles, fiestas, problemas. No inventa la escena, pero tampoco es neutral del todo, porque quien toma la foto decide qué entra en el cuadro, desde dónde y en qué instante.\n\nPara leer una foto, observa por partes. Primero describe lo que ves: personas, objetos, lugar. Después mira cómo está hecha: encuadre, ángulo, luz, si es en color o en blanco y negro. Al final interpreta qué dice sobre esas personas y su época.\n\nEl ángulo cambia el mensaje. Desde abajo, llamado contrapicado, la persona se ve grande y fuerte. Desde arriba, en picado, se ve más pequeña. Si retratas a alguien, pide permiso y cuida su dignidad.",
+   "ejemplo": "Quieres retratar a una señora que hace tortillas. Si la tomas de lejos se ve el puesto, pero no su oficio. Si te acercas a sus manos con la masa y la luz del comal, la foto habla del trabajo y de la experiencia. Antes le preguntas si está de acuerdo.",
+   "reto": {
+    "q": "Fotografías a un albañil desde abajo hacia arriba. ¿Qué efecto suele dar ese ángulo?",
+    "o": [
+     "Se ve grande e imponente",
+     "Se ve pequeño y lejano",
+     "Desaparece del cuadro",
+     "Se ve de cabeza"
+    ],
+    "a": 0,
+    "e": "El contrapicado engrandece a la persona. El picado, desde arriba, produce el efecto contrario."
+   }
+  },
+  {
+   "id": "1-artes-15",
+   "materia": "Artes",
+   "titulo": "La perspectiva",
+   "libro": "Múltiples lenguajes",
+   "pagina": 78,
+   "explicacion": "La perspectiva es la técnica para representar profundidad en una superficie plana, como una hoja. Imita lo que hace tu ojo: lo lejano se ve más pequeño.\n\nLa línea de horizonte marca la altura de tu mirada. En ella está el punto de fuga, el lugar donde parecen juntarse las líneas que se alejan, como los rieles de un tren. Un dibujo puede tener uno, dos o más puntos de fuga.\n\nOtras pistas de profundidad son encimar objetos (el que tapa está más cerca), poner más abajo lo cercano y pintar lo lejano más pálido y borroso. También importa el punto de vista: un edificio visto desde la banqueta no se parece en nada al mismo edificio visto desde un avión.",
+   "ejemplo": "Dibuja un camino: traza una línea horizontal, marca un punto al centro y saca de ahí dos líneas que se abran hacia abajo. Ya parece una carretera que se aleja. Ahora pon postes a un lado: el más cercano alto y cada uno más chico conforme se acerca al punto. La hoja sigue plana, pero ves distancia.",
+   "reto": {
+    "q": "En un dibujo de unas vías de tren, los rieles parecen juntarse a lo lejos en…",
+    "o": [
+     "la viñeta",
+     "el marco del dibujo",
+     "el primer plano",
+     "el punto de fuga"
+    ],
+    "a": 3,
+    "e": "El punto de fuga es donde parecen unirse las líneas paralelas que se alejan."
+   }
+  },
+  {
+   "id": "1-artes-16",
+   "materia": "Artes",
+   "titulo": "Cómo analizar una pintura",
+   "libro": "Múltiples lenguajes",
+   "pagina": 84,
+   "explicacion": "Mirar no es lo mismo que observar. Para analizar una pintura, tómate unos minutos y avanza en cuatro pasos.\n\nPrimero, los datos: autor, título, año y técnica. Segundo, describe sin opinar: qué personas, objetos y paisaje hay, y qué pasa en primer plano y al fondo. Tercero, analiza cómo está hecha: colores, luz, tamaños y hacia dónde se va tu mirada. Cuarto, interpreta qué quiso comunicar y qué te hace sentir a ti.\n\nLa Torre de Babel, de 1563, es una buena práctica porque está llena de detalles diminutos. La pintó Pieter Brueghel el Viejo. Su hijo, llamado el Joven, también fue pintor, así que es fácil confundirlos: por eso conviene revisar los datos en más de una fuente.",
+   "ejemplo": "En ese cuadro hay una torre enorme y personas pequeñísimas trabajando. Descripción: \"la torre llega a las nubes y está sin terminar\". Análisis: \"la diferencia de tamaños hace que la gente parezca hormigas\". Interpretación: \"quizá habla de lo ambiciosos que podemos ser\". Cada frase da un paso más.",
+   "reto": {
+    "q": "¿Cuál oración es una DESCRIPCIÓN y no una interpretación?",
+    "o": [
+     "El autor critica la ambición",
+     "Hay barcos junto a la orilla",
+     "La escena transmite angustia",
+     "La torre representa el orgullo"
+    ],
+    "a": 1,
+    "e": "Describir es decir lo que se ve. Hablar de lo que critica, transmite o representa ya es interpretar."
+   }
+  },
+  {
+   "id": "1-artes-17",
+   "materia": "Artes",
+   "titulo": "El puntillismo: arte con ciencia",
+   "libro": "Múltiples lenguajes",
+   "pagina": 90,
+   "explicacion": "El puntillismo es una técnica que forma la imagen con muchísimos puntos pequeños de color. De cerca ves manchitas; de lejos, tu ojo las junta y aparece la figura. A eso se le llama mezcla óptica: los colores no se revuelven en la paleta, se combinan en tu vista.\n\nEl francés Georges Seurat la desarrolló hacia 1886, después de estudiar lo que la ciencia decía sobre la luz y el color. Sabía que dos colores complementarios, puestos uno junto al otro, se ven más intensos.\n\nLa idea sigue cerca de ti: muchas impresiones usan puntitos de tinta, y las pantallas forman imágenes con píxeles diminutos. Trabajar así exige paciencia, porque cada punto se coloca pensando en el conjunto.",
+   "ejemplo": "Llena un cuadrito con puntos amarillos y, entre ellos, pon puntos rojos sin que se toquen. Pega la hoja en la pared y aléjate varios pasos: el cuadrito empieza a verse naranja. No mezclaste pintura; la mezcla la hizo tu ojo. Mientras más pequeños los puntos, mejor funciona.",
+   "reto": {
+    "q": "En el puntillismo, ¿dónde se mezclan los colores?",
+    "o": [
+     "En la paleta de quien pinta",
+     "En la vista de quien observa",
+     "En el bote de pintura",
+     "En el marco del cuadro"
+    ],
+    "a": 1,
+    "e": "Es la mezcla óptica: los puntos están separados y el ojo los une a la distancia."
+   }
+  },
+  {
+   "id": "1-artes-18",
+   "materia": "Artes",
+   "titulo": "Títeres, máscaras y grabado",
+   "libro": "Múltiples lenguajes",
+   "pagina": 136,
+   "explicacion": "La artista mexicana Lola Cueto (1897 a 1978) trabajó con títeres, máscaras, tapices y grabados. Su obra muestra que el arte popular y el de los museos pueden ir de la mano.\n\nUn títere es un objeto al que una persona le da vida. El guiñol se mueve metiendo la mano como en un guante. La marioneta se maneja desde arriba con hilos. El de sombra se mueve detrás de una pantalla con luz. La máscara también transforma: quien la usa se vuelve otro personaje.\n\nEl grabado consiste en trabajar una placa llamada matriz, de madera, metal o linóleo, ponerle tinta y pasarla al papel. Con una sola matriz salen muchas copias, y la imagen queda al revés, como en un espejo.",
+   "ejemplo": "Haz un grabado sencillo: en una charola limpia de unicel, marca un pez con un lápiz sin punta. Pasa pintura con un rodillo, pon encima una hoja y presiona. Las líneas hundidas quedan en blanco. Si tu pez miraba a la derecha, en el papel mirará a la izquierda.",
+   "reto": {
+    "q": "Quieres que en tu grabado se lea la palabra SOL. ¿Cómo debes trazarla en la matriz?",
+    "o": [
+     "Normal, igual que en un cuaderno",
+     "De cabeza, pero sin invertir las letras",
+     "Con letras separadas en tres hojas",
+     "Al revés, como vista en un espejo"
+    ],
+    "a": 3,
+    "e": "La imagen se invierte al imprimir. Si la trazas como en espejo, saldrá derecha."
+   }
+  }
+ ]
+}

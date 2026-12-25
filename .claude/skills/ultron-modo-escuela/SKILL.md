@@ -18,9 +18,17 @@ Sale de Escuela V14.1 (`index.html` de la raíz, skill `exam-prep-secundaria`). 
 | Lecciones ya hechas, por materia | `modulos/escuela/datos/*.json` y su lista en `indice.json` |
 | Crear temas extra con IA (apagado: `EXTRAS=false`) | `EscuelaLecciones.kt` |
 
-Es un módulo de "¿Qué quieres instalar?". No va dentro del APK.
+Desde la 7.8 **va dentro del APK** (`assets/escuela/index.html`, `assets/escuela_1.json` y `escuela_2.json`): abre sin internet y sin instalar nada. El módulo viejo (`Escuela.kt`, `arma.py`) se queda para la 7.7 y no se usa en la 7.8.
+
+## Las lecciones precargadas (7.8)
+- Una por materia en `modulos/escuela/partes/<grado>-<materia>.json`. Se editan ahí y se corre `python3 ultron-voz/modulos/escuela/arma_lecciones.py`, que las revisa y arma los dos JSON de `assets`. Nunca se editan los de `assets` a mano.
+- Cada una: id (fijo para siempre, ahí vive el avance), materia, título, libro, página, explicación, ejemplo y reto con respuesta. Biología de 1° trae mini examen de 5.
+- Temas y páginas salen de los índices de CONALITEG 2026-2027: 1° colección Ximhai, 2° colección Sk'asolil. **Todo con palabras propias**, nada copiado. Los PDF tienen contraseña: no se les quita.
+- Física es de 2°; Biología y Geografía, de 1°. 3° sigue en "Pronto".
+- La IA solo hace "Ampliar explicación" (`EscuelaAmplia.kt`) y las fotos de apuntes.
 
 ## Para publicar un cambio de la página
+En la 7.8 sale con un APK nuevo. Lo de abajo es solo para el módulo de la 7.7.
 Los pasos están en la skill `ultron-proteccion-robo`, en "Publicar uno": subir la versión, firmar, push, y poner commit y huella.
 
 ## GRATIS y PRO

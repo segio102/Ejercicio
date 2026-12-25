@@ -1,0 +1,408 @@
+{
+ "grado": 2,
+ "slug": "ingles",
+ "materia": "Inglés",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "2-ingles-01",
+   "materia": "Inglés",
+   "titulo": "News and Science: hecho u opinión",
+   "libro": "Projects and Readings",
+   "pagina": 10,
+   "explicacion": "Una noticia cuenta algo que pasó; un texto de divulgación explica ciencia con palabras sencillas. En los dos conviene separar el hecho (fact), que se puede comprobar, de la opinión (opinion), que es lo que alguien piensa.\n\nPistas de opinión en inglés: I think (creo), I believe (considero), In my opinion (en mi opinión), y adjetivos como best, boring o important. Un hecho suele traer datos: Water boils at 100 °C at sea level.\n\nPara que tu opinión pese, da una razón con because: I think this article is useful because it explains the problem. Para responder: I agree with you o I disagree. Ojo: no se dice I am agree.\n\nVocabulario: news (noticias, se usa en singular: The news is good), article (artículo), source (fuente), headline (titular), evidence (evidencia).",
+   "ejemplo": "Reporter: The school garden has forty plants. (El huerto escolar tiene cuarenta plantas.) Eso es un hecho: se pueden contar.\nStudent: In my opinion, every school should have a garden because students learn a lot there. (En mi opinión, toda escuela debería tener un huerto porque ahí se aprende mucho.) Eso es una opinión con su razón.",
+   "reto": {
+    "q": "¿Cuál de estas oraciones es una opinión?",
+    "o": [
+     "The Moon orbits the Earth.",
+     "I think science articles are fun.",
+     "Water is made of hydrogen and oxygen.",
+     "This article has three paragraphs."
+    ],
+    "a": 1,
+    "e": "I think y fun muestran lo que alguien piensa. Las otras tres se pueden comprobar."
+   }
+  },
+  {
+   "id": "2-ingles-02",
+   "materia": "Inglés",
+   "titulo": "Portraits: describir a una persona con respeto",
+   "libro": "Projects and Readings",
+   "pagina": 20,
+   "explicacion": "Un retrato, sea foto, pintura o texto, muestra cómo es alguien y también cómo lo mira quien lo hace. Describir con respeto ayuda a ver a la persona y no un estereotipo.\n\nTres estructuras te sirven. Para rasgos, have o has: She has short hair (tiene el cabello corto). Para cualidades, to be: He is tall and generous (es alto y generoso). Para la ropa que trae puesta, el presente continuo de wear: They are wearing uniforms (traen uniforme).\n\nSi hay varios adjetivos, lo normal es tamaño, forma y color: long curly black hair (cabello largo, rizado y negro).\n\nVocabulario: portrait (retrato), smile (sonrisa), glasses (lentes), curly (rizado), straight (lacio), kind (amable), background (fondo).",
+   "ejemplo": "This is a portrait of my grandfather. He has gray hair and big hands. He is wearing a white shirt and a straw hat. He is smiling because he is a cheerful person. (Este es un retrato de mi abuelo. Tiene el cabello gris y manos grandes. Trae una camisa blanca y un sombrero de palma. Está sonriendo porque es una persona alegre.)",
+   "reto": {
+    "q": "Completa la descripción: In this photo, my aunt ___ a red dress.",
+    "o": [
+     "has wearing",
+     "are wearing",
+     "wearing",
+     "is wearing"
+    ],
+    "a": 3,
+    "e": "La ropa que alguien trae puesta en una foto se describe con to be más wearing; con my aunt va is."
+   }
+  },
+  {
+   "id": "2-ingles-03",
+   "materia": "Inglés",
+   "titulo": "Mexico-Tenochtitlan: preguntar por el pasado",
+   "libro": "Projects and Readings",
+   "pagina": 30,
+   "explicacion": "En noviembre de 1519 Hernán Cortés y su gente entraron a México-Tenochtitlan. Hubo alianzas con pueblos rivales de los mexicas, una epidemia de viruela y meses de sitio. La ciudad cayó el 13 de agosto de 1521.\n\nPara preguntar por hechos pasados se usa did: When did the city fall? (¿cuándo cayó la ciudad?). Did ya marca el pasado, así que el verbo queda en forma base: fall, no fell. En la respuesta afirmativa el verbo sí va en pasado: It fell in 1521. En negativo: They didn't surrender quickly (no se rindieron rápido).\n\nTiempo: in con años y meses (in 1521), on con fechas completas (on August 13, 1521).\n\nVocabulario: siege (sitio), ally (aliado), smallpox (viruela), arrive (llegar), defend (defender), fall, pasado fell (caer).",
+   "ejemplo": "Rosa: When did Cortés arrive in Tenochtitlan? (¿Cuándo llegó Cortés a Tenochtitlan?)\nTeo: He arrived in November 1519. (Llegó en noviembre de 1519.)\nRosa: Did the Mexica defend their city? (¿Los mexicas defendieron su ciudad?)\nTeo: Yes, they did. They fought for months. (Sí. Lucharon durante meses.)",
+   "reto": {
+    "q": "¿Qué pregunta está bien escrita?",
+    "o": [
+     "When did the city fall?",
+     "When did the city fell?",
+     "When the city did fall?",
+     "When does the city fell?"
+    ],
+    "a": 0,
+    "e": "Did va antes del sujeto y ya marca el pasado, por eso el verbo queda en forma base: fall."
+   }
+  },
+  {
+   "id": "2-ingles-04",
+   "materia": "Inglés",
+   "titulo": "Something From Another World: was doing",
+   "libro": "Projects and Readings",
+   "pagina": 38,
+   "explicacion": "El 30 de octubre de 1938 Orson Welles presentó en la radio de Estados Unidos una historia de invasión marciana contada como noticia. Parte del público la creyó y se asustó, aunque los periódicos exageraron el pánico.\n\nPara narrar algo así combina dos pasados. El pasado continuo (was o were más -ing) pinta lo que estaba ocurriendo: Marta was listening to the radio (Marta estaba oyendo la radio). El pasado simple da el hecho que interrumpe: when the news started (cuando empezó la noticia).\n\nJuntos: I was cooking when I heard a noise (estaba cocinando cuando oí un ruido). When suele ir con el hecho corto; while (mientras) va con la acción larga: While I was cooking, I heard a noise.\n\nVocabulario: broadcast (transmisión), Martian (marciano), fake (falso), believe (creer), scared (asustado), check (verificar).",
+   "ejemplo": "We were having dinner when a strange voice came on the radio. My brother was laughing, but my aunt called a neighbor to check the news. It was only a story! (Estábamos cenando cuando salió una voz extraña en la radio. Mi hermano se reía, pero mi tía llamó a un vecino para verificar la noticia. ¡Era solo un cuento!)",
+   "reto": {
+    "q": "Completa la oración: They ___ to music when the lights went out.",
+    "o": [
+     "was listening",
+     "are listening",
+     "were listening",
+     "listens"
+    ],
+    "a": 2,
+    "e": "La acción que estaba en curso va en pasado continuo, y con they se usa were."
+   }
+  },
+  {
+   "id": "2-ingles-05",
+   "materia": "Inglés",
+   "titulo": "Matilde Montoya: could y couldn't",
+   "libro": "Projects and Readings",
+   "pagina": 42,
+   "explicacion": "Matilde Montoya nació en 1859. En su época casi nadie aceptaba que una mujer estudiara medicina, pero ella insistió y en 1887 se convirtió en la primera médica titulada en México.\n\nPara hablar de lo que alguien podía o no podía hacer en el pasado se usa could y couldn't. Van con el verbo en forma base y son iguales para todas las personas: She could read very well (podía leer muy bien). Many women couldn't go to university (muchas mujeres no podían ir a la universidad).\n\nTambién es útil el pasado irregular: be born, was born (nació); become, became (se convirtió); begin, began (empezó); fight, fought (luchó).\n\nVocabulario: doctor (médica o médico), degree (título), patient (paciente), exam (examen), support (apoyar), achieve (lograr).",
+   "ejemplo": "Matilde was born in 1859. At that time, women couldn't study medicine easily. She didn't give up, and she became a doctor in 1887. After that, she could help many patients. (Matilde nació en 1859. En esa época las mujeres no podían estudiar medicina fácilmente. No se rindió y se hizo doctora en 1887. Después pudo ayudar a muchos pacientes.)",
+   "reto": {
+    "q": "Completa la oración: In the past, many girls ___ go to school.",
+    "o": [
+     "can't",
+     "couldn't",
+     "couldn't to",
+     "weren't"
+    ],
+    "a": 1,
+    "e": "Es algo que no era posible en el pasado: couldn't y el verbo en forma base, sin to."
+   }
+  },
+  {
+   "id": "2-ingles-06",
+   "materia": "Inglés",
+   "titulo": "Automatons: was made by, la voz pasiva",
+   "libro": "Projects and Readings",
+   "pagina": 46,
+   "explicacion": "Mucho antes de los robots hubo autómatas: máquinas con engranes y resortes que imitaban a personas o animales. En el siglo XVIII el francés Jacques de Vaucanson construyó un pato mecánico que movía las alas.\n\nCuando importa más el objeto que quien lo hizo, el inglés usa la voz pasiva: was o were más el participio del verbo. The duck was built in France (el pato fue construido en Francia). Si quieres decir quién, agrega by: It was built by Vaucanson.\n\nEn los verbos regulares el participio termina en -ed: designed, invented, used. Algunos irregulares: make, made; build, built; write, written.\n\nVocabulario: machine (máquina), gear (engrane), spring (resorte), wing (ala), design (diseñar), move (mover), by itself (por sí solo).",
+   "ejemplo": "Guide: This toy bird was made in 1890. (Este pájaro de juguete fue hecho en 1890.)\nVisitor: Who made it? (¿Quién lo hizo?)\nGuide: It was designed by a watchmaker. Its wings were moved by small gears. (Fue diseñado por un relojero. Sus alas eran movidas por engranes pequeños.)",
+   "reto": {
+    "q": "Completa la oración: The mechanical duck was ___ by a French inventor.",
+    "o": [
+     "build",
+     "building",
+     "built",
+     "builds"
+    ],
+    "a": 2,
+    "e": "La voz pasiva en pasado lleva was más participio, y el participio de build es built."
+   }
+  },
+  {
+   "id": "2-ingles-07",
+   "materia": "Inglés",
+   "titulo": "San Julián: recuerdos con used to",
+   "libro": "Projects and Readings",
+   "pagina": 50,
+   "explicacion": "Una caja con fotos viejas guarda historias: quién estaba ahí, qué hacía, qué ha cambiado. Mirarlas es una forma de conocer a quienes estuvieron antes.\n\nPara hablar de costumbres del pasado que ya no se hacen, el inglés tiene used to más el verbo en forma base. My mother used to take photos of everyone (mi mamá solía tomarle fotos a todo el mundo). We used to live near the border (antes vivíamos cerca de la frontera).\n\nEn preguntas y negaciones aparece did, y entonces used pierde la d: Did you use to live here? I didn't use to like photos. No sirve para algo que pasó una sola vez; ahí usa el pasado simple: She took this photo in 1994.\n\nVocabulario: memory (recuerdo), envelope (sobre), camera (cámara), border (frontera), wall (muro), keep, pasado kept (guardar).",
+   "ejemplo": "Grandma: In this photo, I'm fifteen. I used to walk two hours to school. (En esta foto tengo quince años. Solía caminar dos horas a la escuela.)\nDiego: Did you use to go alone? (¿Ibas sola?)\nGrandma: No, I used to walk with my sisters. (No, caminaba con mis hermanas.)",
+   "reto": {
+    "q": "¿Qué oración habla de una costumbre del pasado que ya terminó?",
+    "o": [
+     "He used to play here.",
+     "He is playing here now.",
+     "He will play here tomorrow.",
+     "He plays here every day."
+    ],
+    "a": 0,
+    "e": "Used to más el verbo expresa algo que se hacía antes y ya no se hace."
+   }
+  },
+  {
+   "id": "2-ingles-08",
+   "materia": "Inglés",
+   "titulo": "Measuring: how long, how heavy, how tall",
+   "libro": "Projects and Readings",
+   "pagina": 62,
+   "explicacion": "Medir es comparar algo con una unidad: metros para la longitud, kilogramos para la masa, segundos para el tiempo. Diseñar tu propio instrumento, como un reloj de arena o una balanza con un gancho de ropa, te obliga a pensar qué mides y con qué unidad.\n\nEn inglés se pregunta con how más un adjetivo: How long is the rope? (¿cuánto mide de largo la cuerda?), How tall is the tree? (¿qué altura tiene el árbol?), How heavy is the box? (¿cuánto pesa la caja?), How hot is the water?\n\nLa respuesta lleva número, unidad y, si quieres, el adjetivo: It is two meters long. It weighs three kilograms (pesa tres kilogramos).\n\nVocabulario: ruler (regla), scale (báscula), tape measure (cinta métrica), length (longitud), weight (peso), measure (medir).",
+   "ejemplo": "Ema: How long is your desk? (¿Cuánto mide de largo tu escritorio?)\nJoel: Let me use the tape measure. It is 120 centimeters long. (Déjame usar la cinta métrica. Mide 120 centímetros de largo.)\nEma: And how heavy is it? (¿Y cuánto pesa?)\nJoel: About fifteen kilograms. (Unos quince kilogramos.)",
+   "reto": {
+    "q": "La respuesta es: \"It weighs four kilograms.\" ¿Cuál era la pregunta?",
+    "o": [
+     "How long is the bag?",
+     "How old is the bag?",
+     "How many bags are there?",
+     "How heavy is the bag?"
+    ],
+    "a": 3,
+    "e": "Weighs four kilograms habla del peso, y por el peso se pregunta con how heavy."
+   }
+  },
+  {
+   "id": "2-ingles-09",
+   "materia": "Inglés",
+   "titulo": "Large and Small: decir números enormes",
+   "libro": "Projects and Readings",
+   "pagina": 74,
+   "explicacion": "Hay cantidades tan grandes, como la distancia al Sol, o tan pequeñas, como el tamaño de una célula, que cuesta leerlas. La notación científica las acorta: 3,000,000 = 3 × 10⁶.\n\nAl decirlas en inglés hay una trampa. Thousand es mil, million es millón, pero billion son mil millones, no un billón. El billón del español (un millón de millones) se llama trillion.\n\nCon un número exacto, thousand, million y billion no llevan s: five million people (cinco millones de personas). Sí la llevan sin número: millions of cells (millones de células). El punto decimal se lee point: 0.5 es zero point five.\n\nVocabulario: amount (cantidad), huge (enorme), tiny (diminuto), cell (célula), size (tamaño), about (aproximadamente).",
+   "ejemplo": "Nina: How far is the Sun? (¿Qué tan lejos está el Sol?)\nOmar: About one hundred and fifty million kilometers. (Unos ciento cincuenta millones de kilómetros.)\nNina: That's huge! And how thick is a hair? (¡Es enorme! ¿Y qué grosor tiene un cabello?)\nOmar: Less than zero point two millimeters. (Menos de 0.2 milímetros.)",
+   "reto": {
+    "q": "¿A cuánto equivale en español \"two billion\"?",
+    "o": [
+     "Dos millones",
+     "Dos billones",
+     "Dos mil millones",
+     "Doscientos millones"
+    ],
+    "a": 2,
+    "e": "En inglés actual, un billion es 1,000,000,000, o sea mil millones. Two billion son dos mil millones."
+   }
+  },
+  {
+   "id": "2-ingles-10",
+   "materia": "Inglés",
+   "titulo": "Predictions: will, may y might",
+   "libro": "Projects and Readings",
+   "pagina": 84,
+   "explicacion": "La probabilidad mide qué tan posible es que algo ocurra. Con el cambio climático, las lluvias intensas, las sequías y las olas de calor pueden volverse más frecuentes o más fuertes en muchas regiones, y conviene prepararse.\n\nEn inglés, el verbo muestra tu seguridad. Will para lo que crees que sí pasará: It will rain tonight (lloverá esta noche). May o might para lo posible pero no seguro: It might flood (podría inundarse). Won't para lo que crees que no pasará.\n\nLos tres van con el verbo en forma base, sin to y sin s. Puedes agregar probably (probablemente) o definitely (sin duda): It will probably be hot.\n\nVocabulario: flood (inundación), drought (sequía), storm (tormenta), heat wave (ola de calor), chance (posibilidad), likely (probable).",
+   "ejemplo": "Weather report: There is an 80 percent chance of rain, so it will probably rain in the afternoon. The river might rise, but the bridge won't close. (Pronóstico: Hay 80 por ciento de posibilidad de lluvia, así que probablemente lloverá en la tarde. El río podría subir, pero el puente no cerrará.)",
+   "reto": {
+    "q": "El cielo está medio nublado y no hay seguridad de nada. ¿Qué dices?",
+    "o": [
+     "It will definitely rain.",
+     "It might rain.",
+     "It definitely won't rain.",
+     "It rained."
+    ],
+    "a": 1,
+    "e": "Might expresa algo posible pero no seguro. Definitely indica certeza y rained es pasado."
+   }
+  },
+  {
+   "id": "2-ingles-11",
+   "materia": "Inglés",
+   "titulo": "Natural Resources: si pasa esto, pasará aquello",
+   "libro": "Projects and Readings",
+   "pagina": 90,
+   "explicacion": "El agua, los bosques y el suelo son de uso común. Usarlos con ética significa pensar en las demás personas, en los otros seres vivos y en quienes vendrán después.\n\nPara hablar de consecuencias posibles se usa el primer condicional: if más presente simple, y will más verbo en la otra parte. If we waste water, we will have problems (si desperdiciamos agua, tendremos problemas). Aunque hables del futuro, después de if no se pone will.\n\nPuedes cambiar el orden; si if va en medio, no lleva coma: We will have clean air if we protect the forest. En negativo: If we don't act, the river will dry up (si no actuamos, el río se secará).\n\nVocabulario: waste (desperdiciar), protect (proteger), resource (recurso), forest (bosque), soil (suelo), fair (justo).",
+   "ejemplo": "Alma: If we cut down all the trees, the birds will leave. (Si talamos todos los árboles, los pájaros se irán.)\nMemo: And if we plant new ones, will they come back? (Y si plantamos nuevos, ¿regresarán?)\nAlma: Some will, if we are patient. (Algunos sí, si tenemos paciencia.)",
+   "reto": {
+    "q": "Completa la oración: If we ___ water, the town will have enough.",
+    "o": [
+     "will save",
+     "saved",
+     "saving",
+     "save"
+    ],
+    "a": 3,
+    "e": "Después de if, en el primer condicional, va el presente simple: If we save water."
+   }
+  },
+  {
+   "id": "2-ingles-12",
+   "materia": "Inglés",
+   "titulo": "Assertive Decisions: opinar con respeto",
+   "libro": "Projects and Readings",
+   "pagina": 96,
+   "explicacion": "Decidir en democracia es escuchar a todas las personas, votar o llegar a un acuerdo y respetar el resultado. La asertividad es decir lo que piensas con claridad, sin agredir y sin callarte.\n\nEn inglés, el tono cambia con unas palabras. I want suena directo; I'd like to suena amable: I'd like to say something (me gustaría decir algo). Para pedir: Could you repeat that, please? (¿podrías repetirlo, por favor?). Could va con el verbo en forma base.\n\nPara no estar de acuerdo con respeto: I see your point, but I have another idea (entiendo tu punto, pero tengo otra idea). Para poner un límite: I don't feel comfortable with that (no me siento a gusto con eso).\n\nVocabulario: vote (votar), agreement (acuerdo), majority (mayoría), decide (decidir), respect (respetar).",
+   "ejemplo": "Gael: Let's use all the money for the party. (Usemos todo el dinero en la fiesta.)\nVale: I see your point, but I'd like to buy books too. Could we vote? (Entiendo tu punto, pero me gustaría comprar libros también. ¿Podríamos votar?)\nGael: Sure, that's fair. (Claro, es justo.)",
+   "reto": {
+    "q": "¿Cuál es la forma más asertiva de decir que no estás de acuerdo?",
+    "o": [
+     "I see your point, but I have another idea.",
+     "Be quiet! Your idea is terrible and nobody likes it.",
+     "I have an idea, but forget it.",
+     "Do it my way now!"
+    ],
+    "a": 0,
+    "e": "Reconoce la otra opinión y dice la propia con claridad. Las demás agreden, imponen o se callan."
+   }
+  },
+  {
+   "id": "2-ingles-13",
+   "materia": "Inglés",
+   "titulo": "Floating Gardens: who, that y where",
+   "libro": "Projects and Readings",
+   "pagina": 104,
+   "explicacion": "Las chinampas de Xochimilco son parcelas hechas con lodo y plantas dentro del agua. Les dicen jardines flotantes, pero en realidad están fijas al fondo del lago, y en las orillas suelen crecer ahuejotes que sostienen la tierra. En 1987 la UNESCO inscribió a Xochimilco, junto con el Centro Histórico de la Ciudad de México, como Patrimonio Mundial.\n\nPara dar información sobre algo o alguien se unen dos ideas con una palabra. Who para personas: a farmer who grows flowers (una persona agricultora que cultiva flores). That para cosas: a boat that carries vegetables (una lancha que lleva verduras). Where para lugares: a place where people grow food (un lugar donde se cultiva comida).\n\nVocabulario: lake (lago), mud (lodo), canal (canal), boat (lancha), grow (cultivar), heritage (patrimonio).",
+   "ejemplo": "Xochimilco is a place where people grow flowers and vegetables. My uncle is a farmer who works on a chinampa. He has a boat that carries lettuce to the market. (Xochimilco es un lugar donde la gente cultiva flores y verduras. Mi tío es un agricultor que trabaja en una chinampa. Tiene una lancha que lleva lechuga al mercado.)",
+   "reto": {
+    "q": "Completa la oración: A chinampa is a place ___ farmers grow food.",
+    "o": [
+     "who",
+     "what",
+     "when",
+     "where"
+    ],
+    "a": 3,
+    "e": "Place es un lugar, y para dar información de lo que pasa en un lugar se usa where."
+   }
+  },
+  {
+   "id": "2-ingles-14",
+   "materia": "Inglés",
+   "titulo": "Health Tools: para qué sirve, used for",
+   "libro": "Projects and Readings",
+   "pagina": 110,
+   "explicacion": "En una clínica cada instrumento tiene una función: el termómetro mide la temperatura, el estetoscopio permite oír el corazón y el microscopio deja ver cosas diminutas. Saber su nombre en inglés sirve hasta para leer un instructivo.\n\nPara explicar la función usa is used for más verbo con -ing: A stethoscope is used for listening to the heart (un estetoscopio se usa para escuchar el corazón). Si hablas de varias cosas, are used for: Gloves are used for protecting your hands.\n\nTambién puedes decir is used to más el verbo en forma base: A thermometer is used to measure temperature. La diferencia: for con -ing, to con forma base.\n\nVocabulario: thermometer (termómetro), stethoscope (estetoscopio), microscope (microscopio), bandage (venda), gloves (guantes), nurse (enfermera o enfermero).",
+   "ejemplo": "Patient: What is this for? (¿Para qué es esto?)\nNurse: It's a thermometer. It's used for measuring your temperature. (Es un termómetro. Se usa para medir tu temperatura.)\nPatient: And the bandages? (¿Y las vendas?)\nNurse: They are used for covering wounds. (Se usan para cubrir heridas.)",
+   "reto": {
+    "q": "Completa la oración: A microscope is used for ___ very small things.",
+    "o": [
+     "look at",
+     "to look at",
+     "looking at",
+     "looks at"
+    ],
+    "a": 2,
+    "e": "Después de used for, el verbo va con -ing: looking at (mirar)."
+   }
+  },
+  {
+   "id": "2-ingles-15",
+   "materia": "Inglés",
+   "titulo": "Giant Crystals: el más grande, superlativos",
+   "libro": "Projects and Readings",
+   "pagina": 120,
+   "explicacion": "En la mina de Naica, Chihuahua, hay una cueva con cristales de selenita que pasan de diez metros de largo. Están entre los más grandes que se conocen. Crecieron muy despacio, en agua caliente y con minerales, durante cientos de miles de años.\n\nPara comparar dos cosas usa el comparativo: This crystal is bigger than that one (es más grande que aquel). Para decir que algo gana entre todos, el superlativo con the: the biggest crystal (el cristal más grande).\n\nCon adjetivos cortos: long, longer, the longest; hot, hotter, the hottest. Con largos: more beautiful, the most beautiful. Irregulares: good, better, the best; bad, worse, the worst.\n\nVocabulario: cave (cueva), mine (mina), crystal (cristal), deep (profundo), underground (subterráneo), heat (calor).",
+   "ejemplo": "Tere (con una foto de la cueva): Is this cave hotter than the desert? (¿Esta cueva es más caliente que el desierto?)\nTeacher: Yes, it can be hotter and more humid. It is the most dangerous part of the mine. (Sí, puede ser más caliente y húmeda. Es la parte más peligrosa de la mina.)\nTere: And the most beautiful! (¡Y la más hermosa!)",
+   "reto": {
+    "q": "Completa la oración: This is ___ crystal in the whole cave.",
+    "o": [
+     "longer than",
+     "the longest",
+     "the most long",
+     "the longer than"
+    ],
+    "a": 1,
+    "e": "Se compara con toda la cueva, así que va superlativo. Long es corto: the longest."
+   }
+  },
+  {
+   "id": "2-ingles-16",
+   "materia": "Inglés",
+   "titulo": "Languages and Cultures: ¿alguna vez has...?",
+   "libro": "Projects and Readings",
+   "pagina": 128,
+   "explicacion": "En México hay catalogadas 68 agrupaciones de lenguas indígenas, y varias están en riesgo porque cada vez menos niñas y niños las aprenden. Hablarlas, escribirlas y grabarlas ayuda a conservarlas.\n\nPara platicar de experiencias sin decir cuándo, el inglés usa el presente perfecto: have o has más participio. I have heard Mixtec songs (he oído canciones en mixteco). She has learned some words in Maya. Para preguntar se agrega ever: Have you ever heard Nahuatl? (¿alguna vez has oído náhuatl?). Para \"nunca\", never: I have never heard it.\n\nSi dices el momento, cambia al pasado simple: I heard it yesterday.\n\nParticipios: hear, heard; speak, spoken; write, written; see, seen.\n\nVocabulario: endangered (en peligro), preserve (conservar), speaker (hablante), elder (persona mayor).",
+   "ejemplo": "Abril: Have you ever spoken Zapotec? (¿Alguna vez has hablado zapoteco?)\nNoé: No, I haven't, but my grandmother has taught me a few words. (No, pero mi abuela me ha enseñado algunas palabras.)\nAbril: Have you written them down? (¿Las has anotado?)\nNoé: Not yet. Good idea! (Todavía no. ¡Buena idea!)",
+   "reto": {
+    "q": "Completa la pregunta: Have you ever ___ a story in Maya?",
+    "o": [
+     "heard",
+     "hear",
+     "hearing",
+     "hears"
+    ],
+    "a": 0,
+    "e": "El presente perfecto lleva have más participio, y el participio de hear es heard."
+   }
+  },
+  {
+   "id": "2-ingles-17",
+   "materia": "Inglés",
+   "titulo": "Community Project: planes con going to",
+   "libro": "Projects and Readings",
+   "pagina": 138,
+   "explicacion": "Un proyecto de vida comunitario junta lo que tú necesitas y lo que necesita tu colonia: un parque limpio, más luz, un espacio para el arte. Funciona mejor con metas a corto, mediano y largo plazo.\n\nPara hablar de planes ya decididos usa am, is o are más going to más verbo en forma base: We are going to paint the wall (vamos a pintar el muro). En negativo: I'm not going to miss the meeting (no voy a faltar a la reunión). Para preguntar: Are you going to help?\n\nDi cuándo: next week (la próxima semana), next month (el próximo mes), in two years (en dos años).\n\nVocabulario: neighborhood (colonia o barrio), short-term goal (meta a corto plazo), long-term goal (meta a largo plazo), clean up (limpiar), safe (seguro), volunteer (voluntario).",
+   "ejemplo": "Our plan: Next week, we are going to clean up the park. Next month, my dad is going to fix the lights. In one year, we are going to have a safe place to play. (Nuestro plan: La próxima semana vamos a limpiar el parque. El próximo mes mi papá va a arreglar las luces. En un año vamos a tener un lugar seguro para jugar.)",
+   "reto": {
+    "q": "¿Qué oración expresa bien un plan?",
+    "o": [
+     "They are going to plant trees.",
+     "They going to plant trees.",
+     "They are going plant trees.",
+     "They are go to plant trees."
+    ],
+    "a": 0,
+    "e": "Un plan lleva las tres piezas: are, going to y el verbo en forma base."
+   }
+  },
+  {
+   "id": "2-ingles-18",
+   "materia": "Inglés",
+   "titulo": "Is This or the Other?: look y look like",
+   "libro": "Projects and Readings",
+   "pagina": 146,
+   "explicacion": "¿Has visto un dibujo donde unas personas ven una copa y otras ven dos caras? El cerebro ordena lo que ve de la forma más sencilla y completa lo que falta. La psicología de la Gestalt estudió esas reglas.\n\nPara decir qué parece algo, el inglés usa look de dos formas. Look más adjetivo: The drawing looks strange (el dibujo se ve extraño). Look like más sustantivo: That cloud looks like a rabbit (esa nube parece un conejo). Con he, she o it lleva s: looks.\n\nPara preguntar: What does it look like? (¿qué parece? o ¿cómo es?). Para dudar: Maybe it's a face (quizá es una cara) o It could be a vase (podría ser un jarrón).\n\nVocabulario: shape (forma), shadow (sombra), vase (jarrón), face (cara), pattern (patrón), same (mismo).",
+   "ejemplo": "Lía: What do you see in this picture? (¿Qué ves en esta imagen?)\nToño: It looks like an old tree. (Parece un árbol viejo.)\nLía: Really? To me, it looks like two people dancing! (¿De veras? ¡A mí me parecen dos personas bailando!)\nToño: Oh, now I see them! (¡Ah, ya las vi!)",
+   "reto": {
+    "q": "Completa la oración: That rock ___ a sleeping dog.",
+    "o": [
+     "looks",
+     "look like",
+     "looks like",
+     "is look"
+    ],
+    "a": 2,
+    "e": "Sigue un sustantivo (a sleeping dog), por eso va look like, y con it lleva s: looks like."
+   }
+  },
+  {
+   "id": "2-ingles-19",
+   "materia": "Inglés",
+   "titulo": "The Mexican Revolution: because, so",
+   "libro": "Projects and Readings",
+   "pagina": 152,
+   "explicacion": "La Revolución Mexicana empezó en 1910. Porfirio Díaz llevaba muchos años en el poder, mucha gente del campo había perdido sus tierras y los trabajadores tenían jornadas largas y malos salarios. Francisco I. Madero llamó a levantarse el 20 de noviembre de ese año. La Constitución de 1917 recogió varias demandas.\n\nPara explicar causas y consecuencias: because (porque) da la causa y lleva sujeto y verbo: People fought because they wanted land. Because of (a causa de) lleva solo un sustantivo: They left because of the war. So (así que) presenta la consecuencia: They had no land, so they joined the fight (no tenían tierra, así que se unieron a la lucha).\n\nVocabulario: land (tierra), worker (trabajador), peasant (campesino), power (poder), fair (justo), law (ley), join (unirse).",
+   "ejemplo": "My name is Petra. I worked all day, but my family was poor because the land wasn't ours. We wanted a better life, so my brothers joined the Revolution. (Me llamo Petra. Yo trabajaba todo el día, pero mi familia era pobre porque la tierra no era nuestra. Queríamos una vida mejor, así que mis hermanos se unieron a la Revolución.)",
+   "reto": {
+    "q": "Completa la oración: The workers were tired and poor, ___ they asked for better salaries.",
+    "o": [
+     "because",
+     "because of",
+     "but of",
+     "so"
+    ],
+    "a": 3,
+    "e": "Pedir mejores salarios es la consecuencia de estar cansados y pobres, y la consecuencia va con so."
+   }
+  },
+  {
+   "id": "2-ingles-20",
+   "materia": "Inglés",
+   "titulo": "La Llorona: cómo pasan las cosas, adverbios",
+   "libro": "Projects and Readings",
+   "pagina": 160,
+   "explicacion": "La leyenda de La Llorona cambia de una región a otra: una mujer de blanco que llora de noche, casi siempre cerca del agua. Ha inspirado canciones, pinturas, poemas y obras de teatro, y tú puedes hacer tu propia versión.\n\nPara darle ambiente a una historia di cómo ocurre cada acción con adverbios de modo. Muchos se forman con el adjetivo más -ly: slow, slowly (lentamente); sad, sadly (con tristeza); quiet, quietly (en silencio). Si termina en y, cambia a -ily: angry, angrily.\n\nEl adjetivo describe a la persona o cosa: a sad song. El adverbio describe la acción: She sings sadly. Irregulares: good, well (bien); fast y hard no cambian.\n\nVocabulario: legend (leyenda), ghost (fantasma), river (río), cry (llorar), whisper (susurrar), fog (neblina).",
+   "ejemplo": "The night was cold. A woman in white walked slowly along the river. She was crying quietly. Suddenly, the dogs barked loudly, and she disappeared into the fog. (La noche era fría. Una mujer de blanco caminaba lentamente junto al río. Lloraba en silencio. De pronto los perros ladraron fuerte y ella desapareció en la neblina.)",
+   "reto": {
+    "q": "Completa la oración: The ghost walked ___ through the fog.",
+    "o": [
+     "silent",
+     "slowly",
+     "sad",
+     "quiet"
+    ],
+    "a": 1,
+    "e": "Se describe cómo caminó, o sea la acción, así que va un adverbio: slowly (lentamente)."
+   }
+  }
+ ]
+}

@@ -1,0 +1,408 @@
+{
+ "grado": 1,
+ "slug": "tecnologia",
+ "materia": "Tecnología / Taller",
+ "campo": "De lo humano y lo comunitario",
+ "lecciones": [
+  {
+   "id": "1-tecnologia-01",
+   "materia": "Tecnología / Taller",
+   "titulo": "Innovar entre todos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 12,
+   "explicacion": "Inventar es crear algo que no existía. Innovar es darle una mejora útil a algo que ya se conoce, o usarlo de una forma nueva, y que la gente de verdad lo aproveche. No hace falta un laboratorio: cambiar el mango de una herramienta para que no lastime también es innovar.\n\nCasi ninguna mejora sale de una sola cabeza. Alguien nota el problema, otra persona propone una solución y otras la prueban, la critican y la corrigen. Por eso se habla de aportes personales y colectivos.\n\nPara innovar, empieza por observar: ¿qué cuesta trabajo?, ¿qué se desperdicia?, ¿quién se queda fuera? Luego propón, prueba y ajusta.",
+   "ejemplo": "En una escuela, el agua del bebedero que se cae se va a la coladera. Un equipo pone una cubeta con manguera, otro grupo sugiere llevarla a las jardineras y la persona de intendencia pide una tapa para evitar mosquitos. El bebedero es el mismo, pero ahora el agua se aprovecha. Eso es innovación colectiva.",
+   "reto": {
+    "q": "¿Cuál de estos casos es una innovación?",
+    "o": [
+     "Comprar otra mochila idéntica a la que ya tenías",
+     "Lavar la mochila cada semana para que siempre esté limpia",
+     "Agregarle ruedas a una mochila pesada para jalarla",
+     "Guardar la mochila vieja en el clóset sin usarla"
+    ],
+    "a": 2,
+    "e": "Innovar es mejorar de forma útil algo que ya existe. Las ruedas resuelven un problema real: cargar mucho peso."
+   }
+  },
+  {
+   "id": "1-tecnologia-02",
+   "materia": "Tecnología / Taller",
+   "titulo": "Comunicación, cultura y entorno",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 19,
+   "explicacion": "Para que un mensaje llegue se necesitan varias piezas: quien lo manda (emisor), quien lo recibe (receptor), el mensaje, el código o sistema de signos que ambos entienden, y el canal por donde viaja, como el aire, el papel o una pantalla. Si una falla, la comunicación se rompe.\n\nLa cultura es la forma de vivir de un grupo: su lengua, su comida, sus fiestas, sus reglas y también sus técnicas. Se mantiene viva porque se comunica: alguien enseña a tejer, a sembrar o a cocinar, y otra persona aprende.\n\nEl entorno también influye. En un lugar con mucho barro es común que nazca la alfarería, y en la costa, las técnicas de pesca.",
+   "ejemplo": "Una abuela le explica a su nieto, en náhuatl, cómo preparar la tierra para la milpa. Emisora: la abuela. Receptor: el nieto. Mensaje: los pasos para preparar la tierra. Código: la lengua náhuatl. Canal: el aire, porque habla. Al mismo tiempo se transmite una técnica y una parte de su cultura.",
+   "reto": {
+    "q": "Mandas un audio en español a tu prima. ¿Cuál es el código?",
+    "o": [
+     "El idioma español",
+     "El teléfono que usas",
+     "Lo que le cuentas",
+     "Tu prima que lo escucha"
+    ],
+    "a": 0,
+    "e": "El código es el sistema de signos que comparten las dos personas. El teléfono es parte del canal, tu prima es receptora y lo que cuentas es el mensaje."
+   }
+  },
+  {
+   "id": "1-tecnologia-03",
+   "materia": "Tecnología / Taller",
+   "titulo": "El lenguaje técnico",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 23,
+   "explicacion": "El lenguaje técnico es la forma precisa de comunicarse en un oficio o una tecnología. Sirve para que dos personas entiendan exactamente lo mismo, aunque no se conozcan. Usa palabras propias, símbolos, números, dibujos, colores y normas.\n\nUn signo técnico puede ser una flecha, el símbolo de un foco en un circuito o la medida 5 mm. Un código es el conjunto de signos con sus reglas. Por ejemplo, en la seguridad del trabajo en México el rojo se usa para prohibir y para señalar el equipo contra incendio, el amarillo para advertir, el verde para lo que es seguro y el azul para lo que es obligatorio.\n\nSin ese acuerdo habría piezas que no embonan y accidentes.",
+   "ejemplo": "Si le dices a alguien \"corta un pedazo más o menos grande de madera\", puede salir cualquier cosa. En lenguaje técnico dirías \"corta una tabla de 30 cm de largo, 10 cm de ancho y 2 cm de grueso\". Con esas medidas, dos personas en lugares distintos cortan la misma pieza.",
+   "reto": {
+    "q": "En un taller ves una señal azul con el dibujo de unos lentes. ¿Qué te indica?",
+    "o": [
+     "Que ahí se venden o se reparan lentes dañados",
+     "Que está prohibido entrar con lentes al taller",
+     "Que ahí está el equipo para apagar incendios",
+     "Que es obligatorio usar lentes de protección"
+    ],
+    "a": 3,
+    "e": "En el código de colores de seguridad, el azul señala una obligación."
+   }
+  },
+  {
+   "id": "1-tecnologia-04",
+   "materia": "Tecnología / Taller",
+   "titulo": "Tecnología que cuida la salud",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 28,
+   "explicacion": "Las herramientas para cuidar la salud han cambiado por pasos: alguien tiene una necesidad, prueba una solución y otras personas la mejoran. Antes de los aparatos se usaban la observación, las plantas y los saberes de parteras y curanderos. Muchas comunidades los conservan.\n\nAlgunos momentos importantes: la vacuna contra la viruela de Edward Jenner en 1796, el estetoscopio de René Laënnec en 1816 y los rayos X que descubrió Wilhelm Röntgen en 1895. Gracias a ellos se pudo prevenir una enfermedad, escuchar mejor el cuerpo y ver huesos sin abrir la piel.\n\nTambién cuentan las soluciones sencillas, como el jabón, el agua limpia, los lentes o una rampa. Y ante cualquier malestar, lo correcto es acudir a personal de salud.",
+   "ejemplo": "El primer estetoscopio fue un cilindro de papel enrollado que Laënnec apoyó en el pecho de una paciente. Después lo hizo de madera, más tarde aparecieron modelos flexibles para los dos oídos y hoy hay versiones electrónicas que graban el sonido. La necesidad fue la misma, escuchar el corazón, y el recurso fue mejorando.",
+   "reto": {
+    "q": "¿Qué ventaja trajeron los rayos X a la medicina?",
+    "o": [
+     "Eliminar los microbios de las manos",
+     "Ver los huesos sin tener que operar",
+     "Escuchar los latidos con más claridad",
+     "Evitar que la gente enferme de viruela"
+    ],
+    "a": 1,
+    "e": "Los rayos X permiten obtener imágenes del interior del cuerpo. La vacuna previene la viruela y el estetoscopio sirve para escuchar."
+   }
+  },
+  {
+   "id": "1-tecnologia-05",
+   "materia": "Tecnología / Taller",
+   "titulo": "La energía y sus transformaciones",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 35,
+   "explicacion": "La energía es la capacidad de producir cambios: mover, calentar, iluminar o hacer sonar algo. Aparece en varias formas: mecánica (del movimiento), térmica (relacionada con el calor), eléctrica, química (la de los alimentos y las pilas) y luminosa.\n\nLa energía no se crea de la nada ni desaparece, solo se transforma. Eso sí, en cada cambio una parte se vuelve calor que no aprovechamos, por eso los aparatos se calientan.\n\nSus fuentes pueden ser renovables, como el Sol, el viento y el agua en movimiento, o no renovables, como el petróleo, el gas natural y el carbón, que tardan millones de años en formarse y contaminan al quemarse.",
+   "ejemplo": "Prendes una licuadora. Entra energía eléctrica por el cable, el motor la convierte en energía mecánica que gira las aspas, y otra parte se vuelve sonido y calor. Si tocas la base después de un rato, la sientes tibia: esa es la energía que no se aprovechó para moler.",
+   "reto": {
+    "q": "¿Qué transformación de energía busca hacer un ventilador?",
+    "o": [
+     "De mecánica a química",
+     "De eléctrica a mecánica",
+     "De luminosa a química",
+     "De térmica a eléctrica"
+    ],
+    "a": 1,
+    "e": "El ventilador recibe electricidad y la usa para mover las aspas, o sea, la vuelve energía mecánica."
+   }
+  },
+  {
+   "id": "1-tecnologia-06",
+   "materia": "Tecnología / Taller",
+   "titulo": "La energía en los sistemas técnicos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 42,
+   "explicacion": "Un sistema técnico une personas, herramientas, materiales y energía para lograr algo. La energía es lo que lo pone a trabajar. Con un serrucho, la energía sale de tus músculos. Con una sierra eléctrica, sale del enchufe.\n\nA lo largo de la historia se han usado la fuerza humana y animal, el viento y el agua en los molinos, el vapor, los combustibles y la electricidad. Cada cambio permitió producir más, pero también trajo nuevos impactos en el ambiente.\n\nPara comparar aparatos se usa la potencia, que se mide en watts (W). Si multiplicas la potencia por las horas de uso obtienes la energía que gastan en watts-hora (Wh). Mil Wh son 1 kWh, la unidad del recibo de luz.",
+   "ejemplo": "Un foco viejo de 60 W prendido 5 horas gasta 60 × 5 = 300 Wh al día. Uno LED de 10 W, con las mismas horas, gasta 10 × 5 = 50 Wh. En 30 días son 9 kWh contra 1.5 kWh. El LED da una luz parecida con mucha menos energía.",
+   "reto": {
+    "q": "Una plancha de 1000 W se usa 2 horas. ¿Cuánta energía gasta?",
+    "o": [
+     "500 kWh",
+     "1002 kWh",
+     "0.5 kWh",
+     "2 kWh"
+    ],
+    "a": 3,
+    "e": "1000 W × 2 h = 2000 Wh, y como 1000 Wh son 1 kWh, el resultado es 2 kWh."
+   }
+  },
+  {
+   "id": "1-tecnologia-07",
+   "materia": "Tecnología / Taller",
+   "titulo": "Identificar y prevenir riesgos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 45,
+   "explicacion": "Un peligro es algo que puede hacer daño, como un cable pelado. El riesgo es la posibilidad de que ese daño ocurra, y depende de qué tan cerca estás y qué tan cuidadoso eres. Prevenir es actuar antes.\n\nEn la casa, cuida la cocina, el baño y los contactos. En la escuela, las escaleras, el patio y los talleres. En la comunidad, los cruces, las barrancas, los ríos crecidos y los postes dañados.\n\nHay tres pasos útiles: ubica el peligro, elimínalo o aléjalo si puedes hacerlo sin exponerte, y avisa a una persona adulta. Un mapa de riesgos con salidas y puntos de reunión ayuda mucho. En una emergencia llama al 911.",
+   "ejemplo": "En el taller hay un charco junto a una mesa con extensión eléctrica. Peligro: agua y electricidad juntas. Riesgo: resbalarse o recibir una descarga. Qué hacer: nadie toca el agua ni el cable, se avisa al docente, una persona adulta corta la corriente y después se seca. Al final se cambia de lugar la extensión.",
+   "reto": {
+    "q": "Hueles gas al entrar a tu casa. ¿Qué haces primero?",
+    "o": [
+     "Salir sin tocar apagadores y avisar a un adulto",
+     "Prender la luz para buscar de dónde viene la fuga",
+     "Esperar en la cocina a que el olor se vaya solo",
+     "Encender un cerillo y revisar la estufa de cerca"
+    ],
+    "a": 0,
+    "e": "Una chispa de un apagador o un cerillo puede encender el gas. Lo primero es alejarse, avisar y pedir ayuda al 911 desde afuera."
+   }
+  },
+  {
+   "id": "1-tecnologia-08",
+   "materia": "Tecnología / Taller",
+   "titulo": "Prácticas culturales que mejoran productos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 53,
+   "explicacion": "Una práctica cultural es la manera en que un grupo acostumbra hacer algo: cocinar, construir, teñir, sembrar. Se aprende de otras personas y se va ajustando con el tiempo.\n\nMuchos productos son buenos gracias a esas prácticas. El trabajo artesanal aporta cuidado en los detalles y conocimiento de los materiales. El diseño colaborativo suma ideas de quien fabrica, quien vende y quien usa el producto. Y al combinar saberes tradicionales con técnicas nuevas se puede mejorar la calidad sin perder identidad.\n\nHay una regla importante: reconocer de dónde viene el saber, pedir permiso y pagar lo justo. Copiar los diseños de una comunidad sin darle crédito no es innovación, es un abuso.",
+   "ejemplo": "Para hacer tortillas, el maíz se cuece con agua y cal. Esa práctica mesoamericana, la nixtamalización, tiene siglos. Ablanda el grano, permite formar una masa que no se desbarata, aporta calcio y ayuda a aprovechar mejor una vitamina del maíz. Un saber cultural hizo mejor al producto.",
+   "reto": {
+    "q": "Una tienda quiere usar bordados de una comunidad en su ropa. ¿Qué es lo correcto?",
+    "o": [
+     "Usarlos sin avisar porque los bordados son antiguos",
+     "Decir que los inventó el equipo de diseño de la tienda",
+     "Acordarlo con la comunidad, darle crédito y pagarle",
+     "Copiarlos cambiando los colores para que no se note"
+    ],
+    "a": 2,
+    "e": "Las prácticas culturales pertenecen a quienes las crearon y conservan. Colaborar de forma justa respeta ese trabajo."
+   }
+  },
+  {
+   "id": "1-tecnologia-09",
+   "materia": "Tecnología / Taller",
+   "titulo": "Investigar para resolver un problema",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 58,
+   "explicacion": "Antes de construir algo conviene investigar. El método es el camino completo, ordenado en pasos: plantear una pregunta, buscar información, proponer una respuesta posible, probar, analizar y comunicar. La técnica es la forma concreta de conseguir los datos dentro de ese camino.\n\nLas técnicas más comunes son la observación, la entrevista (preguntas abiertas a pocas personas), la encuesta (las mismas preguntas a muchas personas), la investigación documental (libros, revistas, sitios confiables) y el experimento.\n\nEscoge según lo que quieras saber. Si buscas cuántas personas opinan algo, usa encuesta. Si quieres entender por qué, usa entrevista. Pide permiso, no inventes datos y anota de dónde salió cada uno.",
+   "ejemplo": "Pregunta: ¿por qué se llena tan rápido el bote de basura del patio? Técnica 1: observar tres recreos y anotar qué tiran. Técnica 2: encuestar a 40 estudiantes. Resultado: de 40, 30 compran agua embotellada. 30/40 es 75 por ciento. Propuesta: poner un lugar para rellenar botellas.",
+   "reto": {
+    "q": "Quieres saber cuántos estudiantes de tu escuela llegan en bicicleta. ¿Qué técnica te conviene?",
+    "o": [
+     "Una encuesta con la misma pregunta para todos",
+     "Un experimento para medir ruedas y frenos",
+     "Una lectura sobre la historia de la bicicleta",
+     "Una entrevista larga con una sola persona"
+    ],
+    "a": 0,
+    "e": "La encuesta sirve para juntar el mismo dato de muchas personas y poder contarlo."
+   }
+  },
+  {
+   "id": "1-tecnologia-10",
+   "materia": "Tecnología / Taller",
+   "titulo": "Técnicas tradicionales, actuales y sustentables",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 63,
+   "explicacion": "Una técnica es el conjunto de pasos y habilidades para hacer algo. Para una misma tarea suele haber varias. Puedes mover agua con cubetas, con un canal o con una bomba, y cada opción pide distinto tiempo, energía y dinero.\n\nLas técnicas tradicionales pasan de generación en generación y usan materiales de la región. Las actuales suelen apoyarse en máquinas y producen más rápido. Ninguna es mejor siempre: hay que ver el contexto.\n\nUna práctica es sustentable cuando cubre lo que necesitamos hoy sin acabar con los recursos de quienes vienen después. Para saberlo, pregunta: ¿cuánta agua y energía gasta?, ¿qué residuos deja?, ¿la gente sale beneficiada?",
+   "ejemplo": "Las chinampas de la zona de Xochimilco son islas de cultivo hechas con lodo y plantas del lago. El agua cercana mantiene húmeda la tierra y el lodo del canal la abona. Un campo moderno puede sembrar más superficie con tractor, pero gasta combustible y a veces fertilizantes químicos.",
+   "reto": {
+    "q": "¿Cuál de estas técnicas para regar es más sustentable en una zona seca?",
+    "o": [
+     "Regar con manguera a mediodía",
+     "Inundar por completo el terreno",
+     "Riego por goteo directo en la raíz",
+     "Dejar la llave abierta por la noche"
+    ],
+    "a": 2,
+    "e": "El goteo pone el agua donde la planta la aprovecha y se pierde menos por evaporación, algo clave donde falta el agua."
+   }
+  },
+  {
+   "id": "1-tecnologia-11",
+   "materia": "Tecnología / Taller",
+   "titulo": "Crear para satisfacer necesidades",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 71,
+   "explicacion": "Toda creación técnica nace de una necesidad o un deseo: cubrirse, comer, moverse, comunicarse, divertirse. Primero se entiende bien el problema y luego se piensa en el objeto, porque una idea bonita que nadie necesita se queda guardada.\n\nCuando una solución deja de alcanzar, aparece la innovación técnica: cambia el material, la forma, la energía o el modo de usarla. Así se pasó de escribir con pluma y tintero al bolígrafo, que lleva la tinta adentro.\n\nAntes de crear, define tres cosas: quién lo va a usar, qué límites tienes (dinero, tiempo, materiales) y cómo sabrás si funcionó. Un prototipo sencillo, aunque sea de cartón, te enseña errores a tiempo.",
+   "ejemplo": "Una compañera con la mano lastimada no puede abrir su botella. Necesidad: abrirla con poca fuerza. Límite: material de reúso. Prototipo: una tira de goma alrededor de la tapa para que no resbale. Prueba: ya la abre, pero la tira se mueve. Mejora: pegarla. Funcionó y casi no costó.",
+   "reto": {
+    "q": "¿Qué conviene hacer antes de construir una solución técnica?",
+    "o": [
+     "Escoger el color y la decoración del objeto",
+     "Entender bien la necesidad de quien la usará",
+     "Comprar el material más caro que haya en la tienda",
+     "Copiar un modelo sin revisar si hace falta"
+    ],
+    "a": 1,
+    "e": "Si no se entiende la necesidad, la solución puede salir muy bonita y no servirle a nadie."
+   }
+  },
+  {
+   "id": "1-tecnologia-12",
+   "materia": "Tecnología / Taller",
+   "titulo": "Los procesos técnicos",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 74,
+   "explicacion": "Un proceso técnico es una serie ordenada de acciones que transforma algo para obtener un producto o servicio. Tiene entradas (materiales, energía e información), transformación (los pasos) y salidas (el producto y también los residuos).\n\nEl orden importa. No puedes pintar una silla antes de lijarla ni hornear el pan antes de amasarlo. Por eso conviene escribir los pasos y marcar en cuáles se revisa la calidad.\n\nLas etapas comunes son diseñar, preparar materiales, fabricar, ensamblar, dar acabado y revisar. En cada una piensa en la seguridad, por ejemplo qué equipo de protección toca, y en qué hacer con lo que sobra.",
+   "ejemplo": "Hacer una libreta con hojas de reúso. Entradas: hojas usadas de un lado, cartón, hilo, una aguja y tu trabajo. Proceso: juntar las hojas, cortar la pasta, perforar, coser y revisar que no se suelten. Salidas: una libreta nueva y recortes de papel, que van al reciclaje.",
+   "reto": {
+    "q": "En el proceso para hacer pan, ¿cuál es una entrada?",
+    "o": [
+     "El pan listo",
+     "Las migajas",
+     "El amasado",
+     "La harina"
+    ],
+    "a": 3,
+    "e": "La harina es un material que entra al proceso. Amasar es la transformación, y el pan y las migajas son salidas."
+   }
+  },
+  {
+   "id": "1-tecnologia-13",
+   "materia": "Tecnología / Taller",
+   "titulo": "Mejorar un proceso paso a paso",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 78,
+   "explicacion": "La mejora continua es la costumbre de revisar cómo se hace algo y ajustarlo poco a poco. Funciona como una vuelta que se repite: planear un cambio, hacerlo, comprobar si sirvió y corregir. Sale mejor cuando opinan quienes hacen el trabajo.\n\nPara evaluar se usan cuatro ideas. Eficacia: se logró la meta. Eficiencia: se logró gastando menos tiempo, material o energía. Fiabilidad: funciona bien casi siempre, no solo una vez. Factibilidad: se puede hacer con los recursos que hay.\n\nTambién hay que ver hacia afuera: un cambio que ahorra dinero pero ensucia el río no es una buena mejora.",
+   "ejemplo": "Dos equipos arman 20 cajas sin defectos. El equipo A tarda 60 minutos y usa 25 cartones. El equipo B tarda 40 minutos y usa 21. Los dos fueron eficaces, porque cumplieron la meta. El B fue más eficiente: ahorró 20 minutos y 4 cartones.",
+   "reto": {
+    "q": "Una bomba de agua arranca bien 98 de cada 100 veces. ¿De qué cualidad hablamos?",
+    "o": [
+     "Creatividad",
+     "Eficiencia",
+     "Factibilidad",
+     "Fiabilidad"
+    ],
+    "a": 3,
+    "e": "La fiabilidad dice qué tan seguido algo funciona como debe. Esa bomba falla solo 2 de cada 100 veces."
+   }
+  },
+  {
+   "id": "1-tecnologia-14",
+   "materia": "Tecnología / Taller",
+   "titulo": "Riesgos tecnológicos y desigualdad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 85,
+   "explicacion": "La tecnología ayuda, pero también puede traer riesgos. Algunos afectan al cuerpo o al ambiente, como fugas, explosiones, ruido o residuos tóxicos. Otros afectan las oportunidades de las personas.\n\nSe llama brecha digital a la diferencia entre quienes tienen internet, aparatos y saben usarlos, y quienes no. Quien se queda fuera batalla más para estudiar, hacer trámites o encontrar trabajo. La brecha puede deberse al lugar donde se vive, el dinero, la edad, la lengua o una discapacidad.\n\nPara reducirla sirven los centros con internet gratuito, enseñar a otras personas, diseñar páginas fáciles de usar y ofrecer siempre otra manera de hacer las cosas, por ejemplo en papel o en persona.",
+   "ejemplo": "Una escuela pide entregar toda la tarea por internet. En un grupo de 30, 6 estudiantes no tienen conexión en casa: 6/30 es 20 por ciento. Sin alternativa, uno de cada cinco pierde puntos por algo que no depende de su esfuerzo. Solución: aceptar también tareas a mano y abrir el aula de cómputo.",
+   "reto": {
+    "q": "¿Cuál acción ayuda a reducir la brecha digital?",
+    "o": [
+     "Hacer que los trámites solo existan en una app",
+     "Dar talleres de computación a personas mayores",
+     "Publicar los avisos solo en redes sociales",
+     "Pedir que cada quien compre su propia tableta"
+    ],
+    "a": 1,
+    "e": "Enseñar a usar la tecnología incluye a quienes estaban fuera. Las otras opciones dejan atrás a quien no tiene aparato o conexión."
+   }
+  },
+  {
+   "id": "1-tecnologia-15",
+   "materia": "Tecnología / Taller",
+   "titulo": "Ciberseguridad y mensajes que influyen",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 88,
+   "explicacion": "La ciberseguridad son los cuidados para proteger tus aparatos, tus cuentas y tus datos. Lo básico: contraseñas largas y distintas, verificación en dos pasos, aplicaciones actualizadas y no abrir enlaces sospechosos. Nunca compartas tu contraseña ni los códigos que te llegan.\n\nTambién hay que cuidar lo que ves. Muchas plataformas eligen el contenido según lo que miras, para que te quedes más tiempo. Eso puede empujarte a comprar, a creer prejuicios o a compararte con vidas que parecen perfectas y están editadas.\n\nSi alguien te presiona, te amenaza o te pide fotos o datos, no respondas, guarda las pruebas y cuéntaselo a una persona adulta de confianza. No es tu culpa.",
+   "ejemplo": "Te llega este mensaje: \"Ganaste un celular, entra en 10 minutos y escribe tu contraseña\". Señales de engaño: un premio que no pediste, prisa y que pidan tu contraseña. Qué hacer: no abrir el enlace, bloquear el número, reportarlo y avisar en tu casa.",
+   "reto": {
+    "q": "¿Cuál es la contraseña más segura?",
+    "o": [
+     "tu fecha de nacimiento",
+     "contraseña",
+     "Mango7-Lluvia-Tren42",
+     "12345678"
+    ],
+    "a": 2,
+    "e": "Es larga y combina palabras sin relación, números y signos. Las otras son de las primeras que alguien probaría."
+   }
+  },
+  {
+   "id": "1-tecnologia-16",
+   "materia": "Tecnología / Taller",
+   "titulo": "Partes de un sistema técnico",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 90,
+   "explicacion": "Un sistema técnico es un conjunto de partes que trabajan juntas con un fin. Incluye a las personas con sus saberes, los medios técnicos (herramientas, máquinas e instrumentos), los materiales, la energía, la información y la manera de organizarse.\n\nLas partes dependen unas de otras. Si falta una, o alguien no sabe usarla, el sistema se detiene o sale mal. Por eso no basta con comprar una máquina: también hay que capacitar a la gente y darle mantenimiento.\n\nLa organización cambia según el caso. En un taller familiar una persona puede hacer todo. En una cooperativa se decide en grupo. En una fábrica cada quien cubre una tarea.",
+   "ejemplo": "Una tortillería es un sistema técnico. Personas: quien prepara la masa y quien despacha. Medios técnicos: molino, máquina tortilladora y báscula. Materiales: maíz, agua y cal. Energía: gas y electricidad. Fin: tener tortillas para el barrio. Si se va la luz, el molino para y todo el sistema se detiene.",
+   "reto": {
+    "q": "En un taller de bicicletas, ¿cuál es un medio técnico?",
+    "o": [
+     "La llave para apretar tuercas",
+     "La persona que hace la reparación",
+     "El acuerdo de quién abre el local",
+     "La grasa que se unta a la cadena"
+    ],
+    "a": 0,
+    "e": "Los medios técnicos son herramientas, máquinas e instrumentos. La grasa es un material y el acuerdo es parte de la organización."
+   }
+  },
+  {
+   "id": "1-tecnologia-17",
+   "materia": "Tecnología / Taller",
+   "titulo": "La tecnología de todos los días",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 97,
+   "explicacion": "Tecnología no es solo lo que tiene pantalla. Un lápiz, una escoba, unos lentes, una olla y una puerta son tecnología, porque alguien los pensó para resolver una necesidad.\n\nTodo objeto técnico tiene beneficios y costos. El celular te comunica en segundos, pero puede quitarte sueño y atención. El coche ahorra tiempo, pero contamina y ocupa espacio. La clave no es rechazarla ni aceptarla sin pensar, sino decidir para qué, cuánto y cómo la usas.\n\nUna forma sencilla de decidir es hacer una tabla de dos columnas: qué gano y qué pierdo, yo y las personas a mi alrededor. Si pierdes más, cambia tu forma de usarla.",
+   "ejemplo": "Usar audífonos. Gano: escucho música sin molestar. Pierdo: si el volumen está muy alto, puedo dañar mi oído, y en la calle no oigo los coches. Decisión: volumen bajo, descansos y quitármelos al cruzar. El objeto es el mismo, pero mi forma de usarlo reduce el daño.",
+   "reto": {
+    "q": "¿Cuál de estos objetos es tecnología?",
+    "o": [
+     "Solo la tableta, porque usa internet",
+     "Solo el puente, porque es muy grande",
+     "Una cuchara, una tableta y un puente",
+     "Ninguno, porque nada de eso es robot"
+    ],
+    "a": 2,
+    "e": "Los tres fueron creados por personas para resolver una necesidad. La tecnología no depende del tamaño ni de tener pantalla."
+   }
+  },
+  {
+   "id": "1-tecnologia-18",
+   "materia": "Tecnología / Taller",
+   "titulo": "Tecnologías para estar informados",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 104,
+   "explicacion": "La información ha viajado por muchos medios: cartas, periódicos, telégrafo, teléfono, radio, televisión e internet. Cada uno cambió la rapidez y la cantidad de personas a las que llega un mensaje. Los nuevos no borraron del todo a los anteriores: la radio sigue siendo vital donde no hay señal.\n\nCon internet, además de recibir información, puedes publicarla. Eso abre la puerta a más voces, pero también a más errores y mentiras.\n\nEscoge el medio según tu mensaje. Para algo urgente, una llamada. Para algo que hay que consultar después, un texto escrito. Para un aviso a toda la comunidad, bocina, radio o cartel. Si combinas varios, llegas a más gente.",
+   "ejemplo": "Van a cortar el agua dos días en la colonia. El comité escribe un mensaje de grupo, pega carteles en la tienda y lo anuncia por bocina. Así se enteran quienes tienen celular, quienes caminan por ahí y quienes no leen. Con un solo medio, parte de la gente se quedaría sin aviso.",
+   "reto": {
+    "q": "En una comunidad sin señal de celular hay que avisar de una tormenta a todas las casas. ¿Qué medio conviene más?",
+    "o": [
+     "La radio local",
+     "Una página web",
+     "Un video en redes",
+     "Un correo electrónico"
+    ],
+    "a": 0,
+    "e": "La radio llega lejos y basta un receptor de pilas. Las otras opciones necesitan internet."
+   }
+  },
+  {
+   "id": "1-tecnologia-19",
+   "materia": "Tecnología / Taller",
+   "titulo": "Cómo saber si una información es confiable",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 106,
+   "explicacion": "Encontrar información es fácil. Lo difícil es saber si es verdad. Corroborar significa comprobar un dato comparándolo con otras fuentes serias antes de creerlo o compartirlo.\n\nHazte estas preguntas: ¿quién lo dice y qué sabe del tema?, ¿de qué fecha es?, ¿muestra pruebas o de dónde sacó el dato?, ¿otras fuentes independientes dicen lo mismo?, ¿quiere informar, vender o hacerte enojar? Desconfía de los títulos exagerados y de las imágenes sin origen, porque se pueden editar o fabricar.\n\nUn dato es algo que se puede comprobar. Una opinión es lo que alguien piensa. Las dos son válidas, pero no se deben confundir. Y al usar un trabajo ajeno, cita la fuente.",
+   "ejemplo": "Te mandan: \"Mañana no hay clases en todo el estado\". Revisas: el mensaje no trae fecha ni firma. Buscas en la página oficial de la secretaría de educación y preguntas en tu escuela. Nadie lo confirma. Conclusión: no lo reenvías y le explicas a quien te lo mandó.",
+   "reto": {
+    "q": "¿Qué significa corroborar una noticia?",
+    "o": [
+     "Leer solo el título y ver la imagen",
+     "Compartirla rápido con todo tu grupo de amigos",
+     "Creerla si tiene muchos me gusta",
+     "Compararla con otras fuentes confiables"
+    ],
+    "a": 3,
+    "e": "Corroborar es comprobar. La cantidad de reacciones no demuestra que algo sea cierto."
+   }
+  },
+  {
+   "id": "1-tecnologia-20",
+   "materia": "Tecnología / Taller",
+   "titulo": "Usar herramientas con responsabilidad",
+   "libro": "De lo humano y lo comunitario",
+   "pagina": 110,
+   "explicacion": "Usar bien una herramienta empieza antes de tomarla. Pregúntate si es la correcta para la tarea, si está en buen estado y si sabes usarla. Si no, pide que te enseñen. Un desarmador no es cincel ni palanca: usarlo así lo rompe y te puede lastimar.\n\nEn el taller usa la protección que corresponda, como lentes o guantes, recoge el cabello largo y las mangas sueltas, y trabaja con una persona adulta cerca. Al terminar, limpia, guarda y avisa si algo se dañó.\n\nLa parte ética también cuenta: no desperdiciar material, compartir el equipo, no usar una herramienta para dañar y respetar el trabajo de otras personas, incluidos sus programas, fotos y textos.",
+   "ejemplo": "Vas a cortar una tabla. Revisas que el serrucho no tenga el mango flojo, sujetas la tabla con una prensa en vez de la mano, te pones lentes y marcas la línea con lápiz. Cortas despacio, lejos de los dedos. Al final barres el aserrín y guardas el serrucho con los dientes protegidos.",
+   "reto": {
+    "q": "Vas a usar un martillo y notas que la cabeza se mueve. ¿Qué haces?",
+    "o": [
+     "Prestárselo a otra persona de tu equipo de trabajo",
+     "No usarlo y avisar para que lo reparen",
+     "Sujetar la cabeza mientras golpeas",
+     "Usarlo con golpes más suaves y ya"
+    ],
+    "a": 1,
+    "e": "La cabeza puede salir volando y golpear a alguien. Una herramienta dañada se aparta y se reporta."
+   }
+  }
+ ]
+}

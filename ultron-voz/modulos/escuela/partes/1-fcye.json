@@ -1,0 +1,208 @@
+{
+ "grado": 1,
+ "slug": "fcye",
+ "materia": "Formación Cívica y Ética",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "1-fcye-01",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Convivir sin discriminar",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 302,
+   "explicacion": "Discriminar es tratar de forma desigual e injusta a alguien por ser quien es: su color de piel, lengua, religión, discapacidad, sexo, orientación, edad o dinero. El racismo es la discriminación por origen o color de piel. Quien la sufre puede sentir tristeza, enojo o miedo, y hasta dejar la escuela.\n\nEl artículo 1 de la Constitución prohíbe toda discriminación. Pero la ley sola no basta: hace falta una cultura de paz. Eso quiere decir resolver los conflictos hablando, escuchar, reparar el daño y cuidar a los demás.\n\nLa paz se practica en casa, en la escuela y en la comunidad. Tener diferencias es normal; lo que importa es no convertirlas en violencia.",
+   "ejemplo": "En un equipo de futbol no dejan jugar a un compañero con acento de otro estado. Con cultura de paz, alguien lo dice en voz alta, se escucha cómo se sintió él, se le ofrece una disculpa y el equipo acuerda una regla: juega quien quiera, por turnos.",
+   "reto": {
+    "q": "¿Cuál de estas situaciones es discriminación?",
+    "o": [
+     "No dejar entrar a alguien por su color de piel",
+     "Pedir a todo el grupo que llegue puntual",
+     "Sancionar igual a quien rompió una regla",
+     "Dar más tiempo de examen a quien no puede ver bien"
+    ],
+    "a": 0,
+    "e": "Se niega un derecho por el color de piel. Dar apoyo a quien lo necesita no discrimina, sino que empareja."
+   }
+  },
+  {
+   "id": "1-fcye-02",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "La democracia, más que votar",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 308,
+   "explicacion": "Democracia significa poder del pueblo. Es una forma de gobierno en la que la ciudadanía decide, y también una manera de convivir basada en el diálogo, el respeto y la igualdad.\n\nMéxico es una república representativa: como somos millones, elegimos con voto libre y secreto a personas que nos representan en el Congreso, las gubernaturas y la presidencia. Para que nadie junte demasiado poder, este se divide en Ejecutivo, Legislativo y Judicial.\n\nUna democracia sana respeta a las minorías, permite opinar distinto y exige cuentas a quien gobierna. Antes de los 18 años no votas en elecciones, pero sí puedes participar: elegir representantes de grupo, opinar en asambleas y pedir información.",
+   "ejemplo": "Tu grupo tiene 30 alumnos y debe escoger destino de paseo. Museo saca 17 votos y parque 13. Gana museo por mayoría. Pero se escucha a los 13 y se acuerda comer en el parque de regreso. Eso es democracia: decide la mayoría sin borrar a la minoría.",
+   "reto": {
+    "q": "¿Por qué se dice que la democracia de México es representativa?",
+    "o": [
+     "Porque los cargos públicos se heredan entre familias",
+     "Porque una sola persona concentra los tres poderes",
+     "Porque elegimos a personas que deciden en nuestro nombre",
+     "Porque cada persona redacta y aprueba todas las leyes"
+    ],
+    "a": 2,
+    "e": "La ciudadanía vota para elegir representantes, y ellos toman decisiones y deben rendir cuentas."
+   }
+  },
+  {
+   "id": "1-fcye-03",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Una escuela libre de violencia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 311,
+   "explicacion": "Tienes derecho a aprender en un lugar seguro. La violencia escolar es cualquier acción que daña a alguien de la escuela. Puede ser física, como golpes; verbal, como insultos y apodos; psicológica, como amenazas o aislar a una persona; sexual; patrimonial, si rompen o roban tus cosas; y digital, por mensajes o fotos.\n\nEl acoso escolar es violencia que se repite entre estudiantes y donde hay desventaja de poder: uno domina y otro no puede defenderse. Quien mira también influye: si ríe, la alimenta; si apoya, la frena.\n\nSi te pasa, no es tu culpa. Cuéntalo a una persona adulta de confianza, guarda las pruebas y pide ayuda en la escuela. Si hay peligro, marca al 911.",
+   "ejemplo": "Durante semanas, dos compañeros le esconden la mochila a Leo y suben memes suyos. No es un juego: se repite y él no puede pararlo. Una amiga toma capturas y lo acompaña con la orientadora. La escuela habla con las familias y hace un acuerdo con seguimiento.",
+   "reto": {
+    "q": "¿Qué distingue al acoso escolar de un pleito de un solo día?",
+    "o": [
+     "Que las dos partes lo disfrutan",
+     "Que se repite y hay desventaja de poder",
+     "Que siempre incluye golpes muy fuertes",
+     "Que solo ocurre fuera de la escuela"
+    ],
+    "a": 1,
+    "e": "El acoso es repetido y una parte no puede defenderse. Puede ser verbal o digital, sin golpes."
+   }
+  },
+  {
+   "id": "1-fcye-04",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Perspectiva de género y vida sin violencia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 315,
+   "explicacion": "El sexo se refiere a rasgos del cuerpo. El género son las ideas de cada sociedad sobre cómo deben ser y qué deben hacer mujeres y hombres. Como son ideas aprendidas, pueden cambiar.\n\nLa perspectiva de género es como unos lentes: ayuda a ver desigualdades que parecen normales. Por ejemplo, que las niñas laven los platos mientras los niños descansan, o que a un niño le digan que no llore.\n\nEn México, desde 2007 hay una ley general para que las mujeres vivan sin violencia. Reconoce la psicológica, física, patrimonial, económica y sexual, entre otras. Celar, revisar el celular o prohibir amistades también es control, no amor. Si lo vives, busca a una persona adulta de confianza; en emergencia, el 911.",
+   "ejemplo": "En una casa, Ana cocina y lava, mientras su hermano Luis solo estudia. Con los lentes de género se ve que Ana tiene menos tiempo para la tarea. La familia hace una tabla: cada quien cocina y lava tres días, y el domingo lo hacen juntos. Ahora el reparto es parejo.",
+   "reto": {
+    "q": "Una pareja le exige a la otra sus contraseñas y le prohíbe ver a sus amistades. ¿Qué es?",
+    "o": [
+     "Un acuerdo justo, si llevan mucho tiempo",
+     "Una muestra normal de cariño y confianza",
+     "Un problema solo si hay golpes",
+     "Violencia psicológica, por el control"
+    ],
+    "a": 3,
+    "e": "Controlar y aislar daña a la persona aunque no haya golpes. La confianza no necesita contraseñas."
+   }
+  },
+  {
+   "id": "1-fcye-05",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Identidades juveniles",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 317,
+   "explicacion": "Tu identidad es la respuesta a quién soy. Se forma con tu familia, tu cultura, tus gustos, tus valores y tus grupos. En la adolescencia pruebas estilos, música y formas de pensar, y es normal cambiar.\n\nNo hay una sola juventud. Hay quienes viven en el campo o en la ciudad, hablan otra lengua, estudian, trabajan, hacen rap, danza, deporte o videojuegos. Un estereotipo es una idea simple y repetida sobre un grupo, por ejemplo, que todos los jóvenes son flojos. Es injusta porque no mira a la persona.\n\nTienes derecho a expresarte, a que tu opinión cuente, a tu privacidad, a reunirte y a participar. Esos derechos llegan hasta donde empiezan los de los demás.",
+   "ejemplo": "Sofía escucha metal, viste de negro y es voluntaria en un comedor. Un vecino piensa que es problemática solo por su ropa. Al conocerla, cambia de idea. El vecino usó un estereotipo: juzgó por la apariencia y no por lo que ella hace.",
+   "reto": {
+    "q": "¿Cuál de estas frases es un estereotipo?",
+    "o": [
+     "Mi primo llegó tarde a la escuela hoy",
+     "Todos los jóvenes son irresponsables",
+     "Algunos jóvenes estudian y trabajan",
+     "A Sofía le gusta la música metal"
+    ],
+    "a": 1,
+    "e": "Generaliza a todo un grupo sin ver a cada persona. Las otras hablan de casos concretos o dicen algunos."
+   }
+  },
+  {
+   "id": "1-fcye-06",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Cómo nacieron los derechos humanos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 323,
+   "explicacion": "Un derecho es de todas las personas; un privilegio, de unas cuantas. En la Francia del siglo XVIII, nobleza y clero casi no pagaban impuestos y el resto cargaba con todo. En 1789, durante la Revolución Francesa, se aprobó la Declaración de los Derechos del Hombre y del Ciudadano: los hombres nacen libres e iguales en derechos.\n\nPero dejó fuera a la mitad de la población. En 1791, Olympe de Gouges escribió la Declaración de los Derechos de la Mujer y de la Ciudadana, donde pedía igualdad para ellas. Fue ejecutada en 1793 por sus ideas políticas.\n\nSu caso enseña algo que se repite: los derechos se amplían cuando quienes fueron excluidos se organizan y reclaman su lugar.",
+   "ejemplo": "En una escuela, solo el grupo A puede usar la cancha. Eso es un privilegio. El grupo B junta firmas y propone un horario para todos los salones. Cuando se acepta, usar la cancha pasa a ser un derecho de todos. El cambio llegó porque alguien señaló la injusticia.",
+   "reto": {
+    "q": "¿Qué criticó Olympe de Gouges de la Declaración de 1789?",
+    "o": [
+     "Que protegía demasiado a los campesinos",
+     "Que estaba escrita en otro idioma",
+     "Que no incluía a las mujeres",
+     "Que quitaba los impuestos a los pobres"
+    ],
+    "a": 2,
+    "e": "Por eso escribió en 1791 una declaración que reconocía los derechos de la mujer y la ciudadana."
+   }
+  },
+  {
+   "id": "1-fcye-07",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Derechos civiles y movimientos de hoy",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 326,
+   "explicacion": "A mediados del siglo XX, en el sur de Estados Unidos las leyes separaban a la población negra: otras escuelas, otros baños, otros asientos. Un gran movimiento respondió con acciones pacíficas. Martin Luther King Jr. habló de su sueño de igualdad en la Marcha sobre Washington de 1963.\n\nLa presión dio resultado. En 1964 una ley prohibió la segregación en lugares públicos y en 1965 otra protegió el derecho al voto.\n\nAntes, en 1948, la ONU había aprobado la Declaración Universal de Derechos Humanos, con 30 artículos. Los derechos humanos son universales, porque son de todos, e inalienables, porque nadie te los puede quitar. Hoy otros movimientos los defienden: de mujeres, pueblos indígenas, personas con discapacidad y del ambiente.",
+   "ejemplo": "Un grupo de estudiantes con silla de ruedas no puede entrar a la biblioteca. Reúnen fotos, hacen una marcha en silencio y entregan una carta con una propuesta de rampa. No golpean ni insultan. Es la misma idea del movimiento civil: presión pacífica, clara y constante.",
+   "reto": {
+    "q": "¿Qué significa que los derechos humanos sean universales?",
+    "o": [
+     "Que solo valen para quien tiene ciudadanía",
+     "Que se estudian en todas las universidades",
+     "Que cada gobierno decide a quién se los da",
+     "Que son de todas las personas, sin excepción"
+    ],
+    "a": 3,
+    "e": "Universal quiere decir para todas las personas, sin importar país, origen, sexo o edad."
+   }
+  },
+  {
+   "id": "1-fcye-08",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Las leyes que protegen tus derechos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 332,
+   "explicacion": "En México, la ley más importante es la Constitución de 1917. Su artículo 1, reformado en 2011, dice que todas las personas gozan de los derechos humanos que ella reconoce y de los que están en los tratados internacionales. También obliga a las autoridades a respetarlos y protegerlos.\n\nPara la niñez y la adolescencia hay una ley general desde 2014. Reconoce tu derecho a la educación, la salud, la identidad, el juego, una vida sin violencia y a que te escuchen.\n\nSi una autoridad viola un derecho, puedes presentar una queja en una comisión de derechos humanos, que no cobra. También existe el juicio de amparo, con el que un juez puede ordenar que se detenga el abuso.",
+   "ejemplo": "A una alumna no la dejan entrar a clase por no tener acta de nacimiento. Su familia explica que la educación es un derecho y que el trámite se puede arreglar después. Como no hay respuesta, presentan una queja gratuita en la comisión de derechos humanos de su estado.",
+   "reto": {
+    "q": "¿Para qué sirve el juicio de amparo?",
+    "o": [
+     "Para que un juez detenga el abuso de una autoridad",
+     "Para elegir a los representantes del Congreso",
+     "Para registrar a una persona recién nacida",
+     "Para castigar a quien opina diferente"
+    ],
+    "a": 0,
+    "e": "El amparo protege a las personas cuando una autoridad viola sus derechos."
+   }
+  },
+  {
+   "id": "1-fcye-09",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Relaciones interculturales con respeto",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 336,
+   "explicacion": "En México conviven muchas culturas. Que vivan en el mismo lugar es multiculturalidad. La interculturalidad va más allá: se conocen, dialogan y aprenden unas de otras en condiciones de igualdad, sin que una mande sobre las demás.\n\nEl etnocentrismo es lo contrario: creer que tu cultura es la medida de todo y las otras son raras o atrasadas. Se nota cuando alguien llama dialecto a una lengua indígena para rebajarla. Son lenguas completas, con gramática, historia y literatura.\n\nRespetar no es solo aguantar. Es preguntar con interés, no imitar para burlarse, reconocer de dónde viene un diseño o una receta y pagar lo justo por ella. Tampoco obliga a aceptar una costumbre que viole derechos humanos.",
+   "ejemplo": "Una marca de ropa copia un bordado de una comunidad de Hidalgo y lo vende sin decirlo. Un trato intercultural sería distinto: hablar con las bordadoras, pedir permiso, dar el crédito con el nombre del pueblo y pagarles. Así ganan las dos partes y nadie se aprovecha.",
+   "reto": {
+    "q": "¿Cuál es un ejemplo de interculturalidad?",
+    "o": [
+     "Dos grupos que viven cerca y nunca se hablan",
+     "Dos grupos que dialogan y aprenden en igualdad",
+     "Un grupo que obliga a otro a dejar su lengua",
+     "Un grupo que se burla del vestido de otro"
+    ],
+    "a": 1,
+    "e": "La clave es el diálogo entre iguales. Solo vivir cerca es multiculturalidad."
+   }
+  },
+  {
+   "id": "1-fcye-10",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Las personas servidoras públicas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 340,
+   "explicacion": "Una persona servidora pública trabaja para el Estado: maestras de escuela pública, médicos de un hospital público, policías, jueces, diputadas, presidentes municipales. Su sueldo sale de los impuestos, así que su tarea es servir a la gente, no servirse del cargo.\n\nLa ley les pide actuar con legalidad, honradez, lealtad, imparcialidad y eficiencia. Si piden dinero por un trámite gratuito o favorecen a sus parientes, cometen corrupción y pueden ser sancionadas.\n\nLa ciudadanía tiene su parte: conocer sus derechos, pedir información pública, denunciar abusos y no ofrecer dinero a cambio de favores. Cuando ambos lados cumplen, crece la confianza y los servicios mejoran.",
+   "ejemplo": "En una oficina, un empleado dice que un trámite gratuito sale más rápido con 200 pesos. La señora no paga: pide el requisito por escrito, anota nombre y fecha y presenta una queja en el órgano de control. Si pagara, el abuso seguiría con la siguiente persona.",
+   "reto": {
+    "q": "Una directora de obras da un contrato a su hermano sin revisar otras ofertas. ¿Qué principio rompe?",
+    "o": [
+     "El derecho a la identidad",
+     "La libertad de tránsito",
+     "La imparcialidad",
+     "La puntualidad"
+    ],
+    "a": 2,
+    "e": "Ser imparcial es tratar a todos con la misma regla, sin favorecer a familiares ni amistades."
+   }
+  }
+ ]
+}

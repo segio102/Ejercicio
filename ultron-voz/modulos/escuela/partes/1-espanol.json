@@ -1,0 +1,528 @@
+{
+ "grado": 1,
+ "slug": "espanol",
+ "materia": "Español",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "1-espanol-01",
+   "materia": "Español",
+   "titulo": "Tipos de texto",
+   "libro": "Lenguajes",
+   "pagina": 13,
+   "explicacion": "No se lee igual una receta que un cuento. Los textos se agrupan según lo que quieren lograr. El narrativo cuenta hechos con personajes, tiempo y lugar. El descriptivo dice cómo es algo: su forma, su color, su olor. El expositivo explica un tema con datos ordenados.\n\nEl argumentativo defiende una opinión con razones para convencerte. El instructivo te dice, paso a paso, cómo hacer algo.\n\nMuchos textos mezclan varios tipos. Para saber cuál manda, pregúntate: ¿qué quiere que yo haga con esto? ¿Que me entere de una historia, que imagine un lugar, que entienda, que cambie de opinión o que siga pasos? Esa respuesta también te dice cómo leerlo: con calma, buscando datos o en orden.",
+   "ejemplo": "Tema: el nopal. Si leo \"Mi abuela cortó un nopal y se espinó\", es narrativo. \"Es verde, plano y con espinas\" es descriptivo. \"Quita las espinas, pícalo y ponlo a cocer\" es instructivo. \"Deberíamos comer más nopal porque tiene fibra\" es argumentativo. El tema es el mismo, pero cambia la intención.",
+   "reto": {
+    "q": "Lees: \"La escuela debería abrir la biblioteca en las tardes, porque muchos no tenemos dónde estudiar\". ¿Qué tipo de texto es?",
+    "o": [
+     "Instructivo",
+     "Descriptivo",
+     "Argumentativo",
+     "Narrativo"
+    ],
+    "a": 2,
+    "e": "Defiende una opinión y da una razón para convencer. No cuenta una historia ni da pasos."
+   }
+  },
+  {
+   "id": "1-espanol-02",
+   "materia": "Español",
+   "titulo": "Estrategias para entender lo que lees",
+   "libro": "Lenguajes",
+   "pagina": 20,
+   "explicacion": "Entender un texto es más que pronunciar sus palabras: es unir lo que dice con lo que tú ya sabes. Por eso ayuda trabajar en tres momentos.\n\nAntes de leer, revisa el título, las imágenes y los subtítulos, y adivina de qué va a tratar. Eso se llama predecir. Mientras lees, detente en cada párrafo, subraya la idea principal y saca por el contexto las palabras que no conoces. Si te pierdes, regresa: releer no es de flojos, es de buenos lectores.\n\nDespués de leer, comprueba si tu predicción fue correcta y explica el texto con tus palabras. Si no puedes contarlo, todavía falta entenderlo. También influyen el cansancio, el ruido y qué tanto te interesa el tema.",
+   "ejemplo": "Lees: \"El sendero era angosto; apenas cabía una persona\". Si no conoces \"angosto\", mira lo que sigue: solo cabe una persona. Entonces angosto quiere decir estrecho, con poco espacio a los lados. Acabas de usar el contexto como pista, sin abrir el diccionario.",
+   "reto": {
+    "q": "Vas a leer un artículo. ¿Cuál acción corresponde al momento ANTES de leer?",
+    "o": [
+     "Predecir el tema con el título y las imágenes",
+     "Contar el texto completo con tus propias palabras",
+     "Comprobar si lo que imaginaste resultó cierto",
+     "Escribir un resumen de cada párrafo"
+    ],
+    "a": 0,
+    "e": "Antes de leer solo tienes pistas como el título y las imágenes. Resumir y comprobar vienen durante o después."
+   }
+  },
+  {
+   "id": "1-espanol-03",
+   "materia": "Español",
+   "titulo": "Literatura de tu comunidad y la antología",
+   "libro": "Lenguajes",
+   "pagina": 25,
+   "explicacion": "Cada comunidad guarda literatura propia aunque no esté en libros: leyendas, mitos, coplas, adivinanzas, canciones, refranes y cuentos que pasan de boca en boca. A eso se le llama tradición oral. Como nadie la tiene fija, cada persona cambia un poco la historia al contarla, y por eso existen varias versiones.\n\nPara que no se pierda, se puede reunir en una antología: una colección de textos elegidos con un criterio, por ejemplo el mismo tema, lugar o tipo de texto.\n\nUna antología suele llevar portada, índice, una presentación que explica por qué se eligieron esos textos, los textos con su autor o con el nombre de quien los contó, y las fuentes. Después se comparte con lecturas en voz alta, un mural o una grabación.",
+   "ejemplo": "Tu grupo junta diez relatos de miedo que contaron personas mayores de la colonia. El criterio es \"leyendas de aquí\". En la presentación explican cómo los grabaron, y al pie de cada uno anotan quién lo contó y en qué fecha. Una receta de tamales, aunque sea buena, no entra en esa antología.",
+   "reto": {
+    "q": "¿Qué distingue a una antología de un montón de textos sueltos?",
+    "o": [
+     "Los escribe una sola persona",
+     "Todos deben ser poemas antiguos",
+     "Se ordenan siempre del más corto al más largo",
+     "Se eligen con un criterio común"
+    ],
+    "a": 3,
+    "e": "Lo esencial es la selección con criterio: tema, lugar, época o tipo de texto."
+   }
+  },
+  {
+   "id": "1-espanol-04",
+   "materia": "Español",
+   "titulo": "Las lenguas cambian",
+   "libro": "Lenguajes",
+   "pagina": 36,
+   "explicacion": "Ninguna lengua se queda quieta. El español que hablas no es igual al de hace cuatro siglos, ni al de otro país, y eso no es un error: es señal de que está viva.\n\nLos cambios se notan en varios niveles. En el sonido y la escritura, cuando una palabra se pronuncia o se escribe distinto. En la forma, cuando se acorta o crece. En el orden de la oración. Y en el significado, cuando una palabra vieja nombra algo nuevo.\n\nUnos cambios nacen dentro de la lengua, por ahorrar esfuerzo o por crear expresiones. Otros llegan de fuera, por el contacto con más lenguas. También hay variantes por región, edad o grupo social. Ninguna vale más que otra: importa usar la adecuada en cada situación.",
+   "ejemplo": "La palabra \"ratón\" nombraba solo a un animal; con las computadoras también nombró un aparato: cambió su significado. \"Bici\" viene de bicicleta: se acortó su forma. \"Tomate\" y \"aguacate\" vienen del náhuatl tomatl y ahuacatl: entraron por contacto entre lenguas.",
+   "reto": {
+    "q": "Decir \"profe\" en lugar de \"profesor\" es un cambio que se nota sobre todo en…",
+    "o": [
+     "el significado de la palabra",
+     "la forma de la palabra",
+     "el orden de la oración",
+     "el contacto con otra lengua"
+    ],
+    "a": 1,
+    "e": "La palabra se acortó, pero significa lo mismo. Cambió su forma."
+   }
+  },
+  {
+   "id": "1-espanol-05",
+   "materia": "Español",
+   "titulo": "El comentario de texto",
+   "libro": "Lenguajes",
+   "pagina": 45,
+   "explicacion": "Comentar un texto es explicar qué dice, cómo lo dice y qué piensas tú, apoyándote en el propio texto. No es repetirlo ni solo decir \"me gustó\".\n\nPuedes seguir tres pasos. Primero, presenta la obra: título, autor, tipo de texto y tema. Luego analiza: cuáles son las ideas principales, cómo está organizado, qué recursos usa y con qué intención. Al final da tu opinión y sostenla con una razón y con una parte del texto que la demuestre.\n\nHay una diferencia con el resumen: en el resumen no opinas, solo acortas. En el comentario sí aparece tu voz. Si copias palabras exactas del autor, ponlas entre comillas y di de dónde salen.",
+   "ejemplo": "Opinión floja: \"El cuento está padre\". Comentario con apoyo: \"El cuento transmite soledad, porque el personaje cena siempre con la silla de enfrente vacía y nadie contesta sus cartas\". La segunda versión dice qué sientes, y señala en qué parte del texto te basas.",
+   "reto": {
+    "q": "¿Cuál oración pertenece a un comentario y no a un resumen?",
+    "o": [
+     "La protagonista sale de su casa y toma un tren",
+     "El final convence porque el miedo crece poco a poco",
+     "Al final, los dos hermanos se vuelven a encontrar",
+     "La historia ocurre en un pueblo durante el invierno"
+    ],
+    "a": 1,
+    "e": "Valora el final y da una razón. Las otras solo cuentan lo que pasa, como en un resumen."
+   }
+  },
+  {
+   "id": "1-espanol-06",
+   "materia": "Español",
+   "titulo": "La exposición oral y escrita",
+   "libro": "Lenguajes",
+   "pagina": 47,
+   "explicacion": "Exponer es explicar un tema con orden para que otras personas lo entiendan. Sirve para compartir lo que investigaste, no para demostrar que memorizaste.\n\nTiene tres partes. En la introducción dices de qué hablarás y por qué importa. En el desarrollo presentas las ideas, una por una, con datos y ejemplos. En la conclusión recoges lo más importante y abres espacio para preguntas.\n\nSi es oral, cuida la voz (volumen, ritmo y pausas), la mirada y la postura, y usa un lenguaje claro. Los carteles y diapositivas son un apoyo: pocas palabras, letra grande e imágenes útiles. Si es escrita, cuida los párrafos, la ortografía y los nexos como \"además\", \"en cambio\" y \"por lo tanto\". En los dos casos menciona tus fuentes.",
+   "ejemplo": "Tema: por qué separar la basura. Introducción: \"Hoy veremos qué pasa con lo que tiramos\". Desarrollo: tipos de residuos, qué se puede reciclar y cómo hacerlo en casa. Conclusión: \"Separar toma unos minutos y permite aprovechar más materiales. ¿Tienen dudas?\". En el cartel solo van tres palabras y tres dibujos.",
+   "reto": {
+    "q": "Vas a exponer con un cartel. ¿Cómo conviene usarlo?",
+    "o": [
+     "Con todo el texto escrito para leerlo completo",
+     "Sin mencionarlo, para que nadie se distraiga",
+     "Con letra chica, para que quepan más datos",
+     "Con pocas palabras clave que tú vas explicando"
+    ],
+    "a": 3,
+    "e": "El cartel es un apoyo: la explicación la das tú. Leer todo cansa al público."
+   }
+  },
+  {
+   "id": "1-espanol-07",
+   "materia": "Español",
+   "titulo": "Los elementos de la comunicación",
+   "libro": "Lenguajes",
+   "pagina": 54,
+   "explicacion": "Cada vez que te comunicas participan varios elementos. El emisor es quien envía el mensaje. El receptor es quien lo recibe. El mensaje es la información que se transmite.\n\nEl código es el sistema de signos que ambos conocen, como el español, la Lengua de Señas Mexicana o las señales de tránsito. El canal es el medio por donde viaja: el aire, el papel, el teléfono. El contexto o referente es la situación y el asunto del que se habla.\n\nSi uno falla, la comunicación se rompe. Lo que estorba se llama ruido, y no siempre es sonido: también puede ser una letra ilegible o una mala señal. En una plática los papeles se turnan, porque quien contesta se convierte en emisor.",
+   "ejemplo": "Itzel le manda a su primo un mensaje de texto: \"Llego a las 5\". Emisora: Itzel. Receptor: su primo. Mensaje: la hora de llegada. Código: el español escrito. Canal: el teléfono. Contexto: quedaron de verse esa tarde. Si se cae la red, falla el canal y el aviso no llega.",
+   "reto": {
+    "q": "Un letrero está escrito en japonés y tú no lo entiendes, aunque lo ves bien. ¿Qué elemento no comparten?",
+    "o": [
+     "El código",
+     "El canal",
+     "El emisor",
+     "El receptor"
+    ],
+    "a": 0,
+    "e": "El código es la lengua en que está el mensaje. El canal funciona, porque sí puedes ver el letrero."
+   }
+  },
+  {
+   "id": "1-espanol-08",
+   "materia": "Español",
+   "titulo": "Las funciones de la lengua",
+   "libro": "Lenguajes",
+   "pagina": 58,
+   "explicacion": "Usamos la lengua con distintas intenciones. El lingüista Roman Jakobson propuso seis funciones, y cada una pone la atención en un elemento de la comunicación.\n\nLa referencial informa sobre algo de la realidad. La emotiva expresa lo que siente quien habla. La apelativa busca que el receptor haga algo: ordena, pide o convence.\n\nLa fática sirve para abrir, mantener o cerrar el contacto, como al decir \"¿bueno?\" por teléfono. La poética cuida la belleza del mensaje, como en un poema o un trabalenguas. La metalingüística usa la lengua para hablar de la propia lengua, como un diccionario. Un mismo texto puede tener varias, pero casi siempre una domina, según la intención.",
+   "ejemplo": "Mira cómo cambia: \"El agua hierve a 100 °C al nivel del mar\" es referencial. \"¡Qué miedo me dio!\" es emotiva. \"Cierra la puerta\" es apelativa. \"¿Me escuchas?\" es fática. \"La palabra árbol lleva acento\" es metalingüística. \"La luna peina sus cabellos de plata\" es poética.",
+   "reto": {
+    "q": "¿Qué función domina en la oración \"El plural de lápiz es lápices\"?",
+    "o": [
+     "Emotiva",
+     "Fática",
+     "Metalingüística",
+     "Apelativa"
+    ],
+    "a": 2,
+    "e": "La oración usa la lengua para explicar algo de la misma lengua: cómo se forma un plural."
+   }
+  },
+  {
+   "id": "1-espanol-09",
+   "materia": "Español",
+   "titulo": "Lenguaje denotativo y connotativo",
+   "libro": "Lenguajes",
+   "pagina": 62,
+   "explicacion": "Las palabras pueden decir las cosas de dos maneras. El lenguaje denotativo usa el significado directo, el que encuentras en el diccionario. Es claro y todos lo entienden igual. Por eso aparece en noticias, manuales y textos científicos.\n\nEl lenguaje connotativo le agrega a la palabra otro sentido: una emoción, una idea o una comparación. Depende del contexto y de la cultura. Es el que usan los poemas, las canciones, los refranes y también tus pláticas de diario.\n\nPara distinguirlos, pregúntate: ¿esto se puede tomar al pie de la letra? Si al hacerlo resulta absurdo, seguramente es connotativo. Ninguno es mejor. Lo que importa es usarlos donde sirven: una receta médica no debe tener dobles sentidos.",
+   "ejemplo": "Denotativo: \"El hielo se derritió en el vaso\". Connotativo: \"Con esa sonrisa rompió el hielo\". En la primera hay agua congelada de verdad. En la segunda no hay hielo por ningún lado: quiere decir que se acabó la pena y empezó la plática.",
+   "reto": {
+    "q": "¿Cuál oración usa lenguaje connotativo?",
+    "o": [
+     "El sol sale por el este",
+     "La hoja del árbol cayó al suelo",
+     "El corazón bombea la sangre",
+     "Mi hermana es un sol con todos"
+    ],
+    "a": 3,
+    "e": "La hermana no es una estrella: quiere decir que es alegre o amable. Las otras se entienden al pie de la letra."
+   }
+  },
+  {
+   "id": "1-espanol-10",
+   "materia": "Español",
+   "titulo": "Figuras retóricas",
+   "libro": "Lenguajes",
+   "pagina": 63,
+   "explicacion": "Las figuras retóricas son maneras especiales de usar las palabras para que digan más o suenen mejor. Hay muchas, pero cuatro aparecen a cada rato.\n\nLa comparación o símil une dos cosas parecidas con un nexo como \"como\", \"cual\" o \"parece\". La metáfora también une dos cosas, pero sin nexo: dice que una ES la otra. La hipérbole exagera a propósito para dar fuerza. La metonimia nombra una cosa con el nombre de otra que está muy relacionada con ella, por ejemplo el recipiente en lugar del contenido, o el autor en lugar de su obra.\n\nNo son solo de los poetas: las usas al bromear, al quejarte y al cantar.",
+   "ejemplo": "Comparación: \"Corre como venado\". Metáfora: \"Sus ojos son dos luceros\". Hipérbole: \"Te he llamado un millón de veces\". Metonimia: \"Me comí dos platos\", porque te comiste la sopa, no el plato. El truco para separar las dos primeras es buscar el nexo \"como\".",
+   "reto": {
+    "q": "¿Qué figura hay en \"Leímos a Sor Juana en clase\"?",
+    "o": [
+     "Hipérbole",
+     "Comparación",
+     "Metonimia",
+     "Metáfora"
+    ],
+    "a": 2,
+    "e": "Se nombra a la autora en lugar de su obra: lo que se leyó fueron sus textos."
+   }
+  },
+  {
+   "id": "1-espanol-11",
+   "materia": "Español",
+   "titulo": "El género narrativo",
+   "libro": "Lenguajes",
+   "pagina": 73,
+   "explicacion": "Narrar es contar hechos que les pasan a unos personajes en un lugar y un tiempo. Al género narrativo pertenecen el cuento, la novela, la leyenda, el mito y la fábula.\n\nQuien cuenta es el narrador, que no es lo mismo que el autor: el autor es la persona real que escribe, y el narrador es la voz que inventó para contar.\n\nLa historia suele tener un inicio, donde conocemos a los personajes; un nudo, donde aparece el problema; y un desenlace, donde se resuelve de alguna forma. El cuento es breve y se concentra en un solo conflicto. La novela es más larga y puede seguir a muchos personajes. La fábula deja una enseñanza, muchas veces con animales que hablan.",
+   "ejemplo": "Inicio: Beto encuentra un perro perdido y lo lleva a su casa. Nudo: ve un cartel con la foto del perro, pero ya se encariñó y no sabe si devolverlo. Desenlace: lo entrega, y la dueña lo invita a visitarlo los domingos. El conflicto es la duda entre quedárselo o hacer lo correcto.",
+   "reto": {
+    "q": "En un cuento, ¿qué parte presenta el problema que enfrentan los personajes?",
+    "o": [
+     "El desenlace",
+     "El nudo",
+     "El inicio",
+     "El título"
+    ],
+    "a": 1,
+    "e": "En el nudo aparece y crece el conflicto. El desenlace muestra cómo termina."
+   }
+  },
+  {
+   "id": "1-espanol-12",
+   "materia": "Español",
+   "titulo": "El género lírico",
+   "libro": "Lenguajes",
+   "pagina": 76,
+   "explicacion": "El género lírico expresa emociones, sensaciones e ideas de una voz. Esa voz se llama yo lírico o hablante lírico, y no siempre es la persona que escribió el poema: un autor adulto puede hablar como niña, como árbol o como ciudad.\n\nMuchos poemas se escriben en versos. Cada renglón es un verso, y un grupo de versos separado por un espacio es una estrofa. El ritmo nace de las pausas, las repeticiones y el número de sílabas.\n\nLa rima aparece cuando se parecen los finales a partir de la última vocal acentuada. Es consonante si coinciden vocales y consonantes, y asonante si coinciden solo las vocales. También hay poemas sin rima, llamados de verso libre, y siguen siendo poesía.",
+   "ejemplo": "Dos versos inventados: \"Se fue la tarde callada / por la vereda mojada\". \"Callada\" y \"mojada\" terminan igual desde la última vocal acentuada: \"-ada\". Es rima consonante. En cambio, \"casa\" y \"rama\" solo comparten las vocales a-a: es rima asonante.",
+   "reto": {
+    "q": "¿Qué par de palabras tiene rima consonante?",
+    "o": [
+     "Camino y destino",
+     "Mesa y pera",
+     "Luna y lluvia",
+     "Sueño y viento"
+    ],
+    "a": 0,
+    "e": "Las dos terminan en -ino: coinciden vocales y consonantes desde la última vocal acentuada."
+   }
+  },
+  {
+   "id": "1-espanol-13",
+   "materia": "Español",
+   "titulo": "El género dramático",
+   "libro": "Lenguajes",
+   "pagina": 80,
+   "explicacion": "Los textos dramáticos se escriben para representarse frente a un público. Por eso casi no hay narrador: conocemos la historia por lo que los personajes dicen y hacen.\n\nDentro del texto hay dos cosas distintas. Los diálogos son las palabras que dirá cada personaje, precedidas por su nombre. Las acotaciones son indicaciones, casi siempre entre paréntesis, sobre movimientos, tono, luces o escenografía. No se dicen en voz alta.\n\nLa obra se divide en actos, que son las partes grandes, y en escenas, que suelen cambiar cuando entra o sale un personaje. La tragedia tiene un final doloroso. La comedia busca hacer reír y termina bien. El conflicto mueve todo: alguien quiere algo y algo se lo impide.",
+   "ejemplo": "ROSA: (Escondiendo una caja detrás de la espalda) No es nada, mamá. MAMÁ: (Con desconfianza) ¿Y por qué maúlla? La actriz que hace de Rosa solo dice \"No es nada, mamá\". Lo que va entre paréntesis lo actúa: esconde la caja. Eso es la acotación.",
+   "reto": {
+    "q": "En una obra lees: JUAN: (Temblando) No tengo miedo. ¿Qué hace el actor?",
+    "o": [
+     "Dice: Temblando, no tengo miedo",
+     "Dice su nombre y luego la frase",
+     "Tiembla y dice: No tengo miedo",
+     "Lee en voz alta toda la línea"
+    ],
+    "a": 2,
+    "e": "El nombre indica quién habla y el paréntesis, qué hacer. Solo se pronuncia el diálogo."
+   }
+  },
+  {
+   "id": "1-espanol-14",
+   "materia": "Español",
+   "titulo": "Diversidad cultural y lingüística",
+   "libro": "Lenguajes",
+   "pagina": 84,
+   "explicacion": "México no habla una sola lengua. Además del español, hay 68 agrupaciones de lenguas indígenas con 364 variantes, según el catálogo oficial. Una variante es la forma en que se habla una lengua en cierto lugar. Desde 2003, la ley reconoce a las lenguas indígenas como lenguas nacionales, igual que al español.\n\nCada lengua guarda una manera de nombrar y entender el mundo. Cuando una se deja de hablar se pierden también relatos, cantos y conocimientos. No existen lenguas mejores ni peores, y llamarlas \"dialectos\" para hacerlas menos es discriminar.\n\nLa literatura muestra esa diversidad: hay poesía náhuatl antigua, relatos mayas como el Popol Vuh, y autoras y autores que hoy escriben en su lengua y en español.",
+   "ejemplo": "En un salón, Nayeli dice que su abuela habla mixteco, y alguien pregunta: \"¿Es un dialecto?\". La maestra aclara: \"Es una lengua, tan completa como el español, y tiene muchas variantes\". Después, el grupo pide a la abuela que les cuente un relato en mixteco y Nayeli lo traduce.",
+   "reto": {
+    "q": "¿Qué es una variante lingüística?",
+    "o": [
+     "La forma de hablar una lengua en cierto lugar",
+     "Una lengua que no tiene reglas propias",
+     "Un error al pronunciar el español",
+     "Una lengua que ya nadie habla"
+    ],
+    "a": 0,
+    "e": "Las variantes son formas de una misma lengua según el lugar o la comunidad, y todas tienen reglas."
+   }
+  },
+  {
+   "id": "1-espanol-15",
+   "materia": "Español",
+   "titulo": "La memoria colectiva",
+   "libro": "Lenguajes",
+   "pagina": 90,
+   "explicacion": "La memoria colectiva es el conjunto de recuerdos que comparte un grupo: cómo se fundó la colonia, la inundación que todos cuentan, la fiesta que se hace cada año. Une a las personas y les dice de dónde vienen.\n\nSe guarda en muchos lugares: en las pláticas de la gente mayor, en fotos, cartas, canciones, monumentos, periódicos y nombres de calles. Como cada persona recuerda desde su lugar, puede haber versiones distintas de un mismo hecho.\n\nPara recuperarla, elige un suceso, busca a quienes lo vivieron y pídeles permiso para entrevistarlos. Haz preguntas abiertas, graba o toma notas, y compara lo que te dijeron con otras fuentes. Al final escríbelo con orden: qué pasó, cuándo, dónde y cómo cambió a la comunidad.",
+   "ejemplo": "Quieres saber cómo llegó el agua entubada a tu pueblo. Entrevistas a tres vecinas. Una dice que fue en 1980 y otra que en 1982. En una foto de la inauguración aparece una placa con la fecha: 1982. Escribes el relato con ese dato y agregas lo que cada una sintió ese día.",
+   "reto": {
+    "q": "Dos personas recuerdan un mismo hecho con fechas distintas. ¿Qué conviene hacer?",
+    "o": [
+     "Creerle siempre a la persona de mayor edad",
+     "Borrar las dos versiones del relato",
+     "Escribir una fecha intermedia entre las dos",
+     "Comparar con otra fuente, como una foto o un periódico"
+    ],
+    "a": 3,
+    "e": "Comparar fuentes ayuda a confirmar los datos. Las dos memorias siguen siendo valiosas."
+   }
+  },
+  {
+   "id": "1-espanol-16",
+   "materia": "Español",
+   "titulo": "Noticia, entrevista y reportaje",
+   "libro": "Lenguajes",
+   "pagina": 94,
+   "explicacion": "Los géneros periodísticos informativos cuentan hechos reales sin dar la opinión de quien escribe. Los principales son tres.\n\nLa nota informativa o noticia da a conocer un hecho reciente. Contesta qué, quién, cómo, cuándo, dónde y por qué. Se organiza como pirámide invertida: lo más importante va al principio y los detalles al final, así te enteras aunque leas solo el primer párrafo.\n\nLa entrevista recoge lo que dice una persona por medio de preguntas y respuestas. El reportaje investiga un tema a fondo: junta datos, entrevistas, antecedentes y fotos, y por eso es más largo. En cambio, el artículo y la columna son géneros de opinión. Antes de compartir una noticia, revisa la fecha, la fuente y si otros medios la confirman.",
+   "ejemplo": "Entrada de una nota: \"Alumnos de una secundaria de Oaxaca plantaron 200 árboles el sábado en el cerro, para recuperar una zona quemada\". Qué: plantaron 200 árboles. Quién: alumnos. Cuándo: el sábado. Dónde: en el cerro. Por qué: recuperar la zona. Lo demás, como el nombre de los árboles, va después.",
+   "reto": {
+    "q": "En la pirámide invertida de una noticia, ¿qué va al principio?",
+    "o": [
+     "La opinión de quien escribe",
+     "Los datos más importantes",
+     "Los detalles menores",
+     "Los antecedentes más viejos"
+    ],
+    "a": 1,
+    "e": "Se empieza con lo esencial del hecho. Los detalles van al final y la opinión no entra en una noticia."
+   }
+  },
+  {
+   "id": "1-espanol-17",
+   "materia": "Español",
+   "titulo": "La carta",
+   "libro": "Lenguajes",
+   "pagina": 98,
+   "explicacion": "La carta es un mensaje escrito para una persona ausente. Aunque hoy usamos más el celular, sigue sirviendo para trámites, solicitudes y para decir con calma cosas importantes.\n\nLleva estas partes: lugar y fecha, nombre del destinatario, saludo, cuerpo con el asunto, despedida y firma. A veces se agrega una posdata (P. D.) con algo que faltó.\n\nHay dos tipos según a quién va. La carta personal es para familia o amistades: tuteas, cuentas cosas y expresas cariño. La carta formal va a una autoridad o institución: hablas de usted, vas directo al asunto, explicas tus razones y pides algo con respeto. Un correo electrónico formal conserva casi las mismas partes, y su asunto debe ser claro.",
+   "ejemplo": "Carta formal: \"Puebla, Puebla, 4 de marzo. Directora Luz Méndez: Buenos días. Le solicitamos permiso para usar la cancha los viernes de 2 a 3, porque el equipo no tiene dónde entrenar. Nos comprometemos a dejarla limpia. Atentamente, el grupo 1° B\". Tiene lugar, fecha, destinataria, saludo, asunto, razón, despedida y firma.",
+   "reto": {
+    "q": "Escribes a la presidencia municipal para pedir que arreglen una lámpara. ¿Qué inicio es adecuado?",
+    "o": [
+     "¡Qué onda! Oigan, ya arreglen esa lámpara",
+     "Me dirijo a usted para solicitar una reparación",
+     "Te extraño mucho y quería contarte algo",
+     "Había una vez una calle muy oscura y triste"
+    ],
+    "a": 1,
+    "e": "Es una carta formal: se habla de usted y se va directo al asunto con respeto."
+   }
+  },
+  {
+   "id": "1-espanol-18",
+   "materia": "Español",
+   "titulo": "La biografía",
+   "libro": "Lenguajes",
+   "pagina": 101,
+   "explicacion": "Una biografía cuenta la vida de una persona real, escrita por alguien más. Si la persona cuenta su propia vida, es una autobiografía. La diferencia se nota en los verbos: \"nació\", \"estudió\" (tercera persona) frente a \"nací\", \"estudié\" (primera persona).\n\nSuele seguir el orden del tiempo: origen y familia, infancia, estudios, logros, dificultades y, si es el caso, su muerte y lo que dejó. Usa verbos en pasado y palabras que ordenan: \"después\", \"años más tarde\", \"al final\".\n\nPara escribirla, junta datos de varias fuentes, haz una línea del tiempo y elige lo que explique quién fue esa persona. No necesitas contar todo. También puedes escribir la biografía de alguien de tu familia o de tu barrio.",
+   "ejemplo": "Benito Juárez nació en Guelatao, Oaxaca, en 1806. De niño hablaba zapoteco y aprendió español después. Estudió leyes, fue gobernador de su estado y luego presidente de México. Murió en 1872. Observa: tercera persona, verbos en pasado y hechos en orden. Es una biografía muy breve.",
+   "reto": {
+    "q": "¿Cuál oración es de una AUTOBIOGRAFÍA?",
+    "o": [
+     "Nació en un puerto y creció entre barcos",
+     "La pintora nació en un puerto en 1920",
+     "Sus amigos dicen que creció entre barcos",
+     "Nací en un puerto y crecí entre barcos"
+    ],
+    "a": 3,
+    "e": "Usa la primera persona: quien escribe cuenta su propia vida."
+   }
+  },
+  {
+   "id": "1-espanol-19",
+   "materia": "Español",
+   "titulo": "Quién cuenta la historia: el narrador",
+   "libro": "Múltiples lenguajes",
+   "pagina": 10,
+   "explicacion": "En un cuento siempre hay una voz que cuenta. Saber desde dónde habla te ayuda a entender qué tanto puede saber.\n\nEl narrador en primera persona está dentro de la historia y dice \"yo\" o \"nosotros\". Si es el personaje principal, se llama narrador protagonista. Solo conoce lo que él ve, siente o le cuentan, así que puede equivocarse, confundirse o hasta estar soñando.\n\nEl narrador en tercera persona está fuera y dice \"él\", \"ella\" o \"ellos\". Cuando sabe todo, incluso lo que piensan los personajes, se llama omnisciente. Al leer un cuento con partes fantásticas, fíjate en quién habla y busca pistas de que algo cambió: un sueño, un animal que conversa, un lugar imposible.",
+   "ejemplo": "Primera persona: \"Abrí la puerta y sentí que alguien me miraba\". Tercera persona omnisciente: \"Lucía abrió la puerta. No sabía que su hermano la espiaba, muerto de risa\". En la segunda, el narrador sabe algo que Lucía ignora. En la primera, lo descubrimos junto con ella.",
+   "reto": {
+    "q": "Lees: \"Tomás sonreía, pero por dentro temblaba de miedo y nadie lo notó\". ¿Qué narrador es?",
+    "o": [
+     "Omnisciente en tercera persona",
+     "Protagonista en primera persona",
+     "Un personaje que cuenta su vida",
+     "Un amigo que lo ve desde lejos"
+    ],
+    "a": 0,
+    "e": "Está fuera de la historia y conoce lo que Tomás siente por dentro, algo que nadie más notó."
+   }
+  },
+  {
+   "id": "1-espanol-20",
+   "materia": "Español",
+   "titulo": "Cómo leer una historieta",
+   "libro": "Múltiples lenguajes",
+   "pagina": 17,
+   "explicacion": "La historieta cuenta con dibujos y palabras al mismo tiempo. Si lees solo los globos, te pierdes la mitad.\n\nCada cuadro se llama viñeta y muestra un momento. En español se leen de izquierda a derecha y de arriba hacia abajo. El espacio entre una y otra también cuenta: ahí tú imaginas lo que pasó en medio.\n\nEl globo guarda lo que dice o piensa un personaje, y su forma da pistas: con picos suele ser un grito, y con forma de nube, un pensamiento. El cartucho es el recuadro con la voz que narra. Las onomatopeyas, como \"¡PUM!\", imitan sonidos. Fíjate además en los colores, los gestos y el tamaño de cada viñeta, porque crean el ambiente.",
+   "ejemplo": "Viñeta 1: cartucho \"Esa noche…\" y una casa en azul oscuro. Viñeta 2: un ojo muy abierto y un \"¡CRAC!\" enorme. Viñeta 3: un gato junto a una maceta rota. Nadie dijo ni una palabra, pero entendiste todo: hubo un susto, y el culpable fue el gato.",
+   "reto": {
+    "q": "En una historieta, el recuadro con la voz que narra se llama…",
+    "o": [
+     "globo",
+     "viñeta",
+     "cartucho",
+     "onomatopeya"
+    ],
+    "a": 2,
+    "e": "El cartucho lleva la narración. El globo lleva lo que dicen o piensan los personajes."
+   }
+  },
+  {
+   "id": "1-espanol-21",
+   "materia": "Español",
+   "titulo": "Leer un poema en dos lenguas",
+   "libro": "Múltiples lenguajes",
+   "pagina": 46,
+   "explicacion": "Hay poemas que se publican en dos lenguas, una junto a la otra. Se les llama textos bilingües. El totonaco, por ejemplo, se habla en regiones de Veracruz y Puebla, y tiene poetas que escriben en él y en español.\n\nTraducir un poema es difícil, porque no basta con cambiar palabra por palabra. Hay que cuidar el sentido, la emoción y, si se puede, el ritmo. Por eso la traducción es una nueva creación, y a veces los versos no miden lo mismo.\n\nAunque no hables la otra lengua, léela o escúchala: nota qué sonidos se repiten y dónde hay pausas. Luego lee la versión en español y busca el tema, las imágenes y a quién le habla la voz del poema.",
+   "ejemplo": "En inglés, \"it's raining cats and dogs\" traducido palabra por palabra sería \"llueven gatos y perros\", que en español no se entiende. Una buena traducción dice \"llueve a cántaros\": cambia las palabras, pero conserva la idea de una lluvia muy fuerte. En un poema pasa lo mismo.",
+   "reto": {
+    "q": "¿Por qué una traducción de un poema no se hace palabra por palabra?",
+    "o": [
+     "Porque los poemas no tienen significado",
+     "Porque está prohibido traducir poemas",
+     "Porque todas las lenguas usan las mismas palabras",
+     "Porque se perderían el sentido y el ritmo"
+    ],
+    "a": 3,
+    "e": "Quien traduce busca que se conserven la idea, la emoción y la música del poema."
+   }
+  },
+  {
+   "id": "1-espanol-22",
+   "materia": "Español",
+   "titulo": "La ciencia ficción y su crítica",
+   "libro": "Múltiples lenguajes",
+   "pagina": 58,
+   "explicacion": "La ciencia ficción imagina mundos posibles a partir de la ciencia y la tecnología: viajes espaciales, seres de otros planetas, máquinas que piensan, futuros lejanos. No es lo mismo que el cuento de hadas, donde las cosas pasan por magia.\n\nCasi siempre plantea una pregunta: ¿qué pasaría si…? Y al contestarla habla también de nosotros. Un visitante de otro planeta puede servir para mirar con ojos nuevos lo que hacemos todos los días y parecernos raro, injusto o chistoso.\n\nA veces usa la ironía: dice o muestra algo para dar a entender lo contrario. Para leerla bien, separa dos capas: qué pasa en la historia y qué crítica o advertencia hay detrás.",
+   "ejemplo": "Una nave llega y los visitantes anotan: \"Los humanos encierran agua limpia en botellas y ensucian la que corre libre. Deben ser muy sabios\". En la historia hay extraterrestres. En el fondo, la crítica es para nosotros por contaminar. Y \"muy sabios\" es ironía: quiere decir justo lo contrario.",
+   "reto": {
+    "q": "¿Qué idea corresponde a un cuento de ciencia ficción?",
+    "o": [
+     "Un hada convierte una calabaza en carroza",
+     "Un rey encuentra una espada con hechizo",
+     "Un robot aprende a mentir para salvar a su dueña",
+     "Un zorro presumido recibe una lección"
+    ],
+    "a": 2,
+    "e": "La historia parte de una tecnología imaginada. Las otras usan magia o son una fábula."
+   }
+  },
+  {
+   "id": "1-espanol-23",
+   "materia": "Español",
+   "titulo": "Hechos y opiniones en un texto informativo",
+   "libro": "Múltiples lenguajes",
+   "pagina": 70,
+   "explicacion": "Los textos que cuentan episodios de la ciencia mezclan fechas, nombres, sucesos y comentarios. Para leerlos con cuidado, separa el hecho de la opinión.\n\nUn hecho se puede comprobar: una fecha, una medida, un documento. Una opinión es lo que alguien piensa o siente, y suele traer palabras que valoran, como \"increíble\", \"injusto\" o \"el mejor\".\n\nTambién hay que distinguir una causa de una coincidencia: que dos cosas aparezcan juntas no prueba que una provoque la otra. Y un estudio con pocos casos no basta para sacar una conclusión general. Al leer, haz una línea del tiempo, anota quién dice cada cosa y pregúntate qué fuente la respalda. Así no te tragas todo lo que suena científico.",
+   "ejemplo": "\"Marie Curie recibió el Premio Nobel de Química en 1911\" es un hecho: se comprueba en registros. \"Fue la científica más admirable de la historia\" es una opinión, aunque muchos la compartan. Se puede estar de acuerdo con ella, pero no hay instrumento que mida lo admirable.",
+   "reto": {
+    "q": "¿Cuál de estas oraciones es una opinión?",
+    "o": [
+     "El experimento duró seis semanas",
+     "El experimento fue un robo escandaloso",
+     "El informe se publicó en 1985",
+     "Participaron doce voluntarios"
+    ],
+    "a": 1,
+    "e": "La palabra escandaloso expresa un juicio. Las demás se pueden comprobar con datos."
+   }
+  },
+  {
+   "id": "1-espanol-24",
+   "materia": "Español",
+   "titulo": "Los refranes y su sentido",
+   "libro": "Múltiples lenguajes",
+   "pagina": 72,
+   "explicacion": "Un refrán es una frase corta y popular que guarda un consejo o una observación sobre la vida. Nadie sabe quién inventó la mayoría: pasan de generación en generación.\n\nSe recuerdan fácil porque tienen ritmo, rima o comparaciones. Casi todos usan lenguaje figurado: hablan de camarones, perros o árboles, pero se refieren a personas. Por eso hay que buscar su sentido según la situación.\n\nEn un cuento, los refranes hacen que la voz suene cercana y con humor. También existen las frases hechas, como \"echarle ganas\", que no dan un consejo completo. Ojo: un refrán no es una ley. Algunos se contradicen entre sí y otros repiten prejuicios, así que vale la pena pensarlos antes de usarlos.",
+   "ejemplo": "\"Camarón que se duerme, se lo lleva la corriente\". No habla de mariscos: dice que quien se descuida pierde la oportunidad. Queda bien si alguien dejó el proyecto para la última noche. Nota cómo riman \"duerme\" y \"corriente\" solo en parte, con las vocales e-e. Eso ayuda a recordarlo.",
+   "reto": {
+    "q": "Tu prima guardó dinero por si había una emergencia, y sí la hubo. ¿Qué refrán queda mejor?",
+    "o": [
+     "Más vale prevenir que lamentar",
+     "Perro que ladra no muerde",
+     "En boca cerrada no entran moscas",
+     "A caballo regalado no se le mira el colmillo"
+    ],
+    "a": 0,
+    "e": "Prevenir es prepararse antes del problema, que es justo lo que hizo."
+   }
+  },
+  {
+   "id": "1-espanol-25",
+   "materia": "Español",
+   "titulo": "Leer entre líneas: la inferencia",
+   "libro": "Múltiples lenguajes",
+   "pagina": 120,
+   "explicacion": "Un buen cuento no lo dice todo. Deja pistas para que tú completes lo que falta. Esa conclusión que sacas uniendo las pistas con lo que ya sabes se llama inferencia.\n\nInferir no es adivinar a lo loco. Debes poder señalar en qué parte del texto te apoyas. Si no hay ninguna pista, es solo una ocurrencia.\n\nFíjate en lo que hacen los personajes, en lo que callan y en los detalles que se repiten. También cuando quien narra es niña o niño, porque puede contar algo serio sin darse cuenta de lo que significa: tú, como lector, entiendes más que él. A veces hay dos interpretaciones posibles, y las dos valen si el texto las sostiene.",
+   "ejemplo": "Texto: \"Mamá guardó la segunda taza en lo alto de la alacena y puso solo un plato\". No dice que alguien se fue. Pero hay pistas: antes eran dos tazas y ahora sirve para una persona. Inferencia: quien vivía con ella ya no está. Lo que no sabemos es por qué.",
+   "reto": {
+    "q": "Lees: \"Raúl entró escurriendo, dejó el paraguas roto en el piso y estornudó\". ¿Qué puedes inferir?",
+    "o": [
+     "Raúl acaba de despertar",
+     "Es el cumpleaños de Raúl",
+     "Afuera está lloviendo fuerte",
+     "Raúl perdió su mochila"
+    ],
+    "a": 2,
+    "e": "Llega mojado y con el paraguas roto: esas son las pistas. Las otras ideas no tienen apoyo en el texto."
+   }
+  },
+  {
+   "id": "1-espanol-26",
+   "materia": "Español",
+   "titulo": "Cuentos muy breves y final sorpresivo",
+   "libro": "Múltiples lenguajes",
+   "pagina": 124,
+   "explicacion": "Un cuento puede caber en una página o hasta en un renglón. Al muy corto se le llama microrrelato o minificción. Como tiene poco espacio, cada palabra cuenta: hay uno o dos personajes, una sola situación y muchos silencios que tú llenas.\n\nMuchos terminan con un final sorpresivo: un giro que cambia lo que creías. Pero un buen giro no sale de la nada. El autor deja pistas desde el principio, y a veces repite una palabra o un sonido que al final toma otro significado.\n\nPor eso conviene leerlos dos veces. En la primera vives la sorpresa. En la segunda buscas las pistas que se te pasaron. Si quieres escribir uno, empieza por decidir el final.",
+   "ejemplo": "Minificción inventada: \"Cada noche revisaba debajo de la cama por si había un monstruo. Anoche, por fin, vi unos pies pequeños que se acercaban a revisar\". El giro: quien narra está abajo de la cama, y es el monstruo. Al principio crees que \"revisaba\" quiere decir \"yo revisaba\"; al releer descubres que era otra persona.",
+   "reto": {
+    "q": "¿Qué hace que un final sorpresivo esté bien logrado?",
+    "o": [
+     "Que haya pistas antes, aunque no las notes",
+     "Que aparezca un personaje sin relación con nada",
+     "Que el narrador explique todo tres veces",
+     "Que la historia tenga muchos personajes"
+    ],
+    "a": 0,
+    "e": "El giro sorprende y a la vez tiene sentido, porque el texto lo venía preparando."
+   }
+  }
+ ]
+}

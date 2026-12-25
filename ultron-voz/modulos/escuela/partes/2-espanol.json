@@ -1,0 +1,428 @@
+{
+ "grado": 2,
+ "slug": "espanol",
+ "materia": "Español",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "2-espanol-01",
+   "materia": "Español",
+   "titulo": "El comentario crítico de una obra",
+   "libro": "Lenguajes",
+   "pagina": 12,
+   "explicacion": "Un comentario crítico es un texto en el que dices qué te pareció una obra y, sobre todo, por qué. No basta con “me gustó” o “me aburrió”: cada opinión se apoya en algo que está en el texto, como un personaje, una escena o la forma de narrar.\n\nPara prepararlo, lee dos veces y toma notas de quién narra, dónde y cuándo ocurre, qué conflicto hay y de qué tema habla en el fondo. Luego escribe en tres partes: una introducción con título, autor y de qué trata; un desarrollo con tus opiniones y sus pruebas; y un cierre con tu valoración final.\n\nCuida no contar todo el final. Resumir es decir qué pasa; comentar es explicar qué significa y cómo está hecho.",
+   "ejemplo": "Opinión floja: “El cuento está padre”. Opinión con apoyo: “El cuento logra dar miedo porque el narrador nunca describe el ruido de la escalera; solo dice que cada noche se oye un escalón más cerca. Así la imaginación de quien lee hace el resto”.",
+   "reto": {
+    "q": "¿Cuál de estas frases pertenece a un comentario crítico y no a un resumen?",
+    "o": [
+     "El cuento tiene doce páginas y pasa en un pueblo de la costa",
+     "Al final, los dos hermanos se reencuentran en la vieja estación",
+     "El silencio del padre muestra su culpa mejor que un discurso",
+     "La niña sale de su casa, cruza el río y llega al mercado"
+    ],
+    "a": 2,
+    "e": "Interpreta un detalle y lo valora. Las otras solo cuentan hechos o dan datos."
+   }
+  },
+  {
+   "id": "2-espanol-02",
+   "materia": "Español",
+   "titulo": "La diversidad del español mexicano",
+   "libro": "Lenguajes",
+   "pagina": 21,
+   "explicacion": "En México no hay una sola forma de hablar español. Cambia según la región, la edad, el oficio y la situación: a eso se le llama variación. Ninguna forma es “la buena”; todas sirven para comunicarse, y conviene elegir la más adecuada para cada momento.\n\nParte de esa riqueza viene del contacto con las lenguas originarias. En el país se reconocen 68 lenguas indígenas, y de varias, sobre todo del náhuatl, el español tomó muchas palabras. Cuando una lengua adopta palabras de otra se llaman préstamos.\n\nTambién hay regionalismos: una misma cosa recibe nombres distintos según el lugar. Escuchar esas diferencias sin burlarse es una manera de respetar la identidad de las personas.",
+   "ejemplo": "Del náhuatl vienen chapulín, papalote (de papálotl, mariposa) y popote. También muchos nombres de lugar: Chapultepec se forma con chapulín y cerro, así que significa “en el cerro del chapulín”. Y un regionalismo: lo que en unas zonas es “bolillo”, en otras se llama “pan francés” o “birote”.",
+   "reto": {
+    "q": "Una persona de Guadalajara dice “birote” y otra de Ciudad de México dice “bolillo”. ¿Qué muestra esto?",
+    "o": [
+     "Que hay variantes regionales y las dos son válidas",
+     "Que las dos palabras son préstamos del náhuatl",
+     "Que una de las dos personas habla mal el español",
+     "Que hablan lenguas distintas y no se entienden"
+    ],
+    "a": 0,
+    "e": "Son regionalismos: dos nombres para un pan parecido, según el lugar. Ninguno es un error."
+   }
+  },
+  {
+   "id": "2-espanol-03",
+   "materia": "Español",
+   "titulo": "La historieta: mostrar cómo hablamos",
+   "libro": "Lenguajes",
+   "pagina": 27,
+   "explicacion": "La historieta cuenta algo combinando dibujos y palabras. Cada cuadro es una viñeta, y juntas se leen casi siempre de izquierda a derecha y de arriba abajo. Lo que dicen los personajes va en globos; lo que piensan, en globos con forma de nube, y la voz que narra, en un recuadro llamado cartela.\n\nLas onomatopeyas imitan sonidos (¡crac!, ¡pum!) y las líneas alrededor de una figura dan idea de movimiento.\n\nEs muy buena para representar cómo habla la gente, porque los globos guardan expresiones, modismos y tonos reales. Antes de dibujar, escribe un guion: qué pasa en cada viñeta, quién habla y qué dice.",
+   "ejemplo": "Guion de tres viñetas. 1: una abuela en la cocina, globo: “¿Ya mero acabas, mijo?”. 2: el nieto con lápiz, globo de nube: “Me falta todo”. 3: cartela: “Dos horas después”, los dos dormidos sobre la mesa, y la onomatopeya “Zzz”. Con cuatro palabras en la primera viñeta ya sabemos qué confianza se tienen.",
+   "reto": {
+    "q": "Quieres mostrar algo que el personaje piensa pero no dice en voz alta. ¿Qué usas?",
+    "o": [
+     "Una cartela con la hora",
+     "Una onomatopeya en letras grandes",
+     "Unas líneas de movimiento",
+     "Un globo con forma de nube"
+    ],
+    "a": 3,
+    "e": "El globo en forma de nube indica pensamiento; la cartela es del narrador y la onomatopeya imita sonidos."
+   }
+  },
+  {
+   "id": "2-espanol-04",
+   "materia": "Español",
+   "titulo": "El debate: discutir para resolver",
+   "libro": "Lenguajes",
+   "pagina": 29,
+   "explicacion": "Un debate es una discusión ordenada en la que se defienden posturas distintas sobre un tema que admite más de una opinión. No gana quien grita más, sino quien da mejores razones. Sirve para entender un problema y buscar salidas sin agredir a nadie.\n\nCada quien tiene un papel. Quien modera presenta el tema, da los turnos y cuida el tiempo. Los equipos exponen su postura, responden a la otra parte y cierran con una conclusión. El público escucha y puede preguntar.\n\nLa regla de oro es atacar las ideas, no a las personas. Si alguien se burla o insulta, deja de debatir. Por eso el debate también ayuda a frenar la violencia: enseña a escuchar antes de contestar.",
+   "ejemplo": "Tema: ¿debe haber canchas abiertas por la tarde en la escuela? Equipo A: sí, porque falta un lugar seguro para jugar. Equipo B: no por ahora, porque nadie vigilaría. La moderadora resume: los dos equipos quieren seguridad. De ahí sale una propuesta: abrir dos días, con madres y padres voluntarios.",
+   "reto": {
+    "q": "En un debate alguien dice: “Tú ni hables, si siempre repruebas”. ¿Qué error comete?",
+    "o": [
+     "Da un dato sin decir la fuente",
+     "Ataca a la persona y no a su idea",
+     "Cambia de postura a la mitad",
+     "Se pasa del tiempo que le dieron para hablar"
+    ],
+    "a": 1,
+    "e": "Las calificaciones de alguien no prueban que su idea sea falsa. En un debate se responde a los argumentos."
+   }
+  },
+  {
+   "id": "2-espanol-05",
+   "materia": "Español",
+   "titulo": "Argumentar: tesis, razones y pruebas",
+   "libro": "Lenguajes",
+   "pagina": 33,
+   "explicacion": "Argumentar es dar razones para sostener una idea. Todo empieza con la tesis, que es la postura que defiendes, dicha en una sola oración clara. Después vienen los argumentos, que contestan la pregunta “¿por qué?”. Y cada argumento necesita una prueba que lo respalde.\n\nHay varios tipos de pruebas: datos y estadísticas, ejemplos, lo que dice una persona experta en el tema o una relación de causa y efecto. Siempre conviene decir de dónde salió la información.\n\nTambién piensa en el contraargumento, es decir, lo que te podría responder la otra parte. Si lo mencionas y lo contestas con respeto, tu postura se vuelve más fuerte. Para unir todo usa conectores como porque, además, sin embargo y por lo tanto.",
+   "ejemplo": "Tesis: la biblioteca debe abrir en el recreo. Argumento: muchos no tienen libros en casa. Prueba: en una encuesta del salón, 18 de 30 dijeron que no tienen, o sea 60 %. Contraargumento: “habrá ruido”. Respuesta: se puede limitar a 20 personas por recreo.",
+   "reto": {
+    "q": "Lee: “Hay que plantar árboles en el patio, porque a mediodía no hay ninguna sombra”. ¿Cuál es la tesis?",
+    "o": [
+     "Los árboles tardan años en crecer",
+     "Hay que plantar árboles en el patio",
+     "A mediodía no hay ninguna sombra",
+     "A mediodía el sol calienta mucho el patio"
+    ],
+    "a": 1,
+    "e": "La tesis es la postura que se defiende. Lo que sigue a “porque” es el argumento."
+   }
+  },
+  {
+   "id": "2-espanol-06",
+   "materia": "Español",
+   "titulo": "Recursos literarios para interpretar",
+   "libro": "Lenguajes",
+   "pagina": 37,
+   "explicacion": "Los textos literarios dicen más de lo que parece a primera vista. Para lograrlo usan recursos o figuras: formas especiales de acomodar y combinar las palabras para provocar imágenes y emociones.\n\nLos más comunes son la comparación o símil, que une dos cosas con “como” o “parece”; la metáfora, que nombra una cosa con otra sin usar “como”; la personificación, que da acciones humanas a objetos o animales; la hipérbole, que exagera, y la anáfora, que repite palabras al inicio de varios versos o frases.\n\nInterpretar es preguntarte qué efecto causa ese recurso y qué quiso decir. Puede haber más de una lectura válida, siempre que la apoyes en lo que dice el texto.",
+   "ejemplo": "Comparación: “Tu risa suena como campana”. Metáfora: “Tu risa es una campana”. Personificación: “La campana regaña a los que llegan tarde”. Hipérbole: “Se rio tan fuerte que tembló la ciudad”. La campana aparece casi siempre, pero en cada caso produce un efecto diferente.",
+   "reto": {
+    "q": "“El viento toca la puerta y pide permiso para entrar”. ¿Qué recurso es?",
+    "o": [
+     "Comparación",
+     "Anáfora",
+     "Hipérbole",
+     "Personificación"
+    ],
+    "a": 3,
+    "e": "Pedir permiso es una acción humana y aquí la hace el viento. No hay “como”, exageración ni repetición."
+   }
+  },
+  {
+   "id": "2-espanol-07",
+   "materia": "Español",
+   "titulo": "El guion de radio o podcast",
+   "libro": "Lenguajes",
+   "pagina": 45,
+   "explicacion": "En la radio y en el podcast nadie ve nada, así que todo se cuenta con sonido. Hay cuatro materiales: la voz, la música, los efectos de sonido y el silencio. Un silencio bien puesto puede dar suspenso o tristeza.\n\nEl guion es el plan escrito de la grabación. Suele separar las indicaciones técnicas (qué música entra, cuánto dura, cuándo baja) de lo que dicen las voces. Quien locuta lee sus partes, y quien opera el audio sigue las indicaciones.\n\nUn programa sencillo lleva entrada con música y saludo, presentación del tema, desarrollo en secciones y despedida. Escribe con frases cortas y léelas en voz alta: si te quedas sin aire, divide la oración.",
+   "ejemplo": "Operador: entra música alegre 10 segundos y baja a fondo. Voz 1: Hola, esto es Recreo Abierto. Voz 2: Hoy preguntamos qué se comía en el barrio hace cincuenta años. Operador: efecto de mercado, 5 segundos. Voz 1: Escuchen a doña Lupe. Operador: entra entrevista.",
+   "reto": {
+    "q": "En un guion de radio lees: “Operador: baja música a fondo”. ¿Qué es esa línea?",
+    "o": [
+     "Una indicación técnica para el audio",
+     "El título de la sección siguiente",
+     "Una pregunta para el invitado",
+     "Un diálogo que dice quien locuta"
+    ],
+    "a": 0,
+    "e": "Va dirigida a quien maneja el sonido. No se lee al aire."
+   }
+  },
+  {
+   "id": "2-espanol-08",
+   "materia": "Español",
+   "titulo": "De un cuento a un guion sonoro",
+   "libro": "Lenguajes",
+   "pagina": 50,
+   "explicacion": "Adaptar es pasar una historia de un medio a otro sin perder su esencia. Cuando llevas un cuento escrito a la radio o al podcast, lo que el texto describe tiene que oírse.\n\nPrimero identifica lo indispensable: personajes, conflicto, momentos clave y final. Quita lo que no haga avanzar la historia. Después convierte cada descripción en algo que suene: un lugar se vuelve ambiente, una acción se vuelve efecto y los pensamientos se vuelven diálogo o voz de quien narra.\n\nDa a cada personaje una manera distinta de hablar para que nadie se confunda. Y anota en los créditos el título y el autor de la obra original: una adaptación siempre reconoce de dónde viene.",
+   "ejemplo": "Texto: “Era de noche, llovía y Marta tenía miedo de abrir”. Guion: Efecto: lluvia fuerte y un trueno lejano. Efecto: tres golpes en la puerta. Marta (en voz baja): ¿Quién anda ahí? Silencio de tres segundos. Se entiende la noche, la lluvia y el miedo sin que nadie los explique.",
+   "reto": {
+    "q": "El cuento dice: “La cocina estaba llena de gente”. ¿Cómo lo adaptas mejor para un podcast?",
+    "o": [
+     "Con música triste que va subiendo poco a poco",
+     "Con un dibujo de la cocina en la portada",
+     "Con ambiente de voces, platos y risas",
+     "Con una pausa larga y sin ningún sonido"
+    ],
+    "a": 2,
+    "e": "En audio, el lugar se construye con sonidos. Un dibujo no se oye, y el silencio o la música triste dirían otra cosa."
+   }
+  },
+  {
+   "id": "2-espanol-09",
+   "materia": "Español",
+   "titulo": "La autobiografía",
+   "libro": "Lenguajes",
+   "pagina": 52,
+   "explicacion": "Una autobiografía es el relato de una vida escrito por la misma persona que la vivió. Por eso usa la primera persona: yo nací, me mudé, aprendí. No hace falta contar todo; se eligen los momentos que ayudan a entender quién eres.\n\nEmpieza con una línea del tiempo de tus recuerdos importantes: un lugar, una persona, un cambio, un logro, una dificultad. Luego escoge los que quieras compartir y ordénalos. Casi siempre se usa orden cronológico, con expresiones como “a los seis años”, “más tarde” o “desde entonces”.\n\nLo más valioso es la reflexión: qué sentiste y qué aprendiste. Tú decides qué contar; lo que sea privado puede quedarse fuera.",
+   "ejemplo": "Dato solo: “A los ocho años me cambié de casa”. Con reflexión: “A los ocho años me cambié de casa. La primera semana comí sola en el recreo; la segunda, una niña me prestó su cuerda. Desde entonces me acerco a quien llega nuevo”.",
+   "reto": {
+    "q": "¿Qué oración viene de una autobiografía?",
+    "o": [
+     "A los diez años, el pintor aprendió a nadar en el río",
+     "Nadar en un río es más difícil que en una alberca",
+     "El río de aquel pueblo mide unos treinta kilómetros",
+     "A los diez años aprendí a nadar en el río de mi pueblo"
+    ],
+    "a": 3,
+    "e": "Está en primera persona y cuenta un hecho de la propia vida. La segunda sería parte de una biografía."
+   }
+  },
+  {
+   "id": "2-espanol-10",
+   "materia": "Español",
+   "titulo": "La crónica familiar y comunitaria",
+   "libro": "Lenguajes",
+   "pagina": 56,
+   "explicacion": "La crónica narra hechos reales en el orden en que ocurrieron. La escribe alguien que los presenció o que los investigó, y por eso combina dos cosas: información exacta y una mirada personal.\n\nPara escribir una crónica de tu familia o tu comunidad, elige un acontecimiento: una fiesta, una inundación, la llegada de la luz eléctrica. Entrevista a quienes lo vivieron y contesta qué pasó, quiénes estuvieron, cuándo, dónde, cómo y por qué. Compara versiones, porque la memoria a veces falla.\n\nDespués narra paso a paso, con marcadores de tiempo como “al amanecer” o “una hora después”, y describe lo que se veía, se oía y se olía. Así quien lee siente que estuvo ahí.",
+   "ejemplo": "“Eran las cinco de la mañana del 3 de mayo cuando tronó el primer cohete. En la esquina ya olía a café. Una hora después, don Beto subió la cruz de flores a la obra y todos aplaudieron con las manos llenas de cemento”. Hay fecha, orden y detalles que se sienten.",
+   "reto": {
+    "q": "¿Qué distingue a la crónica de un cuento?",
+    "o": [
+     "Se escribe siempre en verso",
+     "Oculta siempre la fecha y el lugar",
+     "Relata hechos reales en orden",
+     "Tiene personajes y lugares"
+    ],
+    "a": 2,
+    "e": "El cuento es ficción; la crónica parte de hechos que ocurrieron. Personajes y lugares hay en las dos."
+   }
+  },
+  {
+   "id": "2-espanol-11",
+   "materia": "Español",
+   "titulo": "Textos de divulgación científica",
+   "libro": "Lenguajes",
+   "pagina": 59,
+   "explicacion": "Un texto de divulgación explica la ciencia a personas que no son especialistas. Su propósito es informar con claridad, así que usa un lenguaje sencillo, define las palabras técnicas y se apoya en comparaciones, imágenes y ejemplos de la vida diaria.\n\nNo es lo mismo que un artículo científico, que está hecho para especialistas. Pero los dos deben ser verdaderos: los datos salen de fuentes confiables y se dice cuáles son. Se escribe en tono objetivo, separando los hechos de las opiniones.\n\nPara hacer uno, parte de una pregunta que le interese a tu comunidad. Busca en al menos dos fuentes serias, ordena la información en introducción, desarrollo y conclusión, y pide a alguien que lo lea para saber si se entendió.",
+   "ejemplo": "Para especialistas: “La fotosíntesis convierte energía luminosa en energía química”. Para divulgar: “Las plantas fabrican su alimento con luz del sol, agua y dióxido de carbono, un gas del aire. Es como una cocina que funciona con luz, y de paso sueltan el oxígeno que respiramos”.",
+   "reto": {
+    "q": "Vas a divulgar por qué hay que lavarse las manos. ¿Qué te conviene hacer?",
+    "o": [
+     "Copiar completo un artículo para especialistas",
+     "Explicar con palabras claras y citar la fuente",
+     "Usar todos los términos técnicos sin definirlos",
+     "Escribir solo lo que tú opinas sobre el tema"
+    ],
+    "a": 1,
+    "e": "Divulgar es acercar un conocimiento comprobado a cualquier persona, con claridad y con fuentes."
+   }
+  },
+  {
+   "id": "2-espanol-12",
+   "materia": "Español",
+   "titulo": "Narraciones orales y escritas",
+   "libro": "Lenguajes",
+   "pagina": 68,
+   "explicacion": "Antes de escribirse, muchas historias se contaron de viva voz. La narración oral vive en quien la cuenta: usa gestos, pausas, tonos y repeticiones, y cambia un poco cada vez. Por eso hay varias versiones de una misma leyenda y casi nunca se conoce al autor.\n\nLa narración escrita queda fija. Suele tener un autor conocido, se puede releer y depende de la puntuación y de las palabras para lograr lo que en la oral hace la voz.\n\nLas dos comparten lo básico: personajes, un lugar, un tiempo y un conflicto que se resuelve. Escribir un relato oral ayuda a conservarlo, pero al hacerlo se pierde la voz; por eso también vale la pena grabarlo, con permiso de quien lo cuenta.",
+   "ejemplo": "Tu abuelo cuenta: “Y entonces... (pausa, baja la voz) ...se apagó el farol”. Al escribirlo, la pausa y el tono se vuelven puntuación y palabras: “Y entonces, muy despacio, se apagó el farol”. Si tu tía cuenta la misma leyenda con una vela en lugar de farol, es otra versión.",
+   "reto": {
+    "q": "¿Por qué una misma leyenda tiene versiones diferentes en dos pueblos?",
+    "o": [
+     "Porque se transmitió de voz en voz y cada quien la fue cambiando",
+     "Porque uno de los dos pueblos la copió mal de un libro impreso",
+     "Porque las leyendas verdaderas nunca se pueden escribir en papel",
+     "Porque su autor original escribió dos finales a propósito"
+    ],
+    "a": 0,
+    "e": "En la tradición oral quien narra adapta el relato a su lugar y a su público."
+   }
+  },
+  {
+   "id": "2-espanol-13",
+   "materia": "Español",
+   "titulo": "Fábulas, moralejas y valores",
+   "libro": "Lenguajes",
+   "pagina": 73,
+   "explicacion": "Muchas narraciones transmiten valores: ideas sobre lo que una comunidad considera bueno o justo. A veces lo hacen con un personaje ejemplar, al que se admira por lo que hace. Otras veces lo hacen con las consecuencias que sufre quien actúa mal.\n\nLa fábula es el caso más claro. Es un relato breve, casi siempre con animales que hablan y representan defectos o virtudes humanas, y deja una moraleja: la enseñanza que se saca de la historia. Puede estar escrita al final o quedar sugerida.\n\nLeer con ojo crítico es preguntarte si estás de acuerdo. Algunas historias antiguas muestran ideas que hoy consideramos injustas, por ejemplo sobre lo que “deben” hacer hombres y mujeres, y vale la pena discutirlas.",
+   "ejemplo": "En la fábula de la liebre y la tortuga, atribuida a Esopo, la liebre confía tanto en su rapidez que se duerme a mitad de la carrera, y la tortuga, que no se detiene, llega primero. Moraleja: la constancia puede más que el talento con descuido.",
+   "reto": {
+    "q": "Una hormiga comparte su comida con un grillo y, meses después, él la salva de la lluvia. ¿Qué moraleja le queda mejor?",
+    "o": [
+     "Ayudar a otros crea lazos que regresan",
+     "Quien corre más rápido llega primero",
+     "Es mejor guardar todo para uno mismo",
+     "Nunca hay que confiar en quien no conoces"
+    ],
+    "a": 0,
+    "e": "El relato premia la generosidad: la ayuda que dio la hormiga volvió a ella."
+   }
+  },
+  {
+   "id": "2-espanol-14",
+   "materia": "Español",
+   "titulo": "El cuento fantástico y su narrador",
+   "libro": "Múltiples lenguajes",
+   "pagina": 10,
+   "explicacion": "En un cuento fantástico pasan cosas imposibles en nuestro mundo, pero dentro de la historia tienen sentido. Un objeto puede vivir, hablar y tener miedo. El autor fija reglas y las respeta; así, quien lee acepta el juego.\n\nFíjate también en quién cuenta. El narrador no es el autor, sino la voz que relata. Si es un personaje, habla en primera persona: yo vi, yo corrí. Si está fuera de la historia, usa la tercera persona: ella vio, él corrió. Cuando además sabe lo que todos piensan y sienten, se llama omnisciente.\n\nAl leer, pregúntate cuál es la regla fantástica, qué desea el personaje y qué se lo impide. Con esas tres respuestas ya tienes el corazón del cuento.",
+   "ejemplo": "“La cuchara odiaba la sopa caliente, pero no se atrevía a decirlo”. Regla fantástica: los cubiertos sienten. Deseo: no quemarse. Obstáculo: su timidez. El narrador está fuera, en tercera persona, y conoce lo que ella siente: es omnisciente.",
+   "reto": {
+    "q": "“Tomás sonreía, aunque por dentro temblaba; Ana, en cambio, solo pensaba en huir”. ¿Qué narrador es?",
+    "o": [
+     "Un diálogo sin ningún narrador",
+     "Omnisciente en tercera persona",
+     "Protagonista en primera persona",
+     "Testigo en primera persona"
+    ],
+    "a": 1,
+    "e": "Está fuera de la historia (Tomás, Ana) y sabe lo que sienten y piensan los dos."
+   }
+  },
+  {
+   "id": "2-espanol-15",
+   "materia": "Español",
+   "titulo": "Noticias falsas: comprobar antes de creer",
+   "libro": "Múltiples lenguajes",
+   "pagina": 26,
+   "explicacion": "Un relato de ficción puede sonar tan real que alguien lo tome por noticia. Pasa en la radio, en la televisión y en las redes. Los recursos que lo hacen creíble son conocidos: tono de urgencia, voces de supuestos expertos, nombres de lugares reales y frases como “de última hora”.\n\nPor eso conviene revisar antes de creer y de compartir. Pregunta quién lo dice y si esa persona o institución existe. Busca la fecha. Comprueba si otros medios serios lo publican. Revisa si trae pruebas o solo busca asustarte o enojarte.\n\nLa ficción no es mentira cuando avisa que lo es. Una noticia falsa, en cambio, se presenta como verdad para engañar. Si no puedes comprobar algo, no lo reenvíes.",
+   "ejemplo": "Llega un mensaje: “¡URGENTE! Mañana no habrá agua en todo el país. Pásalo a todos”. No dice quién informa, no tiene fecha y pide reenviar. Buscas en la página del servicio de agua y en dos periódicos: nada. Conclusión: no hay cómo sostenerlo y no lo compartes.",
+   "reto": {
+    "q": "¿Qué dato te ayuda más a comprobar una noticia?",
+    "o": [
+     "Que tenga muchos signos de admiración",
+     "Que te la mande un amigo de confianza",
+     "Que varios medios serios la confirmen",
+     "Que la hayan compartido miles de veces"
+    ],
+    "a": 2,
+    "e": "Confirmar con fuentes serias distintas es una prueba. Que sea popular o que te la mande alguien querido no la hace cierta."
+   }
+  },
+  {
+   "id": "2-espanol-16",
+   "materia": "Español",
+   "titulo": "La biografía",
+   "libro": "Múltiples lenguajes",
+   "pagina": 34,
+   "explicacion": "Una biografía cuenta la vida de una persona, escrita por alguien más. Usa la tercera persona y casi siempre sigue el orden del tiempo: origen y familia, formación, hechos importantes y legado, es decir, lo que dejó a los demás.\n\nQuien la escribe debe investigar. Consulta documentos, entrevistas, cartas o fotografías, y separa lo comprobado de lo que solo se cuenta. Si dos fuentes no coinciden, lo dice.\n\nAl leer una biografía busca tres cosas: los datos exactos, los obstáculos que enfrentó la persona y el contexto, o sea, cómo era la época en que vivió. El contexto explica por qué fue tan difícil o tan valioso lo que hizo, sobre todo cuando se trata de gente que la historia ha dejado fuera.",
+   "ejemplo": "Sor Juana Inés de la Cruz nació en San Miguel Nepantla y murió en 1695. Dato: escribió poesía, teatro y prosa. Contexto: en su época las mujeres no podían entrar a la universidad. Al unirlos se entiende mejor el mérito de lo que logró. Su año de nacimiento se discute: 1648 o 1651.",
+   "reto": {
+    "q": "En una biografía lees: “En ese tiempo, casi ninguna mujer podía votar”. ¿Para qué sirve esa oración?",
+    "o": [
+     "Para contar cómo fue su infancia",
+     "Para resumir todo su legado",
+     "Para describir su carácter",
+     "Para dar el contexto de la época"
+    ],
+    "a": 3,
+    "e": "Habla de cómo era la sociedad, no de la persona. Eso es contexto."
+   }
+  },
+  {
+   "id": "2-espanol-17",
+   "materia": "Español",
+   "titulo": "Suspenso y sorpresa en un relato breve",
+   "libro": "Múltiples lenguajes",
+   "pagina": 35,
+   "explicacion": "Algunos relatos esconden un dato hasta el final. Quien narra da pistas verdaderas pero incompletas, para que imagines una cosa y al último descubras otra. Ese giro se llama final sorpresivo.\n\nEl truco funciona mejor en primera persona, porque solo sabes lo que el personaje decide contarte. También ayuda elegir palabras con doble sentido y dejar para la última línea la palabra que aclara todo.\n\nCuando termines un relato así, vuelve a leerlo desde el principio. Verás que las pistas ya estaban ahí. Esa segunda lectura es la mejor prueba de que el final está bien hecho: sorprende, pero no hace trampa. Si te animas a escribir uno, empieza por el final y luego siembra las pistas.",
+   "ejemplo": "“Me sigue desde niña. En la mañana es larguísima, a mediodía casi desaparece y de noche se esconde. Nunca me ha dicho una palabra. Ayer apagué la luz y por fin me dejó sola: mi sombra”. Todas las pistas eran ciertas; la última palabra las acomoda.",
+   "reto": {
+    "q": "¿Qué hace que un final sorpresivo sea bueno y no una trampa?",
+    "o": [
+     "Que contradice lo que se contó al principio",
+     "Que aparece un personaje nuevo que lo arregla todo",
+     "Que las pistas estaban en el texto desde antes",
+     "Que nadie puede entenderlo aunque lea otra vez"
+    ],
+    "a": 2,
+    "e": "Al releer, las pistas encajan con el final. Si apareciera de la nada, no estaría preparado."
+   }
+  },
+  {
+   "id": "2-espanol-18",
+   "materia": "Español",
+   "titulo": "El mito: explicar el mundo contando",
+   "libro": "Múltiples lenguajes",
+   "pagina": 71,
+   "explicacion": "Un mito es un relato antiguo que una comunidad usa para explicar el origen de algo: el sol, un animal, una costumbre. Sus personajes son dioses, animales con poderes o los primeros seres humanos, y sucede en un tiempo muy lejano, antes de que el mundo fuera como hoy.\n\nNo se lee como un reporte científico ni como una mentira. Es una forma de conocimiento que guarda valores, creencias y la manera en que un pueblo mira la naturaleza. Muchos siguen vivos y se cuentan en lenguas originarias.\n\nSe distingue de la leyenda porque esta suele ubicarse en un lugar y una época reconocibles, con personas comunes. Al leer un mito, pregúntate qué explica y qué enseña.",
+   "ejemplo": "Un relato nahua cuenta que los dioses se reunieron para crear el sol. El más humilde, Nanahuatzin, se atrevió a lanzarse primero al fuego y se volvió sol; el que dudó, Tecuciztécatl, se volvió luna. Explica el origen del día y la noche, y enseña a apreciar la valentía más que la riqueza.",
+   "reto": {
+    "q": "¿Cuál de estos relatos es un mito?",
+    "o": [
+     "Uno que cuenta cómo un ave trajo el primer fuego",
+     "Uno sobre un fantasma en un callejón de Guanajuato",
+     "Uno que narra el partido del domingo pasado",
+     "Uno que explica cómo se construyó un puente"
+    ],
+    "a": 0,
+    "e": "Explica el origen de algo en un tiempo muy lejano. El del callejón sería leyenda, por su lugar reconocible."
+   }
+  },
+  {
+   "id": "2-espanol-19",
+   "materia": "Español",
+   "titulo": "Lo que no se dice en una narración gráfica",
+   "libro": "Múltiples lenguajes",
+   "pagina": 78,
+   "explicacion": "En una historia con viñetas, mucho ocurre en el espacio entre un cuadro y el siguiente. Quien lee completa lo que falta. A eso se le llama hacer una inferencia: sacar una conclusión a partir de pistas.\n\nLas pistas no son solo las palabras. Mira el color, porque los tonos fríos u oscuros pueden dar tristeza o misterio. Mira el tamaño y la posición: una figura pequeña y lejos del grupo se siente sola. Mira los gestos y la postura del cuerpo.\n\nDespués une dibujo y texto. A veces dicen lo mismo; otras se contradicen, y ahí está lo interesante. Al final piensa en el tema, es decir, la idea de fondo: el rechazo, la amistad, crecer. El tema casi nunca aparece escrito.",
+   "ejemplo": "Viñeta 1: cinco niños juegan, dibujados con colores cálidos. Viñeta 2: otro niño, pequeño, en una esquina gris, dice: “No tenía ganas de jugar”. El texto dice una cosa y el dibujo otra. Inferencia: sí quería jugar, pero se siente excluido.",
+   "reto": {
+    "q": "Viñeta 1: una niña mira un vaso al borde de la mesa. Viñeta 2: hay vidrios en el piso y ella se tapa la boca. ¿Qué infieres?",
+    "o": [
+     "Que alguien le regaló un vaso nuevo",
+     "Que la mesa está recién pintada",
+     "Que la niña tenía mucha sed",
+     "Que el vaso se cayó y se rompió"
+    ],
+    "a": 3,
+    "e": "La caída no se dibuja: se deduce al unir las dos viñetas. Las otras ideas no tienen pistas que las apoyen."
+   }
+  },
+  {
+   "id": "2-espanol-20",
+   "materia": "Español",
+   "titulo": "Ideas principales y secundarias",
+   "libro": "Múltiples lenguajes",
+   "pagina": 106,
+   "explicacion": "Los textos que informan sobre historia dan muchos datos: fechas, nombres, lugares. Para entenderlos y estudiarlos hay que separar lo esencial de lo que acompaña.\n\nLa idea principal es la que sostiene el párrafo; si la quitas, lo demás se queda sin sentido. Las ideas secundarias la explican, dan ejemplos o detalles. Un truco: pregúntate de quién o de qué habla el párrafo y qué se dice sobre eso. La respuesta, en una oración, es la idea principal.\n\nCon las ideas principales de todos los párrafos armas un resumen. Escríbelo con tus propias palabras, sin opiniones y mucho más corto que el original. Si además anotas las fechas en una línea del tiempo, verás qué pasó antes y qué pasó después.",
+   "ejemplo": "Párrafo: “Los mercados eran el centro de la vida del pueblo. Ahí se compraba maíz, se pagaban deudas y se oían las noticias. Los jueves llegaban más de cien vendedores”. Idea principal: el mercado era el centro de la vida del pueblo. Lo demás son detalles que lo muestran.",
+   "reto": {
+    "q": "“El ferrocarril cambió la región. Los viajes de seis días bajaron a uno. Surgieron hoteles y talleres”. ¿Cuál es la idea principal?",
+    "o": [
+     "Antes se tardaban seis días",
+     "El ferrocarril cambió la región",
+     "Los viajes bajaron a un solo día",
+     "Surgieron hoteles junto a las vías"
+    ],
+    "a": 1,
+    "e": "Los demás datos son pruebas de ese cambio. Sin la primera oración quedarían sueltos."
+   }
+  },
+  {
+   "id": "2-espanol-21",
+   "materia": "Español",
+   "titulo": "Leer un poema: verso, estrofa y voz",
+   "libro": "Múltiples lenguajes",
+   "pagina": 132,
+   "explicacion": "Un poema se organiza en versos, que son sus renglones, y los versos se agrupan en estrofas, separadas por un espacio. Puede tener rima o no: si no la tiene, el ritmo se logra con repeticiones, pausas y palabras bien elegidas.\n\nQuien habla en el poema es la voz lírica, que no siempre es el autor. Pregúntate qué siente y ante qué. Busca también las imágenes: palabras que te hacen ver, oír, oler o tocar algo.\n\nHay poemas publicados en dos lenguas, por ejemplo náhuatl y español. Una traducción conserva las ideas, pero cambia los sonidos y el ritmo, así que vale la pena oír los dos. Lee siempre en voz alta: la poesía está hecha para sonar.",
+   "ejemplo": "“Mi abuela es la lluvia: / llega sin avisar, / riega las macetas, / canta en el tejado. // Mi abuela es la lluvia: / cuando se va, / todo huele a nuevo”. Son 7 versos en 2 estrofas. Se repite el primer verso (anáfora) y la metáfora une abuela y lluvia. La voz lírica siente cariño.",
+   "reto": {
+    "q": "Un poema tiene 3 estrofas y cada una tiene 4 renglones. ¿Cuántos versos tiene?",
+    "o": [
+     "7 versos",
+     "12 versos",
+     "4 versos",
+     "3 versos"
+    ],
+    "a": 1,
+    "e": "Cada renglón es un verso: 3 estrofas × 4 versos = 12 versos."
+   }
+  }
+ ]
+}
