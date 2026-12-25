@@ -952,7 +952,7 @@ function oirLecc(){const c=lecc();if(!c)return;clearTimeout(HT);if(HABLA){HABLA=
 
 // ---------- Mini examen ----------
 // x = {id, h: huella de sus preguntas, o: orden de las opciones, a: lo que contestaste, k: en cuál vas, s: la que tienes marcada, n: calificación al acabar}
-const huellaX=l=>{const t=JSON.stringify(l.qs);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+":"+h};
+const huellaX=l=>{const t=JSON.stringify(l.qs);let h=0;for(let i=0;i<t.length;i++)h=(Math.imul(h,31)+t.charCodeAt(i))|0;return t.length+":"+h};
 const xDe=l=>{const x=PA.x;return x&&x.id===l.id&&x.h===huellaX(l)&&x.o.length===NX&&x.k>=0&&x.k<NX?x:null}; // si corrigieron las preguntas, se empieza otra vez
 const enX=l=>{const x=xDe(l);return x&&x.n==null?x:null};
 const mezcla=()=>{const v=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
