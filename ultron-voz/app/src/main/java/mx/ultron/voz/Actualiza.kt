@@ -14,6 +14,7 @@ import java.net.URL
 
 /**
  * ¿Hay ULTRON nuevo? Una vez al día lee la primera parte de la página de descarga, donde viene la versión. Nunca actualiza solo: pregunta, y el APK lo baja tu navegador.
+ * ULTRON Prueba no busca: lo publicado es la app normal.
  * Solo ofrece el de las dos direcciones oficiales. Android solo lo instala encima si trae la misma firma: un APK de otro no entra.
  */
 object Actualiza {
@@ -55,6 +56,7 @@ object Actualiza {
 
     /** Contesta en el hilo principal: (se pudo revisar, la nueva o null si ya tienes la última) */
     fun buscar(ctx: Context, listo: (Boolean, Nueva?) -> Unit) {
+        if (Ajustes.esPrueba) { listo(true, null); return }
         val c = ctx.applicationContext
         Skills.hilo.execute {
             val x = publicada()
@@ -68,7 +70,7 @@ object Actualiza {
 
     /** Al abrir ULTRON, una vez al día y sin estorbar */
     fun alAbrir(a: Activity) {
-        if (!Ajustes.modulosVistos || !Ajustes.manualVisto || Ajustes.bloqueado || System.currentTimeMillis() - Ajustes.revisado < DIA || !hayInternet(a) || dePlay(a)) return
+        if (Ajustes.esPrueba || !Ajustes.modulosVistos || !Ajustes.manualVisto || Ajustes.bloqueado || System.currentTimeMillis() - Ajustes.revisado < DIA || !hayInternet(a) || dePlay(a)) return
         buscar(a) { _, n -> if (n != null && !a.isFinishing && !a.isDestroyed && Sistema.appVisible) preguntar(a, n) }
     }
 

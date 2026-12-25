@@ -14,7 +14,7 @@ import javax.crypto.spec.PBEKeySpec
 /**
  * GRATIS y PRO (skill ultron-models). Solo hay dos planes.
  * GRATIS: 10 preguntas, 100 comandos y 5 audios al día, con anuncios, espera de 6 segundos, sin código, internet en vivo, fotos ni memoria. Los 3 cerebros Normales del cel, sí.
- * PRO: todo ilimitado, sin anuncios y al instante. Es gratis para quien mete SU key de Gemini y sirve (skill ultron-pro-por-key).
+ * PRO: todo ilimitado, sin anuncios y al instante. Es gratis para quien mete SU key de Gemini o de Groq y sirve (skill ultron-pro-por-key).
  * El código de PRO está dormido: solo cuenta con COBRAR_PRO. Aquí solo está su huella, nunca el código.
  * El silencio, las llamadas y el Anti-Robo no cuentan ni se frenan.
  */
@@ -26,7 +26,8 @@ object Plan {
     private const val CADA = 5
     /** Apagado: no se cobra nada. Se prende hasta que Sergio ponga la IA para todos. */
     const val COBRAR_PRO = false
-    const val MENSAJE_KEY = "Mete tu key de Gemini y te damos PRO gratis, porque la key la pones tú"
+    private const val O_METE = "o mete tu key de Gemini o de Groq y te damos PRO gratis."
+    const val MENSAJE_KEY = "Mete tu key de Gemini o de Groq y te damos PRO gratis, porque la key la pones tú"
     const val SE_REVISA = "Se revisa cuando haya internet"
     /** Solo se enseña con COBRAR_PRO */
     const val PRECIO = "$49 al mes"
@@ -65,66 +66,101 @@ object Plan {
         return true
     }
 
-    // ================= PRO por tu key de Gemini =================
+    // ================= PRO por tu key de Gemini o de Groq =================
     // Se guarda la huella de la key que ya sirvió, nunca la key. Si la guardada es otra o ya no está, no hay PRO.
     // La huella va cifrada junto a las keys (Llaves), con la llave de este cel: copiarla o escribirla a mano en los archivos no da PRO.
     const val VALIDADA = "plan_validada"
+    const val VALIDADA_GROQ = "plan_validada_groq"
     private const val NINGUNA = "ninguna-validada"
     private class Vista(val key: String, val huella: String, val es: Boolean)
     private class Revision(val key: String, val sirve: Boolean, val hora: Long)
-    @Volatile private var vista: Vista? = null
-    @Volatile private var ultima: Revision? = null
-    @Volatile private var revisando = ""
-    private val candado = Any()
-    /** La pantalla del plan se vuelve a pintar */
-    @JvmField var alCambiar: (() -> Unit)? = null
-
-    /** ¿La key de Gemini guardada ahorita es la que ya se validó? Se pregunta a cada rato: la huella solo se saca una vez. */
-    val porKey: Boolean get() {
-        val k = Llaves.de(Gemini.ID)
-        if (k.isEmpty()) return false
-        val h = Llaves.de(VALIDADA).ifEmpty { mudar(k) }
-        vista?.let { if (it.key == k && it.huella == h) return it.es }
-        return (huella(k) == h).also { vista = Vista(k, h, it) }
+    /** Cada key que da PRO va por su lado, con su huella y su revisión: lo que pase con una no toca a la otra */
+    private class DaPro(val nombre: String, val id: String, val sal: String, val key: () -> String, val valida: () -> Boolean?) {
+        @Volatile var vista: Vista? = null
+        @Volatile var ultima: Revision? = null
+        @Volatile var revisando = ""
+        val candado = Any()
+        /** ¿La key guardada ahorita es la que ya se validó? Se pregunta a cada rato: la huella solo se saca una vez. */
+        val vale: Boolean get() {
+            val k = key()
+            if (k.isEmpty()) return false
+            val h = Llaves.de(id).ifEmpty { if (id == VALIDADA) mudar(k) else NINGUNA }
+            vista?.let { if (it.key == k && it.huella == h) return it.es }
+            return (huella(k, sal) == h).also { vista = Vista(k, h, it) }
+        }
+        val mala: Boolean get() = ultima.let { it != null && !it.sirve && it.key == key() }
+        val porRevisar: Boolean get() = !conCodigo && key().isNotEmpty() && !vale && !mala
     }
+    private val GEMINI = DaPro("Gemini", VALIDADA, "ultron", { Llaves.de(Gemini.ID) }, { Gemini.valida() })
+    private val GROQ = DaPro("Groq", VALIDADA_GROQ, "ultron-groq", { GroqTurbo.key }, { GroqTurbo.valida() })
+    private val DAN = listOf(GEMINI, GROQ)
+    /** Dos keys a la vez: "PRO activado" se dice una sola vez */
+    private val apunta = Any()
+    /** La pantalla del plan y la tarjeta KEYS se vuelven a pintar */
+    @JvmField var alCambiar: (() -> Unit)? = null
+    @JvmField var alCambiarKeys: (() -> Unit)? = null
+
+    /** Con una que sirva basta */
+    val porKey: Boolean get() = DAN.any { it.vale }
+    /** "Gemini", "Groq" o "Gemini y de Groq": las que te dan PRO */
+    val conCuales: String get() = DAN.filter { it.vale }.joinToString(" y de ") { it.nombre }
+    fun daPro(nombre: String) = DAN.any { it.nombre == nombre }
+    /** Lo que dice abajo de esa key en Ajustes. "" = nada */
+    fun estado(nombre: String): String {
+        val f = DAN.firstOrNull { it.nombre == nombre }
+        return when {
+            f == null || conCodigo -> ""
+            f.key().isEmpty() -> if (porKey) "" else MENSAJE_KEY
+            f.vale -> "PRO activado"
+            f.mala -> "Esa key no sirve"
+            else -> SE_REVISA
+        }
+    }
+    /** Las que tienes guardadas y todavía no dan PRO, con su porqué */
+    fun pendientes(): List<String> = DAN.filter { it.key().isNotEmpty() && !it.vale }
+        .map { if (it.mala) "Tu key de ${it.nombre} no sirve. Pega otra en Ajustes." else "Ya tienes guardada tu key de ${it.nombre}. $SE_REVISA." }
+
     private fun huella(k: String, sal: String = "ultron") = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest("$sal|$k".toByteArray()), Base64.NO_WRAP)
-    /** En la 7.6 la huella iba sin cifrar. Se pasa una sola vez y ya eres PRO sin revisar otra vez; después, esos archivos ya no cuentan. */
+    /** En la 7.6 la huella de Gemini iba sin cifrar. Se pasa una sola vez y ya eres PRO sin revisar otra vez; después, esos archivos ya no cuentan. */
     private fun mudar(k: String): String = synchronized(Llaves) {
         Llaves.de(VALIDADA).ifEmpty {
             val sal = p().getString("key_sal", null)
-            (if (sal != null && p().getString("key_huella", null) == huella(k, sal)) huella(k) else NINGUNA).also { validada(it) }
+            (if (sal != null && p().getString("key_huella", null) == huella(k, sal)) huella(k) else NINGUNA).also { validada(VALIDADA, it) }
         }
     }
-    private fun validada(h: String) { if (Llaves.aparte(VALIDADA, h)) p().edit().remove("key_huella").remove("key_sal").commit() }
-    val keyMala: Boolean get() = ultima.let { it != null && !it.sirve && it.key == Llaves.de(Gemini.ID) }
-    /** Hay key de Gemini y todavía no se sabe si sirve */
-    val porRevisar: Boolean get() = !conCodigo && Gemini.hay && !porKey && !keyMala
+    private fun validada(id: String, h: String) { if (Llaves.aparte(id, h) && id == VALIDADA) p().edit().remove("key_huella").remove("key_sal").commit() }
+    /** Hay una key y todavía no se sabe si sirve */
+    val porRevisar: Boolean get() = DAN.any { it.porRevisar }
 
-    /** Le pregunta a Google. Fuera del hilo principal. true = PRO, false = no sirve, null = no se pudo saber. */
-    fun revisaKey(): Boolean? { synchronized(candado) {
-        val k = Llaves.de(Gemini.ID)
+    /** Le pregunta a Google, o a Groq. Fuera del hilo principal. true = PRO, false = no sirve, null = no se pudo saber. */
+    fun revisaKey(): Boolean? = revisa(GEMINI)
+    fun revisaGroq(): Boolean? = revisa(GROQ)
+    private fun revisa(f: DaPro): Boolean? { synchronized(f.candado) {
+        val k = f.key()
         if (k.isEmpty()) return null
         // Se acaba de revisar esa misma
-        ultima?.let { if (it.key == k && android.os.SystemClock.elapsedRealtime() - it.hora < 15_000) return it.sirve }
-        val r = Gemini.valida() ?: return null
-        if (Llaves.de(Gemini.ID) != k) return null      // la cambiaste mientras tanto
-        val era = pro
-        validada(if (r) huella(k) else NINGUNA)
-        ultima = Revision(k, r, android.os.SystemClock.elapsedRealtime())
-        if (r && !era) di("PRO activado: tu key de Gemini sirve.")
+        f.ultima?.let { if (it.key == k && it.sirve == f.vale && android.os.SystemClock.elapsedRealtime() - it.hora < 15_000) return it.sirve }
+        val r = f.valida() ?: return null
+        if (f.key() != k) return null      // la cambiaste mientras tanto
+        synchronized(apunta) {
+            val era = pro
+            validada(f.id, if (r) huella(k, f.sal) else NINGUNA)
+            f.ultima = Revision(k, r, android.os.SystemClock.elapsedRealtime())
+            if (!era && pro) di("PRO activado: tu key de ${f.nombre} sirve.")
+        }
         cambio()
         return r
     } }
 
     /** Al abrir: la key que ya tenías (de otra versión, o puesta sin internet) se revisa sola. Si ya sirvió, no hace nada. Se puede llamar cuando sea. */
-    fun revisarKey(ctx: Context) {
-        if (!porRevisar) return
-        val k = Llaves.de(Gemini.ID)
-        if (revisando == k) return
-        revisando = k
+    fun revisarKey(ctx: Context) { for (f in DAN) if (f.porRevisar) revisarla(ctx, f) }
+    private fun revisarla(ctx: Context, f: DaPro) {
+        val k = f.key()
+        if (f.revisando == k) return
+        f.revisando = k
         Skills.hilo.execute {
-            try { if (hayInternet(ctx)) revisaKey() } finally { if (revisando == k) revisando = "" }
-            if (porRevisar) vigilar()
+            try { if (hayInternet(ctx)) revisa(f) } finally { if (f.revisando == k) f.revisando = "" }
+            if (f.porRevisar) vigilar()
         }
     }
 
@@ -149,16 +185,22 @@ object Plan {
     @Synchronized private fun yaNoVigiles() { vigia?.let { try { redes().unregisterNetworkCallback(it) } catch (_: Exception) { } }; vigia = null }
     private fun redes() = Ajustes.ctx.getSystemService(android.net.ConnectivityManager::class.java)
 
-    /** Las llama Llaves. Aquí no se borra nada más: ni avance, ni cerebros, ni módulos. */
-    internal fun keyPuesta() { if (Llaves.de(VALIDADA).isEmpty()) validada(NINGUNA); cambio(); Skills.main.post { revisarKey(Ajustes.ctx) } }
-    internal fun keyQuitada(eraPro: Boolean) {
-        if (Llaves.de(VALIDADA).isNotEmpty()) validada(NINGUNA) else p().edit().remove("key_huella").remove("key_sal").commit()
-        vista = null; ultima = null
-        if (eraPro && !conCodigo) di("Quitaste tu key: volviste a GRATIS. No se borró nada.")
+    /** Las de Gemini las llama Llaves; las de Groq, GroqTurbo. Aquí no se borra nada más: ni avance, ni cerebros, ni módulos. */
+    internal fun keyPuesta() { synchronized(Llaves) { if (Llaves.de(VALIDADA).isEmpty()) validada(VALIDADA, NINGUNA) }; puesta(GEMINI) }
+    internal fun keyQuitada() { quitada(GEMINI) }
+    internal fun groqPuesta() { puesta(GROQ) }
+    internal fun groqQuitada() { quitada(GROQ) }
+    private fun puesta(f: DaPro) { f.vale; cambio(); Skills.main.post { revisarKey(Ajustes.ctx) } }      // f.vale: deja apuntado en vista si esta ya valía
+    private fun quitada(f: DaPro) {
+        val h = Llaves.de(f.id)
+        val daba = f.vista?.es ?: (h.isNotEmpty() && h != NINGUNA)
+        if (h.isNotEmpty()) validada(f.id, NINGUNA) else if (f === GEMINI) p().edit().remove("key_huella").remove("key_sal").commit()
+        f.vista = null; f.ultima = null
+        if (daba && !pro) di("Quitaste tu key de ${f.nombre}: volviste a GRATIS. No se borró nada.")
         cambio()
     }
     private fun di(t: String) { Skills.main.post { if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, t, android.widget.Toast.LENGTH_LONG).show() } }
-    private fun cambio() { Skills.main.post { Historial.repintar(); alCambiar?.invoke() } }
+    private fun cambio() { Skills.main.post { Historial.repintar(); alCambiar?.invoke(); alCambiarKeys?.invoke() } }
 
     fun codigoParaServidor() = Llaves.de(LLAVE).removePrefix("codigo-pro:")
 
@@ -187,7 +229,7 @@ object Plan {
         else -> null
     }
     val sinPreguntas get() = !pro && quedan == 0
-    fun yaNoHay() = if (extras < EXTRAS) "Ya usaste tus preguntas de hoy. Ve un anuncio y te doy una más, o mete tu key de Gemini y te damos PRO gratis." else "Ya usaste tus preguntas de hoy. Mañana tienes $PREGUNTAS más, o mete tu key de Gemini y te damos PRO gratis."
+    fun yaNoHay() = if (extras < EXTRAS) "Ya usaste tus preguntas de hoy. Ve un anuncio y te doy una más, $O_METE" else "Ya usaste tus preguntas de hoy. Mañana tienes $PREGUNTAS más, $O_METE"
 
     /** Lo que nunca se frena: callarlo, llamar, apagar una alarma, el Anti-Robo y tu plan */
     private val LIBRE = Regex("^(?:(?:oye|ultron|por favor) )*(?:callate|silencio|calla|para|parale|alto|basta|detente|ya no hables|deja de (?:hablar|sonar|escuchar)|duermete|apagate|apaga te|desactivate|" +
@@ -201,7 +243,7 @@ object Plan {
         mas("comandos")
         return true
     }
-    const val SIN_COMANDOS = "Ya usaste tus 100 comandos de hoy. Mañana tienes otros 100, o mete tu key de Gemini y te damos PRO gratis."
+    const val SIN_COMANDOS = "Ya usaste tus 100 comandos de hoy. Mañana tienes otros 100, $O_METE"
 
     /** ¿Lo dice con la voz de Fish? Al sexto audio del día sigue la voz del celular. */
     val hayAudio get() = pro || audios < AUDIOS
@@ -235,7 +277,7 @@ object Plan {
     const val LISTO_PRO = "Listo, ya eres PRO. Todo ilimitado."
     /** null = no era de esto */
     fun orden(ctx: Context, c: String): String? {
-        if (c.matches(VER)) { abrir(ctx); return if (pro) "Tienes PRO: todo ilimitado." else "Tienes GRATIS. Mete tu key de Gemini y te damos PRO gratis." }
+        if (c.matches(VER)) { abrir(ctx); return if (pro) "Tienes PRO: todo ilimitado." else "Tienes GRATIS. Mete tu key de Gemini o de Groq y te damos PRO gratis." }
         if (c.matches(CUANTAS)) return if (pro) "Tienes PRO: ilimitado." else "Hoy te quedan $quedan preguntas, ${(COMANDOS - comandos).coerceAtLeast(0)} comandos y ${(AUDIOS - audios).coerceAtLeast(0)} audios."
         return null
     }
@@ -272,9 +314,9 @@ object Plan {
             Historial.agregar("user", Llaves.tapar(t), local = true)
             Comandos.responder(when {
                 "nvapi-" in t || resto.split(Regex("\\s+")).size > 8 || Nvidia.haz(resto) -> "Tu mensaje trae una key y no se la paso a ninguna IA. Quítala y mándalo otra vez."
-                it.value == Llaves.de(Gemini.ID) -> if (porKey) "Esa key ya está guardada y tienes PRO." else { revisarKey(Ajustes.ctx); "Esa key ya está guardada. La estoy revisando." }
+                it.value == Llaves.de(Gemini.ID) -> if (GEMINI.vale) "Esa key ya está guardada y tienes PRO." else { revisarKey(Ajustes.ctx); "Esa key ya está guardada. La estoy revisando." }
                 Gemini.hay -> "Ya tienes una key de Gemini. Para cambiarla, pégala en Ajustes, en KEYS."
-                else -> Llaves.guardar(Gemini.ID, it.value) ?: run { Llaves.olvidaCopia(Ajustes.ctx, it.value); "Listo. Guardé tu key de Gemini. Si sirve, te doy PRO." }
+                else -> Llaves.guardar(Gemini.ID, it.value) ?: run { Llaves.olvidaCopia(Ajustes.ctx, it.value); "Listo. Guardé tu key de Gemini." + if (pro) "" else " Si sirve, te doy PRO." }
             })
             return true
         }

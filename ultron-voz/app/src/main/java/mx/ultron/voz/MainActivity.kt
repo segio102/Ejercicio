@@ -21,6 +21,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -100,6 +101,17 @@ class MainActivity : Activity() {
         pedirPermisos()
         Hogar.principal(this)
         Canva.principal(this)
+        if (Ajustes.esPrueba) letreroPrueba()
+    }
+
+    /** Chiquito, en la esquina de la foto: para no confundirla con la normal */
+    private fun letreroPrueba() {
+        val dp = resources.displayMetrics.density
+        findViewById<FrameLayout>(R.id.cajaFoto).addView(TextView(this).apply {
+            text = "PRUEBA"; textSize = 13f; setTypeface(null, android.graphics.Typeface.BOLD)
+            setTextColor(Color.BLACK); setBackgroundColor(Color.parseColor("#FFC107"))
+            setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+        }, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { (8 * dp).toInt().let { setMargins(it, it, it, it) } })
     }
 
     /** Alguien cambió este APK y le puso otra firma. Las keys tampoco se usan (Llaves.kt). */

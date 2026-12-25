@@ -28,7 +28,7 @@ description: Protección contra robo en todo ULTRON - key cifrada en el cel, APK
 - Solo se bajan de la dirección oficial, que va fija en el código. Nunca de un link que mande otra persona.
 
 ## PRO
-- Solo se abre validando la key de Gemini del usuario (skill `ultron-pro-por-key`). `COBRAR_PRO` sigue en `false`.
+- Solo se abre validando la key de Gemini o de Groq del usuario (skill `ultron-pro-por-key`). `COBRAR_PRO` sigue en `false`.
 
 ## Lo que no se hace
 - Nada de rastrear la ubicación, espiar ni mandar datos del usuario. Es protección, no vigilancia.

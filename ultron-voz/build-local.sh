@@ -6,6 +6,9 @@ cd "$(dirname "$0")"
 FW=${FW:?ruta a android-all.jar}        # org.robolectric:android-all:14-robolectric-10818077
 KOTLINC=${KOTLINC:?ruta a kotlinc/}     # kotlin-compiler-2.4.0
 LIBS=${LIBS:-$HOME/.cache/ultron-libs}  # R8 y lo de cifrar las keys (se bajan solos la primera vez)
+# PRUEBA=1 ./build-local.sh saca ULTRON Prueba: el mismo código con otro paquete, para instalarla junto a la normal
+APP=mx.ultron.voz
+if [ "$PRUEBA" = 1 ]; then APP=mx.ultron.voz.prueba; SALE=${SALE:-ULTRON-Prueba.apk}; fi
 SALE=${SALE:-ULTRON-Voz.apk}
 
 # ===== La firma de Sergio =====
@@ -56,10 +59,18 @@ unzip -qo "$LIBS/text-recognition-16.0.1.aar" 'assets/*' -d build
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" jni/arm64-v8a/libmlkit_google_ocr_pipeline.so > build/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" third_party_licenses.txt | xz -9e > build/assets/licencias/mlkit.txt.xz
 
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="54" android:versionName="7.7">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="55" android:versionName="7.7.1">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+RES=(-S build/res)
+if [ "$PRUEBA" = 1 ]; then
+  # El paquete de los recursos también cambia: Canva.kt y hogar.dex los buscan por packageName (con --rename-manifest-package no los hallarían).
+  # Las clases y R siguen en mx.ultron.voz, por eso aquí van con su nombre completo.
+  sed -i -e 's#package="mx.ultron.voz" android:versionCode="[0-9]*" android:versionName="[^"]*"#package="'$APP'" android:versionCode="56" android:versionName="7.8 prueba 1"#' -e 's#android:name="\.#android:name="mx.ultron.voz.#' build/AndroidManifest.xml
+  RES=(-S app/src/prueba/res -S build/res)      # sus nombres, encima de los normales
+fi
+sed -i 's#${applicationId}#'$APP'#g' build/AndroidManifest.xml
 # -0 tflite: el modelo va sin comprimir, como lo hace Gradle
 # -G: qué clases nombran el manifest y las pantallas
-aapt package -f -m -J build/gen -G build/pantallas.pro -M build/AndroidManifest.xml -S build/res -A build/assets -0 tflite -I "$FW" -F build/sin_firmar.apk
+aapt package -f -m -J build/gen -G build/pantallas.pro --custom-package mx.ultron.voz -M build/AndroidManifest.xml "${RES[@]}" -A build/assets -0 tflite -I "$FW" -F build/sin_firmar.apk
 javac -nowarn --release 8 -classpath "$FW" -d build/obj build/gen/mx/ultron/voz/R.java
 unzip -p "$LIBS/seguridad.aar" classes.jar > build/aar/seguridad.jar
 "$KOTLINC/bin/kotlinc" -nowarn -jvm-target 1.8 -Xlambdas=class -Xsam-conversions=class -Xno-call-assertions -Xno-param-assertions \
@@ -87,5 +98,7 @@ rm -f build/firmado.apk.idsig
 SALIO=$(apksigner verify --print-certs build/firmado.apk 2>/dev/null | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
 [ "$SALIO" = "$HUELLA" ] || { rm -f build/firmado.apk; alto "el APK no salió con la firma de Sergio. Se borró."; }
 if aapt dump badging build/firmado.apk | grep -q '^application-debuggable'; then rm -f build/firmado.apk; alto "el APK salió en modo de pruebas (debuggable). Se borró."; fi
+# Que nunca salga una por la otra
+aapt dump badging build/firmado.apk | grep -q "^package: name='$APP' " || { rm -f build/firmado.apk; alto "el APK no salió como $APP. Se borró."; }
 mv build/firmado.apk "$SALE"
 echo "APK listo: $SALE"

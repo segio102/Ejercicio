@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ULTRON Prueba: solo los nombres que Android enseña junto a los de la app normal. Lo demás sale de src/main -->
+<resources>
+    <string name="app_name">ULTRON Prueba</string>
+    <string name="notis_nombre">ULTRON Prueba notificaciones</string>
+    <string name="enviar_nombre">ULTRON Prueba auto-enviar WhatsApp</string>
+    <string name="pantalla_nombre">ULTRON Prueba ver y usar el celular</string>
+</resources>

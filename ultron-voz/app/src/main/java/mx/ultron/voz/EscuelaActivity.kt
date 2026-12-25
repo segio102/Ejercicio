@@ -33,7 +33,7 @@ import org.json.JSONObject
 
 /**
  * 📚 MODO ESCUELA: lecciones, ejercicios, refuerzo y examen de secundaria, sin internet. Es el módulo Escuela (Escuela.kt), que se instala aparte.
- * La página nunca ve la key ni sale a internet: le pide el resumen a EscuelaIA, que usa Gemini o el cerebro del cel.
+ * La página nunca ve la key ni sale a internet: le pide el resumen a EscuelaIA, que usa Gemini o el cerebro del cel, y las lecciones que faltan a EscuelaLecciones.
  */
 class EscuelaActivity : Activity() {
     companion object {
@@ -133,7 +133,7 @@ class EscuelaActivity : Activity() {
     }
     override fun onPause() {
         Sistema.appVisible = false
-        if (::web.isInitialized) { callar(); if (isFinishing) { EscuelaIA.callar(); Fotos.limpiar(this) }; web.onPause() }
+        if (::web.isInitialized) { callar(); if (isFinishing) { EscuelaIA.callar(); EscuelaLecciones.parar(); Fotos.limpiar(this) }; web.onPause() }
         super.onPause()
     }
     override fun onDestroy() {
@@ -280,6 +280,15 @@ class EscuelaActivity : Activity() {
             listo = { quien, texto -> contesta(id, quien, texto) })
     }
 
+    // ================= Las lecciones que faltan =================
+    private fun crearLeccion(id: Int, clave: String, materia: String, grado: String, titulo: String) {
+        if (isFinishing || isDestroyed) return
+        fun js(t: String) { if (!isDestroyed) web.evaluateJavascript(t, null) }
+        EscuelaLecciones.crear(applicationContext, clave, materia, grado, titulo,
+            paso = { js("window.ultronLeccionPaso&&ultronLeccionPaso($id,${JSONObject.quote(it)})") },
+            listo = { json, motivo -> js("window.ultronLeccion&&ultronLeccion($id,${JSONObject.quote(json)},${JSONObject.quote(motivo)})") })
+    }
+
     // ================= Leer todo en voz alta =================
     private fun leer(l: List<String>, i: Int, mio: Int) {
         if (mio != lectura) return
@@ -315,6 +324,17 @@ class EscuelaActivity : Activity() {
         @JavascriptInterface fun fotosResumen(idPet: Int, ids: String, sistema: String, preguntaGemini: String, preguntaLocal: String) = runOnUiThread { resumir(idPet, ids, sistema, preguntaGemini, preguntaLocal) }
         /** Le picaste Cancelar: que deje de pensar */
         @JavascriptInterface fun pararIA() = runOnUiThread { EscuelaIA.callar() }
+
+        // Las lecciones que faltan. Leer las que ya están hechas no pide PRO ni internet.
+        @JavascriptInterface fun leccionCrear(idPet: Int, clave: String?, materia: String?, grado: String?, titulo: String?) = runOnUiThread { crearLeccion(idPet, clave.orEmpty(), materia.orEmpty(), grado.orEmpty(), titulo.orEmpty()) }
+        @JavascriptInterface fun leccionLeer(clave: String?) = EscuelaLecciones.leer(applicationContext, clave.orEmpty())
+        @JavascriptInterface fun lecciones() = EscuelaLecciones.lista(applicationContext)
+        @JavascriptInterface fun leccionBorrar(clave: String?) = EscuelaLecciones.borrar(applicationContext, clave.orEmpty())
+        /** "Groq", "Gemini", "Cerebro local" o "" (ahorita nadie) */
+        @JavascriptInterface fun leccionQuien() = EscuelaLecciones.quien(applicationContext)
+        @JavascriptInterface fun leccionParar() = EscuelaLecciones.parar()
+        @JavascriptInterface fun abrirKeys() = runOnUiThread { startActivity(Intent(this@EscuelaActivity, AjustesActivity::class.java).putExtra("ir", "keys")) }
+
         @JavascriptInterface fun abrirPlan() = runOnUiThread { Plan.abrir(this@EscuelaActivity) }
         @JavascriptInterface fun abrirCerebros() = runOnUiThread { startActivity(Intent(this@EscuelaActivity, CerebroActivity::class.java)) }
         @JavascriptInterface fun salir() = runOnUiThread { finish() }

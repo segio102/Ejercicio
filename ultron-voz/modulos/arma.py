@@ -8,7 +8,7 @@ import base64, hashlib, os, re, ssl, subprocess, sys, tempfile, threading, zipfi
 
 MODULOS = {      # módulo: versión
     'fuercitas': 1,
-    'escuela': 4,
+    'escuela': 5,
 }
 HUELLA = 'e888b57044c7f5efb59bd6aeb8c5e27de004d7e52bf75321e2f17e03f153d5ed'      # el certificado de Sergio
 aqui = os.path.dirname(os.path.abspath(__file__))

@@ -1,11 +1,11 @@
 ---
 name: ultron-modo-programador
-description: MODO PROGRAMADOR de ULTRON Voz, para la 7.8 - Ultron se mejora a sí mismo con la key del usuario, enseña el cambio, pide permiso, abre un Pull Request, compila en GitHub Actions y se puede deshacer. Usar cuando Sergio diga "modo programador", "que Ultron se mejore solo", "que Ultron se programe", o hable del token de GitHub, el diff, el PR, la compilación o el botón deshacer DENTRO de la app. No es para los commits, PR o versiones que hace Claude.
+description: MODO PROGRAMADOR de ULTRON Voz, para la 7.9 - Ultron se mejora a sí mismo con la key del usuario, enseña el cambio, pide permiso, abre un Pull Request, compila en GitHub Actions y se puede deshacer. Usar cuando Sergio diga "modo programador", "que Ultron se mejore solo", "que Ultron se programe", o hable del token de GitHub, el diff, el PR, la compilación o el botón deshacer DENTRO de la app. No es para los commits, PR o versiones que hace Claude.
 ---
 
-# ULTRON - MODO PROGRAMADOR (7.8)
+# ULTRON - MODO PROGRAMADOR (7.9)
 
-**Estado: pedido el 24 de diciembre de 2026, todavía no está hecho.** Va en la 7.8. No se empieza hasta que la 7.7 esté entregada.
+**Estado: pedido el 24 de diciembre de 2026, todavía no está hecho.** Va en la 7.9. No se empieza hasta que la 7.7 esté entregada.
 
 Antes de programar, leer `referencia-codigo.md` (en esta carpeta): qué hay hoy en el código y qué estorba.
 
@@ -25,7 +25,7 @@ Antes de programar, leer `referencia-codigo.md` (en esta carpeta): qué hay hoy 
 
 ## 2. Keys y PRO
 - Todas cifradas con Android Keystore, amarradas a ese cel (`Llaves.kt`). Nunca en el código, GitHub, Netlify ni logs.
-- **Desde la 7.8, cualquiera de estas keys (NVIDIA, Groq o Gemini) abre PRO gratis**, en cuanto se valida. Esto cambia la regla de "solo Gemini": al hacer la 7.8 hay que actualizar también `ultron-pro-por-key`, `ultron-proteccion-robo` y `ultron-models`. La 7.7 se queda como está.
+- **Cualquiera de estas keys (NVIDIA, Groq o Gemini) abre PRO gratis**, en cuanto se valida. Gemini y Groq ya lo hacen desde la 7.7.1; en la 7.9 falta NVIDIA, y hay que actualizar también `ultron-pro-por-key`, `ultron-proteccion-robo` y `ultron-models`.
 - Quitar una key no quita PRO si queda otra buena.
 - `COBRAR_PRO` sigue en `false`.
 

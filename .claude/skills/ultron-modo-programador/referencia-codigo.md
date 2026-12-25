@@ -12,7 +12,7 @@ Nada de `api.github.com`, ramas, PR ni diff en la app. No hay `.github/workflows
 - `tapar` no quita contraseñas ni llaves PEM: no basta como limpiador de secretos.
 
 ## PRO
-- `Plan.kt`: `COBRAR_PRO` y `porKey`, que hoy solo mira Gemini. También hay que cambiar los guardar/borrar de `GroqTurbo.kt`, `Keys.kt`, `PlanActivity.kt` y los textos.
+- `Plan.kt`: `COBRAR_PRO` y `porKey`, que desde la 7.7.1 mira Gemini y Groq. Falta NVIDIA: también se cambian `Nvidia.kt`, `Keys.kt`, `PlanActivity.kt` y los textos.
 - La lista de modelos de NVIDIA contesta bien hasta con una key falsa. Su key se valida con el chat, no con `/v1/models`.
 
 ## Cerebros para código

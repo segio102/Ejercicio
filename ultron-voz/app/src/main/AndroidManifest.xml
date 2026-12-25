@@ -137,7 +137,7 @@
         <!-- Modo Escuela: lecciones y ejercicios de secundaria -->
         <activity
             android:name=".EscuelaActivity"
-            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|keyboard|keyboardHidden|uiMode"
             android:exported="false"
             android:label="Modo Escuela"
             android:launchMode="singleTop"
@@ -146,7 +146,7 @@
         <!-- Le presta a la cámara un archivo temporal para la foto del apunte, solo mientras la toma -->
         <provider
             android:name=".FotosProvider"
-            android:authorities="mx.ultron.voz.fotos"
+            android:authorities="${applicationId}.fotos"
             android:exported="false"
             android:grantUriPermissions="true" />
 

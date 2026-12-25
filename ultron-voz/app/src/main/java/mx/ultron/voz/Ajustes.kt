@@ -14,6 +14,9 @@ object Ajustes {
     lateinit var ctx: Context
         private set
 
+    /** ¿Es ULTRON Prueba, la que se instala junto a la normal? (PRUEBA=1 en build-local.sh). No abre el micrófono sola, para no pelearlo con la otra. */
+    val esPrueba get() = ctx.packageName == "mx.ultron.voz.prueba"
+
     fun init(c: Context) {
         if (!::p.isInitialized) {
             ctx = c.applicationContext
@@ -103,14 +106,14 @@ object Ajustes {
 
     /** Escucha despierta (true) o dormida (false) */
     var escuchaActiva: Boolean
-        get() = p.getBoolean("escucha", true)
+        get() = p.getBoolean("escucha", !esPrueba)
         set(v) = p.edit().putBoolean("escucha", v).apply()
     /** Modo segundo plano: servicio "ULTRON activo" prendido (se apaga desde 👂, Ajustes o la notificación) */
     var segundoPlano: Boolean
-        get() = p.getBoolean("segundo_plano", true)
+        get() = p.getBoolean("segundo_plano", !esPrueba)
         set(v) = p.edit().putBoolean("segundo_plano", v).apply()
     var inicioAlPrender: Boolean
-        get() = p.getBoolean("inicio_al_prender", true)
+        get() = p.getBoolean("inicio_al_prender", !esPrueba)
         set(v) = p.edit().putBoolean("inicio_al_prender", v).apply()
     /** Auto-enviar WhatsApp con Accesibilidad (solo cuando dices "mándale") */
     var autoEnviar: Boolean

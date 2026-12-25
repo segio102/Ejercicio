@@ -62,7 +62,7 @@ class ModulosActivity : Activity() {
         Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", peso(Fuercitas), false,
             { if (Fuercitas.bajando) Va.BAJANDO else if (Fuercitas.instalado(this)) Va.LISTO else Va.NADA }, { Fuercitas.pct }, { "Descargando... ${Fuercitas.pct}%" }, { Fuercitas.falla.ifEmpty { Fuercitas.porQueNo(this) } },
             { paquete(Fuercitas, "Fuercitas quedó instalado.") }, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
-        Fila("escuela", "Escuela", "Matemáticas de 1° y 2° de secundaria. Lecciones y ejercicios sin internet. El examen, el refuerzo, los resúmenes y las fotos de tus apuntes son PRO.", peso(Escuela), false,
+        Fila("escuela", "Escuela", "Secundaria: Matemáticas de 1° y 2°, y Biología de 1°. Lecciones y ejercicios sin internet. El examen, el refuerzo, los resúmenes y las fotos de tus apuntes son PRO.", peso(Escuela), false,
             { if (Escuela.bajando) Va.BAJANDO else if (Escuela.instalado(this)) Va.LISTO else Va.NADA }, { Escuela.pct }, { "Descargando... ${Escuela.pct}%" }, { Escuela.falla.ifEmpty { Escuela.porQueNo(this) } },
             { paquete(Escuela, "Escuela quedó instalada.") }, { quitar("¿Borrar Escuela?", "Tu avance se queda. La puedes instalar otra vez cuando quieras.") { Escuela.borrar(this) } }, { Escuela.cancelar() }, nuevo = Escuela.hayNuevo(this),
             extra = if (Escuela.instalado(this) && !Escuela.bajando) "Abrir" to { startActivity(Intent(this, EscuelaActivity::class.java)) } else null),
@@ -132,7 +132,7 @@ class ModulosActivity : Activity() {
         if (primera) botones("LISTO" to { Ajustes.modulosVistos = true; finish() }, fuerte = true)
         else {
             texto("ULTRON ${Actualiza.version(this)}", 15f, "#999999", arriba = 22)
-            botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
+            if (!Ajustes.esPrueba) botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
         }
     }
 

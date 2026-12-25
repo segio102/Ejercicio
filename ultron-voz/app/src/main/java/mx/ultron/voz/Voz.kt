@@ -203,6 +203,7 @@ object Voz {
                     ttsListo = st == TextToSpeech.SUCCESS
                     val m = tts
                     if (!ttsListo || m == null) {
+                        tts = null; try { m?.shutdown() } catch (_: Exception) { }      // no arrancó: la próxima vez se intenta de cero, sin quedarse esperándola
                         error("Voz del celular no disponible.")
                         if (g == gen) { estado(false); alTerminar?.invoke() }
                         if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)

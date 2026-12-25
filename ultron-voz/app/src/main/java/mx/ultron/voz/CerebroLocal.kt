@@ -16,7 +16,10 @@ import android.util.Log
 import android.widget.Toast
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.Callable
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 
 /**
  * LOS 6 CEREBROS DEL CEL (skill ultron-6-cerebros), con llama.cpp. Sin internet y sin key. Son de Qwen, en tres tamaños:
@@ -116,7 +119,11 @@ object CerebroLocal {
     /** Escuela: su turno y a quién le contesta. No se mezcla con el chat. */
     @Volatile private var turnoAparte = 0
     @Volatile private var aparte: ((String?) -> Unit)? = null
-    private val ocupado get() = trabajando || aparte != null
+    /** Lecciones: están pensando ahorita mismo (se cambia con el cerrojo, para no frenar a otro), su turno, y cuántas veces pidió alguien que va antes */
+    @Volatile private var enLeccion = false
+    @Volatile private var turnoLeccion = 0
+    @Volatile private var primero = 0
+    private val ocupado get() = trabajando || aparte != null || enLeccion
 
     /** Hay dos motores: el rápido ocupa dotprod y fp16. A un procesador que no los trae, le cerraría ULTRON. */
     internal fun motor() = if ("arm64-v8a" != Build.SUPPORTED_64_BIT_ABIS.firstOrNull() ||
@@ -177,6 +184,7 @@ object CerebroLocal {
         callar()
         val mio = turno
         trabajando = true
+        primero++; frenarLeccion()
         main.removeCallbacks(dormirR)
         Ajustes.localPregunta = t       // si Android cierra ULTRON a media respuesta, no se pierde
         val platica = GroqTurbo.loUltimo().takeLast(2)
@@ -207,6 +215,7 @@ object CerebroLocal {
         callarAparte()
         val mio = turnoAparte
         aparte = listo
+        primero++; frenarLeccion()
         main.removeCallbacks(dormirR)
         hilo.execute {
             val r = despierto(c) { if (mio == turnoAparte) pensar(c, emptyList(), pregunta, false, { mio == turnoAparte }, sistema, maximo, corto) else null }
@@ -226,6 +235,38 @@ object CerebroLocal {
         if (!trabajando) { frenar(); contarOcio() }
         main.post { f(null) }
     }
+
+    /**
+     * Para las lecciones, y es la última de la fila: si preguntas en el chat o pides un resumen, los deja pasar y luego vuelve a empezar.
+     * Bloquea: fuera del hilo principal. null = no pudo, no cupo, se canceló o se acabó [tope] (ms, ya con lo que esperó).
+     */
+    fun preguntarLeccion(ctx: Context, sistema: String, pregunta: String, maximo: Int, tope: Long, sigue: () -> Boolean): String? {
+        val c = ctx.applicationContext
+        val mio = turnoLeccion
+        val fin = SystemClock.elapsedRealtime() + tope
+        val vivo = { mio == turnoLeccion && SystemClock.elapsedRealtime() < fin && sigue() }
+        while (vivo()) {
+            val va = primero      // antes de ver si hay alguien: el que llegue después lo cambia
+            if (trabajando || aparte != null) { Thread.sleep(300); continue }
+            main.removeCallbacks(dormirR)
+            val f = hilo.submit(Callable {
+                var cupo = true
+                val vale = { cupo && va == primero && vivo() }
+                synchronized(cerrojo) { enLeccion = true }
+                try { despierto(c) { if (vale()) pensar(c, emptyList(), pregunta, false, vale, sistema, maximo) { cupo = false } else null }.takeIf { cupo } }
+                finally { synchronized(cerrojo) { enLeccion = false }; main.post { if (!ocupado) contarOcio() } }
+            })
+            while (!f.isDone && vivo()) try { f.get(300, TimeUnit.MILLISECONDS) } catch (_: TimeoutException) { }
+            if (!f.isDone) { frenarLeccion(); return null }
+            val r = f.get()
+            if (r != null || va == primero) return r
+        }
+        return null
+    }
+
+    /** Cancela solo la lección */
+    fun callarLeccion() { synchronized(cerrojo) { turnoLeccion++ }; frenarLeccion() }
+    private fun frenarLeccion() = synchronized(cerrojo) { if (enLeccion && h != 0L) Llama.parar(h) }
 
     /** [vale] = todavía la quieres. Con [sistema] es de Escuela: no pinta en el chat y sale tal cual, aunque se corte. */
     private fun pensar(c: Context, platica: List<Pair<String, String>>, manda: String, codigo: Boolean, vale: () -> Boolean, sistema: String? = null, maximo: Int = if (codigo) 1400 else 450, corto: () -> Unit = {}): String? {

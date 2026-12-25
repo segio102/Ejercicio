@@ -71,21 +71,22 @@ object Llaves {
     @Synchronized internal fun aparte(id: String, v: String): Boolean = poner(caja(ARCHIVO), id, v).also { if (it) leidas[id] = v }
 
     /** null = guardada. Si no, por qué no. Nunca la guarda sin cifrar. */
-    @Synchronized fun guardar(id: String, texto: String): String? {
+    fun guardar(id: String, texto: String): String? = guarda(id, texto).also { if (it == null && id == Gemini.ID) Plan.keyPuesta() }      // con ella hay PRO gratis: se revisa sola
+    // Al plan se le avisa ya sin el candado: él también lee la key de Groq, y así nadie se queda esperando a nadie
+    @Synchronized private fun guarda(id: String, texto: String): String? {
         if (!Firma.original(Ajustes.ctx)) return MODIFICADO
         val k = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
         if (k.isEmpty()) return "Pega tu key primero."
         if (!k.matches(Regex("[\\x21-\\x7E]{16,400}"))) return "El texto no parece una API Key. Cópiala completa."
         if (!poner(caja(ARCHIVO, limpia = true), id, k)) return "El celular no permitió guardarla cifrada. No se guardó."
         leidas[id] = k
-        if (id == Gemini.ID) Plan.keyPuesta()      // con ella hay PRO gratis: se revisa sola
         return null
     }
 
     /** Quita lo que no es de ninguno de estos servicios: keys de versiones de antes que ya no se usan */
     @Synchronized fun soloEstas(ids: Collection<String>) {
         if (!existe(ARCHIVO)) return
-        try { caja(ARCHIVO)?.let { p -> val sobran = p.all.keys.filter { it !in ids && it != FISH && it != Plan.VALIDADA }; if (sobran.isNotEmpty()) p.edit().apply { sobran.forEach { remove(it) } }.commit(); sobran.forEach { leidas.remove(it) } } } catch (e: Exception) { Log.w("ULTRON", "Llaves: ${e.javaClass.simpleName}") }
+        try { caja(ARCHIVO)?.let { p -> val sobran = p.all.keys.filter { it !in ids && it != FISH && it != Plan.VALIDADA && it != Plan.VALIDADA_GROQ }; if (sobran.isNotEmpty()) p.edit().apply { sobran.forEach { remove(it) } }.commit(); sobran.forEach { leidas.remove(it) } } } catch (e: Exception) { Log.w("ULTRON", "Llaves: ${e.javaClass.simpleName}") }
     }
 
     /** Pegaste la key de otro: no se guarda donde no va, porque se le mandaría al servicio equivocado */
@@ -95,12 +96,12 @@ object Llaves {
         return if (de == para) null else "Esa es la key de $de, no la de $para."
     }
 
-    @Synchronized fun borrar(id: String) {
-        val eraPro = id == Gemini.ID && Plan.pro
+    fun borrar(id: String) { if (quita(id) && id == Gemini.ID) Plan.keyQuitada() }
+    @Synchronized private fun quita(id: String): Boolean {
         val bien = try { !existe(ARCHIVO) || caja(ARCHIVO)?.edit()?.remove(id)?.commit() == true } catch (_: Exception) { false }
-        if (!bien) { Skills.main.post { android.widget.Toast.makeText(Ajustes.ctx, "El celular no dejó borrar la key. Intenta otra vez.", android.widget.Toast.LENGTH_LONG).show() }; return }
+        if (!bien) { Skills.main.post { android.widget.Toast.makeText(Ajustes.ctx, "El celular no dejó borrar la key. Intenta otra vez.", android.widget.Toast.LENGTH_LONG).show() }; return false }
         leidas[id] = ""
-        if (id == Gemini.ID) Plan.keyQuitada(eraPro)
+        return true
     }
 
     // ================= Las que andan sueltas =================

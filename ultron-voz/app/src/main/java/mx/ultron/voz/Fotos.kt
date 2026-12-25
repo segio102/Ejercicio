@@ -42,7 +42,8 @@ object Fotos {
     private const val MINI = 400
     /** Más que esto no es una foto de cel */
     private const val PESO_MAX = 120L * 1024 * 1024
-    private const val SITIO = "mx.ultron.voz.fotos"
+    /** Igual que en el manifest. Cada app tiene la suya: Android no instala dos con la misma. */
+    private val SITIO get() = "${Ajustes.ctx.packageName}.fotos"
     private val LISTA = Regex("f_(\\d{1,9})\\.jpg")
     private val TOMA = Regex("toma_\\d{1,19}\\.jpg")
     private val FECHA = Regex("[12]\\d{3}:\\d\\d:\\d\\d \\d\\d:\\d\\d:\\d\\d")

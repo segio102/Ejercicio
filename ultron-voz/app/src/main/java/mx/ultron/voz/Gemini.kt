@@ -29,8 +29,8 @@ object Gemini {
 
     private fun imagen(b: ByteArray, tipo: String) = JSONObject().put("inline_data", JSONObject().put("mime_type", tipo).put("data", Base64.encodeToString(b, Base64.NO_WRAP)))
 
-    /** Fuera del hilo principal. [platica] = lo último: lo que dijiste y lo que se te contestó. [fotos] = varias páginas en jpeg, en orden. */
-    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null, tipoFoto: String = "image/jpeg", fotos: List<ByteArray> = emptyList(), corte: Red.Corte? = null): Dicho {
+    /** Fuera del hilo principal. [platica] = lo último: lo que dijiste y lo que se te contestó. [fotos] = varias páginas en jpeg, en orden. [json] = que conteste en JSON. */
+    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean = { true }, maximo: Int = 6000, foto: ByteArray? = null, tipoFoto: String = "image/jpeg", fotos: List<ByteArray> = emptyList(), corte: Red.Corte? = null, json: Boolean = fotos.isNotEmpty()): Dicho {
         val k = Llaves.de(ID)
         val pesan = fotos.sumOf { (it.size + 2L) / 3 * 4 }
         if (pesan > FOTOS_MAX) throw NoPudo("las fotos pesan demasiado")
@@ -41,16 +41,16 @@ object Gemini {
             if (foto != null) partes.put(imagen(foto, tipoFoto))
             fotos.forEachIndexed { i, b -> partes.put(JSONObject().put("text", "Página ${i + 1}:")).put(imagen(b, "image/jpeg")) }
         })
-        val json = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistema)))).put("contents", l)
+        val cuerpo = JSONObject().put("system_instruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", sistema)))).put("contents", l)
             // Lo que piensa también cuenta en el máximo
-            .put("generationConfig", JSONObject().put("maxOutputTokens", maximo).put("thinkingConfig", JSONObject().put("thinkingLevel", "low")).apply { if (fotos.isNotEmpty()) put("responseMimeType", "application/json") }).toString()
+            .put("generationConfig", JSONObject().put("maxOutputTokens", maximo).put("thinkingConfig", JSONObject().put("thinkingLevel", "low")).apply { if (json) put("responseMimeType", "application/json") }).toString()
         // Con datos lentos, las fotos tardan en subir: un segundo más por cada 50 KB
         val normal = if (maximo > 6000) 90_000 else 40_000
         val espera = if (fotos.isEmpty()) normal else minOf(normal + pesan / 50, 120_000L).toInt()
         var dicho = "Gemini no respondió correctamente"
         for (m in MODELOS) {
             if (!sigue()) throw NoPudo("lo cancelaste")
-            val r = try { Red.postRapido("$DIRECCION$m:generateContent", mapOf("x-goog-api-key" to k), json, espera, corte) }
+            val r = try { Red.postRapido("$DIRECCION$m:generateContent", mapOf("x-goog-api-key" to k), cuerpo, espera, corte) }
                 catch (e: Exception) { Log.w("ULTRON", "Gemini sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Gemini") }      // sin el mensaje: podría traer la key
             if (r.codigo in 200..299) {
                 val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { JSONObject() }

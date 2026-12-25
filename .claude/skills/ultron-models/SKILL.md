@@ -24,7 +24,7 @@ description: ULTRON con 2 servidores GRATIS y PRO, voz de Ultron, modelo gratis,
 - Callarlo, llamar, apagar alarmas y el Anti-Robo nunca se frenan.
 
 ## 2. Servidor PRO - $49 pesos al mes
-> **Todavía no se cobra.** PRO es gratis para quien mete su propia key de Gemini (skill `ultron-pro-por-key`, que manda sobre esto).
+> **Todavía no se cobra.** PRO es gratis para quien mete su propia key de Gemini o de Groq (skill `ultron-pro-por-key`, que manda sobre esto).
 
 - Preguntas, comandos y audios **ilimitados**, sin anuncios y al instante.
 - Voz `s3-pro`; respaldo invisible `s3-pro-free`. Voces: Ultron, Gojo y la tuya clonada.

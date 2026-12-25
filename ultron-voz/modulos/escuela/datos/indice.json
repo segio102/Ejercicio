@@ -1,0 +1,12 @@
+{
+ "v": 1,
+ "paquetes": [
+  {
+   "grado": 1,
+   "materia": "Ciencias",
+   "nombre": "Biología",
+   "archivo": "1-biologia.json",
+   "lecciones": 28
+  }
+ ]
+}

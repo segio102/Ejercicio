@@ -1,7 +1,7 @@
 package mx.ultron.voz
 
 /**
- * El módulo Escuela: Matemáticas de 1° y 2° de secundaria. No viene en el APK, se baja aparte si le picas Instalar.
+ * El módulo Escuela: Matemáticas de 1° y 2°, y las materias de modulos/escuela/datos (JSON). No viene en el APK, se baja aparte si le picas Instalar.
  * Se hace con ultron-voz/modulos/arma.py. Tu avance se guarda en la página, no aquí: si lo borras, no se pierde.
  */
 object Escuela : Paquete("escuela", 4, 53_341L, "945b0f4f2966a7f81bafa42c435fdee5271eefb08da20541732cde536a356a8e", 500_000L,

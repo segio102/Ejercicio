@@ -16,7 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy y PRO gratis con tu key de Gemini. El código de PRO está dormido: su lugar solo sale con COBRAR_PRO. Aquí no se pide ninguna tarjeta. */
+/** Tu plan: qué trae GRATIS, qué trae PRO, cuánto llevas hoy y PRO gratis con tu key de Gemini o de Groq. El código de PRO está dormido: su lugar solo sale con COBRAR_PRO. Aquí no se pide ninguna tarjeta. */
 class PlanActivity : Activity() {
     private lateinit var caja: LinearLayout
     private val dp by lazy { resources.displayMetrics.density }
@@ -92,16 +92,17 @@ class PlanActivity : Activity() {
     private fun tarjetaKey() {
         val g = tarjeta()
         if (Plan.porKey) {
-            texto("PRO con tu key de Gemini", 20f, negritas = true, arriba = 0, en = g)
-            texto("Si la quitas vuelves a GRATIS, pero no pierdes nada: tu avance, tus cerebros y tus módulos se quedan.", 16f, "#DDDDDD", en = g)
+            texto("PRO con tu key de ${Plan.conCuales}", 20f, negritas = true, arriba = 0, en = g)
+            texto("Si te quedas sin key vuelves a GRATIS, pero no pierdes nada: tu avance, tus cerebros y tus módulos se quedan.", 16f, "#DDDDDD", en = g)
+            for (x in Plan.pendientes()) texto(x, 16f, "#FF6A5E", en = g)
             boton("VER MI KEY EN AJUSTES", false, g) { aKeys() }
         } else {
             texto(Plan.MENSAJE_KEY, 20f, negritas = true, arriba = 0, en = g)
-            if (Gemini.hay) texto(if (Plan.keyMala) "Esa key no sirve. Pega otra en Ajustes." else "Ya tienes una key guardada. ${Plan.SE_REVISA}.", 16f, "#FF6A5E", en = g)
-            Enlaces.poner(texto("Consíguela gratis aquí:\nhttps://aistudio.google.com/apikey", 17f, "#DDDDDD", arriba = 12, en = g))
+            for (x in Plan.pendientes()) texto(x, 16f, "#FF6A5E", en = g)
+            Enlaces.poner(texto("Consíguela gratis aquí. Con una basta:\nGemini: https://aistudio.google.com/apikey\nGroq: https://console.groq.com/keys", 17f, "#DDDDDD", arriba = 12, en = g))
             boton("METER MI KEY", true, g) { aKeys() }
         }
-        texto("La key es tuya y se guarda cifrada solo en tu cel. Google pide tener 18 años y, en su versión gratis, puede leer lo que mandas.", 14f, "#AAAAAA", arriba = 14, en = g)
+        texto("La key es tuya y se guarda cifrada solo en tu cel. Google y Groq piden tener 18 años. Google, en su versión gratis, puede leer lo que mandas.", 14f, "#AAAAAA", arriba = 14, en = g)
     }
     private fun aKeys() = startActivity(android.content.Intent(this, AjustesActivity::class.java).putExtra("ir", "keys"))
 

@@ -4,17 +4,23 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// PRUEBA=1 hace ULTRON Prueba, que se instala junto a la normal (igual que en build-local.sh)
+def prueba = System.getenv('PRUEBA') == '1'
+
 android {
     namespace 'mx.ultron.voz'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'mx.ultron.voz'
+        applicationId prueba ? 'mx.ultron.voz.prueba' : 'mx.ultron.voz'
         minSdk 26
         targetSdk 34
-        versionCode 54
-        versionName '7.7'
+        versionCode prueba ? 56 : 55
+        versionName prueba ? '7.8 prueba 1' : '7.7.1'
     }
+
+    // Sus nombres, encima de los normales
+    if (prueba) sourceSets { release.res.srcDirs = ['src/prueba/res']; debug.res.srcDirs = ['src/prueba/res'] }
 
     // La firma de Sergio, por variables. Sin ella el release sale sin firmar: nunca se hace una nueva
     signingConfigs {
