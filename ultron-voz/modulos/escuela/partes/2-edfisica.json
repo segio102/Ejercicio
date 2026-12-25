@@ -11,7 +11,7 @@
    "libro": "De lo humano y lo comunitario",
    "pagina": 132,
    "explicacion": "Cuando mejoras tu condición física, lo notas en la vida diaria: te cansas menos, duermes mejor, te concentras más y suele mejorar tu ánimo. El corazón y los pulmones se vuelven más eficientes, y los músculos y huesos se fortalecen.\n\nLa mejora sigue unas reglas simples. Constancia: varias veces por semana. Progresión: aumentar poco a poco. Variedad: trabajar resistencia, fuerza y flexibilidad. Descanso: el cuerpo se recupera mientras duermes.\n\nPara saber si el esfuerzo es moderado usa la prueba del habla: puedes platicar, pero no cantar. Siempre calienta antes y baja el ritmo al final. Si hay dolor en el pecho, mareo o falta de aire, para y pide ayuda.",
-   "ejemplo": "Raúl se cansaba al caminar 10 minutos. Sumó 2 minutos cada semana, tres días por semana. Después de 5 semanas camina 10 + 5 × 2 = 20 minutos y puede platicar mientras lo hace. No se comparó con nadie: midió su propio avance y se siente con más energía.",
+   "ejemplo": "Raúl se cansaba al caminar 10 minutos. Salió a caminar tres días por semana y cada semana sumó 2 minutos. Después de 5 semanas camina 10 + 5 × 2 = 20 minutos y puede platicar mientras lo hace. No se comparó con nadie: midió su propio avance y se siente con más energía.",
    "reto": {
     "q": "Vas caminando y puedes platicar, pero no cantar. ¿Cómo es tu esfuerzo?",
     "o": [
@@ -38,7 +38,7 @@
      "Aprender lo básico jugando",
      "Elegir solo a los mejores",
      "Ganar torneos profesionales",
-     "Entrenar sin descanso diario"
+     "Entrenar diario sin descansar"
     ],
     "a": 0,
     "e": "Es la primera etapa para conocer un deporte. Lo importante es aprender y disfrutar, no competir a alto nivel."

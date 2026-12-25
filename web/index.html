@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html lang="es-MX">
+<html lang="es-MX" data-apk="no">
 <head>
 <meta charset="utf-8">
+<meta name="ultron" content="">
+<script>
+/* LO ÚNICO QUE SE CAMBIA EN CADA VERSIÓN. arma_netlify.sh lo llena solo, junto con el texto de respaldo para quien no tiene JavaScript.
+   sha256 y bytes son del APK que va junto a esta página. Con sha256 vacío no hay APK aquí, y en vez del botón sale un aviso. */
+var ULTRON={version:"7.9",lecciones:424,sha256:"",bytes:0};
+if(/^[0-9a-f]{64}$/.test(ULTRON.sha256))document.documentElement.setAttribute("data-apk","si");
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ultron: asistente de voz para Android</title>
-<meta name="description" content="Ultron es un asistente de voz en español para Android. Descarga gratis el APK.">
+<meta name="description" content="Ultron es un asistente de voz en español para Android. Descarga gratis el APK y actualiza sin perder nada.">
 <meta name="theme-color" content="#0a0506">
 <link rel="icon" href="icono.png">
 <style>
@@ -19,7 +26,7 @@ h1{margin:0;font-size:clamp(44px,15vw,72px);line-height:1;font-weight:900;letter
 .boton{display:block;padding:21px 18px;border-radius:16px;background:var(--rojo);color:#fff;font-size:23px;font-weight:800;line-height:1.2;text-decoration:none}
 .boton:hover{background:#c40e18}
 .boton:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.nota{margin:12px 0 0;color:var(--suave);font-size:16px}
+.nota{margin:14px 0 0;color:var(--suave);font-size:16px}
 section{margin-top:44px}
 h2{margin:0 0 14px;font-size:25px;line-height:1.2}
 ul,ol{margin:0;padding:0;list-style:none}
@@ -29,6 +36,14 @@ ul,ol{margin:0;padding:0;list-style:none}
 .pasos{counter-reset:n;background:var(--panel);border:1px solid var(--orilla);border-radius:16px;padding:6px 18px}
 .pasos li{counter-increment:n;display:grid;grid-template-columns:34px 1fr;padding:13px 0}
 .pasos li::before{content:counter(n);color:#ff5a62;font-weight:900;font-size:22px;line-height:1.25}
+.nota a{color:#ff7a80;display:inline-block;padding:8px 0}
+.pasos b{color:#fff}
+.pasos li>span{min-width:0}
+.ojo{margin:0 0 16px;padding:15px 18px;border-left:4px solid var(--rojo);border-radius:0 12px 12px 0;background:var(--panel);font-size:19px;font-weight:700}
+h3{margin:28px 0 10px;font-size:20px;line-height:1.3}
+.espera{margin:0;padding:18px;border:1px solid var(--orilla);border-radius:16px;background:var(--panel)}
+.sha{display:block;margin-top:12px;padding:14px 16px;border:1px solid var(--orilla);border-radius:12px;background:var(--panel);font:16px/1.6 ui-monospace,"Roboto Mono",monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+[data-apk="no"] .con-apk,[data-apk="si"] .sin-apk{display:none}
 </style>
 </head>
 <body>
@@ -36,30 +51,72 @@ ul,ol{margin:0;padding:0;list-style:none}
   <header>
     <img class="logo" src="logo.webp" width="512" height="512" alt="Logo de Ultron">
     <h1>Ultron</h1>
-    <p class="que">Un asistente de voz en español para tu celular Android. Le hablas, te contesta y hace cosas por ti.</p>
-    <a class="boton" href="https://github.com/segio102/Ejercicio/releases/latest/download/ultron.apk">Descargar Ultron</a>
-    <p class="nota">Gratis. Android 8 o más nuevo. Pesa unos 12 MB.</p>
+    <p class="que">Tu asistente de voz en español para Android. Le hablas, te contesta y hace cosas por ti.</p>
+    <a class="boton con-apk" href="ultron.apk" download="ultron.apk" type="application/vnd.android.package-archive">Descargar Ultron <span data-u="version"></span></a>
+    <p class="espera sin-apk">El APK todavía no está en esta copia de la página. Vuelve más tarde. Si ya tienes Ultron, no lo borres: sigue funcionando.</p>
+    <p class="nota">Gratis. Android 8 o más nuevo. Pesa unos <span data-u="mb">12</span> MB.</p>
+    <p class="nota"><a href="#actualizar">¿Ya lo tienes? Actualiza sin perder nada</a></p>
   </header>
 
   <section>
-    <h2>Qué hace</h2>
+    <h2>Qué trae Ultron <span data-u="version"></span></h2>
     <ul class="hace">
-      <li><b>Te escucha y te contesta</b><span>Pregúntale por voz o escrito, en español.</span></li>
-      <li><b>También sin internet</b><span>Puedes bajarle un cerebro que trabaja dentro de tu cel. Pesa desde 1.1 GB.</span></li>
-      <li><b>Modo Escuela</b><span>Matemáticas de 1° y 2° de secundaria. Se instala desde Módulos.</span></li>
-      <li><b>Tus keys se quedan contigo</b><span>Si usas tu propia key de IA, se guarda cifrada en tu cel.</span></li>
+      <li><b>Hablar con Ultron</b><span>Pícale una vez y platica: te escucha, te contesta en voz alta y vuelve a escucharte solo. Lo callas o terminas la plática cuando quieras.</span></li>
+      <li><b>Nemotron, su cerebro principal</b><span>Funciona con tu key de NVIDIA. También puedes usar Gemini o dejarlo en Automático.</span></li>
+      <li><b>Ahorrar datos</b><span>Respuestas más cortas, voz más ligera y nada pesado se baja sin avisarte cuánto pesa.</span></li>
+      <li><b>Escuela sin internet</b><span><span data-u="lecciones">Cientos de</span> lecciones de secundaria: 1°, 2° y lo primero de 3°. Ya vienen en la app.</span></li>
+      <li><b>Repaso de errores y examen rápido</b><span>Ultron se acuerda de lo que fallas y te lo vuelve a preguntar. El examen rápido es de 5 preguntas.</span></li>
+      <li><b>Meta del día y racha</b><span>Ponte una meta de lecciones y no rompas la racha.</span></li>
+      <li><b>Botones rápidos</b><span>Explícame un tema, Hazme un examen, Repásame lo que fallé y Seguir estudiando, desde la pantalla principal.</span></li>
+      <li><b>Tutorial nuevo</b><span>Te lleva paso a paso. Lo vuelves a abrir en Ajustes, con Ver tutorial.</span></li>
+      <li><b>También contesta sin internet</b><span>Si quieres, bájale un cerebro que trabaja dentro de tu cel. Pesa desde 1.1 GB.</span></li>
+      <li><b>Tus keys se quedan contigo</b><span>Las keys que le pongas a Ultron se guardan cifradas en tu cel.</span></li>
     </ul>
   </section>
 
-  <section>
-    <h2>Cómo se instala</h2>
+  <section id="actualizar">
+    <h2>Cómo actualizar sin perder nada</h2>
+    <p class="ojo">No desinstales Ultron. Si lo borras, pierdes tus keys, tus chats y tu avance.</p>
     <ol class="pasos">
-      <li>Pícale a Descargar Ultron y espera a que baje.</li>
-      <li>Abre el archivo ultron.apk desde tus descargas.</li>
-      <li>Si Android te pide permiso para instalar apps de tu navegador, acéptalo y pícale Instalar.</li>
+      <li><span>Deja tu Ultron como está y pícale aquí a <b>Descargar Ultron</b>.</span></li>
+      <li><span>Abre <b>ultron.apk</b> desde tus descargas.</span></li>
+      <li><span>Si Android no te deja, entra a Configuración desde ese aviso, permite instalar de esta fuente y regresa.</span></li>
+      <li><span>Pícale a <b>Actualizar</b>. Se instala encima y todo sigue ahí.</span></li>
+      <li><span>Abre Ultron. En Ajustes debe decir <b>Ultron <span data-u="version">y la versión nueva</span></b>.</span></li>
     </ol>
-    <p class="nota">Si ya tienes Ultron, instálalo encima. No lo borres, para no perder tus datos.</p>
+
+    <h3>Si dice “App no instalada”</h3>
+    <p class="ojo">Tampoco lo desinstales. Tu Ultron de antes sigue funcionando.</p>
+    <ol class="pasos">
+      <li><span><b>Haz espacio.</b> Borra videos o archivos que no uses hasta tener al menos 500 MB libres.</span></li>
+      <li><span><b>Bájalo otra vez.</b> Borra el ultron.apk de tus descargas y vuelve a bajarlo de esta página, con buena señal.</span></li>
+      <li><span><b>Que sea el APK oficial.</b> Uno modificado o de otra página no se instala encima. Si te lo pasaron por chat, no lo uses.</span></li>
+      <li><span><b>Revisa tu versión</b> en Ajustes. Si la tuya es más nueva que la de esta página, ya no tienes que hacer nada.</span></li>
+      <li><span><b>Reinicia el cel</b> e inténtalo de nuevo.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Si es tu primera vez</h2>
+    <ol class="pasos">
+      <li><span>Pícale a <b>Descargar Ultron</b> y espera a que baje.</span></li>
+      <li><span>Abre <b>ultron.apk</b> desde tus descargas.</span></li>
+      <li><span>Si Android te lo pide, permite instalar de esta fuente y pícale a <b>Instalar</b>.</span></li>
+      <li><span>Ábrelo y sigue el tutorial.</span></li>
+    </ol>
+  </section>
+
+  <section class="con-apk">
+    <h2>Comprueba que es el oficial</h2>
+    <p class="nota">Esta es la huella SHA-256 del APK de esta página. Si una app de archivos te enseña otra, borra ese APK y bájalo de aquí.</p>
+    <code class="sha" data-u="sha256"></code>
   </section>
 </main>
+<script>
+(function(){
+  var t={version:ULTRON.version,lecciones:String(ULTRON.lecciones),sha256:ULTRON.sha256,mb:ULTRON.bytes?String(Math.round(ULTRON.bytes/1e6)):""};
+  document.querySelectorAll("[data-u]").forEach(function(e){var v=t[e.getAttribute("data-u")];if(v)e.textContent=v});
+})();
+</script>
 </body>
 </html>

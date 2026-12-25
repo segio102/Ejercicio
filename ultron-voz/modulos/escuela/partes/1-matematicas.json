@@ -391,7 +391,7 @@
    "libro": "Saberes y pensamiento científico",
    "pagina": 109,
    "explicacion": "Antes de sacar conclusiones necesitas buenos datos. Hay tres herramientas comunes. El cuestionario es la lista de preguntas ya escrita. La encuesta aplica las mismas preguntas a muchas personas, para comparar respuestas. La entrevista es una plática con una persona, con preguntas más abiertas, para conocer detalles.\n\nUna buena pregunta es clara y no empuja la respuesta. \"¿Verdad que el recreo es muy corto?\" ya trae la opinión metida. Mejor: \"¿Qué opinas de la duración del recreo?\". También importa a quién preguntas. Si solo encuestas a tu equipo de futbol, no sabrás qué deporte prefiere toda la escuela.\n\nDespués organizas las respuestas en una tabla de frecuencias: una columna con cada respuesta y otra con cuántas veces apareció. Los totales deben coincidir con las personas que contestaron.",
-   "ejemplo": "Preguntas a 20 personas cuál es su fruta favorita. Tu tabla dice: mango 9, sandía 6, plátano 5. Compruebas el total: 9 + 6 + 5 = 20. Coincide, así que no se te perdió ninguna respuesta. El mango fue la más elegida.",
+   "ejemplo": "Preguntas a 20 personas cuál es su fruta favorita. Tu tabla dice: mango 9, sandía 6, plátano 5. Compruebas el total: 9 + 6 + 5 = 20. Coincide, así que no se te perdió ninguna respuesta. El mango fue la fruta más elegida.",
    "reto": {
     "q": "Quieres saber qué taller prefiere toda la escuela. ¿Qué plan te da los datos más confiables?",
     "o": [
@@ -450,7 +450,7 @@
    "titulo": "Multiplicar y dividir fracciones y decimales",
    "libro": "Saberes y pensamiento científico",
    "pagina": 124,
-   "explicacion": "La regla de los signos es corta: signos iguales dan positivo, signos distintos dan negativo. Vale para multiplicar y para dividir. Así, −4 × −3 = 12 y −12 ÷ 4 = −3.\n\nPara multiplicar fracciones, multiplica arriba con arriba y abajo con abajo: 2/3 × 4/5 = 8/15. Para dividir, multiplica la primera por la segunda volteada: 2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6.\n\nCon decimales, multiplica como si no hubiera punto. Al final cuenta las cifras decimales de los dos números y ponlas en el resultado: 0.6 × 0.7 = 0.42. Para dividir, recorre el punto lo mismo en los dos hasta que el divisor quede entero: 4.5 ÷ 0.5 es igual que 45 ÷ 5 = 9. No siempre crece lo que multiplicas ni baja lo que divides.",
+   "explicacion": "La regla de los signos es corta: signos iguales dan positivo, signos distintos dan negativo. Vale para multiplicar y para dividir. Así, −4 × −3 = 12 y −12 ÷ 4 = −3.\n\nPara multiplicar fracciones, multiplica arriba con arriba y abajo con abajo: 2/3 × 4/5 = 8/15. Para dividir, multiplica la primera por la segunda volteada: 2/3 ÷ 4/5 = 2/3 × 5/4 = 10/12 = 5/6.\n\nCon decimales, multiplica como si no hubiera punto. Al final cuenta las cifras decimales de los dos números y ponlas en el resultado: 0.6 × 0.7 = 0.42. Para dividir, recorre el punto lo mismo en los dos hasta que el divisor quede entero: 4.5 ÷ 0.5 es igual que 45 ÷ 5 = 9. Ojo: multiplicar no siempre da un número mayor, ni dividir uno menor.",
    "ejemplo": "Tienes 3/4 de litro de jugo y lo sirves en vasos de 1/8 de litro. ¿Cuántos llenas? Divides 3/4 ÷ 1/8 = 3/4 × 8/1 = 24/4 = 6 vasos. El resultado es mayor que 3/4 porque los vasos son pequeños.",
    "reto": {
     "q": "¿Cuánto es (−2/5) × (3/4), ya simplificado?",

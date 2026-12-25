@@ -330,18 +330,18 @@
    "titulo": "Biodiversidad y países megadiversos",
    "libro": "Ética, naturaleza y sociedades",
    "pagina": 108,
-   "explicacion": "La biodiversidad es la variedad de vida: distintas especies, diferencias dentro de cada especie y diversos ecosistemas. Hay más en las zonas cálidas y húmedas, porque ahí sobran energía y agua durante todo el año.\n\nSolo 17 países se consideran megadiversos, y México es uno de ellos. Tiene cerca de una de cada diez especies conocidas y destaca en el mundo por sus reptiles, mamíferos, anfibios y plantas. Eso se debe a su relieve variado, a sus muchos climas y a que aquí se juntan especies del norte y del sur de América.\n\nMuchas son endémicas, es decir, viven solo en un lugar, como el ajolote de Xochimilco. Si pierden su hábitat, desaparecen del planeta.",
-   "ejemplo": "En una selva viven 80 especies de árboles; en una plantación, solo eucaliptos. Llega una plaga que ataca al eucalipto. La plantación puede perderse completa, mientras que en la selva casi todos los árboles siguen en pie. La variedad protege al ecosistema.",
+   "explicacion": "La biodiversidad es la variedad de seres vivos, y no está repartida igual en el planeta. Suele aumentar cerca del ecuador, donde hay luz y calor todo el año y en muchas partes llueve bastante. Hacia los polos hay menos especies, porque el frío dura mucho y el alimento escasea.\n\nSolo 17 países se consideran megadiversos. Entre todos reúnen cerca del 70% de las especies conocidas, y la mayoría tiene zonas tropicales, como Brasil, Colombia, Indonesia y Madagascar.\n\nMéxico es uno de ellos. Aquí se encuentran dos grandes regiones de vida: la neártica, del norte, con animales como el oso negro y el berrendo, y la neotropical, del sur, con el mono aullador y el tapir. Además, sus montañas hacen que el clima y la vegetación cambien en pocos kilómetros.",
+   "ejemplo": "Compara dos países inventados del mismo tamaño. El país A es una llanura fría, casi toda igual. El país B está cerca del ecuador y tiene costas, selvas, zonas secas y montañas altas. Lo más probable es que B tenga muchas más especies: recibe más luz y calor, y cada ambiente es la casa de seres vivos distintos.",
    "reto": {
-    "q": "El teporingo es un conejo que solo vive en volcanes del centro de México. ¿Qué tipo de especie es?",
+    "q": "En México viven el oso negro, del norte, y el mono aullador, del sur. ¿Qué muestra eso?",
     "o": [
-     "Invasora",
-     "Migratoria",
-     "Endémica",
-     "Doméstica"
+     "Que todo el país tiene el mismo clima",
+     "Que las dos especies llegaron de Europa",
+     "Que aquí se juntan dos regiones de vida",
+     "Que los animales no dependen del lugar"
     ],
     "a": 2,
-    "e": "Endémica significa que vive de forma natural únicamente en una región. Por eso es tan frágil si se daña su hábitat."
+    "e": "En México se encuentran la región neártica y la neotropical, cada una con sus especies. Por eso hay más variedad que si hubiera una sola."
    }
   },
   {

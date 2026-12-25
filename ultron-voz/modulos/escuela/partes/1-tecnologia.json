@@ -30,18 +30,18 @@
    "titulo": "Comunicación, cultura y entorno",
    "libro": "De lo humano y lo comunitario",
    "pagina": 19,
-   "explicacion": "Para que un mensaje llegue se necesitan varias piezas: quien lo manda (emisor), quien lo recibe (receptor), el mensaje, el código o sistema de signos que ambos entienden, y el canal por donde viaja, como el aire, el papel o una pantalla. Si una falla, la comunicación se rompe.\n\nLa cultura es la forma de vivir de un grupo: su lengua, su comida, sus fiestas, sus reglas y también sus técnicas. Se mantiene viva porque se comunica: alguien enseña a tejer, a sembrar o a cocinar, y otra persona aprende.\n\nEl entorno también influye. En un lugar con mucho barro es común que nazca la alfarería, y en la costa, las técnicas de pesca.",
-   "ejemplo": "Una abuela le explica a su nieto, en náhuatl, cómo preparar la tierra para la milpa. Emisora: la abuela. Receptor: el nieto. Mensaje: los pasos para preparar la tierra. Código: la lengua náhuatl. Canal: el aire, porque habla. Al mismo tiempo se transmite una técnica y una parte de su cultura.",
+   "explicacion": "Una técnica se mantiene viva porque se comunica: alguien enseña a tejer, a sembrar o a cocinar, y otra persona aprende. Se puede enseñar con palabras, mostrando los pasos, con dibujos, con un manual o con un video. Si nadie la comparte, se pierde.\n\nLa cultura es la forma de vivir de un grupo: su lengua, su comida, sus fiestas, sus reglas y también sus técnicas. Por eso la manera de construir una casa o de hacer pan cambia de un lugar a otro.\n\nEl entorno también influye, porque da los materiales y los problemas por resolver. En un lugar con mucho barro es común que nazca la alfarería, y en la costa, las técnicas de pesca. Cuando dos grupos se comunican, intercambian técnicas y cada uno las adapta a su lugar.",
+   "ejemplo": "Una abuela le enseña a su nieto, en náhuatl, cómo preparar la tierra para la milpa. Comunicación: se lo explica y se lo muestra con las manos. Cultura: la lengua náhuatl y la costumbre de sembrar milpa. Entorno: como ahí llueve solo unos meses, siembran cuando empiezan las lluvias. Las tres cosas trabajan juntas.",
    "reto": {
-    "q": "Mandas un audio en español a tu prima. ¿Cuál es el código?",
+    "q": "Junto a un lago crece mucho tule, una planta, y la gente teje petates con él. ¿Qué influyó más en que naciera ahí esa técnica?",
     "o": [
-     "El idioma español",
-     "El teléfono que usas",
-     "Lo que le cuentas",
-     "Tu prima que lo escucha"
+     "El entorno, que da el material",
+     "La moda de las ciudades grandes",
+     "Una máquina traída de otro país",
+     "El precio de la luz eléctrica"
     ],
     "a": 0,
-    "e": "El código es el sistema de signos que comparten las dos personas. El teléfono es parte del canal, tu prima es receptora y lo que cuentas es el mensaje."
+    "e": "El tule crece junto al agua y la gente aprendió a aprovecharlo. El entorno ofrece el material, y la cultura conserva la técnica al enseñarla."
    }
   },
   {
@@ -130,7 +130,7 @@
    "titulo": "Identificar y prevenir riesgos",
    "libro": "De lo humano y lo comunitario",
    "pagina": 45,
-   "explicacion": "Un peligro es algo que puede hacer daño, como un cable pelado. El riesgo es la posibilidad de que ese daño ocurra, y depende de qué tan cerca estás y qué tan cuidadoso eres. Prevenir es actuar antes.\n\nEn la casa, cuida la cocina, el baño y los contactos. En la escuela, las escaleras, el patio y los talleres. En la comunidad, los cruces, las barrancas, los ríos crecidos y los postes dañados.\n\nHay tres pasos útiles: ubica el peligro, elimínalo o aléjalo si puedes hacerlo sin exponerte, y avisa a una persona adulta. Un mapa de riesgos con salidas y puntos de reunión ayuda mucho. En una emergencia llama al 911.",
+   "explicacion": "Un peligro es algo que puede hacer daño, como un cable pelado. El riesgo es la posibilidad de que ese daño ocurra, y depende de qué tan cerca estás y cuánto te cuidas. Prevenir es actuar antes.\n\nEn la casa, cuida la cocina, el baño y los contactos. En la escuela, las escaleras, el patio y los talleres. En la comunidad, los cruces, las barrancas, los ríos crecidos y los postes dañados.\n\nHay tres pasos útiles: ubica el peligro, elimínalo o aléjalo si puedes hacerlo sin exponerte, y avisa a una persona adulta. Un mapa de riesgos con salidas y puntos de reunión ayuda mucho. En una emergencia llama al 911.",
    "ejemplo": "En el taller hay un charco junto a una mesa con extensión eléctrica. Peligro: agua y electricidad juntas. Riesgo: resbalarse o recibir una descarga. Qué hacer: nadie toca el agua ni el cable, se avisa al docente, una persona adulta corta la corriente y después se seca. Al final se cambia de lugar la extensión.",
    "reto": {
     "q": "Hueles gas al entrar a tu casa. ¿Qué haces primero?",
@@ -153,15 +153,15 @@
    "explicacion": "Una práctica cultural es la manera en que un grupo acostumbra hacer algo: cocinar, construir, teñir, sembrar. Se aprende de otras personas y se va ajustando con el tiempo.\n\nMuchos productos son buenos gracias a esas prácticas. El trabajo artesanal aporta cuidado en los detalles y conocimiento de los materiales. El diseño colaborativo suma ideas de quien fabrica, quien vende y quien usa el producto. Y al combinar saberes tradicionales con técnicas nuevas se puede mejorar la calidad sin perder identidad.\n\nHay una regla importante: reconocer de dónde viene el saber, pedir permiso y pagar lo justo. Copiar los diseños de una comunidad sin darle crédito no es innovación, es un abuso.",
    "ejemplo": "Para hacer tortillas, el maíz se cuece con agua y cal. Esa práctica mesoamericana, la nixtamalización, tiene siglos. Ablanda el grano, permite formar una masa que no se desbarata, aporta calcio y ayuda a aprovechar mejor una vitamina del maíz. Un saber cultural hizo mejor al producto.",
    "reto": {
-    "q": "Una tienda quiere usar bordados de una comunidad en su ropa. ¿Qué es lo correcto?",
+    "q": "Un taller hace huaraches que lastiman el talón. ¿Cuál es un ejemplo de diseño colaborativo para mejorarlos?",
     "o": [
-     "Usarlos sin avisar porque los bordados son antiguos",
-     "Decir que los inventó el equipo de diseño de la tienda",
-     "Acordarlo con la comunidad, darle crédito y pagarle",
-     "Copiarlos cambiando los colores para que no se note"
+     "Bajarles el precio sin cambiar nada del huarache",
+     "Dejar que una sola persona decida todo el cambio",
+     "Juntar ideas de quien los hace, los vende y los usa",
+     "Copiar sin avisar el modelo de otro taller"
     ],
     "a": 2,
-    "e": "Las prácticas culturales pertenecen a quienes las crearon y conservan. Colaborar de forma justa respeta ese trabajo."
+    "e": "Quien los hace conoce el material, quien los vende sabe qué pide la gente y quien los usa dice dónde lastiman. Copiar sin permiso es un abuso."
    }
   },
   {

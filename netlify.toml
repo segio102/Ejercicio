@@ -1,3 +1,25 @@
 # Netlify publica la carpeta web tal como está, sin compilar nada.
+#
+# El APK NO va en web/ del repo. Publicada desde el repo, la página enseña un aviso en vez del botón de descarga:
+# así nunca hay un botón roto ni se baja una versión vieja. La página con descarga es el ZIP que hace arma_netlify.sh,
+# que ya trae ultron.apk y su huella. Usa un solo camino por sitio: si subes el ZIP a un sitio conectado al repo,
+# la siguiente publicación automática lo tapa con la página sin APK.
+#
+# arma_netlify.sh saca de aquí el archivo _headers del ZIP. Se cambia solo aquí.
 [build]
   publish = "web"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Content-Security-Policy = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/ultron.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=\"ultron.apk\""

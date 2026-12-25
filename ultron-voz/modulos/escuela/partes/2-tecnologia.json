@@ -93,15 +93,15 @@
    "explicacion": "La luz de tu casa empieza lejos. Una central genera electricidad, las líneas de alta tensión la transportan y los transformadores bajan el voltaje para que llegue segura a las casas.\n\nLa central puede usar fuentes no renovables, como el gas natural, el carbón o el combustible nuclear, o renovables, como el agua de una presa, el viento, el Sol o el calor del interior de la Tierra. En México, una gran parte de la electricidad sale de quemar gas natural.\n\nEn las casas también se usan gas y leña. La leña en lugares cerrados llena el aire de humo dañino, por eso hay estufas ahorradoras con chimenea. Cuidar la energía reduce gastos y contaminación.",
    "ejemplo": "Una familia revisa su recibo: 240 kWh en dos meses, es decir, 240 ÷ 60 = 4 kWh por día. Cambian focos y desconectan aparatos que no usan. En el siguiente recibo bajan a 180 kWh. Ahorraron 60 kWh, que es 60/240 = 25 por ciento.",
    "reto": {
-    "q": "¿Cuál de estas fuentes de energía es renovable?",
+    "q": "¿Qué hacen los transformadores antes de que la electricidad entre a tu casa?",
     "o": [
-     "El carbón",
-     "El viento",
-     "El petróleo",
-     "El gas natural"
+     "Guardan electricidad para usarla de noche",
+     "Bajan el voltaje para que llegue segura",
+     "Queman gas natural para generar más luz",
+     "Cuentan los kWh que gasta cada familia"
     ],
     "a": 1,
-    "e": "El viento se repone de forma natural. Los otros tres son combustibles fósiles que tardan millones de años en formarse."
+    "e": "La electricidad viaja con un voltaje muy alto y el transformador lo baja. Quien cuenta los kWh es el medidor."
    }
   },
   {
@@ -291,7 +291,7 @@
    "libro": "De lo humano y lo comunitario",
    "pagina": 80,
    "explicacion": "Ningún sistema técnico vive aislado. Toma de la naturaleza materiales, agua y energía, y le devuelve productos y residuos. Se apoya en la ciencia para entender cómo funcionan las cosas. Y responde a la sociedad, que decide qué necesita, qué permite y quién se beneficia.\n\nLa relación va en los dos sentidos. Una presa da agua y electricidad, pero cambia el río y puede obligar a algunas familias a dejar sus tierras. Por eso, antes de construir se deben estudiar los efectos y consultar a la gente.\n\nLos saberes locales también son conocimiento. Quienes han vivido generaciones en un lugar conocen sus lluvias, suelos y plantas, y ese dato vale mucho.",
-   "ejemplo": "Un pueblo quiere un sistema para captar lluvia en la escuela. Naturaleza: llueve de junio a octubre. Ciencia: 1 mm de lluvia sobre 1 m² da 1 litro, así que un techo de 100 m² con 10 mm junta hasta 1000 litros. Sociedad: la asamblea acuerda quién limpia el filtro y para qué se usa el agua.",
+   "ejemplo": "Un pueblo quiere un sistema para captar lluvia en la escuela. Naturaleza: llueve de junio a octubre. Ciencia: 1 mm de lluvia sobre 1 m² da 1 litro, así que un techo de 80 m² con 15 mm junta hasta 80 × 15 = 1200 litros. Sociedad: la asamblea acuerda quién limpia el filtro y para qué se usa el agua.",
    "reto": {
     "q": "Antes de construir una carretera se consulta a la comunidad. ¿Qué parte del sistema se toma en cuenta?",
     "o": [
@@ -311,7 +311,7 @@
    "libro": "De lo humano y lo comunitario",
    "pagina": 86,
    "explicacion": "Resolver un problema técnico pide dos formas de pensar. La creativa abre: busca muchas ideas sin juzgarlas todavía. La estratégica cierra: compara y escoge la que más conviene según tiempo, dinero, seguridad y resultado.\n\nUn buen camino es este. Define el problema en una frase. Haz una lluvia de ideas. Compara opciones con criterios claros. Planea las actividades: qué, quién, cuándo y con qué. Realiza, revisa y corrige.\n\nAl planear, ordena las tareas según dependan unas de otras y deja un poco de tiempo extra, porque casi siempre surge algo. Tener un plan B no es ser negativo, es estar preparado.",
-   "ejemplo": "Problema: el salón se calienta mucho. Ideas: ventilador, cortinas, árboles, pintar el techo de blanco. Se califica cada una de 1 a 5 en costo y rapidez. Cortinas: 4 + 5 = 9. Ventilador: 2 + 5 = 7. Árboles: 4 + 1 = 5. Empiezan con cortinas y plantan árboles para el futuro.",
+   "ejemplo": "Problema: el salón se calienta mucho. Ideas: ventilador, cortinas, árboles, pintar el techo de blanco. Se califica cada una de 1 a 5 en costo y rapidez; 5 es lo más barato o lo más rápido. Cortinas: 4 + 5 = 9. Ventilador: 2 + 5 = 7. Pintar el techo: 3 + 4 = 7. Árboles: 4 + 1 = 5. Empiezan con cortinas y plantan árboles para el futuro.",
    "reto": {
     "q": "En una lluvia de ideas, ¿qué conviene hacer al principio?",
     "o": [
@@ -333,15 +333,15 @@
    "explicacion": "Los metales salen de minerales que se extraen de minas y se funden. Son resistentes, brillan y conducen bien el calor y la electricidad. El acero es hierro con un poco de carbono. El cobre se usa en cables y el aluminio en latas y ventanas. Casi todos se pueden reciclar muchas veces.\n\nLos materiales pétreos vienen de rocas o de tierra: piedra, arena, grava, arcilla, y los que se fabrican con ellas, como el cemento, el ladrillo y el vidrio. Aguantan bien el peso, pero suelen romperse con golpes.\n\nSu extracción cambia el paisaje, gasta mucha agua o energía y levanta polvo. Reciclar metal y reutilizar escombro reduce ese daño.",
    "ejemplo": "El concreto se hace con cemento, arena, grava y agua. Resiste mucho cuando lo aplastan, pero poco cuando lo estiran. Por eso en las trabes y los techos se ponen varillas de acero, que sí aguantan el estirón. Se combinan un pétreo y un metal para que cada uno cubra lo que al otro le falta.",
    "reto": {
-    "q": "¿Por qué se usa cobre en los cables eléctricos?",
+    "q": "¿Cuál de estos objetos está hecho de un material pétreo?",
     "o": [
-     "Porque es un material pétreo muy resistente",
-     "Porque se rompe fácil y pesa muy poco",
-     "Porque conduce muy bien la electricidad",
-     "Porque no deja pasar nada de corriente"
+     "Una lata de aluminio",
+     "Un cable de cobre",
+     "Un ladrillo de arcilla",
+     "Una varilla de acero"
     ],
     "a": 2,
-    "e": "El cobre es un metal y un gran conductor. La cubierta de plástico es la que aísla."
+    "e": "El ladrillo se hace con arcilla, que viene de la tierra. El aluminio, el cobre y el acero son metales."
    }
   },
   {
@@ -371,7 +371,7 @@
    "libro": "De lo humano y lo comunitario",
    "pagina": 100,
    "explicacion": "La mayoría de los plásticos se hace a partir de petróleo o gas. Son ligeros, baratos, resisten el agua y se moldean con calor. Han servido mucho en hospitales, tuberías y empaques.\n\nHay dos grandes grupos. Los termoplásticos se ablandan con calor y se pueden moldear otra vez, como el de las botellas. Los termoestables ya no se funden una vez formados, como las resinas y la baquelita, y reciclarlos es muy difícil.\n\nEl problema es que duran muchísimo y se rompen en pedacitos llamados microplásticos, que llegan al mar y a los animales. Lo primero es reducir, luego reutilizar y al final reciclar. Nunca quemes plástico, porque suelta gases tóxicos.",
-   "ejemplo": "Un grupo de 30 estudiantes compra una botella de agua desechable al día, 5 días por semana: 30 × 5 = 150 botellas. Si cada quien lleva una botella que se rellena, se evitan 150 envases por semana. En 40 semanas de clases serían 150 × 40 = 6000 botellas menos.",
+   "ejemplo": "En un grupo de 30, cada estudiante compra una botella de agua desechable al día, 5 días por semana: 30 × 5 = 150 botellas. Si cada quien lleva una botella que se rellena, se evitan 150 envases por semana. En 40 semanas de clases serían 150 × 40 = 6000 botellas menos.",
    "reto": {
     "q": "¿Qué acción conviene poner en primer lugar con los plásticos?",
     "o": [
@@ -451,17 +451,17 @@
    "libro": "De lo humano y lo comunitario",
    "pagina": 120,
    "explicacion": "Un plano es un dibujo técnico que muestra la forma y las medidas de un objeto o un lugar para que alguien más pueda construirlo. No busca verse bonito, busca ser exacto.\n\nUsa vistas. El alzado es lo que ves de frente. La planta es lo que ves desde arriba. El perfil es lo que ves de lado. Con las tres te imaginas la pieza completa.\n\nComo una casa no cabe en una hoja, se dibuja a escala. En la escala 1:100, 1 cm del dibujo vale 100 cm reales, o sea, 1 metro. Las cotas son las líneas con números que indican las medidas, y siempre se anotan las reales.",
-   "ejemplo": "Quieres dibujar tu cuarto, que mide 4 m por 3 m, a escala 1:50. Pasas a centímetros: 400 cm y 300 cm. Divides entre 50: 400 ÷ 50 = 8 cm y 300 ÷ 50 = 6 cm. En la hoja haces un rectángulo de 8 por 6 cm. Esa vista, desde arriba, es la planta.",
+   "ejemplo": "Vas a dibujar una mesa de 120 cm de largo, 60 cm de ancho y 75 cm de alto a escala 1:10. Divides entre 10: 12, 6 y 7.5 cm. La planta es un rectángulo de 12 por 6 cm; el alzado mide 12 por 7.5 cm, y el perfil, 6 por 7.5 cm. En las cotas escribes 120, 60 y 75, las medidas reales.",
    "reto": {
-    "q": "En un plano a escala 1:100, una pared mide 5 cm. ¿Cuánto mide en realidad?",
+    "q": "Dibujas una casa vista desde arriba para mostrar dónde queda cada cuarto. ¿Qué vista es?",
     "o": [
-     "5 metros",
-     "20 metros",
-     "100 metros",
-     "50 metros"
+     "La planta",
+     "El alzado",
+     "El perfil",
+     "La cota"
     ],
     "a": 0,
-    "e": "5 cm × 100 = 500 cm, que son 5 metros."
+    "e": "La planta es lo que se ve desde arriba. El alzado es de frente, el perfil es de lado y la cota es la línea que indica una medida."
    }
   },
   {
