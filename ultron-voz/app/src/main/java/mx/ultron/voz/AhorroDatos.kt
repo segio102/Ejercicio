@@ -160,7 +160,7 @@ object AhorroDatos {
                     Toast.makeText(a, if (on) "$letrero. Contesto más corto y no descargo nada pesado sin preguntarte." else "$letrero. Todo como siempre.", Toast.LENGTH_LONG).show()
                 }
             }
-            alCambiar(b) { b.text = corto; b.contentDescription = "$letrero. Toca para ${if (on) "apagarlo" else "prenderlo"}"; b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (on) "#1FA855" else "#330000")) }
+            alCambiar(b) { b.text = corto; b.contentDescription = "$letrero. Toca para ${if (on) "apagarlo" else "prenderlo"}"; b.setTextColor(Color.parseColor(if (on) "#7DFFB2" else "#FFFFFF")); b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (on) "#3DFF8C" else "#330000")) }
             val foto = a.findViewById<FrameLayout>(R.id.cajaFoto) ?: return
             val caja = foto.parent as LinearLayout
             fun letrero(v: View?) = (v as? Button)?.text?.toString().orEmpty()
