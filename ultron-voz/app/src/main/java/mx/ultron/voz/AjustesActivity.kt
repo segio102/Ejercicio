@@ -115,6 +115,7 @@ class AjustesActivity : Activity() {
             Toast.makeText(this, if (Ajustes.miNombre.isEmpty()) "Te saludo sin nombre" else "Listo, ${Ajustes.miNombre}", Toast.LENGTH_SHORT).show()
         }
         SkillsAjustes(this)
+        vigia = VigiaAjustes(this, findViewById(R.id.cajaVigilar))
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
         apps = AppsAjustes(this, findViewById(R.id.cajaApps)) { pintarSpotify() }
@@ -175,6 +176,7 @@ class AjustesActivity : Activity() {
         antiRobo?.pintar()
         apagado?.pintar()
         apps?.pintar()
+        vigia?.pintar()
         habla?.pintar()
         pintarFoco()
         irASeccion()
@@ -195,10 +197,10 @@ class AjustesActivity : Activity() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; else -> R.id.cajaKeys })
+        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; "vigilar" -> R.id.cajaVigilar; else -> R.id.cajaKeys })
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
-        scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }
+        scroll.post { scroll.smoothScrollTo(0, tarjeta.top + if (seccion == "vigilar") v.top else 0) }
     }
 
     private fun pintarFoco() {
@@ -214,6 +216,7 @@ class AjustesActivity : Activity() {
     private var perfil: PerfilAjustes? = null
     private var apagado: ApagadoAjustes? = null
     private var apps: AppsAjustes? = null
+    private var vigia: VigiaAjustes? = null
 
     private fun pintarMiVoz(extra: String = "") {
         val t = findViewById<TextView>(R.id.estadoMiVoz)
