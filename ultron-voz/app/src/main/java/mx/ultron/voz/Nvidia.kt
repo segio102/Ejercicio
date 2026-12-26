@@ -27,8 +27,26 @@ object Nvidia {
     /** De la lista de NVIDIA, los que no platican */
     private val NO_CHAT = Regex("embed|guard|safety|detector|translate|nvclip|retriev|rerank|reward|decision|decider|gliner|starcoder|cosmos|ising|parse|ocr|asr|tts|pii")
 
-    /** En orden de preferencia. Antes de usar uno se ve si sigue en /v1/models, porque los cambian y los retiran. */
-    private val MODELOS = listOf("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")
+    // ================= Los modelos =================
+    /** Los que vienen puestos. En Ajustes > KEYS se cambian sin instalar nada: NVIDIA los cambia y los retira. */
+    const val TEXTO = "nvidia/nemotron-3.5-lightning-30b-a3b"
+    const val FOTO = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    /** El que escribiste en Ajustes. "" = el que viene puesto */
+    fun propio(foto: Boolean) = p().getString(if (foto) "modelo_foto" else "modelo", "").orEmpty()
+    private fun modelo(foto: Boolean) = propio(foto).ifEmpty { if (foto) FOTO else TEXTO }
+    /** En orden: el tuyo y luego los de siempre. El código en Automático ve antes si siguen en /v1/models. */
+    internal fun modelos(foto: Boolean) = (listOf(modelo(foto)) + if (foto) listOf(FOTO) else listOf(TEXTO, Nemotron.ULTRA, "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")).distinct()
+    /** null = guardado; vacío = regresa el que viene puesto. Una key pegada aquí no se guarda ni se repite. */
+    fun ponModelo(foto: Boolean, texto: String): String? {
+        val m = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
+        if ("nvapi-" in m.lowercase() || Llaves.deOtro(m, "") != null) return "Eso es una key, no un modelo. No la guardé: pégala en su lugar, donde van las keys."
+        if (m.isNotEmpty() && !m.matches(Regex("[A-Za-z0-9._/:-]{1,120}"))) return "Ese modelo está mal escrito. Cópialo completo, como ${if (foto) FOTO else TEXTO}"
+        val va = if (m == if (foto) FOTO else TEXTO) "" else m
+        if (va != propio(foto)) { p().edit().putString(if (foto) "modelo_foto" else "modelo", va).apply(); deNuevo() }
+        return null
+    }
+    /** Cambió la key o un modelo: se prueba todo otra vez */
+    private fun deNuevo() { keyMala = false; muertos.clear(); olvidarFalla(); Fallas.olvida(NOMBRE) }
     private const val BASE = "https://integrate.api.nvidia.com/v1"
     private val FORMA = Regex("nvapi-[A-Za-z0-9_-]{20,200}")
     private const val SEGUNDOS = 130
@@ -59,15 +77,13 @@ object Nvidia {
     private fun vive(m: String) = System.currentTimeMillis() - (muertos[m] ?: 0L) !in 0..HORA
     private fun despierto(m: String) = SystemClock.elapsedRealtime() >= (descanso[m] ?: 0L)
 
-    /** Con cuáles se intenta ahorita, en orden: el Ultra primero. Vacío = todos acaban de fallar y hay otras keys que contesten. */
-    internal fun turnan(): List<String> {
-        val todos = listOf(Nemotron.MODELO) + MODELOS
+    /** Con cuáles se intenta ahorita, en orden. Vacío = todos acaban de fallar y hay otras keys que contesten. */
+    internal fun turnan(foto: Boolean = false): List<String> {
+        val todos = modelos(foto)
         if (descansaTodo() && !sola) return emptyList()
         val vivos = todos.filter { vive(it) }
         return vivos.filter { despierto(it) }.ifEmpty { if (sola) vivos.ifEmpty { todos } else emptyList() }
     }
-    /** Cómo se lee en Ajustes */
-    private fun corto(m: String) = if (m == Nemotron.MODELO) "Nemotron 3 Ultra" else m.substringAfter('/')
     internal fun porque(codigo: Int) = when (codigo) {
         403 -> "tu cuenta de NVIDIA no puede usar ese modelo"
         402 -> "tu cuenta de NVIDIA no tiene saldo"
@@ -77,12 +93,12 @@ object Nvidia {
         else -> "NVIDIA no aceptó la pregunta"
     } + Fallas.error(codigo)
 
-    internal fun sirvio(m: String) { keyMala = false; pausa = 0; descanso.remove(m); muertos.remove(m); Fallas.bien(NOMBRE, corto(m)) }
+    internal fun sirvio(m: String) { keyMala = false; pausa = 0; descanso.remove(m); muertos.remove(m); Fallas.bien(NOMBRE, m) }
     /** Se apunta para Ajustes, y ese modelo descansa: una hora si tu cuenta no lo puede usar, unos minutos si tardó, un minuto si fue otra cosa */
     internal fun fallo(m: String, dicho: String, codigo: Int, mala: Boolean = false, tardo: Boolean = false) {
         if (!hayInternet()) return
         val ya = SystemClock.elapsedRealtime()
-        Fallas.causa(NOMBRE, dicho, if (mala || codigo == 402) "" else corto(m))
+        Fallas.causa(NOMBRE, dicho, if (mala || codigo == 402) "" else m)
         when {
             mala -> { keyMala = true; malaA = ya }
             codigo == 402 -> pausa = ya + 10 * 60_000
@@ -101,10 +117,10 @@ object Nvidia {
         if (k.isEmpty()) return "Pega tu key primero."
         if (!k.matches(FORMA)) return MALA
         Llaves.guardar(ID, k)?.let { return it }
-        keyMala = false; muertos.clear(); olvidarFalla(); Fallas.olvida(NOMBRE)      // con la nueva se prueba todo otra vez
+        deNuevo()
         return null
     }
-    fun borrar() { Llaves.borrar(ID); callar(); Nemotron.callar(); keyMala = false; muertos.clear(); olvidarFalla(); Fallas.olvida(NOMBRE) }
+    fun borrar() { Llaves.borrar(ID); callar(); Nemotron.callar(); deNuevo() }
 
     // ================= Nadie pudo: en pausa =================
     private fun sinRed(ctx: Context) = (hay || hayPlatica) && !hayInternet(ctx)
@@ -142,7 +158,7 @@ object Nvidia {
     fun nadiePudo(ctx: Context, t: String, manda: String, q: Cerebro.Pide) { Cerebro.yaNoVigiles(); if (t == reanudada || !Cerebro.local(ctx, t, manda, q, yaEsta = true) { acaba(ctx, t, q) }) acaba(ctx, t, q) }
     private fun acaba(ctx: Context, t: String, q: Cerebro.Pide, vez: Int = 0) {
         if (!hayInternet(ctx)) { sinInternet(ctx, t); return }
-        if (vez == 4) { Fallas.di(Fallas.NINGUNO); return }
+        if (vez == 4) { Fallas.di(Fallas.NINGUNO + if (Fallas.tuya()) Fallas.REVISA else ""); return }
         // Android tarda tantito en darse cuenta de que se fue el internet
         val mio = turno
         Historial.pensando = true
@@ -327,12 +343,29 @@ object Nvidia {
         return l.ids
     }
 
-    /** Los preferidos que siguen vivos, y al final otro de chat que tenga. */
+    /** El tuyo, los preferidos que siguen vivos, y al final otro de chat que tenga. */
     private fun escoger(vivos: List<String>): List<String> {
-        if (vivos.isEmpty()) return MODELOS.filter { vive(it) }
-        val sirven = vivos.filter { vive(it) }
-        val otro = sirven.firstOrNull { it !in MODELOS && !NO_CHAT.containsMatchIn(it.lowercase()) }
-        return MODELOS.filter { it in sirven } + listOfNotNull(otro)
+        val suyos = modelos(false)
+        val otro = vivos.firstOrNull { vive(it) && it !in suyos && !NO_CHAT.containsMatchIn(it.lowercase()) }
+        return suyos.filter { vive(it) && (vivos.isEmpty() || it in vivos || it == propio(false)) } + listOfNotNull(otro)
+    }
+
+    /**
+     * La petición a NVIDIA. Fuera del hilo principal. Si está lleno (429) espera un poco y va otra vez: 2 veces por pregunta, contando a todos los modelos ([van]).
+     * Si pide esperar mucho o ya no hay tiempo, no se espera: que siga otro. Se corta con Callar.
+     */
+    internal fun manda(j: JSONObject, fin: Long, sigue: () -> Boolean, corte: Red.Corte, van: IntArray): Red.Respuesta {
+        while (true) {
+            val queda = fin - SystemClock.elapsedRealtime()
+            if (queda <= 0) throw java.net.SocketTimeoutException()
+            val r = Cerebro.conTope(queda, sigue, corte) { Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer ${Llaves.de(ID)}", "Accept" to "application/json"), j.toString(), queda.toInt(), it) }
+            if (r.codigo != 429 || van[0] >= 2) return r
+            val seg = maxOf(r.espera ?: 0, if (van[0] == 0) 2L else 5L)
+            if (seg > 8 || SystemClock.elapsedRealtime() + seg * 1000 + 3000 > fin) return r
+            van[0]++
+            val hasta = SystemClock.elapsedRealtime() + seg * 1000
+            while (SystemClock.elapsedRealtime() < hasta) { if (!sigue() || corte.cortado) throw java.io.IOException("cancelado"); Thread.sleep(50) }
+        }
     }
 
     /** Fuera del hilo principal. Prueba los modelos en orden. */
@@ -344,6 +377,7 @@ object Nvidia {
         val fin = if (hasta > 0) hasta else (SystemClock.elapsedRealtime() + SEGUNDOS * 1000L).let { if (Cerebro.fin > 0) minOf(it, Cerebro.fin) else it }
         var dicho = "la respuesta de NVIDIA llegó vacía"
         var negadas = 0
+        val van = IntArray(1)
         val modelos = escoger(vivos(k)).let { l -> l.filter { despierto(it) }.ifEmpty { if (sola) l else emptyList() } }
         if (modelos.isEmpty()) throw NoPudo("NVIDIA no tiene modelos disponibles")
         for ((i, m) in modelos.withIndex()) {
@@ -356,7 +390,7 @@ object Nvidia {
                 val j = JSONObject().put("model", m).put("messages", msgs).put("max_tokens", if (directo) 16_000 else 6000).put("stream", false)
                 j.put("temperature", 0.3)
                 if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false).put("thinking", false))
-                val r = try { Cerebro.conTope(queda, sigue, corte) { Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), queda.toInt(), it) } }
+                val r = try { manda(j, minOf(fin, suyo), sigue, corte, van) }
                     catch (e: java.net.SocketTimeoutException) { Log.w("ULTRON", "NVIDIA $m tardó"); dicho = "NVIDIA tardó demasiado"; fallo(m, "tardó demasiado", 0, tardo = true); break }
                     catch (e: Exception) { if (!sigue()) throw NoPudo("lo cancelaste"); Log.w("ULTRON", "NVIDIA sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no me pude conectar con NVIDIA", red = true) }      // sin el mensaje: podría traer la key
                 if (r.codigo in 200..299) {
@@ -389,6 +423,38 @@ object Nvidia {
         throw NoPudo(dicho)
     }
 
+    /** Lo mínimo, para ver si contesta. 400 con la key ya aceptada: 16 fue muy poco para un modelo que siempre piensa, y va otra vez con más. */
+    private fun ping(m: String, espera: Int, foto: ByteArray? = null): Red.Respuesta {
+        val pide = JSONObject().put("role", "user").put("content", if (foto == null) "ping" else Nemotron.conFoto("¿De qué color es? Una palabra.", foto))
+        val j = JSONObject().put("model", m).put("messages", JSONArray().put(pide)).put("max_tokens", 16)
+        fun va() = Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer ${Llaves.de(ID)}", "Accept" to "application/json"), j.toString(), espera)
+        return va().let { if (it.codigo == 400) { j.put("max_tokens", 300); va() } else it }
+    }
+
+    /** [Probar modelos] de Ajustes: una petición de verdad a cada uno, la de fotos con un cuadrito rojo. Fuera del hilo principal. */
+    fun probarModelos() = "Texto: ${pruebaUno(false)}\nFotos: ${pruebaUno(true)}"
+    private fun pruebaUno(foto: Boolean): String {
+        val m = modelo(foto)
+        val cuadro = if (!foto) null else java.io.ByteArrayOutputStream().also { o -> android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, o) }.toByteArray()
+        val r = try { ping(m, 40_000, cuadro) } catch (e: Exception) {
+            Log.w("ULTRON", "NVIDIA prueba: ${e.javaClass.simpleName}")
+            return "$m: " + if (!hayInternet()) "no hay internet. Revisa tu conexión." else if (e is java.net.SocketTimeoutException) "tardó demasiado. Prueba otra vez en un rato." else "no me pude conectar. Prueba otra vez en un rato."
+        }
+        val c = r.codigo
+        if (c in 200..299) { sirvio(m); return "$m ✓" }
+        val mala = Nemotron.esMala(c, r.cuerpo)
+        if (mala || c in listOf(403, 404, 410)) fallo(m, if (mala) "tu key de NVIDIA no sirve (error $c)" else porque(c), c, mala)
+        return "$m: " + when {
+            mala -> "revisa tu key (error $c)."
+            c == 404 || c == 410 -> "ya no existe o tu cuenta no lo tiene (error $c). Cámbialo aquí."
+            c == 403 -> "tu cuenta no lo puede usar (error 403). Cámbialo aquí."
+            c == 402 -> "tu cuenta no tiene saldo (error 402)."
+            c == 429 -> "límite de peticiones (error 429). Espera un minuto."
+            c in 500..599 -> "está fallando (error $c). Prueba otra vez en un rato."
+            else -> "no aceptó la prueba (error $c). " + if (foto) "Puede que no vea fotos." else "Prueba con otro."
+        }
+    }
+
     private const val TARDO = "Nemotron tardó demasiado. Tu key sigue guardada: pruébala otra vez en un rato."
     private const val EN_PAUSA = "No me pude conectar con NVIDIA. Revisa tu internet y prueba otra vez. Tu key sigue guardada."
 
@@ -397,28 +463,24 @@ object Nvidia {
      * Contesta 401 sin key y 403 con una mala (revisado el 23 dic 2026).
      */
     fun probar(): String {
-        val k = Llaves.de(ID)
         var falla = "cambió sus modelos"
         val ultra = Cerebro.elegido == Cerebro.Quien.NEMOTRON
-        var sinUltra = ""      // con tu cuenta el Ultra no jala: a ver los otros
-        for (m in if (ultra) listOf(Nemotron.MODELO) + MODELOS else MODELOS) {
-            val j = JSONObject().put("model", m).put("messages", JSONArray().put(mensaje("user", "ping"))).put("max_tokens", 16)
-            fun va() = Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), if (ultra) 60_000 else 20_000)      // el Ultra es grande: a veces tarda en arrancar
-            // 400 con la key ya aceptada: 16 fue muy poco para un modelo que siempre piensa. Va otra vez con más.
-            val r = try { va().let { if (it.codigo == 400) { j.put("max_tokens", 300); va() } else it } }
+        var sinUno = ""      // con tu cuenta el primero no jala: a ver los otros
+        for (m in modelos(false)) {
+            val r = try { ping(m, if (ultra) 60_000 else 20_000) }      // a veces tardan en arrancar
                 catch (e: Exception) { Log.w("ULTRON", "NVIDIA prueba: ${e.javaClass.simpleName}"); return if (ultra && e is java.net.SocketTimeoutException && hayInternet()) TARDO else EN_PAUSA }      // no es error de la key
             Log.i("ULTRON", "NVIDIA prueba $m ${r.codigo}")
             when (r.codigo) {
-                in 200..299 -> { sirvio(m); return if (sinUltra.isNotEmpty()) "✅ NVIDIA conectada. $sinUltra Contesta otro modelo de NVIDIA." else if (ultra) "✅ NVIDIA conectada: Nemotron ya contesta" else "✅ NVIDIA conectada para código" }
-                404, 410 -> { fallo(m, porque(r.codigo), r.codigo); if (m == Nemotron.MODELO) sinUltra = "Tu cuenta no puede usar Nemotron 3 Ultra (error ${r.codigo})." }      // el que sigue
-                403 if ultra && !Nemotron.esMala(403, r.cuerpo) -> { fallo(m, porque(403), 403); if (m == Nemotron.MODELO) sinUltra = "Tu cuenta no puede usar Nemotron 3 Ultra (error 403)." }
+                in 200..299 -> { sirvio(m); return if (sinUno.isNotEmpty()) "✅ NVIDIA conectada. $sinUno Contesta otro modelo de NVIDIA." else if (ultra) "✅ NVIDIA conectada: Nemotron ya contesta" else "✅ NVIDIA conectada para código" }
+                404, 410 -> { fallo(m, porque(r.codigo), r.codigo); if (sinUno.isEmpty()) sinUno = "Tu cuenta no puede usar $m (error ${r.codigo})." }      // el que sigue
+                403 if ultra && !Nemotron.esMala(403, r.cuerpo) -> { fallo(m, porque(403), 403); if (sinUno.isEmpty()) sinUno = "Tu cuenta no puede usar $m (error 403)." }
                 401, 403 -> { fallo(m, "tu key de NVIDIA no sirve (error ${r.codigo})", r.codigo, mala = true); return MALA }
                 402 -> return "Tu cuenta de NVIDIA no tiene saldo (error 402). Tu key sigue guardada."
                 429 -> return "Llegaste al límite de NVIDIA por ahora (error 429). Tu key sigue guardada: prueba otra vez en un rato."
                 else -> falla = "está fallando (error ${r.codigo})"      // no es la key: el que sigue
             }
         }
-        if (sinUltra.isNotEmpty()) return "$sinUltra Los otros modelos de NVIDIA tampoco contestaron. Tu key sigue guardada."
+        if (sinUno.isNotEmpty()) return "$sinUno Los otros modelos de NVIDIA tampoco contestaron. Tu key sigue guardada."
         return "NVIDIA $falla. Tu key sigue guardada: prueba otra vez en un rato."
     }
 

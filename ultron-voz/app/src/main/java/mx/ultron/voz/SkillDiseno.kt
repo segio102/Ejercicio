@@ -21,7 +21,7 @@ object SkillDiseno {
     private const val OFF = "La skill de diseñador está apagada. Actívala en Ajustes, en Skills."
     private const val ESPERA = "Un momento. La tarea anterior sigue en proceso."
     private val SIN_KEY get() = Cerebro.falta("Groq")
-    private val SIN_OJOS get() = Cerebro.falta("Gemini")
+    private val SIN_OJOS get() = Cerebro.falta("NVIDIA o Gemini")
 
     /** "Modo diseñador": lo que escribas que no sea un comando se vuelve diseño. Se apaga con "sal del modo diseñador" o al cerrar ULTRON. */
     var modo = false
@@ -236,18 +236,22 @@ object SkillDiseno {
 
     private const val NO_FOTO = "No pude analizar la foto ahorita. Inténtalo en un momento."
 
-    /** De 1280 de alto se leen bien las letras de una captura */
-    private fun chica(f: File): ByteArray {
+    /** NVIDIA no acepta fotos pesadas dentro de la petición: se queda en menos de 180 KB ya en base64 */
+    private const val NVIDIA_MAX = 130_000
+
+    /** De 1280 de alto se leen bien las letras de una captura. [maximo] = lo más que puede pesar; 0 = lo que salga. */
+    private fun chica(f: File, lado: Float = 1280f, maximo: Int = 0): ByteArray {
         val b = BitmapFactory.decodeFile(f.path) ?: throw java.io.IOException("no es foto")
-        val k = 1280f / maxOf(b.width, b.height)
+        val k = lado / maxOf(b.width, b.height)
         val x = if (k < 1) Bitmap.createScaledBitmap(b, maxOf(1, (b.width * k).toInt()), maxOf(1, (b.height * k).toInt()), true) else b
-        return ByteArrayOutputStream().also { x.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+        for (q in listOf(85, 65, 45)) ByteArrayOutputStream().also { x.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray().let { if (maximo == 0 || it.size <= maximo) return it }
+        return chica(f, lado * 0.7f, maximo)
     }
 
-    /** Lee tu captura con Gemini. Solo cuando lo pides o en modo diseñador: esa foto sí sale del cel. */
+    /** Lee tu captura: con Nemotron escogido la ve primero NVIDIA y luego Gemini; si no, al revés. Solo cuando lo pides o en modo diseñador: esa foto sí sale del cel. */
     fun criticar(ctx: Context, archivo: String) {
         val c = ctx.applicationContext
-        if (!Gemini.hay) { Comandos.responder(SIN_OJOS); return }
+        if (!Gemini.hay && !Nvidia.hay) { Comandos.responder(SIN_OJOS); return }
         if (!hayInternet(c)) { Comandos.responder(SIN_INTERNET); return }
         Comandos.yaContesto()
         val mio = ++turno
@@ -258,10 +262,17 @@ object SkillDiseno {
             var veo = ""
             var critica = ""
             try {
-                val r = Gemini.pensar(OJO, emptyList(), "Revisa esta imagen.", sigue, 6000, chica(Skills.archivo(archivo))).texto
+                val f = Skills.archivo(archivo)
+                val pide = "Revisa esta imagen."
+                fun nvidia() = Nemotron.pensar(OJO, emptyList(), pide, false, sigue, foto = chica(f, if (AhorroDatos.on) 768f else 1280f, NVIDIA_MAX))
+                fun gemini() = Gemini.pensar(OJO, emptyList(), pide, sigue, 6000, chica(f)).texto
+                val r = if (Cerebro.conNemotron) try { nvidia() } catch (e: Nemotron.NoPudo) { if (!Gemini.hay || !sigue()) throw e; gemini() }
+                    else if (!Gemini.hay) nvidia()
+                    else try { gemini() } catch (e: Gemini.NoPudo) { if (!Nvidia.hay || !sigue()) throw e; try { nvidia() } catch (_: Nemotron.NoPudo) { throw e } }
                 veo = Regex("VEO:\\s*([\\s\\S]*?)(?=CR[IÍ]TICA:|$)").find(r)?.groupValues?.get(1)?.trim().orEmpty()
                 critica = (Regex("CR[IÍ]TICA:\\s*([\\s\\S]+)").find(r)?.groupValues?.get(1) ?: r).replace(Regex("[*`_#]"), "").trim().take(700)
             } catch (e: Gemini.NoPudo) { falla = if (hayInternet(c)) Fallas.conKey(NO_FOTO, e.dicho) else SIN_INTERNET }
+            catch (e: Nemotron.NoPudo) { falla = if (hayInternet(c)) Fallas.conKey(NO_FOTO, if (e.codigo in listOf(403, 404, 410)) "key" else e.dicho) else SIN_INTERNET }
             catch (e: Exception) { Log.e("ULTRON", "Captura: ${e.javaClass.simpleName}"); falla = "No pude abrir la foto. Mándala otra vez." }
             Skills.main.post {
                 if (!sigue()) return@post

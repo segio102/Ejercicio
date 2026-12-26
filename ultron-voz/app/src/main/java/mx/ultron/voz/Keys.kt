@@ -78,7 +78,7 @@ object Keys {
             dice.text = falta.ifEmpty { when (va) {
                 Cerebro.Quien.AUTO -> "Escojo solo, según lo que pidas y las keys que tengas."
                 Cerebro.Quien.GEMINI -> "Gemini contesta primero. Si no puede, siguen tus otras keys."
-                Cerebro.Quien.NEMOTRON -> "Es el principal. Contesta Nemotron 3 Ultra de NVIDIA. Si no puede, sigue otro solo, sin avisarte. Solo lee texto: las fotos las ve Gemini." +
+                Cerebro.Quien.NEMOTRON -> "Es el principal. Contesta Nemotron, de NVIDIA. Si no puede, sigue otro solo, sin avisarte. Lo que preguntas y las fotos que le pides revisar se mandan a NVIDIA." +
                     if (Plan.pro) "" else " La key de NVIDIA no da PRO: sigues en GRATIS."
             } }
         }
@@ -86,6 +86,44 @@ object Keys {
         pon(dice, 0, 6)
         pintar()
         return ::pintar
+    }
+
+    /** Los modelos de NVIDIA, abajo de su key. Regresa cómo guardarlos: null = no cambiaste nada, "" = guardados, o qué está mal. */
+    private fun modelos(a: Activity, pon: (View, Int, Int) -> Unit, boton: (String, String, Int, Int, () -> Unit) -> Button, pinta: () -> Unit): () -> String? {
+        val dp = a.resources.displayMetrics.density
+        fun letra(t: String, tam: Float, color: String) = TextView(a).apply { text = t; textSize = tam; setTextColor(Color.parseColor(color)) }
+        val campos = listOf(false to "Modelo NVIDIA", true to "Modelo NVIDIA para fotos").map { (foto, titulo) ->
+            pon(letra(titulo, 16f, "#FFFFFF"), 0, 12)
+            foto to EditText(a).apply {
+                textSize = 14f; hint = if (foto) Nvidia.FOTO else Nvidia.TEXTO; contentDescription = titulo
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                minimumHeight = (52 * dp).toInt(); setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#888888")); cuidar(a, this)
+                setText(Nvidia.propio(foto))
+            }.also { pon(it, 0, 0) }
+        }
+        pon(letra("Vacío = el que ya viene. Cámbialo solo si NVIDIA lo quita.", 14f, "#BBBBBB"), 0, 2)
+        val dice = letra("", 15f, "#FFFFFF")
+        val guarda = {
+            var cambio = false; var mal = ""
+            for ((foto, campo) in campos) {
+                val era = Nvidia.propio(foto)
+                val falla = Nvidia.ponModelo(foto, campo.text.toString())
+                if (falla != null) { mal = falla; if ("key" in falla) campo.setText(era) else campo.requestFocus() }      // la key no se queda a la vista
+                else { campo.setText(Nvidia.propio(foto)); if (Nvidia.propio(foto) != era) cambio = true }
+            }
+            dice.text = mal
+            if (cambio) pinta()
+            mal.ifEmpty { if (cambio) "" else null }
+        }
+        lateinit var b: Button
+        b = boton("Probar modelos", "#330000", 56, 6) {
+            if (!guarda().isNullOrEmpty()) return@boton
+            if (!Nvidia.hay) { dice.text = Cerebro.falta("NVIDIA"); return@boton }
+            dice.text = "Probando…"; b.isEnabled = false
+            atras { Nvidia.probarModelos() }.invoke { r -> dice.text = r; b.isEnabled = true; pinta() }
+        }.apply { isAllCaps = false }
+        pon(dice, 0, 4)
+        return guarda
     }
 
     /** La tarjeta KEYS, hasta arriba de Ajustes */
@@ -102,6 +140,7 @@ object Keys {
         val alDia = ArrayList<() -> Unit>()
         val pintaCerebro = cerebro(a, ::pon, ::boton, ::aviso)
         alDia.add(pintaCerebro)
+        var guardaModelos: () -> String? = { null }
         val renglones = TODAS.map { u ->
             val estado = TextView(a).apply { textSize = 16f; setTextColor(Color.WHITE) }
             val campo = EditText(a).apply {
@@ -124,6 +163,7 @@ object Keys {
             boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); Fallas.olvida(u.nombre); pintar()
                 if (era == Plan.pro) aviso("Key de ${u.nombre} borrada" + if (Plan.daPro(u.nombre) && Plan.porKey) ". Sigues en PRO con tu key de ${Plan.conCuales}" else "") }      // si volviste a GRATIS, eso ya lo dice Plan
             pintar()
+            if (u.nombre == "NVIDIA") guardaModelos = modelos(a, ::pon, ::boton) { pintar() }
             // Se revisó sola, o cambió la otra. Un aviso de lo que acabas de pegar no se quita.
             if (Plan.daPro(u.nombre)) alDia.add { if (dice.isEmpty() || dice == Plan.SE_REVISA || dice.endsWith("GRATIS")) pintar() }
             Triple(u, campo, ::pintar)
@@ -137,6 +177,7 @@ object Keys {
         val guarda = boton("GUARDAR KEYS", "#FF1A1A", 64, 18) {
             val nuevas = renglones.filter { it.second.text.isNotBlank() }
             var malas = 0
+            val modelo = guardaModelos()
             for ((u, campo, pintar) in nuevas) {
                 val falla = guardar(u, campo.text.toString())
                 if (falla != null) { malas++; pintar(falla); continue }      // lo que pegaste se queda para que lo corrijas
@@ -147,7 +188,7 @@ object Keys {
                 else { pintar("Probando…"); val k = u.de(); probar { r -> if (u.de() == k) pintar(r) } }
             }
             if (nuevas.size > malas) Nvidia.keyNueva()      // lo que quedó en pausa ya puede salir
-            aviso(when { nuevas.isEmpty() -> "Pega una key primero"; malas > 0 -> "Revisa la key marcada"; nuevas.size == 1 -> "Key guardada"; else -> "Keys guardadas" })
+            aviso(when { !modelo.isNullOrEmpty() -> "Revisa el modelo de NVIDIA"; nuevas.isEmpty() -> if (modelo != null) "Modelo guardado" else "Pega una key primero"; malas > 0 -> "Revisa la key marcada"; nuevas.size == 1 -> "Key guardada"; else -> "Keys guardadas" })
         }
         guarda.textSize = 18f
     }

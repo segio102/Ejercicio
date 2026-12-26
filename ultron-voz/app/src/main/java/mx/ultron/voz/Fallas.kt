@@ -19,6 +19,8 @@ object Fallas {
     const val PAUSA = "$SIN_INTERNET Guardé tu pregunta."
     /** Hay internet, pero fallaron todas tus keys y el cerebro del cel */
     const val NINGUNO = "No pude conectarme, inténtalo en un momento."
+    /** Va con [NINGUNO] cuando lo arreglas tú: la key o el modelo */
+    const val REVISA = " Revisa Ajustes > KEYS."
     const val CORTADA = "Me cerré antes de contestarte. Inténtalo otra vez."
     const val SIN_KEYS = "Te falta una key. Pon la de NVIDIA, Groq o Gemini en Ajustes > KEYS."
     const val NO_GUARDO = "No se pudo guardar. Revisa que tu cel tenga espacio e inténtalo otra vez."
@@ -77,6 +79,12 @@ object Fallas {
             val hora = v.toString().substringBefore('|').toLongOrNull() ?: return@mapNotNull null
             if (ya - hora !in 0..SEMANA) null else hora to "Falló ${hace(ya - hora)}: " + k.substringAfter('|').let { if (it.isEmpty()) "" else "$it, " } + v.toString().substringAfter('|')
         }.sortedByDescending { it.first }.take(3).joinToString("\n") { it.second }
+    }
+    /** ¿Lo último que falló con alguna key es de los que solo tú arreglas (401, 403 o 404)? */
+    fun tuya(): Boolean {
+        val ya = System.currentTimeMillis()
+        return p().all.entries.groupBy({ it.key.substringBefore('|') }, { it.value.toString() }).values
+            .any { l -> l.maxByOrNull { it.substringBefore('|').toLongOrNull() ?: 0 }!!.let { ya - (it.substringBefore('|').toLongOrNull() ?: 0) in 0..3600_000L && Regex("\\(error 40[134]\\)").containsMatchIn(it) } }
     }
     private fun hace(ms: Long) = (ms / 60_000).let { m -> if (m < 1) "hace un momento" else if (m < 60) "hace $m min" else if (m < 48 * 60) "hace ${m / 60} h" else "hace ${m / 1440} días" }
 

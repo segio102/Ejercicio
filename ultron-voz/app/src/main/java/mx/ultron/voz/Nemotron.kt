@@ -8,17 +8,18 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 /**
- * NEMOTRON COMO CEREBRO: si lo escoges en Ajustes, lo que platicas y el código los contesta Nemotron 3 Ultra de NVIDIA.
+ * NEMOTRON COMO CEREBRO: si lo escoges en Ajustes, lo que platicas y el código los contesta Nemotron, de NVIDIA. Qué modelo es se cambia en Ajustes > KEYS (Nvidia.modelos).
  * Si falla, siguen los otros modelos de NVIDIA, y luego tus otras keys (Cerebro.seguir). Todo en silencio: la causa solo se ve en Ajustes > KEYS.
- * Usa tu key de NVIDIA (Nvidia.ID), que vive cifrada en Llaves y solo viaja a NVIDIA, en el encabezado. Solo lee texto: las fotos no se le mandan.
+ * Usa tu key de NVIDIA (Nvidia.ID), que vive cifrada en Llaves y solo viaja a NVIDIA, en el encabezado. Las fotos que pides revisar también se le mandan, achicadas, a su modelo de fotos.
  */
 object Nemotron {
-    const val MODELO = "nvidia/nemotron-3-ultra-550b-a55b"
-    const val DIRECCION = "https://integrate.api.nvidia.com/v1/chat/completions"
+    const val ULTRA = "nvidia/nemotron-3-ultra-550b-a55b"
     /** Lo más que se espera al primero, a cada uno de los que siguen, y a todos los de NVIDIA juntos */
     private class Topes(val primero: Long, val otro: Long, val todos: Long)
     private val PLATICA = Topes(25_000, 15_000, 40_000)
     private val CODIGO = Topes(100_000, 40_000, 130_000)
+    /** Con datos lentos, la foto tarda en subir */
+    private val CON_FOTO = Topes(40_000, 25_000, 60_000)
 
     /** [dicho] = la causa, solo para Ajustes. [mala] = la key no sirve. [codigo] = el error de NVIDIA, si contestó uno. */
     class NoPudo(val dicho: String, val mala: Boolean = false, val codigo: Int = 0) : Exception(dicho)
@@ -79,23 +80,28 @@ object Nemotron {
 
     private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)
 
+    /** Como la pide NVIDIA: el texto, y la foto en base64 */
+    internal fun conFoto(t: String, jpeg: ByteArray) = JSONArray().put(JSONObject().put("type", "text").put("text", t))
+        .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64," + android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP))))
+
     /** Lo que pensó no se enseña. A veces llega solo el cierre, porque el modelo ya empieza pensando. */
     private fun limpio(t: String) = t.replace(Regex("(?s)<think>.*?(</think>|$)"), "").let { if ("```" in it.substringBefore("</think>")) it else it.substringAfter("</think>") }.trim()
 
     /**
-     * Fuera del hilo principal. Contesta o lanza [NoPudo]: nunca otra cosa, nunca vacío. Prueba el Ultra y, si falla, los otros de NVIDIA que no acaben de fallar.
+     * Fuera del hilo principal. Contesta o lanza [NoPudo]: nunca otra cosa, nunca vacío. Prueba tu modelo y, si falla, los otros de NVIDIA que no acaben de fallar. Con [foto] (jpeg) van los de fotos.
      * [hasta] = la hora (elapsedRealtime) en que se acaba el tiempo de toda la cadena. 0 = nada más el suyo.
      */
-    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte = Red.Corte(), hasta: Long = 0): String {
+    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte = Red.Corte(), hasta: Long = 0, foto: ByteArray? = null): String {
         if (!Nvidia.hay) throw NoPudo(SIN_KEY)
-        val tope = if (codigo) CODIGO else PLATICA
+        val tope = if (foto != null) CON_FOTO else if (codigo) CODIGO else PLATICA
         val fin = (SystemClock.elapsedRealtime() + tope.todos).let { if (hasta > 0) minOf(it, hasta) else it }
         var ultima = NoPudo("NVIDIA está descansando")
-        for ((i, m) in Nvidia.turnan().withIndex()) {
+        val van = IntArray(1)
+        for ((i, m) in Nvidia.turnan(foto != null).withIndex()) {
             val ya = SystemClock.elapsedRealtime()
             if (i > 0 && fin - ya < 3000) break
             try {
-                val t = con(m, sistema, platica, pregunta, codigo, sigue, corte, minOf(fin, ya + if (i == 0) tope.primero else tope.otro), fin)
+                val t = con(m, sistema, platica, pregunta, codigo, sigue, corte, minOf(fin, ya + if (i == 0) tope.primero else tope.otro), fin, foto, van)
                 Nvidia.sirvio(m)
                 return t
             } catch (e: NoPudo) {
@@ -108,13 +114,13 @@ object Nemotron {
         throw ultima
     }
 
-    private fun con(m: String, sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte, hasta: Long, fin: Long): String {
-        var va = pedir(m, sistema, platica, pregunta, codigo, sigue, corte, hasta)
+    private fun con(m: String, sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte, hasta: Long, fin: Long, foto: ByteArray?, van: IntArray): String {
+        var va = pedir(m, sistema, platica, pregunta, codigo, sigue, corte, hasta, foto, van)
         var t = va.first
         // Se cortó a medio código: que lo acabe, para entregarlo completo
         for (vuelta in 1..2) {
             if (!codigo || !va.second) break
-            va = try { pedir(m, sistema, platica + listOf(pregunta to t), SIGUE, true, sigue, corte, fin) } catch (e: NoPudo) { if (!sigue()) throw e; break }
+            va = try { pedir(m, sistema, platica + listOf(pregunta to t), SIGUE, true, sigue, corte, fin, null, van) } catch (e: NoPudo) { if (!sigue()) throw e; break }
             t += "\n" + va.first.replace(Regex("^```[\\w+#.-]*[ \\t]*\\n"), "")
         }
         if (codigo && va.second) t += (if (Regex("```").findAll(t).count() % 2 == 1) "\n```" else "") + "\n\nSe cortó por largo. Pídelo en partes."
@@ -123,20 +129,19 @@ object Nemotron {
     private const val SIGUE = "Sigue exactamente donde te quedaste, desde el siguiente carácter. Solo lo que falta del código, sin repetir nada y sin explicar."
 
     /** (la respuesta, si se cortó por larga) */
-    private fun pedir(m: String, sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte, fin: Long): Pair<String, Boolean> {
-        val k = Llaves.de(Nvidia.ID)
-        if (k.isEmpty()) throw NoPudo(SIN_KEY)      // la borraste mientras pensaba
+    private fun pedir(m: String, sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte, fin: Long, foto: ByteArray?, van: IntArray): Pair<String, Boolean> {
+        if (!Nvidia.hay) throw NoPudo(SIN_KEY)      // la borraste mientras pensaba
         val msgs = JSONArray().put(mensaje("system", sistema))
         for ((yo, el) in platica) msgs.put(mensaje("user", yo)).put(mensaje("assistant", el))
-        msgs.put(mensaje("user", pregunta))
+        msgs.put(if (foto == null) mensaje("user", pregunta) else JSONObject().put("role", "user").put("content", conFoto(pregunta, foto)))
         // Que no se ponga a pensar aparte y conteste rápido. Si ya no acepta esa opción (400 o 422), va otra vez sin ella.
         for (directo in listOf(true, false)) {
             if (!sigue()) throw NoPudo(CANCELADO)
             val queda = fin - SystemClock.elapsedRealtime()
             if (queda < 1000) throw NoPudo(TARDO)
             val j = JSONObject().put("model", m).put("messages", msgs).put("temperature", if (codigo) 0.3 else Ajustes.temperatura).put("max_tokens", if (codigo) 16_000 else if (directo) AhorroDatos.tope(4000, 1200) else 4000).put("stream", false)
-            if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false).apply { if (m != MODELO) put("thinking", false) })
-            val r = try { Cerebro.conTope(queda, sigue, corte) { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), queda.toInt(), it) } }
+            if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false).apply { if (m != ULTRA) put("thinking", false) })
+            val r = try { Nvidia.manda(j, fin, sigue, corte, van) }
                 catch (e: Exception) {      // sin el mensaje: podría traer la key
                     Log.w("ULTRON", "Nemotron sin conexión: ${e.javaClass.simpleName}")
                     throw NoPudo(if (!sigue()) CANCELADO else if (e is java.net.SocketTimeoutException) TARDO else SIN_CONEXION)
