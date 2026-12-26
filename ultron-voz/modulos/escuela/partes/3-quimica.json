@@ -1,0 +1,568 @@
+{
+ "grado": 3,
+ "slug": "quimica",
+ "materia": "Química",
+ "campo": "Saberes y pensamiento científico",
+ "lecciones": [
+  {
+   "id": "3-quimica-01",
+   "materia": "Química",
+   "titulo": "Ácidos, bases y la escala de pH",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 142,
+   "explicacion": "Los ácidos y las bases están por toda la casa. El limón y el vinagre son ácidos: saben agrios. El jabón y el bicarbonato disuelto son básicos: se sienten resbalosos. Pero nunca pruebes ni toques una sustancia desconocida para averiguarlo, porque muchas queman.\n\nPara medirlos se usa el pH, una escala que casi siempre va de 0 a 14. Menos de 7 es ácido, 7 es neutro, como el agua pura, y más de 7 es básico.\n\nCada paso cuenta por 10. Algo con pH 4 es 10 veces más ácido que algo con pH 5. Los indicadores son sustancias que cambian de color según el pH, y así te avisan sin tener que probar nada.",
+   "ejemplo": "Remoja col morada picada en agua tibia y cuela el líquido. Sírvelo en dos vasos. En uno pon gotas de limón: se vuelve rojo o rosa, ácido. En otro disuelve una pizca de bicarbonato: se vuelve azul o verdoso, básico. Usa solo esos alimentos, no limpiadores, y no te lo tomes.",
+   "reto": {
+    "q": "Una bebida tiene pH 3 y otra tiene pH 5. ¿Qué tanto más ácida es la primera?",
+    "o": [
+     "2 veces",
+     "100 veces",
+     "20 veces",
+     "1,000 veces"
+    ],
+    "a": 1,
+    "e": "Hay dos pasos de diferencia y cada uno vale 10: 10 × 10 = 100 veces."
+   }
+  },
+  {
+   "id": "3-quimica-02",
+   "materia": "Química",
+   "titulo": "Leer la etiqueta de lo que comes",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 148,
+   "explicacion": "Tu cuerpo saca energía de tres nutrimentos. Cada gramo de carbohidratos da unas 4 kilocalorías, cada gramo de proteína también 4 y cada gramo de grasa, 9.\n\nLa tabla nutrimental de un empaque te dice cuánto trae de cada cosa. Fíjate primero en la porción: a veces el paquete trae varias y los números son solo de una. Los sellos negros avisan si tiene exceso de azúcares, sodio, grasas o calorías.\n\nLa energía que necesitas depende de tu edad, tu crecimiento y qué tanto te mueves: no gasta lo mismo leer que jugar futbol. No se trata de contar todo ni de saltarte comidas. En la adolescencia estás creciendo. Si tienes dudas sobre tu alimentación, pregunta en el centro de salud.",
+   "ejemplo": "Una porción de galletas trae 20 g de carbohidratos, 2 g de proteína y 6 g de grasa. Son 20 × 4 + 2 × 4 + 6 × 9 = 80 + 8 + 54 = 142 kilocalorías. Si el paquete trae 3 porciones, completo son 142 × 3 = 426.",
+   "reto": {
+    "q": "Un alimento tiene 10 g de carbohidratos, 5 g de proteína y 4 g de grasa. ¿Cuánta energía aporta?",
+    "o": [
+     "171 kilocalorías",
+     "19 kilocalorías",
+     "76 kilocalorías",
+     "96 kilocalorías"
+    ],
+    "a": 3,
+    "e": "10 × 4 + 5 × 4 + 4 × 9 = 40 + 20 + 36 = 96. El 76 sale de usar 4 también para la grasa."
+   }
+  },
+  {
+   "id": "3-quimica-03",
+   "materia": "Química",
+   "titulo": "Ácidos: cuándo ayudan y cuándo dañan",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 156,
+   "explicacion": "Los ácidos no son buenos ni malos: depende de cuál, cuánto y dónde. Tu estómago produce ácido clorhídrico para digerir y matar microbios. El vinagre conserva chiles y verduras. El ácido sulfúrico se usa para hacer fertilizantes y baterías de auto, y es muy corrosivo.\n\nEl problema llega cuando se van al ambiente. Al quemar combustibles salen dióxido de azufre y óxidos de nitrógeno. En el aire forman ácidos y caen como lluvia ácida, que daña bosques, lagos, metales y monumentos de mármol.\n\nEn casa, guarda los limpiadores en su envase original y lejos de niñas y niños. Nunca mezcles limpiadores: algunos sueltan gases tóxicos. Si algo te salpica, enjuaga con mucha agua y avisa a una persona adulta.",
+   "ejemplo": "Pon un pedazo de cascarón de huevo en un vaso con vinagre. Verás burbujas: el ácido reacciona con el carbonato de calcio y sale dióxido de carbono. Tras un día, el cascarón se adelgaza. Lo mismo le hace la lluvia ácida al mármol, pero muy despacio.",
+   "reto": {
+    "q": "¿Qué gases son los principales causantes de la lluvia ácida?",
+    "o": [
+     "Dióxido de azufre y óxidos de nitrógeno",
+     "Ozono y vapor de agua",
+     "Oxígeno y nitrógeno del aire limpio",
+     "Helio y argón"
+    ],
+    "a": 0,
+    "e": "Salen sobre todo de quemar combustibles y en el aire forman ácido sulfúrico y ácido nítrico."
+   }
+  },
+  {
+   "id": "3-quimica-04",
+   "materia": "Química",
+   "titulo": "Oxidación y reducción en tu vida diaria",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 160,
+   "explicacion": "En los procesos redox unas sustancias pierden electrones, es decir, se oxidan, y otras los ganan, o sea, se reducen. Siempre pasan las dos cosas juntas.\n\nMuchos nos ayudan. Tu cuerpo respira oxidando glucosa para sacar energía. Una pila convierte una reacción redox en electricidad. El hierro se obtiene de sus minerales reduciéndolos en hornos.\n\nOtros nos cuestan. El hierro se oxida con aire y humedad, y así se debilitan puentes, tuberías y rejas. Las grasas se ponen rancias. Una combustión con poco oxígeno produce monóxido de carbono, un gas que no huele y puede matar. Por eso nunca enciendas carbón, anafres ni braseros en un cuarto cerrado.",
+   "ejemplo": "Corta una manzana en dos. A una mitad ponle jugo de limón. En media hora la otra mitad se ve café, porque el oxígeno del aire la oxidó. La del limón tarda más, gracias a su acidez y a la vitamina C, que se oxida antes que la fruta.",
+   "reto": {
+    "q": "¿Por qué pintar una reja de hierro ayuda a que no se oxide?",
+    "o": [
+     "Convierte el hierro en un metal distinto",
+     "Le da al hierro más oxígeno",
+     "Evita que el aire y la humedad toquen el metal",
+     "Calienta el metal y lo seca por dentro"
+    ],
+    "a": 2,
+    "e": "Para oxidarse, el hierro necesita oxígeno y agua. La pintura hace de barrera."
+   }
+  },
+  {
+   "id": "3-quimica-05",
+   "materia": "Química",
+   "titulo": "Cómo se arma la fórmula de un compuesto",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 166,
+   "explicacion": "Los átomos se unen para quedar más estables, y hay dos caminos principales.\n\nEn los compuestos iónicos, un metal cede electrones y un no metal los recibe. Quedan iones: uno positivo y otro negativo, que se atraen. La sal de mesa, NaCl, se forma así.\n\nEn los compuestos covalentes, los no metales comparten electrones. Así están hechas el agua, H₂O, y el dióxido de carbono, CO₂.\n\nPara escribir la fórmula de un compuesto iónico, las cargas deben sumar cero. Busca cuántos iones de cada uno hacen falta para que lo positivo y lo negativo se cancelen. Esos números se escriben abajito, como subíndices. Si solo hay uno, no se escribe.",
+   "ejemplo": "El calcio forma Ca²⁺ y el cloro forma Cl⁻. Un solo cloruro aporta −1, y se necesita −2 para cancelar el +2. Entonces van dos: CaCl₂. Comprobación: +2 + 2 × (−1) = 0. El compuesto se llama cloruro de calcio.",
+   "reto": {
+    "q": "El aluminio forma Al³⁺ y el oxígeno forma O²⁻. ¿Cuál es la fórmula del compuesto?",
+    "o": [
+     "Al₃O₂",
+     "AlO₃",
+     "AlO",
+     "Al₂O₃"
+    ],
+    "a": 3,
+    "e": "Dos aluminios dan +6 y tres oxígenos dan −6. La suma es cero, así que queda Al₂O₃."
+   }
+  },
+  {
+   "id": "3-quimica-06",
+   "materia": "Química",
+   "titulo": "Contaminantes y partes por millón",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 170,
+   "explicacion": "Un contaminante es algo que, en cierta cantidad, daña la salud o el ambiente. En el agua puede haber metales pesados, fertilizantes o microbios; en el aire, partículas de humo y ozono; en el suelo, pilas, plaguicidas y basura.\n\nMuchos dañan en cantidades diminutas. Para medirlas se usan las partes por millón, ppm. En agua, 1 ppm equivale a 1 miligramo por litro.\n\nEn México, la Ley General del Equilibrio Ecológico y la Protección al Ambiente marca las reglas generales, y las Normas Oficiales Mexicanas (NOM) fijan los límites permitidos.\n\nOjo: que el agua se vea transparente no significa que esté limpia. Hervirla mata microbios, pero no quita metales como el arsénico o el plomo.",
+   "ejemplo": "En 2 litros de agua se encontraron 0.003 g de un contaminante. Primero pasa a miligramos: 0.003 × 1,000 = 3 mg. Luego divide: 3 ÷ 2 = 1.5 mg por litro, o sea, 1.5 ppm. Si el límite fuera de 1 ppm, esa agua no cumpliría.",
+   "reto": {
+    "q": "Una muestra de 5 litros de agua tiene 10 mg de un contaminante. ¿Cuál es su concentración?",
+    "o": [
+     "0.5 ppm",
+     "50 ppm",
+     "2 ppm",
+     "15 ppm"
+    ],
+    "a": 2,
+    "e": "En agua, ppm son miligramos por litro: 10 ÷ 5 = 2 ppm."
+   }
+  },
+  {
+   "id": "3-quimica-07",
+   "materia": "Química",
+   "titulo": "Concentración: qué tan cargada está la mezcla",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 178,
+   "explicacion": "Una disolución es una mezcla pareja, donde no distingues sus partes. El soluto es lo que se disuelve y el disolvente es donde se disuelve, casi siempre lo que hay en mayor cantidad. En el agua de limón, el azúcar es soluto y el agua es disolvente.\n\nLa concentración dice cuánto soluto hay en la mezcla. La forma más usada es el porcentaje en masa: masa del soluto ÷ masa total × 100. El error típico es dividir entre el disolvente y olvidar sumar el soluto al total.\n\nEn líquidos también se usa el porcentaje en volumen, como en el alcohol de farmacia al 70 %: 70 mL de alcohol por cada 100 mL de producto. Cuando ya no se disuelve más soluto, la disolución está saturada.",
+   "ejemplo": "Disuelves 20 g de azúcar en 180 g de agua. La masa total es 20 + 180 = 200 g. La concentración es 20 ÷ 200 × 100 = 10 %. Si le agregas 200 g de agua, el total sube a 400 g y baja a 20 ÷ 400 × 100 = 5 %.",
+   "reto": {
+    "q": "Disuelves 15 g de sal en 285 g de agua. ¿Cuál es el porcentaje en masa de sal?",
+    "o": [
+     "5.3 %",
+     "5 %",
+     "15 %",
+     "19 %"
+    ],
+    "a": 1,
+    "e": "El total es 15 + 285 = 300 g, y 15 ÷ 300 × 100 = 5 %. El 5.3 sale de dividir solo entre el agua."
+   }
+  },
+  {
+   "id": "3-quimica-08",
+   "materia": "Química",
+   "titulo": "Historia de la química y aportes de México",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 192,
+   "explicacion": "Mucho antes de los laboratorios, la gente ya usaba la química: fundía metales, teñía telas y fermentaba bebidas. Los alquimistas buscaron convertir metales en oro. No lo lograron, pero dejaron aparatos y técnicas como la destilación.\n\nEn el siglo XVIII, Antoine Lavoisier usó la balanza con mucho cuidado y mostró que la masa se conserva en las reacciones. Con eso la química se volvió una ciencia de mediciones.\n\nEn México también hubo grandes aportes. Andrés Manuel del Río descubrió en 1801 el elemento que hoy llamamos vanadio, en un mineral de Zimapán, Hidalgo. Luis Ernesto Miramontes sintetizó en 1951 la noretisterona, clave para la pastilla anticonceptiva. Y Mario Molina ganó el Nobel de Química en 1995.",
+   "ejemplo": "En 1974, Mario Molina y Sherwood Rowland explicaron que los clorofluorocarbonos, gases usados en aerosoles y refrigeradores, podían destruir la capa de ozono. Sus estudios ayudaron a que en 1987 se firmara el Protocolo de Montreal, que limitó esos gases. Una investigación terminó cuidando a todo el planeta.",
+   "reto": {
+    "q": "¿Qué elemento descubrió Andrés Manuel del Río en un mineral de Zimapán, Hidalgo?",
+    "o": [
+     "El vanadio",
+     "El radio",
+     "El plutonio",
+     "El oxígeno"
+    ],
+    "a": 0,
+    "e": "Lo encontró en 1801 y lo llamó eritronio. Años después se le puso el nombre de vanadio."
+   }
+  },
+  {
+   "id": "3-quimica-09",
+   "materia": "Química",
+   "titulo": "Diagramas de Lewis: electrones con puntitos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 204,
+   "explicacion": "En los enlaces participan los electrones de la capa más externa, que se llaman electrones de valencia. Gilbert N. Lewis inventó una forma sencilla de dibujarlos: el símbolo del elemento rodeado de puntos.\n\nEl hidrógeno lleva 1 punto, el carbono 4, el nitrógeno 5 y el oxígeno 6. Muchos átomos buscan juntar 8 a su alrededor; a eso se le llama regla del octeto. El hidrógeno es excepción: se conforma con 2.\n\nPara dibujar una molécula, suma los electrones de valencia de todos los átomos. Une cada par de átomos con una raya, que vale 2 electrones compartidos. Reparte los que sobran como pares sueltos. Si a algún átomo no le alcanza, pon doble o triple enlace.",
+   "ejemplo": "Agua, H₂O. El oxígeno aporta 6 y cada hidrógeno 1: total, 8. Dos rayas unen al oxígeno con los hidrógenos y gastan 4 electrones. Los otros 4 quedan como dos pares sueltos en el oxígeno. Así el oxígeno tiene 8 a su alrededor y cada hidrógeno, 2.",
+   "reto": {
+    "q": "¿Cuántos electrones de valencia en total debes repartir en el diagrama de Lewis del CO₂?",
+    "o": [
+     "16",
+     "22",
+     "10",
+     "8"
+    ],
+    "a": 0,
+    "e": "El carbono aporta 4 y cada oxígeno 6: 4 + 6 + 6 = 16. El 10 cuenta un solo oxígeno."
+   }
+  },
+  {
+   "id": "3-quimica-10",
+   "materia": "Química",
+   "titulo": "Ecuaciones químicas y su balanceo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 208,
+   "explicacion": "Una ecuación química cuenta una reacción con símbolos. A la izquierda van los reactivos, lo que tienes al inicio. La flecha significa \"produce\". A la derecha van los productos.\n\nEn una reacción los átomos no aparecen ni desaparecen: solo se reacomodan. Es la ley de la conservación de la materia. Por eso debe haber el mismo número de átomos de cada elemento en los dos lados. Lograrlo se llama balancear.\n\nPara balancear, pon números enfrente de las fórmulas, llamados coeficientes. Nunca cambies los subíndices, porque sería otra sustancia: H₂O es agua, pero H₂O₂ es agua oxigenada. Con el método de tanteo conviene empezar por los elementos que aparecen en menos fórmulas y dejar el oxígeno para el final.",
+   "ejemplo": "Metano que se quema: CH₄ + O₂ → CO₂ + H₂O. Hay 4 hidrógenos a la izquierda, así que van 2 H₂O. Ahora a la derecha hay 2 + 2 = 4 oxígenos, por eso van 2 O₂. Queda CH₄ + 2 O₂ → CO₂ + 2 H₂O.",
+   "reto": {
+    "q": "Al balancear N₂ + H₂ → NH₃ con los números enteros más pequeños, ¿qué coeficiente lleva el H₂?",
+    "o": [
+     "2",
+     "3",
+     "1",
+     "6"
+    ],
+    "a": 1,
+    "e": "Queda N₂ + 3 H₂ → 2 NH₃: 2 nitrógenos y 6 hidrógenos de cada lado."
+   }
+  },
+  {
+   "id": "3-quimica-11",
+   "materia": "Química",
+   "titulo": "El átomo y sus partículas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 216,
+   "explicacion": "La idea del átomo fue cambiando con los experimentos. Dalton lo imaginó como una bolita que no se podía dividir. Thomson descubrió el electrón en 1897 y pensó en una masa positiva con electrones metidos. Rutherford mostró en 1911 que hay un núcleo pequeñísimo y mucho vacío. Bohr propuso en 1913 niveles de energía para los electrones. Hoy se habla de zonas donde es más probable encontrarlos.\n\nHay tres partículas. Los protones, positivos, y los neutrones, sin carga, están en el núcleo. Los electrones, negativos, están alrededor.\n\nEl número atómico es la cantidad de protones y dice qué elemento es. El número de masa es protones más neutrones. En un átomo neutro hay tantos electrones como protones.",
+   "ejemplo": "Un átomo de sodio tiene número atómico 11 y número de masa 23. Entonces tiene 11 protones. Si es neutro, también tiene 11 electrones. Los neutrones son 23 − 11 = 12. Si pierde un electrón, se vuelve el ion Na⁺, pero sigue siendo sodio porque conserva sus 11 protones.",
+   "reto": {
+    "q": "Un átomo tiene 17 protones, 18 neutrones y 17 electrones. ¿Cuál es su número de masa?",
+    "o": [
+     "34",
+     "52",
+     "17",
+     "35"
+    ],
+    "a": 3,
+    "e": "El número de masa suma protones y neutrones: 17 + 18 = 35. Los electrones casi no pesan y no se cuentan."
+   }
+  },
+  {
+   "id": "3-quimica-12",
+   "materia": "Química",
+   "titulo": "Enlace químico y propiedades de las sustancias",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 221,
+   "explicacion": "El tipo de enlace se nota en cómo se comporta una sustancia.\n\nEn los compuestos iónicos, los iones forman cristales muy ordenados y se atraen con fuerza. Por eso suelen ser sólidos duros, pero quebradizos, y se funden a temperaturas muy altas. En sólido no conducen electricidad; disueltos en agua o fundidos sí, porque sus iones ya se pueden mover.\n\nEn los compuestos covalentes formados por moléculas, los átomos comparten electrones. Las moléculas se atraen poco entre sí, así que muchas son gases, líquidos o sólidos que se funden fácil, y casi nunca conducen electricidad.\n\nLos metales son otro caso: sus electrones se mueven libres por toda la pieza. Por eso conducen hasta en sólido.",
+   "ejemplo": "Compara la sal y el azúcar. La sal es iónica y se funde cerca de 800 °C. El azúcar es covalente y cerca de 180 °C ya se está haciendo caramelo. Las dos se disuelven en agua, pero solo el agua con sal conduce bien la electricidad. No lo pruebes con el enchufe: es peligroso.",
+   "reto": {
+    "q": "Un sólido blanco no conduce electricidad, pero disuelto en agua sí. Además se funde a más de 700 °C. ¿Qué tipo de compuesto es, lo más seguro?",
+    "o": [
+     "Una mezcla de gases",
+     "Covalente molecular",
+     "Iónico",
+     "Metálico"
+    ],
+    "a": 2,
+    "e": "Alto punto de fusión y conducir solo cuando los iones se pueden mover son señales de un compuesto iónico."
+   }
+  },
+  {
+   "id": "3-quimica-13",
+   "materia": "Química",
+   "titulo": "La tabla periódica: el mapa de los elementos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 227,
+   "explicacion": "En 1869, Dmitri Mendeléyev ordenó los elementos conocidos por su masa atómica y juntó los que se parecían. Lo más valiente fue dejar huecos para elementos que nadie había encontrado y predecir cómo serían. Años después aparecieron.\n\nHoy se ordenan por número atómico, es decir, por su cantidad de protones, y hay 118 elementos. Las filas se llaman periodos y son 7. Las columnas se llaman grupos y son 18; los de un mismo grupo se comportan parecido.\n\nTambién se clasifican en tres. Los metales brillan y conducen, y son la mayoría. Los no metales casi no conducen, y muchos son gases. Los metaloides quedan en medio; con el silicio se hacen chips.",
+   "ejemplo": "Mendeléyev dejó un hueco debajo del silicio y calculó que ese elemento tendría una masa cercana a 72. En 1886 se descubrió el germanio, con masa de 72.6. Encontrarlo casi como lo predijo convenció a mucha gente de que su tabla tenía sentido.",
+   "reto": {
+    "q": "¿Qué dato se usa hoy para ordenar los elementos en la tabla periódica?",
+    "o": [
+     "Su masa atómica",
+     "El año en que se descubrieron",
+     "Su número atómico",
+     "La primera letra de su nombre"
+    ],
+    "a": 2,
+    "e": "Van según su número de protones. La masa atómica fue el criterio de Mendeléyev en 1869."
+   }
+  },
+  {
+   "id": "3-quimica-14",
+   "materia": "Química",
+   "titulo": "Carbohidratos, proteínas y lípidos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 235,
+   "explicacion": "Las macromoléculas son moléculas muy grandes que tu cuerpo usa como combustible y como material de construcción.\n\nLos carbohidratos dan energía. Unos son sencillos, como la glucosa; otros son cadenas largas de glucosa, como el almidón de la tortilla y la papa. Las proteínas son cadenas de aminoácidos: forman músculos, piel y enzimas, que aceleran las reacciones del cuerpo. Los lípidos incluyen grasas y aceites: guardan energía, protegen órganos y forman las membranas de las células.\n\nTodos llevan carbono, hidrógeno y oxígeno. Las proteínas además tienen siempre nitrógeno. Ninguno es malo por sí mismo; el cuerpo necesita los tres, en cantidades distintas. Al digerir, los partes en piezas chicas que ya pueden pasar a la sangre.",
+   "ejemplo": "Un taco de frijoles con aguacate junta varios. La tortilla aporta sobre todo almidón. El frijol aporta proteína y fibra, y el aguacate, lípidos. Además, los aminoácidos que le faltan al maíz los tiene el frijol, y al revés. Juntos dan una proteína más completa.",
+   "reto": {
+    "q": "¿Cuáles son las piezas pequeñas que forman a las proteínas?",
+    "o": [
+     "Los ácidos grasos",
+     "Las vitaminas",
+     "Las moléculas de glucosa",
+     "Los aminoácidos"
+    ],
+    "a": 3,
+    "e": "Las proteínas son cadenas de aminoácidos. De glucosa están hechos carbohidratos como el almidón."
+   }
+  },
+  {
+   "id": "3-quimica-15",
+   "materia": "Química",
+   "titulo": "Cómo separar una mezcla",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 241,
+   "explicacion": "En una mezcla, cada sustancia conserva sus propiedades. Ese es el truco: buscas una propiedad en la que sean distintas y la aprovechas.\n\n• Tamizado o colado: por el tamaño de los pedazos.\n• Filtración: separa un sólido que no se disolvió en el líquido.\n• Decantación: separa por densidad, como agua y aceite.\n• Imantación: saca el hierro con un imán.\n• Evaporación: el líquido se va y queda el sólido disuelto.\n• Destilación: hierve el líquido, enfría el vapor y lo recoge. Así recuperas también el líquido. Se hace en el laboratorio con tu maestra o maestro, nunca en casa.\n• Cromatografía: separa colores o sustancias que avanzan a distinta velocidad.\n\nMuchas veces se combinan varios métodos, uno detrás de otro.",
+   "ejemplo": "Tienes arena, sal y clips de hierro revueltos. Paso 1: pasa un imán y sacas los clips. Paso 2: agrega agua; la sal se disuelve y la arena no. Paso 3: filtra con un filtro de café y se queda la arena. Paso 4: deja el agua al sol unos días y aparece la sal.",
+   "reto": {
+    "q": "Quieres separar agua con sal y quedarte con las dos cosas: el agua y la sal. ¿Qué método conviene?",
+    "o": [
+     "La destilación",
+     "La imantación",
+     "La filtración",
+     "La evaporación al sol"
+    ],
+    "a": 0,
+    "e": "Al destilar, el vapor se enfría y recuperas el agua, y la sal se queda. Con la evaporación al sol el agua se pierde."
+   }
+  },
+  {
+   "id": "3-quimica-16",
+   "materia": "Química",
+   "titulo": "Medir bien: unidades y cifras significativas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 247,
+   "explicacion": "Medir es comparar con una unidad. El Sistema Internacional usa las mismas en casi todo el mundo: metro para longitud, kilogramo para masa, segundo para tiempo, kelvin para temperatura y mol para cantidad de sustancia. En el laboratorio la balanza mide masa, la probeta volumen y el termómetro temperatura.\n\nNingún instrumento es perfecto. Las cifras significativas son los dígitos que de verdad mediste. Todos los números distintos de cero cuentan. Los ceros en medio también. Los ceros a la izquierda no cuentan, solo ubican el punto. Los ceros al final, después del punto decimal, sí cuentan.\n\nAl multiplicar o dividir, el resultado lleva tantas cifras significativas como el dato que menos tenga. Redondea al final, no a medio camino.",
+   "ejemplo": "Una placa mide 4.5 cm por 2.35 cm. La calculadora dice 10.575 cm². El 4.5 tiene 2 cifras significativas y el 2.35 tiene 3. El resultado debe llevar 2, así que se redondea a 11 cm². Escribir 10.575 sería presumir una exactitud que no tuviste.",
+   "reto": {
+    "q": "¿Cuántas cifras significativas tiene la medida 0.0450 g?",
+    "o": [
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "a": 1,
+    "e": "Cuentan el 4, el 5 y el cero del final. Los ceros de la izquierda solo ubican el punto."
+   }
+  },
+  {
+   "id": "3-quimica-17",
+   "materia": "Química",
+   "titulo": "Lo que se repite en la tabla periódica",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 255,
+   "explicacion": "La tabla periódica se llama así porque las propiedades se repiten con cierto orden. Si sabes dónde está un elemento, puedes adivinar mucho de él.\n\nLos de una misma familia o grupo tienen los electrones externos acomodados igual, por eso reaccionan parecido. El grupo 1, con sodio y potasio, reacciona con el agua de forma violenta y peligrosa: jamás se prueba. El grupo 18, los gases nobles, casi no reacciona.\n\nTambién hay tendencias. El tamaño del átomo crece al bajar en un grupo, porque se agregan capas de electrones, y en general disminuye de izquierda a derecha. La electronegatividad, que es la fuerza para jalar electrones en un enlace, va al revés: aumenta hacia arriba y a la derecha. El flúor es el más electronegativo.",
+   "ejemplo": "Compara sodio y cloro, los dos del periodo 3. El sodio está a la izquierda: átomo grande y poca fuerza para jalar electrones, así que suelta uno. El cloro está a la derecha: átomo más chico y muy electronegativo, así que lo recibe. Por eso juntos forman sal.",
+   "reto": {
+    "q": "En el grupo 1, de arriba hacia abajo, están el litio, el sodio y el potasio. ¿Cuál tiene los átomos más grandes?",
+    "o": [
+     "El sodio",
+     "El potasio",
+     "Los tres miden igual",
+     "El litio"
+    ],
+    "a": 1,
+    "e": "Al bajar en un grupo se agregan capas de electrones, y el potasio es el que está más abajo de los tres."
+   }
+  },
+  {
+   "id": "3-quimica-18",
+   "materia": "Química",
+   "titulo": "Propiedades extensivas e intensivas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 263,
+   "explicacion": "La materia puede ser una sustancia pura o una mezcla. Las sustancias puras son elementos, como el cobre, o compuestos, como el agua. Las mezclas son homogéneas si se ven parejas, como el aire, o heterogéneas si distingues sus partes, como una ensalada.\n\nPara describirla usamos dos tipos de propiedades. Las extensivas dependen de cuánta materia hay: masa, volumen y peso. Las intensivas no dependen de la cantidad: densidad, color, punto de fusión y punto de ebullición.\n\nLas intensivas sirven para identificar sustancias, porque son como su huella digital. Una prueba rápida: imagina que partes la muestra a la mitad. Si el valor cambia, la propiedad es extensiva. Si se queda igual, es intensiva.",
+   "ejemplo": "Un aceite tiene masa de 92 g y volumen de 100 mL. Su densidad es 92 ÷ 100 = 0.92 g/mL. Toma la mitad: 46 g y 50 mL. La densidad es 46 ÷ 50 = 0.92 g/mL. La masa y el volumen cambiaron; la densidad no. Por eso ese aceite siempre flota en el agua.",
+   "reto": {
+    "q": "¿Cuál de estas es una propiedad intensiva?",
+    "o": [
+     "El punto de ebullición",
+     "El peso",
+     "La masa",
+     "El volumen"
+    ],
+    "a": 0,
+    "e": "A la misma presión, una taza y una olla de agua hierven a la misma temperatura: no depende de la cantidad."
+   }
+  },
+  {
+   "id": "3-quimica-19",
+   "materia": "Química",
+   "titulo": "Reacciones químicas y sus tipos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 269,
+   "explicacion": "En una reacción química las sustancias se transforman en otras nuevas, porque se rompen unos enlaces y se forman otros. Algunas pistas son: burbujas, cambio de color, un sólido que aparece, olor nuevo, luz o cambio de temperatura.\n\nHay cuatro tipos básicos:\n• Síntesis: dos o más sustancias se unen en una. A + B → AB\n• Descomposición: una se separa en varias. AB → A + B\n• Desplazamiento simple: un elemento le quita el lugar a otro. A + BC → AC + B\n• Doble desplazamiento: dos compuestos intercambian parejas. AB + CD → AD + CB\n\nEstán en todos lados: al hornear pan, al digerir y en la fotosíntesis. En cambio, derretir hielo no es reacción, porque sigue siendo agua.",
+   "ejemplo": "Pon unas gotas de agua oxigenada de farmacia (3 %) sobre una rebanada de papa cruda. Salen burbujas. Una enzima de la papa acelera esta reacción: 2 H₂O₂ → 2 H₂O + O₂. Una sustancia se separó en dos, así que es descomposición. Las burbujas son oxígeno.",
+   "reto": {
+    "q": "¿De qué tipo es la reacción Fe + CuSO₄ → FeSO₄ + Cu?",
+    "o": [
+     "Doble desplazamiento",
+     "Descomposición",
+     "Desplazamiento simple",
+     "Síntesis"
+    ],
+    "a": 2,
+    "e": "El hierro, un elemento solo, le quita su lugar al cobre dentro del compuesto."
+   }
+  },
+  {
+   "id": "3-quimica-20",
+   "materia": "Química",
+   "titulo": "Ácidos y bases según Arrhenius",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 275,
+   "explicacion": "Svante Arrhenius, químico sueco, explicó qué hace ácida o básica a una sustancia mirando lo que suelta en el agua.\n\nUn ácido es una sustancia que en agua libera iones hidrógeno, H⁺. Por ejemplo: HCl → H⁺ + Cl⁻. Una base es la que en agua libera iones hidróxido, OH⁻. Por ejemplo: NaOH → Na⁺ + OH⁻.\n\nSi se separa casi por completo, es fuerte, como el ácido clorhídrico. Si solo una parte se separa, es débil, como el ácido acético del vinagre.\n\nEl modelo tiene límites: el amoniaco, NH₃, es básico y no trae OH en su fórmula. Lo que hace es quitarle un H⁺ al agua, y así aparecen los OH⁻. Por eso después surgieron otros modelos.",
+   "ejemplo": "¿Qué pasa cuando se juntan? El H⁺ del ácido y el OH⁻ de la base forman agua: H⁺ + OH⁻ → H₂O. Los iones que sobran forman una sal. Con HCl y NaOH queda NaCl, que es la sal de mesa. Por eso un ácido y una base se cancelan entre sí. No lo intentes: los dos queman, y lo que queda no se come.",
+   "reto": {
+    "q": "En agua ocurre KOH → K⁺ + OH⁻. Según Arrhenius, ¿qué es el KOH?",
+    "o": [
+     "Un ácido, porque su fórmula tiene H",
+     "Una sal, porque libera dos iones",
+     "Un ácido, porque libera K⁺",
+     "Una base, porque libera OH⁻"
+    ],
+    "a": 3,
+    "e": "Lo que define a una base de Arrhenius es liberar iones hidróxido, OH⁻, en agua."
+   }
+  },
+  {
+   "id": "3-quimica-21",
+   "materia": "Química",
+   "titulo": "Neutralización: cuando ácido y base se cancelan",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 279,
+   "explicacion": "Cuando un ácido reacciona con una base se forman una sal y agua. A esto se le llama neutralización, y casi siempre libera calor.\n\nTiene usos muy prácticos. Los antiácidos llevan bases suaves que bajan la acidez del estómago. En el campo se agrega cal agrícola a suelos demasiado ácidos. En los laboratorios escolares los residuos ácidos o básicos se tratan antes de desecharlos, y eso lo hace el personal con guantes y lentes.\n\nDos reglas que protegen tu vida. Si te cae un ácido o una base en la piel, no intentes neutralizarlo: enjuaga con mucha agua varios minutos y pide ayuda. Y nunca mezcles limpiadores: el cloro con ácidos o con amoniaco suelta gases tóxicos.",
+   "ejemplo": "El hidróxido de magnesio de algunos antiácidos reacciona con el ácido del estómago: Mg(OH)₂ + 2 HCl → MgCl₂ + 2 H₂O. Cada hidróxido aporta dos OH⁻, por eso alcanza para dos HCl. Se forman una sal, cloruro de magnesio, y agua.",
+   "reto": {
+    "q": "¿Qué se forma cuando el ácido nítrico, HNO₃, reacciona con hidróxido de potasio, KOH?",
+    "o": [
+     "KH y O₂",
+     "KNO₃ y H₂",
+     "K₂O y NO₂",
+     "KNO₃ y H₂O"
+    ],
+    "a": 3,
+    "e": "Ácido más base da sal más agua: la sal es KNO₃ y el agua, H₂O."
+   }
+  },
+  {
+   "id": "3-quimica-22",
+   "materia": "Química",
+   "titulo": "Quién pierde y quién gana electrones",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 285,
+   "explicacion": "En una reacción de óxido-reducción, o redox, pasan electrones de una sustancia a otra. La que los pierde se oxida. La que los gana se reduce. No puede pasar una sin la otra.\n\nPara seguir la pista se usa el número de oxidación, una carga que se le asigna a cada átomo. Un elemento solo, como Fe u O₂, tiene 0. En los compuestos, el oxígeno casi siempre tiene −2 y el hidrógeno, +1. Si el número sube, hubo oxidación. Si baja, hubo reducción.\n\nLa sustancia que se oxida se llama agente reductor, porque hace que la otra se reduzca. En las pilas esos electrones viajan por un cable y así obtienes corriente eléctrica.",
+   "ejemplo": "Zinc metálico en una disolución de cobre: Zn + Cu²⁺ → Zn²⁺ + Cu. El zinc pasa de 0 a +2: perdió 2 electrones, se oxidó. El cobre pasa de +2 a 0: ganó 2 electrones, se redujo. Los electrones que uno pierde son los mismos que gana el otro.",
+   "reto": {
+    "q": "En la reacción 2 Na + Cl₂ → 2 NaCl, ¿quién se oxida?",
+    "o": [
+     "El sodio, porque gana electrones",
+     "El sodio, porque pierde electrones",
+     "El cloro, porque pierde electrones",
+     "El cloro, porque gana electrones"
+    ],
+    "a": 1,
+    "e": "El sodio pasa de 0 a +1: perdió un electrón. El cloro lo ganó y se redujo."
+   }
+  },
+  {
+   "id": "3-quimica-23",
+   "materia": "Química",
+   "titulo": "La química en los saberes de los pueblos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 293,
+   "explicacion": "Los pueblos originarios de México dominaron procesos químicos a partir de observar, probar y enseñar de generación en generación.\n\nLa nixtamalización consiste en cocer el maíz en agua con cal. El medio básico suelta la cascarita del grano, agrega calcio y ayuda a que el cuerpo aproveche la niacina, una vitamina. Además permite que la masa se pegue y salgan tortillas.\n\nDe la grana cochinilla, un insecto que vive en los nopales, se obtiene un rojo intenso. El color cambia con el pH: un poco de limón lo aclara hacia el naranja. Del agave se fermentaba el pulque, y con látex y jugo de una planta se hacían pelotas de hule que sí botaban.\n\nSon conocimientos vivos, y merecen respeto y reconocimiento para sus comunidades.",
+   "ejemplo": "El azul maya se hacía al calentar juntos añil, un tinte vegetal, y una arcilla llamada paligorskita. El calor deja al tinte atrapado en la arcilla. Por eso aguanta sol, humedad y ácidos, y todavía se ve azul en murales de hace más de mil años, como los de Bonampak.",
+   "reto": {
+    "q": "¿Qué beneficio da nixtamalizar el maíz con agua y cal?",
+    "o": [
+     "Vuelve al maíz una buena fuente de vitamina C",
+     "Hace que la masa nunca se eche a perder",
+     "Aporta calcio y ayuda a aprovechar la niacina",
+     "Le quita al maíz todo el almidón"
+    ],
+    "a": 2,
+    "e": "El medio básico agrega calcio y libera la niacina del grano para que el cuerpo la aproveche."
+   }
+  },
+  {
+   "id": "3-quimica-24",
+   "materia": "Química",
+   "titulo": "Sustentabilidad: que alcance para todos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 299,
+   "explicacion": "Ser sustentable es cubrir lo que necesitamos hoy sin quitarles la oportunidad a quienes vienen después. Toma en cuenta tres cosas al mismo tiempo: el ambiente, la gente y la economía.\n\nUna guía sencilla son las 3 R, y el orden importa. Primero reducir: no generar el residuo. Luego reutilizar: darle otra vida al objeto. Al final reciclar, porque también gasta agua y energía.\n\nLa química ayuda. En el campo, con composta y con el fertilizante justo, para no contaminar ríos. En la industria, con procesos que usen menos sustancias tóxicas y menos agua. En la energía, con combustibles hechos de residuos y con fuentes renovables como el sol y el viento.",
+   "ejemplo": "Una llave gotea una vez por segundo. Al día son 60 × 60 × 24 = 86,400 gotas. Si 20 gotas hacen 1 mL, se van 86,400 ÷ 20 = 4,320 mL, o sea, 4.32 litros diarios. En 30 días son 129.6 litros. Cambiar un empaque lo evita.",
+   "reto": {
+    "q": "Según el orden de las 3 R, ¿qué acción va primero?",
+    "o": [
+     "Llevar tu botella para no comprar envases",
+     "Juntar toda la basura en una sola bolsa",
+     "Hacer una maceta con una botella usada",
+     "Separar las botellas usadas para reciclarlas"
+    ],
+    "a": 0,
+    "e": "Lo primero es reducir: si no compras el envase, no hay residuo que tratar después."
+   }
+  },
+  {
+   "id": "3-quimica-25",
+   "materia": "Química",
+   "titulo": "Termoquímica: reacciones que calientan o enfrían",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 307,
+   "explicacion": "Toda reacción química mueve energía. Romper enlaces cuesta energía y formar enlaces nuevos la libera. Del balance depende lo que sientes.\n\nSi se libera más de la que se gastó, la reacción es exotérmica: calienta lo que la rodea. Quemar gas en la estufa es el ejemplo más claro. También la respiración de tus células, que mantiene tu cuerpo cerca de los 37 °C.\n\nSi se gasta más de la que se libera, es endotérmica: toma energía del entorno. La fotosíntesis la toma de la luz del Sol. Cocer un huevo también absorbe calor.\n\nEste conocimiento sirve para elegir combustibles, para hacer compresas frías o calientes y para diseñar procesos que desperdicien menos.",
+   "ejemplo": "Pon medio vaso de vinagre a temperatura ambiente en un recipiente grande y abierto y mide su temperatura. Agrega una cucharada de bicarbonato poco a poco. Burbujea y el termómetro baja unos grados: la mezcla tomó calor de sí misma y del vaso. Es un proceso endotérmico. No lo hagas en un frasco tapado, por la presión del gas.",
+   "reto": {
+    "q": "Al mezclar dos sustancias en un vaso, la temperatura baja de 20 °C a 16 °C. ¿Qué tipo de reacción es?",
+    "o": [
+     "Endotérmica, porque libera calor",
+     "Exotérmica, porque absorbe calor",
+     "Endotérmica, porque absorbe calor",
+     "Exotérmica, porque libera calor"
+    ],
+    "a": 2,
+    "e": "Si el entorno se enfría, la reacción tomó energía de él: absorbe calor y es endotérmica."
+   }
+  },
+  {
+   "id": "3-quimica-26",
+   "materia": "Química",
+   "titulo": "Los compuestos que mueven tu cuerpo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 311,
+   "explicacion": "Metabolismo es el conjunto de reacciones químicas que te mantienen con vida. En él trabajan juntos compuestos iónicos y covalentes.\n\nDe las sales disueltas salen los iones. El sodio y el potasio llevan los mensajes por los nervios. El calcio hace que los músculos se contraigan y da dureza a huesos y dientes. El hierro de la hemoglobina atrapa el oxígeno en la sangre.\n\nLos covalentes son la mayoría. La glucosa es combustible: las células la combinan con oxígeno y guardan la energía en una molécula llamada ATP, que se usa para todo. El agua disuelve y transporta. Las enzimas, que son proteínas, aceleran las reacciones para que ocurran a la temperatura del cuerpo.",
+   "ejemplo": "La respiración celular se resume así: C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O + energía. Una glucosa y seis oxígenos se vuelven dióxido de carbono, que exhalas, y agua. Por eso, al hacer ejercicio respiras más rápido: tus músculos piden más oxígeno y sacan más CO₂.",
+   "reto": {
+    "q": "¿Qué sustancias se encargan de llevar los mensajes eléctricos por los nervios?",
+    "o": [
+     "Los iones de sodio y potasio",
+     "Las grasas y los aceites",
+     "El hierro y el oxígeno",
+     "El almidón y la fibra"
+    ],
+    "a": 0,
+    "e": "Al entrar y salir de las células nerviosas, esos iones producen la señal eléctrica."
+   }
+  },
+  {
+   "id": "3-quimica-27",
+   "materia": "Química",
+   "titulo": "Reacciones químicas que ayudan al ambiente",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 315,
+   "explicacion": "Las reacciones químicas no solo contaminan: también sirven para limpiar y producir mejor.\n\nEn las potabilizadoras se agregan sales que juntan la suciedad en grumos para que se asiente, y luego personal capacitado pone una dosis exacta de cloro para eliminar microbios. En los autos, el convertidor catalítico transforma gases dañinos: 2 CO + O₂ → 2 CO₂. También cambia óxidos de nitrógeno por nitrógeno, que ya está en el aire. Un catalizador acelera la reacción sin gastarse en ella.\n\nLos microbios también son buenos químicos. En la composta convierten restos de comida en abono. En un biodigestor producen biogás, que sirve para cocinar; como es inflamable, lo instala gente experta.\n\nOjo: ningún remedio es perfecto. El convertidor no elimina el CO₂, que calienta el planeta. Por eso lo mejor es contaminar menos desde el principio.",
+   "ejemplo": "Para una composta sencilla, pon en una cubeta con hoyos una capa de hojas secas y una de cáscaras de fruta y verdura. Mantén todo húmedo y revuelve cada semana. Los microbios usan el oxígeno, descomponen los restos y en unos meses hay abono. No metas carne ni lácteos.",
+   "reto": {
+    "q": "¿Qué hace el convertidor catalítico de un auto?",
+    "o": [
+     "Hace que el motor ya no use gasolina",
+     "Elimina todo el CO₂ que sale del escape",
+     "Convierte el humo en oxígeno puro",
+     "Transforma gases tóxicos en otros menos dañinos"
+    ],
+    "a": 3,
+    "e": "Cambia el CO y los óxidos de nitrógeno por CO₂ y nitrógeno. El CO₂ sigue saliendo."
+   }
+  },
+  {
+   "id": "3-quimica-28",
+   "materia": "Química",
+   "titulo": "Vitaminas, minerales y agua",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 319,
+   "explicacion": "No dan energía, pero sin ellos el cuerpo no funciona. Se necesitan en cantidades pequeñas, menos el agua, que se necesita mucha.\n\nLas vitaminas se dividen en dos grupos. Las hidrosolubles se disuelven en agua: son la C y las del grupo B. Como casi no se guardan, conviene comerlas seguido. Las liposolubles se disuelven en grasa: son A, D, E y K. Esas sí se guardan, por eso tomar suplementos de más puede hacer daño.\n\nEntre los minerales, el calcio cuida los huesos, el hierro transporta oxígeno y el yodo ayuda a la tiroides.\n\nEl agua es más de la mitad de tu cuerpo: transporta sustancias y regula la temperatura al sudar. Comer variado y tomar agua simple suele bastar. Los suplementos, solo si te los indica personal de salud.",
+   "ejemplo": "Unos frijoles con limón y jitomate son buena idea. El frijol trae hierro, pero el de las plantas se absorbe poco. La vitamina C del limón y del jitomate ayuda a que lo aproveches mejor. Agrega el limón al final, porque el calor destruye parte de la vitamina C.",
+   "reto": {
+    "q": "¿Cuáles son las vitaminas liposolubles, es decir, las que se disuelven en grasa?",
+    "o": [
+     "C y las del grupo B",
+     "A, D, E y K",
+     "A, B y C",
+     "C, D y E"
+    ],
+    "a": 1,
+    "e": "A, D, E y K se disuelven en grasa y se guardan en el cuerpo. La C y las B se disuelven en agua."
+   }
+  }
+ ]
+}

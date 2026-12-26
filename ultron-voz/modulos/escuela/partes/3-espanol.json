@@ -1,0 +1,508 @@
+{
+ "grado": 3,
+ "slug": "espanol",
+ "materia": "Español",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "3-espanol-01",
+   "materia": "Español",
+   "titulo": "Periodismo y memoria colectiva",
+   "libro": "Lenguajes",
+   "pagina": 12,
+   "explicacion": "La memoria colectiva es lo que una comunidad recuerda en grupo: una inundación, una huelga, la fiesta que se hacía antes. Si nadie lo registra, se pierde cuando faltan las personas que lo vivieron. El periodismo ayuda a guardarla porque deja por escrito, en audio o en imagen lo que pasó.\n\nTodo trabajo periodístico responde seis preguntas: qué, quién, cuándo, dónde, cómo y por qué. La noticia las contesta rápido. La crónica se detiene en el cómo: cuenta los hechos en orden, con ambiente y detalles, para que quien lee sienta que estuvo ahí.\n\nPara que sirva como memoria tiene que ser verdadera: se consultan varias fuentes, se verifican fechas y se citan las voces de quienes participaron.",
+   "ejemplo": "Tu colonia celebra 40 años. Noticia: “La colonia cumplió 40 años el sábado con una comida en el parque”. Crónica: “Doña Lucha llegó primero, igual que hace 40 años, cuando aquí solo había tierra y una llave de agua para todos”. Las dos informan; la segunda además guarda el recuerdo.",
+   "reto": {
+    "q": "¿Qué hace que una crónica sirva para conservar la memoria de una comunidad?",
+    "o": [
+     "Narra con detalle hechos reales y verificados",
+     "Da el dato principal en una sola línea",
+     "Recoge la opinión de quien la escribe, sin fuentes",
+     "Inventa escenas para que resulte emocionante"
+    ],
+    "a": 0,
+    "e": "La crónica cuenta cómo pasaron las cosas, pero con hechos comprobados. Si inventa u opina sin fuentes, deja de ser memoria confiable."
+   }
+  },
+  {
+   "id": "3-espanol-02",
+   "materia": "Español",
+   "titulo": "Informar, interpretar u opinar",
+   "libro": "Lenguajes",
+   "pagina": 16,
+   "explicacion": "Los textos periodísticos se agrupan según cuánto se nota la mirada de quien escribe. En los informativos, como la noticia, solo van los hechos y no aparece la opinión. En los de opinión, como el artículo o la columna, el autor defiende lo que piensa. En medio están los interpretativos: parten de hechos reales, pero los explican, los ordenan y les dan contexto.\n\nLa crónica y la entrevista entran en ese grupo intermedio. En la entrevista manda el quién: puede buscar datos de un hecho (informativa), el punto de vista de alguien que sabe del tema (de opinión) o contar cómo es una persona (de perfil).\n\nReconocer el tipo de texto te ayuda a no confundir un dato con un juicio.",
+   "ejemplo": "Tema: cierra el cine del pueblo. Informativo: “El cine cerró ayer tras 50 años”. De opinión: “Dejarlo morir fue un error de todos”. Interpretativo: una crónica de la última función, con datos de cuántos boletos se vendían antes y cuántos ahora, para entender por qué cerró.",
+   "reto": {
+    "q": "Una periodista entrevista a una bombera para mostrar cómo es su vida y por qué eligió ese trabajo. ¿Qué tipo de entrevista es?",
+    "o": [
+     "Informativa",
+     "De perfil",
+     "Editorial",
+     "De opinión"
+    ],
+    "a": 1,
+    "e": "Lo importante es la persona y su historia. Sería informativa si solo buscara datos de un incendio."
+   }
+  },
+  {
+   "id": "3-espanol-03",
+   "materia": "Español",
+   "titulo": "Las partes de una crónica",
+   "libro": "Lenguajes",
+   "pagina": 17,
+   "explicacion": "Una crónica tiene columna vertebral de relato. Empieza con una entrada que engancha: una escena, un sonido, una frase. Sigue el desarrollo, donde los hechos avanzan en orden, casi siempre cronológico, con descripciones del lugar y voces de los testigos. Termina con un cierre que deja una imagen o una reflexión breve.\n\nEl hilo del tiempo se marca con palabras como al amanecer, una hora después, mientras tanto o por fin. Sin ellas, quien lee se pierde.\n\nAntes de escribir, toma notas en el lugar: horas, nombres, olores, frases textuales. Después elige lo que de verdad cuenta algo. La voz de quien escribe puede asomarse, pero no debe cambiar los hechos.",
+   "ejemplo": "Entrada: “A las seis de la mañana, la plaza olía a pan y a cohetes”. Desarrollo: “Media hora después llegó la banda. ‘Llevo 30 años tocando aquí’, dijo don Beto mientras afinaba la tuba”. Cierre: “A medianoche solo quedaba el eco del último bombo”.",
+   "reto": {
+    "q": "¿Qué fragmento funciona mejor como entrada de una crónica sobre un torneo escolar?",
+    "o": [
+     "Se jugaron ocho partidos en total ese día",
+     "Opino que deberían hacerse más torneos así",
+     "Por todo lo anterior, el torneo valió la pena",
+     "El silbato sonó y hasta los vendedores callaron"
+    ],
+    "a": 3,
+    "e": "Abre con una escena que te mete al momento. Lo demás es una conclusión, un dato suelto y una opinión."
+   }
+  },
+  {
+   "id": "3-espanol-04",
+   "materia": "Español",
+   "titulo": "El diálogo intercultural",
+   "libro": "Lenguajes",
+   "pagina": 22,
+   "explicacion": "En un mismo lugar pueden vivir personas de culturas distintas sin tratarse: a eso se le llama multiculturalidad. La interculturalidad va más allá: esas personas conversan, aprenden unas de otras y toman decisiones en igualdad.\n\nUn diálogo intercultural pide tres cosas. Primero, escuchar para entender y no para contestar. Segundo, revisar tus propios prejuicios, o sea, las ideas que ya traías sin conocer a la otra persona. Tercero, reconocer que a veces no hay igualdad: si solo se usa una lengua o solo decide un grupo, el diálogo no es parejo.\n\nNo se trata de estar de acuerdo en todo, sino de que ninguna cultura se trate como superior.",
+   "ejemplo": "Una escuela recibe familias que hablan mixteco. Multicultural: están ahí, pero los avisos salen solo en español. Intercultural: se hacen avisos en las dos lenguas, las familias opinan en la asamblea con apoyo de un intérprete y juntas deciden cómo será la fiesta de fin de curso.",
+   "reto": {
+    "q": "¿Cuál situación muestra interculturalidad y no solo multiculturalidad?",
+    "o": [
+     "En un salón se sientan aparte según su origen",
+     "Un grupo decide y luego le avisa a los demás",
+     "Dos comunidades acuerdan juntas cómo cuidar el río",
+     "En una calle hay restaurantes de cinco países"
+    ],
+    "a": 2,
+    "e": "Hay conversación y decisión compartida. En los otros casos solo coinciden, se separan o decide una parte."
+   }
+  },
+  {
+   "id": "3-espanol-05",
+   "materia": "Español",
+   "titulo": "La comunicación asertiva",
+   "libro": "Lenguajes",
+   "pagina": 25,
+   "explicacion": "Ser asertivo es decir lo que piensas, sientes o necesitas con claridad y con respeto, sin quedarte callado y sin atacar. Hay tres estilos: el pasivo se aguanta y no lo dice; el agresivo lo dice lastimando; el asertivo lo dice cuidando a las dos partes.\n\nUna fórmula que ayuda: describe el hecho sin exagerar, di cómo te afecta usando “yo” y pide algo concreto. Evita “siempre” y “nunca”, porque suenan a acusación.\n\nTambién importa el cómo: tono tranquilo, mirada, turnos para hablar y el registro adecuado, formal con la directora e informal con tus amigos. Y ser asertivo incluye saber decir que no y aceptar un no.",
+   "ejemplo": "Tu equipo no hizo su parte. Pasivo: haces todo y te enojas en silencio. Agresivo: “Son unos flojos, nunca hacen nada”. Asertivo: “Faltan dos secciones y la entrega es mañana. Yo me siento presionada. ¿Pueden mandármelas hoy antes de las siete?”.",
+   "reto": {
+    "q": "Un amigo toma tus audífonos sin permiso. ¿Cuál respuesta es asertiva?",
+    "o": [
+     "Siempre haces lo mismo, contigo nunca se puede confiar en nada",
+     "Me molesta que los tomes sin avisar. Pídemelos antes, por favor",
+     "Muy bien, entonces yo voy a tomar tu mochila sin preguntarte",
+     "No importa, quédatelos. De todos modos casi ni los uso en la casa"
+    ],
+    "a": 1,
+    "e": "Nombra el hecho, dice cómo le afecta y pide algo concreto. Lo demás acusa, se calla o se desquita."
+   }
+  },
+  {
+   "id": "3-espanol-06",
+   "materia": "Español",
+   "titulo": "Armar una antología con muchas voces",
+   "libro": "Lenguajes",
+   "pagina": 28,
+   "explicacion": "Una antología reúne textos escogidos porque comparten algo: un tema, una región, una época o una forma de ver el mundo. Lo que la distingue de un simple montón de textos es el criterio con que se eligieron.\n\nLos pasos son: definir el propósito, buscar textos de voces distintas, seleccionar, ordenar (por tema, por lugar o por fecha) y escribir una introducción que explique por qué están ahí. Cada texto lleva título y autor.\n\nSi tomas algo ya publicado, das la referencia: autor, título, editorial o sitio, y año. Si recoges relatos de personas de tu comunidad, pídeles permiso y pregunta cómo quieren aparecer: con su nombre, con iniciales o de forma anónima.",
+   "ejemplo": "Antología “Lo que se cuenta del agua”. Propósito: reunir cómo ven el agua distintas comunidades. Textos: una leyenda maya, el testimonio de una vecina que acarreaba cubetas, un poema bilingüe y la letra de una canción. Orden: del relato más antiguo al más reciente. Al final, la lista de fuentes.",
+   "reto": {
+    "q": "¿Qué parte de la antología explica con qué criterio se eligieron los textos?",
+    "o": [
+     "La lista de fuentes",
+     "El índice",
+     "La introducción",
+     "La portada"
+    ],
+    "a": 2,
+    "e": "Ahí se cuenta el propósito y por qué se escogieron esos textos. El índice solo dice dónde está cada uno."
+   }
+  },
+  {
+   "id": "3-espanol-07",
+   "materia": "Español",
+   "titulo": "El ensayo y sus partes",
+   "libro": "Lenguajes",
+   "pagina": 31,
+   "explicacion": "El ensayo es un texto en prosa en el que alguien reflexiona sobre un tema desde su punto de vista y da razones. Su nombre viene del siglo XVI, cuando el francés Michel de Montaigne llamó Ensayos a sus escritos. El mexicano Alfonso Reyes lo comparó con un centauro, porque mezcla géneros: tiene algo de literatura y algo de análisis.\n\nSuele llevar tres partes. En la introducción presentas el tema y tu postura, que es la tesis. En el desarrollo la sostienes con argumentos, ejemplos y citas. En la conclusión retomas la idea y dejas algo para seguir pensando.\n\nA diferencia de una monografía, no busca reunir toda la información: busca una mirada propia, bien explicada.",
+   "ejemplo": "Tema: el silencio. Tesis: “Le tenemos miedo al silencio porque nos deja a solas con lo que pensamos”. Desarrollo: cuentas que pones música hasta para lavar los trastes, citas a alguien que estudia el tema y comparas. Conclusión: “Tal vez callar cinco minutos también sea una forma de platicar”.",
+   "reto": {
+    "q": "¿Cuál de estas oraciones puede ser la tesis de un ensayo?",
+    "o": [
+     "Este texto habla sobre pedir ayuda a los demás",
+     "¿Alguna vez has necesitado pedir ayuda?",
+     "La palabra ayuda tiene cinco letras",
+     "Pedir ayuda exige más valor que aguantarse"
+    ],
+    "a": 3,
+    "e": "Es una postura que se puede defender y discutir. Lo demás es un dato, un aviso del tema y una pregunta."
+   }
+  },
+  {
+   "id": "3-espanol-08",
+   "materia": "Español",
+   "titulo": "De una obra literaria a tu propio ensayo",
+   "libro": "Lenguajes",
+   "pagina": 35,
+   "explicacion": "Un cuento o una novela puede ser el punto de partida para escribir sobre ti y sobre las personas en general. No se trata de resumir la obra, sino de usar lo que provocó en ti para pensar algo.\n\nPuedes seguir este camino: lee la obra y anota la escena que no se te quitó de la cabeza. Pregúntate qué tema humano hay detrás: el miedo, la envidia, la esperanza. Busca una o dos lecturas más sobre ese tema. Luego escribe tu tesis y une tres hilos: lo que pasa en el texto, lo que dicen otras fuentes y lo que tú has vivido o visto.\n\nLas citas de la obra van entre comillas y con su autor.",
+   "ejemplo": "Lees un cuento donde un niño esconde una carta por vergüenza. Tema humano: la vergüenza. Tesis: “Ocultar un error lo hace crecer”. En el ensayo citas la escena, agregas lo que leíste sobre esa emoción y cuentas la vez que rompiste un vaso y tardaste una semana en decirlo.",
+   "reto": {
+    "q": "¿Qué hace que un texto sobre un cuento sea ensayo y no resumen?",
+    "o": [
+     "Reflexiona sobre un tema con una postura propia",
+     "Cuenta en orden todo lo que hacen los personajes",
+     "Dice cuántas páginas tiene y quién lo publicó",
+     "Copia los fragmentos más bonitos del cuento"
+    ],
+    "a": 0,
+    "e": "El ensayo usa la obra para pensar y sostener una idea. Contar la historia en orden es resumir."
+   }
+  },
+  {
+   "id": "3-espanol-09",
+   "materia": "Español",
+   "titulo": "Escribir para pedir y ofrecer ayuda",
+   "libro": "Lenguajes",
+   "pagina": 39,
+   "explicacion": "La violencia no es solo golpes. También hay violencia psicológica, como humillar o amenazar; digital, como difundir imágenes sin permiso; económica y sexual. Ninguna es culpa de quien la vive, y contarlo es el primer paso para que pare.\n\nExisten lugares que ayudan: el 911 en una emergencia, la Línea de la Vida 800 911 2000 para apoyo emocional y adicciones, el DIF y las comisiones de derechos humanos, además de una persona adulta de confianza en tu casa o escuela.\n\nEl lenguaje también cuida. Al informar sobre el tema, escribe con datos de fuentes serias, no des nombres ni detalles de las víctimas, evita frases que las culpen y di siempre dónde pedir apoyo.",
+   "ejemplo": "Frase que culpa: “Eso le pasó por contestar los mensajes”. Frase que cuida: “Alguien difundió sus fotos sin permiso. Eso es violencia digital y se puede denunciar. Si te pasa algo parecido, guarda pruebas, no reenvíes las fotos y habla con una persona adulta de confianza”.",
+   "reto": {
+    "q": "Vas a escribir un aviso escolar sobre un caso de violencia. ¿Qué debes incluir?",
+    "o": [
+     "Los rumores que circulan en el salón",
+     "Lo que la víctima hizo mal ese día",
+     "El nombre completo de la víctima",
+     "A dónde acudir para recibir apoyo"
+    ],
+    "a": 3,
+    "e": "Un texto responsable protege la identidad, no culpa y dice dónde pedir ayuda."
+   }
+  },
+  {
+   "id": "3-espanol-10",
+   "materia": "Español",
+   "titulo": "Cartel, tríptico y monografía",
+   "libro": "Lenguajes",
+   "pagina": 42,
+   "explicacion": "El mismo tema se escribe distinto según el formato. El cartel se ve de lejos y en segundos: una imagen fuerte, una frase corta y pocos datos. Busca que la gente reaccione.\n\nEl tríptico es una hoja doblada en tres partes; por los dos lados suma seis caras. Cabe más: portada, explicación por secciones, consejos y datos de contacto. Se lleva y se lee con calma.\n\nLa monografía es un texto extenso que reúne información ordenada de varias fuentes, con introducción, desarrollo por subtemas, conclusión y referencias. Informa a fondo y no usa lemas.\n\nPara elegir, pregúntate quién leerá, dónde y cuánto tiempo tiene.",
+   "ejemplo": "Tema: alto al acoso escolar. Cartel para el patio: “Si lo ves y callas, crece. Habla”. Tríptico para las familias: qué es, señales de alerta, qué hacer en casa y teléfonos. Monografía para la biblioteca: definición, tipos, causas, consecuencias, formas de prevenirlo y fuentes.",
+   "reto": {
+    "q": "Quieres que las familias se lleven a casa consejos breves y teléfonos de apoyo. ¿Qué formato conviene?",
+    "o": [
+     "Un tríptico",
+     "Un ensayo",
+     "Un cartel",
+     "Una monografía"
+    ],
+    "a": 0,
+    "e": "El tríptico se reparte, se guarda y tiene espacio para secciones cortas. El cartel se queda en la pared."
+   }
+  },
+  {
+   "id": "3-espanol-11",
+   "materia": "Español",
+   "titulo": "Las tres etapas de un video",
+   "libro": "Lenguajes",
+   "pagina": 46,
+   "explicacion": "Todo producto audiovisual pasa por tres momentos. En la preproducción se planea: se elige el tema y el público, se escribe el guion, se reparten tareas, se buscan lugares y se hace el calendario. Es la etapa que más problemas evita.\n\nEn la producción, o rodaje, se graba. Casi nunca se hace en el orden de la historia, sino por lugares: todas las escenas de la cocina juntas, aunque una sea el inicio y otra el final. Por eso alguien anota cada toma y cuida la continuidad.\n\nEn la posproducción se arma: se escogen las mejores tomas, se editan, se agregan música, efectos, títulos y créditos.",
+   "ejemplo": "Video de un minuto sobre dormir bien. Preproducción: guion y permiso para grabar en casa de Ana. Producción: el sábado graban las dos escenas de la recámara, aunque una va al principio y otra al final. Posproducción: cortan, ponen voz y agregan los créditos.",
+   "reto": {
+    "q": "El equipo está agregando música y títulos a las escenas ya grabadas. ¿En qué etapa va?",
+    "o": [
+     "Rodaje",
+     "Posproducción",
+     "Producción",
+     "Preproducción"
+    ],
+    "a": 1,
+    "e": "Editar, sonorizar y poner títulos se hace después de grabar. Producción y rodaje son el momento de grabar."
+   }
+  },
+  {
+   "id": "3-espanol-12",
+   "materia": "Español",
+   "titulo": "El guion y el movimiento de cámara",
+   "libro": "Lenguajes",
+   "pagina": 50,
+   "explicacion": "El guion literario cuenta la historia escena por escena. Cada una abre con un encabezado que dice si es interior o exterior, el lugar y el momento del día. Luego van la acción, el nombre del personaje, una acotación entre paréntesis y el diálogo. Solo se escribe lo que se puede ver u oír.\n\nCon él se prepara el guion técnico, que indica cómo se graba: el plano, el sonido y los movimientos de cámara. En el paneo la cámara gira de lado a lado sobre su eje; en el tilt gira hacia arriba o hacia abajo; en el travelling toda la cámara se desplaza.\n\nCada movimiento debe tener una razón: descubrir algo, seguir a alguien o crear tensión.",
+   "ejemplo": "INTERIOR. COCINA. NOCHE. Raúl abre el refrigerador vacío. RAÚL (en voz baja): Otra vez. Guion técnico: paneo de Raúl a la mesa con un solo plato. No se escribe “Raúl está triste porque extraña a su papá”, porque eso no se ve; se muestra con el plato.",
+   "reto": {
+    "q": "La cámara está fija en su lugar y gira de izquierda a derecha para mostrar toda la plaza. ¿Qué movimiento es?",
+    "o": [
+     "Acotación",
+     "Tilt",
+     "Paneo",
+     "Travelling"
+    ],
+    "a": 2,
+    "e": "El paneo gira de lado a lado sin cambiar de lugar. Si toda la cámara avanzara, sería travelling."
+   }
+  },
+  {
+   "id": "3-espanol-13",
+   "materia": "Español",
+   "titulo": "¿Dónde publico mi mensaje?",
+   "libro": "Lenguajes",
+   "pagina": 56,
+   "explicacion": "Un buen mensaje en el lugar equivocado no llega. Para elegir el medio o canal, responde: ¿a quién le hablo?, ¿qué medios usa esa persona?, ¿cuánto dura mi mensaje?, ¿con qué recursos cuento?\n\nUn video corto sirve para llamar la atención de jóvenes con internet. La radio comunitaria llega a quien trabaja y no puede ver una pantalla. Un cartel o el perifoneo funcionan donde falla la señal. Un cortometraje permite contar una historia completa, pero pide proyección y tiempo.\n\nCuando el mensaje busca el bien común y no vender algo, como invitar a vacunarse o a cuidar el agua, se le llama publicidad social. Antes de publicar, cuida los permisos de imagen, sobre todo de menores.",
+   "ejemplo": "Mensaje: tomar agua durante el calor. Para el campo, donde casi no hay señal: anuncio de 20 segundos en la radio local a las seis de la mañana. Para la secundaria: video de 30 segundos y carteles junto a los bebederos. Es la misma idea en canales distintos.",
+   "reto": {
+    "q": "Quieres avisar de una jornada de salud a personas mayores de una comunidad sin internet. ¿Qué canal conviene más?",
+    "o": [
+     "Una página web con fotos",
+     "La radio local y el perifoneo",
+     "Un video en redes sociales",
+     "Un correo electrónico masivo"
+    ],
+    "a": 1,
+    "e": "El canal se elige según el público: sin internet, el sonido por radio o altavoz sí les llega."
+   }
+  },
+  {
+   "id": "3-espanol-14",
+   "materia": "Español",
+   "titulo": "Encuesta y entrevista: preguntar bien",
+   "libro": "Lenguajes",
+   "pagina": 59,
+   "explicacion": "Para escribir sobre ciencia desde tu comunidad primero hay que saber qué pasa y qué piensa la gente. Dos herramientas ayudan. La encuesta hace las mismas preguntas a muchas personas, casi siempre con opciones cerradas, y da números que se pueden comparar. La entrevista conversa a fondo con pocas personas, con preguntas abiertas, y da explicaciones y experiencias.\n\nUna buena pregunta es clara, pide una sola cosa y no empuja la respuesta. Antes de entrevistar, investiga el tema, prepara un guion y pide permiso para grabar. Después transcribe, elige lo importante y distingue entre cita, que son sus palabras entre comillas, y paráfrasis, que es la idea con las tuyas.",
+   "ejemplo": "Tema: el agua del pozo. Pregunta que empuja: “¿Verdad que el agua está horrible?”. Pregunta clara de encuesta: “¿Cómo es el sabor del agua del pozo? Bueno, regular o malo”. Pregunta de entrevista a la encargada: “¿Cómo revisan que el agua sea segura?”.",
+   "reto": {
+    "q": "Quieres saber qué porcentaje de tu escuela separa la basura. ¿Qué herramienta conviene?",
+    "o": [
+     "Una encuesta con opciones cerradas",
+     "Una entrevista a fondo con una maestra",
+     "Una paráfrasis de un libro de ecología",
+     "Una crónica sobre el camión de la basura"
+    ],
+    "a": 0,
+    "e": "Para obtener un porcentaje necesitas la misma pregunta hecha a muchas personas."
+   }
+  },
+  {
+   "id": "3-espanol-15",
+   "materia": "Español",
+   "titulo": "Difundir no es lo mismo que divulgar",
+   "libro": "Lenguajes",
+   "pagina": 65,
+   "explicacion": "Los resultados de la ciencia viajan por dos caminos. La difusión es entre especialistas: artículos y congresos con lenguaje técnico. La divulgación es para todo el público: explica lo mismo con palabras sencillas, ejemplos e imágenes, sin perder la verdad.\n\nPara divulgar bien, parte de algo cotidiano, explica cada término técnico la primera vez que sale, usa comparaciones y di de dónde sacaste los datos. Simplificar no es exagerar: “podría ayudar” no es igual que “cura”.\n\nEn una revista, el artículo se presenta con título, a veces un balazo (frase breve que destaca una idea), sumario, cuerpo con subtítulos, pies de foto y fuentes.",
+   "ejemplo": "Difusión: “Se observó fotosíntesis reducida bajo estrés hídrico”. Divulgación: “Cuando a una planta le falta agua, cierra unos poros diminutos de sus hojas, como quien cierra las ventanas. Así no se seca, pero también fabrica menos alimento”. La idea es la misma; cambia para quién se escribe.",
+   "reto": {
+    "q": "¿Cuál opción es un ejemplo de divulgación científica?",
+    "o": [
+     "Un anuncio que asegura que un té cura todo sin pruebas",
+     "Un artículo para investigadores en una revista académica",
+     "Un folleto que explica a las familias cómo actúa una vacuna",
+     "Una ponencia técnica en un congreso de especialistas"
+    ],
+    "a": 2,
+    "e": "Explica ciencia al público general. La ponencia y el artículo académico son difusión, y el anuncio no es ciencia."
+   }
+  },
+  {
+   "id": "3-espanol-16",
+   "materia": "Español",
+   "titulo": "La ciencia que hay en tu comunidad",
+   "libro": "Lenguajes",
+   "pagina": 69,
+   "explicacion": "No todo el conocimiento nace en un laboratorio. Quien siembra sabe leer las nubes, quien cocina distingue cuándo una masa ya fermentó. Son saberes construidos con observación y experiencia, y muchos se pueden estudiar también con métodos científicos.\n\nPara escoger un tema de divulgación, mira tu entorno: el clima, el agua, la salud, los cultivos, los riesgos. Haz una lista de problemas y elige uno que importe a la gente y del que haya fuentes confiables.\n\nLuego delimítalo. Un tema enorme no se puede explicar bien; hay que precisar qué aspecto, dónde y para quién. Conviértelo en pregunta y tendrás una guía para investigar.",
+   "ejemplo": "Tema enorme: “El agua”. Más preciso: “El agua de lluvia en nuestra colonia”. Pregunta lista: “¿Cómo puede una familia de nuestra colonia juntar y filtrar agua de lluvia para regar?”. Ya sabes qué buscar, a quién preguntar y a quién le va a servir.",
+   "reto": {
+    "q": "¿Cuál tema está mejor delimitado para un artículo escolar?",
+    "o": [
+     "La historia completa de la medicina en todo el mundo",
+     "Todo lo que se sabe sobre las enfermedades",
+     "Los animales, las plantas y el clima del planeta",
+     "Cómo evitar criaderos de mosquitos en los patios de la colonia"
+    ],
+    "a": 3,
+    "e": "Precisa el aspecto y el lugar. Las otras opciones son tan amplias que no se podrían explicar en un artículo."
+   }
+  },
+  {
+   "id": "3-espanol-17",
+   "materia": "Español",
+   "titulo": "Tipos de argumentos",
+   "libro": "Lenguajes",
+   "pagina": 72,
+   "explicacion": "Argumentar es dar razones para que otra persona considere tu postura. No todas las razones funcionan igual. El argumento de datos usa cifras o hechos comprobables. El de autoridad cita a alguien que de verdad sabe del tema. El de ejemplo muestra un caso concreto. El de causa y efecto explica qué provoca qué. El de analogía compara dos situaciones parecidas.\n\nConviene combinar varios y cuidar su calidad: un dato necesita fuente, un ejemplo no prueba que todo sea así, y una persona famosa no es experta solo por ser famosa.\n\nUn texto argumentativo se arma con tesis, argumentos y conclusión.",
+   "ejemplo": "Tesis: la biblioteca debe abrir en la tarde. Datos: “En nuestra encuesta, 7 de cada 10 estudiantes no tienen dónde estudiar”. Causa y efecto: “Si abre, habrá un lugar tranquilo para hacer tarea”. Ejemplo: “En la secundaria vecina ya lo hicieron y se llena”.",
+   "reto": {
+    "q": "“Según una nutrióloga que investiga la alimentación escolar, desayunar ayuda a poner atención”. ¿Qué tipo de argumento es?",
+    "o": [
+     "De analogía",
+     "De causa y efecto, sin fuente",
+     "De autoridad",
+     "De ejemplo"
+    ],
+    "a": 2,
+    "e": "Se apoya en lo que dice una especialista en el tema, y por eso es argumento de autoridad."
+   }
+  },
+  {
+   "id": "3-espanol-18",
+   "materia": "Español",
+   "titulo": "Argumentar a favor de todas las lenguas",
+   "libro": "Lenguajes",
+   "pagina": 74,
+   "explicacion": "En México se reconocen 68 lenguas indígenas, con 364 variantes agrupadas en 11 familias. Desde 2003, la Ley General de Derechos Lingüísticos de los Pueblos Indígenas las reconoce como lenguas nacionales, igual que el español. Todas tienen gramática y sirven para decir cualquier cosa, así que llamarlas “dialectos” para hacerlas menos es un error.\n\nCuando defiendas esta idea, revisa que tus razones no tengan trampas, llamadas falacias. Una es atacar a la persona y no lo que dice. Otra es generalizar a partir de un solo caso. Otra es “así ha sido siempre”.\n\nUn argumento con mirada intercultural escucha también a quienes hablan la lengua, en lugar de hablar por ellos.",
+   "ejemplo": "Alguien dice: “Esa lengua no sirve, conocí a uno que ya no la usa”. Es generalizar por un caso. Respuesta con argumento: “Dejar de usarla suele venir de la discriminación, no de la lengua. En ella se enseñan nombres de plantas y formas de cultivo que quizá no estén en otra”.",
+   "reto": {
+    "q": "“No le hagan caso a su propuesta sobre las lenguas: ni siquiera sabe vestirse”. ¿Qué falla en esa razón?",
+    "o": [
+     "Ataca a la persona y no a la idea",
+     "Usa una analogía muy larga",
+     "Cita a una especialista en lenguas",
+     "Presenta demasiados datos"
+    ],
+    "a": 0,
+    "e": "Cómo se viste alguien no dice nada sobre su propuesta. Es la falacia de atacar a la persona."
+   }
+  },
+  {
+   "id": "3-espanol-19",
+   "materia": "Español",
+   "titulo": "Conectores y contraargumentos",
+   "libro": "Lenguajes",
+   "pagina": 78,
+   "explicacion": "Un ensayo convence más cuando toma en cuenta a quien piensa distinto. El contraargumento es la razón que daría la otra parte; la refutación es tu respuesta. Mencionarlo no te debilita: demuestra que pensaste el tema completo.\n\nPara que las ideas no queden sueltas se usan conectores. Para sumar: además, asimismo. Para oponer: sin embargo, en cambio, aunque. Para dar causa: porque, ya que, debido a. Para consecuencia: por lo tanto, así que. Para cerrar: en conclusión, en resumen.\n\nCada conector promete algo a quien lee. Si escribes “sin embargo”, la idea que sigue tiene que contrastar con la anterior; si no, confunde.",
+   "ejemplo": "“Hay quien piensa que aprender una lengua indígena quita tiempo para el inglés. Sin embargo, una persona puede aprender varias lenguas, y cada una le abre puertas distintas. Por lo tanto, la escuela puede ofrecer las dos”. Contraargumento, refutación y consecuencia, cada una con su conector.",
+   "reto": {
+    "q": "Completa: “Llovió toda la noche; ____, el partido se jugó en la mañana”.",
+    "o": [
+     "en resumen",
+     "sin embargo",
+     "por lo tanto",
+     "ya que"
+    ],
+    "a": 1,
+    "e": "La segunda idea se opone a lo que se esperaba, y sin embargo marca oposición."
+   }
+  },
+  {
+   "id": "3-espanol-20",
+   "materia": "Español",
+   "titulo": "Dar vida a la oscuridad: personificación",
+   "libro": "Múltiples lenguajes",
+   "pagina": 17,
+   "explicacion": "Para explicar cómo empezó algo, muchos relatos convierten a la naturaleza en personaje. La noche puede tener brazos, el viento puede enojarse y el mar puede extrañar a alguien. Ese recurso se llama personificación o prosopopeya: dar rasgos, acciones o sentimientos humanos a lo que no es una persona.\n\nSirve para que lo lejano se sienta cercano y para hablar de emociones sin nombrarlas. En una historieta, la personificación se dibuja: gestos, manos, postura.\n\nNo la confundas con la comparación, que lleva un nexo como “igual que” o “parece”. Al escribir la tuya, piensa qué quiere tu personaje, qué le falta y qué cambia en el mundo cuando lo consigue.",
+   "ejemplo": "Quieres explicar por qué hay neblina. “La neblina es tímida: baja de madrugada, cuando nadie la ve, y abraza las casas despacio. En cuanto el sol pregunta quién anda ahí, sale corriendo al cerro”. Es tímida, abraza y corre: acciones humanas en algo que no es persona.",
+   "reto": {
+    "q": "¿En cuál oración hay personificación?",
+    "o": [
+     "El río parece una serpiente plateada",
+     "El río mide 200 kilómetros de largo",
+     "El río es tan largo como una carretera",
+     "El río susurraba secretos a las piedras"
+    ],
+    "a": 3,
+    "e": "Susurrar secretos es algo que hacen las personas. En dos de las otras hay comparaciones y en una, un dato."
+   }
+  },
+  {
+   "id": "3-espanol-21",
+   "materia": "Español",
+   "titulo": "El diario personal",
+   "libro": "Múltiples lenguajes",
+   "pagina": 38,
+   "explicacion": "Un diario es un registro que alguien escribe para sí, por fechas. Tiene primera persona, tono íntimo y lenguaje libre. Quien escribe cuenta lo que pasó y, sobre todo, cómo lo vivió. Por eso sirve para desahogarse, aclarar ideas y verse con el tiempo.\n\nLa literatura aprovecha esa forma. En un relato contado como diario, sabes solo lo que sabe el personaje ese día, sin conocer qué vendrá después. Eso crea cercanía y suspenso. También hay que leerlo con cuidado: es la versión de una sola persona.\n\nLos cambios se notan al comparar fechas: qué le preocupaba al inicio y qué piensa al final.",
+   "ejemplo": "Lunes 3: “No conozco a nadie. Comí en las escaleras”. Miércoles 5: “Una niña me preguntó qué dibujaba. Dije que nada”. Viernes 7: “Le enseñé el dibujo. Se rio, pero bonito”. Nadie dice “perdí el miedo”, pero al comparar las tres entradas se entiende.",
+   "reto": {
+    "q": "En un cuento escrito como diario, el personaje dice que su vecino es malvado. ¿Qué conviene pensar como lector?",
+    "o": [
+     "Que el vecino también escribe en el diario",
+     "Que es su punto de vista y puede equivocarse",
+     "Que lo dice el autor sobre un vecino real",
+     "Que es un hecho, porque está escrito con fecha"
+    ],
+    "a": 1,
+    "e": "El diario muestra una sola mirada. Quien lee compara pistas antes de creerlo todo."
+   }
+  },
+  {
+   "id": "3-espanol-22",
+   "materia": "Español",
+   "titulo": "El habla de todos los días en la literatura",
+   "libro": "Múltiples lenguajes",
+   "pagina": 64,
+   "explicacion": "¿Se vale escribir una novela con las palabras que usas en el recreo? En México, en la década de 1960, varios autores jóvenes lo hicieron: llenaron sus historias de habla coloquial, música de rock, humor y vida de ciudad. A ese grupo se le conoce como Literatura de la Onda.\n\nEl registro coloquial en la literatura no es descuido, es decisión. Hace creíble a un personaje, muestra su edad, su barrio y su época, y rompe con la idea de que solo lo solemne es literario.\n\nPara analizarlo, pregúntate quién habla así, qué dice eso de él y qué se perdería si hablara como discurso.",
+   "ejemplo": "Versión solemne: “Estimado amigo, tu demora me ha causado disgusto”. Versión coloquial: “No manches, te esperé una hora, ya hasta las palomas me conocían”. Dicen casi lo mismo, pero la segunda te deja oír a una persona joven, con humor, y te muestra que estaba en una plaza.",
+   "reto": {
+    "q": "¿Para qué usaría una autora habla coloquial en los diálogos de un cuento?",
+    "o": [
+     "Para evitar que se note la época",
+     "Para no tener que revisar la ortografía",
+     "Para que sus personajes suenen reales",
+     "Para que el texto sea un documento formal"
+    ],
+    "a": 2,
+    "e": "El habla cotidiana construye al personaje y su mundo. Es una elección de estilo, no un descuido."
+   }
+  },
+  {
+   "id": "3-espanol-23",
+   "materia": "Español",
+   "titulo": "Leer un soneto",
+   "libro": "Múltiples lenguajes",
+   "pagina": 88,
+   "explicacion": "El soneto es un poema de 14 versos repartidos en dos cuartetos y dos tercetos. Sus versos son endecasílabos, o sea, de 11 sílabas métricas, y tienen rima consonante: coinciden vocales y consonantes desde la última vocal acentuada.\n\nPara contar las sílabas usa la sinalefa: si una palabra acaba en vocal y la siguiente empieza con vocal, se juntan en una. Además, si el verso termina en palabra aguda se suma una sílaba, y si es esdrújula se resta una.\n\nEn la Nueva España, Sor Juana Inés de la Cruz fue una maestra de esta forma. Muchos sonetos plantean una idea en los cuartetos y la resuelven en los tercetos.",
+   "ejemplo": "Dos versos de Francisco de Quevedo: “Cerrar podrá mis ojos la postrera / sombra que me llevare el blanco día”. Cuenta el segundo: som-bra-que-me-lle-va-re el-blan-co-dí-a. Son 11, porque “re” y “el” se unen por sinalefa.",
+   "reto": {
+    "q": "¿Cuántas estrofas y versos tiene un soneto?",
+    "o": [
+     "4 estrofas y 14 versos",
+     "2 estrofas y 8 versos",
+     "3 estrofas y 11 versos",
+     "4 estrofas y 16 versos"
+    ],
+    "a": 0,
+    "e": "Dos cuartetos (8 versos) y dos tercetos (6 versos): 4 estrofas y 14 versos. El 11 es el número de sílabas."
+   }
+  },
+  {
+   "id": "3-espanol-24",
+   "materia": "Español",
+   "titulo": "Calaveritas y hojas volantes",
+   "libro": "Múltiples lenguajes",
+   "pagina": 104,
+   "explicacion": "Antes de la radio y la televisión, muchas noticias llegaban a la gente en hojas volantes: papeles baratos con un título llamativo, un grabado y versos fáciles de memorizar. A finales del siglo XIX, el editor Antonio Vanegas Arroyo publicó miles en la Ciudad de México, muchas ilustradas por José Guadalupe Posada.\n\nDe esa tradición popular vienen también las calaveritas literarias, versos con humor en los que la Muerte visita a alguien vivo. Suelen usar versos de 8 sílabas y rima en los pares.\n\nSu gracia está en exagerar un rasgo de la persona sin humillarla. Es crítica con cariño: si lastima, ya no es calaverita.",
+   "ejemplo": "“Llegó la Muerte a la escuela / con su cuaderno en la mano; / quiso copiar la tarea, / mas la sacó don Mariano”. Cada verso tiene 8 sílabas y riman el segundo y el cuarto: mano y Mariano. El rasgo exagerado es lo estricto que es don Mariano.",
+   "reto": {
+    "q": "¿Qué tema trata una calaverita literaria?",
+    "o": [
+     "Un héroe narra sus batallas en un tono muy solemne",
+     "Un reportero da la noticia del día sin usar versos",
+     "Un especialista explica las causas de una enfermedad",
+     "La Muerte se encuentra, con humor, a una persona viva"
+    ],
+    "a": 3,
+    "e": "Es un verso humorístico donde la Muerte visita a alguien vivo y se exagera un rasgo suyo."
+   }
+  },
+  {
+   "id": "3-espanol-25",
+   "materia": "Español",
+   "titulo": "La ironía",
+   "libro": "Múltiples lenguajes",
+   "pagina": 114,
+   "explicacion": "La ironía consiste en dar a entender algo distinto, muchas veces lo contrario, de lo que dicen las palabras. Quien lee la descubre porque el contexto no cuadra. Si alguien ve un cuarto hecho un desastre y dice “qué orden tan admirable”, no está elogiando.\n\nTambién hay ironía de situación: el resultado es el opuesto al que se esperaba, como una estación de bomberos que se incendia. En cuentos de ciencia ficción y de crítica social se usa para que descubras por tu cuenta un error humano.\n\nPara detectarla, compara lo que se dice con lo que se muestra. En mensajes escritos se confunde fácil, porque falta el tono de voz.",
+   "ejemplo": "Un narrador cuenta: “Los humanos, tan sabios, talaron el último árbol para fabricar el letrero que decía: Cuidemos los árboles”. Dice “tan sabios”, pero la acción muestra lo contrario. La ironía está en ese choque, y la crítica se entiende sin que nadie la explique.",
+   "reto": {
+    "q": "¿Cuál es una ironía de situación?",
+    "o": [
+     "Se poncha la llanta de la grúa que iba a ayudarte",
+     "Un músico ensaya mucho y toca muy bien",
+     "Llueve fuerte en plena temporada de lluvias",
+     "Una maestra explica de nuevo un tema difícil"
+    ],
+    "a": 0,
+    "e": "Pasa lo contrario de lo esperado: quien iba a resolver el problema termina con el mismo problema."
+   }
+  }
+ ]
+}

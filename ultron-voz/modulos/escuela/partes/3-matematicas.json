@@ -1,0 +1,408 @@
+{
+ "grado": 3,
+ "slug": "matematicas",
+ "materia": "Matemáticas",
+ "campo": "Saberes y pensamiento científico",
+ "lecciones": [
+  {
+   "id": "3-matematicas-01",
+   "materia": "Matemáticas",
+   "titulo": "Área y volumen de los cuerpos geométricos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 14,
+   "explicacion": "Todo cuerpo geométrico tiene dos medidas que se confunden mucho. El área de su superficie dice cuánto material lo cubre por fuera: es lo que gastarías en papel o pintura. Se mide en unidades cuadradas, como cm².\n\nEl volumen dice cuánto espacio ocupa o cuánto le cabe. Se mide en unidades cúbicas, como cm³. Un litro es lo mismo que 1,000 cm³.\n\nPara el área, calcula cada cara y suma todas. En una caja las caras vienen en pares iguales, así que basta con tres y multiplicas por 2. Para el volumen de una caja multiplicas largo × ancho × alto. Antes de empezar, pregúntate: ¿quiero cubrirlo o llenarlo?",
+   "ejemplo": "Una caja mide 30 cm de largo, 20 de ancho y 10 de alto. Sus tres caras distintas miden 600, 300 y 200 cm². El área total es 2 × (600 + 300 + 200) = 2,200 cm². Su volumen es 30 × 20 × 10 = 6,000 cm³, o sea, 6 litros.",
+   "reto": {
+    "q": "¿Cuánta cartulina se necesita para cubrir por completo un cubo de 5 cm de arista, sin encimar?",
+    "o": [
+     "125 cm²",
+     "100 cm²",
+     "150 cm²",
+     "25 cm²"
+    ],
+    "a": 2,
+    "e": "Cada cara mide 5 × 5 = 25 cm² y el cubo tiene 6 caras: 6 × 25 = 150 cm². El 125 es su volumen."
+   }
+  },
+  {
+   "id": "3-matematicas-02",
+   "materia": "Matemáticas",
+   "titulo": "Triángulos congruentes: iguales en todo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 21,
+   "explicacion": "Dos triángulos son congruentes cuando tienen la misma forma y el mismo tamaño. Si los recortas, uno tapa exacto al otro, aunque tengas que girarlo o voltearlo.\n\nNo hace falta medir los tres lados y los tres ángulos. Basta con cumplir un criterio:\n• LLL: los tres lados iguales.\n• LAL: dos lados iguales y el ángulo que está entre ellos.\n• ALA: dos ángulos iguales y el lado que está entre ellos.\n\nCuidado con dos trampas. Tener los tres ángulos iguales no alcanza, porque uno puede ser una versión grande del otro. Y en LAL el ángulo debe estar justo entre los dos lados que mediste, no en otra esquina.",
+   "ejemplo": "Una reja lleva dos triángulos. Los dos tienen un lado de 40 cm, otro de 60 cm y, entre esos lados, un ángulo de 50°. Por el criterio LAL son congruentes. Entonces el tercer lado mide lo mismo en ambos y puedes cortar las dos piezas con un solo molde.",
+   "reto": {
+    "q": "¿Cuál de estos datos NO asegura que dos triángulos sean congruentes?",
+    "o": [
+     "Que tengan iguales sus tres ángulos",
+     "Dos lados iguales y el ángulo entre ellos igual",
+     "Dos ángulos iguales y el lado entre ellos igual",
+     "Que tengan iguales sus tres lados"
+    ],
+    "a": 0,
+    "e": "Con los tres ángulos iguales tienen la misma forma, pero uno puede ser más grande. Eso es semejanza, no congruencia."
+   }
+  },
+  {
+   "id": "3-matematicas-03",
+   "materia": "Matemáticas",
+   "titulo": "Triángulos semejantes: misma forma, otra escala",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 24,
+   "explicacion": "Dos triángulos son semejantes cuando tienen la misma forma aunque cambie el tamaño. Sus ángulos son iguales y sus lados guardan la misma proporción. A ese número que pasa de uno a otro se le llama razón de semejanza.\n\nHay tres criterios para saberlo:\n• AA: dos ángulos iguales. El tercero sale solo, porque los tres suman 180°.\n• LLL: los tres lados proporcionales.\n• LAL: dos lados proporcionales y el ángulo entre ellos igual.\n\nLa semejanza sirve para medir lo que no alcanzas, como un árbol o un edificio. Comparas las sombras a la misma hora, armas una proporción y despejas. Siempre compara lados que ocupen el mismo lugar en cada triángulo.",
+   "ejemplo": "Una persona de 1.5 m proyecta una sombra de 2 m. A la misma hora, un árbol proyecta una de 8 m. El Sol llega con el mismo ángulo, así que los triángulos son semejantes. La razón es 8 ÷ 2 = 4. El árbol mide 1.5 × 4 = 6 m.",
+   "reto": {
+    "q": "Un triángulo tiene lados de 3, 5 y 6 cm. Otro es semejante y su lado menor mide 12 cm. ¿Cuánto mide su lado mayor?",
+    "o": [
+     "20 cm",
+     "15 cm",
+     "18 cm",
+     "24 cm"
+    ],
+    "a": 3,
+    "e": "La razón es 12 ÷ 3 = 4. El lado mayor es 6 × 4 = 24 cm. El 20 corresponde al lado mediano."
+   }
+  },
+  {
+   "id": "3-matematicas-04",
+   "materia": "Matemáticas",
+   "titulo": "Desarrollos planos: del papel al cuerpo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 30,
+   "explicacion": "Un desarrollo plano es la plantilla de un cuerpo geométrico: todas sus caras abiertas sobre el papel. Al recortarla y doblarla, se arma el cuerpo sin huecos y sin caras encimadas.\n\nUn prisma se abre en dos bases iguales y varios rectángulos. Una pirámide, en una base y varios triángulos que se juntan en la punta.\n\nLos cuerpos redondos tienen su truco. El cilindro se abre en dos círculos y un rectángulo; el largo de ese rectángulo es la circunferencia de la base, 2 × π × r, para que alcance a dar la vuelta. El cono se abre en un círculo y un sector circular, como una rebanada de pizza, cuyo arco mide lo mismo que la orilla de la base.",
+   "ejemplo": "Vas a forrar de papel el costado de una lata de 4 cm de radio y 10 cm de alto. El largo del papel es 2 × 3.14 × 4 = 25.12 cm y su altura es 10 cm. El papel mide 25.12 × 10 = 251.2 cm², sin contar la pestaña para pegar.",
+   "reto": {
+    "q": "Un cilindro tiene 5 cm de radio y 12 cm de altura. En su desarrollo plano, el rectángulo mide 12 cm de alto. ¿Cuánto mide de largo? Usa π = 3.14.",
+    "o": [
+     "10 cm",
+     "31.4 cm",
+     "15.7 cm",
+     "78.5 cm"
+    ],
+    "a": 1,
+    "e": "El largo es la circunferencia de la base: 2 × 3.14 × 5 = 31.4 cm. El 78.5 es el área del círculo."
+   }
+  },
+  {
+   "id": "3-matematicas-05",
+   "materia": "Matemáticas",
+   "titulo": "La fórmula general para ecuaciones cuadráticas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 43,
+   "explicacion": "Una ecuación cuadrática lleva una x². Se acomoda como ax² + bx + c = 0, con a distinta de cero. La fórmula general siempre funciona:\n\nx = (−b ± √(b² − 4ac)) ÷ (2a)\n\nPrimero identifica a, b y c con todo y su signo. Luego calcula lo de adentro de la raíz, b² − 4ac, que se llama discriminante. Ese número te avisa cuántas soluciones reales hay: si es positivo, dos; si es cero, una; si es negativo, ninguna.\n\nDespués separa el ±: haces una cuenta con más y otra con menos. Al final comprueba poniendo cada resultado en la ecuación original. El error más común es perder un signo negativo.",
+   "ejemplo": "Resuelve 2x² + 3x − 2 = 0. Aquí a = 2, b = 3 y c = −2. El discriminante es 9 − 4 × 2 × (−2) = 25 y su raíz es 5. Quedan (−3 + 5) ÷ 4 = 1/2 y (−3 − 5) ÷ 4 = −2. Soluciones: 1/2 y −2.",
+   "reto": {
+    "q": "¿Cuántas soluciones reales tiene x² + 4x + 5 = 0?",
+    "o": [
+     "Dos",
+     "Ninguna",
+     "Más de dos",
+     "Una"
+    ],
+    "a": 1,
+    "e": "El discriminante es 16 − 20 = −4. Como es negativo, no hay soluciones reales."
+   }
+  },
+  {
+   "id": "3-matematicas-06",
+   "materia": "Matemáticas",
+   "titulo": "Resolver cuadráticas factorizando",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 50,
+   "explicacion": "Factorizar es escribir una expresión como multiplicación. Sirve para resolver ecuaciones por una razón sencilla: si dos números multiplicados dan cero, al menos uno de ellos es cero.\n\nPara x² + bx + c = 0 busca dos números que multiplicados den c y sumados den b. Con ellos armas dos paréntesis, igualas cada uno a cero y despejas.\n\nSi no hay término sin x, saca factor común: x² − 6x = 0 se vuelve x(x − 6) = 0, y las soluciones son 0 y 6. No dividas todo entre x, porque perderías la solución 0.\n\nOjo con el signo: del paréntesis (x − 4) sale x = 4, no −4. Si no encuentras los números, usa la fórmula general.",
+   "ejemplo": "Resuelve x² − x − 12 = 0. Buscas dos números que multiplicados den −12 y sumados den −1: son −4 y 3. Queda (x − 4)(x + 3) = 0, así que x = 4 o x = −3. Prueba con 4: 16 − 4 − 12 = 0. Funciona.",
+   "reto": {
+    "q": "¿Cuáles son las soluciones de x² − 5x + 6 = 0?",
+    "o": [
+     "−1 y 6",
+     "−2 y −3",
+     "1 y 6",
+     "2 y 3"
+    ],
+    "a": 3,
+    "e": "−2 y −3 multiplicados dan 6 y sumados dan −5. Queda (x − 2)(x − 3) = 0, y de ahí x = 2 o x = 3."
+   }
+  },
+  {
+   "id": "3-matematicas-07",
+   "materia": "Matemáticas",
+   "titulo": "El teorema de Pitágoras",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 55,
+   "explicacion": "Un triángulo rectángulo tiene un ángulo de 90°. Los lados que forman ese ángulo son los catetos y el de enfrente, el más largo, es la hipotenusa.\n\nEl teorema dice: a² + b² = c², donde c es la hipotenusa. Visto con áreas: si dibujas un cuadrado sobre cada lado, los dos chicos juntos cubren lo mismo que el grande.\n\nSi falta la hipotenusa, sumas los cuadrados y sacas raíz. Si falta un cateto, restas: a² = c² − b². También funciona al revés: si las medidas cumplen la igualdad, el ángulo es recto. Por eso en la construcción se usa una cuerda con medidas 3, 4 y 5 para sacar escuadra. Solo sirve en triángulos rectángulos.",
+   "ejemplo": "Una escalera de 2.5 m se recarga en la pared y su pie queda a 0.7 m de ella. La escalera es la hipotenusa. La altura al cuadrado es 6.25 − 0.49 = 5.76, y √5.76 = 2.4. La escalera llega a 2.4 m de alto.",
+   "reto": {
+    "q": "Un terreno rectangular mide 8 m por 15 m. ¿Cuánto mide el camino recto de una esquina a la opuesta?",
+    "o": [
+     "17 m",
+     "23 m",
+     "11.5 m",
+     "13 m"
+    ],
+    "a": 0,
+    "e": "64 + 225 = 289 y √289 = 17 m. El 23 es caminar por la orilla."
+   }
+  },
+  {
+   "id": "3-matematicas-08",
+   "materia": "Matemáticas",
+   "titulo": "Leer gráficas sin que te engañen",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 63,
+   "explicacion": "Cada gráfica sirve para algo. La de barras compara categorías. La circular muestra las partes de un total. La de línea enseña cómo cambia algo con el tiempo. El histograma agrupa números en intervalos, como edades de 10 a 14.\n\nAntes de opinar, lee el título, los ejes, las unidades, la fuente y de cuándo son los datos.\n\nLuego revisa dónde empieza el eje vertical. Si en una gráfica de barras no arranca en cero, una diferencia chiquita se ve enorme. También desconfía si falta la escala o si no dicen a cuántas personas preguntaron. Para comunicar bien lo que viste, di primero el dato principal con su número y después tu conclusión.",
+   "ejemplo": "Un puesto vendió 44 jugos en mayo y 48 en junio. La gráfica empieza en 40, así que las barras miden 4 y 8: junio se ve del doble. El aumento real es 4 ÷ 44 = 0.09, cerca de 9 %. Sí subió, pero poquito.",
+   "reto": {
+    "q": "Una gráfica de barras empieza en 90 y muestra 95 y 100. La segunda barra se ve del doble. ¿Cuánto aumentó de verdad?",
+    "o": [
+     "Exactamente 100 %",
+     "Exactamente 10 %",
+     "Cerca de 5 %",
+     "Cerca de 50 %"
+    ],
+    "a": 2,
+    "e": "Aumentó 5 sobre 95: 5 ÷ 95 = 0.053, cerca de 5 %. Se ve del doble porque el eje no empieza en cero."
+   }
+  },
+  {
+   "id": "3-matematicas-09",
+   "materia": "Matemáticas",
+   "titulo": "Dos cantidades que cambian juntas",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 68,
+   "explicacion": "Muchas cantidades van amarradas: si una cambia, la otra también. El pago cambia con los kilómetros, el agua del tinaco cambia con los minutos. A eso se le llama covariación.\n\nPuedes mostrar la misma relación de tres formas. La tabla da valores exactos. La gráfica deja ver de un vistazo si sube, baja o se mantiene. La fórmula sirve para calcular cualquier valor.\n\nSi por cada paso igual de x la y cambia siempre lo mismo, la relación es lineal: y = mx + b. La m es lo que cambia y en cada paso y la b es el valor cuando x vale 0. Si los cambios no son iguales, la gráfica es una curva.",
+   "ejemplo": "Un taxi cobra 15 pesos al subir y 8 por kilómetro. La fórmula es y = 8x + 15. En la tabla: 0 km, 15 pesos; 1 km, 23; 2 km, 31; 5 km, 55. En la gráfica sale una recta que empieza en 15 y sube 8 por cada kilómetro.",
+   "reto": {
+    "q": "En una tabla, cuando x vale 0, 1, 2 y 3, la y vale 12, 17, 22 y 27. ¿Qué fórmula le toca?",
+    "o": [
+     "y = 5x",
+     "y = 12x + 5",
+     "y = 17x",
+     "y = 5x + 12"
+    ],
+    "a": 3,
+    "e": "La y sube 5 en cada paso, así que m = 5. Cuando x es 0 vale 12, así que b = 12."
+   }
+  },
+  {
+   "id": "3-matematicas-10",
+   "materia": "Matemáticas",
+   "titulo": "Media, mediana y dispersión para decidir",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 76,
+   "explicacion": "Las medidas de tendencia central resumen los datos en un solo número. La media es el promedio, la mediana es el valor de en medio cuando los ordenas y la moda es el que más se repite.\n\nPero dos grupos con el mismo promedio pueden ser muy diferentes. Para eso están las medidas de dispersión, que dicen qué tan regados están los datos. La más sencilla es el rango: el mayor menos el menor.\n\n¿Cuál usar? Si hay un dato exageradamente grande o chico, la media se deja jalar y conviene la mediana. Si los datos son parecidos, la media funciona bien. Y si buscas algo confiable, elige lo que tenga menos dispersión.",
+   "ejemplo": "Dos rutas a la escuela, en minutos. Ruta A: 19, 20, 20, 21, 20. Ruta B: 10, 30, 20, 12, 28. Las dos promedian 20. El rango de A es 21 − 19 = 2 y el de B es 30 − 10 = 20. Para no llegar tarde conviene la A.",
+   "reto": {
+    "q": "Cinco pagos semanales en un taller: 200, 210, 220, 230 y 1,640 pesos. ¿Qué medida describe mejor un pago típico?",
+    "o": [
+     "La media, 500 pesos",
+     "El rango, 1,440 pesos",
+     "La mediana, 220 pesos",
+     "El valor mayor, 1,640 pesos"
+    ],
+    "a": 2,
+    "e": "El 1,640 jala la media hasta 500, y casi nadie gana eso. La mediana, 220, se parece más a la mayoría."
+   }
+  },
+  {
+   "id": "3-matematicas-11",
+   "materia": "Matemáticas",
+   "titulo": "Eventos dependientes e independientes",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 82,
+   "explicacion": "Cuando pasan dos cosas al azar, conviene preguntarse: ¿lo primero cambia la probabilidad de lo segundo?\n\nSi no la cambia, son eventos independientes. Lanzar una moneda dos veces es el caso clásico: la moneda no tiene memoria. Aunque hayan salido cinco soles seguidos, el siguiente lanzamiento sigue siendo 1 de 2.\n\nSi la cambia, son dependientes. Pasa mucho cuando sacas algo y no lo regresas, porque queda uno menos y cambia el total. Si lo devuelves y revuelves antes de sacar otra vez, vuelven a ser independientes.\n\nLas frases \"sin reemplazo\" o \"sin regresar\" casi siempre avisan que los eventos son dependientes.",
+   "ejemplo": "En una bolsa hay 4 dulces de limón y 6 de fresa. La probabilidad de limón es 4/10. Si sacas uno de limón y te lo comes, quedan 3 de limón entre 9: ahora es 3/9. Cambió, así que son dependientes. Si lo regresaras, seguiría siendo 4/10.",
+   "reto": {
+    "q": "¿En cuál caso los dos eventos son independientes?",
+    "o": [
+     "Repartir dos cartas seguidas de la misma baraja",
+     "Lanzar una moneda y después tirar un dado",
+     "Rifar dos premios quitando el boleto que ya ganó",
+     "Sacar dos calcetines del cajón sin regresar el primero"
+    ],
+    "a": 1,
+    "e": "La moneda no afecta al dado. En los otros casos se quita algo y cambia el total que queda."
+   }
+  },
+  {
+   "id": "3-matematicas-12",
+   "materia": "Matemáticas",
+   "titulo": "La regla de la suma: que pase uno u otro",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 89,
+   "explicacion": "La regla de la suma responde preguntas con la palabra \"o\": ¿qué probabilidad hay de que pase A o B?\n\nPrimero revisa si pueden pasar al mismo tiempo. Si no pueden, son mutuamente excluyentes y solo sumas: P(A o B) = P(A) + P(B). Por ejemplo, en un dado no puede salir 2 y 5 en el mismo tiro.\n\nSi sí pueden pasar juntos, al sumar estarías contando dos veces lo que comparten. Por eso lo restas una vez: P(A o B) = P(A) + P(B) − P(A y B).\n\nPara no equivocarte, haz una lista de resultados o dos círculos que se cruzan. Si tu respuesta pasa de 1, algo se contó doble.",
+   "ejemplo": "En un dado, ¿qué probabilidad hay de sacar par o mayor que 4? Pares: 2, 4 y 6, o sea 3/6. Mayores que 4: 5 y 6, o sea 2/6. El 6 está en los dos: 1/6. Entonces 3/6 + 2/6 − 1/6 = 4/6 = 2/3.",
+   "reto": {
+    "q": "En un grupo de 30, 12 juegan futbol, 10 basquetbol y 4 juegan los dos. Si eliges a alguien al azar, ¿qué probabilidad hay de que juegue futbol o basquetbol?",
+    "o": [
+     "18/30",
+     "4/30",
+     "22/30",
+     "26/30"
+    ],
+    "a": 0,
+    "e": "12 + 10 − 4 = 18 personas. Si no restas las 4 que juegan los dos, las cuentas doble."
+   }
+  },
+  {
+   "id": "3-matematicas-13",
+   "materia": "Matemáticas",
+   "titulo": "La regla del producto: que pasen los dos",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 93,
+   "explicacion": "La regla del producto responde preguntas con la palabra \"y\": ¿qué probabilidad hay de que pase A y también B?\n\nSi los eventos son independientes, multiplicas sus probabilidades: P(A y B) = P(A) × P(B).\n\nSi son dependientes, también multiplicas, pero la segunda probabilidad se calcula suponiendo que la primera ya pasó. Es decir, ajustas lo que queda.\n\nUn diagrama de árbol ayuda mucho: en cada rama escribes la probabilidad de ese paso y multiplicas a lo largo del camino. Como multiplicas fracciones, que pasen las dos cosas nunca es más probable que una sola. Si tu resultado salió mayor, revisa si sumaste por error.",
+   "ejemplo": "Una bolsa tiene 3 canicas rojas y 2 azules. Sacas dos sin regresar. ¿Las dos rojas? La primera: 3/5. Quedan 2 rojas de 4: 2/4. Multiplicas: 3/5 × 2/4 = 6/20 = 3/10. Si regresaras la primera, sería 3/5 × 3/5 = 9/25.",
+   "reto": {
+    "q": "Lanzas una moneda y un dado. ¿Qué probabilidad hay de que caiga sol y salga 6?",
+    "o": [
+     "1/12",
+     "1/8",
+     "2/3",
+     "1/6"
+    ],
+    "a": 0,
+    "e": "Son independientes: 1/2 × 1/6 = 1/12. El 2/3 sale de sumar en vez de multiplicar."
+   }
+  },
+  {
+   "id": "3-matematicas-14",
+   "materia": "Matemáticas",
+   "titulo": "Áreas y volúmenes con letras",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 96,
+   "explicacion": "Cuando no conoces una medida, la escribes con una letra y sigues trabajando. Así una sola expresión sirve para muchos tamaños.\n\nPor ejemplo, si una caja tiene base cuadrada de lado x y altura 5, su volumen es 5x². Si el lado crece, solo cambias el valor de x.\n\nTambién puedes voltear una fórmula para sacar otra medida. A eso se le dice despejar una variable en función de las demás. Del volumen del prisma, V = B × h, donde B es el área de la base, sale h = V ÷ B. La regla es la de siempre: lo que haces de un lado del igual lo haces del otro. Al multiplicar letras iguales, suma los exponentes: x² × x = x³.",
+   "ejemplo": "Un cilindro tiene volumen de 628 cm³ y radio de 5 cm. ¿Qué altura tiene? De V = π × r² × h se despeja h = V ÷ (π × r²). Con π = 3.14 queda 628 ÷ (3.14 × 25) = 628 ÷ 78.5 = 8 cm.",
+   "reto": {
+    "q": "Un prisma tiene base cuadrada de lado x y altura x + 3. ¿Qué expresión da su volumen?",
+    "o": [
+     "x³ + 3",
+     "x³ + 3x²",
+     "3x³",
+     "x² + 3x"
+    ],
+    "a": 1,
+    "e": "El área de la base es x². Al multiplicarla por x + 3 queda x³ + 3x²."
+   }
+  },
+  {
+   "id": "3-matematicas-15",
+   "materia": "Matemáticas",
+   "titulo": "Problemas que se vuelven ecuación cuadrática",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 105,
+   "explicacion": "Muchos problemas de áreas, números y movimiento terminan en una ecuación con x². La clave está en traducir bien.\n\nSigue estos pasos:\n• Elige qué será x y escríbelo.\n• Expresa lo demás con esa misma x.\n• Arma la igualdad con el dato que te dan.\n• Pasa todo de un lado para que quede igual a cero.\n• Resuelve factorizando o con la fórmula general.\n\nAl final revisa si las dos soluciones tienen sentido. Una cuadrática puede darte un resultado negativo que cumple la ecuación, pero no el problema: ningún jardín mide −8 metros. Descarta esa y contesta con unidades. Por último, comprueba tu respuesta con el texto original.",
+   "ejemplo": "Un jardín mide 3 m más de largo que de ancho y su área es de 40 m². Si el ancho es x, el largo es x + 3. Entonces x² + 3x − 40 = 0, que es (x + 8)(x − 5) = 0. Se descarta −8. Mide 5 m por 8 m.",
+   "reto": {
+    "q": "El producto de dos números enteros positivos seguidos es 72. ¿Cuál es el menor?",
+    "o": [
+     "7",
+     "9",
+     "6",
+     "8"
+    ],
+    "a": 3,
+    "e": "x(x + 1) = 72 da x² + x − 72 = 0, o sea (x + 9)(x − 8) = 0. Como es positivo, x = 8, y 8 × 9 = 72."
+   }
+  },
+  {
+   "id": "3-matematicas-16",
+   "materia": "Matemáticas",
+   "titulo": "Seno, coseno y tangente",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 109,
+   "explicacion": "En un triángulo rectángulo, si conoces un ángulo agudo, ya sabes la proporción entre sus lados. Esas proporciones se llaman razones trigonométricas.\n\nPárate en el ángulo y nombra los lados: el opuesto está enfrente, el adyacente está pegado y la hipotenusa es el más largo.\n• seno = opuesto ÷ hipotenusa\n• coseno = adyacente ÷ hipotenusa\n• tangente = opuesto ÷ adyacente\n\nPara resolver un problema, haz un dibujo, marca lo que tienes y lo que buscas, y elige la razón que junte esos dos lados. Luego despeja. Revisa que tu calculadora esté en grados (DEG), porque si no, saldrán números raros.",
+   "ejemplo": "Desde el suelo, a 20 m de un árbol, ves la punta con un ángulo de 30°. Tienes el adyacente y buscas el opuesto: usa tangente. tan 30° = 0.577. La altura es 20 × 0.577 = 11.54 m, más o menos 11.5 m.",
+   "reto": {
+    "q": "Una rampa recta mide 4 m de largo y forma un ángulo de 30° con el piso. Si sen 30° = 0.5, ¿qué altura alcanza?",
+    "o": [
+     "8 m",
+     "3.46 m",
+     "2 m",
+     "2.31 m"
+    ],
+    "a": 2,
+    "e": "La rampa es la hipotenusa y la altura es el opuesto: 4 × 0.5 = 2 m. El 3.46 sale de usar coseno."
+   }
+  },
+  {
+   "id": "3-matematicas-17",
+   "materia": "Matemáticas",
+   "titulo": "Reparto proporcional: a cada quien lo justo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 115,
+   "explicacion": "Repartir proporcionalmente es dar a cada quien según lo que puso, trabajó o necesita, no por partes iguales.\n\nEl camino más claro tiene tres pasos:\n• Suma todas las partes.\n• Divide lo que se va a repartir entre esa suma. Ese es el valor de una parte.\n• Multiplica ese valor por las partes de cada quien.\n\nOtra forma es la regla de tres: si al total de partes le toca toda la cantidad, ¿cuánto le toca a las mías? Se multiplica cruzado y se divide.\n\nPara comprobar, suma lo que le tocó a cada persona: debe dar exactamente el total. Si sobra o falta, revisa la división.",
+   "ejemplo": "Tres amigos ponen 200, 300 y 500 pesos para vender aguas. Ganan 1,500. Juntos pusieron 1,000, así que por cada peso tocan 1,500 ÷ 1,000 = 1.50. Reciben 300, 450 y 750 pesos. Comprobación: 300 + 450 + 750 = 1,500.",
+   "reto": {
+    "q": "Dos hermanas se reparten 360 pesos en razón de 4 a 5, según las horas que trabajaron. ¿Cuánto recibe la que trabajó más?",
+    "o": [
+     "180 pesos",
+     "225 pesos",
+     "200 pesos",
+     "160 pesos"
+    ],
+    "a": 2,
+    "e": "Son 4 + 5 = 9 partes y cada una vale 360 ÷ 9 = 40. A ella le tocan 5 × 40 = 200 pesos."
+   }
+  },
+  {
+   "id": "3-matematicas-18",
+   "materia": "Matemáticas",
+   "titulo": "Girar una figura y formar un cuerpo",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 122,
+   "explicacion": "Imagina una figura plana pegada a un palito. Si haces girar el palito muy rápido, tus ojos ven un cuerpo redondo. A eso se le llama sólido de revolución, y el palito es el eje de giro.\n\nHay tres que debes conocer:\n• Un rectángulo que gira sobre un lado forma un cilindro.\n• Un triángulo rectángulo que gira sobre un cateto forma un cono.\n• Un semicírculo que gira sobre su diámetro forma una esfera.\n\nEl lado que está en el eje se vuelve la altura, y el que sale del eje se vuelve el radio. Por eso importa cuál lado escojas como eje. Los jarrones de barro hechos en torno son sólidos de revolución.",
+   "ejemplo": "Una tarjeta de 4 cm por 10 cm. Si gira sobre el lado de 10, sale un cilindro de radio 4 y altura 10: 3.14 × 16 × 10 = 502.4 cm³. Si gira sobre el de 4, el radio es 10 y la altura 4: 3.14 × 100 × 4 = 1,256 cm³.",
+   "reto": {
+    "q": "Un triángulo rectángulo con catetos de 3 y 7 cm gira sobre el cateto de 7 cm. ¿Qué cuerpo se forma?",
+    "o": [
+     "Una pirámide de base 3 y altura 7",
+     "Un cono de radio 7 y altura 3",
+     "Un cilindro de radio 3 y altura 7",
+     "Un cono de radio 3 y altura 7"
+    ],
+    "a": 3,
+    "e": "El cateto que está en el eje, 7, es la altura. El otro, 3, da la vuelta y es el radio del cono."
+   }
+  },
+  {
+   "id": "3-matematicas-19",
+   "materia": "Matemáticas",
+   "titulo": "Cono, esfera y cilindro: la relación 1, 2, 3",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 126,
+   "explicacion": "Piensa en un cilindro cuya altura es igual a su diámetro. Adentro cabe justo una esfera del mismo radio. También cabe un cono con la misma base y la misma altura.\n\nSus volúmenes guardan una relación muy bonita: por cada parte del cono, la esfera tiene 2 y el cilindro 3. Es decir, el cono es 1/3 del cilindro y la esfera es 2/3. Un cono y una esfera juntos llenan exacto el cilindro.\n\nDe ahí salen las fórmulas:\n• Cilindro: π × r² × h\n• Cono: (π × r² × h) ÷ 3\n• Esfera: (4/3) × π × r³\n\nQue el cono sea la tercera parte vale siempre que tenga la misma base y altura que el cilindro.",
+   "ejemplo": "Con radio de 3 cm y altura de 6 cm. Cilindro: 3.14 × 9 × 6 = 169.56 cm³. Cono: 169.56 ÷ 3 = 56.52 cm³. Esfera de radio 3: (4 ÷ 3) × 3.14 × 27 = 113.04 cm³. Comprueba: 56.52 + 113.04 = 169.56.",
+   "reto": {
+    "q": "Una pelota cabe justo en un bote cilíndrico: toca los lados, el fondo y la tapa. Si el bote tiene 90 cm³, ¿qué volumen tiene la pelota?",
+    "o": [
+     "60 cm³",
+     "30 cm³",
+     "45 cm³",
+     "135 cm³"
+    ],
+    "a": 0,
+    "e": "La esfera es 2/3 del cilindro que la contiene justo: 90 × 2 ÷ 3 = 60 cm³. El 30 sería el cono."
+   }
+  },
+  {
+   "id": "3-matematicas-20",
+   "materia": "Matemáticas",
+   "titulo": "Volumen de prismas, pirámides y cilindros",
+   "libro": "Saberes y pensamiento científico",
+   "pagina": 132,
+   "explicacion": "Prismas y cilindros se calculan con la misma idea: área de la base por altura. Es como apilar muchas capas iguales. Solo cambia la base: rectángulo, triángulo o círculo.\n\nUna pirámide ocupa la tercera parte del prisma con la misma base y altura, así que divides entre 3.\n\nSi el cuerpo es raro, tienes estrategias. Puedes partirlo en piezas conocidas y sumar, o imaginar una pieza grande y restar lo que le falta. Para un objeto irregular, como una piedra, mételo en un recipiente medido con agua: lo que sube el agua es su volumen.\n\nUsa siempre las mismas unidades. Un metro cúbico son 1,000 litros.",
+   "ejemplo": "Un tinaco cilíndrico tiene 0.5 m de radio y 1.2 m de alto. Área de la base: 3.14 × 0.25 = 0.785 m². Volumen: 0.785 × 1.2 = 0.942 m³, que son 942 litros. Si una familia usa 314 litros al día, le dura 942 ÷ 314 = 3 días.",
+   "reto": {
+    "q": "Una casa de campaña es un prisma triangular. Su frente es un triángulo de 6 dm de base y 4 dm de altura, y tiene 10 dm de fondo. ¿Cuál es su volumen?",
+    "o": [
+     "80 dm³",
+     "120 dm³",
+     "40 dm³",
+     "240 dm³"
+    ],
+    "a": 1,
+    "e": "El frente mide 6 × 4 ÷ 2 = 12 dm². Por 10 de fondo da 120 dm³. El 240 olvida dividir entre 2."
+   }
+  }
+ ]
+}
