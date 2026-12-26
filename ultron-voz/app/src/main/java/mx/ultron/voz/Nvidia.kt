@@ -14,7 +14,8 @@ import org.json.JSONObject
 import java.util.concurrent.Executors
 
 /**
- * NVIDIA (nvapi-…): solo código. Lo demás es de Groq → Gemini → Tavily, y si NVIDIA falla, el código también sigue por ahí, sin avisar.
+ * NVIDIA (nvapi-…): en Automático hace el código, y si falla sigue Groq → Gemini, sin avisar. También contesta lo demás cuando los otros no pudieron. Con Nemotron escogido, ver Nemotron.
+ * Aquí se recuerda qué modelo o key acaba de fallar, para no perder tiempo con él en cada pregunta.
  * También guarda la pregunta que nadie pudo contestar y la contesta cuando se puede.
  * La key va cifrada en Llaves, solo viaja a NVIDIA y nunca se enseña completa.
  */
@@ -30,9 +31,10 @@ object Nvidia {
     private val MODELOS = listOf("nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")
     private const val BASE = "https://integrate.api.nvidia.com/v1"
     private val FORMA = Regex("nvapi-[A-Za-z0-9_-]{20,200}")
-    private const val SEGUNDOS = 180
+    private const val SEGUNDOS = 130
 
     @Volatile private var keyMala = false
+    @Volatile private var malaA = 0L            // cuándo se supo: después de un rato se vuelve a probar
     @Volatile private var pausa = 0L            // hasta cuándo se deja descansar
     private class NoPudo(val dicho: String, val mala: Boolean = false, val red: Boolean = false) : Exception(dicho)
 
@@ -47,7 +49,50 @@ object Nvidia {
     fun tapada(k: String) = k.take(6) + "****" + k.takeLast(4)
 
     /** Si acaba de fallar descansa un minuto, siempre que haya otro que haga el código */
-    private fun puede(ctx: Context) = hay && hayInternet(ctx) && ((!keyMala && SystemClock.elapsedRealtime() >= pausa) || !(GroqTurbo.prendido || Gemini.hay))
+    private fun puede(ctx: Context) = hay && hayInternet(ctx) && (!descansaTodo() || sola)
+    private val sola get() = !(GroqTurbo.prendido || Gemini.hay)
+    private fun descansaTodo() = SystemClock.elapsedRealtime().let { it < pausa || keyMala && it - malaA in 0 until MEDIA_HORA }
+
+    // ================= Lo que acaba de fallar =================
+    private const val MEDIA_HORA = 30 * 60_000L
+    private val descanso = java.util.concurrent.ConcurrentHashMap<String, Long>()      // modelo → hasta cuándo se deja descansar
+    private fun vive(m: String) = System.currentTimeMillis() - (muertos[m] ?: 0L) !in 0..HORA
+    private fun despierto(m: String) = SystemClock.elapsedRealtime() >= (descanso[m] ?: 0L)
+
+    /** Con cuáles se intenta ahorita, en orden: el Ultra primero. Vacío = todos acaban de fallar y hay otras keys que contesten. */
+    internal fun turnan(): List<String> {
+        val todos = listOf(Nemotron.MODELO) + MODELOS
+        if (descansaTodo() && !sola) return emptyList()
+        val vivos = todos.filter { vive(it) }
+        return vivos.filter { despierto(it) }.ifEmpty { if (sola) vivos.ifEmpty { todos } else emptyList() }
+    }
+    /** Cómo se lee en Ajustes */
+    private fun corto(m: String) = if (m == Nemotron.MODELO) "Nemotron 3 Ultra" else m.substringAfter('/')
+    internal fun porque(codigo: Int) = when (codigo) {
+        403 -> "tu cuenta de NVIDIA no puede usar ese modelo"
+        402 -> "tu cuenta de NVIDIA no tiene saldo"
+        404, 410 -> "tu cuenta no puede usar ese modelo, o NVIDIA ya lo quitó"
+        429 -> "llegaste al límite de NVIDIA por ahora"
+        in 500..599 -> "NVIDIA está fallando"
+        else -> "NVIDIA no aceptó la pregunta"
+    } + Fallas.error(codigo)
+
+    internal fun sirvio(m: String) { keyMala = false; pausa = 0; descanso.remove(m); muertos.remove(m); Fallas.bien(NOMBRE, corto(m)) }
+    /** Se apunta para Ajustes, y ese modelo descansa: una hora si tu cuenta no lo puede usar, unos minutos si tardó, un minuto si fue otra cosa */
+    internal fun fallo(m: String, dicho: String, codigo: Int, mala: Boolean = false, tardo: Boolean = false) {
+        if (!hayInternet()) return
+        val ya = SystemClock.elapsedRealtime()
+        Fallas.causa(NOMBRE, dicho, if (mala || codigo == 402) "" else corto(m))
+        when {
+            mala -> { keyMala = true; malaA = ya }
+            codigo == 402 -> pausa = ya + 10 * 60_000
+            codigo in listOf(403, 404, 410) -> muertos[m] = System.currentTimeMillis()
+            tardo -> descanso[m] = ya + 5 * 60_000
+            codigo > 0 -> descanso[m] = ya + 60_000
+            "conectar" in dicho -> pausa = ya + 60_000
+        }
+    }
+    private const val NOMBRE = "NVIDIA"
 
     // ================= La key =================
     /** null = guardada */
@@ -56,19 +101,19 @@ object Nvidia {
         if (k.isEmpty()) return "Pega tu key primero."
         if (!k.matches(FORMA)) return MALA
         Llaves.guardar(ID, k)?.let { return it }
-        keyMala = false; pausa = 0
+        keyMala = false; muertos.clear(); olvidarFalla(); Fallas.olvida(NOMBRE)      // con la nueva se prueba todo otra vez
         return null
     }
-    fun borrar() { Llaves.borrar(ID); callar(); Nemotron.callar() }
-    /** Nemotron la acaba de usar: ya se sabe si sirve */
-    internal fun revisada(mala: Boolean) { keyMala = mala }
+    fun borrar() { Llaves.borrar(ID); callar(); Nemotron.callar(); keyMala = false; muertos.clear(); olvidarFalla(); Fallas.olvida(NOMBRE) }
 
     // ================= Nadie pudo: en pausa =================
     private fun sinRed(ctx: Context) = (hay || hayPlatica) && !hayInternet(ctx)
 
     /** Para la pantalla y las pruebas: "" o PAUSADO_SIN_INTERNET */
     val estado: String get() = p().getString("estado", "") ?: ""
+    /** La que estaba en pausa y se está contestando sola. "" en cuanto preguntas otra cosa, o la misma otra vez. */
     private var reanudada = ""
+    private var reanudando = false
     private var enEspera = false
     private var callado = 0
     private var vigilando = false
@@ -93,11 +138,11 @@ object Nvidia {
         encolar(t, conRed)
         if (otra) Historial.agregar("assistant", Fallas.PAUSA, local = true) else Comandos.responder(Fallas.PAUSA)
     }
-    /** Fallaron todos. La pregunta ya está en el chat. La contesta el cerebro del cel; si no hay o no supo: sin internet se guarda, y con internet se dice qué pasó y salen los botones. */
-    fun nadiePudo(ctx: Context, t: String, manda: String, q: Cerebro.Pide) { if (t == reanudada || !Cerebro.local(ctx, t, manda, q, yaEsta = true) { acaba(ctx, t, q) }) acaba(ctx, t, q) }
+    /** Fallaron todos. La pregunta ya está en el chat. La contesta el cerebro del cel; si no hay o no supo: sin internet se guarda, y con internet se dice que no se pudo, sin nombres. */
+    fun nadiePudo(ctx: Context, t: String, manda: String, q: Cerebro.Pide) { Cerebro.yaNoVigiles(); if (t == reanudada || !Cerebro.local(ctx, t, manda, q, yaEsta = true) { acaba(ctx, t, q) }) acaba(ctx, t, q) }
     private fun acaba(ctx: Context, t: String, q: Cerebro.Pide, vez: Int = 0) {
         if (!hayInternet(ctx)) { sinInternet(ctx, t); return }
-        if (vez == 4) { Fallas.di(Fallas.ninguno(q)); return }
+        if (vez == 4) { Fallas.di(Fallas.NINGUNO); return }
         // Android tarda tantito en darse cuenta de que se fue el internet
         val mio = turno
         Historial.pensando = true
@@ -106,7 +151,7 @@ object Nvidia {
     /** Se fue el internet y la pregunta ya está en el chat */
     fun sinInternet(ctx: Context, t: String) { Historial.quitarUltimoSiEsUsuario(); pausar(t, conRed = hayInternet(ctx)) }
     /** Vas a intentarlo otra vez: que no siga descansando */
-    fun olvidarFalla() { pausa = 0 }
+    fun olvidarFalla() { pausa = 0; descanso.clear() }
 
     private fun encolar(t: String, conRed: Boolean = false) {
         val l = cola().filter { it.t != t }; val x = Pendiente(t, System.currentTimeMillis(), if (conRed) System.currentTimeMillis() else 0)
@@ -154,14 +199,16 @@ object Nvidia {
         cola(quedan)
         if (t == PRUEBA_DICHA) { probarConVoz(porProbar(Keys.TODAS)); luego(3000); return }
         reanudada = t
-        GroqTurbo.olvidarFallas(); pausa = 0      // que no sigan descansando
+        GroqTurbo.olvidarFallas(); olvidarFalla()      // que no sigan descansando
         Historial.quitarPausa(t)      // vuelve a salir abajo, ya con su respuesta
-        if (!Entrega.comando(ctx, t)) Cerebro.preguntar(ctx, t)
+        reanudando = true
+        try { if (!Entrega.comando(ctx, t)) Cerebro.preguntar(ctx, t) else reanudada = "" } finally { reanudando = false }
         luego(3000)
     }
 
     // ================= Contestar =================
-    fun callar() { turno++ }
+    @Volatile private var corte: Red.Corte? = null
+    fun callar() { turno++; corte?.cortar(); corte = null; if (!reanudando) reanudada = "" }
 
     // ----- El router: ¿código o lo demás? -----
     private const val LENGUAJE = "(?:python|py|javascript|typescript|js|html|css|kotlin|java|sql|php|bash|react|c\\+\\+)"
@@ -203,6 +250,7 @@ object Nvidia {
         val c = ctx.applicationContext
         val mio = ++turno
         val sigue = { mio == turno }
+        val mia = Red.Corte(); corte = mia
         val explica = (GroqTurbo.prendido || Gemini.hay) && losDos(t)
         val platica = GroqTurbo.loUltimo()
         Historial.agregar("user", t)
@@ -210,31 +258,33 @@ object Nvidia {
         Cerebro.va("NVIDIA")
         hilo.execute {
             var r: String? = null
-            var falla: String? = null
-            var mala = false
-            try { r = pensar(if (explica) SOLO_CODIGO else CODIGO, platica, manda.take(LARGO), sigue) }
+            var falla = false
+            var otro = false      // sus modelos de código no pudieron, pero el Ultra a lo mejor sí: va al final
+            try { r = pensar(if (explica) SOLO_CODIGO else CODIGO, platica, manda.take(LARGO), sigue, mia) }
             catch (e: NoPudo) {
-                falla = e.dicho; mala = e.mala
-                if (e.red) for (i in 1..4) if (hayInternet(c)) Thread.sleep(400)      // Android tarda tantito en darse cuenta de que se fue
+                falla = true; otro = !e.mala && !e.red
+                if (sigue() && (e.mala || e.red)) { Fallas.causa(NOMBRE, e.dicho); if (e.mala) { keyMala = true; malaA = SystemClock.elapsedRealtime() } }
+                if (e.red && sigue()) for (i in 1..4) if (hayInternet(c)) Thread.sleep(400)      // Android tarda tantito en darse cuenta de que se fue
             }
-            catch (e: Exception) { Log.w("ULTRON", "NVIDIA: ${e.javaClass.simpleName}"); falla = "lo que mandó NVIDIA llegó mal" }
+            catch (e: Exception) { Log.w("ULTRON", "NVIDIA: ${e.javaClass.simpleName}"); falla = true }
             val dijo = r
             if (r != null && !explica && Rescate.juzgar(t, r) == Rescate.Que.NO_SABE) r = null
-            if (r != null && explica) r = (if ("```" in r) r else "```\n$r\n```") + "\n\n" + explicar(t, r, sigue)
+            if (r != null && explica) r = (if ("```" in r) r else "```\n$r\n```") + "\n\n" + explicar(t, r, sigue, mia)
             main.post {
                 if (!sigue()) return@post
                 if (r == null && sinRed(c)) { nadiePudo(c, t, manda, q); return@post }      // se fue a media respuesta: no se pierde
-                if (falla != null) { Fallas.causa("NVIDIA", falla!!); keyMala = mala; pausa = SystemClock.elapsedRealtime() + 60_000 }
-                if (r != null) Cerebro.entregar(c, t, r!!) else Cerebro.seguir(c, t, manda, q, dijo)
+                corte = null
+                if (falla && !otro) pausa = maxOf(pausa, SystemClock.elapsedRealtime() + 60_000)
+                if (r != null) Cerebro.entregar(c, t, r!!) else Cerebro.seguir(c, t, manda, q, dijo, conNvidia = otro)
             }
         }
         return true
     }
 
     /** La segunda mitad de "hazme el código y explícame": si nadie puede, el código no se pierde */
-    private fun explicar(t: String, codigo: String, sigue: () -> Boolean): String {
+    private fun explicar(t: String, codigo: String, sigue: () -> Boolean, corte: Red.Corte): String {
         val pide = "El usuario pidió: \"${t.take(2000)}\". Otro ya hizo este código:\n\n${codigo.take(12000)}\n\nEscribe solo la explicación que pidió, clara y en orden. No repitas el código."
-        val r = GroqTurbo.unaVez(EXPLICA, pide) ?: if (sigue() && Gemini.hay) try { Gemini.pensar(EXPLICA, emptyList(), pide, sigue).texto.ifEmpty { null } } catch (_: Gemini.NoPudo) { null } else null
+        val r = GroqTurbo.unaVez(EXPLICA, pide, sigue, corte) ?: if (sigue() && Gemini.hay) try { Gemini.pensar(EXPLICA, emptyList(), pide, sigue, corte = corte, fin = Cerebro.fin).texto.ifEmpty { null } } catch (_: Gemini.NoPudo) { null } else null
         return if (r != null) "Explicación:\n" + Enlaces.limpiar(r) else "La explicación no salió. Di: explícamelo."
     }
 
@@ -279,8 +329,6 @@ object Nvidia {
 
     /** Los preferidos que siguen vivos, y al final otro de chat que tenga. */
     private fun escoger(vivos: List<String>): List<String> {
-        val ya = System.currentTimeMillis()
-        fun vive(m: String) = ya - (muertos[m] ?: 0L) > HORA
         if (vivos.isEmpty()) return MODELOS.filter { vive(it) }
         val sirven = vivos.filter { vive(it) }
         val otro = sirven.firstOrNull { it !in MODELOS && !NO_CHAT.containsMatchIn(it.lowercase()) }
@@ -288,36 +336,38 @@ object Nvidia {
     }
 
     /** Fuera del hilo principal. Prueba los modelos en orden. */
-    private fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean, vuelta: Int = 0, hasta: Long = 0): String {
+    private fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, sigue: () -> Boolean, corte: Red.Corte, vuelta: Int = 0, hasta: Long = 0): String {
         val k = Llaves.de(ID)
         val msgs = JSONArray().put(mensaje("system", sistema))
         for ((yo, el) in platica) msgs.put(mensaje("user", yo)).put(mensaje("assistant", el))
         msgs.put(mensaje("user", pregunta))
-        val fin = if (hasta > 0) hasta else SystemClock.elapsedRealtime() + SEGUNDOS * 1000L
+        val fin = if (hasta > 0) hasta else (SystemClock.elapsedRealtime() + SEGUNDOS * 1000L).let { if (Cerebro.fin > 0) minOf(it, Cerebro.fin) else it }
         var dicho = "la respuesta de NVIDIA llegó vacía"
         var negadas = 0
-        val modelos = escoger(vivos(k))
+        val modelos = escoger(vivos(k)).let { l -> l.filter { despierto(it) }.ifEmpty { if (sola) l else emptyList() } }
         if (modelos.isEmpty()) throw NoPudo("NVIDIA no tiene modelos disponibles")
-        for (m in modelos) {
+        for ((i, m) in modelos.withIndex()) {
+            val suyo = SystemClock.elapsedRealtime() + if (i == 0) 100_000 else 40_000
             // Que piense menos y conteste rápido. Si el modelo no acepta esa opción (400 o 422), va otra vez sin ella.
             for (directo in listOf(true, false)) {
                 if (!sigue()) throw NoPudo("lo cancelaste")
-                val queda = fin - SystemClock.elapsedRealtime()
+                val queda = minOf(fin, suyo) - SystemClock.elapsedRealtime()
                 if (queda < 3000) throw NoPudo("NVIDIA tardó demasiado")
                 val j = JSONObject().put("model", m).put("messages", msgs).put("max_tokens", if (directo) 16_000 else 6000).put("stream", false)
                 j.put("temperature", 0.3)
                 if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false).put("thinking", false))
-                val r = try { Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), minOf(queda, 110_000L).toInt()) }
-                    catch (e: java.net.SocketTimeoutException) { Log.w("ULTRON", "NVIDIA $m tardó"); dicho = "NVIDIA tardó demasiado"; break }
-                    catch (e: Exception) { Log.w("ULTRON", "NVIDIA sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no me pude conectar con NVIDIA", red = true) }      // sin el mensaje: podría traer la key
+                val r = try { Cerebro.conTope(queda, sigue, corte) { Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), queda.toInt(), it) } }
+                    catch (e: java.net.SocketTimeoutException) { Log.w("ULTRON", "NVIDIA $m tardó"); dicho = "NVIDIA tardó demasiado"; fallo(m, "tardó demasiado", 0, tardo = true); break }
+                    catch (e: Exception) { if (!sigue()) throw NoPudo("lo cancelaste"); Log.w("ULTRON", "NVIDIA sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no me pude conectar con NVIDIA", red = true) }      // sin el mensaje: podría traer la key
                 if (r.codigo in 200..299) {
                     val o = try { JSONObject(r.cuerpo).getJSONArray("choices").getJSONObject(0) } catch (_: Exception) { null }
                     val t = o?.optJSONObject("message")?.let { if (it.isNull("content")) "" else it.optString("content") }.orEmpty().replace(Regex("(?s)<think>.*?(</think>|$)"), "").trim()
                     if (t.isNotEmpty()) {
+                        sirvio(m)
                         if (o?.optString("finish_reason") != "length" || vuelta >= 2) return t
                         // Se cortó a medio código: que lo acabe, para entregarlo completo
                         val resto = try {
-                            pensar(sistema, platica + listOf(pregunta to t), "Sigue exactamente donde te quedaste, desde el siguiente carácter. Solo lo que falta del código, sin repetir nada y sin explicar.", sigue, vuelta + 1, fin)
+                            pensar(sistema, platica + listOf(pregunta to t), "Sigue exactamente donde te quedaste, desde el siguiente carácter. Solo lo que falta del código, sin repetir nada y sin explicar.", sigue, corte, vuelta + 1, fin)
                         } catch (_: NoPudo) { return t }
                         return t + "\n" + resto.replace(Regex("^```[\\w+#.-]*[ \\t]*\\n"), "")
                     }
@@ -327,10 +377,11 @@ object Nvidia {
                 Log.w("ULTRON", "NVIDIA $m error ${r.codigo}")
                 if (directo && (r.codigo == 400 || r.codigo == 422)) continue
                 if (r.codigo == 401 || (r.codigo == 403 && "Authorization failed" in r.cuerpo)) throw NoPudo(Fallas.mala("NVIDIA", r.codigo), mala = true)
-                if (r.codigo == 404 || r.codigo == 410) { muertos[m] = System.currentTimeMillis(); p().edit().putLong("hora_$ID", 0).apply() }
+                fallo(m, porque(r.codigo), r.codigo)
+                if (r.codigo == 404 || r.codigo == 410) p().edit().putLong("hora_$ID", 0).apply()
                 if (r.codigo == 403) negadas++
-                if (r.codigo == 402) throw NoPudo("tu cuenta de NVIDIA no tiene saldo (error 402)")
-                dicho = if (r.codigo == 429) "llegaste al límite de NVIDIA por ahora (error 429)" else "NVIDIA está fallando (error ${r.codigo})"
+                if (r.codigo == 402) throw NoPudo("tu cuenta de NVIDIA no tiene saldo (error 402)", red = true)
+                dicho = porque(r.codigo)
                 break
             }
         }
@@ -349,7 +400,8 @@ object Nvidia {
         val k = Llaves.de(ID)
         var falla = "cambió sus modelos"
         val ultra = Cerebro.elegido == Cerebro.Quien.NEMOTRON
-        for (m in if (ultra) listOf(Nemotron.MODELO) else MODELOS) {
+        var sinUltra = ""      // con tu cuenta el Ultra no jala: a ver los otros
+        for (m in if (ultra) listOf(Nemotron.MODELO) + MODELOS else MODELOS) {
             val j = JSONObject().put("model", m).put("messages", JSONArray().put(mensaje("user", "ping"))).put("max_tokens", 16)
             fun va() = Red.postRapido("$BASE/chat/completions", mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), if (ultra) 60_000 else 20_000)      // el Ultra es grande: a veces tarda en arrancar
             // 400 con la key ya aceptada: 16 fue muy poco para un modelo que siempre piensa. Va otra vez con más.
@@ -357,15 +409,16 @@ object Nvidia {
                 catch (e: Exception) { Log.w("ULTRON", "NVIDIA prueba: ${e.javaClass.simpleName}"); return if (ultra && e is java.net.SocketTimeoutException && hayInternet()) TARDO else EN_PAUSA }      // no es error de la key
             Log.i("ULTRON", "NVIDIA prueba $m ${r.codigo}")
             when (r.codigo) {
-                in 200..299 -> { keyMala = false; pausa = 0; return if (ultra) "✅ NVIDIA conectada: Nemotron ya contesta" else "✅ NVIDIA conectada para código" }
-                404, 410 -> muertos[m] = System.currentTimeMillis()      // ese modelo ya no existe: el que sigue
-                403 if ultra && !Nemotron.esMala(403, r.cuerpo) -> return "Tu cuenta de NVIDIA no puede usar Nemotron (error 403). Tu key sigue guardada."
-                401, 403 -> { keyMala = true; return MALA }
+                in 200..299 -> { sirvio(m); return if (sinUltra.isNotEmpty()) "✅ NVIDIA conectada. $sinUltra Contesta otro modelo de NVIDIA." else if (ultra) "✅ NVIDIA conectada: Nemotron ya contesta" else "✅ NVIDIA conectada para código" }
+                404, 410 -> { fallo(m, porque(r.codigo), r.codigo); if (m == Nemotron.MODELO) sinUltra = "Tu cuenta no puede usar Nemotron 3 Ultra (error ${r.codigo})." }      // el que sigue
+                403 if ultra && !Nemotron.esMala(403, r.cuerpo) -> { fallo(m, porque(403), 403); if (m == Nemotron.MODELO) sinUltra = "Tu cuenta no puede usar Nemotron 3 Ultra (error 403)." }
+                401, 403 -> { fallo(m, "tu key de NVIDIA no sirve (error ${r.codigo})", r.codigo, mala = true); return MALA }
                 402 -> return "Tu cuenta de NVIDIA no tiene saldo (error 402). Tu key sigue guardada."
                 429 -> return "Llegaste al límite de NVIDIA por ahora (error 429). Tu key sigue guardada: prueba otra vez en un rato."
                 else -> falla = "está fallando (error ${r.codigo})"      // no es la key: el que sigue
             }
         }
+        if (sinUltra.isNotEmpty()) return "$sinUltra Los otros modelos de NVIDIA tampoco contestaron. Tu key sigue guardada."
         return "NVIDIA $falla. Tu key sigue guardada: prueba otra vez en un rato."
     }
 

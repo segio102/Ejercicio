@@ -52,7 +52,7 @@ object Keys {
         val k = texto.trim()
         if (u.nombre != "NVIDIA" && k.startsWith("nvapi-")) return "Esa es la key de NVIDIA, no la de ${u.nombre}."
         if (u.nombre == "Fish Audio") Llaves.deOtro(k, u.nombre)?.let { return it }
-        return u.guardar(k)
+        return u.guardar(k).also { if (it == null) Fallas.olvida(u.nombre) }
     }
 
     /** Donde se teclea una key: no sale en capturas, el teclado no la aprende y Android no guarda copia de lo que escribes */
@@ -73,12 +73,12 @@ object Keys {
                 b.contentDescription = "Cerebro ${q.nombre}" + if (q == va) ", puesto" else ""
                 b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (q == va) "#FF1A1A" else "#330000"))
             }
-            val falta = Cerebro.faltaDe(va).let { if (it.isNotEmpty() && Cerebro.esperaNemotron) Cerebro.PARA_NEMOTRON + (if (Nvidia.hayPlatica) " Mientras, contestan tus otras keys." else "") else it }
+            val falta = Cerebro.faltaDe(va).let { if (it.isNotEmpty() && (GroqTurbo.prendido || Gemini.hay || Nvidia.hay)) "$it Mientras, contestan tus otras keys." else it }
             dice.setTextColor(Color.parseColor(if (falta.isEmpty()) "#BBBBBB" else "#FFB74D"))
             dice.text = falta.ifEmpty { when (va) {
                 Cerebro.Quien.AUTO -> "Escojo solo, según lo que pidas y las keys que tengas."
                 Cerebro.Quien.GEMINI -> "Gemini contesta primero. Si no puede, siguen tus otras keys."
-                Cerebro.Quien.NEMOTRON -> "Es el principal. Contesta Nemotron 3 Ultra de NVIDIA. Si falla, te digo por qué. Solo lee texto: las fotos las ve Gemini." +
+                Cerebro.Quien.NEMOTRON -> "Es el principal. Contesta Nemotron 3 Ultra de NVIDIA. Si no puede, sigue otro solo, sin avisarte. Solo lee texto: las fotos las ve Gemini." +
                     if (Plan.pro) "" else " La key de NVIDIA no da PRO: sigues en GRATIS."
             } }
         }
@@ -115,12 +115,13 @@ object Keys {
             var dice = ""
             fun pintar(nota: String = "") {
                 dice = nota
-                estado.text = "${u.titulo}: " + (if (u.de().isEmpty()) "✗ sin key" else "✓ con key") + nota.ifEmpty { Plan.estado(u.nombre) }.let { if (it.isEmpty()) "" else "\n$it" }
+                estado.text = "${u.titulo}: " + (if (u.de().isEmpty()) "✗ sin key" else "✓ con key") + nota.ifEmpty { Plan.estado(u.nombre) }.let { if (it.isEmpty()) "" else "\n$it" } +
+                    (if (u.de().isEmpty()) "" else Fallas.ultima(u.nombre).let { if (it.isEmpty()) "" else "\n$it" })      // la causa de verdad, para diagnosticar: solo se ve aquí
                 pintaCerebro()
                 if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
             }
             pon(estado, 0, 18); pon(campo, 0, 0)
-            boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); pintar()
+            boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); Fallas.olvida(u.nombre); pintar()
                 if (era == Plan.pro) aviso("Key de ${u.nombre} borrada" + if (Plan.daPro(u.nombre) && Plan.porKey) ". Sigues en PRO con tu key de ${Plan.conCuales}" else "") }      // si volviste a GRATIS, eso ya lo dice Plan
             pintar()
             // Se revisó sola, o cambió la otra. Un aviso de lo que acabas de pegar no se quita.

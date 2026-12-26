@@ -1,12 +1,13 @@
 package mx.ultron.voz
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import java.util.concurrent.Executors
 
 /**
  * "AMPLIAR EXPLICACIÓN" de Modo Escuela: la lección ya viene en la app; esto la explica con más calma, con el cerebro que escogiste en Ajustes.
- * Automático: Groq → Gemini → el del cel. Con Nemotron, solo él: si falla, se dice por qué. Cuenta como una pregunta de tu plan. No sale en el chat.
+ * El que escogiste va primero (Automático: Groq); si falla, siguen las otras keys en silencio y al final el del cel. Cuenta como una pregunta de tu plan. No sale en el chat.
  */
 object EscuelaAmplia {
     private const val SIN_KEY = Fallas.SIN_KEYS
@@ -25,11 +26,10 @@ object EscuelaAmplia {
 
     /** "" = se puede. Si no, qué falta. Desde cualquier hilo. */
     fun puede(ctx: Context): String {
-        val local = Cerebro.elegido != Cerebro.Quien.NEMOTRON && EscuelaRespaldo.hayLocal(ctx)
+        val local = EscuelaRespaldo.hayLocal(ctx)
         return when {
-            !hayInternet(ctx) -> if (EscuelaRespaldo.hayLocal(ctx)) "" else SIN_RED
-            Cerebro.elegido == Cerebro.Quien.NEMOTRON && !Nvidia.hay -> Cerebro.falta("NVIDIA")
-            !Cerebro.conNemotron && !GroqTurbo.prendido && !Gemini.hay -> if (local) "" else SIN_KEY
+            !hayInternet(ctx) -> if (local) "" else SIN_RED
+            !Nvidia.hay && !GroqTurbo.prendido && !Gemini.hay -> if (local) "" else SIN_KEY
             Plan.sinPreguntas -> if (local) "" else Plan.yaNoHay()
             else -> ""
         }
@@ -47,16 +47,14 @@ object EscuelaAmplia {
         espera = listo
         hilo.execute {
             var r: Pair<String, Boolean>? = null
-            var aviso = NO_PUDO
             try { r = pensar(c, Llaves.tapar(texto).take(6000), { mio == turno }, mia) }
-            catch (e: Nemotron.NoPudo) { aviso = e.aviso }
             catch (e: Throwable) { Log.w("ULTRON", "Ampliar: ${e.javaClass.simpleName}") }
             Skills.main.post {
                 if (mio != turno) return@post
                 corte = null
                 val f = espera; espera = null
                 val t = r?.first?.let { Enlaces.limpiar(it) }?.trim().orEmpty()
-                if (t.isEmpty()) f?.invoke(null, if (!hayInternet(c)) SIN_RED else aviso)
+                if (t.isEmpty()) f?.invoke(null, if (!hayInternet(c)) SIN_RED else Fallas.NINGUNO)
                 else { if (!r!!.second) Plan.contesto(); f?.invoke(t, null) }
             }
         }
@@ -74,10 +72,13 @@ object EscuelaAmplia {
     /** (respuesta, si la hizo el del cel). null = nadie pudo. */
     private fun pensar(c: Context, t: String, sigue: () -> Boolean, corte: Red.Corte): Pair<String, Boolean>? {
         if (hayInternet(c) && !Plan.sinPreguntas) {
-            if (Cerebro.elegido == Cerebro.Quien.NEMOTRON) return bueno(Nemotron.pensar(SISTEMA, emptyList(), t, false, sigue, corte)).let { if (it == null) null else it to false }
-            val groq = { if (sigue()) bueno(GroqTurbo.unaVez(SISTEMA, t)) else null }
-            val gemini = { if (sigue() && Gemini.hay) try { Gemini.pensar(SISTEMA, emptyList(), t, sigue, 3000, corte = corte).let { if (it.negado) null else bueno(it.texto) } } catch (_: Gemini.NoPudo) { null } else null }
-            val r = if (Cerebro.conGemini) gemini() ?: groq() else groq() ?: gemini()
+            val fin = SystemClock.elapsedRealtime() + 70_000
+            val queda = { sigue() && fin - SystemClock.elapsedRealtime() > 2000 }
+            val nvidia = { if (queda() && Nvidia.hay) try { bueno(Nemotron.pensar(SISTEMA, emptyList(), t, false, sigue, corte, fin)) } catch (_: Nemotron.NoPudo) { null } else null }
+            val groq = { if (queda()) bueno(GroqTurbo.unaVez(SISTEMA, t, sigue, corte)) else null }
+            val gemini = { if (queda() && Gemini.hay) try { Gemini.pensar(SISTEMA, emptyList(), t, sigue, 3000, corte = corte, fin = fin).let { if (it.negado) null else bueno(it.texto) } } catch (_: Gemini.NoPudo) { null } else null }
+            val r = if (Cerebro.conNemotron) nvidia() ?: groq() ?: gemini() else if (Cerebro.conGemini) gemini() ?: groq() ?: nvidia() else groq() ?: gemini() ?: nvidia()
+            if (!sigue()) return null
             if (r != null) return r to false
         }
         return EscuelaRespaldo.local(c, SISTEMA, t, sigue, 600)?.let { it to true }

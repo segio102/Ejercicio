@@ -32,7 +32,7 @@ object GroqTurbo {
 
     private val hilo = Executors.newCachedThreadPool()       // una pregunta nueva no espera a la anterior
     private val main = Handler(Looper.getMainLooper())
-    private var turno = 0                                    // sube con cada pregunta: la respuesta de antes ya no cuenta
+    @Volatile private var turno = 0                                    // sube con cada pregunta: la respuesta de antes ya no cuenta
 
     // ================= La key, cifrada =================
     private const val ARCHIVO = "ultron_groq"
@@ -60,7 +60,7 @@ object GroqTurbo {
             if (!Llaves.poner(Llaves.caja(ARCHIVO, limpia = true), "key", k)) return "El celular no permitió guardarla cifrada. No se guardó."
             leida = k
         }
-        olvidarFallas(); olvidarModelos()
+        olvidarFallas(); olvidarModelos(); Fallas.olvida("Groq")
         Plan.groqPuesta()      // con ella también hay PRO gratis: se revisa sola
         return null
     }
@@ -73,7 +73,7 @@ object GroqTurbo {
             (vacia || !Llaves.existe(ARCHIVO)).also { if (it) leida = "" }
         }
         if (!bien) { main.post { android.widget.Toast.makeText(Ajustes.ctx, "El celular no dejó borrar la key. Intenta otra vez.", android.widget.Toast.LENGTH_LONG).show() }; return }
-        Cerebro.callar(); olvidarPlatica(); olvidarFallas(); olvidarModelos()
+        Cerebro.callar(); olvidarPlatica(); olvidarFallas(); olvidarModelos(); Fallas.olvida("Groq")
         Plan.groqQuitada()
     }
 
@@ -84,7 +84,11 @@ object GroqTurbo {
     @Volatile private var numero = 0
     /** Por qué no contestó */
     val porque get() = (ultimaFalla ?: if (keyMala) Motivo.KEY_MALA else Motivo.OTRO).let { it.dicho + if (it == Motivo.OTRO) Fallas.error(numero) else "" }
-    @Volatile private var keyMala = false
+    /** Cuándo se supo que la key no sirve, o 0. Después de media hora se vuelve a probar; al cambiarla, luego luego. */
+    @Volatile private var malaA = 0L
+    private var keyMala: Boolean
+        get() = malaA > 0 && SystemClock.elapsedRealtime() - malaA in 0 until 30 * 60_000L
+        set(v) { malaA = if (v) SystemClock.elapsedRealtime().coerceAtLeast(1) else 0 }
     val conKeyMala get() = prendido && keyMala
 
     private fun descansa(modelo: String) = SystemClock.elapsedRealtime() < (pausa[modelo] ?: 0L)
@@ -165,16 +169,17 @@ object GroqTurbo {
     fun olvidarPlatica() = platica.clear()
 
     /** Deja de esperar lo que esté pensando */
-    fun callar() { turno++ }
+    fun callar() { turno++; corte?.cortar(); corte = null }
+    @Volatile private var corte: Red.Corte? = null
 
     /** Contesta en el hilo principal. null = no pudo, que siga Gemini. Si ya preguntaste otra cosa, no llama a nadie.
-     *  [codigo] = lo que lee si le toca hacer código, porque NVIDIA no está o falló. */
-    fun preguntar(texto: String, codigo: String? = null, listo: (String?) -> Unit) {
+     *  [codigo] = lo que lee si le toca hacer código, porque NVIDIA no está o falló. [hasta] = cuándo se acaba el tiempo de toda la cadena. */
+    fun preguntar(texto: String, codigo: String? = null, hasta: Long = 0, listo: (String?) -> Unit) {
         val msgs = JSONArray().put(mensaje("system", if (codigo != null) Nvidia.CODIGO else Persona.reglas()))
         val platica = loUltimo()
         for ((i, x) in platica.withIndex()) msgs.put(mensaje("user", x.first)).put(mensaje("assistant", x.second.take(if (codigo != null && i == platica.size - 1) 8000 else 1500)))
         msgs.put(mensaje("user", codigo?.take(16_000) ?: texto.take(1200)))
-        pedir(msgs, if (codigo != null) 6000 else AhorroDatos.tope(1200, 900), if (codigo != null) 70 else 20) { r ->
+        pedir(msgs, if (codigo != null) 6000 else AhorroDatos.tope(1200, 900), (if (codigo != null) 70_000L else 20_000L).let { if (hasta > 0) minOf(it, hasta - SystemClock.elapsedRealtime()).coerceAtLeast(1000) else it }) { r ->
             // No supo: así como lo dijo, para que Rescate se la pase a otro
             if (r == null || codigo != null || "```" in r || Rescate.juzgar(texto, r) != Rescate.Que.BIEN) listo(r)
             else listo(Persona.recortar(r, Persona.MAX_LETRAS).ifEmpty { null })
@@ -187,27 +192,30 @@ object GroqTurbo {
     fun loUltimo() = if (Modulos.vivo) platica.toList() else emptyList()
 
     /** Una tarea, fuera del hilo principal y sin esperar turno. null = no pudo. */
-    fun unaVez(sistema: String, texto: String): String? {
+    @JvmOverloads fun unaVez(sistema: String, texto: String, sigue: () -> Boolean = { true }, corte: Red.Corte? = null): String? {
         if (!prendido || keyMala || todosDescansan()) return null
-        return try { mandar(JSONArray().put(mensaje("system", sistema)).put(mensaje("user", texto)), key, 1500) } catch (e: Falla) { null }
+        val hasta = SystemClock.elapsedRealtime() + 20_000
+        return try { mandar(JSONArray().put(mensaje("system", sistema)).put(mensaje("user", texto)), key, 1500, sigue, corte, hasta) } catch (e: Falla) { null }
     }
 
     /** Tarea suelta (el cuestionario): sin personalidad ni plática */
     fun simple(sistema: String, texto: String, listo: (String?) -> Unit) =
-        pedir(JSONArray().put(mensaje("system", sistema)).put(mensaje("user", texto)), 2500, 40, listo)
+        pedir(JSONArray().put(mensaje("system", sistema)).put(mensaje("user", texto)), 2500, 40_000, listo)
 
     private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)
 
-    private fun pedir(msgs: JSONArray, maxTokens: Int, maxSegundos: Long, listo: (String?) -> Unit) {
+    private fun pedir(msgs: JSONArray, maxTokens: Int, maxMs: Long, listo: (String?) -> Unit) {
         val mio = ++turno
         val k = key
-        var dicho = false
-        fun decir(r: String?) { if (dicho) return; dicho = true; if (mio == turno) listo(r) }
+        val mia = Red.Corte(); corte = mia
+        val hasta = SystemClock.elapsedRealtime() + maxMs
+        val dicho = java.util.concurrent.atomic.AtomicBoolean()
+        fun decir(r: String?) { if (dicho.getAndSet(true)) return; if (mio == turno) listo(r) }
         // Internet a medias: no se queda en "Pensando…", sigue el otro
-        val tarde = Runnable { if (!dicho) { fallo(Motivo.SIN_RED); modelos().forEach { pausar(it.id, 60) }; decir(null) } }
-        main.postDelayed(tarde, maxSegundos * 1000)
+        val tarde = Runnable { if (!dicho.get()) { fallo(Motivo.SIN_RED); modelos().forEach { pausar(it.id, 60) }; decir(null); mia.cortar() } }
+        main.postDelayed(tarde, maxMs + 500)
         hilo.execute {
-            val r = try { mandar(msgs, k, maxTokens) } catch (e: Falla) { null }
+            val r = try { mandar(msgs, k, maxTokens, { mio == turno && !dicho.get() }, mia, hasta) } catch (e: Falla) { null }
             main.post { main.removeCallbacks(tarde); decir(r) }
         }
     }
@@ -350,7 +358,7 @@ object GroqTurbo {
                 catch (e: Exception) { Log.w("ULTRON", "Groq valida: ${e.javaClass.simpleName}"); return null }
             Log.i("ULTRON", "Groq valida ${r.codigo}")
             when {
-                r.codigo in 200..299 || r.codigo == 429 -> { if (key == k) keyMala = false; return true }
+                r.codigo in 200..299 || r.codigo == 429 -> { if (key == k) keyMala = false; if (r.codigo != 429) Fallas.bien("Groq"); return true }
                 r.codigo == 401 -> { if (key == k) { keyMala = true; ultimaFalla = Motivo.KEY_MALA }; return false }
                 noExiste(r) -> quitado(m, k)
                 else -> return null
@@ -358,26 +366,30 @@ object GroqTurbo {
         }
     }
 
-    private fun fallo(m: Motivo): Falla { ultimaFalla = m; return Falla(m) }
+    private fun fallo(m: Motivo): Falla { ultimaFalla = m; Fallas.causa("Groq", porque); return Falla(m) }
 
     /** Fuera del hilo principal. Prueba cada modelo que no esté descansando. */
-    private fun mandar(msgs: JSONArray, k: String, maxTokens: Int): String {
+    private fun mandar(msgs: JSONArray, k: String, maxTokens: Int, sigue: () -> Boolean = { true }, corte: Red.Corte? = null, hasta: Long = 0): String {
         var motivo = ultimaFalla ?: Motivo.OTRO
         alDiaDespues(k)
         val van = HashSet<String>()
         while (true) {
             val m = modelos().firstOrNull { it.id !in van && !descansa(it.id) } ?: break
+            if (!sigue()) throw Falla(motivo)      // lo callaste: no es falla de Groq
             van += m.id
             val json = pedido(m, msgs, Ajustes.temperatura, maxTokens).toString()
-            val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json, if (maxTokens > 2500) 60_000 else 15_000) }
+            val espera = (if (maxTokens > 2500) 60_000L else 15_000L).let { if (hasta > 0) minOf(it, hasta - SystemClock.elapsedRealtime()) else it }
+            if (espera < 1000) throw fallo(motivo)
+            val r = try { Cerebro.conTope(espera, sigue, corte) { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json, espera.toInt(), it) } }
                 catch (e: Exception) {
+                    if (!sigue()) throw Falla(motivo)
                     Log.w("ULTRON", "Groq sin conexión: ${e.javaClass.simpleName}")   // sin el mensaje: podría traer la key
                     modelos().forEach { pausar(it.id, 60) }
                     throw fallo(Motivo.SIN_RED)
                 }
             if (r.codigo in 200..299) {
                 val t = texto(eleccion(r.cuerpo))
-                if (t.isNotEmpty()) { ultimaFalla = null; return t }
+                if (t.isNotEmpty()) { ultimaFalla = null; Fallas.bien("Groq"); return t }
                 Log.w("ULTRON", "Groq ${m.id} contestó vacío")
                 motivo = Motivo.OTRO; numero = 0; pausar(m.id, 60)
                 continue
