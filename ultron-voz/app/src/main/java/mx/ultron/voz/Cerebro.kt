@@ -166,7 +166,7 @@ object Cerebro {
         val conCodigo = "```" in limpio
         if (conCodigo && Entrega.pideArchivo(t)) { Entrega.alContestar(ctx, t, limpio); return }
         Historial.agregar("assistant", if (fuentes.isEmpty()) limpio else "$limpio\n\nFuentes: $fuentes")
-        Rescate.decir(if (conCodigo) "El código está listo. Si lo quieres en archivo, di: dame el archivo." else Persona.recortar(limpio, 700, corta = true))
+        Rescate.decir(if (Platica.activa) Hablado.corto(limpio) else if (conCodigo) "El código está listo. Si lo quieres en archivo, di: dame el archivo." else Persona.recortar(limpio, 700, corta = true))
     }
 
     // ================= El cuestionario =================

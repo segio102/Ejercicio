@@ -20,9 +20,34 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
+        <!-- "Ultron 7.9": la versión que de verdad está instalada (AjustesActivity) -->
+        <TextView
+            android:id="@+id/versionUltron"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="#CCCCCC"
+            android:textSize="16sp" />
+
         <!-- ===== PERFIL: la foto de ULTRON ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERFIL" />
+            <TextView style="@style/Etiqueta" android:labelFor="@+id/miNombre" android:text="¿Cómo te llamas?" />
+            <EditText
+                android:id="@+id/miNombre"
+                style="@style/Caja"
+                android:hint="Escribe tu nombre"
+                android:imeOptions="actionDone"
+                android:inputType="textPersonName|textCapWords"
+                android:maxLength="30" />
+            <TextView
+                android:id="@+id/ejemploNombre"
+                style="@style/Etiqueta"
+                android:layout_marginTop="4dp"
+                android:textColor="#AAAAAA"
+                android:textSize="14sp" />
+            <Button android:id="@+id/btnGuardarNombre" style="@style/BotonSec" android:text="Guardar mi nombre" />
             <mx.ultron.voz.AvatarView
                 android:id="@+id/avatarPerfil"
                 android:layout_width="match_parent"
@@ -233,13 +258,7 @@
                 style="@style/Caja"
                 android:hint="Oye ULTRON"
                 android:inputType="text|textNoSuggestions" />
-            <TextView style="@style/Etiqueta" android:text="Tu nombre (para decir &quot;No eres …&quot;)" />
-            <EditText
-                android:id="@+id/miNombre"
-                style="@style/Caja"
-                android:hint="Sergio"
-                android:inputType="textPersonName" />
-            <Button android:id="@+id/btnGuardarPalabra" style="@style/BotonSec" android:text="Guardar palabra y nombre" />
+            <Button android:id="@+id/btnGuardarPalabra" style="@style/BotonSec" android:text="Guardar palabra" />
             <Switch
                 android:id="@+id/swSoloYo"
                 style="@style/Etiqueta"

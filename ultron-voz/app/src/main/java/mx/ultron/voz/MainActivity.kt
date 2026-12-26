@@ -44,6 +44,8 @@ class MainActivity : Activity() {
     private lateinit var btnCerebro: Button
     private var pensando: TextView? = null
     private val media by lazy { ChatMedia(this) }
+    /** "Hablar con Ultron" */
+    private lateinit var platica: PlaticaVista
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +75,7 @@ class MainActivity : Activity() {
             if (!Galeria.escoger(this, ChatMedia.PEDIR_FOTO)) Toast.makeText(this, "No encontré tu galería.", Toast.LENGTH_SHORT).show()
         }
         entrada.setOnEditorActionListener { _, id, _ -> if (id == EditorInfo.IME_ACTION_SEND) { enviar(); true } else false }
+        platica = PlaticaVista(this) { sr?.cancel(); if (grabando) fin() }      // suelta el 🎤 del chat
         btnMic.setOnClickListener { if (grabando) sr?.stopListening() else escucharChat() }
         findViewById<Button>(R.id.btnAjustes).setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
         abre(R.id.btnNegocio, NegocioActivity::class.java)
@@ -138,6 +141,7 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == PlaticaVista.PEDIR_MIC) platica.permiso(grantResults)
         if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); Entrega.conPermiso(this); return }
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
         btnEscucha.postDelayed({ pintarEstado() }, 400)
@@ -151,6 +155,7 @@ class MainActivity : Activity() {
         media.diseno.seguir()
         Entrega.pantalla = this
         Negocio.asegurar(this)
+        Saludo.alAbrir(Historial.todos().size)
         pintar()
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
@@ -210,6 +215,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         Sistema.appVisible = false
+        Platica.alSalir()
+        Saludo.alSalir()
         CerebroLocal.alEscribir = null
         btnCerebro.removeCallbacks(cerebroR)
         entrada.removeCallbacks(anuncioR)
@@ -230,6 +237,7 @@ class MainActivity : Activity() {
     /** Android 12+: "atrás" manda ULTRON al fondo, como antes de la entrada. Así al regresar sigue el chat y la entrada no se repite. */
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onBackPressed() {
+        if (Platica.activa) { Platica.terminar(); return }
         if (Build.VERSION.SDK_INT >= 31 && isTaskRoot) moveTaskToBack(true) else super.onBackPressed()
     }
 
@@ -274,11 +282,12 @@ class MainActivity : Activity() {
         if (!grabando) entrada.hint = pista()
         mensajes.removeAllViews()
         val lista = Historial.todos()
-        if (lista.isEmpty()) burbuja("ULTRON en línea. Escribe o toca el micrófono.", false)
+        val saluda = if (Saludo.ahora.isEmpty() || Ajustes.bloqueado) -1 else Saludo.lugar(lista.size)      // no es un mensaje: no se guarda ni va al cerebro
         val diseno = lista.lastOrNull { it.media.isNotEmpty() && SkillDiseno.esDiseno(it.media) }
         if (diseno == null) media.diseno.soltar()
         var pedido = ""
-        for (m in lista) {
+        for ((i, m) in lista.withIndex()) {
+            if (i == saluda) burbuja(Saludo.ahora, false)
             if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m, m === diseno)); continue }
             if (m.rol == "user") pedido = m.texto
             mensaje(m, pedido)
@@ -292,6 +301,7 @@ class MainActivity : Activity() {
                 setOnClickListener { Voz.decir(m.leer) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
+        if (saluda == lista.size) burbuja(Saludo.ahora, false)
         pensando = if (Historial.pensando) burbuja(CerebroLocal.parcial.ifEmpty { Plan.PENSANDO }, false) else null
         Historial.trabajando?.let { mensajes.addView(media.esperando(it)) }
         scroll.post { scroll.smoothScrollTo(0, mensajes.height) }      // fullScroll le quitaba el foco a lo que escribes
@@ -360,6 +370,7 @@ class MainActivity : Activity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1); return
         }
+        if (!PlaticaVista.hayOido(this)) return
         Voz.parar()
         EscuchaService.instancia?.pausar()
         val rec = sr ?: SpeechRecognizer.createSpeechRecognizer(this).also { sr = it }
@@ -373,7 +384,7 @@ class MainActivity : Activity() {
             override fun onPartialResults(r: Bundle?) {
                 r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { entrada.setText(it) }
             }
-            override fun onError(e: Int) { fin(); if (Oido.fallo(e)) escucharChat() }
+            override fun onError(e: Int) { fin(); if (Oido.fallo(e)) escucharChat() else noOi(e) }
             override fun onResults(r: Bundle?) {
                 val t = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
                 fin()
@@ -387,6 +398,17 @@ class MainActivity : Activity() {
             .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         Oido.preparar(i)
         rec.startListening(i)
+    }
+
+    /** No salió: qué pasó y qué hacer */
+    private fun noOi(e: Int) {
+        if (e == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { PlaticaVista.sinPermiso(this); return }
+        Toast.makeText(this, when (e) {
+            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> Platica.NO_TE_OI
+            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> if (hayInternet(this)) "El reconocedor de voz no tuvo conexión. Inténtalo otra vez." else "Me quedé sin internet. Revisa tu conexión y le seguimos."
+            SpeechRecognizer.ERROR_AUDIO, SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Otra app está usando el micrófono. Ciérrala e inténtalo otra vez."
+            else -> "Tu celular no pudo pasar tu voz a texto. Inténtalo otra vez o escríbeme."
+        }, Toast.LENGTH_LONG).show()
     }
 
     private fun fin() {

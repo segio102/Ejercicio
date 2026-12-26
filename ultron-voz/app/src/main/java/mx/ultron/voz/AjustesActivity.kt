@@ -27,6 +27,7 @@ class AjustesActivity : Activity() {
         super.onCreate(savedInstanceState)
         Ajustes.init(this)
         setContentView(R.layout.activity_ajustes)
+        findViewById<TextView>(R.id.versionUltron).text = "Ultron ${Actualiza.version(this)}"
 
         habla = HablaAjustes(this, findViewById(R.id.cajaHabla), findViewById(R.id.cajaAvisos))
         Jornada.ajustes(this)
@@ -104,6 +105,13 @@ class AjustesActivity : Activity() {
 
         // ===== ANTI-ROBO =====
         perfil = PerfilAjustes(this)
+        val nombre = findViewById<EditText>(R.id.miNombre)
+        nombre.setText(Ajustes.miNombre)
+        pintarNombre()
+        findViewById<Button>(R.id.btnGuardarNombre).setOnClickListener {
+            guardarNombre()
+            Toast.makeText(this, if (Ajustes.miNombre.isEmpty()) "Te saludo sin nombre" else "Listo, ${Ajustes.miNombre}", Toast.LENGTH_SHORT).show()
+        }
         SkillsAjustes(this)
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
@@ -111,12 +119,9 @@ class AjustesActivity : Activity() {
 
         // ===== MI VOZ =====
         val palabra = findViewById<EditText>(R.id.palabraClave)
-        val nombre = findViewById<EditText>(R.id.miNombre)
         if (Ajustes.palabraClave != WakeWord.DEFAULT) palabra.setText(Ajustes.palabraClave)
-        nombre.setText(Ajustes.miNombre)
         findViewById<Button>(R.id.btnGuardarPalabra).setOnClickListener {
             Ajustes.palabraClave = palabra.text.toString().trim().ifEmpty { WakeWord.DEFAULT }
-            Ajustes.miNombre = nombre.text.toString()
             EscuchaService.instancia?.actualizarEscucha()
             Toast.makeText(this, "Ahora dime \"${Ajustes.palabraClave}\"", Toast.LENGTH_SHORT).show()
         }
@@ -156,7 +161,7 @@ class AjustesActivity : Activity() {
         // TV, BOCINAS, ALARMAS e INTERNET se ponen después de PERFIL; las KEYS van hasta arriba
         Hogar.ajustes(this)
         val tarjeta = findViewById<View>(R.id.cajaKeys).parent as View
-        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 1) }
+        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 2) }
     }
 
     override fun onResume() {
@@ -255,11 +260,16 @@ class AjustesActivity : Activity() {
         }.start()
     }
 
+    /** Así te va a saludar en la pantalla principal */
+    private fun pintarNombre() { findViewById<TextView>(R.id.ejemploNombre).text = "Ultron te saluda así: \"" + Saludo.texto(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), Ajustes.miNombre, 0, 0) + "\"" }
+    private fun guardarNombre() { Ajustes.miNombre = findViewById<EditText>(R.id.miNombre).text.toString(); pintarNombre() }
+
     /** Es el mismo permiso que el de APPS PERMITIDAS */
     private fun pintarSpotify() { findViewById<Switch>(R.id.swSpotify).isChecked = UltronAppPermissions.canOpen("spotify") }
 
     override fun onPause() {
         Sistema.appVisible = false
+        guardarNombre()      // lo escribiste y te saliste sin picar Guardar
         super.onPause()
     }
 

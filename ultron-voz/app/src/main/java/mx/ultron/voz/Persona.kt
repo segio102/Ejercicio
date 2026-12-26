@@ -25,7 +25,7 @@ Reglas:
 - Nunca digas que algo es un dato personal o privado. Si pide un archivo o un código, dáselo completo en un bloque con ```.
 - Si no lo sabes, no estás seguro, o cambia con el tiempo (noticias, clima, precios, resultados, estrenos, quién tiene un cargo), contesta solamente ${Rescate.NO_SE}. Nada más esa palabra. Nunca digas "no sé" ni "no tengo esa información".
 - ${Enlaces.REGLA}
-- Aquí solo conversas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.
+- Aquí solo conversas. No puedes pedir, comprar, abrir, mandar ni poner nada, y nunca digas que lo hiciste o que lo vas a hacer.${if (Platica.activa) "\n- ${Platica.REGLA}" else ""}
 Hoy es $hoy."""
     }
 
