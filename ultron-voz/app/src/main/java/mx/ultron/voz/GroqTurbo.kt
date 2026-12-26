@@ -174,7 +174,7 @@ object GroqTurbo {
         val platica = loUltimo()
         for ((i, x) in platica.withIndex()) msgs.put(mensaje("user", x.first)).put(mensaje("assistant", x.second.take(if (codigo != null && i == platica.size - 1) 8000 else 1500)))
         msgs.put(mensaje("user", codigo?.take(16_000) ?: texto.take(1200)))
-        pedir(msgs, if (codigo != null) 6000 else 1200, if (codigo != null) 70 else 20) { r ->
+        pedir(msgs, if (codigo != null) 6000 else AhorroDatos.tope(1200, 900), if (codigo != null) 70 else 20) { r ->
             // No supo: así como lo dijo, para que Rescate se la pase a otro
             if (r == null || codigo != null || "```" in r || Rescate.juzgar(texto, r) != Rescate.Que.BIEN) listo(r)
             else listo(Persona.recortar(r, Persona.MAX_LETRAS).ifEmpty { null })

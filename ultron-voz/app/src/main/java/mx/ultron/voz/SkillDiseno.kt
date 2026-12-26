@@ -193,7 +193,7 @@ object SkillDiseno {
                 if (!sigue()) return@post
                 Historial.trabajando = null
                 when {
-                    falla.isNotEmpty() -> Skills.alCallar { Comandos.responder("No me salió el diseño: ${falla.trimEnd('.')}. Inténtalo otra vez.") }
+                    falla.isNotEmpty() -> Skills.alCallar { Comandos.responder("No me salió el diseño: ${falla.trimEnd('.')}.${if ("Pídelo" in falla) "" else " Inténtalo otra vez."}") }
                     codigo == null -> Skills.alCallar { Comandos.responder(resumen) }
                     else -> entregar(t, codigo, titulo.take(140), resumen.ifEmpty { deCajon(t) })
                 }

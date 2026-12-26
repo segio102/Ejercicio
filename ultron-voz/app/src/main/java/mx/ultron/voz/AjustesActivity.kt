@@ -30,6 +30,7 @@ class AjustesActivity : Activity() {
 
         habla = HablaAjustes(this, findViewById(R.id.cajaHabla), findViewById(R.id.cajaAvisos))
         Jornada.ajustes(this)
+        AhorroDatos.ajustes(this)
 
         // ===== VOZ DE ULTRON (solo Fish) =====
         val estadoVoz = findViewById<TextView>(R.id.estadoVoz)

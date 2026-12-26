@@ -115,7 +115,7 @@ object BajaCerebro {
     /** Borra lo que llevaba */
     @JvmOverloads fun cancelar(ctx: Context, m: Modelo = cual) { if (m == cual) { pausar(); falla = "" }; temporal(ctx, m).delete() }
     /** Al abrir ULTRON: si se estaba bajando y se cortó, le sigue */
-    fun retomar(ctx: Context) { if (Ajustes.cerebroBajando && hilo == null) empezar(ctx, datos = Ajustes.cerebroDatos) }
+    fun retomar(ctx: Context) { AhorroDatos.frenaCerebro(ctx as? android.app.Activity); if (Ajustes.cerebroBajando && hilo == null) empezar(ctx, datos = Ajustes.cerebroDatos) }
 
     internal fun parar() { prendido = false; espera = null; hilo?.interrupt(); val c = conexion; if (c != null) Skills.hilo.execute { try { c.disconnect() } catch (_: Exception) { } } }
 
@@ -248,6 +248,7 @@ class BajaCerebroService : Service() {
             if (Build.VERSION.SDK_INT >= 29) startForeground(ID, aviso(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, aviso())
         } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); stopSelf(); return START_NOT_STICKY }
         if (i?.action == PAUSAR) BajaCerebro.pausar()
+        AhorroDatos.frenaCerebro(null)      // Android lo volvió a abrir con el ahorro prendido y sin tu permiso
         if (!Ajustes.cerebroBajando) { acabar(); return START_NOT_STICKY }
         if (cpu == null) {
             cpu = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ultron:cerebro").apply { setReferenceCounted(false) }

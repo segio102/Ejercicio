@@ -101,6 +101,7 @@ class MainActivity : Activity() {
         pedirPermisos()
         Hogar.principal(this)
         Canva.principal(this)
+        AhorroDatos.principal(this)
         if (Ajustes.esPrueba) letreroPrueba()
     }
 

@@ -65,7 +65,7 @@ object Fallas {
         val l = Historial.todos()
         val i = l.indexOfLast { it === m }
         if (i < 0 || l.drop(i + 1).any { it.rol == "user" }) return emptyList()
-        val s = ArrayList<Pair<String, () -> Unit>>()
+        val s = ArrayList(AhorroDatos.salidas(a, m))
         val p = if (i > 0) l[i - 1].takeIf { it.rol == "user" && it.media.isEmpty() } else null
         if (esFalla(m.texto) && p != null) {
             if (m.texto.startsWith(MODELO)) s += "Cambiar a Nemotron" to { cambiar(a, m, p, Cerebro.Quien.NEMOTRON) }

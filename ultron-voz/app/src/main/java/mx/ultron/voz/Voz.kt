@@ -68,7 +68,7 @@ object Voz {
         val key = Ajustes.keyFish
         val servidor = key.isEmpty() && Servidor.hay
         // No instalaste la voz de Ultron, no hay key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
-        if (!Modulos.voz || (key.isEmpty() && !servidor) || (!esFija(t) && !Plan.hayAudio)) {
+        if (!Modulos.voz || (key.isEmpty() && !servidor) || (servidor && AhorroDatos.on) || (!esFija(t) && !Plan.hayAudio)) {
             sistema(t, g, alTerminar); return
         }
         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
@@ -145,12 +145,15 @@ object Voz {
     private fun carpeta(vozKey: String) = File(Ajustes.ctx.filesDir, "voz_cache/" + sha(vozKey)).apply { mkdirs() }
 
     /** Al cambiar el código de voz de Fish: borra la caché del código anterior (la nueva se genera sola) */
-    fun borrarCacheFish(codigo: String) { carpeta("f:$codigo").deleteRecursively() }
+    fun borrarCacheFish(codigo: String) { carpeta("f:$codigo").deleteRecursively(); carpeta("f64:$codigo").deleteRecursively() }
 
     // ================= Fish =================
     private fun audioFish(texto: String, codigo: String, key: String, fija: Boolean): File {
         if (fija) {
-            val f = File(carpeta("f:$codigo"), sha(texto) + ".mp3")
+            val normal = File(carpeta("f:$codigo"), sha(texto) + ".mp3")
+            if (normal.length() > 100) return normal      // ya está en el cel: no gasta datos
+            // La ligera se guarda aparte: al apagar el ahorro vuelve a sonar la normal
+            val f = if (AhorroDatos.on) File(carpeta("f64:$codigo"), sha(texto) + ".mp3") else normal
             if (f.length() > 100) return f
             val tmp = File(f.path + ".tmp")
             tmp.writeBytes(audio(key, codigo, texto))
@@ -163,7 +166,7 @@ object Voz {
         return f
     }
     /** Con tu key de Fish, o por el servidor de tu plan */
-    private fun audio(key: String, codigo: String, texto: String) = if (key.isEmpty()) Servidor.voz(texto, codigo) else Fish.hablar(key, codigo, texto)
+    private fun audio(key: String, codigo: String, texto: String) = if (key.isEmpty()) Servidor.voz(texto, codigo) else Fish.hablar(key, codigo, texto, AhorroDatos.on)
 
     /** Hilo principal */
     private fun tocarMp3(f: File, g: Int, texto: String, fija: Boolean, alTerminar: (() -> Unit)?) {

@@ -276,6 +276,7 @@ object Comandos {
         if (Canva.comando(ctx, c, original)) return true
 
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
+        AhorroDatos.comando(c)?.let { usuario(); responder(it); return true }
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
         // ----- "abre módulos", "instala Fuercitas" -----

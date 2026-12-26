@@ -192,11 +192,12 @@ object SkillVideo {
     /** "de 10 segundos", y nada de qué */
     fun sinTema(que: String) = duracion(que).second.replace(Regex("^(?:de|sobre)$"), "").isBlank()
 
-    fun pedir(ctx: Context, dicho: String, foto: String?) {
+    fun pedir(ctx: Context, dicho: String, foto: String?, permiso: Boolean = false) {
         val con = conKey()
         if (con.isEmpty()) { Comandos.responder(SIN_KEY); return }
         val c = ctx.applicationContext
-        if (!hayInternet(c)) { Comandos.responder("Para crear videos se necesita internet, y en este momento no hay."); return }
+        if (!hayInternet(c)) { Comandos.responder(SIN_INTERNET); return }
+        if (!permiso && AhorroDatos.on) { AhorroDatos.permiso("El video", "10 MB") { AhorroDatos.videoOk = true; pedir(ctx, dicho, foto, permiso = true) }; return }
         val (seg, que) = duracion(dicho)
         val p = ServicioVideo.Pedido(que, seg, Regex("\\b(horizontal|panoramico|para la tele|para youtube)\\b").containsMatchIn(normalizar(que)), foto?.let { Skills.archivo(it) })
         // Con foto, Pollinations va al final: para usarla hay que subirla a un link suyo
@@ -256,6 +257,8 @@ object SkillVideo {
                     if (e.listo != null) {
                         val link = e.listo.replaceFirst("http://", "https://")
                         if (!link.startsWith("https://")) { falla = "${s.nombre} no entregó el archivo"; break }
+                        // Lo pediste antes de prender el ahorro: primero se pregunta
+                        if (!AhorroDatos.videoOk) { Skills.main.post { if (mio == turno) { Historial.trabajando = null; AhorroDatos.permiso("Tu video ya está hecho y", "10 MB") { AhorroDatos.videoOk = true; esperar(c, ++turno) } } }; return@execute }
                         val tmp = Skills.nuevo("video", "tmp")
                         val r = try { Red.bajar(link, s.paraBajar(key), tmp, MAXIMO, 60_000) } catch (x: IOException) { tmp.delete(); throw x }
                         if (r.codigo in 200..299 && tmp.length() > 1000) { val mp4 = File(tmp.path.removeSuffix("tmp") + "mp4"); if (tmp.renameTo(mp4)) { f = mp4; break } }

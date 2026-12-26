@@ -139,7 +139,7 @@ object Nemotron {
             if (!sigue()) throw NoPudo(CANCELADO)
             val queda = fin - SystemClock.elapsedRealtime()
             if (queda < 1000) throw NoPudo(TARDO)
-            val j = JSONObject().put("model", MODELO).put("messages", msgs).put("temperature", if (codigo) 0.3 else Ajustes.temperatura).put("max_tokens", if (codigo) 16_000 else 4000).put("stream", false)
+            val j = JSONObject().put("model", MODELO).put("messages", msgs).put("temperature", if (codigo) 0.3 else Ajustes.temperatura).put("max_tokens", if (codigo) 16_000 else if (directo) AhorroDatos.tope(4000, 1200) else 4000).put("stream", false)
             if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false))
             val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), queda.toInt(), corte) }
                 catch (e: Exception) {      // sin el mensaje: podría traer la key

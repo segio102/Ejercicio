@@ -45,14 +45,15 @@ object SkillImagen {
         hacer(ctx, Pedido(if (u.que.isEmpty()) cambio else "${u.que}, $cambio", u.semilla, u.foto))
     }
 
-    private fun hacer(ctx: Context, p: Pedido) {
+    private fun hacer(ctx: Context, p: Pedido, permiso: Boolean = false) {
         val c = ctx.applicationContext
         val aqui = p.foto != null && p.que.isEmpty() && (conKey().isEmpty() || !hayInternet(c))       // estilo ULTRON en el cel
         ultimo = p
         if (!aqui && !hayInternet(c)) {
-            Comandos.responder("Para crear imágenes se necesita internet, y en este momento no hay. Cuando regrese, di \"otra imagen\".")
+            Comandos.responder("$SIN_INTERNET Cuando regrese, di \"otra imagen\".")
             return
         }
+        if (!aqui && !permiso && AhorroDatos.on) { AhorroDatos.permiso("La imagen", "1 MB") { hacer(ctx, p, permiso = true) }; return }
         val mio = ++turno
         val sigue = { mio == turno }
         Historial.trabajando = if (p.foto != null) "Aplicando el estilo ULTRON..." else "Generando tu imagen..."
@@ -73,7 +74,7 @@ object SkillImagen {
                     }
                 }
             } catch (e: Pintor.Falla) { falla = e.dicho; null }
-            catch (e: Throwable) { Log.e("ULTRON", "Imagen: ${e.javaClass.simpleName}"); falla = if (sinInternet(e)) "se perdió la conexión" else "algo falló"; null }
+            catch (e: Throwable) { Log.e("ULTRON", "Imagen: ${e.javaClass.simpleName}"); falla = if (sinInternet(e)) "se perdió la conexión" else "la imagen llegó mal"; null }
             val guardada = f != null && sigue() && Galeria.guardar(c, f, video = false)
             Skills.main.post {
                 if (!sigue()) { f?.delete(); return@post }
@@ -92,7 +93,7 @@ object SkillImagen {
             if (!sigue()) return null
             try { return s.hacer(p) }
             catch (e: Pintor.Falla) { fallas.add(e.dicho) }
-            catch (e: IOException) { Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}"); fallas.add(if (hayInternet()) "${s.nombre} no contesta" else "se perdió la conexión") }
+            catch (e: IOException) { Log.w("ULTRON", "${s.nombre}: ${e.javaClass.simpleName}"); fallas.add(if (hayInternet()) "${s.nombre} no me contestó" else "se perdió la conexión") }
         }
         return null
     }

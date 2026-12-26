@@ -158,11 +158,11 @@ class CerebroActivity : Activity() {
     }
     private val ESPERA = "Espera a que termine la otra descarga."
 
-    private fun bajar(m: Modelo) = if (BajaCerebro.soloDatos(this)) conDatos(m) else BajaCerebro.empezar(this, m)
+    private fun bajar(m: Modelo) = if (BajaCerebro.soloDatos(this)) conDatos(m) else AhorroDatos.antesDe(this, m) { BajaCerebro.empezar(this, m); pintar() }
     private fun conDatos(m: Modelo) {
         AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage(BajaCerebro.preguntaDatos(this, m))
-            .setPositiveButton("Sí, con datos") { _, _ -> BajaCerebro.empezar(this, m, datos = true); pintar() }
-            .setNegativeButton("Esperar el WiFi") { _, _ -> BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
+            .setPositiveButton("Sí, con datos") { _, _ -> AhorroDatos.permiteCerebro(m); BajaCerebro.empezar(this, m, datos = true); pintar() }
+            .setNegativeButton("Esperar el WiFi") { _, _ -> AhorroDatos.permiteCerebro(m); BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
     }
 
     private fun usar(m: Modelo) {
@@ -170,7 +170,7 @@ class CerebroActivity : Activity() {
         cargando = m
         CerebroLocal.usar(this, m) { bien ->
             cargando = null
-            if (!bien) Toast.makeText(applicationContext, "No se pudo prender. Cierra otras apps e intenta de nuevo.", Toast.LENGTH_LONG).show()
+            if (!bien) Toast.makeText(applicationContext, "No se pudo prender. Cierra otras apps e inténtalo otra vez.", Toast.LENGTH_LONG).show()
             if (!isFinishing) pintar()
         }
     }
