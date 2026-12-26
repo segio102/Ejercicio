@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Junta las lecciones de 1° y 2° (partes/<grado>-<slug>.json) en assets/escuela_1.json y escuela_2.json.
+"""Junta las lecciones de 1°, 2° y 3° (partes/<grado>-<slug>.json) en assets/escuela_1.json, escuela_2.json y escuela_3.json.
 
-  python3 ultron-voz/modulos/escuela/arma_lecciones.py              arma los dos; si algo está mal, no escribe nada
+  python3 ultron-voz/modulos/escuela/arma_lecciones.py              arma los tres; si algo está mal, no escribe nada
   python3 ... --partes DIR --salida DIR --parcial                   para probar con las materias que ya haya
+
+1° y 2° tienen que venir completos. De 3° sale lo que ya esté escrito, y se dice qué falta; si no hay nada, no se arma escuela_3.json.
 
 Los id no se cambian nunca: con ellos se guarda el avance del alumno."""
 import argparse, collections, json, pathlib, re, sys
@@ -10,20 +12,21 @@ import argparse, collections, json, pathlib, re, sys
 AQUI = pathlib.Path(__file__).resolve().parent
 ASSETS = AQUI.parent.parent / 'app/src/main/assets'
 CICLO = '2026-2027'
-COLECCION = {1: 'Ximhai', 2: "Sk'asolil"}
+COLECCION = {1: 'Ximhai', 2: "Sk'asolil", 3: 'Nanahuatzin'}
 LEN, SAB, ETI, HUM = 'Lenguajes', 'Saberes y pensamiento científico', 'Ética, naturaleza y sociedades', 'De lo humano y lo comunitario'
 MUL, ING = 'Múltiples lenguajes', 'Projects and Readings'
 # En este orden salen en la app: slug → (nombre, campo formativo, grados en que se lleva)
 MATERIAS = {
-    'espanol': ('Español', LEN, (1, 2)),
-    'matematicas': ('Matemáticas', SAB, (1, 2)),
+    'espanol': ('Español', LEN, (1, 2, 3)),
+    'matematicas': ('Matemáticas', SAB, (1, 2, 3)),
     'biologia': ('Biología', SAB, (1,)),
     'fisica': ('Física', SAB, (2,)),
-    'historia': ('Historia', ETI, (1, 2)),
+    'quimica': ('Química', SAB, (3,)),
+    'historia': ('Historia', ETI, (1, 2, 3)),
     'geografia': ('Geografía', ETI, (1,)),
-    'fcye': ('Formación Cívica y Ética', ETI, (1, 2)),
-    'ingles': ('Inglés', LEN, (1, 2)),
-    'artes': ('Artes', LEN, (1, 2)),
+    'fcye': ('Formación Cívica y Ética', ETI, (1, 2, 3)),
+    'ingles': ('Inglés', LEN, (1, 2, 3)),
+    'artes': ('Artes', LEN, (1, 2, 3)),
     'tecnologia': ('Tecnología / Taller', HUM, (1, 2)),
     'edfisica': ('Educación Física', HUM, (1, 2)),
 }
@@ -106,13 +109,14 @@ def main():
     errores, sale, van = [], {}, {f'{g}-{s}.json' for s, m in MATERIAS.items() for g in m[2]}
     for f in sorted(o.partes.glob('*.json')):
         if f.name not in van: errores.append(f'{f.name}: sobra, ese grado no lleva esa materia o está mal escrita')
-    for g in (1, 2):
-        mats, todas = [], []
+    for g in (1, 2, 3):
+        mats, todas, faltan = [], [], []
         for s, (nombre, campo, grados) in MATERIAS.items():
             if g not in grados: continue
             f = o.partes / f'{g}-{s}.json'
             if not f.exists():
-                if not o.parcial: errores.append(f'{f.name}: falta')
+                faltan.append(nombre)
+                if g < 3 and not o.parcial: errores.append(f'{f.name}: falta')
                 continue
             try: d = json.loads(f.read_text(encoding='utf-8'))
             except ValueError as e: errores.append(f'{f.name}: no es JSON válido ({e})'); continue
@@ -122,6 +126,8 @@ def main():
             m = dict(slug=s, nombre=nombre, campo=campo, lecciones=len(d['lecciones']))
             if d.get('temas'): m['temas'] = [dict(id=t['id'], titulo=t['titulo']) for t in d['temas']]
             mats.append(m); todas += d['lecciones']
+        if g == 3 and faltan: print('3° todavía sin: ' + ', '.join(faltan))
+        if g == 3 and not mats: continue
         sale[g] = dict(v=1, grado=g, ciclo=CICLO, coleccion=COLECCION[g], materias=mats, lecciones=todas)
     if errores:
         print('\n'.join(errores), file=sys.stderr)
