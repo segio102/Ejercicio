@@ -8,10 +8,13 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -58,22 +61,48 @@ object AhorroDatos {
     fun frases(normal: String) = if (on) "Máximo 3 frases cortas" else normal
 
     // ================= Lo pesado: cuánto pesa y permiso =================
-    private class Duda(val dice: String, val si: () -> Unit)
+    /** [queda] = si dices que no, el botón se queda para después. [no] = ya dijiste que no: solo el de descargar. */
+    private class Duda(val dice: String, val si: () -> Unit, val queda: Boolean = false, var no: Boolean = false)
     private var duda: Duda? = null
 
+    private fun dice(que: String, peso: String) = "Tienes prendido el ahorro de datos. $que pesa más o menos $peso. ¿Sigo?"
     /** En el chat y por voz: "sí", o el botón. Si no contestas, no se descarga nada y el botón se queda. */
-    fun permiso(que: String, peso: String, si: () -> Unit) {
-        val t = "Tienes prendido el ahorro de datos. $que pesa más o menos $peso. ¿Sigo?"
-        val d = Duda(t) { duda = null; si() }
+    fun permiso(que: String, peso: String, queda: Boolean = false, si: () -> Unit) {
+        val d = Duda(dice(que, peso), { duda = null; si() }, queda)
         duda = d
-        Comandos.preguntar(t, "No descargué nada.") { d.si() }
+        Comandos.preguntar(d.dice, "No descargué nada.", accion = d.si)
+    }
+    /** Ya se preguntó una vez y no se descargó: no se vuelve a preguntar, solo queda el botón en ese mensaje. false = ese mensaje ya no está en el chat. */
+    fun yaPreguntado(que: String, peso: String, si: () -> Unit): Boolean {
+        val t = dice(que, peso)
+        if (Historial.todos().none { it.texto == t }) return false
+        if (duda?.dice != t) { duda = Duda(t, { duda = null; si() }, queda = true, no = true); Historial.repintar() }
+        return true
     }
     /** Los botones de esa pregunta en el chat */
     fun salidas(a: Context, m: Mensaje): List<Pair<String, () -> Unit>> {
         val d = duda?.takeIf { it.dice == m.texto } ?: return emptyList()
-        fun di(t: String, si: () -> Unit) = { if (Comandos.esperandoRespuesta()) Comandos.procesar(a, t) else si() }
-        return listOf("Sí, descargar" to di("Sí", d.si), "No" to { val espera = Comandos.esperandoRespuesta(); duda = null; if (espera) Comandos.procesar(a, "No") else Historial.repintar() })
+        // Cada botón hace lo suyo. Si ULTRON ya está preguntando otra cosa ("¿Lo envío a Pedro?"), esa ni se entera.
+        val si = SI_BAJA to { if (Comandos.yaContesto(d.si)) Historial.agregar("user", "Sí", local = true); d.si() }
+        if (d.no) return listOf(si)
+        return listOf(si, "No" to {
+            if (d.queda) d.no = true else duda = null
+            if (Comandos.yaContesto(d.si)) { Historial.agregar("user", "No", local = true); Comandos.responder("Cancelado.") } else Historial.repintar()
+        })
     }
+
+    /** El de "Tu video ya está hecho" no se va aunque ya hayan platicado de otra cosa. null = ese mensaje no lleva. */
+    fun boton(a: Activity, m: Mensaje): View? {
+        val d = duda?.takeIf { it.queda && it.dice == m.texto && m.rol == "assistant" && !Ajustes.bloqueado } ?: return null
+        if (Historial.todos().lastOrNull { it.texto == d.dice } !== m) return null
+        val dp = a.resources.displayMetrics.density
+        return Button(a).apply {
+            text = SI_BAJA; isAllCaps = false; textSize = 16f; setTextColor(Color.WHITE); backgroundTintList = ColorStateList.valueOf(Color.parseColor("#5A0000"))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (52 * dp).toInt()).apply { topMargin = (4 * dp).toInt() }
+            setOnClickListener { if (duda === d) { Comandos.yaContesto(d.si); d.si() } }
+        }
+    }
+    private const val SI_BAJA = "Sí, descargar"
 
     var videoOk: Boolean
         get() = !on || p().getBoolean(PERMISO_VIDEO, false)
@@ -110,44 +139,43 @@ object AhorroDatos {
     private val COMO = Regex("$YO(?:como (?:esta|va)|esta (?:prendido|activo|activado|apagado)) $QUE$")
     /** null = no era de esto */
     fun comando(c: String): String? = when {
-        c.matches(PRENDE) -> { poner(true); "$letrero. Contesto más corto y no descargo nada pesado sin preguntarte." }
+        c.matches(PRENDE) -> { val bajaba = Ajustes.cerebroBajando; poner(true); "$letrero. Contesto más corto y no descargo nada pesado sin preguntarte." + if (bajaba && !Ajustes.cerebroBajando) " Puse en pausa la descarga de tu cerebro: lo que lleva no se pierde. Para seguirle, abre CEREBRO." else "" }
         c.matches(APAGA) -> { poner(false); "$letrero. Todo como siempre." }
         c.matches(COMO) -> "$letrero."
         else -> null
     }
 
     // ================= En la pantalla principal =================
+    val corto get() = "Datos " + if (on) "ON" else "OFF"
+    /** Botón chico entre TV y Bocinas. Esa fila la pone Hogar (ya compilado): se busca por sus letreros. Si no está, va arriba a la izquierda de la foto. */
     fun principal(a: Activity) {
         try {
             val dp = a.resources.displayMetrics.density
             val alto = (48 * dp).toInt()
             val b = Button(a).apply {
-                isAllCaps = false; textSize = 14f; setTextColor(Color.WHITE); maxLines = 2; tag = "ahorro"
-                setPadding((6 * dp).toInt(), 0, (6 * dp).toInt(), 0)
+                isAllCaps = false; textSize = 13f; setTextColor(Color.WHITE); setTypeface(null, Typeface.BOLD); tag = "ahorro"; minWidth = 0; minimumWidth = 0
+                setPadding((2 * dp).toInt(), 0, (2 * dp).toInt(), 0)
                 setOnClickListener {
                     poner(!on, a)
                     Toast.makeText(a, if (on) "$letrero. Contesto más corto y no descargo nada pesado sin preguntarte." else "$letrero. Todo como siempre.", Toast.LENGTH_LONG).show()
                 }
             }
-            alCambiar(b) { b.text = letrero; b.contentDescription = "$letrero. Toca para ${if (on) "apagarlo" else "prenderlo"}"; b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (on) "#FF1A1A" else "#330000")) }
-            val canva = a.window.decorView.findViewWithTag<View>("canva")
-            val caja = canva?.parent as? LinearLayout
-            if (canva != null && caja != null && caja.orientation == LinearLayout.VERTICAL) {
-                // Los dos en el mismo renglón, para no quitarle espacio al chat
-                val i = caja.indexOfChild(canva)
-                val lugar = canva.layoutParams
-                caja.removeView(canva)
-                caja.addView(LinearLayout(a).apply {
-                    addView(canva, LinearLayout.LayoutParams(0, alto, 1f))
-                    addView(b, LinearLayout.LayoutParams(0, alto, 1f).apply { marginStart = (8 * dp).toInt() })
-                }, i, lugar)
-            } else {
-                val ancla = a.findViewById<View>(R.id.cajaFoto) ?: return
-                (ancla.parent as LinearLayout).let { it.addView(b, it.indexOfChild(ancla) + 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto).apply { marginStart = (8 * dp).toInt(); marginEnd = (8 * dp).toInt() }) }
-            }
+            alCambiar(b) { b.text = corto; b.contentDescription = "$letrero. Toca para ${if (on) "apagarlo" else "prenderlo"}"; b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (on) "#1FA855" else "#330000")) }
+            val foto = a.findViewById<FrameLayout>(R.id.cajaFoto) ?: return
+            val caja = foto.parent as LinearLayout
+            fun letrero(v: View?) = (v as? Button)?.text?.toString().orEmpty()
+            val fila = (0 until caja.childCount).map { caja.getChildAt(it) }.filterIsInstance<LinearLayout>().firstOrNull { f -> f.orientation == LinearLayout.HORIZONTAL && (0 until f.childCount).any { letrero(f.getChildAt(it)) == "TV" } }
+            if (fila != null) {
+                // Los 5 caben en una pantalla angosta: TV cede lugar y, con letra grande, se ajusta la letra
+                for (i in 0 until fila.childCount) (fila.getChildAt(i) as? Button)?.let { x -> (x.layoutParams as LinearLayout.LayoutParams).weight = if (letrero(x) == "TV") 0.7f else 1.05f; ajusta(x) }
+                fila.isBaselineAligned = false
+                fila.addView(b, (0 until fila.childCount).first { letrero(fila.getChildAt(it)) == "TV" } + 1, LinearLayout.LayoutParams(0, alto, 1.15f))
+                ajusta(b)
+            } else foto.addView(b, FrameLayout.LayoutParams((92 * dp).toInt(), alto, Gravity.TOP or Gravity.START).apply { topMargin = (2 * dp).toInt(); marginStart = (4 * dp).toInt() })
             b.viewTreeObserver.addOnWindowFocusChangeListener(ViewTreeObserver.OnWindowFocusChangeListener { si -> if (si) b.postDelayed({ sugerir(a) }, 1500) })
         } catch (_: Exception) { }
     }
+    private fun ajusta(b: Button) { b.maxLines = 1; b.setAutoSizeTextTypeUniformWithConfiguration(8, 13, 1, TypedValue.COMPLEX_UNIT_SP) }
 
     // ================= En Ajustes =================
     /** Una tarjeta igual a las demás, arriba de la de hablar */
@@ -188,6 +216,7 @@ object AhorroDatos {
     } catch (_: Exception) { "" }
 
     private fun sugerir(a: Activity) {
+        if (Platica.activa) { a.window.decorView.postDelayed({ sugerir(a) }, 3000); return }      // no corta la plática: sale al terminar
         if (on || a.isFinishing || a.isDestroyed || !a.hasWindowFocus() || Ajustes.bloqueado || !Firma.original(a)) return
         if (!Ajustes.manualVisto || !Ajustes.modulosVistos || Historial.pensando || Historial.trabajando != null || Voz.hablando || Comandos.esperandoRespuesta()) return
         if (p().getInt(NOES, 0) >= 3 || p().getString(DIA, "") == hoy()) return

@@ -239,12 +239,17 @@ object SkillVideo {
         esperar(ctx.applicationContext, ++turno)
     }
 
+    private const val YA_ESTA = "Tu video ya está hecho y"
+    private const val PESA = "10 MB"
     private fun esperar(c: Context, mio: Int) {
         val o = try { JSONObject(Ajustes.videoPendiente) } catch (e: Exception) { JSONObject() }
         val s = SERVICIOS.firstOrNull { it.id == o.optString("servicio") }
         val key = s?.let { Llaves.de(it.id) }.orEmpty()
         val id = o.optString("trabajo")
         if (s == null || key.isEmpty() || id.isEmpty() || System.currentTimeMillis() - o.optLong("desde") > 20 * 3600_000L) { Ajustes.videoPendiente = ""; Historial.trabajando = null; return }
+        // Ya está hecho y ya te lo pregunté: el botón se queda en el chat y no se vuelve a preguntar cada vez que abres
+        val baja = { AhorroDatos.videoOk = true; esperar(c, ++turno) }
+        if (!AhorroDatos.videoOk && o.optBoolean("preguntado") && AhorroDatos.yaPreguntado(YA_ESTA, PESA, baja)) { Historial.trabajando = null; return }
         Historial.trabajando = GENERANDO
         Skills.hilo.execute {
             val limite = System.currentTimeMillis() + PACIENCIA
@@ -258,7 +263,7 @@ object SkillVideo {
                         val link = e.listo.replaceFirst("http://", "https://")
                         if (!link.startsWith("https://")) { falla = "${s.nombre} no entregó el archivo"; break }
                         // Lo pediste antes de prender el ahorro: primero se pregunta
-                        if (!AhorroDatos.videoOk) { Skills.main.post { if (mio == turno) { Historial.trabajando = null; AhorroDatos.permiso("Tu video ya está hecho y", "10 MB") { AhorroDatos.videoOk = true; esperar(c, ++turno) } } }; return@execute }
+                        if (!AhorroDatos.videoOk) { Skills.main.post { if (mio == turno) { Historial.trabajando = null; Skills.alCallar { if (mio == turno) { if (AhorroDatos.videoOk) baja() else { Ajustes.videoPendiente = o.put("preguntado", true).toString(); AhorroDatos.permiso(YA_ESTA, PESA, queda = true, si = baja) } } } } }; return@execute }
                         val tmp = Skills.nuevo("video", "tmp")
                         val r = try { Red.bajar(link, s.paraBajar(key), tmp, MAXIMO, 60_000) } catch (x: IOException) { tmp.delete(); throw x }
                         if (r.codigo in 200..299 && tmp.length() > 1000) { val mp4 = File(tmp.path.removeSuffix("tmp") + "mp4"); if (tmp.renameTo(mp4)) { f = mp4; break } }

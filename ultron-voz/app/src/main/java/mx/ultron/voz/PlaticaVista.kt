@@ -16,7 +16,7 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 
-/** El botón "Hablar con Ultron" y su pantalla: arriba la foto y el chat, abajo cómo va y los botones "Callar" y "Terminar plática" */
+/** El botón "Hablar con Ultron" (arriba, junto al título) y su pantalla: arriba la foto y el chat, abajo cómo va y los botones "Callar" y "Terminar plática" */
 class PlaticaVista(internal val a: Activity, private val soltarMic: () -> Unit) {
     companion object {
         const val PEDIR_MIC = 21
@@ -46,11 +46,12 @@ class PlaticaVista(internal val a: Activity, private val soltarMic: () -> Unit) 
     private val estado = a.findViewById<TextView>(R.id.estadoPlatica)
     private val oido = a.findViewById<TextView>(R.id.oidoPlatica)
     private val callar = a.findViewById<Button>(R.id.btnCallar)
+    private val hablar = a.findViewById<Button>(R.id.btnHablar)
     private val escondidos = ArrayList<View>()
 
     init {
         Metal.barra(panel, false)
-        a.findViewById<Button>(R.id.btnHablar).setOnClickListener { picar() }
+        hablar.setOnClickListener { picar() }
         callar.setOnClickListener { Platica.callar() }
         a.findViewById<Button>(R.id.btnTerminar).setOnClickListener { Platica.terminar() }
     }
@@ -72,6 +73,7 @@ class PlaticaVista(internal val a: Activity, private val soltarMic: () -> Unit) 
         val todo = panel.parent as ViewGroup
         escondidos.clear()
         for (i in 0 until todo.childCount) todo.getChildAt(i).let { if (it.id !in SE_QUEDAN && it.visibility == View.VISIBLE) { escondidos.add(it); it.visibility = View.GONE } }
+        hablar.visibility = View.INVISIBLE      // está arriba, con el título: guarda su lugar
         panel.visibility = View.VISIBLE
         panel.keepScreenOn = true      // si se apaga la pantalla, se corta la plática
         pintar()
@@ -83,6 +85,7 @@ class PlaticaVista(internal val a: Activity, private val soltarMic: () -> Unit) 
         panel.visibility = View.GONE
         for (v in escondidos) v.visibility = View.VISIBLE
         escondidos.clear()
+        hablar.visibility = View.VISIBLE
         Historial.repintar()
     }
 

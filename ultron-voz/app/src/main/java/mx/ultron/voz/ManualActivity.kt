@@ -217,19 +217,19 @@ class ManualActivity : Activity() {
     }
 
     private fun hablar() {
-        lista("Pica «${getString(R.string.hablar)}», abajo en la pantalla principal.",
+        lista("Pica «${getString(R.string.hablar)}», arriba en la pantalla principal, junto al título.",
             "Cuando diga Te escucho, habla normal. Ultron se da cuenta de cuándo acabas.",
             "Te contesta hablando y te deja todo escrito en el chat.",
             "Luego te vuelve a escuchar solo. No tienes que picar otra vez.")
         txt("¿Quieres que se calle? Pica «${getString(R.string.callar)}»: corta la voz y te escucha.")
         txt("¿Ya acabaron? Pica «${getString(R.string.terminar_platica)}», o dile \"ya es todo\".")
         nota("Si se te va el avión y no hablas, se cierra solo. Antes de mandar un mensaje siempre te pregunta.")
-        txt("También puedes llamarlo de lejos: di \"${Ajustes.palabraClave}\" y lo que quieras. Se prende con el botón de la oreja, arriba en la pantalla principal.")
+        txt("También puedes llamarlo de lejos: di \"${Ajustes.palabraClave}\" y lo que quieras. Se prende con el botón de la oreja, al lado de ese.")
     }
 
     private fun ahorro() {
         txt("Si andas con datos del cel, préndelo para gastar menos.")
-        lista("En la pantalla principal pica «Ahorro de datos: OFF».", "Cambia a «Ahorro de datos: ON». Listo, ya está prendido.", "Para apagarlo, pícale otra vez.")
+        lista("En la pantalla principal, entre TV y Bocinas, pica «Datos OFF».", "Cambia a «Datos ON» y se pone verde. Listo, ya está prendido.", "Para apagarlo, pícale otra vez.")
         txt("También está en Ajustes, con el nombre «$AHORRAR».")
         txt("Prendido: Ultron contesta más corto, la voz pesa menos y antes de descargar algo pesado te dice cuánto pesa y te pide permiso.")
         nota("Tus lecciones siguen funcionando sin internet. Nunca se prende solo.")
@@ -262,7 +262,7 @@ class ManualActivity : Activity() {
     private fun fallas() {
         fun par(pasa: String, haz: String) { txt("\"$pasa\"", 17f, "#FFB74D", true); txt(haz, 16f) }
         par("Me quedé sin internet", "Revisa tu WiFi o tus datos. Tus lecciones sí funcionan sin internet.")
-        par("Ese modelo no me contestó", "Pica «Intentar otra vez» o «Cambiar a Nemotron», abajo del mensaje.")
+        par("No pude conectarme, inténtalo en un momento", "Espera tantito y pregúntame otra vez. Si uno falla, Ultron se cambia solo a otro.")
         par("Te falta la key", "Pica «Abrir KEYS», pégala y pica «$GUARDAR_KEYS».")
         par("La key no sirve", "Cópiala otra vez completa, sin espacios. Si sigue igual, crea una nueva en su página.")
         par("No te escuché bien, repítemelo", "Acércate al cel y habla cuando diga Te escucho.")

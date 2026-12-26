@@ -312,7 +312,7 @@ object Canva {
     }
 
     // ================= El botón de la pantalla principal =================
-    /** Se llama al crear MainActivity. Va arriba de la foto de ULTRON. */
+    /** Desde la 7.9 ya no se llama: el botón se quitó de la pantalla (lo pidió Sergio). Canva sigue por voz y en el chat. */
     fun principal(a: Activity) {
         try {
             val ancla = a.findViewById<android.view.View>(a.resources.getIdentifier("cajaFoto", "id", a.packageName)) ?: return
