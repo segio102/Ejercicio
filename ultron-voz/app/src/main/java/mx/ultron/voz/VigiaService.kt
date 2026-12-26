@@ -58,6 +58,7 @@ class VigiaService : Service() {
     private var miToque = 0L
     private var abrio = 0L
     private var paro = 0L
+    private var alFrente = false
     private val revisarR = Runnable { revisar() }
     private val ventanaR = Runnable { velo() }
 
@@ -120,12 +121,17 @@ class VigiaService : Service() {
     private var veloDe: AccessibilityService? = null
     private val lp = WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, 0, PixelFormat.TRANSPARENT).apply { gravity = Gravity.TOP or Gravity.START }
 
+    /** Ya se puede ver Termux: revisa en un momento, sin esperar los 3 minutos */
+    fun pronto() { h.removeCallbacks(revisarR); h.postDelayed(revisarR, 3_000) }
+
     fun cambioVentana() { h.removeCallbacks(ventanaR); h.postDelayed(ventanaR, 600) }
 
     /** Un punto transparente de 1 pixel: no tapa nada ni recibe toques, solo se entera de que tocaste. Con Termux al frente mantiene la pantalla prendida y con poco brillo. */
     private fun velo() {
         val s = UltronAccessibilityService.instancia ?: return quitarVelo()
         val termux = !Ajustes.bloqueado && !candado() && s.enTermux()
+        if (termux && !alFrente) pronto()
+        alFrente = termux
         val oscuro = termux && SystemClock.elapsedRealtime() - ultimoToque > 60_000
         val base = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
         val flags = if (termux) base or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON else base
@@ -173,6 +179,7 @@ class VigiaService : Service() {
         h.postDelayed(revisarR, Vigilante.REVISA)
         val e = Vigia.estado(this)
         val s = UltronAccessibilityService.instancia
+        alFrente = s?.enTermux() == true
         velo()
         when {
             !Vigia.hayTermux(this) -> { pinta("No tienes Termux en este cel"); unaVez(e, "TERMUX", "No encuentro Termux", "Vigilar a Claude solo funciona con la app Termux instalada.") }

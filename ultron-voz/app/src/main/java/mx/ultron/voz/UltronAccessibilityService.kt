@@ -53,7 +53,8 @@ class UltronAccessibilityService : AccessibilityService() {
         if (!Ajustes.verPantalla && !Ajustes.antiRobo && !Ajustes.apagadoActivo && !Ajustes.vigilar) { disableSelf(); return }
         instancia = this
         actualizarAviso()
-        if (Ajustes.vigilar) { manosTermux(true); VigiaService.iniciar(this) }
+        manosTermux(Ajustes.vigilar)
+        if (Ajustes.vigilar) { VigiaService.iniciar(this); VigiaService.instancia?.pronto() }
     }
     override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
     override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
@@ -256,7 +257,7 @@ class UltronAccessibilityService : AccessibilityService() {
             val i = serviceInfo ?: return
             val f = android.accessibilityservice.AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR
             val nuevo = if (si) i.flags or f else i.flags and f.inv()
-            if (nuevo != i.flags) { i.flags = nuevo; serviceInfo = i }
+            if (nuevo != i.flags || si && inputMethod == null) { i.flags = nuevo; serviceInfo = i }
         } catch (_: Exception) { }
     }
 

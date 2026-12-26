@@ -37,7 +37,7 @@ class VigiaAjustes(private val a: Activity, private val caja: LinearLayout) {
 
         if (on) {
             val acc = UltronAccessibilityService.activo(a) && UltronAccessibilityService.instancia != null
-            txt("Lo que falta", "#FF5555", 15f)
+            txt("Lo que necesita", "#FF5555", 15f)
             paso(::txt, Vigia.hayTermux(a), "Termux instalado")
             paso(::txt, acc, "Accesibilidad de Ultron")
             if (!acc) boton("Activar Accesibilidad") { abre(UltronAccessibilityService.intentAjustes(a), Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }

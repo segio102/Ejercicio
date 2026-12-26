@@ -49,7 +49,7 @@ object Vigilante {
     private val OPCION = Regex("^\\s*[│|┃]?\\s*[❯›>]\\s*(?:\\d{1,2}[.)]|\\[[ x✔]?])\\s*\\S")
     private val MENU = Regex("do you want to|would you like to|do you trust|enter to (?:select|confirm|continue|submit)|esc to (?:cancel|exit|reject)|to navigate|tab to amend|\\(y/n\\)|\\[y/n]|\\[s/n]|yes, (?:and|i|proceed|allow)|press enter to|select login method|" +
         "quieres (?:continuar|permitir|proceder|hacer|crear|ejecutar)|deseas (?:continuar|permitir)|confias en|enter para|esc para (?:cancelar|salir)|si, y no volver")
-    private val CLAVE = Regex("(?:\\[sudo]|password|passphrase|contrasena|clave|passcode|token|api key|username|usuario)[^:]{0,60}:\\s*$")
+    private val CLAVE = Regex("(?:\\[sudo]|password|passphrase|contrasena|clave|passcode|token|api key|username|usuario).{0,60}:\\s*$")
     private val SHELL = Regex("^.{0,90}[$#]\\s*$")
     private val ACABO = Regex("process completed|proceso (?:completado|terminado)")
     private val CORTE = Regex("^\\s*[●⏺⎿✻✽✢✳✶└]")
@@ -88,7 +88,7 @@ object Vigilante {
         val arriba = if (c == null) l else l.subList(0, c.first)
         val abajo = if (c == null) emptyList() else l.subList(c.third + 1, l.size)
         val escrito = if (c == null) "" else (c.second until c.third).joinToString(" ") { i ->
-            (if (i == c.second) PICO.find(l[i])!!.groupValues[1] else l[i]).replace(Regex("[│┃|]\\s*$"), "").trim() }.trim()
+            (if (i == c.second) PICO.find(l[i])!!.groupValues[1] else l[i]).replace(Regex("^\\s*[│┃]|[│┃]\\s*$"), "").trim() }.trim()
 
         // Solo cuenta lo que pasó después del último mensaje mandado: un límite o un error de antes que sigue arriba ya es viejo
         val ultimo = arriba.indices.lastOrNull { PICO.find(arriba[it])?.groupValues?.get(1)?.isNotBlank() == true && !OPCION.containsMatchIn(arriba[it]) }
