@@ -25,7 +25,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * EL TUTORIAL: 10 pasos cortos y al final lo que le puedes pedir. Anterior, Siguiente y Saltar siempre, también la primera vez.
+ * EL TUTORIAL: 11 pasos cortos y al final lo que le puedes pedir. Anterior, Siguiente y Saltar siempre, también la primera vez.
  * Se abre solo hasta que lo terminas o lo saltas; después, con "Ver tutorial" en Ajustes o con el "?".
  * «Así» se marcan los nombres de botones: se pintan en negritas, y tienen que decir lo mismo que el botón de verdad.
  */
@@ -83,7 +83,7 @@ class ManualActivity : Activity() {
     /** Cada paso: su título y lo que muestra */
     private val pasos: List<Pair<String, () -> Unit>> by lazy { listOf(
         "Permisos" to ::permisos, "Tus claves" to ::claves, "Elige tu modelo" to ::modelo, getString(R.string.hablar) to ::hablar, AHORRAR to ::ahorro,
-        "Tus lecciones" to ::lecciones, "Examen y repaso" to ::examen, "Atajos y tu nombre" to ::atajos, "Si algo falla" to ::fallas, "Actualizar sin perder nada" to ::actualizar, "Qué le puedes pedir" to ::pedir) }
+        "Tus lecciones" to ::lecciones, "Examen y repaso" to ::examen, "Atajos y tu nombre" to ::atajos, VigiaAjustes.NOMBRE to ::vigilar, "Si algo falla" to ::fallas, "Actualizar sin perder nada" to ::actualizar, "Qué le puedes pedir" to ::pedir) }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -257,6 +257,17 @@ class ManualActivity : Activity() {
         txt("Tu nombre", 18f, negrita = true)
         txt("Al abrir, Ultron te saluda según la hora y te dice cuántas lecciones llevas hoy. Para cambiar cómo te dice: Ajustes > PERFIL, escribe tu nombre y pica «${getString(R.string.guardar_nombre)}».")
         boton("Cambiar mi nombre") { irAjustes("nombre") }
+    }
+
+    private fun vigilar() {
+        txt("Si usas Claude Code en Termux, Ultron lo cuida mientras duermes: cada 3 minutos revisa Termux y, si se paró, le escribe que siga.")
+        lista("En Ajustes > Skills prende «${VigiaAjustes.NOMBRE}» y activa lo que salga con ✗.",
+            "Pica «Abrir Termux» y deja Claude abierto. Conecta el cargador.",
+            "Regresa y pica «Prueba ahora»: te dice qué ve, sin escribir nada.",
+            "Deja Termux al frente y no bloquees el cel. La pantalla se queda prendida con poco brillo.")
+        txt("Para apagarla: el mismo interruptor, o Apagar en su notificación. Lo que hizo en la noche está en «Ver registro».")
+        nota("Manda máximo ${Vigilante.MAXIMO} mensajes por noche. Si Claude llega a su límite, espera la hora. Nunca contesta permisos ni contraseñas por ti.")
+        boton("Ir a la skill") { irAjustes("vigilar") }
     }
 
     private fun fallas() {

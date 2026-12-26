@@ -24,6 +24,7 @@ import android.widget.TextView
  * SOLO cuando tú lo pides por voz, y SOLO con el switch "Ver mi pantalla" prendido.
  * Todo es local: no toma screenshots, no manda nada a internet, no guarda nada, nunca lee contraseñas.
  * Mientras está activo se ve el aviso "● ULTRON está viendo".
+ * Aparte, la skill "Vigilar a Claude" (VigiaService, apagada de fábrica): lee y escribe solo en Termux, y se ve en su notificación.
  */
 class UltronAccessibilityService : AccessibilityService() {
     companion object {
@@ -49,9 +50,11 @@ class UltronAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         Ajustes.init(this)
         // Switch apagado y sin Anti-Robo: no se queda prendido
-        if (!Ajustes.verPantalla && !Ajustes.antiRobo && !Ajustes.apagadoActivo) { disableSelf(); return }
+        if (!Ajustes.verPantalla && !Ajustes.antiRobo && !Ajustes.apagadoActivo && !Ajustes.vigilar) { disableSelf(); return }
         instancia = this
         actualizarAviso()
+        manosTermux(Ajustes.vigilar)
+        if (Ajustes.vigilar) { VigiaService.iniciar(this); VigiaService.instancia?.pronto() }
     }
     override fun onDestroy() { quitarAviso(); instancia = null; super.onDestroy() }
     override fun onUnbind(intent: Intent?): Boolean { quitarAviso(); instancia = null; return super.onUnbind(intent) }
@@ -62,6 +65,7 @@ class UltronAccessibilityService : AccessibilityService() {
      * cierra la barra y vuelve a poner la pantalla de PIN. No lee nada y no impide apagar el cel.
      */
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (Ajustes.vigilar) VigiaService.instancia?.cambioVentana()     // solo para saber si Termux sigue al frente
         if (!Ajustes.bloqueado || !Ajustes.antiRobo) return
         val pkg = event?.packageName?.toString() ?: return
         if (pkg == packageName) return
@@ -80,7 +84,7 @@ class UltronAccessibilityService : AccessibilityService() {
     /** Switch apagado en Ajustes → se apaga el servicio */
     fun apagar() {
         quitarAviso()
-        if (Ajustes.antiRobo || Ajustes.apagadoActivo) return   // Anti-Robo y el apagado programado lo siguen usando
+        if (Ajustes.antiRobo || Ajustes.apagadoActivo || Ajustes.vigilar) return   // Anti-Robo, el apagado programado y Vigilar a Claude lo siguen usando
         instancia = null; disableSelf()
     }
 
@@ -215,6 +219,46 @@ class UltronAccessibilityService : AccessibilityService() {
         val i = packageManager.getLaunchIntentForPackage(pkg) ?: return false
         startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return true
+    }
+
+    // ================= Vigilar a Claude: leer y escribir SOLO en Termux =================
+    /** La ventana que está usándose es la de Termux (no el teclado, ni la barra, ni otra app encima) */
+    fun enTermux(): Boolean = try { rootInActiveWindow?.packageName?.toString() == Vigia.TERMUX } catch (_: Exception) { false }
+
+    /** La terminal no es un campo de texto: lo que se ve viene en su descripción */
+    private fun terminal(): AccessibilityNodeInfo? {
+        val r = rootInActiveWindow?.takeIf { it.packageName?.toString() == Vigia.TERMUX } ?: return null
+        var t: AccessibilityNodeInfo? = null
+        recorrer(r) { n -> if (t == null && n.viewIdResourceName?.endsWith(":id/terminal_view") == true) t = n }
+        return t?.also { it.refresh() }
+    }
+
+    /** null = Termux no está al frente. "" = está, pero no deja leer (se abrió antes de prender la Accesibilidad) */
+    fun leerTermux(): String? = if (!enTermux()) null else terminal()?.let { it.text ?: it.contentDescription }?.toString() ?: ""
+
+    /** Toca la terminal a esa altura (0 = arriba, 1 = abajo), para enfocarla */
+    fun tocarTermux(altura: Float): Boolean {
+        val b = Rect().also { (terminal() ?: return false).getBoundsInScreen(it) }
+        return !b.isEmpty && tocar(b.exactCenterX(), b.top + b.height() * altura.coerceIn(0.03f, 0.97f))
+    }
+
+    /** La barra de texto de Termux, si está a la vista (deslizando su fila de teclas) */
+    fun campoTermux(): AccessibilityNodeInfo? {
+        val r = rootInActiveWindow?.takeIf { it.packageName?.toString() == Vigia.TERMUX } ?: return null
+        var c: AccessibilityNodeInfo? = null
+        recorrer(r) { n -> if (c == null && n.isEditable && n.isVisibleToUser && !n.isPassword) c = n }
+        return c
+    }
+
+    /** Android 13+: escribir como teclado, sin quitar el tuyo. Solo se pide mientras la skill está prendida. */
+    fun manosTermux(si: Boolean) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return
+        try {
+            val i = serviceInfo ?: return
+            val f = android.accessibilityservice.AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR
+            val nuevo = if (si) i.flags or f else i.flags and f.inv()
+            if (nuevo != i.flags || si && inputMethod == null) { i.flags = nuevo; serviceInfo = i }
+        } catch (_: Exception) { }
     }
 
     private fun tocar(x: Float, y: Float) = gesto(Path().apply { moveTo(x, y) }, 60)

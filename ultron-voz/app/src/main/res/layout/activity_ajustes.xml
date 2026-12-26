@@ -162,6 +162,13 @@
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 
+            <!-- Vigilar a Claude: la llena VigiaAjustes.kt -->
+            <LinearLayout
+                android:id="@+id/cajaVigilar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <TextView style="@style/Titulo" android:layout_marginTop="20dp" android:text="API Keys" />
             <RadioGroup
                 android:id="@+id/cualesSkill"

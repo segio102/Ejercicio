@@ -106,6 +106,10 @@ object Ajustes {
     var skillDiseno: Boolean
         get() = p.getBoolean("skill_diseno", true)
         set(v) = p.edit().putBoolean("skill_diseno", v).apply()
+    /** Skill "Vigilar a Claude". Apagada de fábrica y solo la prende él, a mano */
+    var vigilar: Boolean
+        get() = p.getBoolean("vigilar", false)
+        set(v) = p.edit().putBoolean("vigilar", v).commit().let { }
     /** El video que ya se pidió y sigue en camino (JSON, sin key). "" = ninguno */
     var videoPendiente: String
         get() = s("video_pendiente", "")

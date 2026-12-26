@@ -67,6 +67,7 @@
         <intent><action android:name="android.speech.RecognitionService" /></intent>
         <!-- Modo Escuela: la cámara, para la foto de tu apunte -->
         <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent>
+        <package android:name="com.termux" />
         <package android:name="com.whatsapp" />
         <package android:name="com.google.android.youtube" />
         <package android:name="com.spotify.music" />
@@ -281,6 +282,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Anti-robo del propio celular: detecta cambio de SIM y mantiene la pantalla de PIN mientras está bloqueado" />
+        </service>
+
+        <!-- Skill "Vigilar a Claude": revisa Termux cada 3 minutos. Apagada de fábrica, siempre con su notificación -->
+        <service
+            android:name=".VigiaService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Vigila la terminal del propio usuario (Termux) mientras duerme y le escribe a Claude Code que siga. Solo cuando él lo prende." />
         </service>
 
         <!-- Anti-Robo: SMS "ULTRON BLOQUEAR + PIN" (sin PIN correcto no hace nada) -->
