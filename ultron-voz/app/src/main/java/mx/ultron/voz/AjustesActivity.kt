@@ -105,6 +105,13 @@ class AjustesActivity : Activity() {
 
         // ===== ANTI-ROBO =====
         perfil = PerfilAjustes(this)
+        val nombre = findViewById<EditText>(R.id.miNombre)
+        nombre.setText(Ajustes.miNombre)
+        pintarNombre()
+        findViewById<Button>(R.id.btnGuardarNombre).setOnClickListener {
+            guardarNombre()
+            Toast.makeText(this, if (Ajustes.miNombre.isEmpty()) "Te saludo sin nombre" else "Listo, ${Ajustes.miNombre}", Toast.LENGTH_SHORT).show()
+        }
         SkillsAjustes(this)
         antiRobo = AntiRoboAjustes(this, findViewById(R.id.cajaAntiRobo))
         apagado = ApagadoAjustes(this, findViewById(R.id.cajaApagado))
@@ -112,12 +119,9 @@ class AjustesActivity : Activity() {
 
         // ===== MI VOZ =====
         val palabra = findViewById<EditText>(R.id.palabraClave)
-        val nombre = findViewById<EditText>(R.id.miNombre)
         if (Ajustes.palabraClave != WakeWord.DEFAULT) palabra.setText(Ajustes.palabraClave)
-        nombre.setText(Ajustes.miNombre)
         findViewById<Button>(R.id.btnGuardarPalabra).setOnClickListener {
             Ajustes.palabraClave = palabra.text.toString().trim().ifEmpty { WakeWord.DEFAULT }
-            Ajustes.miNombre = nombre.text.toString()
             EscuchaService.instancia?.actualizarEscucha()
             Toast.makeText(this, "Ahora dime \"${Ajustes.palabraClave}\"", Toast.LENGTH_SHORT).show()
         }
@@ -256,11 +260,16 @@ class AjustesActivity : Activity() {
         }.start()
     }
 
+    /** Así te va a saludar en la pantalla principal */
+    private fun pintarNombre() { findViewById<TextView>(R.id.ejemploNombre).text = "Ultron te saluda así: \"" + Saludo.texto(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), Ajustes.miNombre, 0, 0) + "\"" }
+    private fun guardarNombre() { Ajustes.miNombre = findViewById<EditText>(R.id.miNombre).text.toString(); pintarNombre() }
+
     /** Es el mismo permiso que el de APPS PERMITIDAS */
     private fun pintarSpotify() { findViewById<Switch>(R.id.swSpotify).isChecked = UltronAppPermissions.canOpen("spotify") }
 
     override fun onPause() {
         Sistema.appVisible = false
+        guardarNombre()      // lo escribiste y te saliste sin picar Guardar
         super.onPause()
     }
 

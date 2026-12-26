@@ -111,7 +111,7 @@ object DisenoKit {
     }
 
     // ================= Lo que sabe el cerebro =================
-    private const val ESTILO = "Estilo de Sergio: neon, cyberpunk, futurista, como Iron Man o ULTRON. Negro, azul eléctrico, morado y cyan. " +
+    private const val ESTILO = "Estilo que le gusta: neon, cyberpunk, futurista, como Iron Man o ULTRON. Negro, azul eléctrico, morado y cyan. " +
         "Evita: solo blanco y negro, botones cuadrados, colores apagados. Siempre degradados, sombras suaves, bordes redondeados y animación. Letra gruesa y grande, que se lea en un celular. "
     private const val WEB_KIT = "Escribe un HTML completo. En <style> pon primero $MARCA_CSS tal cual: ahí se mete solo el kit, no lo escribas. Prohibido volver a definir :root, body o una clase del kit: ya traen su neon (solo si te piden otro color, cambia ese color). Después nada más el CSS de tus clases nuevas, corto.\n" +
         "Clases del kit: pantalla (app de celular), sitio (página web), pila (columna), fila, entre, centro, llena, rejilla, titulo (h1 con degradado), neon, btn, btn linea, btn ancho, btn redondo, vidrio (tarjeta), " +

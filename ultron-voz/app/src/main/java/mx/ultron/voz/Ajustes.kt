@@ -22,9 +22,18 @@ object Ajustes {
             ctx = c.applicationContext
             p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
             if (p.all.isEmpty()) p.edit().putBoolean("nuevo", true).commit()
+            pasarNombre()
             quitarElevenLabs()
             Metal.vestirTodo(ctx)
         }
+    }
+
+    /** Hasta la 7.8, quien no había escrito su nombre era "Sergio". Ese nombre se guarda una sola vez en Ajustes, donde ya se puede cambiar; de ahí en adelante manda lo que diga Ajustes. */
+    private fun pasarNombre() {
+        if (p.getBoolean("nombre_pasado", false)) return
+        val e = p.edit().putBoolean("nombre_pasado", true)
+        if (!nuevo && miNombre.isEmpty()) e.putString("mi_nombre", "Sergio")
+        e.commit()
     }
 
     /** Borra lo que ya no se usa: ElevenLabs y la voz de Gemini. La voz es solo Fish. */
@@ -258,9 +267,9 @@ object Ajustes {
     var revisado: Long
         get() = p.getLong("revisado", 0L)
         set(v) = p.edit().putLong("revisado", v).apply()
-    /** Cómo te dice: tu nombre de Ajustes. Si alguien más instala ULTRON y no lo ha puesto, no le dice Sergio. */
-    val yo get() = miNombre.ifEmpty { if (nuevo) "compa" else "Sergio" }
-    /** Tu nombre, para "No eres Sergio" */
+    /** Cómo te dice en sus respuestas: tu nombre de Ajustes, o "compa" si no lo has puesto */
+    val yo get() = miNombre.ifEmpty { "compa" }
+    /** Tu nombre, el que escribiste en Ajustes. Vacío = no lo has puesto. */
     var miNombre: String
         get() = s("mi_nombre").trim()
         set(v) = put("mi_nombre", v.trim())

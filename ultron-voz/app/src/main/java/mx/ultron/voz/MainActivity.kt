@@ -155,6 +155,7 @@ class MainActivity : Activity() {
         media.diseno.seguir()
         Entrega.pantalla = this
         Negocio.asegurar(this)
+        Saludo.alAbrir(Historial.todos().size)
         pintar()
         try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
@@ -215,6 +216,7 @@ class MainActivity : Activity() {
     override fun onPause() {
         Sistema.appVisible = false
         Platica.alSalir()
+        Saludo.alSalir()
         CerebroLocal.alEscribir = null
         btnCerebro.removeCallbacks(cerebroR)
         entrada.removeCallbacks(anuncioR)
@@ -280,11 +282,12 @@ class MainActivity : Activity() {
         if (!grabando) entrada.hint = pista()
         mensajes.removeAllViews()
         val lista = Historial.todos()
-        if (lista.isEmpty()) burbuja("ULTRON en línea. Escribe o pica Hablar con Ultron.", false)
+        val saluda = if (Saludo.ahora.isEmpty() || Ajustes.bloqueado) -1 else Saludo.lugar(lista.size)      // no es un mensaje: no se guarda ni va al cerebro
         val diseno = lista.lastOrNull { it.media.isNotEmpty() && SkillDiseno.esDiseno(it.media) }
         if (diseno == null) media.diseno.soltar()
         var pedido = ""
-        for (m in lista) {
+        for ((i, m) in lista.withIndex()) {
+            if (i == saluda) burbuja(Saludo.ahora, false)
             if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m, m === diseno)); continue }
             if (m.rol == "user") pedido = m.texto
             mensaje(m, pedido)
@@ -298,6 +301,7 @@ class MainActivity : Activity() {
                 setOnClickListener { Voz.decir(m.leer) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
+        if (saluda == lista.size) burbuja(Saludo.ahora, false)
         pensando = if (Historial.pensando) burbuja(CerebroLocal.parcial.ifEmpty { Plan.PENSANDO }, false) else null
         Historial.trabajando?.let { mensajes.addView(media.esperando(it)) }
         scroll.post { scroll.smoothScrollTo(0, mensajes.height) }      // fullScroll le quitaba el foco a lo que escribes
