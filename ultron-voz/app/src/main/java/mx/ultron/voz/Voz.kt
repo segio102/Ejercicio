@@ -19,11 +19,11 @@ const val A_SUS_ORDENES = "A sus órdenes."
  * La voz de Ultron: solo Fish Audio. A Fish se le manda SOLO el texto que va a sonar, limpio.
  * Si Fish falla o no hay key: error real al chat y respaldo con la voz del sistema (no se queda callado).
  * Cada respuesta es un mp3 NUEVO con nombre único (ultron_<hora>.mp3) y un MediaPlayer nuevo;
- * el mp3 se borra al terminar. Solo "A sus órdenes" va en caché (una por código de voz).
+ * el mp3 se borra al terminar. Solo "A sus órdenes" y "No te escuché bien, repítemelo" van en caché (una por código de voz).
  */
 object Voz {
     /** Lo único que va en caché */
-    private fun esFija(t: String) = t == A_SUS_ORDENES
+    private fun esFija(t: String) = t == A_SUS_ORDENES || t == Platica.NO_TE_OI
 
     private val hilo = Executors.newCachedThreadPool()   // una respuesta nueva no espera a la anterior
     private val main = Handler(Looper.getMainLooper())
@@ -37,6 +37,11 @@ object Voz {
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
         private set
+    /** Cuántas letras tiene lo que está diciendo */
+    var letras = 0
+        private set
+    /** ¿De verdad está saliendo sonido? [hablando] también es mientras llega el audio. */
+    val suena get() = try { mp?.isPlaying == true || tts?.isSpeaking == true } catch (_: Exception) { false }
 
     /** Escucha cuándo empieza y termina de hablar (el servicio pausa el micrófono). */
     fun oyente(f: (Boolean) -> Unit) { oyentes.add(f) }
@@ -63,7 +68,8 @@ object Voz {
     fun decir(texto: String, alTerminar: (() -> Unit)? = null) {
         parar()
         val g = ++gen
-        val t = limpiar(texto)
+        val t = limpiar(if (Platica.activa) Hablado.simbolos(texto) else texto)
+        letras = t.length
         if (t.isBlank()) { alTerminar?.invoke(); return }
         val key = Ajustes.keyFish
         val servidor = key.isEmpty() && Servidor.hay

@@ -127,6 +127,14 @@ object Comandos {
     /** Solo dijiste "Oye ULTRON": contesta y espera el comando 10 segundos (contados al terminar de hablar) */
     fun esperarComando() = Voz.decir(A_SUS_ORDENES, alTerminar = esperar())
 
+    /** Se acabó la plática con una pregunta en el aire: no se hace nada. Un "sí" de más tarde ya no manda nada. */
+    fun olvidarPregunta() {
+        val habia = confirmar != null || elegirResp != null
+        val t = if (confirmar != null) siNoActual else "Cancelado."
+        esperandoComando = false; confirmar = null; corregir = null; elegirResp = null
+        if (habia) Historial.agregar("assistant", t, local = true)
+    }
+
     /** Contestaste de otra forma (una foto, un botón): ya no espera tu voz */
     fun yaContesto() { esperandoComando = false }
 
@@ -154,8 +162,9 @@ object Comandos {
         limiteConfirmar = Long.MAX_VALUE
         responder(pregunta) {
             if (confirmar !== accion) return@responder
-            limiteConfirmar = SystemClock.elapsedRealtime() + 5000
-            vencer(5000, 0) { if (confirmar === accion) { confirmar = null; corregir = null; responder(siNo) } }
+            val ms = if (Platica.activa) 10_000L else 5000L      // en la plática, el micrófono apenas se va a abrir
+            limiteConfirmar = SystemClock.elapsedRealtime() + ms
+            vencer(ms, 0) { if (confirmar === accion) { confirmar = null; corregir = null; responder(siNo) } }
         }
     }
 
@@ -167,20 +176,23 @@ object Comandos {
         limiteElegir = Long.MAX_VALUE
         responder(pregunta) {
             if (elegirResp !== alContestar) return@responder
-            limiteElegir = SystemClock.elapsedRealtime() + 6000
-            vencer(6000, 0) { if (elegirResp === alContestar) { elegirResp = null; responder(siNo) } }
+            val ms = if (Platica.activa) 10_000L else 6000L
+            limiteElegir = SystemClock.elapsedRealtime() + ms
+            vencer(ms, 0) { if (elegirResp === alContestar) { elegirResp = null; responder(siNo) } }
         }
     }
 
     /** Al vencer el tiempo: si estás hablando justo en ese momento, espera un poco más (una vez) */
     private fun vencer(ms: Long, intento: Int, alVencer: () -> Unit) {
         h.postDelayed({
-            if (intento == 0 && EscuchaService.instancia?.oyendoAlgo() == true) {
-                val nuevo = SystemClock.elapsedRealtime() + 2500
+            val platica = Platica.oyendo && intento < 4
+            if (intento == 0 && EscuchaService.instancia?.oyendoAlgo() == true || platica) {
+                val mas = if (platica) 5000L else 2500L
+                val nuevo = SystemClock.elapsedRealtime() + mas
                 if (esperandoComando) limiteComando = nuevo
                 if (confirmar != null) limiteConfirmar = nuevo
                 if (elegirResp != null) limiteElegir = nuevo
-                vencer(2500, 1, alVencer)
+                vencer(mas, intento + 1, alVencer)
             } else alVencer()
         }, ms)
     }

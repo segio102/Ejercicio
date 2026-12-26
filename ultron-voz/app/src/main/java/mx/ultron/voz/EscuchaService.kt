@@ -156,7 +156,7 @@ class EscuchaService : Service() {
             Voz.oyente(oyenteVoz)
             // Si ya está diciendo otra cosa, no se encima
             if (Ajustes.escuchaActiva && !despertar) h.postDelayed({
-                if (!Voz.hablando) Voz.decir("Ultron en línea.")
+                if (!Voz.hablando && !Platica.activa) Voz.decir("Ultron en línea.")
             }, 800)
             reiniciar(1200)
         }
@@ -206,7 +206,7 @@ class EscuchaService : Service() {
     fun oyendoAlgo() = usuarioHablando
 
     // ================= Escuchar =================
-    private fun puedeEscuchar() = vivo && !pausado && !Voz.hablando
+    private fun puedeEscuchar() = vivo && !pausado && !Voz.hablando && !Platica.activa      // en "Hablar con Ultron" el micrófono es de la plática
 
     private fun detenerMic() {
         h.removeCallbacks(escucharR)
