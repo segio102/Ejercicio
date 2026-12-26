@@ -27,6 +27,7 @@ class AjustesActivity : Activity() {
         super.onCreate(savedInstanceState)
         Ajustes.init(this)
         setContentView(R.layout.activity_ajustes)
+        findViewById<TextView>(R.id.versionUltron).text = "Ultron ${Actualiza.version(this)}"
 
         habla = HablaAjustes(this, findViewById(R.id.cajaHabla), findViewById(R.id.cajaAvisos))
         Jornada.ajustes(this)
@@ -156,7 +157,7 @@ class AjustesActivity : Activity() {
         // TV, BOCINAS, ALARMAS e INTERNET se ponen después de PERFIL; las KEYS van hasta arriba
         Hogar.ajustes(this)
         val tarjeta = findViewById<View>(R.id.cajaKeys).parent as View
-        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 1) }
+        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 2) }
     }
 
     override fun onResume() {

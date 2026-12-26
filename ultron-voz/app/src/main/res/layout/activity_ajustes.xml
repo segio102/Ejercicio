@@ -20,6 +20,16 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
+        <!-- "Ultron 7.9": la versión que de verdad está instalada (AjustesActivity) -->
+        <TextView
+            android:id="@+id/versionUltron"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="#CCCCCC"
+            android:textSize="16sp" />
+
         <!-- ===== PERFIL: la foto de ULTRON ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERFIL" />
