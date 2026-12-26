@@ -29,6 +29,23 @@ object Fallas {
     /** " (error 429)", o nada si no hubo número */
     fun error(codigo: Int) = if (codigo > 0) " (error $codigo)" else ""
 
+    /**
+     * Lo que se dice si no salió una imagen o un video: qué pasó y qué hacer, sin el nombre del servicio ni números de error.
+     * [que] = "No pude con esa imagen". [causa] = lo que dijo el servicio; aquí solo sirve para saber qué te toca hacer a ti.
+     */
+    fun deSkill(que: String, causa: String) = when {
+        "se perdió la conexión" in causa || !hayInternet() -> "$que: se perdió la conexión. Revísala e inténtalo otra vez."
+        "la foto" in causa -> "$que: no se pudo abrir la foto. Mándala otra vez."
+        "te falta la key" in causa -> "$que: te falta la key de Cloudflare, que es gratis. Ponla en Ajustes > Skills."
+        MIA.containsMatchIn(causa) -> "$que. Revisa tu key y tu saldo en Ajustes > Skills, o inténtalo en un momento."
+        "otra forma" in causa || "no aceptó" in causa -> "$que. Pídelo de otra forma."
+        else -> "$que ahorita. Inténtalo en un momento."
+    }
+    /** Lo que solo tú puedes arreglar */
+    private val MIA = Regex("\\b(?:key|token|Account ID|saldo)\\b")
+    /** Fallaron con la voz o una foto y no hay otro que siga. Si es tu key, dice dónde se arregla; la causa queda en [ultima]. */
+    fun conKey(que: String, causa: String) = que + if (MIA.containsMatchIn(causa)) " Revisa tus keys en $DONDE." else ""
+
     /** Al chat completo, y a la voz solo lo principal */
     fun di(t: String) {
         Historial.pensando = false

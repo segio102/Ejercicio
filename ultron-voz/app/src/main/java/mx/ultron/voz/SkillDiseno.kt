@@ -187,12 +187,13 @@ object SkillDiseno {
                 if (r.cortado || s?.third == true) falla = "el resultado fue demasiado largo. Pídelo por partes, por ejemplo solo la portada"
                 else if (s == null) resumen = r.texto.take(700)      // no era un diseño: solo contestó
                 else { resumen = s.first; codigo = DisenoKit.completar(t, s.second).let { x -> if (nivel != null && nivel != 1.0 && DisenoKit.nivel(t, x) != null) DisenoKit.ponerNivel(t, x, nivel) else x } }
-            } catch (e: GroqTurbo.NoPudo) { falla = e.dicho }
+            } catch (e: GroqTurbo.NoPudo) { falla = NO_PUDE }
             catch (e: Exception) { Log.e("ULTRON", "Diseño: ${e.javaClass.simpleName}"); falla = "el diseño llegó mal" }
             Skills.main.post {
                 if (!sigue()) return@post
                 Historial.trabajando = null
                 when {
+                    falla == NO_PUDE -> Skills.alCallar { Comandos.responder(if (hayInternet(c)) "No me salió el diseño ahorita. Inténtalo en un momento." else SIN_INTERNET) }
                     falla.isNotEmpty() -> Skills.alCallar { Comandos.responder("No me salió el diseño: ${falla.trimEnd('.')}.${if ("Pídelo" in falla) "" else " Inténtalo otra vez."}") }
                     codigo == null -> Skills.alCallar { Comandos.responder(resumen) }
                     else -> entregar(t, codigo, titulo.take(140), resumen.ifEmpty { deCajon(t) })
@@ -216,11 +217,14 @@ object SkillDiseno {
         return Triple(dicho.replace(Regex("[*`_#]"), "").trim().take(300), codigo, m.groupValues[2].isEmpty())
     }
 
+    /** Fallaron las keys: la causa se ve solo en Ajustes > KEYS */
+    private const val NO_PUDE = "no pude"
+
     /** Groq y, si no puede, Gemini en silencio. Fuera del hilo principal. */
     private fun pensar(reglas: String, pide: String, maximo: Int, sigue: () -> Boolean, avisa: (String) -> Unit): GroqTurbo.Largo {
         if (GroqTurbo.prendido) try {
-            return GroqTurbo.pensarLargo(JSONArray().put(JSONObject().put("role", "system").put("content", reglas)).put(JSONObject().put("role", "user").put("content", pide)), maximo, !Gemini.hay, sigue, avisa)
-        } catch (e: GroqTurbo.NoPudo) { if (!Gemini.hay || !sigue()) throw e }
+            return GroqTurbo.pensarLargo(JSONArray().put(JSONObject().put("role", "system").put("content", reglas)).put(JSONObject().put("role", "user").put("content", pide)), maximo, !Gemini.hay, sigue, avisa).also { Fallas.bien("Groq") }
+        } catch (e: GroqTurbo.NoPudo) { if (sigue()) Fallas.causa("Groq", e.dicho); if (!Gemini.hay || !sigue()) throw e }
         try { return Gemini.pensar(reglas, emptyList(), pide, sigue, 16_000).let { GroqTurbo.Largo(it.texto, it.cortado) } }
         catch (e: Gemini.NoPudo) { throw GroqTurbo.NoPudo(e.dicho) }
     }
@@ -229,6 +233,8 @@ object SkillDiseno {
     private val OJO get() = "Eres ULTRON, diseñador de apps y páginas. ${Ajustes.yo} te manda una foto o captura de un diseño. Le gusta lo neon, cyberpunk y futurista: negro, azul eléctrico, morado y cyan, botones redondos con brillo y letra gruesa. " +
         "Contesta así, y nada más:\nVEO: qué pantalla es, sus textos y sus partes de arriba a abajo (máximo 70 palabras).\nCRITICA: háblale a ${Ajustes.yo} en español de México, ${Tono.di("con tono profesional, directo y sin modismos", "como compa")}. Di los 2 o 3 puntos más débiles y cómo corregir cada uno, concreto: " +
         "\"${Tono.di("El botón es muy pequeño: conviene hacerlo más grande y en color cyan", "Compa, ese botón está muy chiquito, hazlo más grande y ponle color cyan")}\". Máximo 70 palabras, sin listas. Solo lo que de verdad se ve en la imagen. Si no es un diseño, di qué es y qué diseño le harías."
+
+    private const val NO_FOTO = "No pude analizar la foto ahorita. Inténtalo en un momento."
 
     /** De 1280 de alto se leen bien las letras de una captura */
     private fun chica(f: File): ByteArray {
@@ -255,12 +261,12 @@ object SkillDiseno {
                 val r = Gemini.pensar(OJO, emptyList(), "Revisa esta imagen.", sigue, 6000, chica(Skills.archivo(archivo))).texto
                 veo = Regex("VEO:\\s*([\\s\\S]*?)(?=CR[IÍ]TICA:|$)").find(r)?.groupValues?.get(1)?.trim().orEmpty()
                 critica = (Regex("CR[IÍ]TICA:\\s*([\\s\\S]+)").find(r)?.groupValues?.get(1) ?: r).replace(Regex("[*`_#]"), "").trim().take(700)
-            } catch (e: Gemini.NoPudo) { falla = e.dicho }
-            catch (e: Exception) { Log.e("ULTRON", "Captura: ${e.javaClass.simpleName}"); falla = "no se pudo abrir la foto" }
+            } catch (e: Gemini.NoPudo) { falla = if (hayInternet(c)) Fallas.conKey(NO_FOTO, e.dicho) else SIN_INTERNET }
+            catch (e: Exception) { Log.e("ULTRON", "Captura: ${e.javaClass.simpleName}"); falla = "No pude abrir la foto. Mándala otra vez." }
             Skills.main.post {
                 if (!sigue()) return@post
                 Historial.trabajando = null
-                if (critica.isEmpty()) { Skills.alCallar { Comandos.responder("No pude analizar la foto: ${falla.ifEmpty { "Gemini contestó vacío" }.trimEnd('.')}. Inténtalo otra vez.") }; return@post }
+                if (critica.isEmpty()) { Skills.alCallar { Comandos.responder(falla.ifEmpty { NO_FOTO }) }; return@post }
                 visto = "Lo que trae: $veo\nLo que hay que arreglar: $critica"
                 Skills.avisar(c, "Análisis de tu diseño listo", critica)
                 Skills.alCallar { Comandos.responderYEsperar("$critica\n$PREGUNTA_CAPTURA") }

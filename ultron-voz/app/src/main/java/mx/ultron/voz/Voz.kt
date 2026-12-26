@@ -17,7 +17,7 @@ const val A_SUS_ORDENES = "A sus órdenes."
 
 /**
  * La voz de Ultron: solo Fish Audio. A Fish se le manda SOLO el texto que va a sonar, limpio.
- * Si Fish falla o no hay key: error real al chat y respaldo con la voz del sistema (no se queda callado).
+ * Si Fish falla o no hay key: aviso al chat (la causa, en Ajustes > KEYS) y respaldo con la voz del sistema (no se queda callado).
  * Cada respuesta es un mp3 NUEVO con nombre único (ultron_<hora>.mp3) y un MediaPlayer nuevo;
  * el mp3 se borra al terminar. Solo "A sus órdenes" y "No te escuché bien, repítemelo" van en caché (una por código de voz).
  */
@@ -104,13 +104,13 @@ object Voz {
                     // Sin internet: reintenta Fish una sola vez
                     if (red && intento == 0 && g == gen) { intento++; Log.w("ULTRON", "Fish sin internet, reintento: ${e.javaClass.simpleName}"); Thread.sleep(1200); continue }
                     // Sin lo demás que diga el error: podría traer la key
-                    val falla = e.message?.takeIf { it.startsWith("Voz Fish") }
+                    val falla = e.message?.takeIf { it.startsWith("Voz Fish") }?.removePrefix("Voz Fish: ")?.removeSuffix(Fish.CEL)
                     Log.e("ULTRON", "Fish falló: ${falla?.take(60) ?: e.javaClass.simpleName}")
                     main.post {
                         if (g != gen) return@post
                         // El texto ya está en el chat; nunca se queda callado: voz del celular
                         if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
-                        else if (!servidor) error(falla ?: "Voz Fish: no llegó el audio.${Fish.CEL}")
+                        else if (!servidor) { Fallas.causa(NOMBRE, falla ?: "no llegó el audio"); error(Fallas.conKey(NO_VOZ, falla.orEmpty()) + Fish.CEL) }
                         sistema(t, g, alTerminar)
                     }
                     return@execute
@@ -141,6 +141,8 @@ object Voz {
         Ajustes.ctx.cacheDir.listFiles()?.filter { it.name.startsWith("ultron_") || it.name.startsWith("ultima_voz") }?.forEach { it.delete() }
     }
 
+    private const val NOMBRE = "Fish Audio"      // como se llama en Ajustes > KEYS: ahí queda la causa
+    private const val NO_VOZ = "No pude usar mi voz ahorita."
     /** Una vez basta: no se repite el mismo aviso */
     private fun error(msg: String) { if (Historial.todos().lastOrNull()?.texto != msg) Historial.agregar("assistant", msg, local = true) }
 
@@ -172,7 +174,7 @@ object Voz {
         return f
     }
     /** Con tu key de Fish, o por el servidor de tu plan */
-    private fun audio(key: String, codigo: String, texto: String) = if (key.isEmpty()) Servidor.voz(texto, codigo) else Fish.hablar(key, codigo, texto, AhorroDatos.on)
+    private fun audio(key: String, codigo: String, texto: String) = if (key.isEmpty()) Servidor.voz(texto, codigo) else Fish.hablar(key, codigo, texto, AhorroDatos.on).also { Fallas.bien(NOMBRE) }
 
     /** Hilo principal */
     private fun tocarMp3(f: File, g: Int, texto: String, fija: Boolean, alTerminar: (() -> Unit)?) {
@@ -196,7 +198,7 @@ object Voz {
         } catch (e: Exception) {
             if (mp === p) soltarPlayer()
             if (!fija) f.delete()
-            error("Voz Fish: tu cel no pudo tocar el audio.${Fish.CEL}")
+            error("Tu cel no pudo tocar mi audio.${Fish.CEL}")
             sistema(texto, g, alTerminar)
         }
     }
