@@ -22,17 +22,17 @@ abstract class Pintor(val id: String, val nombre: String) {
     protected fun falla(r: Red.Respuesta): Falla {
         Log.w("ULTRON", "$nombre dijo ${r.codigo}")
         return Falla(when (r.codigo) {
-            401, 403 -> "la key de $nombre no es válida"
-            402 -> "el saldo de $nombre se agotó"
-            429 -> "$nombre está saturado en este momento"
+            401, 403 -> "la key de $nombre no sirve (error ${r.codigo}): ponla otra vez en Ajustes, en Skills"
+            402 -> "se acabó tu saldo de $nombre (error 402)"
+            429 -> "$nombre está saturado (error 429), espera un minuto"
             400, 422 -> "$nombre rechazó la solicitud; descríbela de otra forma"
-            else -> "$nombre no respondió correctamente"
+            else -> "$nombre está fallando (error ${r.codigo}), inténtalo en un rato"
         })
     }
     protected fun deBase64(b64: String): File {
         val tmp = Skills.nuevo("imagen", "tmp")
         try { tmp.writeBytes(Base64.decode(b64.substringAfter("base64,"), Base64.DEFAULT)) } catch (e: IllegalArgumentException) { tmp.delete() }
-        return comoImagen(tmp) ?: throw Falla("$nombre no respondió correctamente")
+        return comoImagen(tmp) ?: throw Falla("la imagen de $nombre llegó mal")
     }
 
     companion object {
@@ -127,11 +127,11 @@ object PollinationsImagen : Pintor("pollinations", "Pollinations") {
             val m = Red.formulario(mapOf("prompt" to orden(p), "seed" to p.semilla.toString(), "response_format" to "b64_json"), "image", Skills.archivo(p.foto).readBytes())
             val r = Red.postSkill("$G/v1/images/edits", h, m.first, m.second, 180_000)
             if (r.codigo !in 200..299) throw falla(r)
-            val d = try { JSONObject(r.cuerpo).getJSONArray("data").getJSONObject(0) } catch (e: org.json.JSONException) { throw Falla("$nombre no respondió correctamente") }
+            val d = try { JSONObject(r.cuerpo).getJSONArray("data").getJSONObject(0) } catch (e: org.json.JSONException) { throw Falla("lo que mandó $nombre llegó mal") }
             if (d.optString("b64_json").isNotEmpty()) return deBase64(d.getString("b64_json"))
             tmp = Skills.nuevo("imagen", "tmp")
             Red.bajar(d.optString("url"), emptyMap(), tmp, MAXIMO, 60_000)
         }
-        return comoImagen(tmp) ?: throw Falla("$nombre no respondió correctamente")
+        return comoImagen(tmp) ?: throw Falla("la imagen de $nombre llegó mal")
     }
 }

@@ -15,16 +15,18 @@ import java.util.concurrent.Executors
 object Nemotron {
     const val MODELO = "nvidia/nemotron-3-ultra-550b-a55b"
     const val DIRECCION = "https://integrate.api.nvidia.com/v1/chat/completions"
-    private const val CAMBIA = "Puedes cambiar a Gemini en Ajustes."
-    private const val NO_SUPO = "Nemotron no sabe ese dato y no busca en internet. Reformula la pregunta. $CAMBIA"
     /** Lo más que se le espera, con todo y reintento */
     private const val PLATICA_MS = 75_000L
     private const val CODIGO_MS = 180_000L
 
-    /** [dicho] = la causa, lista para enseñarse. [mala] = la key no sirve. */
-    class NoPudo(val dicho: String, val mala: Boolean = false) : Exception(dicho) {
+    /** [dicho] = la causa corta. [mas] = la causa con palabras. [mala] = la key no sirve. [codigo] = el error de NVIDIA, si contestó uno. */
+    class NoPudo(val dicho: String, val mala: Boolean = false, val codigo: Int = 0, val mas: String = "") : Exception(dicho) {
         /** Lo que sale en el chat */
-        val aviso get() = "Nemotron no contestó: $dicho $CAMBIA"
+        val aviso get() = when {
+            dicho == SIN_KEY -> Fallas.falta("NVIDIA")
+            mala -> Fallas.nemotronKey(codigo)
+            else -> Fallas.nemotron(dicho, mas)
+        }
     }
 
     private val hilo = Executors.newCachedThreadPool()
@@ -46,7 +48,7 @@ object Nemotron {
         Historial.agregar("user", t)
         Historial.pensando = true
         Cerebro.va("NVIDIA")
-        fun fallo(f: NoPudo) { if (!hayInternet(c)) Nvidia.nadiePudo(c, t, manda, q) else avisar(f.aviso) }      // se fue el internet a media respuesta: el cerebro del cel, o se queda en pausa
+        fun fallo(f: NoPudo) { if (!hayInternet(c)) Nvidia.nadiePudo(c, t, manda, q) else Fallas.di(f.aviso) }      // se fue el internet a media respuesta: el cerebro del cel, o se queda en pausa
         // Aunque la conexión no se deje cortar, no se queda en "Pensando…"
         val yaFue = Runnable { if (mio == turno) { callar(); fallo(NoPudo(TARDO)) } }
         Skills.main.postDelayed(yaFue, (if (codigo) CODIGO_MS else PLATICA_MS) + 3000)
@@ -72,34 +74,30 @@ object Nemotron {
     private fun contesto(c: Context, t: String, r: String, codigo: Boolean, platica: List<Pair<String, String>>) {
         if (Rescate.juzgar(t, r) != Rescate.Que.NO_SABE || codigo && "```" in r) { Cerebro.entregar(c, t, r); return }
         // Es algo de hoy: buscar en internet es aparte, y sigue como siempre
-        if (Modulos.vivo && Tavily.hay) Rescate.buscar(c, t, platica) { avisar(NO_SUPO) }
-        else if (Rescate.esMarca(r)) avisar(NO_SUPO)
+        if (Modulos.vivo && Tavily.hay) Rescate.buscar(c, t, platica) { Fallas.di(Fallas.NO_SUPO) }
+        else if (Rescate.esMarca(r)) Fallas.di(Fallas.NO_SUPO)
         else Cerebro.entregar(c, t, r)
     }
 
-    private fun avisar(t: String) {
-        Historial.pensando = false
-        Historial.agregar("assistant", t, local = true)
-        Rescate.decir(t)
-    }
-
     // ================= La llamada =================
-    private const val SIN_CONEXION = "no me pude conectar con NVIDIA. Revisa tu internet."
-    private const val TARDO = "tardó demasiado. Intenta otra vez."
-    private const val VACIO = "la respuesta llegó vacía. Intenta otra vez."
-    private const val RARO = "la respuesta llegó mal. Intenta otra vez."
+    private const val SIN_CONEXION = "no me pude conectar con NVIDIA"
+    private const val TARDO = "tardó demasiado"
+    private const val VACIO = "la respuesta llegó vacía"
+    private const val RARO = "la respuesta llegó mal"
+    private const val CANCELADO = "lo cancelaste"
+    private const val SIN_KEY = "sin key"
 
     /** NVIDIA contesta 401 sin key y 403 "Authorization failed" con una mala. Otro 403 es de tu cuenta: la key sirve. */
     internal fun esMala(codigo: Int, cuerpo: String) = codigo == 401 || codigo == 403 && "Authorization failed" in cuerpo
 
-    private fun por(codigo: Int, cuerpo: String) = if (esMala(codigo, cuerpo)) NoPudo("NVIDIA no aceptó tu key (error $codigo). Revísala en Ajustes, en KEYS.", mala = true) else when (codigo) {
-        403 -> NoPudo("tu cuenta no puede usar ese modelo (error 403).")
-        402 -> NoPudo("tu cuenta de NVIDIA no tiene saldo (error 402).")
-        404, 410 -> NoPudo("NVIDIA ya no tiene ese modelo o tu cuenta no lo puede usar (error $codigo).")
-        429 -> NoPudo("llegaste al límite de NVIDIA por ahora (error 429). Espera un minuto e intenta otra vez.")
-        in 500..599 -> NoPudo("NVIDIA está fallando (error $codigo). Intenta en un rato.")
-        else -> NoPudo("NVIDIA no aceptó la pregunta (error $codigo).")
-    }
+    private fun por(codigo: Int, cuerpo: String) = NoPudo("error $codigo", esMala(codigo, cuerpo), codigo, when (codigo) {
+        403 -> "tu cuenta de NVIDIA no puede usar ese modelo."
+        402 -> "tu cuenta de NVIDIA no tiene saldo."
+        404, 410 -> "NVIDIA ya no tiene ese modelo o tu cuenta no lo puede usar."
+        429 -> "llegaste al límite de NVIDIA por ahora. Espera un minuto."
+        in 500..599 -> "NVIDIA está fallando. Espera un rato."
+        else -> "NVIDIA no aceptó la pregunta."
+    })
 
     private fun mensaje(rol: String, t: String) = JSONObject().put("role", rol).put("content", t)
 
@@ -132,21 +130,21 @@ object Nemotron {
     /** (la respuesta, si se cortó por larga) */
     private fun pedir(sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte, fin: Long): Pair<String, Boolean> {
         val k = Llaves.de(Nvidia.ID)
-        if (k.isEmpty()) throw NoPudo(Cerebro.falta("NVIDIA"))
+        if (k.isEmpty()) throw NoPudo(SIN_KEY)
         val msgs = JSONArray().put(mensaje("system", sistema))
         for ((yo, el) in platica) msgs.put(mensaje("user", yo)).put(mensaje("assistant", el))
         msgs.put(mensaje("user", pregunta))
         // Que no se ponga a pensar aparte y conteste rápido. Si ya no acepta esa opción (400 o 422), va otra vez sin ella.
         for (directo in listOf(true, false)) {
-            if (!sigue()) throw NoPudo("lo cancelaste.")
+            if (!sigue()) throw NoPudo(CANCELADO)
             val queda = fin - SystemClock.elapsedRealtime()
             if (queda < 1000) throw NoPudo(TARDO)
-            val j = JSONObject().put("model", MODELO).put("messages", msgs).put("temperature", if (codigo) 0.3 else Ajustes.temperatura).put("max_tokens", if (codigo) 16_000 else 4000).put("stream", false)
+            val j = JSONObject().put("model", MODELO).put("messages", msgs).put("temperature", if (codigo) 0.3 else Ajustes.temperatura).put("max_tokens", if (codigo) 16_000 else if (directo) AhorroDatos.tope(4000, 1200) else 4000).put("stream", false)
             if (directo) j.put("chat_template_kwargs", JSONObject().put("enable_thinking", false))
             val r = try { Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k", "Accept" to "application/json"), j.toString(), queda.toInt(), corte) }
                 catch (e: Exception) {      // sin el mensaje: podría traer la key
                     Log.w("ULTRON", "Nemotron sin conexión: ${e.javaClass.simpleName}")
-                    throw NoPudo(if (!sigue()) "lo cancelaste." else if (e is java.net.SocketTimeoutException || corte.cortado) TARDO else SIN_CONEXION)
+                    throw NoPudo(if (!sigue()) CANCELADO else if (e is java.net.SocketTimeoutException || corte.cortado) TARDO else SIN_CONEXION)
                 }
             if (r.codigo in 200..299) {
                 val o = try { JSONObject(r.cuerpo).getJSONArray("choices").getJSONObject(0) } catch (_: Exception) { throw NoPudo(RARO) }

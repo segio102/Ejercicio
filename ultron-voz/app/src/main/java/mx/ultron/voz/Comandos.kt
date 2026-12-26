@@ -288,6 +288,7 @@ object Comandos {
         if (Canva.comando(ctx, c, original)) return true
 
         // ----- "hoy gasté 150 en comida", "¿cuánto llevo guardado?", "modo negocio" -----
+        AhorroDatos.comando(c)?.let { usuario(); responder(it); return true }
         Negocio.comando(ctx, original)?.let { usuario(); if (it.isNotEmpty()) responder(it); return true }
 
         // ----- "abre módulos", "instala Fuercitas" -----
@@ -376,7 +377,7 @@ object Comandos {
                 n == null -> faltaNotis()
                 w == null -> responder("No hay un mensaje para contestar.")
                 else -> preguntar("¿Lo envío a ${w.quien}?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, msg) }) {
-                    responder(if (n.contestar(w, msg)) "Mensaje enviado." else "No pude contestar desde la notificación.")
+                    responder(if (n.contestar(w, msg)) "Mensaje enviado." else "No pude contestar desde la notificación. Ábrela y contéstale ahí.")
                 }
             }
             return true
@@ -448,7 +449,7 @@ object Comandos {
             val v = m.groupValues[1]
             val prender = when { v.startsWith("apag") || v == "quita" -> false; v.isEmpty() -> null; else -> true }
             val r = Sistema.linterna(ctx, prender)
-            responder(when (r) { null -> "No pude usar la linterna."; true -> "Linterna encendida."; false -> "Linterna apagada." })
+            responder(when (r) { null -> "No pude usar la linterna. Cierra la cámara e inténtalo otra vez."; true -> "Linterna encendida."; false -> "Linterna apagada." })
             return true
         }
         WIFI_BT.find(c)?.let { m ->
@@ -867,7 +868,7 @@ object Comandos {
         // Sin preguntar (solo llamadas y WhatsApp piden "sí"): lo borra y te dice cuál fue
         val cuando = if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")
         if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Evento eliminado: ${e.titulo} $cuando.") }
-        else responderLocal("No se pudo eliminar.")
+        else responderLocal("No se pudo eliminar. Bórralo en tu Calendario.")
     }
 
     /** Pregunta lo que falte (día u hora), nunca inventa. Duración 1 hora; aviso 15 min antes. */
@@ -1121,7 +1122,7 @@ object Comandos {
             if (Plan.sinPreguntas) { responder(Plan.yaNoHay()); return true }
             responder("Preparando 5 preguntas de $tema. Un momento.")
             Cuestionario.generarCuestionario(ctx, tema) { primera ->
-                if (primera == null) responder("No se pudo crear el cuestionario. Intenta de nuevo.")
+                if (primera == null) responder("No me salió el cuestionario. Inténtalo otra vez o pídelo de otro tema.")
                 else responder("$primera Contesta A, B o C.")
             }
             return true
@@ -1278,7 +1279,7 @@ object Comandos {
         val chat = n?.chatDe(nombreDicho)
         if (n != null && chat != null) {
             preguntar("¿Lo envío a $nombreDicho?", alCorregir = { otro -> mandarWhatsApp(ctx, otro, mensaje) }) {
-                responder(if (n.contestar(chat, mensaje)) "Mensaje enviado a $nombreDicho." else "No se pudo enviar desde la notificación.")
+                responder(if (n.contestar(chat, mensaje)) "Mensaje enviado a $nombreDicho." else "No se pudo enviar desde la notificación. Abre WhatsApp y mándalo ahí.")
             }
             return
         }

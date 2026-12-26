@@ -64,12 +64,12 @@ unzip -qo "$LIBS/text-recognition-16.0.1.aar" 'assets/*' -d build
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" jni/arm64-v8a/libmlkit_google_ocr_pipeline.so > build/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so
 unzip -p "$LIBS/text-recognition-bundled-common-17.0.0.aar" third_party_licenses.txt | xz -9e > build/assets/licencias/mlkit.txt.xz
 
-sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="57" android:versionName="7.8">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
+sed 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="mx.ultron.voz" android:versionCode="58" android:versionName="7.9">\n    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />#' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 RES=(-S build/res)
 if [ "$PRUEBA" = 1 ]; then
   # El paquete de los recursos también cambia: Canva.kt y hogar.dex los buscan por packageName (con --rename-manifest-package no los hallarían).
   # Las clases y R siguen en mx.ultron.voz, por eso aquí van con su nombre completo.
-  sed -i -e 's#package="mx.ultron.voz" android:versionCode="[0-9]*" android:versionName="[^"]*"#package="'$APP'" android:versionCode="57" android:versionName="7.8 prueba 2"#' -e 's#android:name="\.#android:name="mx.ultron.voz.#' build/AndroidManifest.xml
+  sed -i -e 's#package="mx.ultron.voz" android:versionCode="[0-9]*" android:versionName="[^"]*"#package="'$APP'" android:versionCode="58" android:versionName="7.9 prueba 1"#' -e 's#android:name="\.#android:name="mx.ultron.voz.#' build/AndroidManifest.xml
   RES=(-S app/src/prueba/res -S build/res)      # sus nombres, encima de los normales
 fi
 sed -i 's#${applicationId}#'$APP'#g' build/AndroidManifest.xml

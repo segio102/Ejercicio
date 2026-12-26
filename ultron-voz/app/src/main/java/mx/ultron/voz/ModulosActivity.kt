@@ -84,15 +84,15 @@ class ModulosActivity : Activity() {
     }
 
     private fun bajar(m: Modelo) {
-        if (!BajaCerebro.soloDatos(this)) { BajaCerebro.empezar(this, m); return }
+        if (!BajaCerebro.soloDatos(this)) { AhorroDatos.antesDe(this, m) { BajaCerebro.empezar(this, m); pintar() }; return }
         AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage(BajaCerebro.preguntaDatos(this, m))
-            .setPositiveButton("Sí, con datos") { _, _ -> BajaCerebro.empezar(this, m, datos = true); pintar() }
-            .setNegativeButton("Esperar el WiFi") { _, _ -> BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
+            .setPositiveButton("Sí, con datos") { _, _ -> AhorroDatos.permiteCerebro(m); BajaCerebro.empezar(this, m, datos = true); pintar() }
+            .setNegativeButton("Esperar el WiFi") { _, _ -> AhorroDatos.permiteCerebro(m); BajaCerebro.empezar(this, m); pintar() }.setNeutralButton("No", null).show()
     }
     private fun peso(p: Paquete) = if (p.bytes < 1_000_000) "%.0f KB".format(p.bytes / 1e3) else "%.0f MB".format(p.bytes / 1e6)
     private fun paquete(p: Paquete, ya: String) {
         fun va() = p.instalar(this) { bien -> Toast.makeText(applicationContext, if (bien) ya else p.falla.ifEmpty { "Descarga cancelada." }, Toast.LENGTH_LONG).show(); if (!isFinishing) pintar() }
-        if (!BajaCerebro.soloDatos(this)) { va(); return }
+        if (!BajaCerebro.soloDatos(this)) { AhorroDatos.antes(this, peso(p)) { va(); pintar() }; return }
         AlertDialog.Builder(this).setTitle("No tienes WiFi").setMessage("¿Seguro? Son ${peso(p)} con datos.").setPositiveButton("Sí, con datos") { _, _ -> va(); pintar() }.setNegativeButton("No", null).show()
     }
     private fun quitar(t: String, dice: String, al: () -> Unit) { AlertDialog.Builder(this).setTitle(t).setMessage(dice).setPositiveButton("Borrar") { _, _ -> al(); pintar() }.setNegativeButton("No", null).show() }
@@ -131,7 +131,7 @@ class ModulosActivity : Activity() {
         if (primera) botones("LISTO" to { Ajustes.modulosVistos = true; finish() }, fuerte = true)
         else {
             texto("ULTRON ${Actualiza.version(this)}", 15f, "#999999", arriba = 22)
-            if (!Ajustes.esPrueba) botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
+            if (!Ajustes.esPrueba) botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Revisa tu internet e inténtalo otra vez.", Toast.LENGTH_LONG).show() } })
         }
     }
 

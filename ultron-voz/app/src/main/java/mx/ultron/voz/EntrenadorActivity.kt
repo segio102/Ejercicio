@@ -157,7 +157,7 @@ class EntrenadorActivity : Activity() {
             val datos = try { Base64.decode(base64, Base64.DEFAULT) } catch (_: IllegalArgumentException) { return }
             Skills.hilo.execute {
                 val r = try { Archivos.guardarOtro(applicationContext, nombre, datos) } catch (e: Exception) { Log.e("ULTRON", "Entrenador", e); null }
-                runOnUiThread { aviso(if (r != null) "Guardado en Descargas, carpeta ULTRON: $r" else "No se pudo guardar.") }
+                runOnUiThread { aviso(if (r != null) "Guardado en Descargas, carpeta ULTRON: $r" else Fallas.NO_GUARDO) }
             }
         }
     }

@@ -15,8 +15,8 @@ android {
         applicationId prueba ? 'mx.ultron.voz.prueba' : 'mx.ultron.voz'
         minSdk 26
         targetSdk 34
-        versionCode 57
-        versionName prueba ? '7.8 prueba 2' : '7.8'
+        versionCode 58
+        versionName prueba ? '7.9 prueba 1' : '7.9'
     }
 
     // Sus nombres, encima de los normales

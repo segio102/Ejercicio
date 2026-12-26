@@ -322,7 +322,7 @@ class EscuelaActivity : Activity() {
         @JavascriptInterface fun pararIA() = runOnUiThread { EscuelaIA.callar(); EscuelaAmplia.callar() }
 
         // Ampliar explicación, con el cerebro que escogiste
-        /** "" = se puede. Si no, qué falta: "Sin internet", "Te falta pegar tu key en Ajustes"… */
+        /** "" = se puede. Si no, qué falta y qué hacer (Fallas) */
         @JavascriptInterface fun puedeAmpliar() = EscuelaAmplia.puede(applicationContext)
         /** [texto] = título, explicación, ejemplo y tu duda. Contesta en ultronAmplio(id, texto o null, aviso o null). */
         @JavascriptInterface fun ampliar(id: String?, texto: String?) = runOnUiThread { amplia(id.orEmpty(), texto.orEmpty()) }

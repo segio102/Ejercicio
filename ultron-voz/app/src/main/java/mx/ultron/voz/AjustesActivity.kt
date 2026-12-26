@@ -31,6 +31,7 @@ class AjustesActivity : Activity() {
 
         habla = HablaAjustes(this, findViewById(R.id.cajaHabla), findViewById(R.id.cajaAvisos))
         Jornada.ajustes(this)
+        AhorroDatos.ajustes(this)
 
         // ===== VOZ DE ULTRON (solo Fish) =====
         val estadoVoz = findViewById<TextView>(R.id.estadoVoz)
@@ -389,7 +390,7 @@ class AjustesActivity : Activity() {
 
     private fun abrirPantalla(exacta: Intent, general: Intent) {
         try { startActivity(exacta) } catch (_: Exception) {
-            try { startActivity(general) } catch (_: Exception) { aviso("No pude abrir los ajustes del celular.") }
+            try { startActivity(general) } catch (_: Exception) { aviso("No pude abrir los ajustes del celular. Ábrelos tú y busca ULTRON.") }
         }
     }
 

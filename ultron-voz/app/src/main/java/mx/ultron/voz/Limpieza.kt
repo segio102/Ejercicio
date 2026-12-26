@@ -32,7 +32,7 @@ object Limpieza {
                 AlertDialog.Builder(a).setTitle("Liberar espacio").setMessage("Hay $gb GB de archivos viejos que ULTRON ya no usa. ¿Borrarlos?")
                     .setPositiveButton("Borrar") { _, _ -> Skills.hilo.execute {
                         val bien = l.all { it.deleteRecursively() }
-                        Skills.main.post { Toast.makeText(a.applicationContext, if (bien) "Listo. $gb GB libres." else "No se pudo borrar todo.", Toast.LENGTH_LONG).show() }
+                        Skills.main.post { Toast.makeText(a.applicationContext, if (bien) "Listo. $gb GB libres." else "No se pudo borrar todo. Inténtalo otra vez.", Toast.LENGTH_LONG).show() }
                     } }
                     .setNegativeButton("Ahora no", null).show()
             }

@@ -113,7 +113,7 @@ open class Paquete(private val id: String, private val version: Int, @JvmField v
         val c = ctx.applicationContext
         if (!oficial(url)) { falla = SOLO_OFICIAL; listo(false); return }
         porQueNo(c)?.let { falla = it; listo(false); return }
-        if (!hayInternet(c)) { falla = "No hay internet."; listo(false); return }
+        if (!hayInternet(c)) { falla = Fallas.SIN_INTERNET; listo(false); return }
         falla = ""; pct = 0; sigue = true
         Thread {
             val z = File(c.cacheDir, "$id.zip"); val nueva = File(casa(c), "$id.nueva")
@@ -134,7 +134,7 @@ open class Paquete(private val id: String, private val version: Int, @JvmField v
             c.setRequestProperty("Accept-Encoding", "identity")
             val r = c.responseCode
             if (r in 300..399) throw NoEntra(SOLO_OFICIAL)
-            if (r != 200) throw NoEntra("No se pudo descargar (error $r). Intenta más tarde.")
+            if (r != 200) throw NoEntra("No se pudo descargar (error $r). Inténtalo otra vez en un rato.")
             usa(c)
         } finally { conexion = null; c.disconnect() }
     }

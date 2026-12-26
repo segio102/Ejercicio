@@ -25,8 +25,8 @@ object GroqTurbo {
     private val PREFERIDOS = listOf("openai/gpt-oss-120b", "openai/gpt-oss-20b")
 
     private enum class Motivo(val dicho: String) {
-        SIN_RED("no hubo conexión con Groq"), KEY_MALA("la key de Groq no es válida"),
-        CUOTA("la cuota de Groq se agotó por ahora"), OTRO("Groq no respondió correctamente")
+        SIN_RED("no me pude conectar con Groq"), KEY_MALA(Fallas.mala("Groq", 401)),
+        CUOTA("llegaste al límite de Groq por ahora (error 429)"), OTRO("Groq está fallando")
     }
     private class Falla(val motivo: Motivo) : Exception(motivo.dicho)
 
@@ -80,12 +80,16 @@ object GroqTurbo {
     // ================= ¿Se puede usar ahorita? =================
     private val pausa = ConcurrentHashMap<String, Long>()    // modelo → hasta cuándo se deja descansar
     @Volatile private var ultimaFalla: Motivo? = null
+    /** El último número de error que mandó Groq */
+    @Volatile private var numero = 0
+    /** Por qué no contestó */
+    val porque get() = (ultimaFalla ?: if (keyMala) Motivo.KEY_MALA else Motivo.OTRO).let { it.dicho + if (it == Motivo.OTRO) Fallas.error(numero) else "" }
     @Volatile private var keyMala = false
     val conKeyMala get() = prendido && keyMala
 
     private fun descansa(modelo: String) = SystemClock.elapsedRealtime() < (pausa[modelo] ?: 0L)
     private fun pausar(modelo: String, segundos: Long) { pausa[modelo] = SystemClock.elapsedRealtime() + segundos * 1000 }
-    fun olvidarFallas() { pausa.clear(); keyMala = false; ultimaFalla = null }
+    fun olvidarFallas() { pausa.clear(); keyMala = false; ultimaFalla = null; numero = 0 }
 
     /** Hay key */
     val prendido get() = key.isNotEmpty()
@@ -170,7 +174,7 @@ object GroqTurbo {
         val platica = loUltimo()
         for ((i, x) in platica.withIndex()) msgs.put(mensaje("user", x.first)).put(mensaje("assistant", x.second.take(if (codigo != null && i == platica.size - 1) 8000 else 1500)))
         msgs.put(mensaje("user", codigo?.take(16_000) ?: texto.take(1200)))
-        pedir(msgs, if (codigo != null) 6000 else 1200, if (codigo != null) 70 else 20) { r ->
+        pedir(msgs, if (codigo != null) 6000 else AhorroDatos.tope(1200, 900), if (codigo != null) 70 else 20) { r ->
             // No supo: así como lo dijo, para que Rescate se la pase a otro
             if (r == null || codigo != null || "```" in r || Rescate.juzgar(texto, r) != Rescate.Que.BIEN) listo(r)
             else listo(Persona.recortar(r, Persona.MAX_LETRAS).ifEmpty { null })
@@ -212,16 +216,16 @@ object GroqTurbo {
     fun probar(listo: (String) -> Unit) {
         val k = key
         if (k.isEmpty()) { listo("Primero guarda tu key."); return }
-        if (!hayInternet()) { listo("No hay internet para probar."); return }
+        if (!hayInternet()) { listo(Fallas.SIN_INTERNET); return }
         olvidarFallas()
         hilo.execute {
             val r = try { mandar(JSONArray().put(mensaje("user", "Hola")), k, 300); "Groq conectado ✅" }
                 catch (e: Falla) {
                     when (e.motivo) {
-                        Motivo.CUOTA -> "La key es válida, pero la cuota se agotó por ahora. Intenta más tarde."
-                        Motivo.KEY_MALA -> "La key no es válida. Cópiala de nuevo."
-                        Motivo.SIN_RED -> "No hubo conexión con Groq. Revisa tu internet."
-                        Motivo.OTRO -> "Groq no respondió correctamente. Intenta más tarde."
+                        Motivo.CUOTA -> "La key es válida, pero llegaste al límite de Groq por ahora (error 429). Prueba otra vez en un rato."
+                        Motivo.KEY_MALA -> "La key de Groq no es válida (error 401). Cópiala completa y pégala otra vez."
+                        Motivo.SIN_RED -> "No me pude conectar con Groq. Revisa tu internet y prueba otra vez."
+                        Motivo.OTRO -> "Groq está fallando${Fallas.error(numero)}. Tu key sigue guardada: prueba otra vez en un rato."
                     }
                 }
             main.post { listo(r) }
@@ -254,6 +258,7 @@ object GroqTurbo {
                     break
                 }
                 Log.w("ULTRON", "Groq ${m.id} error ${r.codigo}")
+                numero = r.codigo
                 if (r.codigo == 401) { keyMala = true; throw NoPudo(fallo(Motivo.KEY_MALA).motivo.dicho) }
                 if (noExiste(r)) { quitado(m, k); break }
                 if (r.codigo != 429) { motivo = if (r.codigo == 413) Motivo.CUOTA else Motivo.OTRO; break }
@@ -265,7 +270,7 @@ object GroqTurbo {
                 avisa("")
             }
         }
-        throw NoPudo(motivo.dicho)
+        throw NoPudo(motivo.dicho + if (motivo == Motivo.OTRO) Fallas.error(numero) else "")
     }
 
     // ================= Lecciones de Escuela =================
@@ -374,10 +379,11 @@ object GroqTurbo {
                 val t = texto(eleccion(r.cuerpo))
                 if (t.isNotEmpty()) { ultimaFalla = null; return t }
                 Log.w("ULTRON", "Groq ${m.id} contestó vacío")
-                motivo = Motivo.OTRO; pausar(m.id, 60)
+                motivo = Motivo.OTRO; numero = 0; pausar(m.id, 60)
                 continue
             }
             Log.w("ULTRON", "Groq ${m.id} error ${r.codigo}")
+            numero = r.codigo
             if (noExiste(r)) { motivo = Motivo.OTRO; quitado(m, k); continue }
             when (r.codigo) {
                 401 -> { keyMala = true; throw fallo(Motivo.KEY_MALA) }

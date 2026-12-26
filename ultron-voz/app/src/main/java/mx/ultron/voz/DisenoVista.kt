@@ -118,7 +118,7 @@ class DisenoVista(private val a: Activity, private val media: ChatMedia) {
                 r.openOutputStream(uri!!)!!.use { it.write(codigo.toByteArray()) }
                 true
             } catch (e: Exception) { Log.e("ULTRON", "No pude guardar el diseño", e); uri?.let { try { r.delete(it, null, null) } catch (_: Exception) { } }; false }
-            Skills.main.post { Toast.makeText(c, if (bien) "Está en Descargas > ULTRON, como $nombre" else "No pude guardarlo", Toast.LENGTH_LONG).show() }
+            Skills.main.post { Toast.makeText(c, if (bien) "Está en Descargas > ULTRON, como $nombre" else Fallas.NO_GUARDO, Toast.LENGTH_LONG).show() }
         }
     }
 

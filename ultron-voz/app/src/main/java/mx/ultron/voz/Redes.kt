@@ -56,7 +56,7 @@ object Redes {
         if (!deja(ctx, "youtube", YOUTUBE)) return
         if (!hayInternet(ctx)) {
             abrirUrl(ctx, "https://www.youtube.com/results?search_query=" + q(texto), YOUTUBE, "YouTube")
-            Comandos.responder("Sin internet no se puede reproducir el video. YouTube quedó abierto con $texto.")
+            Comandos.responder("${Fallas.SIN_INTERNET} YouTube quedó abierto con $texto.")
             return
         }
         hilo.execute {
