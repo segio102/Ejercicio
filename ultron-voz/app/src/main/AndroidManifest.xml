@@ -199,7 +199,7 @@
         <activity
             android:name=".ManualActivity"
             android:exported="false"
-            android:label="Manual ULTRON"
+            android:label="Tutorial de Ultron"
             android:screenOrientation="portrait" />
 
         <activity

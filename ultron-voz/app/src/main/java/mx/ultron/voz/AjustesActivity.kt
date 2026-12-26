@@ -62,6 +62,7 @@ class AjustesActivity : Activity() {
         }
 
         Keys.ajustes(this)
+        findViewById<Button>(R.id.btnTutorial).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
         findViewById<Button>(R.id.btnModulos).setOnClickListener { startActivity(Intent(this, ModulosActivity::class.java)) }
 
         // ===== SEGUNDO PLANO =====
@@ -161,7 +162,7 @@ class AjustesActivity : Activity() {
         // TV, BOCINAS, ALARMAS e INTERNET se ponen después de PERFIL; las KEYS van hasta arriba
         Hogar.ajustes(this)
         val tarjeta = findViewById<View>(R.id.cajaKeys).parent as View
-        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 2) }
+        (tarjeta.parent as ViewGroup).let { it.removeView(tarjeta); it.addView(tarjeta, 3) }
     }
 
     override fun onResume() {
@@ -179,7 +180,7 @@ class AjustesActivity : Activity() {
         findViewById<EditText>(R.id.redes).setText(Ajustes.redesTexto)   // ULTRON pudo guardar un @ nuevo
     }
 
-    /** Desde el Manual: "IR A KEYS" / "IR A ANTI-ROBO" baja directo a esa tarjeta */
+    /** Desde el tutorial: "PONER MIS CLAVES" / "IR A ANTI-ROBO" baja directo a esa tarjeta */
     @Deprecated("Activity result")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -193,7 +194,7 @@ class AjustesActivity : Activity() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(if (seccion == "antirobo") R.id.cajaAntiRobo else R.id.cajaKeys)
+        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; else -> R.id.cajaKeys })
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
         scroll.post { scroll.smoothScrollTo(0, tarjeta.top) }

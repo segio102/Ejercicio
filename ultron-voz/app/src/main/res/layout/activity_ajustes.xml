@@ -30,6 +30,8 @@
             android:textColor="#CCCCCC"
             android:textSize="16sp" />
 
+        <Button android:id="@+id/btnTutorial" style="@style/BotonSec" android:layout_marginTop="12dp" android:text="@string/ver_tutorial" android:textAllCaps="false" android:textSize="17sp" />
+
         <!-- ===== PERFIL: la foto de ULTRON ===== -->
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="PERFIL" />
@@ -47,7 +49,7 @@
                 android:layout_marginTop="4dp"
                 android:textColor="#AAAAAA"
                 android:textSize="14sp" />
-            <Button android:id="@+id/btnGuardarNombre" style="@style/BotonSec" android:text="Guardar mi nombre" />
+            <Button android:id="@+id/btnGuardarNombre" style="@style/BotonSec" android:text="@string/guardar_nombre" android:textAllCaps="false" />
             <mx.ultron.voz.AvatarView
                 android:id="@+id/avatarPerfil"
                 android:layout_width="match_parent"
@@ -81,7 +83,7 @@
         <LinearLayout style="@style/Tarjeta">
             <TextView style="@style/Titulo" android:text="MÓDULOS" />
             <TextView style="@style/Etiqueta" android:text="Instala lo que quieres y borra lo que no: cerebros, voces, Fuercitas y memoria." />
-            <Button android:id="@+id/btnModulos" style="@style/BotonPrin" android:text="Abrir módulos" />
+            <Button android:id="@+id/btnModulos" style="@style/BotonPrin" android:text="@string/abrir_modulos" android:textAllCaps="false" />
         </LinearLayout>
 
         <!-- ===== VOZ DE ULTRON: solo Fish ===== -->
