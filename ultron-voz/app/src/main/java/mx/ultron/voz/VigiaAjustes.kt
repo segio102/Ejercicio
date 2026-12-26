@@ -54,10 +54,11 @@ class VigiaAjustes(private val a: Activity, private val caja: LinearLayout) {
                 if (!libre) { txt("Android no me deja hacerlo por ti. Pica el botón, entra a Batería y escoge Sin restricciones."); boton("Abrir ajustes de Termux") { abre(Vigia.ajustesTermux(), Intent(Settings.ACTION_SETTINGS)) } }
             }
             txt("Antes de dormir: conecta el cargador. Baja la barra, abre la notificación de Termux y pica Acquire wakelock. Deja Termux al frente con Claude abierto y no bloquees el cel: la pantalla se queda prendida con poco brillo. Si se bloquea, no puedo ver ni escribir.", "#DDDDDD", 14f)
+            if (Build.VERSION.SDK_INT >= 31) txt("Si en Termux sale \"signal 9\", Android cerró la sesión y a Claude con ella. Para evitarlo, ${Vigia.PROCESOS} Si no ves esas opciones: Acerca del teléfono y toca 7 veces Número de compilación.", "#DDDDDD", 14f)
             boton("Abrir Termux") { if (!Vigia.abrirTermux(a)) aviso("No pude abrir Termux. Ábrelo tú.") }
         }
         boton("Prueba ahora") { Vigia.prueba(a) }
-        txt(Vigia.ultimaPrueba(a).ifEmpty { "Prueba ahora abre Termux, lee y te dice qué ve. No escribe nada." })
+        txt(Vigia.ultimaPrueba(a).ifEmpty { "Prueba ahora abre Termux, te dice qué ve y si puede escribir. No escribe nada." })
         boton("Ver registro") { val r = Vigia.registro(a); AlertDialog.Builder(a).setTitle("Registro de $NOMBRE").setMessage(r.ifEmpty { "Todavía no hay nada." }).setPositiveButton("Cerrar", null).show() }
         boton("Borrar registro") {
             AlertDialog.Builder(a).setMessage("¿Borro el registro?").setPositiveButton("Borrar") { _, _ -> Vigia.borrarRegistro(a); aviso("Registro borrado") }.setNegativeButton("Cancelar", null).show()

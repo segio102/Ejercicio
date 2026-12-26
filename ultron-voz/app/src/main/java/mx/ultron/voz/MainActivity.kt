@@ -24,6 +24,11 @@ import android.widget.Toast
 
 /** Chat tipo ChatGPT: burbujas, caja de texto y micrófono. */
 class MainActivity : Activity() {
+    companion object {
+        /** Estás dictando con el 🎤 del chat */
+        @Volatile var dictando = false
+            private set
+    }
 
     private lateinit var mensajes: LinearLayout
     private lateinit var scroll: ScrollView
@@ -33,6 +38,7 @@ class MainActivity : Activity() {
     private lateinit var aviso: TextView
     private var sr: SpeechRecognizer? = null
     private var grabando = false
+        set(si) { field = si; dictando = si }
     private val alCambiar: () -> Unit = { pintar() }
     private lateinit var ojo: AvatarView
     private lateinit var btnCerebro: Button
@@ -209,6 +215,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         sr?.destroy()
+        grabando = false
         media.diseno.soltar()
         if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: los mensajes se borran de la RAM
         super.onDestroy()
