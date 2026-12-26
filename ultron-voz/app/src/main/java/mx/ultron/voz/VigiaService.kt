@@ -183,7 +183,7 @@ class VigiaService : Service() {
         velo()
         when {
             !Vigia.hayTermux(this) -> { pinta("No tienes Termux en este cel"); unaVez(e, "TERMUX", "No encuentro Termux", "Vigilar a Claude solo funciona con la app Termux instalada.") }
-            s == null || !UltronAccessibilityService.activo(this) -> { pinta("Falta activar la Accesibilidad de Ultron"); unaVez(e, "ACCESIBILIDAD", "Falta la Accesibilidad de Ultron", "Sin ella no puedo ver Termux. Toca aquí y pica Activar Accesibilidad.") }
+            s == null || !UltronAccessibilityService.activo(this) -> { pinta("Falta activar la Accesibilidad de Ultron"); if (!usando(USANDO)) unaVez(e, "ACCESIBILIDAD", "Falta la Accesibilidad de Ultron", "Sin ella no puedo ver Termux. Toca aquí y pica Activar Accesibilidad.") }
             Ajustes.bloqueado || candado() -> { pinta("El cel está bloqueado: así no puedo ver Termux"); unaVez(e, "CANDADO", "El cel está bloqueado", "Así no puedo ver Termux ni escribir. Desbloquéalo y deja Termux abierto: mientras esté al frente, la pantalla no se apaga sola.") }
             !getSystemService(PowerManager::class.java).isInteractive -> { pinta("La pantalla está apagada: así no puedo ver Termux"); unaVez(e, "PANTALLA", "La pantalla está apagada", "Así no puedo ver Termux ni escribir. Préndela y deja Termux abierto: mientras esté al frente, no se apaga sola.") }
             Platica.activa || llamada() -> pinta("En pausa mientras hablas")
