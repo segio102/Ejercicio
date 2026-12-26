@@ -35,6 +35,9 @@ object Vigia {
     fun linea(c: Context, t: String) { p(c).edit().putString("linea", t).apply() }
     fun mandados(c: Context) = "Mensajes ${estado(c).let { if (it.noche == Vigilante.noche(System.currentTimeMillis(), java.time.ZoneId.systemDefault())) it.mandados else 0 }} de ${Vigilante.MAXIMO}"
 
+    /** "Claude está trabajando. Mensajes 3 de 20" */
+    fun lineaYCuenta(c: Context) = linea(c).ifEmpty { "Empezando" }.removeSuffix(".") + ". " + mandados(c)
+
     private fun prendidas(c: Context) = Settings.Global.getInt(c.contentResolver, Settings.Global.BOOT_COUNT, -1)
 
     // ================= Prender y apagar =================
@@ -46,7 +49,7 @@ object Vigia {
         guardar(c, Vigilante.Estado().apply { noche = viejo.noche; mandados = viejo.mandados })
         p(c).edit().putInt("prendidas", prendidas(c)).commit()
         Ajustes.vigilar = true
-        c.getSystemService(NotificationManager::class.java).cancel(AVISO_ID)
+        quitarAviso(c)
         anotar(c, "Prendiste la skill")
         linea(c, "Esperando a que abras Termux")
         UltronAccessibilityService.instancia?.manosTermux(true)
@@ -97,6 +100,8 @@ object Vigia {
         c.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CANAL, "Avisos de Vigilar a Claude", NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null); enableVibration(false) })
         Sistema.notificar(c, titulo, texto, toque, id = AVISO_ID, canal = CANAL, siempre = true)
     }
+
+    fun quitarAviso(c: Context) = c.getSystemService(NotificationManager::class.java).cancel(AVISO_ID)
 
     fun abrirTermux(c: Context): Boolean = try {
         c.startActivity(c.packageManager.getLaunchIntentForPackage(TERMUX)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true

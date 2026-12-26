@@ -8,8 +8,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.media.AudioManager
@@ -77,6 +79,7 @@ class VigiaService : Service() {
         if (instancia == null) {
             instancia = this
             ultimoToque = SystemClock.elapsedRealtime()
+            registerReceiver(pantalla, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_USER_PRESENT) })
             h.postDelayed(revisarR, 4_000)
         }
         return START_STICKY
@@ -88,6 +91,7 @@ class VigiaService : Service() {
     fun soltar() {
         h.removeCallbacksAndMessages(null)
         quitarVelo()
+        try { unregisterReceiver(pantalla) } catch (_: Exception) { }
         try { if (cpu?.isHeld == true) cpu?.release() } catch (_: Exception) { }
         cpu = null; ocupado = false
         if (instancia === this) instancia = null
@@ -97,7 +101,7 @@ class VigiaService : Service() {
     private fun notificacion(): Notification {
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CANAL, "Vigilar a Claude", NotificationManager.IMPORTANCE_LOW))
         val apagar = PendingIntent.getService(this, 62, Intent(this, VigiaService::class.java).setAction(APAGAR), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val t = Vigia.linea(this).ifEmpty { "Empezando" } + ". " + Vigia.mandados(this)
+        val t = Vigia.lineaYCuenta(this)
         return Notification.Builder(this, CANAL).setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Vigilando a Claude").setContentText(t)
             .setStyle(Notification.BigTextStyle().bigText(t)).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(Vigia.aAjustes(this))
             .addAction(Notification.Action.Builder(null, "Apagar", apagar).build()).build()
@@ -124,12 +128,15 @@ class VigiaService : Service() {
     /** Ya se puede ver Termux: revisa en un momento, sin esperar los 3 minutos */
     fun pronto() { h.removeCallbacks(revisarR); h.postDelayed(revisarR, 3_000) }
 
+    /** Si apagas la pantalla, ya no se mantiene prendida; al desbloquear, vuelve a ver si Termux está al frente */
+    private val pantalla = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { velo(); cambioVentana() } }
+
     fun cambioVentana() { h.removeCallbacks(ventanaR); h.postDelayed(ventanaR, 600) }
 
     /** Un punto transparente de 1 pixel: no tapa nada ni recibe toques, solo se entera de que tocaste. Con Termux al frente mantiene la pantalla prendida y con poco brillo. */
     private fun velo() {
         val s = UltronAccessibilityService.instancia ?: return quitarVelo()
-        val termux = !Ajustes.bloqueado && !candado() && s.enTermux()
+        val termux = !Ajustes.bloqueado && !candado() && getSystemService(PowerManager::class.java).isInteractive && s.enTermux()
         if (termux && !alFrente) pronto()
         alFrente = termux
         val oscuro = termux && SystemClock.elapsedRealtime() - ultimoToque > 60_000
@@ -211,7 +218,7 @@ class VigiaService : Service() {
             Vigia.anotar(this, if (v.limite?.hora.isNullOrEmpty()) "Claude avisó del límite, sin decir la hora. Espero hasta ${Vigia.hora(d.hasta)}" else "Claude avisó del límite. Espero hasta ${Vigia.hora(d.hasta)}", limite = true)
         when (d.haz) {
             Vigilante.Haz.NADA -> {
-                if (d.por == Vigilante.Por.TRABAJA) e.aviso = ""
+                if (d.por == Vigilante.Por.TRABAJA && e.aviso.isNotEmpty()) { e.aviso = ""; Vigia.quitarAviso(this) }      // lo que se avisó ya se resolvió; queda en el registro
                 pinta(when (d.por) {
                     Vigilante.Por.TRABAJA -> "Claude está trabajando"
                     Vigilante.Por.LIMITE -> "Claude llegó a su límite. Espero hasta ${Vigia.hora(d.hasta)}"
@@ -327,6 +334,7 @@ class VigiaService : Service() {
                 val t = s.leerTermux()
                 fin(null) { e ->
                     val era = e.mandados
+                    if (e.aviso.isNotEmpty()) { e.aviso = ""; Vigia.quitarAviso(this@VigiaService) }
                     Vigilante.mandado(e, primero, t?.let(Vigilante::ver)?.takeIf { it.ve != Vigilante.Ve.VACIA }, System.currentTimeMillis())
                     if (e.mandados > era) Vigia.anotar(this@VigiaService, "Mandé el mensaje ${e.mandados} de ${Vigilante.MAXIMO}", Vigilante.MENSAJE)
                     else Vigia.anotar(this@VigiaService, "Presioné Enter otra vez: el mensaje seguía en el cuadro")

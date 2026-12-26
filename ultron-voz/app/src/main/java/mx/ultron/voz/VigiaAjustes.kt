@@ -32,7 +32,7 @@ class VigiaAjustes(private val a: Activity, private val caja: LinearLayout) {
             text = NOMBRE; setTextColor(Color.WHITE); textSize = 16f; minHeight = (48 * dp).toInt(); isChecked = on
             setOnCheckedChangeListener { _, si -> if (si) Vigia.encender(a) else Vigia.apagar(a, "La apagaste"); caja.post { pintar() } }
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = (18 * dp).toInt() })
-        txt(if (on) "✓ Prendida. ${Vigia.linea(a)}. ${Vigia.mandados(a)}" else "✗ apagada" + Vigia.linea(a).let { if (it.isEmpty() || it == "La apagaste") "" else ". $it" }, "#FFFFFF", 15f)
+        txt(if (on) "✓ Prendida. ${Vigia.lineaYCuenta(a)}" else "✗ apagada" + Vigia.linea(a).let { if (it.isEmpty() || it == "La apagaste") "" else ". $it" }, "#FFFFFF", 15f)
         txt("Mientras duermes, revisa Termux cada 3 minutos. Si Claude Code se paró y pasan 5 minutos sin cambios, le escribe que siga. Si hay límite, espera a la hora en que se restablece. Máximo ${Vigilante.MAXIMO} mensajes por noche (de 12 del día a 12 del día). Nunca contesta permisos ni contraseñas por ti.")
 
         if (on) {
