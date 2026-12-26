@@ -17,7 +17,7 @@ HUELLA=e888b57044c7f5efb59bd6aeb8c5e27de004d7e52bf75321e2f17e03f153d5ed
 alto() { echo "ALTO: $1" >&2; exit 1; }
 # Sin sus lecciones, Escuela saldría vacía
 ESCUELA=modulos/escuela/index.html
-for f in $ESCUELA app/src/main/assets/escuela_1.json app/src/main/assets/escuela_2.json; do [ -s "$f" ] || alto "falta $f, de Modo Escuela. Las lecciones se hacen con: python3 modulos/escuela/arma_lecciones.py"; done
+for f in $ESCUELA app/src/main/assets/escuela_1.json app/src/main/assets/escuela_2.json app/src/main/assets/escuela_3.json; do [ -s "$f" ] || alto "falta $f, de Modo Escuela. Las lecciones se hacen con: python3 modulos/escuela/arma_lecciones.py"; done
 [ -n "$KS" ] && [ -s "$KS" ] || alto "falta el archivo de la firma de Sergio (KS). No se hace una nueva: pídesela."
 [ -n "$KS_ALIAS" ] || alto "falta KS_ALIAS, el alias de la firma."
 [ -n "$KS_CLAVE" ] || alto "falta KS_CLAVE, la contraseña de la firma."

@@ -31,7 +31,7 @@ import java.io.ByteArrayInputStream
 import org.json.JSONObject
 
 /**
- * 📚 MODO ESCUELA: lecciones, ejercicios, refuerzo y examen de secundaria, sin internet. Viene dentro del APK: la página en assets/escuela y las lecciones en assets/escuela_1.json y escuela_2.json. La firma del APK las cuida.
+ * 📚 MODO ESCUELA: lecciones, ejercicios, refuerzo y examen de secundaria, sin internet. Viene dentro del APK: la página en assets/escuela y las lecciones en assets/escuela_1.json, escuela_2.json y escuela_3.json. La firma del APK las cuida.
  * La página nunca ve la key ni sale a internet: le pide el resumen a EscuelaIA, que usa Gemini o el cerebro del cel, y ampliar una explicación a EscuelaAmplia.
  */
 class EscuelaActivity : Activity() {
@@ -39,7 +39,7 @@ class EscuelaActivity : Activity() {
         private const val SITIO = EntrenadorActivity.SITIO
         private const val INICIO = "https://$SITIO/escuela/index.html"
         /** Lo único que la página puede pedir → dónde está en assets */
-        private val TRAE = mapOf("index.html" to "escuela/index.html", "escuela_1.json" to "escuela_1.json", "escuela_2.json" to "escuela_2.json")
+        private val TRAE = mapOf("index.html" to "escuela/index.html", "escuela_1.json" to "escuela_1.json", "escuela_2.json" to "escuela_2.json", "escuela_3.json" to "escuela_3.json")
         private const val ARCHIVO = 22
         private const val CAMARA = 23
         private const val GALERIA = 24
@@ -94,6 +94,16 @@ class EscuelaActivity : Activity() {
         marco = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#0A0000")) }
         setContentView(marco)
         ponPagina(b)
+        if (b == null) irA(intent)      // si Android la volvió a crear, ya habías llegado
+    }
+
+    /** Ya estaba abierta y picaste otro botón rápido, o lo pediste por voz */
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); irA(i) }
+    /** Explicar, examen, repaso o seguir: la página abre directo esa función */
+    private fun irA(i: Intent?) {
+        val a = i?.getStringExtra(Rapidos.IR) ?: return
+        i.removeExtra(Rapidos.IR)
+        if (Rapidos.vale(a)) aPagina("ultronIr", JSONObject.quote(a))
     }
 
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
@@ -309,6 +319,9 @@ class EscuelaActivity : Activity() {
         @JavascriptInterface fun decirLargo(t: String) { val l = partes(t); runOnUiThread { if (Sistema.appVisible && l.isNotEmpty()) leer(l, 0, ++lectura) } }
         @JavascriptInterface fun callar() = runOnUiThread { this@EscuelaActivity.callar() }
         @JavascriptInterface fun copiar(t: String): Boolean = try { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Resumen", t)); true } catch (_: Exception) { false }
+
+        /** Lo que llevas hoy, para el saludo y nada más */
+        @JavascriptInterface fun estudio(json: String?) { if (json != null) Estudio.guardar(json) }
 
         // Fotos del apunte
         @JavascriptInterface fun fotoTomar() = runOnUiThread { tomar() }

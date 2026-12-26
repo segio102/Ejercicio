@@ -22,7 +22,7 @@ object EscuelaLecciones {
     const val GEMINI = "Gemini"
     const val LOCAL = "Cerebro local"
     private val QUIENES = listOf(GROQ, GEMINI, LOCAL)
-    private val CLAVE = Regex("^[12]-[a-z]{2,12}-[0-9]{1,2}$")
+    private val CLAVE = Regex("^[123]-[a-z]{2,12}-[0-9]{1,2}$")
     private const val MAXIMO = 20
     private const val PESA_MAX = 300_000L
 
