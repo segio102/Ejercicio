@@ -263,7 +263,7 @@ class ManualActivity : Activity() {
         txt("Si usas Claude Code en Termux, Ultron lo cuida mientras duermes: cada 3 minutos revisa Termux y, si se paró, le escribe que siga.")
         lista("En Ajustes > Skills prende «${VigiaAjustes.NOMBRE}» y activa lo que salga con ✗.",
             "Pica «Abrir Termux» y deja Claude abierto. Conecta el cargador.",
-            "Regresa y pica «Prueba ahora»: te dice qué ve, sin escribir nada.",
+            "Regresa y pica «Prueba ahora»: te dice qué ve y si puede escribir, sin escribir nada.",
             "Deja Termux al frente y no bloquees el cel. La pantalla se queda prendida con poco brillo.")
         txt("Para apagarla: el mismo interruptor, o Apagar en su notificación. Lo que hizo en la noche está en «Ver registro».")
         nota("Manda máximo ${Vigilante.MAXIMO} mensajes por noche. Si Claude llega a su límite, espera la hora. Nunca contesta permisos ni contraseñas por ti.")
