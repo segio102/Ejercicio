@@ -25,7 +25,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * EL TUTORIAL: 11 pasos cortos y al final lo que le puedes pedir. Anterior, Siguiente y Saltar siempre, también la primera vez.
+ * EL TUTORIAL: pasos cortos y al final lo que le puedes pedir. Anterior, Siguiente y Saltar siempre, también la primera vez.
  * Se abre solo hasta que lo terminas o lo saltas; después, con "Ver tutorial" en Ajustes o con el "?".
  * «Así» se marcan los nombres de botones: se pintan en negritas, y tienen que decir lo mismo que el botón de verdad.
  */
