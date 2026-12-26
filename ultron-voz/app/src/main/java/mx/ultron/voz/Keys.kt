@@ -89,7 +89,7 @@ object Keys {
     }
 
     /** Los modelos de NVIDIA, abajo de su key. Regresa cómo guardarlos: null = no cambiaste nada, "" = guardados, o qué está mal. */
-    private fun modelos(a: Activity, pon: (View, Int, Int) -> Unit, boton: (String, String, Int, Int, () -> Unit) -> Button, pinta: () -> Unit): () -> String? {
+    private fun modelos(a: Activity, key: EditText, pon: (View, Int, Int) -> Unit, boton: (String, String, Int, Int, () -> Unit) -> Button, pinta: () -> Unit): () -> String? {
         val dp = a.resources.displayMetrics.density
         fun letra(t: String, tam: Float, color: String) = TextView(a).apply { text = t; textSize = tam; setTextColor(Color.parseColor(color)) }
         val campos = listOf(false to "Modelo NVIDIA", true to "Modelo NVIDIA para fotos").map { (foto, titulo) ->
@@ -117,6 +117,7 @@ object Keys {
         }
         lateinit var b: Button
         b = boton("Probar modelos", "#330000", 56, 6) {
+            if (key.text.isNotBlank()) { dice.text = "Primero toca GUARDAR KEYS"; return@boton }
             if (!guarda().isNullOrEmpty()) return@boton
             if (!Nvidia.hay) { dice.text = Cerebro.falta("NVIDIA"); return@boton }
             dice.text = "Probando…"; b.isEnabled = false
@@ -163,7 +164,7 @@ object Keys {
             boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); Fallas.olvida(u.nombre); pintar()
                 if (era == Plan.pro) aviso("Key de ${u.nombre} borrada" + if (Plan.daPro(u.nombre) && Plan.porKey) ". Sigues en PRO con tu key de ${Plan.conCuales}" else "") }      // si volviste a GRATIS, eso ya lo dice Plan
             pintar()
-            if (u.nombre == "NVIDIA") guardaModelos = modelos(a, ::pon, ::boton) { pintar() }
+            if (u.nombre == "NVIDIA") guardaModelos = modelos(a, campo, ::pon, ::boton) { pintar() }
             // Se revisó sola, o cambió la otra. Un aviso de lo que acabas de pegar no se quita.
             if (Plan.daPro(u.nombre)) alDia.add { if (dice.isEmpty() || dice == Plan.SE_REVISA || dice.endsWith("GRATIS")) pintar() }
             Triple(u, campo, ::pintar)

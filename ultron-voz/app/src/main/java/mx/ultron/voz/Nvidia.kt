@@ -36,11 +36,12 @@ object Nvidia {
     private fun modelo(foto: Boolean) = propio(foto).ifEmpty { if (foto) FOTO else TEXTO }
     /** En orden: el tuyo y luego los de siempre. El código en Automático ve antes si siguen en /v1/models. */
     internal fun modelos(foto: Boolean) = (listOf(modelo(foto)) + if (foto) listOf(FOTO) else listOf(TEXTO, Nemotron.ULTRA, "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")).distinct()
+    private val KEY_PEGADA = Regex("(?i)nvapi-|bearer|(?<![a-z0-9])(?:sk[-_]|r8_|hf_|ghp_)|[0-9a-f]{32}")
     /** null = guardado; vacío = regresa el que viene puesto. Una key pegada aquí no se guarda ni se repite. */
     fun ponModelo(foto: Boolean, texto: String): String? {
         val m = texto.filter { !it.isWhitespace() && it != '\u200B' && it != '\uFEFF' }
-        if ("nvapi-" in m.lowercase() || Llaves.deOtro(m, "") != null) return "Eso es una key, no un modelo. No la guardé: pégala en su lugar, donde van las keys."
-        if (m.isNotEmpty() && !m.matches(Regex("[A-Za-z0-9._/:-]{1,120}"))) return "Ese modelo está mal escrito. Cópialo completo, como ${if (foto) FOTO else TEXTO}"
+        if (KEY_PEGADA.containsMatchIn(m) || Llaves.tapar(m) != m || Llaves.deOtro(m, "") != null) return "Eso es una key, no un modelo. No la guardé: pégala en su lugar, donde van las keys."
+        if (m.isNotEmpty() && (m.length > 120 || !m.matches(Regex("[A-Za-z0-9._:-]+/[A-Za-z0-9._:-]+")))) return "Ese modelo está mal escrito. Cópialo completo, como ${if (foto) FOTO else TEXTO}"
         val va = if (m == if (foto) FOTO else TEXTO) "" else m
         if (va != propio(foto)) { p().edit().putString(if (foto) "modelo_foto" else "modelo", va).apply(); deNuevo() }
         return null
@@ -80,9 +81,10 @@ object Nvidia {
     /** Con cuáles se intenta ahorita, en orden. Vacío = todos acaban de fallar y hay otras keys que contesten. */
     internal fun turnan(foto: Boolean = false): List<String> {
         val todos = modelos(foto)
-        if (descansaTodo() && !sola) return emptyList()
+        val unica = if (foto) !Gemini.hay else sola      // Groq no ve fotos
+        if (descansaTodo() && !unica) return emptyList()
         val vivos = todos.filter { vive(it) }
-        return vivos.filter { despierto(it) }.ifEmpty { if (sola) vivos.ifEmpty { todos } else emptyList() }
+        return vivos.filter { despierto(it) }.ifEmpty { if (unica) vivos.ifEmpty { todos } else emptyList() }
     }
     internal fun porque(codigo: Int) = when (codigo) {
         403 -> "tu cuenta de NVIDIA no puede usar ese modelo"
@@ -351,7 +353,7 @@ object Nvidia {
     }
 
     /**
-     * La petición a NVIDIA. Fuera del hilo principal. Si está lleno (429) espera un poco y va otra vez: 2 veces por pregunta, contando a todos los modelos ([van]).
+     * La petición a NVIDIA. Fuera del hilo principal. Si está lleno (429) espera un poco y va otra vez: 2 veces por pregunta, contando a todos los modelos ([van], el de Cerebro si es del chat).
      * Si pide esperar mucho o ya no hay tiempo, no se espera: que siga otro. Se corta con Callar.
      */
     internal fun manda(j: JSONObject, fin: Long, sigue: () -> Boolean, corte: Red.Corte, van: IntArray): Red.Respuesta {
@@ -377,7 +379,7 @@ object Nvidia {
         val fin = if (hasta > 0) hasta else (SystemClock.elapsedRealtime() + SEGUNDOS * 1000L).let { if (Cerebro.fin > 0) minOf(it, Cerebro.fin) else it }
         var dicho = "la respuesta de NVIDIA llegó vacía"
         var negadas = 0
-        val van = IntArray(1)
+        val van = Cerebro.van
         val modelos = escoger(vivos(k)).let { l -> l.filter { despierto(it) }.ifEmpty { if (sola) l else emptyList() } }
         if (modelos.isEmpty()) throw NoPudo("NVIDIA no tiene modelos disponibles")
         for ((i, m) in modelos.withIndex()) {
@@ -484,15 +486,19 @@ object Nvidia {
         return "NVIDIA $falla. Tu key sigue guardada: prueba otra vez en un rato."
     }
 
+    private const val GUARDADA = " Guardé la prueba de tus keys."
     /** Las que se pueden probar: todas menos Fish, que solo es la voz */
     private fun porProbar(l: List<Keys.Una>) = l.filter { it.probar != null && it.de().isNotEmpty() }
+    /** En el chat, nada más si jala o no: el modelo y el error quedan en Ajustes > KEYS */
     private fun probarConVoz(l: List<Keys.Una>) {
         val r = arrayOfNulls<String>(l.size)
         l.forEachIndexed { i, u -> u.probar!!.invoke { x ->
-            r[i] = when { x == MALA -> Fallas.mala("NVIDIA"); u.nombre in x -> x.replace(Regex("[✅❌]"), "").trim().trimEnd('.') + "."; else -> "${u.nombre}: ${x.trimEnd('.')}." }
+            r[i] = x
+            if ("✅" in x) Fallas.bien(u.nombre) else if ("(error" in x) Fallas.causa(u.nombre, x)
             if (r.all { it != null }) {
-                if (!hayInternet()) encolar(PRUEBA_DICHA)      // se fue el internet: la prueba también espera
-                Comandos.responder(r.joinToString(" "))
+                if (!hayInternet()) { encolar(PRUEBA_DICHA); Comandos.responder(Fallas.SIN_INTERNET + GUARDADA); return@invoke }      // se fue el internet: la prueba también espera
+                val (bien, mal) = l.indices.partition { "✅" in r[it]!! }.let { (a, b) -> a.map { l[it].nombre } to b.map { l[it].nombre } }
+                Comandos.responder(listOfNotNull(bien.joinToString(" ") { "$it conectada." }.ifEmpty { null }, if (mal.isEmpty()) null else "No jaló: ${mal.joinToString(", ")}.${Fallas.REVISA}").joinToString(" "))
             }
         } }
     }
@@ -532,7 +538,7 @@ object Nvidia {
         c.matches(PRUEBA) -> {
             val u = deCual(PRUEBA, c); val l = porProbar(if (u != null) listOf(u) else Keys.TODAS)
             if (l.isEmpty()) if (u?.probar == null && u != null) "La key de ${u.nombre} es la voz. Pruébala en Ajustes, con PROBAR VOZ." else pideKey(ctx, u)
-            else if (!hayInternet(ctx)) { encolar(PRUEBA_DICHA); Fallas.SIN_INTERNET + " Guardé la prueba de tus keys." }
+            else if (!hayInternet(ctx)) { encolar(PRUEBA_DICHA); Fallas.SIN_INTERNET + GUARDADA }
             else { probarConVoz(l); "Probando." }
         }
         c.matches(BORRA) -> {

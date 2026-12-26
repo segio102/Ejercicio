@@ -158,7 +158,7 @@
             <TextView
                 style="@style/Etiqueta"
                 android:layout_marginTop="4dp"
-                android:text="&quot;Modo diseñador&quot; o &quot;hazme un diseño de un login&quot;. Usa tu key de Groq o de Gemini. Si le mandas una captura para revisarla, esa foto se va a Gemini."
+                android:text="&quot;Modo diseñador&quot; o &quot;hazme un diseño de un login&quot;. Usa tu key de Groq o de Gemini. Si le mandas una captura para revisarla, esa foto se va a NVIDIA o a Gemini, según tu cerebro."
                 android:textColor="#AAAAAA"
                 android:textSize="13sp" />
 

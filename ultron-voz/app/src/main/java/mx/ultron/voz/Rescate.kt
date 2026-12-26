@@ -84,7 +84,7 @@ object Rescate {
                 nvidia = false
                 try {
                     Cerebro.va("NVIDIA")
-                    oye(Nemotron.pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), codigo, sigue, mia, fin))
+                    oye(Nemotron.pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), codigo, sigue, mia, fin, van = Cerebro.van))
                 } catch (_: Nemotron.NoPudo) { }      // la causa ya quedó apuntada
             }
             try {
@@ -178,7 +178,7 @@ object Rescate {
         val texto = "Pregunta: $pregunta\n\nResultados:\n" + h.paginas.joinToString("\n\n") { "- ${it.titulo} (${it.url}): ${it.texto}" } + if (h.resumen.isNotEmpty()) "\n\nResumen del buscador: ${h.resumen}" else ""
         val r = GroqTurbo.unaVez(sistema, texto, sigue, corte)
             ?: (if (sigue() && Gemini.hay) try { Gemini.pensar(sistema, emptyList(), texto, sigue, corte = corte, fin = Cerebro.fin).texto.ifEmpty { null } } catch (_: Gemini.NoPudo) { null } else null)
-            ?: if (sigue() && conNvidia && Nvidia.hay) try { Nemotron.pensar(sistema, emptyList(), texto, false, sigue, corte, Cerebro.fin) } catch (_: Nemotron.NoPudo) { null } else null
+            ?: if (sigue() && conNvidia && Nvidia.hay) try { Nemotron.pensar(sistema, emptyList(), texto, false, sigue, corte, Cerebro.fin, van = Cerebro.van) } catch (_: Nemotron.NoPudo) { null } else null
         if (r == null) return h.resumen.ifEmpty { null }
         return r.takeIf { juzgar("", it) == Que.BIEN }
     }

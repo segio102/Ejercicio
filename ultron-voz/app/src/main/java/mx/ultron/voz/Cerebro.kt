@@ -63,6 +63,9 @@ object Cerebro {
     /** La hora (elapsedRealtime) en que se acaba el tiempo de esta pregunta, contando a todos. El cerebro del cel va aparte: ese se ve escribir. */
     @Volatile internal var fin = 0L
         private set
+    /** Las veces que esta pregunta ya esperó porque NVIDIA está lleno (429): 2 en total, conteste quien conteste */
+    @Volatile internal var van = IntArray(1)
+        private set
     private var vigia: Runnable? = null
     internal fun yaNoVigiles() { vigia?.let { Skills.main.removeCallbacks(it) }; vigia = null }
     /** Empieza a contar. Si una conexión no se deja cortar, de todos modos no se queda en "Pensando…". */
@@ -70,6 +73,7 @@ object Cerebro {
         yaNoVigiles()
         val dura = if (q == Pide.CODIGO) CODIGO_MS else PLATICA_MS
         fin = SystemClock.elapsedRealtime() + dura
+        van = IntArray(1)
         val mio = turno
         vigia = Runnable {
             vigia = null

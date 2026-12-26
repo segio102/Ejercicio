@@ -44,7 +44,7 @@ object Nemotron {
         Historial.pensando = true
         Cerebro.va("NVIDIA")
         hilo.execute {
-            val r = try { pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), codigo, { mio == turno }, mia, Cerebro.fin) }
+            val r = try { pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), codigo, { mio == turno }, mia, Cerebro.fin, van = Cerebro.van) }
                 catch (_: NoPudo) { null }
                 catch (e: Throwable) { Log.w("ULTRON", "Nemotron: ${e.javaClass.simpleName}"); null }
             Skills.main.post {
@@ -89,14 +89,13 @@ object Nemotron {
 
     /**
      * Fuera del hilo principal. Contesta o lanza [NoPudo]: nunca otra cosa, nunca vacío. Prueba tu modelo y, si falla, los otros de NVIDIA que no acaben de fallar. Con [foto] (jpeg) van los de fotos.
-     * [hasta] = la hora (elapsedRealtime) en que se acaba el tiempo de toda la cadena. 0 = nada más el suyo.
+     * [hasta] = la hora (elapsedRealtime) en que se acaba el tiempo de toda la cadena. 0 = nada más el suyo. [van] = las veces que esta pregunta ya esperó a NVIDIA.
      */
-    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte = Red.Corte(), hasta: Long = 0, foto: ByteArray? = null): String {
+    fun pensar(sistema: String, platica: List<Pair<String, String>>, pregunta: String, codigo: Boolean, sigue: () -> Boolean, corte: Red.Corte = Red.Corte(), hasta: Long = 0, foto: ByteArray? = null, van: IntArray = IntArray(1)): String {
         if (!Nvidia.hay) throw NoPudo(SIN_KEY)
         val tope = if (foto != null) CON_FOTO else if (codigo) CODIGO else PLATICA
         val fin = (SystemClock.elapsedRealtime() + tope.todos).let { if (hasta > 0) minOf(it, hasta) else it }
         var ultima = NoPudo("NVIDIA está descansando")
-        val van = IntArray(1)
         for ((i, m) in Nvidia.turnan(foto != null).withIndex()) {
             val ya = SystemClock.elapsedRealtime()
             if (i > 0 && fin - ya < 3000) break
