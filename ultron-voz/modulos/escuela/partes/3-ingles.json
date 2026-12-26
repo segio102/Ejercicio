@@ -1,0 +1,388 @@
+{
+ "grado": 3,
+ "slug": "ingles",
+ "materia": "Inglés",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "3-ingles-01",
+   "materia": "Inglés",
+   "titulo": "Afro-Mexican Communities: hablar de cantidades",
+   "libro": "Projects and Readings",
+   "pagina": 10,
+   "explicacion": "Las comunidades afromexicanas descienden de personas africanas traídas por la fuerza en la época colonial. Hoy viven en muchos estados, sobre todo en la Costa Chica de Guerrero y Oaxaca, y su música, cocina y danzas son parte de México.\n\nSi haces una encuesta en tu comunidad necesitas decir cuánta gente contestó algo. De más a menos: all of (todos), most of (la mayoría de), many of (muchos de), some of (algunos de), a few of (unos pocos de), none of (ninguno de). Con the o my va of: most of the students. Sin the no se usa of: most students.\n\nVocabulario: ancestors (antepasados), slavery (esclavitud), heritage (herencia cultural), survey (encuesta), equal rights (igualdad de derechos).",
+   "ejemplo": "We asked ten neighbors about Afro-Mexican music. Most of them knew a song, some of them could dance, and a few of them played an instrument. None of them said it was boring. (Preguntamos a diez vecinos sobre la música afromexicana. La mayoría conocía una canción, algunos sabían bailar y unos pocos tocaban un instrumento. Ninguno dijo que fuera aburrida.)",
+   "reto": {
+    "q": "Nine out of ten students answered yes. Completa: ___ the students answered yes.",
+    "o": [
+     "Most of",
+     "None of",
+     "Most",
+     "A few of"
+    ],
+    "a": 0,
+    "e": "Nueve de diez es la mayoría, y como sigue the se necesita of: Most of the students."
+   }
+  },
+  {
+   "id": "3-ingles-02",
+   "materia": "Inglés",
+   "titulo": "Latin American Independence: who y what",
+   "libro": "Projects and Readings",
+   "pagina": 18,
+   "explicacion": "Para un juego de trivia sobre las independencias necesitas dos tipos de pregunta.\n\nSi preguntas por el objeto, o sea, por quien recibe la acción, o por el lugar y el tiempo, usas un auxiliar: When did the war begin? (¿Cuándo empezó la guerra?), What did they want? (¿Qué querían?). El verbo queda en su forma base.\n\nSi preguntas por el sujeto, por quien hace la acción, no hay auxiliar y el verbo va en pasado normal: Who led the army? (¿Quién dirigió el ejército?), What caused the war? (¿Qué causó la guerra?). Truco: si la respuesta va antes del verbo, es pregunta de sujeto.\n\nVocabulario: independence (independencia), army (ejército), leader (líder), to fight, fought (luchar), freedom (libertad).",
+   "ejemplo": "Who started the Mexican War of Independence? Miguel Hidalgo started it. (¿Quién inició la guerra de Independencia de México? Miguel Hidalgo la inició.) No lleva did porque Hidalgo es el sujeto. When did it start? It started in 1810. (¿Cuándo empezó? Empezó en 1810.) Aquí sí va did.",
+   "reto": {
+    "q": "La respuesta es: San Martín crossed the Andes. ¿Cuál es la pregunta correcta por el sujeto?",
+    "o": [
+     "Who crossing the Andes?",
+     "Who did San Martín cross?",
+     "Who crossed the Andes?",
+     "Who did crossed the Andes?"
+    ],
+    "a": 2,
+    "e": "Se pregunta por quien hizo la acción, así que no hay auxiliar y el verbo va en pasado: Who crossed."
+   }
+  },
+  {
+   "id": "3-ingles-03",
+   "materia": "Inglés",
+   "titulo": "Traditions: proponer con let's y how about",
+   "libro": "Projects and Readings",
+   "pagina": 26,
+   "explicacion": "Tu equipo va a presentar una tradición y tiene que ponerse de acuerdo. En inglés hay varias formas de proponer. Let's + verbo base: Let's choose a dance (elijamos un baile). Why don't we + verbo base: Why don't we use music? (¿Por qué no usamos música?). How about + verbo con -ing: How about making a video? (¿Qué tal si hacemos un video?).\n\nPara aceptar: That's a great idea, Sounds good. Para no aceptar con amabilidad: I'm not sure, maybe we could... (No estoy seguro, tal vez podríamos...).\n\nOjo: después de how about no va to: How about to make es incorrecto.\n\nVocabulario: costume (traje), mask (máscara), parade (desfile), drum (tambor), feast (festín).",
+   "ejemplo": "Ana: Let's talk about the Dance of the Old Men. Leo: Sounds good. How about wearing masks? Ana: Great idea! Why don't we ask my uncle? He dances every year. (Ana: Hablemos de la Danza de los Viejitos. Leo: Suena bien. ¿Qué tal si usamos máscaras? Ana: ¡Gran idea! ¿Por qué no le preguntamos a mi tío? Él baila cada año.)",
+   "reto": {
+    "q": "Completa: How about ___ a timeline?",
+    "o": [
+     "to make",
+     "making",
+     "made",
+     "make"
+    ],
+    "a": 1,
+    "e": "Después de how about el verbo lleva -ing: How about making a timeline?"
+   }
+  },
+  {
+   "id": "3-ingles-04",
+   "materia": "Inglés",
+   "titulo": "Desert Tortoise: just, already y yet",
+   "libro": "Projects and Readings",
+   "pagina": 32,
+   "explicacion": "Para contar cómo va la protección de un animal en peligro se usa el presente perfecto: have o has más el participio. Tres palabras lo afinan.\n\nJust significa que algo acaba de pasar: We have just found a tortoise (acabamos de encontrar una tortuga). Already, que ya pasó, a veces antes de lo esperado: They have already started (ya empezaron). Yet va al final. En negativas es todavía no: The rain hasn't come yet. En preguntas es ya: Has it arrived yet?\n\nJust y already van entre have y el participio.\n\nVocabulario: tortoise (tortuga de tierra), endangered (en peligro de extinción), habitat (hábitat), shell (caparazón), to protect (proteger), to survive (sobrevivir).",
+   "ejemplo": "Ranger: Have the eggs hatched yet? Helper: No, they haven't hatched yet, but I have just checked them and they look fine. We have already closed the road. (Guardabosques: ¿Ya eclosionaron los huevos? Ayudante: No, todavía no, pero acabo de revisarlos y se ven bien. Ya cerramos el camino.)",
+   "reto": {
+    "q": "Completa: The project is not finished. We haven't planted the trees ___.",
+    "o": [
+     "just",
+     "already",
+     "ago",
+     "yet"
+    ],
+    "a": 3,
+    "e": "En oraciones negativas, para decir todavía no, se pone yet al final."
+   }
+  },
+  {
+   "id": "3-ingles-05",
+   "materia": "Inglés",
+   "titulo": "Matter: ¿I did o I have done?",
+   "libro": "Projects and Readings",
+   "pagina": 36,
+   "explicacion": "Al reportar un experimento eliges entre dos pasados. El pasado simple cuenta algo terminado en un momento concreto: yesterday, last week, in 2020. We mixed oil and water yesterday (mezclamos aceite y agua ayer).\n\nEl presente perfecto habla de experiencias o resultados sin decir cuándo, o de un periodo que no ha terminado: We have done three experiments this month (hemos hecho tres experimentos este mes).\n\nLa pista es el tiempo: con yesterday, ago o last, usa pasado simple. Nunca: I have seen it yesterday.\n\nParticipios irregulares: do, done; see, seen; make, made; write, written.\n\nVocabulario: matter (materia), mixture (mezcla), to melt (derretir), to dissolve (disolver), bond (enlace), substance (sustancia).",
+   "ejemplo": "We have tested five substances so far. Yesterday we tested salt: it dissolved in water. Sugar dissolved too, but wax did not. (Hasta ahora hemos probado cinco sustancias. Ayer probamos la sal: se disolvió en agua. El azúcar también se disolvió, pero la cera no.) So far pide perfecto; yesterday, pasado simple.",
+   "reto": {
+    "q": "Completa: We ___ the ice two days ago.",
+    "o": [
+     "melting",
+     "has melted",
+     "melted",
+     "have melted"
+    ],
+    "a": 2,
+    "e": "Two days ago marca un momento terminado, por eso va en pasado simple: melted."
+   }
+  },
+  {
+   "id": "3-ingles-06",
+   "materia": "Inglés",
+   "titulo": "We Are All Artists: verbos con -ing",
+   "libro": "Projects and Readings",
+   "pagina": 50,
+   "explicacion": "En español decimos “pintar me relaja”, con infinitivo. En inglés el verbo que funciona como sustantivo lleva -ing: Painting relaxes me. A esa forma se le llama gerund.\n\nSe usa como sujeto: Dancing is a language (bailar es un lenguaje). Aunque termine en -ing, cuenta como singular: is, no are. También va después de ciertos verbos: enjoy, finish, practice, avoid: I enjoy singing (disfruto cantar), y después de preposición: Thank you for coming (gracias por venir).\n\nOjo con la ortografía: write, writing; make, making; sit, sitting.\n\nVocabulario: performance (acción artística o función), stage (escenario), audience (público), to express (expresar), feelings (sentimientos), rehearsal (ensayo).",
+   "ejemplo": "Creating a performance takes time. We enjoy rehearsing after class, and we finished making the costumes on Friday. Moving together helps us trust each other. (Crear una función toma tiempo. Disfrutamos ensayar después de clases y terminamos de hacer los trajes el viernes. Movernos juntos nos ayuda a confiar unos en otros.)",
+   "reto": {
+    "q": "Completa: ___ in front of people makes me nervous, but I like it.",
+    "o": [
+     "Acting",
+     "Act",
+     "Acted",
+     "Acts"
+    ],
+    "a": 0,
+    "e": "El verbo es el sujeto de la oración, así que lleva -ing: Acting in front of people."
+   }
+  },
+  {
+   "id": "3-ingles-07",
+   "materia": "Inglés",
+   "titulo": "Indigenous Languages: although y however",
+   "libro": "Projects and Readings",
+   "pagina": 60,
+   "explicacion": "Para argumentar a favor de las lenguas indígenas conviene unir ideas que contrastan.\n\nBut y although van dentro de una oración. Although (aunque) puede ir al inicio: Although many people speak Nahuatl, few signs use it (aunque mucha gente habla náhuatl, pocos letreros lo usan). No se combinan although y but en la misma oración.\n\nHowever (sin embargo) empieza una oración nueva y lleva coma: Many people speak Nahuatl. However, few signs use it.\n\nPara sumar razones usa in addition (además) y para concluir, therefore (por lo tanto).\n\nVocabulario: mother tongue (lengua materna), speaker (hablante), legacy (legado), to preserve (conservar), proverb (proverbio), worldview (forma de ver el mundo).",
+   "ejemplo": "Every language is a treasure. Although Spanish is common here, my grandmother tells stories in Zapotec. In addition, she teaches us proverbs. Therefore, we want to record her voice. (Toda lengua es un tesoro. Aunque el español es común aquí, mi abuela cuenta historias en zapoteco. Además, nos enseña proverbios. Por lo tanto, queremos grabar su voz.)",
+   "reto": {
+    "q": "Completa: ___ the language is old, young people use it in songs.",
+    "o": [
+     "Therefore",
+     "But",
+     "However",
+     "Although"
+    ],
+    "a": 3,
+    "e": "Une dos ideas que contrastan en una sola oración y va al inicio: Although. However iría con coma y en otra oración."
+   }
+  },
+  {
+   "id": "3-ingles-08",
+   "materia": "Inglés",
+   "titulo": "Human Rights Promoters: whose y who",
+   "libro": "Projects and Readings",
+   "pagina": 70,
+   "explicacion": "Un derecho humano pertenece a todas las personas. Para hablar de quienes los defienden, une dos ideas con un pronombre relativo.\n\nWho es para personas: She is a student who helps others (es una estudiante que ayuda a otros). Which es para cosas: This is a law which protects children (esta es una ley que protege a la niñez). Whose indica posesión, cuyo o cuya: I know a boy whose mother is a lawyer (conozco a un niño cuya mamá es abogada).\n\nOjo: whose no es lo mismo que who's, que es who is. Después de whose siempre va un sustantivo.\n\nVocabulario: right (derecho), duty (deber), freedom of speech (libertad de expresión), law (ley), to respect (respetar), safe (seguro).",
+   "ejemplo": "Rosa is a teenager who speaks at school meetings. She helps a neighbor whose house has no water. They wrote a letter which explains the problem. (Rosa es una adolescente que habla en las juntas de la escuela. Ayuda a un vecino cuya casa no tiene agua. Escribieron una carta que explica el problema.)",
+   "reto": {
+    "q": "Completa: She is the girl ___ brother defends children's rights.",
+    "o": [
+     "which",
+     "whose",
+     "who's",
+     "who"
+    ],
+    "a": 1,
+    "e": "El hermano es de ella: hay posesión y sigue un sustantivo, por eso va whose."
+   }
+  },
+  {
+   "id": "3-ingles-09",
+   "materia": "Inglés",
+   "titulo": "Strategic Thinking: have to y mustn't",
+   "libro": "Projects and Readings",
+   "pagina": 80,
+   "explicacion": "Para explicar un juego hay que distinguir entre obligación, prohibición y libertad.\n\nHave to es obligación: You have to throw the ball (tienes que lanzar la pelota). Con he, she e it es has to. Must también obliga y suena más fuerte. Mustn't es prohibición: You mustn't push (no debes empujar). Don't have to no prohíbe, solo dice que no hace falta: You don't have to run (no tienes que correr, pero puedes).\n\nEsa es la trampa más común: mustn't es “prohibido” y don't have to es “no es necesario”.\n\nVocabulario: team (equipo), target (blanco), to score (anotar), to pass (pasar), field (campo), rule (regla), goal (meta o gol).",
+   "ejemplo": "Rules of our game: each team has to pass the ball three times before scoring. You mustn't touch the line. You don't have to be fast; you have to think. (Reglas de nuestro juego: cada equipo tiene que pasar la pelota tres veces antes de anotar. No debes tocar la línea. No tienes que ser rápido; tienes que pensar.)",
+   "reto": {
+    "q": "In our game, pushing is not allowed. ¿Cuál regla dice lo mismo?",
+    "o": [
+     "You mustn't push.",
+     "You can push.",
+     "You have to push.",
+     "You don't have to push."
+    ],
+    "a": 0,
+    "e": "Not allowed significa prohibido, igual que mustn't. Don't have to solo diría que no es necesario."
+   }
+  },
+  {
+   "id": "3-ingles-10",
+   "materia": "Inglés",
+   "titulo": "Stop Racism!: contar lo que alguien dijo",
+   "libro": "Projects and Readings",
+   "pagina": 90,
+   "explicacion": "Para hablar de racismo en los medios o en la escuela, a veces cuentas lo que alguien dijo. A eso se le llama reported speech, y el verbo suele dar un paso al pasado: am o is pasa a was; are, a were; like, a liked; can, a could; will, a would.\n\n“I am proud of my skin,” she said. She said that she was proud of her skin (dijo que estaba orgullosa de su piel). También cambian I y my.\n\nSay no lleva a la persona enseguida: She said that... Tell sí la necesita: She told me that... No se dice she said me.\n\nVocabulario: racism (racismo), skin (piel), unfair (injusto), to treat (tratar), equal (igual), joke (chiste), to speak up (alzar la voz).",
+   "ejemplo": "Omar: “That joke is unfair. I don't like it.” Reporte: Omar said that the joke was unfair. He told us that he didn't like it, and the class agreed. (Omar dijo que el chiste era injusto. Nos dijo que no le gustaba, y el grupo estuvo de acuerdo.)",
+   "reto": {
+    "q": "Lina said, “I want equal rights.” ¿Cuál es el reporte correcto?",
+    "o": [
+     "Lina said that I wants equal rights.",
+     "Lina said me that she wanted equal rights.",
+     "Lina told that I want equal rights.",
+     "Lina said that she wanted equal rights."
+    ],
+    "a": 3,
+    "e": "Want pasa a wanted e I pasa a she. Say no lleva me, y tell necesita a la persona."
+   }
+  },
+  {
+   "id": "3-ingles-11",
+   "materia": "Inglés",
+   "titulo": "I Guess, Then I Decide: likely, unlikely",
+   "libro": "Projects and Readings",
+   "pagina": 98,
+   "explicacion": "Un proyecto sobre tipos de sangre usa probabilidad: qué tan posible es que algo pase. En inglés la expresas con certain (seguro), likely (probable), unlikely (poco probable) e impossible (imposible).\n\nLa estructura más útil es be + likely to + verbo: It is likely to rain (es probable que llueva). They are unlikely to come (es poco probable que vengan). También con números: There is a 50% chance (hay 50% de probabilidad), one in four (uno de cada cuatro).\n\nPara decidir en ese momento usa will: I'll help (yo ayudo).\n\nVocabulario: blood type (tipo de sangre), to donate (donar), chance (probabilidad), sample (muestra), to guess (adivinar), record (registro).",
+   "ejemplo": "There are ten cards in a box. Eight say O and two say A. If I take one, it is likely to be O. The chance is eight in ten, or 80%. It is unlikely to be A. (Hay diez tarjetas en una caja. Ocho dicen O y dos dicen A. Si tomo una, es probable que sea O. La probabilidad es ocho de diez, u 80%. Es poco probable que sea A.)",
+   "reto": {
+    "q": "A bag has nine red balls and one blue ball. You take one without looking. Completa: It is ___ to be blue.",
+    "o": [
+     "likely",
+     "unlikely",
+     "certain",
+     "impossible"
+    ],
+    "a": 1,
+    "e": "Hay una azul entre diez, o sea 10%: es poco probable, pero sí puede pasar."
+   }
+  },
+  {
+   "id": "3-ingles-12",
+   "materia": "Inglés",
+   "titulo": "Sustainable Energies: imaginar con if + pasado",
+   "libro": "Projects and Readings",
+   "pagina": 108,
+   "explicacion": "Para imaginar algo que hoy no es real se usa el second conditional: if + pasado simple, y luego would + verbo base. If our school had solar panels, we would save money (si nuestra escuela tuviera paneles solares, ahorraríamos dinero).\n\nAunque el verbo esté en pasado, hablas del presente o del futuro imaginario. Would nunca va junto a if en esta estructura: If we would have es un error. Con be se prefiere were: If I were the principal, I would change the lamps (si yo fuera la directora o el director, cambiaría las lámparas).\n\nVocabulario: renewable energy (energía renovable), wind (viento), fuel (combustible), solar panel (panel solar), to save (ahorrar), pollution (contaminación), waste (desperdicio).",
+   "ejemplo": "If we used the wind, we wouldn't need so much fuel. If more people rode bikes, the air would be cleaner. (Si usáramos el viento, no necesitaríamos tanto combustible. Si más personas anduvieran en bici, el aire estaría más limpio.) Nadie dice que ya pasa: se imagina.",
+   "reto": {
+    "q": "Completa: If we ___ solar heaters, we would use less gas.",
+    "o": [
+     "has",
+     "have",
+     "had",
+     "would have"
+    ],
+    "a": 2,
+    "e": "La parte con if lleva pasado simple: had. Would va solo en la otra parte."
+   }
+  },
+  {
+   "id": "3-ingles-13",
+   "materia": "Inglés",
+   "titulo": "Theatrical Script: pedir las cosas con amabilidad",
+   "libro": "Projects and Readings",
+   "pagina": 116,
+   "explicacion": "Un guion de teatro tiene personajes, diálogos y stage directions, que son las indicaciones de qué hace cada quien, casi siempre entre paréntesis y en presente: (She opens the door).\n\nSi tu obra trata un problema de la comunidad, tus personajes van a pedir cosas. Hay grados de cortesía. Can you...? es normal: Can you help me? Could you...? es más amable. Would you mind...? es muy cortés y lleva -ing: Would you mind turning down the music? (¿Te molestaría bajarle a la música?). A esa pregunta, para aceptar se contesta Not at all, porque es “para nada me molesta”.\n\nVocabulario: script (guion), scene (escena), character (personaje), neighbor (vecino), noise (ruido), trash (basura).",
+   "ejemplo": "(Night. MARTA knocks on the door.) MARTA: Good evening. Would you mind turning down the music? My baby is sleeping. LUIS: (surprised) Not at all. I'm sorry! (Noche. Marta toca la puerta. Marta: Buenas noches. ¿Le molestaría bajar la música? Mi bebé está durmiendo. Luis, sorprendido: Para nada. ¡Perdón!)",
+   "reto": {
+    "q": "Completa: Would you mind ___ your trash inside?",
+    "o": [
+     "to keep",
+     "keeping",
+     "keep",
+     "kept"
+    ],
+    "a": 1,
+    "e": "Después de would you mind el verbo va con -ing: keeping."
+   }
+  },
+  {
+   "id": "3-ingles-14",
+   "materia": "Inglés",
+   "titulo": "The World at War: lo que había pasado antes",
+   "libro": "Projects and Readings",
+   "pagina": 128,
+   "explicacion": "La Segunda Guerra Mundial empezó en 1939 y terminó en 1945. En un noticiero histórico necesitas ordenar los hechos, y para lo que pasó antes de otro hecho pasado está el past perfect: had + participio, igual con todas las personas.\n\nWhen Mexico entered the war in 1942, the conflict had already started (cuando México entró en la guerra en 1942, el conflicto ya había empezado). Lo más antiguo lleva had; lo más reciente, pasado simple. Ayudan before, after, by the time y already.\n\nSi solo cuentas hechos en orden, basta el pasado simple.\n\nVocabulario: war (guerra), peace (paz), newscast (noticiero), to invade (invadir), treaty (tratado), to declare (declarar), refugee (refugiado).",
+   "ejemplo": "Good evening! This is History News. The war has ended. By the time peace arrived, millions of people had lost their homes. After so much suffering, many countries created the United Nations in 1945. (¡Buenas noches! Esto es Noticias de la Historia. La guerra terminó. Cuando llegó la paz, millones de personas habían perdido su casa. Tras tanto sufrimiento, muchos países crearon la ONU en 1945.)",
+   "reto": {
+    "q": "Completa: When the reporter arrived, the train ___. (El tren salió antes.)",
+    "o": [
+     "had left",
+     "leaves",
+     "has left",
+     "was leave"
+    ],
+    "a": 0,
+    "e": "Salir ocurrió antes que llegar, y las dos cosas son pasadas: had + participio, had left."
+   }
+  },
+  {
+   "id": "3-ingles-15",
+   "materia": "Inglés",
+   "titulo": "Infodemic: everyone, someone, nobody",
+   "libro": "Projects and Readings",
+   "pagina": 138,
+   "explicacion": "Una infodemia es un exceso de información, verdadera y falsa, que hace difícil saber a quién creerle. Everyone has the right to information (todos tienen derecho a la información), y también la responsabilidad de revisar antes de compartir.\n\nEveryone y everybody (todos), someone (alguien), anyone (alguien o cualquiera) y nobody o no one (nadie) llevan verbo en singular: Everyone knows, no everyone know. Someone suele ir en afirmaciones; anyone, en preguntas y negaciones: Does anyone know the author? Nobody ya es negativo, así que no lleva don't: Nobody checked it.\n\nCon cosas es igual: everything, something, anything, nothing.\n\nVocabulario: rumor (rumor), source (fuente), to share (compartir), fake (falso), reliable (confiable).",
+   "ejemplo": "Someone shared a photo in our group. Nobody knew the source. I asked, “Does anyone know who took it?” Everyone was quiet, so I didn't share it. (Alguien compartió una foto en nuestro grupo. Nadie sabía la fuente. Pregunté: ¿Alguien sabe quién la tomó? Todos se quedaron callados, así que no la compartí.)",
+   "reto": {
+    "q": "Completa: Everyone ___ the right to clear information.",
+    "o": [
+     "are",
+     "have",
+     "has",
+     "having"
+    ],
+    "a": 2,
+    "e": "Everyone se traduce como todos, pero en inglés lleva verbo en singular: Everyone has."
+   }
+  },
+  {
+   "id": "3-ingles-16",
+   "materia": "Inglés",
+   "titulo": "Healthy Habits: how long, for y since",
+   "libro": "Projects and Readings",
+   "pagina": 146,
+   "explicacion": "Para decir que una actividad empezó antes y sigue hoy se usa el present perfect continuous: have o has been + verbo con -ing. I have been running this week (he estado corriendo esta semana).\n\nPara decir cuánto tiempo, for va con duración: for two months, for ten minutes. Since va con el punto de inicio: since Monday, since January. La pregunta es How long have you been...? (¿Cuánto llevas...?).\n\nEn español decimos “llevo dos meses nadando”. En inglés no se usa llevar: I have been swimming for two months.\n\nVocabulario: healthy (saludable), habit (hábito), to stretch (estirarse), to rest (descansar), sleep (sueño), to skip breakfast (saltarse el desayuno), water (agua).",
+   "ejemplo": "Coach: How long have you been playing volleyball? Dana: I've been playing for six months. And I've been sleeping better since March! (Entrenadora: ¿Cuánto llevas jugando voleibol? Dana: Llevo seis meses jugando. ¡Y duermo mejor desde marzo!) Seis meses es duración; marzo es el inicio.",
+   "reto": {
+    "q": "Completa: We have been walking to school ___ September.",
+    "o": [
+     "ago",
+     "for",
+     "during two",
+     "since"
+    ],
+    "a": 3,
+    "e": "September es el punto en que empezó, no una duración: since September."
+   }
+  },
+  {
+   "id": "3-ingles-17",
+   "materia": "Inglés",
+   "titulo": "Chemical Reactions: is heated, are mixed",
+   "libro": "Projects and Readings",
+   "pagina": 154,
+   "explicacion": "En un cartel de ciencia importa más lo que pasa que quién lo hace. Por eso se usa la voz pasiva en presente: am, is o are + participio. The mixture is heated (la mezcla se calienta). Two liquids are mixed (se mezclan dos líquidos).\n\nPara ordenar los pasos usa first (primero), then o next (después) y finally (al final).\n\nSi dices tú los pasos, usa el imperativo: Mix the liquids. Si describes el proceso, usa la pasiva: The liquids are mixed. Fíjate en el número: water is added, pero eggs are added.\n\nVocabulario: reaction (reacción), to heat (calentar), gas (gas), bubble (burbuja), rust (óxido), vinegar (vinagre), baking soda (bicarbonato), change (cambio).",
+   "ejemplo": "First, baking soda is put in a glass. Then, vinegar is added. Bubbles are produced because a gas, carbon dioxide, is formed. (Primero se pone bicarbonato en un vaso. Después se agrega vinagre. Se producen burbujas porque se forma un gas, el dióxido de carbono.) Son tres pasos y nadie dice quién los hizo.",
+   "reto": {
+    "q": "Completa: Next, the two liquids ___ in a glass.",
+    "o": [
+     "is mixed",
+     "are mixed",
+     "mixes",
+     "are mixing"
+    ],
+    "a": 1,
+    "e": "Los líquidos reciben la acción y son dos: are + participio, are mixed."
+   }
+  },
+  {
+   "id": "3-ingles-18",
+   "materia": "Inglés",
+   "titulo": "Reliable Information: datos que engañan",
+   "libro": "Projects and Readings",
+   "pagina": 166,
+   "explicacion": "Un dato puede ser verdadero y aun así engañar. Para describir datos en inglés necesitas: average o mean (promedio), median (mediana, el valor de en medio), most common (el más frecuente), at least (por lo menos), more than (más de), less than (menos de).\n\nEl promedio se mueve mucho si hay un valor muy alto. Por eso conviene preguntar: How many people answered? Who paid for this study? What does the median say?\n\nPara citar la fuente: According to the survey... (según la encuesta). No se dice according with.\n\nVocabulario: misleading (engañoso), data (datos), survey (encuesta), salary (salario), ad (anuncio), figure (cifra), sample (muestra).",
+   "ejemplo": "Five workers earn 4, 4, 5, 5 and 32 thousand pesos. The ad says: “Average salary: 10 thousand!” It is true, but it is misleading: the median is only 5. (Cinco trabajadores ganan 4, 4, 5, 5 y 32 mil pesos. El anuncio dice: ¡Salario promedio: 10 mil! Es cierto, pero engañoso: la mediana es solo 5.)",
+   "reto": {
+    "q": "Prices are 10, 10, 20 and 40 pesos. ¿Cuál oración es verdadera?",
+    "o": [
+     "The average price is 40 pesos.",
+     "All prices are more than 10 pesos.",
+     "At least three prices are 40 pesos.",
+     "The average price is 20 pesos."
+    ],
+    "a": 3,
+    "e": "10 + 10 + 20 + 40 = 80, y 80 entre 4 da 20. More than 10 dejaría fuera a los dos de 10."
+   }
+  },
+  {
+   "id": "3-ingles-19",
+   "materia": "Inglés",
+   "titulo": "Social Media and Culture: interested in",
+   "libro": "Projects and Readings",
+   "pagina": 174,
+   "explicacion": "En redes sociales puedes conocer música, danza o arte de países de habla inglesa. Para contarlo necesitas adjetivos que siempre van con la misma preposición: interested in (interesado en), famous for (famoso por), good at (bueno para), proud of (orgulloso de), excited about (emocionado por), different from (diferente de).\n\nLa preposición no se traduce, se aprende junto con el adjetivo. Good in drawing es un error común. Si después va un verbo, lleva -ing: She is good at drawing (es buena para dibujar).\n\nNo confundas interested, lo que siente la persona, con interesting, cómo es la cosa.\n\nVocabulario: post (publicación), follower (seguidor), trend (tendencia), to upload (subir), to discover (descubrir), craft (artesanía).",
+   "ejemplo": "I am interested in Irish dance. Ireland is famous for its music. I discovered a group online; they are really good at tap dancing, and they are proud of their traditions. (Me interesa la danza irlandesa. Irlanda es famosa por su música. Descubrí un grupo en internet; son muy buenos para el zapateado y están orgullosos de sus tradiciones.)",
+   "reto": {
+    "q": "Completa: My cousin is good ___ making short videos.",
+    "o": [
+     "in",
+     "of",
+     "at",
+     "for"
+    ],
+    "a": 2,
+    "e": "Para decir que alguien es hábil en algo se usa good at, y el verbo lleva -ing."
+   }
+  }
+ ]
+}

@@ -1,0 +1,808 @@
+{
+ "grado": 3,
+ "slug": "artes",
+ "materia": "Artes",
+ "campo": "Lenguajes",
+ "lecciones": [
+  {
+   "id": "3-artes-01",
+   "materia": "Artes",
+   "titulo": "Arte ecológico",
+   "libro": "Lenguajes",
+   "pagina": 218,
+   "explicacion": "El arte ecológico pone la mirada en la relación entre las personas y la naturaleza. No basta con pintar un paisaje bonito: la obra señala un problema ambiental, invita a actuar o incluso ayuda a reparar un lugar.\n\nSe cuida tanto el mensaje como la manera de hacerlo. Si una escultura contra la basura termina siendo más basura, se contradice. Por eso conviene pensar de dónde salen los materiales, cuánta agua o energía se gasta y qué pasará con la obra cuando termine.\n\nPara crear una, observa tu comunidad, elige un problema concreto, investiga su causa y decide qué quieres que la gente sienta o haga al verla.",
+   "ejemplo": "Problema: el arroyo del barrio está lleno de botellas. Un grupo las recoge, las lava y arma con ellas un pez gigante junto al puente. Cada semana agregan las botellas nuevas. El pez crece y todos ven cuánto se tira. Al final se desarma y todo va a reciclaje.",
+   "reto": {
+    "q": "¿Qué hace que una obra sea arte ecológico?",
+    "o": [
+     "Busca crear conciencia sobre un problema ambiental",
+     "Representa animales con el mayor realismo posible",
+     "Usa siempre el color verde como color principal",
+     "Se exhibe solamente dentro de un parque nacional"
+    ],
+    "a": 0,
+    "e": "Lo central es la relación con el ambiente y su cuidado. El color, el lugar o el realismo no bastan."
+   }
+  },
+  {
+   "id": "3-artes-02",
+   "materia": "Artes",
+   "titulo": "Colores que salen de la naturaleza",
+   "libro": "Lenguajes",
+   "pagina": 219,
+   "explicacion": "Mucho antes de las pinturas de fábrica, los colores se sacaban de la tierra, las plantas y los animales. En México la flor de cempasúchil da amarillos, el añil da azules y la grana cochinilla, un insecto que vive en el nopal, da rojos intensos.\n\nUna pintura necesita dos cosas: el pigmento, que da el color, y el aglutinante, que lo une y lo pega a la superficie, como la goma de nopal, el huevo o el pegamento blanco. Al teñir telas se agrega un mordente, por ejemplo alumbre, que ayuda a fijar el color.\n\nEstos materiales suelen contaminar menos, pero también hay que recolectar con medida. Pide apoyo de una persona adulta al calentar tintes.",
+   "ejemplo": "Prueba sencilla: muele carbón de leña hasta hacerlo polvo fino. Ese es tu pigmento. Mézclalo con un poco de pegamento blanco y gotas de agua: ese es tu aglutinante. Ya tienes pintura negra. Con tierra roja cernida, el mismo procedimiento te da un café rojizo.",
+   "reto": {
+    "q": "Al preparar pintura mezclas tierra roja molida con pegamento blanco. ¿Qué función tiene el pegamento?",
+    "o": [
+     "Es el mordente: fija el color en la tela",
+     "Es el pigmento: da el color a la mezcla",
+     "Es el aglutinante: une el color y lo pega",
+     "Es el soporte: la superficie que se pinta"
+    ],
+    "a": 2,
+    "e": "El pigmento es la tierra. El pegamento lo mantiene unido y adherido a la superficie."
+   }
+  },
+  {
+   "id": "3-artes-03",
+   "materia": "Artes",
+   "titulo": "Arte reciclado: dar otra vida a los objetos",
+   "libro": "Lenguajes",
+   "pagina": 220,
+   "explicacion": "Reutilizar es usar otra vez un objeto sin deshacerlo; reciclar es transformarlo en materia prima nueva. El arte hace las dos cosas: convierte tapas, cartón, fierros o tela vieja en obras.\n\nUna técnica muy usada es el ensamblaje, que une objetos en tres dimensiones, a diferencia del collage, que suele ser plano. Lo interesante es que los objetos traen historia: una llave oxidada o un zapato gastado dicen algo por sí solos.\n\nPara trabajar así, junta materiales limpios y sin filo, clasifícalos por color, forma o textura y juega con ellos antes de pegar. Deja que su forma te sugiera ideas. Cuida el equilibrio, para que la pieza se sostenga.",
+   "ejemplo": "Con una regadera vieja, dos cucharas y un cepillo se arma un ave: la regadera es el cuerpo, su tubo es el cuello, las cucharas son alas y el cepillo es la cola. Nadie pintó plumas, pero las cerdas del cepillo las sugieren.",
+   "reto": {
+    "q": "¿Qué técnica consiste en unir objetos reales para formar una obra en tres dimensiones?",
+    "o": [
+     "Acuarela",
+     "Collage plano",
+     "Grabado",
+     "Ensamblaje"
+    ],
+    "a": 3,
+    "e": "En el ensamblaje los objetos se unen y ocupan espacio. El collage suele quedar sobre una superficie plana."
+   }
+  },
+  {
+   "id": "3-artes-04",
+   "materia": "Artes",
+   "titulo": "El carnaval",
+   "libro": "Lenguajes",
+   "pagina": 225,
+   "explicacion": "El carnaval es una fiesta que se celebra justo antes de la Cuaresma, el periodo de recogimiento de la tradición cristiana. Por unos días se vale jugar a ser otro: hay máscaras, disfraces, música, baile, comparsas y carros alegóricos.\n\nEs una manifestación artística completa, porque reúne vestuario, danza, música y teatro en la calle, y quien mira también participa. En México cada lugar le da su sello. En Morelos bailan los chinelos, con túnica larga, sombrero adornado y máscara de barba puntiaguda. En Huejotzingo, Puebla, hay batallones con trajes muy elaborados. Mazatlán y Veracruz son famosos por sus desfiles.\n\nCon el disfraz y la burla, la gente se ríe del poder y por un rato todos parecen iguales.",
+   "ejemplo": "Reinterpretar sin copiar: observa el salto rítmico y la túnica amplia de una comparsa. Luego, con tu grupo, crea un personaje de tu escuela, por ejemplo “Don Tarea”, con capa de hojas recicladas y un paso propio. Tomas la idea de exagerar y bailar juntos, no el traje tradicional.",
+   "reto": {
+    "q": "¿Por qué se considera que el carnaval reúne varias artes?",
+    "o": [
+     "Se celebra siempre después de terminada la Cuaresma",
+     "Junta danza, música, vestuario y teatro callejero",
+     "Se realiza en un museo con pinturas de varias épocas",
+     "Consiste en un concurso de canto con jueces expertos"
+    ],
+    "a": 1,
+    "e": "En la misma fiesta se baila, se toca, se actúa y se crean trajes. Además se celebra antes de la Cuaresma."
+   }
+  },
+  {
+   "id": "3-artes-05",
+   "materia": "Artes",
+   "titulo": "Peregrinación y siembra colectiva",
+   "libro": "Lenguajes",
+   "pagina": 226,
+   "explicacion": "Una peregrinación es un viaje, casi siempre a pie y en grupo, hacia un lugar que se considera sagrado. En el camino hay cantos, estandartes, danzas, flores y comida compartida. Aunque su sentido es religioso, también se puede mirar como una obra en movimiento, hecha con cuerpos, sonidos y trayecto.\n\nLa siembra colectiva es otra acción de muchas manos. Plantar árboles juntos puede servir para recordar a alguien, pedir justicia o defender un bosque. El gesto se vuelve símbolo: cuidar lo que crece.\n\nEn ambos casos importa más el acto compartido que un objeto final. Algunos artistas usan caminatas y siembras como obra. Si observas una tradición, hazlo con respeto y pregunta antes de tomar fotos.",
+   "ejemplo": "Tu grupo planta un árbol por cada generación que ha salido de la escuela. Cada persona lleva un puño de tierra de su casa y dice una palabra al ponerlo. No hay cuadro ni escultura: la obra es la acción, las voces y el árbol que seguirá ahí.",
+   "reto": {
+    "q": "¿Qué tienen en común una peregrinación y una siembra colectiva vistas desde el arte?",
+    "o": [
+     "Las dos se hacen en silencio y por una sola persona",
+     "El valor está en el precio que alcanza cada objeto",
+     "Las dos son ceremonias que ocurren dentro de un teatro",
+     "El valor está en la acción que se hace en comunidad"
+    ],
+    "a": 3,
+    "e": "Son acciones compartidas llenas de símbolos. No dependen de un objeto que se venda ni de un escenario."
+   }
+  },
+  {
+   "id": "3-artes-06",
+   "materia": "Artes",
+   "titulo": "Bitácora y portafolio digital",
+   "libro": "Lenguajes",
+   "pagina": 230,
+   "explicacion": "Una bitácora es un registro ordenado por fechas en el que cuentas un proceso: qué probaste, qué falló, qué pensaste. En internet se le llama también blog. Un portafolio es distinto: es una selección de tus mejores trabajos, presentados para que otros conozcan lo que haces.\n\nArtistas y colectivos usan las dos herramientas para documentar conflictos y caminos hacia la paz: fotos, audios, testimonios y mapas que evitan el olvido.\n\nAl armar el tuyo, pon a cada imagen título, fecha y una explicación breve. Cuida a las personas: pide permiso para publicar su cara o su historia, no muestres domicilios y piensa antes si esa información podría ponerlas en riesgo.",
+   "ejemplo": "Proyecto “Mi calle vuelve a jugar”. En la bitácora: “12 de marzo: pintamos el avioncito, pero la lluvia lo borró. Probaremos otra pintura”. En el portafolio van solo tres fotos, antes, durante y después, con título y un párrafo que explica para qué se hizo.",
+   "reto": {
+    "q": "Quieres mostrar, por fechas, los intentos y errores de tu mural. ¿Qué te conviene usar?",
+    "o": [
+     "Un cartel",
+     "Un portafolio",
+     "Una bitácora",
+     "Un catálogo de precios"
+    ],
+    "a": 2,
+    "e": "La bitácora registra el proceso paso a paso. El portafolio reúne solo los trabajos escogidos."
+   }
+  },
+  {
+   "id": "3-artes-07",
+   "materia": "Artes",
+   "titulo": "Arte en la frontera",
+   "libro": "Lenguajes",
+   "pagina": 232,
+   "explicacion": "Una frontera es una línea en el mapa, pero también un lugar donde viven personas, se mezclan lenguas y hay despedidas. El arte fronterizo nace ahí, tanto en el norte como en el sur de México, y habla de migrar, extrañar, llegar y ser bien o mal recibido.\n\nLos soportes suelen ser parte del mensaje. Un muro que separa se convierte en lienzo; una maleta, una mochila o unos zapatos gastados cuentan un viaje sin mostrar a nadie. También hay cine, fotografía, música y teatro.\n\nEl reto es hablar de las personas migrantes con dignidad, no solo como números ni como víctimas. Ayuda escuchar su historia, preguntarles cómo quieren ser representadas y mostrar también sus sueños y saberes.",
+   "ejemplo": "Instalación “Lo que cabe”: diez mochilas abiertas en el piso. En cada una hay un solo objeto elegido por una persona que migró: una receta, una foto, un balón ponchado. Junto a cada mochila se lee por qué lo llevó. No se ven caras, pero conoces a diez personas.",
+   "reto": {
+    "q": "Una artista pinta un cielo azul sobre un muro fronterizo. ¿Qué sentido tiene que use ese muro?",
+    "o": [
+     "Que lo que separa se vuelve parte del mensaje",
+     "Que así se señala con exactitud el límite del mapa",
+     "Que la pintura dura más tiempo sobre metal",
+     "Que el muro no tiene ninguna importancia en la obra"
+    ],
+    "a": 0,
+    "e": "El soporte significa: pintar cielo en una barrera hace imaginar que desaparece."
+   }
+  },
+  {
+   "id": "3-artes-08",
+   "materia": "Artes",
+   "titulo": "Arte para la memoria y la paz",
+   "libro": "Lenguajes",
+   "pagina": 234,
+   "explicacion": "Cuando un país vive años de violencia, firmar un acuerdo no borra el dolor. El arte ayuda a recordar a quienes faltan, a escuchar a las víctimas y a imaginar otra convivencia. A eso se le llama reparación simbólica: no devuelve lo perdido, pero lo reconoce frente a todos.\n\nColombia es un ejemplo. En 2016 el gobierno y la guerrilla de las FARC firmaron un acuerdo de paz tras más de 50 años de conflicto. Hoy hay tejidos, murales, teatro y lugares de memoria hechos junto con las comunidades.\n\nEstas obras no buscan mostrar la violencia de forma cruda. Usan símbolos y dan la palabra a quien vivió los hechos, porque recordar también es una forma de pedir que no se repita.",
+   "ejemplo": "Después del acuerdo se creó en Bogotá un espacio de arte llamado Fragmentos. Su piso se hizo con el metal fundido de armas entregadas, y en su creación participaron mujeres que sufrieron la guerra. La idea es caminar sobre lo que antes hería: el arma perdió su uso y se volvió suelo.",
+   "reto": {
+    "q": "¿Qué es la reparación simbólica por medio del arte?",
+    "o": [
+     "Olvidar lo ocurrido para poder empezar de nuevo",
+     "Reconocer públicamente el dolor y la memoria de las víctimas",
+     "Restaurar pinturas antiguas dañadas por la humedad",
+     "Pagar con dinero todo lo que se perdió durante el conflicto"
+    ],
+    "a": 1,
+    "e": "Es un gesto público que reconoce lo que pasó. No sustituye la justicia ni busca olvidar."
+   }
+  },
+  {
+   "id": "3-artes-09",
+   "materia": "Artes",
+   "titulo": "Arte contra la violencia hacia las mujeres",
+   "libro": "Lenguajes",
+   "pagina": 236,
+   "explicacion": "El feminicidio es el asesinato de una mujer por razones de género. Es un delito grave y un problema social que colectivos, familias y artistas denuncian para que no se vuelva costumbre ni se olvide a nadie.\n\nLo hacen con símbolos que se entienden de inmediato: cruces rosas, zapatos rojos vacíos en una plaza, pañuelos bordados con nombres. También con canciones, carteles y performance, que es una acción artística hecha con el cuerpo frente al público.\n\nLo que falta dice más que una imagen cruda: un par de zapatos sin nadie dentro habla de una ausencia. Si tú o alguien que conoces vive violencia, cuéntaselo a una persona adulta de confianza. La Línea de las Mujeres, 079 opción 1, orienta a toda hora; en una emergencia, marca 911.",
+   "ejemplo": "Un grupo se reúne cada domingo a bordar pañuelos. En cada uno se escribe un nombre y algo que esa persona amaba: “Le gustaba bailar”. Luego los cuelgan en la plaza. El trabajo lento de la aguja es parte del mensaje: dedicar tiempo a alguien es no olvidarla.",
+   "reto": {
+    "q": "¿Qué expresa una plaza llena de zapatos rojos vacíos en este tipo de arte?",
+    "o": [
+     "El inicio de un desfile en la ciudad",
+     "La cantidad de gente que pasa por ahí",
+     "La ausencia de las mujeres que faltan",
+     "El calzado típico de una danza regional"
+    ],
+    "a": 2,
+    "e": "Los zapatos sin nadie señalan a las personas que ya no están, sin mostrar violencia."
+   }
+  },
+  {
+   "id": "3-artes-10",
+   "materia": "Artes",
+   "titulo": "Difundir la vida saludable con arte",
+   "libro": "Lenguajes",
+   "pagina": 239,
+   "explicacion": "El arte se relaciona con la salud de dos maneras. Una es hacerlo: bailar mueve el corazón y los músculos, cantar trabaja la respiración, y pintar o actuar ayuda a expresar lo que sientes. La otra es usarlo para comunicar: una canción pegajosa o un mural pueden convencer más que un regaño.\n\nPara difundir un mensaje escoge el formato según lo que quieras lograr. Lo visual, como un cartel, se entiende en segundos. Lo sonoro se queda en la memoria. Lo audiovisual cuenta historias. Lo escrito da detalles.\n\nCuida que el mensaje sea cierto y amable. Hablar de salud no es burlarse de los cuerpos ni prometer milagros, sino mostrar hábitos posibles.",
+   "ejemplo": "Tema: dormir mejor. Cartel: una almohada con capa de superhéroe y la frase “Tu poder se carga de noche”. Canción: un coro de cuatro versos que repite “apaga y descansa”. Escena: una lámpara y un celular discuten quién se apaga primero. Es un solo mensaje en tres lenguajes.",
+   "reto": {
+    "q": "¿Cuál propuesta difunde la salud de forma respetuosa?",
+    "o": [
+     "Un baile grupal con la frase “Muévete a tu modo”",
+     "Un dibujo que se burla del cuerpo de una persona",
+     "Un cartel que regaña a quien no hace deporte",
+     "Un anuncio que promete fuerza total en un solo día"
+    ],
+    "a": 0,
+    "e": "Invita e incluye a todas las personas. Las otras se burlan, exageran o culpan."
+   }
+  },
+  {
+   "id": "3-artes-11",
+   "materia": "Artes",
+   "titulo": "Lenguas y culturas que inspiran arte",
+   "libro": "Lenguajes",
+   "pagina": 245,
+   "explicacion": "México es un país de muchos pueblos: además del español, se reconocen 68 lenguas indígenas. Las que vienen de una misma lengua antigua forman una familia lingüística; en el país hay once. El náhuatl y el rarámuri, por ejemplo, son de la familia yuto-nahua; el maya y el tseltal, de la maya.\n\nEsa diversidad se vuelve arte: canciones de rock o rap en lenguas originarias, poesía bilingüe, cine, bordados y dibujos que cuentan historias. Crear en la propia lengua es una manera de mantenerla viva y de sentir orgullo por ella.\n\nComo público puedes disfrutar una canción aunque no entiendas cada palabra: el ritmo, la voz y la intención también comunican. Después busca la traducción y quién la compuso.",
+   "ejemplo": "Un grupo escolar monta una exposición sonora: en cada caja hay una grabación de alguien que dice “buenos días” y su palabra favorita en su lengua, con su nombre y su pueblo. Al abrir una caja oyes; en la tapa lees la traducción. El oído descubre lo que el mapa no cuenta.",
+   "reto": {
+    "q": "¿Qué es una familia lingüística?",
+    "o": [
+     "La forma de hablar de una sola ciudad",
+     "Una familia en la que todos hablan dos lenguas",
+     "Las palabras que dos lenguas se prestaron",
+     "Un grupo de lenguas con un origen común"
+    ],
+    "a": 3,
+    "e": "Son lenguas emparentadas porque derivan de una más antigua, como las de la familia maya."
+   }
+  },
+  {
+   "id": "3-artes-12",
+   "materia": "Artes",
+   "titulo": "El arte y el tejido social",
+   "libro": "Lenguajes",
+   "pagina": 247,
+   "explicacion": "Imagina una tela: cada hilo solo es débil, pero cruzado con otros resiste. El tejido social es eso, los lazos de confianza y apoyo entre las personas de un lugar. Se rompe con la violencia, la pobreza o la indiferencia.\n\nEl arte puede representarlo y también ayudar a repararlo. Cuando la gente pinta un muro, canta en coro o ensaya una obra, se conoce, se pone de acuerdo y vuelve a usar un espacio que estaba abandonado.\n\nEl arte no arregla todo por sí solo, pero puede hacer visible un problema y juntar a quienes quieren resolverlo. La clave está en que la comunidad participe desde el inicio, no solo que mire el resultado.",
+   "ejemplo": "En un callejón oscuro, vecinas y jóvenes tejen redes de colores y las cuelgan de un balcón a otro. Para hacerlo tuvieron que tocar puertas que nunca habían tocado. La obra muestra hilos cruzados y, al mismo tiempo, cruzó a las personas. Después pidieron juntas una lámpara.",
+   "reto": {
+    "q": "¿Cuál actividad fortalece más el tejido social?",
+    "o": [
+     "Una persona que dibuja sola en su cuaderno",
+     "Vecinos que diseñan y pintan juntos un mural",
+     "Un museo que cierra sus puertas al público",
+     "Una empresa que pinta un muro sin consultar"
+    ],
+    "a": 1,
+    "e": "Lo que une es participar y decidir juntos, no solo tener un muro pintado."
+   }
+  },
+  {
+   "id": "3-artes-13",
+   "materia": "Artes",
+   "titulo": "El estilo clásico: Grecia y Roma",
+   "libro": "Lenguajes",
+   "pagina": 252,
+   "explicacion": "Un estilo artístico es un conjunto de rasgos que comparten las obras de una época o un grupo. El clásico nació en la antigua Grecia, sobre todo en el siglo V antes de nuestra era, y Roma lo adoptó.\n\nSu ideal es el equilibrio. Los artistas buscaban proporción, es decir, que las partes guardaran una relación armónica entre sí, y simetría. Las esculturas muestran cuerpos idealizados: no una persona común, sino cómo sería la perfecta. En arquitectura usaron columnas de tres tipos: la dórica, sobria; la jónica, con dos espirales; y la corintia, con hojas de acanto.\n\nRoma agregó el arco, la bóveda y retratos más realistas.",
+   "ejemplo": "Busca un edificio público antiguo de tu ciudad, como un teatro o un juzgado. Si tiene columnas con hojas talladas en la parte de arriba, son de tipo corintio. Si la fachada se puede doblar por la mitad y coincide, es simétrica. Así ves el estilo clásico vivo en México.",
+   "reto": {
+    "q": "Una columna termina arriba en dos espirales. ¿De qué tipo es?",
+    "o": [
+     "Jónica",
+     "Dórica",
+     "Corintia",
+     "Barroca"
+    ],
+    "a": 0,
+    "e": "Las espirales, llamadas volutas, son de la jónica. La corintia lleva hojas de acanto y la dórica remata de forma sencilla."
+   }
+  },
+  {
+   "id": "3-artes-14",
+   "materia": "Artes",
+   "titulo": "El arte mesoamericano",
+   "libro": "Lenguajes",
+   "pagina": 254,
+   "explicacion": "Los pueblos de Mesoamérica, como olmecas, mayas, zapotecas, teotihuacanos y mexicas, crearon esculturas, murales, cerámica, códices y ciudades enteras. No hacían arte solo para decorar: cada pieza tenía una función ritual, política o cotidiana.\n\nEs un arte lleno de símbolos. La serpiente, el jaguar, el maíz o el caracol dicen algo a quien conoce el código. Por eso muchas figuras no buscan parecerse a la realidad, sino mostrar una idea: un dios lleva los objetos que permiten reconocerlo.\n\nTambién importaba la relación con el cielo. Varios edificios se orientaron según el Sol. Al mirar estas obras, evita juzgarlas con las reglas de Grecia: tienen su propia belleza y su propio lenguaje.",
+   "ejemplo": "Las cabezas colosales olmecas se esculpieron en grandes bloques de piedra volcánica, algunas de más de dos metros de alto. Cada una tiene rasgos y un casco diferentes, así que se piensa que son retratos de gobernantes. El tamaño comunica poder antes de leer una sola palabra.",
+   "reto": {
+    "q": "En la escultura de un dios mesoamericano, ¿para qué servían los objetos que lleva encima?",
+    "o": [
+     "Para que se viera como persona real",
+     "Para tapar errores de la piedra",
+     "Para que se reconociera quién era",
+     "Para mostrar el precio de la pieza"
+    ],
+    "a": 2,
+    "e": "Eran símbolos que lo identificaban. Este arte comunica ideas con un código propio."
+   }
+  },
+  {
+   "id": "3-artes-15",
+   "materia": "Artes",
+   "titulo": "Renacimiento y Barroco",
+   "libro": "Lenguajes",
+   "pagina": 256,
+   "explicacion": "El Renacimiento surgió en Italia y se extendió por Europa en los siglos XV y XVI. Retomó ideas de Grecia y Roma y puso al ser humano en el centro. Sus obras buscan calma: composición equilibrada, anatomía estudiada y perspectiva, que crea profundidad con líneas que se juntan en un punto.\n\nEl Barroco, del siglo XVII y parte del XVIII, hizo lo contrario: quiso sorprender y emocionar. Hay movimiento, diagonales, mucho adorno y contrastes fuertes de luz y sombra, llamados claroscuro.\n\nA la Nueva España el Barroco llegó y cambió: manos indígenas y mestizas llenaron templos de ángeles, frutas y flores locales, con yeso, azulejo y hoja de oro.",
+   "ejemplo": "Misma escena, dos estilos: una cena. A la manera renacentista, todos se sientan en fila, la luz es pareja y las líneas del techo llevan a la figura central. A la manera barroca, una sola vela ilumina media cara, alguien se levanta de golpe y el resto queda en sombra.",
+   "reto": {
+    "q": "Un cuadro tiene diagonales, gestos dramáticos y una luz fuerte que sale de lo oscuro. ¿A qué estilo se parece más?",
+    "o": [
+     "Renacentista",
+     "Barroco",
+     "Clásico griego",
+     "Olmeca"
+    ],
+    "a": 1,
+    "e": "El movimiento y el claroscuro son propios del Barroco. El Renacimiento prefiere calma y equilibrio."
+   }
+  },
+  {
+   "id": "3-artes-16",
+   "materia": "Artes",
+   "titulo": "Romanticismo y Realismo",
+   "libro": "Lenguajes",
+   "pagina": 259,
+   "explicacion": "En el siglo XIX dos corrientes vieron el mundo de forma opuesta. El Romanticismo, fuerte en la primera mitad del siglo, puso la emoción por encima de la razón: tormentas, ruinas, noches, héroes, libertad. La naturaleza aparece enorme y la persona, pequeña. Romántico aquí no significa amoroso, sino apasionado.\n\nHacia la mitad del siglo, el Realismo respondió: basta de héroes, hay que mirar la vida como es. Pintó a campesinas, obreros y gente común en sus tareas, sin adornarla. Eso fue atrevido, porque antes se creía que solo lo grandioso merecía un cuadro.\n\nRealismo no es solo “bien dibujado”: es elegir temas de la vida cotidiana y su contexto social.",
+   "ejemplo": "Tema: una mujer en el mar. Versión romántica: ella sola en la roca, el cielo negro, una ola gigante y el vestido al viento. Versión realista: ella sentada en la playa, remendando una red, con las manos cansadas y la luz común de la mañana.",
+   "reto": {
+    "q": "¿Qué tema elegiría con más probabilidad un pintor del Realismo del siglo XIX?",
+    "o": [
+     "Un dios griego que baja entre las nubes",
+     "Un náufrago frente a una tormenta colosal",
+     "Unas figuras geométricas sin tema alguno",
+     "Unos campesinos recogiendo la cosecha"
+    ],
+    "a": 3,
+    "e": "El Realismo mostró el trabajo y la vida común. La tormenta dramática es más propia del Romanticismo."
+   }
+  },
+  {
+   "id": "3-artes-17",
+   "materia": "Artes",
+   "titulo": "Las vanguardias",
+   "libro": "Lenguajes",
+   "pagina": 262,
+   "explicacion": "A inicios del siglo XX muchos artistas pensaron que copiar la realidad ya no tenía caso: para eso estaba la fotografía. Surgieron las vanguardias, movimientos que rompieron reglas y experimentaron.\n\nEl expresionismo deformó figuras y usó colores intensos para mostrar emociones. El cubismo descompuso los objetos en formas geométricas. El futurismo celebró la velocidad y las máquinas. El dadaísmo se burló de lo que se consideraba arte y usó el azar y objetos comunes. El surrealismo exploró los sueños y lo inconsciente.\n\nLa palabra viene del ámbito militar: vanguardia es la parte que va al frente. Eso querían, abrir camino y provocar preguntas, aunque el público se molestara.",
+   "ejemplo": "Dibuja una silla de tres formas. Expresionista: torcida, roja, como si gritara. Futurista: repetida muchas veces, como si corriera. Surrealista: con raíces y flotando sobre el mar. Es la misma silla, pero cada movimiento le hace una pregunta distinta.",
+   "reto": {
+    "q": "Un cuadro muestra un reloj con alas durmiendo en una nube, como en un sueño. ¿Con qué vanguardia se relaciona?",
+    "o": [
+     "Dadaísmo",
+     "Futurismo",
+     "Surrealismo",
+     "Cubismo"
+    ],
+    "a": 2,
+    "e": "El surrealismo busca imágenes de los sueños. El futurismo habla de velocidad y el cubismo de geometría."
+   }
+  },
+  {
+   "id": "3-artes-18",
+   "materia": "Artes",
+   "titulo": "Muralismo y gráfica popular",
+   "libro": "Lenguajes",
+   "pagina": 265,
+   "explicacion": "Después de la Revolución, en la década de 1920, México llevó el arte a los muros de escuelas y edificios públicos. La idea era que cualquiera pudiera verlo sin pagar y que contara la historia y las luchas del pueblo. Entre sus figuras están Diego Rivera, José Clemente Orozco, David Alfaro Siqueiros y Aurora Reyes, una de las primeras muralistas del país.\n\nLa gráfica popular persiguió algo parecido por otro camino: imágenes grabadas en madera o linóleo que se imprimen muchas veces y a bajo costo. En 1937 se fundó en la Ciudad de México el Taller de Gráfica Popular, que hizo carteles y volantes sobre causas sociales.\n\nEl muro reúne a la gente; la hoja impresa viaja hacia ella.",
+   "ejemplo": "Quieres hablar del cuidado del agua. En mural: una pared de seis metros en la escuela con la historia del río de tu comunidad, que se ve cada día. En gráfica: un grabado sencillo de una gota con la frase “Cuenta”, impreso 200 veces y repartido en el mercado.",
+   "reto": {
+    "q": "¿Qué ventaja tiene la gráfica popular sobre un mural?",
+    "o": [
+     "Puede reproducirse y repartirse en muchos lugares",
+     "Ocupa un espacio más grande en los edificios",
+     "No necesita que nadie la dibuje ni la imprima",
+     "Existe una sola pieza y por eso es más valiosa"
+    ],
+    "a": 0,
+    "e": "Una misma placa da muchas copias baratas. El mural, en cambio, está fijo en un lugar."
+   }
+  },
+  {
+   "id": "3-artes-19",
+   "materia": "Artes",
+   "titulo": "Los manifiestos: arte con declaración",
+   "libro": "Lenguajes",
+   "pagina": 270,
+   "explicacion": "Un manifiesto es un texto público en el que un grupo dice qué cree, qué rechaza y qué quiere lograr. Las vanguardias lo usaron mucho: antes de ver el cuadro, el público podía leer las ideas.\n\nEn 1909 Filippo Tommaso Marinetti publicó el del futurismo, que exaltaba la máquina y la velocidad. En 1924 André Breton escribió el del surrealismo, que defendía la imaginación y los sueños. En México, muralistas encabezados por Siqueiros firmaron en los años veinte uno a favor del arte monumental y público.\n\nSu tono es directo, con verbos fuertes y frases en plural: queremos, rechazamos, proponemos. Hay que leerlos con ojo crítico: el futurismo también glorificó la guerra, una idea que hoy rechazamos.",
+   "ejemplo": "Manifiesto de un salón: “1. Creemos que el error es material de trabajo. 2. Rechazamos el borrador como castigo. 3. Proponemos exponer también los bocetos. 4. Queremos un pasillo donde todos puedan colgar algo”. En cuatro líneas dice qué piensan, contra qué están y qué harán.",
+   "reto": {
+    "q": "¿Para qué sirve un manifiesto artístico?",
+    "o": [
+     "Para contar la vida de un solo pintor famoso",
+     "Para declarar las ideas y metas de un grupo",
+     "Para dar la lista de precios de una exposición",
+     "Para enseñar paso a paso a mezclar colores"
+    ],
+    "a": 1,
+    "e": "Es una declaración pública de principios: lo que el grupo cree, rechaza y propone."
+   }
+  },
+  {
+   "id": "3-artes-20",
+   "materia": "Artes",
+   "titulo": "Posvanguardias y rupturas",
+   "libro": "Lenguajes",
+   "pagina": 272,
+   "explicacion": "Hacia la mitad del siglo XX las vanguardias ya no sorprendían tanto, y nuevas generaciones volvieron a romper, a veces contra ellas mismas. A ese periodo se le llama posvanguardia. Sus rasgos son la mezcla de estilos, el humor, la ironía y el uso de lo cotidiano.\n\nEn América Latina, la poesía bajó del pedestal: el chileno Nicanor Parra publicó en 1954 Poemas y antipoemas, escritos con lenguaje de la calle. En México, un grupo conocido como Generación de la Ruptura se alejó del muralismo y sus temas nacionales para explorar caminos más personales y abstractos.\n\nLa historia del arte avanza así: aprender de lo anterior, cuestionarlo y proponer. Romper no es destruir, es abrir otra puerta.",
+   "ejemplo": "Antipoema de ejemplo: “Oda al recibo de la luz: / llegaste puntual, / más fiel que muchos amigos”. No habla de estrellas ni usa palabras elegantes; convierte algo común en poesía con humor. Ese giro es típico de la posvanguardia.",
+   "reto": {
+    "q": "¿Qué distinguió a la Generación de la Ruptura en México?",
+    "o": [
+     "Volvió a copiar las esculturas de la Grecia antigua",
+     "Continuó pintando los mismos temas del muralismo",
+     "Prohibió el humor y el uso de temas cotidianos",
+     "Se alejó del muralismo y buscó caminos personales"
+    ],
+    "a": 3,
+    "e": "Su nombre lo dice: rompió con la escuela muralista para explorar estilos más personales y abstractos."
+   }
+  },
+  {
+   "id": "3-artes-21",
+   "materia": "Artes",
+   "titulo": "Metáfora e hipérbole en imágenes",
+   "libro": "Lenguajes",
+   "pagina": 276,
+   "explicacion": "Las figuras retóricas no son solo de los poemas. También se dibujan, se actúan y se bailan. La metáfora visual muestra una cosa por medio de otra: unos pulmones hechos de árboles dicen que el bosque nos permite respirar, sin escribirlo. Puede fundir dos imágenes, sustituir una por otra o ponerlas juntas.\n\nLa hipérbole exagera para dar fuerza o humor: una caricatura agranda la nariz de alguien, o un actor carga una mochila tan grande que lo aplasta.\n\nEn el performance, que es arte de acción hecho con el cuerpo en un momento y un lugar, los gestos funcionan igual: atarse con cables de cargador puede ser metáfora de depender del celular.",
+   "ejemplo": "Idea: “La tarea me tiene atrapado”. Metáfora: dibujas un cuaderno cuyos renglones son los barrotes de una celda. Hipérbole: dibujas una montaña de cuadernos que llega a las nubes y a un estudiante diminuto con casco de alpinista. La primera sustituye; la segunda exagera.",
+   "reto": {
+    "q": "Un cartel muestra a una persona diminuta bajo un celular del tamaño de un edificio. ¿Qué figura domina?",
+    "o": [
+     "Sinopsis",
+     "Aliteración",
+     "Hipérbole",
+     "Rima"
+    ],
+    "a": 2,
+    "e": "El tamaño está exagerado para dar fuerza a la idea, y eso es una hipérbole visual."
+   }
+  },
+  {
+   "id": "3-artes-22",
+   "materia": "Artes",
+   "titulo": "Sinécdoque, aliteración y personificación",
+   "libro": "Lenguajes",
+   "pagina": 278,
+   "explicacion": "La sinécdoque nombra o muestra una parte para hablar del todo. En el cine, el plano de unas botas que entran basta para saber que llegó el personaje. En un cartel, una mano levantada representa a mucha gente.\n\nLa aliteración repite un sonido para crear un efecto, como en “el ruido con que rueda la ronca tempestad”, verso de José Zorrilla en el que la r imita al trueno. En danza o pintura se logra algo similar repitiendo un gesto o una línea.\n\nLa comparación une dos cosas con un nexo, como en “quieto como piedra”. La personificación da rasgos humanos a objetos o animales: un títere de escoba que llora ya es alguien.",
+   "ejemplo": "Escena breve sobre la espera. Sinécdoque: solo se ven unos pies que se mueven bajo la mesa. Aliteración: el actor susurra “sigo solo, silencio, silencio”. Personificación: el reloj, movido por otra persona, bosteza. Con tres recursos se entiende la espera sin explicarla.",
+   "reto": {
+    "q": "En un video solo se ven las manos de una costurera, y con eso se representa a todas las trabajadoras. ¿Qué figura es?",
+    "o": [
+     "Comparación",
+     "Sinécdoque",
+     "Aliteración",
+     "Hipérbole"
+    ],
+    "a": 1,
+    "e": "Una parte, las manos, representa a un todo, las trabajadoras."
+   }
+  },
+  {
+   "id": "3-artes-23",
+   "materia": "Artes",
+   "titulo": "Los géneros artísticos",
+   "libro": "Lenguajes",
+   "pagina": 283,
+   "explicacion": "Un género agrupa obras que comparten características. Se puede clasificar por el tema, por la forma o por la función. En pintura, por tema, hay retrato, paisaje, bodegón (objetos sin vida, como frutas y jarras) y escena cotidiana. En música hay cumbia, son, rock, ópera. En danza, folclórica, clásica, urbana.\n\nLos géneros cambian con la sociedad. El blues nació entre comunidades afroamericanas del sur de Estados Unidos, a partir de cantos de trabajo y espirituales, y de ahí se nutrieron el jazz y el rock.\n\nConocer el género te da pistas sobre qué esperar, pero no es una jaula. Muchas obras interesantes mezclan dos, como una cumbia con rap o un documental animado.",
+   "ejemplo": "Pintas tu cuarto. Si te centras en tu cara frente al espejo, es autorretrato. Si pintas solo la mesa con una taza y un mango, es bodegón. Si pintas lo que se ve por la ventana, es paisaje. El lugar es el mismo; el género cambia según lo que elijas mirar.",
+   "reto": {
+    "q": "Una pintura muestra solo una mesa con pan, uvas y una jarra. ¿A qué género pertenece?",
+    "o": [
+     "Bodegón",
+     "Escena cotidiana",
+     "Retrato",
+     "Paisaje"
+    ],
+    "a": 0,
+    "e": "El bodegón, o naturaleza muerta, representa objetos inanimados como comida y utensilios."
+   }
+  },
+  {
+   "id": "3-artes-24",
+   "materia": "Artes",
+   "titulo": "¿Qué es ser original?",
+   "libro": "Lenguajes",
+   "pagina": 286,
+   "explicacion": "Nadie crea de la nada. Toda obra tiene influencias: lo que viste, oíste y viviste. Ser original no es inventar algo que jamás existió, sino combinar esas influencias con tu propia mirada y decir algo que nadie más diría igual.\n\nHay una frontera que cuidar. La inspiración toma una idea o un recurso y lo transforma. El homenaje cita a otra obra y deja claro a cuál. El plagio copia y se presenta como propio: es una falta ética y puede ser ilegal.\n\nPara encontrar tu voz, practica, observa a muchos artistas y no solo a uno, anota lo que te importa y permite que tus errores te lleven a otro lado.",
+   "ejemplo": "Te encanta un dibujante que usa líneas temblorosas. Plagio: calcas su personaje y lo firmas. Inspiración: usas la línea temblorosa para dibujar a tu perro en el temblor que te tocó vivir. Homenaje: agregas al pie “a la manera de” y su nombre.",
+   "reto": {
+    "q": "¿Cuál caso es un plagio?",
+    "o": [
+     "Mezclar dos géneros musicales en una canción nueva",
+     "Usar una técnica que viste en clase con un tema propio",
+     "Hacer un homenaje que menciona la obra de la que parte",
+     "Calcar el dibujo de otra persona y firmarlo como tuyo"
+    ],
+    "a": 3,
+    "e": "Se presenta como propio un trabajo ajeno. En los demás casos hay transformación o se reconoce la fuente."
+   }
+  },
+  {
+   "id": "3-artes-25",
+   "materia": "Artes",
+   "titulo": "Los símbolos en el arte",
+   "libro": "Lenguajes",
+   "pagina": 287,
+   "explicacion": "Un símbolo es algo que se percibe con los sentidos y que representa una idea que no se ve: la paloma, la paz; la balanza, la justicia. No significa lo mismo en todas partes, porque depende de un acuerdo cultural. El blanco, por ejemplo, se asocia a bodas en unos lugares y a luto en otros.\n\nEn la pintura barroca, los cuadros llamados vanitas ponían un cráneo, una vela apagada o un reloj para recordar que la vida es breve.\n\nPara interpretar un símbolo, pregúntate quién hizo la obra, dónde, cuándo y para quién. Para crear uno, busca una forma sencilla que tu público pueda relacionar con la idea.",
+   "ejemplo": "Quieres simbolizar la amistad que resiste. Una taza rota y pegada con líneas doradas puede funcionar: se quebró, se arregló y las marcas quedaron a la vista. Si solo dibujaras a dos amigos abrazados, sería una representación directa, no un símbolo.",
+   "reto": {
+    "q": "En un cuadro barroco aparece un reloj de arena junto a un cráneo. ¿Qué suelen simbolizar?",
+    "o": [
+     "Que el pintor vendía relojes y joyas",
+     "Que el personaje es un científico",
+     "Que el tiempo pasa y la vida es breve",
+     "Que la escena ocurre a mediodía"
+    ],
+    "a": 2,
+    "e": "En las vanitas esos objetos recuerdan que la vida se acaba, igual que la arena que cae."
+   }
+  },
+  {
+   "id": "3-artes-26",
+   "materia": "Artes",
+   "titulo": "Técnicas de impresión y serigrafía",
+   "libro": "Lenguajes",
+   "pagina": 290,
+   "explicacion": "Imprimir es pasar una imagen de una matriz a otra superficie, muchas veces. Según la matriz hay varias técnicas. En relieve, como la xilografía (madera) o el linóleo, se quita lo que no se quiere imprimir y la tinta queda en lo alto. En hueco, como el grabado en metal, la tinta se queda en las líneas hundidas. La litografía usa una piedra plana y aprovecha que el agua y la grasa no se mezclan.\n\nLa serigrafía funciona distinto: la tinta atraviesa una malla tensada en un marco, y una plantilla tapa las zonas que no llevan color. Se usa mucho en playeras y carteles.\n\nRecuerda: en relieve la imagen sale invertida, como en un espejo.",
+   "ejemplo": "Serigrafía casera: recorta una estrella en una hoja de acetato, ponla sobre una playera, encima una malla fina, y pasa pintura textil con una espátula. La pintura solo cruza por el hueco de la estrella. Lava la malla y puedes repetirla en diez playeras, una por color.",
+   "reto": {
+    "q": "¿En qué técnica la tinta pasa a través de una malla?",
+    "o": [
+     "Xilografía",
+     "Grabado en metal",
+     "Litografía",
+     "Serigrafía"
+    ],
+    "a": 3,
+    "e": "La malla con plantilla es lo propio de la serigrafía. Las otras usan madera, piedra o metal como matriz."
+   }
+  },
+  {
+   "id": "3-artes-27",
+   "materia": "Artes",
+   "titulo": "La cerámica",
+   "libro": "Lenguajes",
+   "pagina": 293,
+   "explicacion": "La cerámica es barro transformado por el fuego. Primero se amasa para sacarle el aire, porque una burbuja con humedad puede reventar la pieza en el horno. Luego se modela: a mano, con rollos de barro, con molde o en torno. Se deja secar despacio y se quema.\n\nEl calor produce un cambio que ya no tiene vuelta: el barro seco se deshace en agua, la cerámica cocida no. Se puede bruñir, que es frotar con una piedra lisa para dar brillo, pintar con engobes de tierra o cubrir con esmalte.\n\nEn México cada región tiene su sello: el barro negro de San Bartolo Coyotepec, Oaxaca, o la talavera de Puebla, con esmalte blanco y dibujos de color.",
+   "ejemplo": "Macetita con rollos: haz una base redonda y ráyala en la orilla. Pega con barro aguado un rollo en espiral, uno sobre otro, y alisa por dentro. Déjala secar varios días a la sombra. Sin horno no aguanta el agua, así que úsala para guardar lápices.",
+   "reto": {
+    "q": "¿Por qué hay que amasar bien el barro antes de modelar?",
+    "o": [
+     "Para sacar el aire que podría reventarlo al hornear",
+     "Para que cambie de color antes de entrar al horno",
+     "Para que se seque por completo en pocos minutos",
+     "Para que se disuelva más fácil cuando toque agua"
+    ],
+    "a": 0,
+    "e": "Las burbujas atrapadas pueden romper la pieza con el calor. Amasar también deja el barro parejo."
+   }
+  },
+  {
+   "id": "3-artes-28",
+   "materia": "Artes",
+   "titulo": "Vestimenta y textiles",
+   "libro": "Lenguajes",
+   "pagina": 295,
+   "explicacion": "La ropa protege, pero también cuenta quién eres, de dónde vienes o qué celebras. En los pueblos originarios de México el textil es una forma de escritura: rombos, flores, animales y colores guardan historias, y muchas veces permiten reconocer la comunidad de quien lo porta.\n\nEl telar de cintura se usa desde antes de la llegada de los españoles. Un extremo se ata a un árbol o poste y el otro a la cintura de quien teje, que da tensión con su cuerpo. La trama cruza por encima y por debajo de los hilos de la urdimbre. El bordado, en cambio, se hace con aguja sobre una tela que ya existe.\n\nUn huipil puede llevar meses de trabajo, así que regatear o copiar sus diseños sin permiso es injusto.",
+   "ejemplo": "Compara dos blusas: una estampada en máquina con “flores mexicanas”, igual en miles de copias, y un huipil tejido en telar por una artesana que firma su pieza y explica que el rombo del centro es el mundo. Las dos adornan; solo la segunda conserva un saber y a su autora.",
+   "reto": {
+    "q": "¿Cuál es la diferencia entre tejer en telar y bordar?",
+    "o": [
+     "Tejer es de adorno; bordar es para hacer tela",
+     "Tejer forma la tela; bordar la adorna con aguja",
+     "Tejer es moderno; bordar es una técnica antigua",
+     "Tejer usa solo lana; bordar solo usa algodón"
+    ],
+    "a": 1,
+    "e": "En el telar se cruzan hilos y nace la tela. El bordado se agrega sobre una tela ya hecha."
+   }
+  },
+  {
+   "id": "3-artes-29",
+   "materia": "Artes",
+   "titulo": "Orfebrería y joyería",
+   "libro": "Lenguajes",
+   "pagina": 297,
+   "explicacion": "La orfebrería es el arte de trabajar metales preciosos, como el oro y la plata. La joyería crea adornos para el cuerpo y puede usar además piedras, semillas, hueso o vidrio.\n\nLos mixtecos fueron grandes orfebres. Usaban la cera perdida: se modela la pieza en cera, se cubre con barro, se calienta para que la cera se derrita y salga, y se vacía metal fundido en el hueco. Al romper el molde aparece la joya, única. En la Tumba 7 de Monte Albán, explorada en 1932 por Alfonso Caso, se hallaron piezas de oro admirables.\n\nOtra técnica es la filigrana: hilos finísimos de metal que se tuercen y sueldan como encaje.",
+   "ejemplo": "Diseña un dije para tu familia sin usar metal: elige una forma que la represente, por ejemplo una hoja porque tu abuelo siembra. Hazla en cartón o arcilla, agrega una semilla y un hilo. El valor no está en el precio del material, sino en lo que significa.",
+   "reto": {
+    "q": "En la técnica de la cera perdida, ¿qué ocupa el lugar de la cera?",
+    "o": [
+     "El metal fundido",
+     "Un hilo de plata tejido",
+     "El agua caliente",
+     "El barro húmedo"
+    ],
+    "a": 0,
+    "e": "La cera se derrite y deja un hueco en el molde de barro; ahí se vacía el metal."
+   }
+  },
+  {
+   "id": "3-artes-30",
+   "materia": "Artes",
+   "titulo": "Arte con madera",
+   "libro": "Lenguajes",
+   "pagina": 300,
+   "explicacion": "La madera es un material vivo: tiene color, olor y vetas, que son las líneas de su crecimiento. Conviene trabajarla siguiendo la veta, porque en contra se astilla.\n\nLa talla quita material con gubias y formones hasta que aparece la figura. La taracea incrusta trocitos de maderas de distintos tonos, o de concha, para formar dibujos. También se construyen máscaras, muebles, juguetes e instrumentos: en una guitarra la madera vibra y hace el sonido.\n\nEn Olinalá, Guerrero, se decoran cajas y baúles con laca, capas de color que se pulen y a veces se rayan para mostrar el tono de abajo. Usar madera obliga a pensar en el bosque: hay que saber de dónde viene y aprovechar los sobrantes.",
+   "ejemplo": "Sin herramientas de filo: junta ramas secas caídas, límpialas y líjalas en el sentido de la veta. Únelas con cordel para formar un móvil. Observa cuál es más clara, cuál pesa más y cómo suena cada una al chocar. Ya estás diseñando con las cualidades del material.",
+   "reto": {
+    "q": "¿Cómo se llama la técnica de incrustar piezas de maderas de distintos tonos para formar un dibujo?",
+    "o": [
+     "Laca",
+     "Talla",
+     "Taracea",
+     "Filigrana"
+    ],
+    "a": 2,
+    "e": "La taracea forma imágenes con piezas incrustadas. La talla quita material y la laca cubre con capas de color."
+   }
+  },
+  {
+   "id": "3-artes-31",
+   "materia": "Artes",
+   "titulo": "Land art: el paisaje como obra",
+   "libro": "Lenguajes",
+   "pagina": 302,
+   "explicacion": "El land art, o arte de la tierra, surgió a finales de los años sesenta. En vez de llevar un paisaje al cuadro, la obra se hace en el paisaje y con sus materiales: piedras, ramas, arena, hojas, agua.\n\nEl lugar es parte de la pieza, así que no se puede mudar a un museo. El sol, la lluvia y el viento la cambian y a veces la borran; por eso muchas se conocen por fotos y videos. A las que duran poco se les llama efímeras.\n\nUna obra famosa es Spiral Jetty, de 1970, una espiral de roca que Robert Smithson construyó en un lago salado de Estados Unidos. Si haces la tuya, no cortes plantas vivas ni muevas nidos.",
+   "ejemplo": "En el patio, junta hojas caídas y ordénalas en el piso del verde al café, en un círculo alrededor de un árbol. Toma una foto a las diez y otra a las dos: la sombra cruzó el círculo y el viento se llevó una parte. Ese cambio también es la obra.",
+   "reto": {
+    "q": "¿Por qué muchas obras de land art se conocen solo por fotografías?",
+    "o": [
+     "Porque se pintan directamente sobre papel fotográfico",
+     "Porque están en su lugar natural y cambian o desaparecen",
+     "Porque está prohibido visitar cualquier obra al aire libre",
+     "Porque los museos las guardan bajo llave todo el año"
+    ],
+    "a": 1,
+    "e": "Pertenecen al sitio y el clima las transforma. La foto conserva el registro."
+   }
+  },
+  {
+   "id": "3-artes-32",
+   "materia": "Artes",
+   "titulo": "Apropiación artística",
+   "libro": "Lenguajes",
+   "pagina": 303,
+   "explicacion": "La apropiación artística consiste en tomar elementos de una obra que ya existe, como una imagen, un sonido o un personaje, y usarlos en otra con un sentido nuevo. Se hace a propósito y se espera que el público reconozca el original.\n\nAsí avanza también la cultura: las ideas se transmiten, se mezclan y cambian. Pero cambiar no es “mejorar”: ninguna cultura está más atrasada que otra.\n\nEl problema aparece cuando alguien con más poder usa símbolos de un pueblo sin permiso, sin crédito y para ganar dinero, sobre todo si son sagrados. Eso se conoce como apropiación cultural indebida. Antes de usar algo ajeno pregúntate de quién es, qué significa, si pediste permiso y quién se beneficia.",
+   "ejemplo": "Caso A: pintas a una mujer de un retrato famoso con audífonos y uniforme de secundaria para hablar de la escuela. Es apropiación artística. Caso B: una marca copia el bordado de una comunidad, lo vende como suyo y no le avisa ni le paga. Es un abuso.",
+   "reto": {
+    "q": "¿Qué convierte en abusivo el uso de un diseño tradicional?",
+    "o": [
+     "Preguntar a la comunidad qué significa el símbolo",
+     "Estudiarlo en clase y decir de qué comunidad viene",
+     "Pagar a la artesana lo que pide por su trabajo",
+     "Usarlo sin permiso ni crédito para ganar dinero"
+    ],
+    "a": 3,
+    "e": "Falta el permiso, el reconocimiento y el beneficio para quien lo creó. Lo demás muestra respeto."
+   }
+  },
+  {
+   "id": "3-artes-33",
+   "materia": "Artes",
+   "titulo": "Cosmogonía: el origen contado con arte",
+   "libro": "Lenguajes",
+   "pagina": 304,
+   "explicacion": "Una cosmogonía es un relato sobre cómo empezó el mundo. Cada pueblo tiene los suyos, y muchos de México hablan de fuerzas opuestas que se complementan, como el día y la noche, y de varios intentos de creación. En el Popol Vuh, libro del pueblo maya k'iche' de Guatemala, las personas se formaron con masa de maíz.\n\nEstos relatos han inspirado esculturas, murales, danzas, códices y textiles desde hace siglos, y siguen vivos en artistas actuales. No son ciencia ni pretenden serlo: explican qué lugar siente la gente que ocupa en el mundo.\n\nPara llevar uno al arte, identifica sus elementos (personajes, colores, números, animales) y piensa qué representa cada uno.",
+   "ejemplo": "Tarea: contar un origen en tres imágenes. 1: papel negro con un punto blanco, la oscuridad y el primer sonido. 2: dos manos, una roja y una azul, que amasan maíz. 3: muchas huellas de colores distintos que salen de esa masa. Se entiende la idea de un origen compartido.",
+   "reto": {
+    "q": "¿Qué es una cosmogonía?",
+    "o": [
+     "Un calendario de fiestas escolares",
+     "Una técnica para tallar la piedra",
+     "Un relato sobre el origen del mundo",
+     "Un mapa científico de las estrellas"
+    ],
+    "a": 2,
+    "e": "Cuenta cómo se creó el mundo y la humanidad según un pueblo. No es lo mismo que la astronomía."
+   }
+  },
+  {
+   "id": "3-artes-34",
+   "materia": "Artes",
+   "titulo": "Juego simbólico: del relato a la escena",
+   "libro": "Lenguajes",
+   "pagina": 309,
+   "explicacion": "Cuando una niña usa una escoba como caballo, hace juego simbólico: una cosa representa a otra. El arte parte de esa misma capacidad de imaginar.\n\nLas leyendas y los mitos son buen material para jugar así. La leyenda mezcla hechos o lugares reales con algo extraordinario; el mito habla de dioses y de los orígenes. Los dos pasan de boca en boca, por eso tienen varias versiones y nadie es dueño de una sola.\n\nPara llevarlos a escena no hace falta un teatro: sirve el patio, la plaza o la banqueta. Con pocos objetos basta, si el público acepta el acuerdo de que una tela azul es un río. Pregunta a tu familia qué relato conoce y respeta cómo se cuenta en tu comunidad.",
+   "ejemplo": "Leyenda del callejón: dicen que ahí se oye una campana sin campanario. Puesta en escena: tres personas en fila son la pared, una linterna es la luna y golpear una olla es la campana. Al final todos se voltean y el público descubre que la pared los miraba.",
+   "reto": {
+    "q": "En una obra, una tela azul que se mueve representa el mar. ¿Qué recurso se usa?",
+    "o": [
+     "Orfebrería: se trabaja con materiales finos",
+     "Juego simbólico: un objeto representa a otro",
+     "Realismo: se muestra el mar tal como es",
+     "Documental: se registra un hecho verdadero"
+    ],
+    "a": 1,
+    "e": "El público acepta que la tela es mar. Una cosa ocupa el lugar de otra, igual que en el juego."
+   }
+  },
+  {
+   "id": "3-artes-35",
+   "materia": "Artes",
+   "titulo": "El retrato fotográfico",
+   "libro": "Múltiples lenguajes",
+   "pagina": 30,
+   "explicacion": "Un retrato fotográfico muestra más que una cara: dice cómo está una persona, qué hace o cómo la ve quien toma la foto. Se construye con decisiones. El encuadre define qué entra: un primer plano se concentra en el gesto; un plano general incluye el lugar y las demás personas.\n\nLa luz da carácter. Si viene de frente, suaviza; de lado, marca el relieve y crea sombras; de atrás, deja la figura casi en silueta. El blanco y negro quita distracciones y resalta formas y texturas.\n\nEn fotos antiguas de mujeres trabajando o participando en la historia, observa la postura, las manos y la ropa: son documentos. Y al retratar a alguien, pide permiso y enséñale el resultado.",
+   "ejemplo": "Dos retratos de tu abuela. Uno: primer plano junto a la ventana, con luz de lado que marca sus arrugas y sus ojos cerrados. Transmite calma. Otro: plano general en su puesto del mercado, con frutas y clientas. Cuenta su oficio. Es la misma persona, con dos historias.",
+   "reto": {
+    "q": "Quieres que en un retrato se noten el relieve y la textura del rostro. ¿Desde dónde conviene la luz?",
+    "o": [
+     "De frente",
+     "De atrás",
+     "Sin luz alguna",
+     "De lado"
+    ],
+    "a": 3,
+    "e": "La luz lateral crea sombras que marcan el volumen. De frente lo aplana y de atrás deja una silueta."
+   }
+  },
+  {
+   "id": "3-artes-36",
+   "materia": "Artes",
+   "titulo": "Pintar la vida cotidiana",
+   "libro": "Múltiples lenguajes",
+   "pagina": 58,
+   "explicacion": "Hay pintores que no buscaron reyes ni batallas, sino la vida diaria: un mercado, unos arrieros, una fiesta de pueblo. A ese gusto por mostrar costumbres, oficios y trajes de un lugar se le llama costumbrismo. En México hubo ejemplos en el siglo XIX y, ya en el XX, artistas que retrataron el campo que conocieron de niños.\n\nEstas obras son también fuentes de información: enseñan cómo se trabajaba, qué se vestía y cómo era el paisaje. Pero no son un espejo exacto; quien pinta escoge, acomoda y a veces embellece.\n\nPara leerlas, describe primero lo que ves, luego fíjate en qué personas ocupan el centro, qué hacen, qué colores dominan y qué quedó fuera.",
+   "ejemplo": "Pinta tu domingo: el puesto de barbacoa, el vapor, tres generaciones en una mesa, un perro esperando. Colores cálidos al centro, donde está la comida, y fríos en la calle. Dentro de cincuenta años, alguien sabrá cómo se desayunaba en tu barrio.",
+   "reto": {
+    "q": "¿Por qué una pintura costumbrista sirve como fuente histórica, pero con cuidado?",
+    "o": [
+     "Muestra costumbres, aunque quien pinta elige y acomoda",
+     "No tiene relación alguna con la época en la que se hizo",
+     "Solo sirve para conocer el precio de los cuadros antiguos",
+     "Muestra todo tal como fue, igual que un documento oficial"
+    ],
+    "a": 0,
+    "e": "Da información valiosa sobre su tiempo, pero pasa por la mirada del artista."
+   }
+  },
+  {
+   "id": "3-artes-37",
+   "materia": "Artes",
+   "titulo": "El cubismo: varios lados a la vez",
+   "libro": "Múltiples lenguajes",
+   "pagina": 76,
+   "explicacion": "Si miras una taza de frente, no ves su fondo. Los cubistas se preguntaron por qué un cuadro tenía que mostrar un solo punto de vista. A partir de 1907, en París, Pablo Picasso y Georges Braque empezaron a descomponer las cosas en planos geométricos y a mostrar varios lados al mismo tiempo; poco después se sumó Juan Gris.\n\nSe suelen distinguir dos etapas. En el cubismo analítico el objeto se fragmenta mucho y casi no hay color: ocres y grises. En el sintético las formas son más grandes y claras, vuelve el color y se pegan papeles, periódicos o telas. Así nació el collage como recurso del arte moderno.\n\nNo es que “no supieran dibujar”: cambiaron la pregunta.",
+   "ejemplo": "Dibuja una botella: de frente (su silueta), desde arriba (un círculo en la boca) y desde abajo (otro círculo). Recorta los tres dibujos en pedazos y combínalos en uno solo. Agrega un trozo de periódico como etiqueta. Ese último paso ya es del cubismo sintético.",
+   "reto": {
+    "q": "Una pintura muestra una cara de frente y de perfil al mismo tiempo, con formas geométricas. ¿Qué busca?",
+    "o": [
+     "Copiar el rostro como en una fotografía",
+     "Mostrar varios puntos de vista a la vez",
+     "Representar un sueño que tuvo el pintor",
+     "Dar la sensación de que hay mucha niebla"
+    ],
+    "a": 1,
+    "e": "El cubismo reúne varias vistas en una sola imagen, en lugar de un único punto de vista."
+   }
+  },
+  {
+   "id": "3-artes-38",
+   "materia": "Artes",
+   "titulo": "El tríptico: tres tablas, una historia",
+   "libro": "Múltiples lenguajes",
+   "pagina": 128,
+   "explicacion": "Un tríptico es una obra formada por tres paneles unidos con bisagras. Los laterales se cierran como puertas sobre el centro, así que hay imágenes por dentro y también por fuera. Muchos se hicieron para altares.\n\nEl más famoso es El jardín de las delicias, que El Bosco pintó hacia 1500 y que se conserva en el Museo del Prado, en Madrid. Cerrado muestra el mundo en tonos grises; abierto, estalla en color y en cientos de figuras extrañas: paraíso, placeres e infierno.\n\nPara leer una obra así, ve de izquierda a derecha, compara los paneles, busca lo que se repite y luego acércate a los detalles. El orden de las tablas cuenta tanto como lo pintado.",
+   "ejemplo": "Haz un tríptico de cartón sobre tu río. Cerrado: el río en gris, sin nadie. Izquierda: cómo lo recuerda tu abuelo. Centro: cómo se usa hoy. Derecha: cómo quedará si no se cuida. Repite un pez en los tres paneles, cada vez más pequeño, y une la historia.",
+   "reto": {
+    "q": "En un tríptico que cuenta una historia, ¿qué ayuda a comparar los paneles?",
+    "o": [
+     "Un tamaño distinto para que no se puedan cerrar",
+     "Un marco dorado alrededor de cada tabla",
+     "Un elemento que se repite y cambia en cada uno",
+     "Una sola imagen en la parte de afuera"
+    ],
+    "a": 2,
+    "e": "Si algo aparece en los tres y se transforma, notas el paso de un momento a otro."
+   }
+  },
+  {
+   "id": "3-artes-39",
+   "materia": "Artes",
+   "titulo": "Hilma af Klint y el arte abstracto",
+   "libro": "Múltiples lenguajes",
+   "pagina": 130,
+   "explicacion": "El arte abstracto no representa cosas reconocibles: trabaja con color, forma, línea y ritmo. Puede expresar una emoción o una idea, como hace la música sin palabras.\n\nDurante mucho tiempo se dijo que empezó con pintores como Vasili Kandinsky, hacia 1910. Pero la sueca Hilma af Klint (1862-1944) ya hacía cuadros abstractos desde 1906: círculos, espirales y colores vivos ligados a sus creencias espirituales. Pidió que no se mostraran hasta veinte años después de su muerte, y su obra tardó décadas en ser conocida.\n\nSu caso muestra que la historia del arte se corrige, y que muchas mujeres quedaron fuera del relato. Para mirar una obra abstracta no preguntes solo “¿qué es?”, sino “¿qué me provoca y con qué lo logra?”.",
+   "ejemplo": "Pinta “una discusión que termina bien” sin dibujar personas. Lado izquierdo: triángulos rojos que chocan. Centro: las puntas se van redondeando. Lado derecho: dos círculos, uno naranja y uno azul, que se tocan. No hay figuras, pero la forma y el color cuentan el cambio.",
+   "reto": {
+    "q": "¿Qué caracteriza al arte abstracto?",
+    "o": [
+     "Expresa con formas y colores sin representar cosas",
+     "Muestra escenas históricas con personajes reales",
+     "Usa únicamente el blanco, el negro y los grises",
+     "Copia la naturaleza con el mayor detalle posible"
+    ],
+    "a": 0,
+    "e": "No busca que reconozcas un objeto. Comunica con los elementos visuales mismos."
+   }
+  },
+  {
+   "id": "3-artes-40",
+   "materia": "Artes",
+   "titulo": "El origen del teatro griego",
+   "libro": "Múltiples lenguajes",
+   "pagina": 148,
+   "explicacion": "El teatro occidental nació en la antigua Grecia, en fiestas dedicadas a Dioniso, dios del vino y la fertilidad. Al inicio un coro cantaba y bailaba himnos. Según la tradición, en el siglo VI antes de nuestra era Tespis se separó del coro para hablar como un personaje: fue el primer actor. Más tarde Esquilo agregó un segundo actor y Sófocles un tercero.\n\nSe actuaba al aire libre, en gradas sobre una colina que ayudaban a que todos oyeran. Los actores, todos hombres, usaban máscaras que permitían reconocer al personaje desde lejos y cambiar de papel.\n\nLa tragedia mostraba a héroes frente a un destino terrible; la comedia se burlaba de la vida y la política.",
+   "ejemplo": "Prueba la fórmula griega. Cuatro personas son el coro y dicen a una voz: “¡No abras la puerta!”. Una actriz con máscara de cartón responde: “Debo saber qué hay”. El coro comenta y advierte; ella decide. Con un coro y un personaje ya hay conflicto, y con conflicto hay teatro.",
+   "reto": {
+    "q": "¿Para qué servían las máscaras en el teatro griego?",
+    "o": [
+     "Para que el coro no tuviera que cantar ni bailar",
+     "Para proteger del sol a quienes veían la obra",
+     "Para que el público no supiera qué se contaba",
+     "Para reconocer al personaje y cambiar de papel"
+    ],
+    "a": 3,
+    "e": "A distancia se distinguía al personaje, y un mismo actor podía hacer varios."
+   }
+  }
+ ]
+}

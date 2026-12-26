@@ -1,0 +1,348 @@
+{
+ "grado": 3,
+ "slug": "fcye",
+ "materia": "Formación Cívica y Ética",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "3-fcye-01",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Participar también es un derecho de adolescentes",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 226,
+   "explicacion": "Niñas, niños y adolescentes tienen derecho a opinar en los asuntos que les afectan y a que su opinión se tome en cuenta según su edad y madurez. Lo reconocen la Convención sobre los Derechos del Niño, de 1989, y la ley general mexicana de 2014 sobre sus derechos.\n\nHay espacios en la casa, la escuela, la comunidad y también a nivel nacional, como la Consulta Infantil y Juvenil que la autoridad electoral organiza desde 1997.\n\nNo toda participación vale igual. En el nivel más bajo solo te usan de adorno o te piden repetir algo que ya decidieron otras personas. En un nivel medio te informan y te consultan. En el más alto propones, decides y evalúas junto con las personas adultas. Participar de verdad requiere información clara, respeto y saber qué pasó con lo que dijiste.",
+   "ejemplo": "La escuela va a pintar un muro. Opción 1: ponen a tres estudiantes a posar para la foto. Opción 2: les preguntan qué color prefieren. Opción 3: el grupo propone el diseño, vota, consigue la pintura y revisa el resultado. La tercera es la participación más completa, porque ahí sí deciden.",
+   "reto": {
+    "q": "¿En cuál caso hay una participación más completa?",
+    "o": [
+     "El grupo propone, decide y evalúa un proyecto",
+     "Les piden leer en público un discurso ya escrito",
+     "Les avisan de una decisión ya tomada",
+     "Les toman una foto para el periódico mural"
+    ],
+    "a": 0,
+    "e": "La participación crece cuando las y los estudiantes proponen, deciden y revisan los resultados, no solo cuando aparecen."
+   }
+  },
+  {
+   "id": "3-fcye-02",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Derechos humanos: retos de hoy",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 234,
+   "explicacion": "Los derechos humanos protegen la dignidad de toda persona, sin importar su origen, género, religión, edad o situación económica. Son universales, porque son de todas las personas; inalienables, porque no se pueden vender ni quitar; e interdependientes, porque si falla uno, se afectan los demás.\n\nAun así, muchas sociedades tienen retos pendientes: pobreza, discriminación, violencia, trabajo infantil, falta de agua o de servicios de salud y riesgos en internet. En la Constitución mexicana, el artículo 1º obliga a todas las autoridades a promover, respetar, proteger y garantizar los derechos humanos.\n\nComo adolescente puedes informarte, no reproducir burlas ni rumores, apoyar a quien es excluido, cuidar la privacidad de otras personas y avisar a una persona adulta de confianza cuando alguien sufre un abuso.",
+   "ejemplo": "En una colonia falta el agua cinco días por semana. Hay quien se enferma por no poder lavarse y quien falta a clases por acarrear cubetas. Falla el derecho al agua, y con él se dañan la salud y la educación. Eso significa que los derechos son interdependientes.",
+   "reto": {
+    "q": "¿Qué significa que los derechos humanos son interdependientes?",
+    "o": [
+     "Cada país decide a quién se los reconoce",
+     "Se pueden vender o ceder por un contrato",
+     "Si falla uno, también se afectan los demás",
+     "Dependen de la edad y del dinero de cada quien"
+    ],
+    "a": 2,
+    "e": "Los derechos están conectados: sin agua, por ejemplo, también se dañan la salud y la educación."
+   }
+  },
+  {
+   "id": "3-fcye-03",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Movimientos sociales con postura ética",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 239,
+   "explicacion": "Un movimiento social es un grupo de personas que se organiza y actúa durante un tiempo para lograr un cambio. Hoy hay movimientos feministas, ambientalistas, de pueblos indígenas, de personas con discapacidad, de la diversidad sexual y de familias que buscan a personas desaparecidas.\n\nTener una postura ética ante ellos no es apoyar todo ni rechazar todo. Es analizar: ¿qué derecho defienden?, ¿sus datos son ciertos?, ¿sus medios respetan la dignidad de los demás?, ¿a quién beneficia o perjudica lo que piden? Puedes estar de acuerdo con una causa y no con alguna de sus acciones.\n\nEntre las formas pacíficas de defender derechos están firmar peticiones, informar con datos verificados, participar en asambleas, manifestarse sin violencia y presentar quejas ante las instituciones.",
+   "ejemplo": "Te llega un video que dice que una marcha destruyó un hospital. Antes de compartirlo revisas la fecha y la fuente, y buscas la noticia en otros medios. Resulta que la imagen es de otro país y de hace años. No lo reenvías y avisas a tu grupo. Eso es actuar con ética.",
+   "reto": {
+    "q": "¿Qué hace alguien con una postura ética ante un movimiento social?",
+    "o": [
+     "Apoya todo lo que haga el grupo, sin preguntar nada",
+     "Rechaza cualquier protesta por ser molesta",
+     "Comparte de inmediato lo que le indigna",
+     "Revisa datos, causas y medios antes de opinar"
+    ],
+    "a": 3,
+    "e": "La postura ética se construye con análisis: qué derecho se defiende, con qué datos y por qué medios."
+   }
+  },
+  {
+   "id": "3-fcye-04",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Actuar ante la desigualdad en América Latina",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 248,
+   "explicacion": "Desigualdad es que unas personas tengan muchas más oportunidades que otras para vivir bien. América Latina es una de las regiones más desiguales del mundo: pocas familias concentran mucha riqueza y otras no tienen lo básico.\n\nSus causas se acumulan. Hay raíces históricas, como el despojo de tierras y las castas en la época colonial. Hay causas económicas, como los bajos salarios y el trabajo sin prestaciones. Y hay causas sociales y políticas, como la discriminación por ser mujer, indígena, afrodescendiente o tener una discapacidad, y la corrupción.\n\nPara reducirla ayudan la educación y la salud de calidad para todos, los salarios justos, los impuestos bien usados y las leyes contra la discriminación. En lo cotidiano cuentan el trato igualitario, el reparto justo de tareas en casa y la solidaridad.",
+   "ejemplo": "Dos hermanos sacan la misma calificación. Al volver de la escuela, ella cocina, lava y cuida al bebé durante tres horas; él descansa o estudia. A la semana, de lunes a viernes, ella pierde 15 horas de estudio. Repartir las tareas es una acción concreta contra la desigualdad.",
+   "reto": {
+    "q": "¿Cuál es una causa histórica de la desigualdad en América Latina?",
+    "o": [
+     "La falta de talento y esfuerzo de algunos grupos",
+     "El despojo de tierras en la época colonial",
+     "El clima distinto de cada país",
+     "El uso reciente de los teléfonos celulares"
+    ],
+    "a": 1,
+    "e": "El despojo y las castas coloniales dejaron ventajas y desventajas que se heredaron. Ningún grupo tiene menos talento por su origen."
+   }
+  },
+  {
+   "id": "3-fcye-05",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Instituciones y leyes que defienden tus derechos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 257,
+   "explicacion": "Los derechos se defienden con normas e instituciones. A nivel internacional está la Declaración Universal de los Derechos Humanos, aprobada por la ONU en 1948. En nuestra región existen la Comisión y la Corte Interamericanas de Derechos Humanos.\n\nEn México, la Constitución reconoce los derechos humanos, incluidos los de los tratados que el país ha firmado. La Comisión Nacional de los Derechos Humanos (CNDH) y las comisiones estatales reciben quejas gratuitas cuando una autoridad viola derechos. Emiten recomendaciones; los jueces, en cambio, dictan sentencias obligatorias.\n\nPara niñas, niños y adolescentes hay una ley general desde 2014, que reconoce derechos como vivir en familia, la educación, la salud, la intimidad y una vida libre de violencia. Las Procuradurías de Protección actúan cuando se violan. El teléfono gratuito de la CNDH es 800 715 2000.",
+   "ejemplo": "En una clínica pública le niegan la atención a un joven por hablar una lengua indígena. Su familia anota fecha, lugar y nombres, y presenta una queja en la comisión de derechos humanos. No necesita pagar. Si el problema fuera con una tienda, tocaría acudir a otra instancia, como la Profeco.",
+   "reto": {
+    "q": "¿Cuándo corresponde presentar una queja ante una comisión de derechos humanos?",
+    "o": [
+     "Cuando una tienda vende un producto defectuoso",
+     "Cuando dos vecinos discuten por ruido",
+     "Cuando pierdes un partido en la escuela",
+     "Cuando una autoridad viola un derecho"
+    ],
+    "a": 3,
+    "e": "Las comisiones atienden violaciones cometidas por autoridades o personas servidoras públicas."
+   }
+  },
+  {
+   "id": "3-fcye-06",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Derechos sexuales y reproductivos en la adolescencia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 262,
+   "explicacion": "Los derechos sexuales y reproductivos forman parte de los derechos humanos. Permiten que cada persona viva su cuerpo y su sexualidad con información, salud, respeto y sin violencia.\n\nEn la adolescencia incluyen recibir educación sexual con base científica, acudir a servicios de salud donde te orienten con respeto y confidencialidad, no sufrir discriminación por tu identidad u orientación sexual, y decidir sobre tu propio cuerpo sin presiones. Conocerlos ayuda a prevenir embarazos no planeados, infecciones de transmisión sexual y abusos.\n\nUna regla central es el consentimiento: debe ser libre, informado y se puede retirar en cualquier momento. Callar no es decir que sí. Una persona adulta nunca debe buscar una relación sexual con una niña, niño o adolescente. Si algo te incomoda, cuéntaselo a una persona adulta de confianza; en una emergencia, marca 911.",
+   "ejemplo": "A una estudiante la presionan en su relación: si me quisieras, me mandarías esa foto. Ella responde que no y que el cariño no se demuestra con presión. Tiene derecho a poner ese límite, y nadie debe insistir ni castigarla por eso. Después lo platica con su tía, en quien confía.",
+   "reto": {
+    "q": "¿Qué característica debe tener el consentimiento?",
+    "o": [
+     "Darse una vez y valer para siempre",
+     "Suponerse cuando la otra persona se queda callada",
+     "Ser libre y poder retirarse en cualquier momento",
+     "Obtenerse insistiendo hasta que acepte"
+    ],
+    "a": 2,
+    "e": "Si hay presión, miedo o silencio, no hay consentimiento; además, cualquiera puede cambiar de opinión."
+   }
+  },
+  {
+   "id": "3-fcye-07",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "El conflicto y la cultura de paz",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 264,
+   "explicacion": "Un conflicto aparece cuando personas o grupos tienen intereses, necesidades o ideas que parecen opuestos. Es parte normal de la vida. Lo dañino no es el conflicto, sino resolverlo con violencia.\n\nHay conflictos interpersonales, como un pleito entre amigos; sociales, como una comunidad que disputa el agua con una empresa; y políticos, como los que surgen entre partidos o gobiernos. Muchas veces lo que se pide a gritos, la postura, esconde una necesidad que sí se puede atender.\n\nLa cultura de paz es el conjunto de valores, actitudes y acciones que rechazan la violencia y buscan resolver los problemas con diálogo y justicia. La ONU la definió en una declaración de 1999. Se practica al escuchar sin interrumpir, hablar de lo que sientes sin insultar, buscar acuerdos y pedir mediación si hace falta.",
+   "ejemplo": "Dos equipos quieren la cancha a la misma hora. Sus posturas chocan: es nuestra. Al dialogar descubren que uno necesita entrenar para un torneo y el otro solo quiere jugar un rato. Acuerdan: lunes, miércoles y viernes, el primero; martes y jueves, el segundo. Atendieron necesidades, no gritos.",
+   "reto": {
+    "q": "Según la cultura de paz, ¿qué es lo dañino?",
+    "o": [
+     "Resolver los conflictos con violencia",
+     "Tener opiniones distintas a las de otros",
+     "Pedir ayuda a una persona mediadora",
+     "Decir con respeto lo que te molesta"
+    ],
+    "a": 0,
+    "e": "El conflicto es normal y hasta puede traer mejoras; el problema es enfrentarlo con violencia."
+   }
+  },
+  {
+   "id": "3-fcye-08",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Acciones diarias para construir paz",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 271,
+   "explicacion": "La paz no es solo que no haya guerra. También es que las personas vivan con justicia, respeto y lo necesario para una vida digna. Por eso se construye todos los días y en varios niveles.\n\nEn lo personal ayudan el buen trato, la empatía, pedir disculpas y reconocer lo que otras personas hacen bien. En la escuela sirven los acuerdos de convivencia hechos en grupo, los equipos de mediación y no dejar solo a quien sufre acoso. En la comunidad cuentan las asambleas, el cuidado de los espacios públicos y las actividades de arte y deporte.\n\nEn el ámbito nacional y mundial hay leyes, organizaciones civiles y organismos como la ONU. Cuando la vida o la dignidad de alguien corre peligro, actuar es pedir ayuda, no enfrentar el riesgo por tu cuenta.",
+   "ejemplo": "En un salón se burlan de un compañero nuevo por su acento. Tres estudiantes dejan de reírse, se sientan con él y avisan a la tutora. Luego el grupo escribe un acuerdo: aquí nadie se burla de cómo habla otra persona. Hubo buen trato, organización y una regla para todos.",
+   "reto": {
+    "q": "¿Cuál idea describe mejor la paz?",
+    "o": [
+     "Que nadie exprese nunca un desacuerdo en público",
+     "Vivir con justicia, respeto y condiciones dignas",
+     "Que no haya guerra, aunque haya abusos",
+     "Que solo la policía resuelva los problemas"
+    ],
+    "a": 1,
+    "e": "La paz completa incluye justicia y trato digno; callar los problemas o aguantar abusos no es paz."
+   }
+  },
+  {
+   "id": "3-fcye-09",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Resolver sin violencia en México y América Latina",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 277,
+   "explicacion": "América Latina tiene experiencias valiosas de solución pacífica. En 1967 se firmó el Tratado de Tlatelolco, que prohíbe las armas nucleares en la región. El diplomático mexicano Alfonso García Robles fue su gran impulsor y recibió el Premio Nobel de la Paz en 1982, junto con la sueca Alva Myrdal.\n\nEn 1983, México, Colombia, Panamá y Venezuela formaron el Grupo Contadora para buscar una salida negociada a las guerras de Centroamérica. En 1992, el gobierno y la guerrilla de El Salvador firmaron la paz en el Castillo de Chapultepec, en la Ciudad de México.\n\nNegociar no borra el dolor, pero detiene muertes, permite que las familias regresen a sus casas y que el dinero de la guerra se use en escuelas y hospitales. Para durar, la paz necesita verdad, justicia y reparación a las víctimas.",
+   "ejemplo": "Dos comunidades se pelean por el límite de unas tierras. En lugar de tomar armas, nombran representantes, revisan documentos y mapas con una persona mediadora y firman un acuerdo ante la autoridad agraria. Las familias vuelven a sembrar. Es el mismo camino que un acuerdo de paz, en pequeño.",
+   "reto": {
+    "q": "¿Qué estableció el Tratado de Tlatelolco?",
+    "o": [
+     "El fin de la guerra en El Salvador",
+     "América Latina sin armas nucleares",
+     "La creación de un ejército común",
+     "Una moneda única para la región"
+    ],
+    "a": 1,
+    "e": "El tratado de 1967 prohíbe las armas nucleares en la región; la paz de El Salvador se firmó en 1992."
+   }
+  },
+  {
+   "id": "3-fcye-10",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Ética y solidaridad para un desarrollo sustentable",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 283,
+   "explicacion": "El desarrollo sustentable busca cubrir las necesidades de hoy sin quitarles a las generaciones futuras la posibilidad de cubrir las suyas. Une tres partes: cuidar el ambiente, tener una economía que funcione y lograr justicia social.\n\nLa vida en la Tierra enfrenta el cambio climático, la pérdida de especies, la contaminación y la escasez de agua. No afectan igual a todas las personas: quienes menos contaminan suelen sufrir más los daños.\n\nPor eso importan principios como la responsabilidad, la solidaridad, la reciprocidad y la igualdad. En 2015 la ONU aprobó la Agenda 2030, con 17 Objetivos de Desarrollo Sostenible. En América Latina, el Acuerdo de Escazú, vigente desde 2021, protege el derecho a recibir información ambiental, a participar en las decisiones y a acudir a la justicia, y cuida a quienes defienden la naturaleza.",
+   "ejemplo": "Una llave que gotea puede perder 30 litros al día. En un mes de 30 días son 30 × 30 = 900 litros. Un grupo revisa la escuela, reporta tres llaves con fuga y vigila que se arreglen: evita perder 2,700 litros al mes. Es responsabilidad con quienes reciben poca agua.",
+   "reto": {
+    "q": "¿Cuál acción es más propia del desarrollo sustentable?",
+    "o": [
+     "Talar todo para tener más dinero este año",
+     "Prohibir a la comunidad vivir de su bosque",
+     "Usar un bosque sin acabar con él y repartir los beneficios",
+     "Dejar que las siguientes generaciones limpien el río"
+    ],
+    "a": 2,
+    "e": "Lo sustentable une cuidado del ambiente, economía y justicia, pensando también en las generaciones futuras."
+   }
+  },
+  {
+   "id": "3-fcye-11",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Democracia intercultural para la igualdad",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 293,
+   "explicacion": "México es un país pluricultural, sustentado en sus pueblos indígenas: así lo reconoce el artículo 2º de la Constitución. También forman parte de él los pueblos afromexicanos y personas que llegaron de otros países.\n\nLa democracia intercultural busca que todas esas culturas convivan en igualdad y participen en las decisiones, sin que una se imponga. No basta con tolerar: hay que dialogar, aprender y corregir desventajas.\n\nLa desigualdad se ve en lo cotidiano: burlas por el tono de piel o la forma de hablar, trámites sin intérprete, edificios sin rampas o tareas de casa que solo hacen las mujeres. Un espacio seguro es aquel donde puedes expresarte sin miedo a la violencia ni a la humillación. Se construye con reglas claras, lenguaje respetuoso, accesibilidad y equidad de género, que es dar a cada quien lo que necesita para tener las mismas oportunidades.",
+   "ejemplo": "En una asamblea escolar hay familias que hablan sobre todo mixteco. Si la junta es solo en español, asisten, pero no deciden. La escuela invita a una intérprete, deja tiempo para preguntas y vota al final. Con ese cambio, todas las familias participan de verdad.",
+   "reto": {
+    "q": "¿Qué busca la democracia intercultural?",
+    "o": [
+     "Que todas las culturas participen en igualdad",
+     "Que todos adopten la cultura de la mayoría",
+     "Que cada cultura viva separada de las demás",
+     "Que solo voten quienes hablan español"
+    ],
+    "a": 0,
+    "e": "Se trata de convivir y decidir en igualdad, no de imponer una cultura ni de separarlas."
+   }
+  },
+  {
+   "id": "3-fcye-12",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Reconocer la violencia de género y la trata",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 300,
+   "explicacion": "La violencia de género es el daño que se ejerce contra alguien por su género. Afecta sobre todo a mujeres y niñas, y también a personas de la diversidad sexual. Puede ser psicológica, física, sexual o económica, y ocurrir en la casa, la escuela, la calle o internet. Celar, controlar el celular, humillar o aislar son señales de alerta.\n\nLa trata de personas es captar, trasladar o retener a alguien para explotarlo, por ejemplo con trabajo forzado o explotación sexual. Es un delito grave. Quienes la cometen suelen usar engaños: ofertas de trabajo demasiado buenas, romances repentinos o amistades en redes.\n\nLa culpa nunca es de la víctima. Desconfía si te piden guardar el secreto, mandar fotos o documentos, o viajar a solas. Ante la duda, no vayas y cuéntalo a una persona adulta de confianza.",
+   "ejemplo": "A Dana le escriben por redes: ganarás mucho como modelo, no hace falta experiencia, te pagamos el viaje, pero no les digas a tus papás. Ella nota tres alertas: promesa exagerada, viaje a solas y secreto. No contesta, guarda capturas de pantalla y se las enseña a su mamá.",
+   "reto": {
+    "q": "¿Cuál de estas señales alerta sobre un posible caso de trata?",
+    "o": [
+     "Una entrevista de trabajo a la que vas con tu familia",
+     "Un curso gratuito organizado y avisado por tu escuela",
+     "Un empleo con contrato, horario y dirección conocida",
+     "Una oferta muy buena que pide guardar el secreto"
+    ],
+    "a": 3,
+    "e": "El secreto, las promesas exageradas y los viajes a solas son señales comunes de engaño."
+   }
+  },
+  {
+   "id": "3-fcye-13",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Pedir ayuda y denunciar la violencia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 306,
+   "explicacion": "Pedir ayuda es un derecho y un acto de valor. Si tú u otra persona vive violencia, estos pasos sirven: ponte a salvo, habla con una persona adulta de confianza y no te quedes solo o sola con el problema.\n\nEn una emergencia, marca 911. La Línea de las Mujeres, 079 opción 1, orienta las 24 horas. La Línea Nacional contra la Trata de Personas es el 800 5533 000, gratuita y también abierta día y noche. Para denunciar un delito se acude al Ministerio Público o fiscalía. La escuela debe actuar si sabe de un caso de violencia.\n\nEn internet, difundir imágenes íntimas sin permiso es violencia digital y es delito. Las reformas conocidas como Ley Olimpia lo llevaron a las leyes federales en 2021. No borres las pruebas: guarda capturas de los mensajes, con fecha, usuario y enlace, pero no copies ni reenvíes imágenes íntimas; no pagues ni negocies, reporta la cuenta y bloquéala.",
+   "ejemplo": "Amenazan a un estudiante con publicar una foto suya si no manda dinero. Él no paga ni contesta. Guarda capturas donde se ven el usuario y la fecha, se lo cuenta a su papá, reporta la cuenta y juntos acuden a la fiscalía. No reenvía las imágenes a nadie.",
+   "reto": {
+    "q": "Si alguien te amenaza por internet, ¿qué conviene hacer primero?",
+    "o": [
+     "Borrar todo y no decírselo a nadie",
+     "Guardar las pruebas y contarle a una persona adulta",
+     "Pagar lo que pide para que se detenga",
+     "Quedar de verse con esa persona para aclararlo"
+    ],
+    "a": 1,
+    "e": "Las pruebas ayudan a denunciar y el apoyo adulto te protege. Pagar o reunirse puede aumentar el riesgo."
+   }
+  },
+  {
+   "id": "3-fcye-14",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Principios y valores de la democracia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 313,
+   "explicacion": "La democracia es una forma de gobierno y también una forma de convivir. Se apoya en valores: libertad, igualdad, justicia, respeto, tolerancia, pluralismo, diálogo, participación y legalidad. Que decida la mayoría es una de sus reglas, pero la mayoría no puede quitarles derechos a las minorías.\n\nEn la democracia representativa eliges a quienes deciden por ti. En la participativa, la gente interviene de forma directa, por ejemplo en consultas populares, iniciativas ciudadanas, asambleas o presupuestos participativos. Las dos se complementan.\n\nEn México se vota desde los 18 años, pero la vida democrática empieza antes: en el consejo estudiantil, en la familia o en un colectivo juvenil. Participar con responsabilidad exige informarse, comparar fuentes, argumentar sin ofender y aceptar los resultados cuando el proceso fue justo.",
+   "ejemplo": "Un grupo de 30 vota si excluye del equipo a una compañera por usar silla de ruedas. Aunque 25 dijeran que sí, la decisión no sería democrática, porque viola su derecho a no ser discriminada. En cambio, sí pueden votar el color del uniforme o la hora del entrenamiento.",
+   "reto": {
+    "q": "¿Qué límite tiene la decisión de la mayoría en una democracia?",
+    "o": [
+     "Solo vale si todos piensan lo mismo",
+     "La debe aprobar un líder único",
+     "No se puede usar dentro de las escuelas",
+     "No puede quitar derechos a las minorías"
+    ],
+    "a": 3,
+    "e": "La regla de la mayoría convive con el respeto a los derechos de todas las personas."
+   }
+  },
+  {
+   "id": "3-fcye-15",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Proyectos comunitarios para fortalecer la democracia",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 321,
+   "explicacion": "La cultura democrática crece cuando las personas se organizan para resolver necesidades comunes. Esas necesidades pueden ser civiles, como sentirse seguras y ser tratadas con igualdad; políticas, como poder opinar y vigilar a la autoridad; o sociales, como tener agua, salud, educación y espacios para convivir.\n\nUn proyecto comunitario suele seguir estos pasos. Primero, un diagnóstico: observar, preguntar y elegir un problema. Después, una meta clara y posible. Luego, un plan con tareas, responsables, fechas y materiales. Sigue la acción, y al final la evaluación: qué se logró, qué faltó y cómo continuar.\n\nLo que lo hace democrático es la forma de trabajar: se escuchan todas las voces, se decide en conjunto, las tareas se reparten con justicia y se informa en qué se gastó el dinero.",
+   "ejemplo": "Diagnóstico: de 40 vecinos entrevistados, 28 evitan el parque porque está oscuro; es el 70 por ciento. Meta: lograr que se reparen las lámparas en dos meses. Plan: juntar firmas, llevar una solicitud al municipio y dar seguimiento cada semana. Evaluación: repetir la encuesta al final.",
+   "reto": {
+    "q": "¿Con qué paso conviene empezar un proyecto comunitario?",
+    "o": [
+     "Un diagnóstico de las necesidades",
+     "La evaluación de los resultados finales",
+     "La compra de los materiales",
+     "El reparto de premios al equipo"
+    ],
+    "a": 0,
+    "e": "Primero hay que saber qué problema existe y a quién afecta; después se fijan la meta y el plan."
+   }
+  },
+  {
+   "id": "3-fcye-16",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Retos de la democracia y cómo fortalecerla",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 329,
+   "explicacion": "Ninguna democracia está terminada. Entre sus retos, en México y en el mundo, están la corrupción, la desigualdad, la violencia contra periodistas y candidaturas, la compra de votos, la desconfianza en las instituciones, la baja participación y las noticias falsas que se comparten en redes.\n\nTambién hay riesgos cuando un gobierno, del partido que sea, quiere concentrar todo el poder, ignorar las leyes o callar a quienes lo critican. Por eso se necesitan contrapesos: división de poderes, tribunales y autoridades electorales imparciales, prensa libre y sociedad organizada.\n\nPara fortalecerla ayuda votar con información, denunciar delitos electorales, verificar lo que lees antes de compartirlo, dialogar con quien piensa distinto, exigir cuentas y participar en tu comunidad. El voto es libre y secreto: nadie puede comprarlo ni obligarte a decir por quién votaste.",
+   "ejemplo": "A una vecina le ofrecen una despensa a cambio de una foto de su boleta marcada. Es compra de voto y es un delito. Ella no acepta, vota por quien prefiere en secreto y lo denuncia ante la fiscalía de delitos electorales. Cuidó su derecho y el de todos.",
+   "reto": {
+    "q": "¿Para qué sirven los contrapesos en una democracia?",
+    "o": [
+     "Para que siempre gane el mismo partido",
+     "Para que el gobierno controle a la prensa",
+     "Para que nadie concentre todo el poder",
+     "Para que las leyes no se puedan cambiar"
+    ],
+    "a": 2,
+    "e": "La división de poderes, los tribunales, la prensa y la sociedad organizada limitan los abusos, gobierne quien gobierne."
+   }
+  },
+  {
+   "id": "3-fcye-17",
+   "materia": "Formación Cívica y Ética",
+   "titulo": "Transparencia, vigilancia ciudadana y datos personales",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 337,
+   "explicacion": "El dinero del gobierno sale de los impuestos y de los recursos de todas las personas, así que tenemos derecho a saber cómo se usa. El artículo 6º de la Constitución protege el derecho de acceso a la información. Transparencia es que las instituciones publiquen lo que hacen y gastan; rendición de cuentas es que expliquen sus decisiones y respondan si hubo faltas.\n\nCualquier persona puede pedir información pública sin explicar para qué la quiere. La solicitud es gratuita, aunque puede haber un costo por copias. Hay excepciones, como los datos que pondrían en riesgo a alguien.\n\nTus datos personales, en cambio, son tuyos: nombre, domicilio, fotos, salud o huellas. Puedes pedir verlos, corregirlos, cancelarlos u oponerte a su uso. Son los derechos ARCO: acceso, rectificación, cancelación y oposición. Cuidarlos es tarea del gobierno, las empresas y también tuya.",
+   "ejemplo": "Un grupo pregunta al municipio cuánto costó arreglar su parque. Le responden que 500,000 pesos, incluidas 20 bancas, pero cuentan solo 12. Con esa diferencia de 8 bancas piden una explicación por escrito. Usaron la información pública para vigilar, sin publicar datos privados de nadie.",
+   "reto": {
+    "q": "¿Qué derecho usas si pides que corrijan tu domicilio mal escrito en una base de datos?",
+    "o": [
+     "Cancelación",
+     "Oposición",
+     "Acceso",
+     "Rectificación"
+    ],
+    "a": 3,
+    "e": "En los derechos ARCO, la rectificación sirve para corregir datos equivocados o incompletos."
+   }
+  }
+ ]
+}

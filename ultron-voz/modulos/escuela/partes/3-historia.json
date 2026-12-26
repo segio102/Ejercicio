@@ -1,0 +1,608 @@
+{
+ "grado": 3,
+ "slug": "historia",
+ "materia": "Historia",
+ "campo": "Ética, naturaleza y sociedades",
+ "lecciones": [
+  {
+   "id": "3-historia-01",
+   "materia": "Historia",
+   "titulo": "La prehistoria: de la caza a las aldeas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 15,
+   "explicacion": "La prehistoria es la etapa más larga de la humanidad: va desde los primeros grupos humanos hasta la aparición de la escritura. Como no hay textos, se estudia con huesos, herramientas, pinturas y restos de fogatas.\n\nLos restos más antiguos de Homo sapiens se han encontrado en África y tienen cerca de 300 mil años. En el Paleolítico, los grupos eran nómadas: vivían de cazar, pescar y recolectar, usaban piedra tallada y dominaban el fuego. Desde África poblaron poco a poco los demás continentes.\n\nEn el Neolítico, hace unos 10 mil años, varias regiones empezaron a cultivar plantas y criar animales. Eso permitió vivir en aldeas fijas, guardar alimentos y repartir oficios. Después llegó el trabajo de los metales: cobre, bronce y hierro.",
+   "ejemplo": "Un equipo encuentra en una excavación semillas cultivadas, vasijas para guardar grano y cimientos de casas. Aunque no haya nada escrito, puede deducir que ahí vivió un grupo sedentario del Neolítico. Si solo hubiera puntas de piedra y una fogata, pensaría en un campamento nómada.",
+   "reto": {
+    "q": "¿Qué cambio marcó el inicio del Neolítico?",
+    "o": [
+     "Empezar a cultivar y criar animales",
+     "Aprender a encender y controlar el fuego",
+     "Inventar la escritura para llevar cuentas",
+     "Salir de África hacia otros continentes"
+    ],
+    "a": 0,
+    "e": "La agricultura y la ganadería hicieron posible la vida sedentaria; el fuego es muy anterior y la escritura vino después."
+   }
+  },
+  {
+   "id": "3-historia-02",
+   "materia": "Historia",
+   "titulo": "Las civilizaciones originarias y sus aportes",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 18,
+   "explicacion": "Una civilización originaria surgió por su cuenta, sin copiar a otra. Se reconocen seis grandes focos: Mesopotamia, Egipto, el valle del Indo, China, los Andes y Mesoamérica.\n\nTienen rasgos en común: agricultura con obras de riego, ciudades, un gobierno fuerte, religión organizada, trabajo dividido por oficios y grupos sociales muy desiguales. Varias crecieron junto a grandes ríos, como el Tigris, el Éufrates, el Nilo, el Indo y el Amarillo. En Mesoamérica pesaron más las lluvias, los lagos y los humedales.\n\nSus aportes siguen vivos. En Mesopotamia nació la escritura cuneiforme; Egipto dejó un calendario solar de 365 días; China, la seda; los Andes, los quipus de cuerdas y nudos; y Mesoamérica, el maíz y un cero propio.",
+   "ejemplo": "Cuando un templo de Mesopotamia recibía cebada, alguien marcaba en una tablilla de barro cuántas medidas entraban y de quién eran. Así, la necesidad de llevar cuentas ayudó a crear la escritura. Los incas resolvieron algo parecido con nudos en cuerdas: los quipus.",
+   "reto": {
+    "q": "¿Por qué se les llama civilizaciones originarias?",
+    "o": [
+     "Fueron las únicas que tuvieron ríos",
+     "Todas surgieron en un mismo continente",
+     "Se desarrollaron sin copiar a otra",
+     "Vivieron sin gobierno ni clases sociales"
+    ],
+    "a": 2,
+    "e": "Son originarias porque nacieron de forma independiente; estuvieron en varios continentes y tuvieron gobierno y desigualdad."
+   }
+  },
+  {
+   "id": "3-historia-03",
+   "materia": "Historia",
+   "titulo": "Roma: de la monarquía al imperio",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 24,
+   "explicacion": "Según la tradición, Roma se fundó en 753 a. C. y tuvo tres formas de gobierno. En la monarquía mandó un rey. En la república, desde 509 a. C., gobernaron dos cónsules elegidos cada año, junto con el Senado y las asambleas. En el imperio, desde 27 a. C. con Augusto, el poder se concentró en una persona.\n\nLa sociedad era desigual. Los patricios eran las familias privilegiadas y los plebeyos, el resto de los ciudadanos, que lucharon por tener derechos y sus propios representantes: los tribunos de la plebe. Las mujeres libres no podían votar ni ocupar cargos, y las personas esclavizadas no tenían derechos.\n\nCon su ejército, sus caminos y sus leyes, Roma dominó las tierras alrededor del Mediterráneo. De ahí vienen el latín, base del español, y buena parte del derecho actual.",
+   "ejemplo": "Imagina que un grupo de plebeyos cree injusta una decisión de un magistrado. Durante la república podían acudir a un tribuno de la plebe, que tenía el poder de vetar, es decir, de frenar esa medida. La palabra latina veto significa prohíbo.",
+   "reto": {
+    "q": "¿Qué distinguía a la república romana de la monarquía?",
+    "o": [
+     "Un emperador concentraba el poder",
+     "Mandaba un rey de por vida",
+     "Votaban todos los habitantes",
+     "Había cónsules elegidos cada año"
+    ],
+    "a": 3,
+    "e": "En la república, el mando pasó a magistrados elegidos por un año. No todos votaban: mujeres y personas esclavizadas quedaban fuera."
+   }
+  },
+  {
+   "id": "3-historia-04",
+   "materia": "Historia",
+   "titulo": "Crisis y caída de Roma de Occidente",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 36,
+   "explicacion": "El Imperio romano no cayó en un día ni por una sola causa. Desde el siglo III d. C. se juntaron varios problemas: emperadores que duraban poco y morían en luchas por el poder, impuestos cada vez más altos, monedas con menos plata, epidemias y fronteras muy largas y caras de defender.\n\nEn 395 el imperio quedó dividido en dos: Occidente y Oriente. En Occidente entraron pueblos germánicos, como visigodos y vándalos. Unos llegaron como aliados o huyendo de los hunos; otros, en guerra. En 476 fue depuesto Rómulo Augústulo, último emperador de Occidente. Oriente, con capital en Constantinopla, siguió casi mil años más.\n\nEn el oeste surgieron reinos germánicos, muchas ciudades se achicaron, el comercio bajó y la Iglesia cristiana ganó influencia.",
+   "ejemplo": "Si un gobierno acuña monedas con menos plata para pagar a sus soldados, la gente nota que valen menos y sube los precios. El pan que costaba dos monedas ahora cuesta cinco. Eso pasó en Roma en el siglo III y golpeó a las familias, al comercio y al ejército.",
+   "reto": {
+    "q": "¿Qué ocurrió en el año 476?",
+    "o": [
+     "Cayó Constantinopla, capital de Oriente",
+     "Fue depuesto el último emperador de Occidente",
+     "Augusto se convirtió en el primer emperador",
+     "El imperio se dividió en Oriente y Occidente"
+    ],
+    "a": 1,
+    "e": "En 476 fue depuesto Rómulo Augústulo. La división fue en 395 y Constantinopla resistió hasta 1453."
+   }
+  },
+  {
+   "id": "3-historia-05",
+   "materia": "Historia",
+   "titulo": "La Edad Media y sus imperios",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 46,
+   "explicacion": "Se llama Edad Media al periodo de la historia europea que va del siglo V al XV. Su inicio se suele marcar en 476, y su final, en 1453 o en 1492.\n\nEn buena parte de Europa occidental se extendió el feudalismo. Un señor daba tierras o protección a un vasallo a cambio de lealtad y ayuda militar. En la base estaba la población campesina: muchas personas eran siervas, trabajaban la tierra del señor y no podían dejarla sin permiso. La Iglesia católica guiaba la vida religiosa y cultural.\n\nHubo grandes imperios. Carlomagno unió a gran parte de Europa occidental y fue coronado emperador en el año 800. En 962, Otón I inició lo que se conocería como Sacro Imperio Romano Germánico. En el este, el Imperio bizantino conservó la herencia griega y romana.",
+   "ejemplo": "Una familia sierva cultiva la tierra de un señor. Le entrega parte de la cosecha, trabaja varios días en los campos de él y paga por usar su molino. A cambio puede sembrar una parcela y refugiarse en el castillo si hay guerra. No es esclava, pero tampoco puede irse libremente.",
+   "reto": {
+    "q": "¿Cómo era la relación entre un señor y su vasallo?",
+    "o": [
+     "Un salario en dinero por jornada de trabajo",
+     "Un cargo elegido por votación popular",
+     "La venta de una persona a otra",
+     "Tierras o protección a cambio de lealtad"
+    ],
+    "a": 3,
+    "e": "El feudalismo se basaba en un pacto: el señor daba tierras o protección y el vasallo, fidelidad y ayuda militar."
+   }
+  },
+  {
+   "id": "3-historia-06",
+   "materia": "Historia",
+   "titulo": "El islam: origen y expansión",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 54,
+   "explicacion": "El islam es una religión monoteísta que nació en la península arábiga en el siglo VII. Según la tradición, Mahoma recibió en La Meca las revelaciones que forman el Corán. En 622 viajó a Medina: esa migración, la hégira, marca el año 1 del calendario musulmán.\n\nTras la muerte de Mahoma, en 632, sus sucesores, los califas, formaron en cerca de un siglo un territorio que iba de la península ibérica al río Indo. También se difundió por el comercio en África y Asia. En ciudades como Bagdad y Córdoba florecieron la medicina, la astronomía y el álgebra, y se tradujeron obras griegas.\n\nEn 1453, los turcos otomanos tomaron Constantinopla. El paso hacia Asia se volvió más caro y controlado, y eso animó a los reinos europeos a buscar rutas por mar.",
+   "ejemplo": "Cuando escribes 7, 8 y 9 usas cifras nacidas en la India que Europa conoció a través de sabios del mundo islámico. También vienen del árabe palabras como álgebra, algodón, azúcar y ojalá. Son huellas de los casi ocho siglos de presencia musulmana en la península ibérica.",
+   "reto": {
+    "q": "¿Qué consecuencia tuvo la toma de Constantinopla en 1453?",
+    "o": [
+     "Terminó la presencia del islam en Asia",
+     "Mahoma migró de La Meca a Medina",
+     "Europa buscó nuevas rutas por mar",
+     "Comenzó el calendario musulmán"
+    ],
+    "a": 2,
+    "e": "El control otomano encareció el comercio con Asia e impulsó la búsqueda de rutas marítimas. La hégira ocurrió en 622."
+   }
+  },
+  {
+   "id": "3-historia-07",
+   "materia": "Historia",
+   "titulo": "El comercio trasatlántico de personas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 62,
+   "explicacion": "Entre los siglos XVI y XIX, comerciantes europeos se llevaron por la fuerza a millones de personas africanas para venderlas en América. Se calcula que subieron a los barcos a unos 12.5 millones y que cerca de 1.8 millones murieron en el viaje.\n\nLas causas fueron económicas. Las plantaciones de azúcar, tabaco y algodón, y también las minas, pedían mucha mano de obra, y la población indígena había bajado de forma dramática por epidemias, guerras y maltrato. El racismo se usó para justificar el negocio.\n\nLas rutas formaban un triángulo: de Europa a África iban telas, armas y metales; de África a América, personas; y de América a Europa, azúcar y otros productos. La mayoría llegó a Brasil y al Caribe. Hubo resistencia: rebeliones, fugas y pueblos libres, además de música, comida y creencias que siguen vivas.",
+   "ejemplo": "En lo que hoy es Veracruz, Yanga encabezó a un grupo de personas que escaparon de la esclavitud. Tras años de lucha y negociación, en el siglo XVII las autoridades coloniales reconocieron un pueblo libre: San Lorenzo de los Negros, que hoy se llama Yanga.",
+   "reto": {
+    "q": "¿Qué se transportaba en el tramo de África a América del comercio triangular?",
+    "o": [
+     "Personas esclavizadas",
+     "Azúcar y tabaco",
+     "Telas, armas y metales",
+     "Oro y plata de las minas"
+    ],
+    "a": 0,
+    "e": "En ese tramo viajaban a la fuerza personas africanas; el azúcar iba de América a Europa y las telas, de Europa a África."
+   }
+  },
+  {
+   "id": "3-historia-08",
+   "materia": "Historia",
+   "titulo": "La riqueza de América en manos europeas",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 68,
+   "explicacion": "Desde el siglo XVI, España, Portugal, Francia, Inglaterra y Holanda ocuparon territorios de América y sacaron de ellos enormes riquezas. Para lograrlo sometieron a los pueblos originarios con guerras, tributos, despojo de tierras y trabajo forzado. A eso se sumaron epidemias, como la viruela, y la población indígena cayó de forma terrible.\n\nLo más buscado fue el oro y, sobre todo, la plata de lugares como Zacatecas, Guanajuato y Potosí, en la actual Bolivia. También valía mucho la grana cochinilla, un insecto que vive en el nopal y da un tinte rojo intenso; Oaxaca fue su gran centro.\n\nEn el norte del continente, franceses, holandeses e ingleses compraban pieles de castor a los pueblos indígenas para hacer sombreros de fieltro, que en Europa eran señal de prestigio.",
+   "ejemplo": "Una familia oaxaqueña cuidaba durante meses los insectos en sus nopales, los recogía a mano y los secaba. El tinte cruzaba el océano y terminaba en la capa roja de un noble europeo. La ganancia mayor quedaba en los comerciantes y la Corona, no en quienes hacían el trabajo.",
+   "reto": {
+    "q": "¿Para qué se usaba la grana cochinilla?",
+    "o": [
+     "Para hacer sombreros de fieltro",
+     "Para teñir telas de rojo",
+     "Para separar la plata de la roca",
+     "Para curar la viruela"
+    ],
+    "a": 1,
+    "e": "La grana es un insecto del nopal del que se obtiene un tinte rojo; los sombreros de fieltro se hacían con piel de castor."
+   }
+  },
+  {
+   "id": "3-historia-09",
+   "materia": "Historia",
+   "titulo": "Las colonias inglesas en América",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 74,
+   "explicacion": "En 1607 los ingleses fundaron Jamestown, en Virginia, su primer asentamiento permanente en América. En 1620 llegó a la zona de Plymouth el barco Mayflower con un grupo de peregrinos que buscaba practicar su religión con libertad. Para 1733 ya eran trece colonias en la costa atlántica.\n\nNo todas vivían igual. En el norte había granjas familiares, pesca, comercio y comunidades puritanas muy estrictas. En el sur crecieron plantaciones de tabaco y arroz trabajadas por personas africanas esclavizadas. Muchos europeos pobres llegaban como siervos por contrato: trabajaban varios años para pagar su viaje.\n\nCon los pueblos originarios hubo intercambio y alianzas, pero después dominaron las guerras, las enfermedades y el despojo de tierras. A diferencia de la Nueva España, hubo poco mestizaje reconocido.",
+   "ejemplo": "Un joven inglés sin dinero firma un contrato: le pagan el barco a Virginia y él trabaja cinco años sin sueldo. Al terminar queda libre y puede buscar tierra. Una persona africana esclavizada, en cambio, no firmaba nada, y su condición pasaba también a sus hijos.",
+   "reto": {
+    "q": "¿Qué caracterizó a las colonias inglesas del sur?",
+    "o": [
+     "Pesca y pequeñas granjas familiares",
+     "Plantaciones con trabajo esclavizado",
+     "Grandes minas de plata y oro",
+     "Misiones de frailes franciscanos"
+    ],
+    "a": 1,
+    "e": "En el sur crecieron plantaciones de tabaco y arroz con mano de obra esclavizada; la pesca y las granjas eran más propias del norte."
+   }
+  },
+  {
+   "id": "3-historia-10",
+   "materia": "Historia",
+   "titulo": "La Ilustración y el nacimiento del liberalismo",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 80,
+   "explicacion": "En el siglo XVIII, la Ilustración propuso usar la razón para entender el mundo y mejorar la sociedad. Locke, un poco antes, había defendido derechos naturales como la vida y la libertad. Montesquieu propuso dividir el poder en tres; Rousseau habló de la soberanía del pueblo, y Voltaire criticó la intolerancia.\n\nDe esas ideas nació el liberalismo, que pide límites al poder del Estado, igualdad ante la ley, libertad de expresión y respeto a la propiedad. En 1789, la Declaración de los Derechos del Hombre y del Ciudadano llevó esos principios a un documento.\n\nPero la igualdad no fue para todas las personas. Olympe de Gouges escribió en 1791 la Declaración de los Derechos de la Mujer y de la Ciudadana, y Mary Wollstonecraft defendió en 1792 la educación de las mujeres.",
+   "ejemplo": "La Constitución mexicana divide el poder en Ejecutivo, Legislativo y Judicial. Si el Congreso aprueba una ley que viola derechos, un tribunal puede frenarla. Esa idea de que un poder controle a otro viene de Montesquieu, y sigue vigente casi tres siglos después.",
+   "reto": {
+    "q": "¿Qué reclamó Olympe de Gouges en 1791?",
+    "o": [
+     "Que el rey recuperara todo su poder",
+     "Que se dividiera el poder en tres",
+     "Que las mujeres también tuvieran derechos",
+     "Que se prohibiera la propiedad privada"
+    ],
+    "a": 2,
+    "e": "Su declaración respondió a la de 1789, que había dejado fuera a las mujeres. La división de poderes fue idea de Montesquieu."
+   }
+  },
+  {
+   "id": "3-historia-11",
+   "materia": "Historia",
+   "titulo": "La independencia de las Trece Colonias",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 92,
+   "explicacion": "Después de una guerra costosa contra Francia, que terminó en 1763, Gran Bretaña cobró nuevos impuestos a sus colonias de América, como los del papel sellado y el té. Los colonos protestaron: no aceptaban impuestos aprobados por un Parlamento donde no tenían representantes. En 1773, en el Motín del Té de Boston, tiraron al mar un cargamento de té.\n\nLa guerra empezó en 1775. El 4 de julio de 1776 se aprobó la Declaración de Independencia, redactada sobre todo por Thomas Jefferson con ideas ilustradas. George Washington dirigió al ejército, que recibió ayuda de Francia y España. En 1783 Gran Bretaña reconoció la independencia.\n\nLa Constitución de 1787 creó una república federal con división de poderes. Aun así, la esclavitud continuó, y las mujeres y los pueblos originarios quedaron sin derechos políticos.",
+   "ejemplo": "Imagina que la dirección de otra escuela le cobra una cuota a tu grupo sin preguntarle a nadie de ustedes. Tu grupo respondería: si no podemos opinar, no nos toca pagar. Ese era el reclamo de los colonos: no más impuestos sin representación.",
+   "reto": {
+    "q": "¿Por qué rechazaban los colonos los nuevos impuestos?",
+    "o": [
+     "No tenían representantes en el Parlamento",
+     "Los cobraba el gobierno de Francia",
+     "Eran para liberar a las personas esclavizadas",
+     "Solo los pagaban los pueblos originarios"
+    ],
+    "a": 0,
+    "e": "Decían que ningún impuesto era justo si lo aprobaba un Parlamento donde nadie los representaba."
+   }
+  },
+  {
+   "id": "3-historia-12",
+   "materia": "Historia",
+   "titulo": "La Revolución Francesa",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 93,
+   "explicacion": "En 1789 Francia vivía en el Antiguo Régimen: un rey absoluto y una sociedad dividida en estamentos. El clero y la nobleza tenían privilegios y casi no pagaban impuestos. El Tercer Estado, que era la enorme mayoría, cargaba con ellos. Había deudas, malas cosechas y pan muy caro.\n\nEl Tercer Estado formó la Asamblea Nacional. El 14 de julio el pueblo de París tomó la Bastilla, una fortaleza que servía de prisión. En agosto se abolieron los privilegios feudales y se proclamaron los derechos del hombre y del ciudadano. En 1792 se instauró la república y en 1793 fue ejecutado Luis XVI. Siguió el Terror, con miles de condenas a muerte.\n\nEn 1799 Napoleón Bonaparte tomó el poder. La burguesía ganó influencia, y las ideas de libertad e igualdad se extendieron por Europa y América.",
+   "ejemplo": "En 1789 una familia trabajadora de París podía gastar en pan la mayor parte de lo que ganaba. Mientras tanto, un noble con muchas tierras casi no pagaba impuestos. Con ese contraste se entiende por qué la palabra igualdad movió a tanta gente.",
+   "reto": {
+    "q": "¿Quiénes formaban el Tercer Estado?",
+    "o": [
+     "Los obispos y sacerdotes",
+     "Las familias de la nobleza",
+     "El rey y sus ministros",
+     "La mayoría sin privilegios"
+    ],
+    "a": 3,
+    "e": "El Tercer Estado reunía a burgueses, artesanos y campesinos: casi toda la población, sin los privilegios del clero y la nobleza."
+   }
+  },
+  {
+   "id": "3-historia-13",
+   "materia": "Historia",
+   "titulo": "Las independencias en América Latina",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 98,
+   "explicacion": "A inicios del siglo XIX se juntaron varias causas: el descontento de los criollos por no tener los altos cargos, los impuestos, las ideas ilustradas y la invasión de Napoleón a España en 1808, que dejó sin rey legítimo al imperio.\n\nHaití abrió el camino. En 1791 las personas esclavizadas se rebelaron y en 1804 nació el primer país independiente de América Latina, además del primero que surgió de una rebelión de personas esclavizadas. En el sur, José de San Martín ayudó a liberar Argentina, Chile y Perú; Simón Bolívar, a Venezuela, Colombia y Ecuador. La batalla de Ayacucho, en 1824, selló la derrota española en Sudamérica. Brasil se separó de Portugal en 1822 sin una guerra tan larga.\n\nMéxico se independizó en 1821. Cuba y Puerto Rico siguieron bajo España hasta 1898.",
+   "ejemplo": "Ordena estos hechos: Ayacucho, independencia de Haití, independencia de México. Primero va Haití en 1804, luego México en 1821 y al final Ayacucho en 1824. Así se ve que la primera independencia de la región la lograron quienes habían sido esclavizados.",
+   "reto": {
+    "q": "¿Qué hizo especial a la independencia de Haití?",
+    "o": [
+     "Fue la última de toda América, ya en el año de 1898",
+     "La lograron personas que habían sido esclavizadas",
+     "La dirigió Simón Bolívar desde Venezuela",
+     "Se obtuvo de Portugal sin combates"
+    ],
+    "a": 1,
+    "e": "La rebelión iniciada en 1791 llevó en 1804 al primer país nacido de una revolución de personas esclavizadas."
+   }
+  },
+  {
+   "id": "3-historia-14",
+   "materia": "Historia",
+   "titulo": "El movimiento obrero y el marxismo",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 107,
+   "explicacion": "La Revolución Industrial creó una nueva clase social: el proletariado, personas que vivían solo de su salario. En el siglo XIX muchas trabajaban 12 horas o más al día, también niñas y niños, en fábricas peligrosas y con viviendas amontonadas y sin drenaje.\n\nPara defenderse formaron sindicatos y organizaron huelgas. Karl Marx y Friedrich Engels publicaron en 1848 el Manifiesto Comunista. Según ellos, la historia avanza por la lucha entre clases, y los trabajadores debían tomar el control de los medios de producción, como fábricas y tierras. Otras corrientes, como el anarquismo y el socialismo reformista, proponían caminos distintos.\n\nEn 1871, trabajadores de París formaron un gobierno propio, la Comuna, que duró 72 días y fue reprimido con miles de muertes. La presión obrera ayudó a conseguir después jornadas más cortas y límites al trabajo infantil.",
+   "ejemplo": "Una trabajadora textil entra a las 6 de la mañana y sale a las 8 de la noche, con una hora para comer. Son 14 horas menos 1: trabaja 13 horas. El movimiento obrero pedía repartir el día en 8 horas de trabajo, 8 de descanso y 8 libres.",
+   "reto": {
+    "q": "Para Marx y Engels, ¿qué movía la historia?",
+    "o": [
+     "Las decisiones de los reyes",
+     "El avance de las religiones",
+     "Los acuerdos entre empresas",
+     "La lucha entre clases sociales"
+    ],
+    "a": 3,
+    "e": "En el Manifiesto de 1848 sostienen que la historia avanza por el conflicto entre clases con intereses opuestos."
+   }
+  },
+  {
+   "id": "3-historia-15",
+   "materia": "Historia",
+   "titulo": "Revoluciones de 1830 y 1848 y nuevas naciones",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 109,
+   "explicacion": "Tras derrotar a Napoleón, las monarquías europeas intentaron volver al orden antiguo. Pero los liberales pedían constituciones, y muchos pueblos querían su propio país.\n\nEn 1830 una revolución en París derribó al rey Carlos X, y Bélgica se separó de los Países Bajos. En 1848 hubo levantamientos en Francia, los Estados alemanes e italianos, Austria y Hungría: por eso se le llama la primavera de los pueblos. Casi todos fueron derrotados, pero sus ideas quedaron.\n\nEl nacionalismo sostiene que quienes comparten lengua, cultura e historia deben formar un Estado. Con esa idea se unificó Italia: el reino se proclamó en 1861, con Cavour y Garibaldi como figuras clave, y Roma se sumó en 1870. Alemania se unificó en 1871, dirigida por Prusia y su canciller Otto von Bismarck, después de varias guerras.",
+   "ejemplo": "Antes de la unificación, viajar de Milán a Nápoles era cruzar varios Estados, con aduanas, monedas y leyes distintas. Para una comerciante eso significaba pagar en cada frontera. Un solo país prometía un mercado común, además de una identidad compartida.",
+   "reto": {
+    "q": "¿Qué país dirigió la unificación alemana?",
+    "o": [
+     "Prusia",
+     "Austria",
+     "Francia",
+     "Bélgica"
+    ],
+    "a": 0,
+    "e": "Prusia, con Bismarck como canciller, encabezó las guerras y acuerdos que llevaron al Imperio alemán en 1871."
+   }
+  },
+  {
+   "id": "3-historia-16",
+   "materia": "Historia",
+   "titulo": "La guerra de Secesión en Estados Unidos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 114,
+   "explicacion": "A mediados del siglo XIX, Estados Unidos estaba dividido. El norte se industrializaba con trabajo asalariado; el sur vivía del algodón, cultivado por casi 4 millones de personas esclavizadas. La gran disputa era si la esclavitud podía extenderse a los nuevos territorios.\n\nEn 1860 ganó la presidencia Abraham Lincoln, contrario a esa expansión. Once estados del sur se separaron y formaron los Estados Confederados. La guerra duró de 1861 a 1865 y dejó más de 600 mil muertes. En 1863 Lincoln emitió la Proclamación de Emancipación, que declaró libres a las personas esclavizadas en los estados rebeldes.\n\nGanó la Unión, es decir, el norte. En 1865 la Decimotercera Enmienda abolió la esclavitud en todo el país. Sin embargo, después vinieron leyes de segregación racial que duraron hasta los años sesenta del siglo XX.",
+   "ejemplo": "En Texas, muchas personas esclavizadas supieron que eran libres hasta el 19 de junio de 1865, más de dos años después de la proclamación, cuando llegó el ejército de la Unión. Esa fecha se conmemora como Juneteenth y muestra que una ley no cambia la vida hasta que se cumple.",
+   "reto": {
+    "q": "¿Qué hizo la Decimotercera Enmienda de 1865?",
+    "o": [
+     "Separó a once estados del sur",
+     "Creó las leyes de segregación racial",
+     "Abolió la esclavitud en todo el país",
+     "Dio la presidencia a Abraham Lincoln"
+    ],
+    "a": 2,
+    "e": "La enmienda prohibió la esclavitud en todo Estados Unidos; la proclamación de 1863 solo abarcaba los estados rebeldes."
+   }
+  },
+  {
+   "id": "3-historia-17",
+   "materia": "Historia",
+   "titulo": "La Primera Guerra Mundial",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 122,
+   "explicacion": "A inicios del siglo XX, las potencias europeas competían por colonias, mercados y armas. El nacionalismo crecía y había dos bloques: la Triple Alianza (Alemania, Austria-Hungría e Italia) y la Triple Entente (Francia, Gran Bretaña y Rusia).\n\nEl 28 de junio de 1914 fue asesinado en Sarajevo el archiduque Francisco Fernando, heredero de Austria-Hungría. Por las alianzas, en pocas semanas casi toda Europa estaba en guerra. Se peleó desde trincheras y se usaron gases tóxicos, tanques, submarinos y aviones. Italia cambió de bando en 1915, y en 1917 Estados Unidos entró y Rusia empezó a salir. El armisticio llegó el 11 de noviembre de 1918.\n\nMurieron cerca de 10 millones de soldados y millones de civiles. Cayeron cuatro imperios, y el Tratado de Versalles, de 1919, impuso a Alemania duras condiciones.",
+   "ejemplo": "Piensa en una fila de fichas de dominó. Austria-Hungría ataca a Serbia, Rusia apoya a Serbia, Alemania apoya a Austria-Hungría, y Francia y Gran Bretaña entran contra Alemania. El atentado fue la primera ficha, pero la fila ya estaba acomodada por años de rivalidades y alianzas.",
+   "reto": {
+    "q": "¿Por qué el asesinato en Sarajevo terminó en una guerra tan grande?",
+    "o": [
+     "El archiduque gobernaba toda Europa",
+     "Estados Unidos invadió Serbia en 1914",
+     "El Tratado de Versalles obligó a pelear",
+     "Las alianzas arrastraron a muchos países"
+    ],
+    "a": 3,
+    "e": "El atentado fue el detonante; las alianzas y rivalidades hicieron que un conflicto regional se volviera mundial."
+   }
+  },
+  {
+   "id": "3-historia-18",
+   "materia": "Historia",
+   "titulo": "La Revolución Rusa y la URSS",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 130,
+   "explicacion": "A principios del siglo XX, Rusia era un imperio gobernado por un zar con poder casi absoluto. La mayoría era campesina y pobre. Una revolución en 1905 consiguió pocas reformas, y la Primera Guerra Mundial trajo hambre y millones de bajas.\n\nEn 1917 hubo dos revoluciones. En la de febrero, huelgas y motines hicieron abdicar al zar Nicolás II y se formó un gobierno provisional que siguió en la guerra. En la de octubre, los bolcheviques, dirigidos por Lenin, tomaron el poder con la promesa de paz, pan y tierra.\n\nTras una guerra civil, en 1922 se creó la Unión de Repúblicas Socialistas Soviéticas (URSS), con partido único y economía dirigida por el Estado. Con Stalin se industrializó rápido, pero hubo represión, campos de trabajo forzado y hambrunas con millones de muertes.",
+   "ejemplo": "¿Por qué se llama revolución de octubre si se festejaba el 7 de noviembre? Porque Rusia usaba entonces el calendario juliano, atrasado 13 días. El 25 de octubre ruso era el 7 de noviembre en la mayoría de los países. Suma: 25 + 13 = 38, y 38 − 31 días de octubre = 7.",
+   "reto": {
+    "q": "¿Qué pasó en la revolución de febrero de 1917?",
+    "o": [
+     "Tomaron el poder los bolcheviques",
+     "Abdicó el zar Nicolás II",
+     "Se fundó la Unión Soviética",
+     "Stalin inició la industrialización"
+    ],
+    "a": 1,
+    "e": "En febrero cayó el zar; los bolcheviques llegaron al poder en octubre y la URSS nació en 1922."
+   }
+  },
+  {
+   "id": "3-historia-19",
+   "materia": "Historia",
+   "titulo": "La crisis de 1929 y la Gran Depresión",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 141,
+   "explicacion": "En los años veinte, la economía de Estados Unidos creció mucho. Las fábricas producían más de lo que la gente podía comprar, y muchas personas compraban acciones con dinero prestado, confiando en que siempre subirían.\n\nEn octubre de 1929 la Bolsa de Nueva York se desplomó. Quebraron bancos y empresas, y para 1933 cerca de una cuarta parte de los trabajadores de ese país no tenía empleo. Como Estados Unidos prestaba y compraba en todo el mundo, la crisis se extendió a Europa y América Latina: a esos años se les llama Gran Depresión.\n\nEn 1933 el presidente Franklin D. Roosevelt inició el Nuevo Trato, un programa con obras públicas, empleos y reglas para los bancos. En otros países, el desempleo y el miedo ayudaron a crecer a movimientos autoritarios.",
+   "ejemplo": "Alguien tiene 100 dólares, pide prestados 900 y compra acciones por 1,000. Si bajan 30 por ciento, valen 700. Aunque venda todo, debe 900, así que le faltan 200 y perdió también sus 100. Multiplica eso por miles de personas y entenderás por qué quebraron los bancos.",
+   "reto": {
+    "q": "¿Qué buscaba el Nuevo Trato de Roosevelt?",
+    "o": [
+     "Prohibir la compra y venta de acciones",
+     "Repartir las colonias de Alemania",
+     "Dar empleo y poner reglas a los bancos",
+     "Dejar que la economía se arreglara sola"
+    ],
+    "a": 2,
+    "e": "El gobierno intervino con obras públicas, empleos y reglas a los bancos para salir de la depresión."
+   }
+  },
+  {
+   "id": "3-historia-20",
+   "materia": "Historia",
+   "titulo": "El ascenso del fascismo en Europa",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 144,
+   "explicacion": "Entre las dos guerras mundiales, el desempleo, el enojo por los tratados de paz y el miedo a una revolución debilitaron a las democracias europeas. Ahí creció el fascismo: un sistema con un líder único, un solo partido, nacionalismo extremo, propaganda, culto a la fuerza y persecución de quien piensa distinto.\n\nEn Italia, Benito Mussolini llegó al poder en 1922. En Alemania, Adolf Hitler fue nombrado canciller en enero de 1933. El nazismo añadió un racismo brutal: quitó derechos a la población judía y después organizó el Holocausto, en el que fueron asesinados unos seis millones de judíos, además de gitanos, personas con discapacidad y opositores.\n\nEn España, Francisco Franco impuso una dictadura desde 1939 con apoyo de militares, grupos fascistas y buena parte de la Iglesia católica. Conocer estas señales ayuda a cuidar la democracia.",
+   "ejemplo": "Observa los pasos en la Alemania de 1933: en pocos meses se prohibieron los demás partidos, se controló la prensa, se quemaron libros y se culpó de la crisis a una minoría. Ninguno parecía el final del camino, pero juntos acabaron con la democracia.",
+   "reto": {
+    "q": "¿Cuál es un rasgo del fascismo?",
+    "o": [
+     "Un partido único y un líder sin límites",
+     "Elecciones libres entre varios partidos",
+     "La división del poder en tres partes",
+     "La defensa de las minorías ante el Estado"
+    ],
+    "a": 0,
+    "e": "El fascismo concentra el poder en un líder y un partido, y persigue a la oposición y a las minorías."
+   }
+  },
+  {
+   "id": "3-historia-21",
+   "materia": "Historia",
+   "titulo": "La Guerra Civil Española y el exilio en México",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 150,
+   "explicacion": "En 1931 España se volvió república. Los gobiernos republicanos impulsaron reformas en educación, el campo y el voto de las mujeres, y el país se dividió entre quienes las apoyaban y quienes las rechazaban.\n\nEn julio de 1936 parte del ejército se levantó contra el gobierno. La guerra enfrentó al bando republicano con el sublevado, encabezado por Francisco Franco. Alemania e Italia ayudaron a Franco; la URSS y voluntarios de muchos países, las Brigadas Internacionales, a la República. La guerra terminó en 1939 con el triunfo de Franco, cuya dictadura duró hasta su muerte, en 1975.\n\nMéxico, con Lázaro Cárdenas, apoyó a la República. En 1937 recibió a 456 niñas y niños, conocidos como los niños de Morelia, y desde 1939 a cerca de 20 mil personas refugiadas.",
+   "ejemplo": "Entre quienes llegaron a México había maestras, científicos, obreros y artistas. En 1938 se fundó La Casa de España para que intelectuales del exilio siguieran trabajando, y en 1940 se convirtió en El Colegio de México. Recibir refugiados ayudó a salvar vidas y enriqueció al país.",
+   "reto": {
+    "q": "¿Qué postura tomó México ante la Guerra Civil Española?",
+    "o": [
+     "Envió tropas para ayudar a Franco",
+     "Cerró sus puertos a los barcos españoles",
+     "Reconoció a Franco apenas terminó la guerra",
+     "Apoyó a la República y recibió refugiados"
+    ],
+    "a": 3,
+    "e": "El gobierno de Cárdenas respaldó a la República y México recibió a niños y a miles de personas exiliadas."
+   }
+  },
+  {
+   "id": "3-historia-22",
+   "materia": "Historia",
+   "titulo": "La Segunda Guerra Mundial",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 161,
+   "explicacion": "En los años treinta, Alemania se rearmó y ocupó Austria y Checoslovaquia. El 1 de septiembre de 1939 invadió Polonia; Francia y Gran Bretaña le declararon la guerra. Pelearon el Eje (Alemania, Italia y Japón) y los Aliados (Gran Bretaña, la URSS, Estados Unidos, China y otros países).\n\nAl principio Alemania avanzó rápido y en 1940 derrotó a Francia. En junio de 1941 atacó a la URSS, pero fue frenada frente a Moscú. En diciembre, Japón bombardeó Pearl Harbor y Estados Unidos entró a la guerra.\n\nLa batalla de Stalingrado, que acabó en febrero de 1943 con la derrota alemana, cambió el rumbo del conflicto: desde entonces el ejército soviético avanzó hacia el oeste. En junio de 1944 los Aliados desembarcaron en Normandía, Francia, y Alemania quedó atrapada entre dos frentes.",
+   "ejemplo": "Mira un mapa de Europa en 1944. Por el este avanza la URSS; por el oeste, las tropas que llegaron a Normandía; por el sur, las que subieron por Italia. Alemania tiene que repartir soldados, comida y combustible en tres frentes. Eso ayuda a entender por qué se rindió en mayo de 1945.",
+   "reto": {
+    "q": "¿Por qué fue decisiva la batalla de Stalingrado?",
+    "o": [
+     "Fue el motivo por el que empezó la guerra",
+     "Frenó a Alemania y la URSS pasó al ataque",
+     "Hizo que Japón se rindiera ese mismo año",
+     "Permitió a Alemania ocupar toda Rusia"
+    ],
+    "a": 1,
+    "e": "La derrota alemana de 1943 cambió el rumbo: desde ahí el ejército soviético avanzó hacia Alemania."
+   }
+  },
+  {
+   "id": "3-historia-23",
+   "materia": "Historia",
+   "titulo": "México en la guerra y el nuevo orden mundial",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 166,
+   "explicacion": "En mayo de 1942, submarinos alemanes hundieron los barcos petroleros mexicanos Potrero del Llano y Faja de Oro. México declaró entonces el estado de guerra contra el Eje. Su mayor aporte fue económico: petróleo, minerales y alimentos, además de miles de braceros que trabajaron en Estados Unidos. En 1945 el Escuadrón 201, con cerca de 300 integrantes, combatió en Filipinas.\n\nAlemania se rindió en mayo de 1945. En agosto, Estados Unidos lanzó bombas atómicas sobre Hiroshima y Nagasaki, y el 2 de septiembre Japón firmó su rendición.\n\nMurieron más de 60 millones de personas, la mayoría civiles. En 1945 nació la Organización de las Naciones Unidas (ONU) para mantener la paz, y México fue uno de sus países fundadores. Estados Unidos y la URSS quedaron como superpotencias.",
+   "ejemplo": "Mientras miles de hombres estadounidenses peleaban, faltaban manos en sus campos. Con el Programa Bracero, iniciado en 1942, trabajadores mexicanos levantaron cosechas y repararon vías de tren. Muchos sufrieron discriminación y descuentos injustos. La guerra también se sostuvo con ese trabajo.",
+   "reto": {
+    "q": "¿Qué hecho llevó a México a entrar a la guerra?",
+    "o": [
+     "El hundimiento de dos barcos petroleros",
+     "El bombardeo de Hiroshima y Nagasaki",
+     "El desembarco aliado en Normandía",
+     "La creación de las Naciones Unidas"
+    ],
+    "a": 0,
+    "e": "En mayo de 1942 fueron hundidos el Potrero del Llano y el Faja de Oro, y México declaró el estado de guerra al Eje."
+   }
+  },
+  {
+   "id": "3-historia-24",
+   "materia": "Historia",
+   "titulo": "La Guerra Fría: un mundo en dos bloques",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 172,
+   "explicacion": "Al terminar la Segunda Guerra Mundial, dos superpotencias compitieron por influir en el planeta. A esa rivalidad, que duró hasta 1991, se le llama Guerra Fría, porque nunca se enfrentaron en una guerra directa.\n\nEstados Unidos encabezó el bloque capitalista, con propiedad privada y mercado. La URSS encabezó el socialista, con economía planeada por el Estado y partido único. Cada uno formó una alianza militar: la OTAN en 1949 y el Pacto de Varsovia en 1955. Alemania quedó dividida, y en 1961 se levantó el Muro de Berlín. En Corea y Vietnam cada bloque apoyó a un bando distinto, y ambos influyeron en gobiernos de otros países.\n\nTambién fue época de cambios sociales: el movimiento por los derechos civiles, el feminismo, las protestas contra la guerra y los movimientos estudiantiles de 1968.",
+   "ejemplo": "Dos vecinos muy fuertes no se hablan. No se pelean entre ellos, pero juntan aliados, se vigilan, presumen lo que tienen y apoyan a bandos contrarios cuando otros discuten. Así funcionó la Guerra Fría: tensión permanente, con guerras reales en países como Corea y Vietnam.",
+   "reto": {
+    "q": "¿Por qué se le llamó Guerra Fría?",
+    "o": [
+     "Los combates ocurrieron solo en zonas heladas",
+     "Ningún país del mundo tuvo guerras en esos años",
+     "Las superpotencias no pelearon entre sí de forma directa",
+     "Duró apenas unos meses de invierno, sin armas"
+    ],
+    "a": 2,
+    "e": "Hubo tensión, espionaje y guerras en otros países, pero no un choque militar directo entre Estados Unidos y la URSS."
+   }
+  },
+  {
+   "id": "3-historia-25",
+   "materia": "Historia",
+   "titulo": "La carrera por las armas y el espacio",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 180,
+   "explicacion": "Durante la Guerra Fría, Estados Unidos y la URSS invirtieron enormes recursos en ciencia y armas. Estados Unidos tenía la bomba atómica desde 1945 y la URSS la probó en 1949. Luego llegaron la bomba de hidrógeno y los misiles de largo alcance. La paz se apoyaba en el miedo: si uno atacaba, ambos serían destruidos.\n\nEl momento más peligroso fue la crisis de los misiles de 1962, cuando Estados Unidos descubrió misiles soviéticos en Cuba. Tras trece días de tensión, la URSS los retiró y Estados Unidos se comprometió a no invadir la isla.\n\nEl espacio fue otra competencia. La URSS lanzó en 1957 el Sputnik 1, primer satélite artificial, y en 1961 llevó al espacio a Yuri Gagarin. Estados Unidos llegó a la Luna con el Apolo 11 en julio de 1969. De esa carrera salieron avances en satélites, computadoras y materiales.",
+   "ejemplo": "El mapa de tu celular se ubica con satélites. Esa tecnología tiene su raíz en la Guerra Fría: el Sputnik 1 era una esfera de 58 centímetros que solo emitía una señal de radio, pero demostró que se podía poner un aparato en órbita. Hoy hay miles de satélites para comunicación y clima.",
+   "reto": {
+    "q": "¿Cuál fue el primer satélite artificial?",
+    "o": [
+     "Sputnik 1, de la URSS, en 1957",
+     "Apolo 11, de Estados Unidos, en 1969",
+     "Vostok 1, con Gagarin, en 1961",
+     "Un misil soviético en Cuba, en 1962"
+    ],
+    "a": 0,
+    "e": "El Sputnik 1 abrió la era espacial en 1957; Gagarin voló en 1961 y el Apolo 11 llegó a la Luna en 1969."
+   }
+  },
+  {
+   "id": "3-historia-26",
+   "materia": "Historia",
+   "titulo": "La descolonización de Asia y África",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 188,
+   "explicacion": "En 1945 gran parte de Asia y África seguía bajo potencias europeas. La guerra las dejó débiles, y los pueblos colonizados, que habían dado soldados y recursos, exigieron su libertad.\n\nEn la India, Mahatma Gandhi impulsó la no violencia y la desobediencia civil contra el dominio británico. La independencia llegó en agosto de 1947, junto con la división en dos países, India y Pakistán, que causó desplazamientos y violencia.\n\nEn África, 1960 fue un año clave: 17 países se independizaron, entre ellos el Congo, antes belga. Su primer ministro, Patrice Lumumba, fue asesinado en 1961, en medio de una crisis política y de la disputa por sus minerales. Argelia consiguió su independencia de Francia en 1962, tras una guerra de más de siete años. Muchas naciones siguieron dependiendo de vender materias primas baratas.",
+   "ejemplo": "En 1930, Gandhi caminó unos 380 kilómetros hasta el mar para recoger sal, porque una ley británica prohibía a la población india producirla y la obligaba a pagar impuesto. Miles lo imitaron sin usar violencia. Un gesto sencillo mostró al mundo lo injusto de la ley.",
+   "reto": {
+    "q": "¿Qué método impulsó Gandhi contra el dominio británico?",
+    "o": [
+     "Una guerra de guerrillas en las selvas",
+     "La desobediencia civil sin violencia",
+     "Una alianza militar con la Unión Soviética",
+     "La compra de tierras a los británicos"
+    ],
+    "a": 1,
+    "e": "Gandhi llamó a desobedecer leyes injustas de forma pacífica, como en la Marcha de la Sal de 1930."
+   }
+  },
+  {
+   "id": "3-historia-27",
+   "materia": "Historia",
+   "titulo": "El fin de la Unión Soviética",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 196,
+   "explicacion": "En los años ochenta la URSS parecía muy fuerte, pero tenía problemas serios: escasez de productos, gastos militares enormes, falta de libertades y una guerra larga en Afganistán, de 1979 a 1989. En 1986, el accidente nuclear de Chernóbil mostró fallas y secretos del sistema.\n\nMijaíl Gorbachov, líder desde 1985, intentó dos reformas. La perestroika, o reestructuración, buscaba cambiar la economía. La glasnost, o transparencia, permitió más crítica y más información. Las reformas no resolvieron la escasez y dieron fuerza a quienes pedían cambios más profundos.\n\nEn 1989 cayeron varios gobiernos socialistas de Europa del Este, y el 9 de noviembre se abrió el Muro de Berlín. Alemania se reunificó en 1990. En diciembre de 1991 la URSS se disolvió en 15 países, y con eso terminó la Guerra Fría.",
+   "ejemplo": "Para recordar las reformas, piensa en una tienda con problemas. Cambiar cómo se compra, se produce y se vende es perestroika: reestructurar. Abrir las cuentas y dejar que la gente se queje en voz alta es glasnost: transparencia. Gorbachov quiso hacer las dos cosas a la vez.",
+   "reto": {
+    "q": "¿Qué permitió la glasnost?",
+    "o": [
+     "La entrada de tropas a Afganistán",
+     "La construcción del Muro de Berlín",
+     "Más información y crítica pública",
+     "Un control más estricto de la prensa"
+    ],
+    "a": 2,
+    "e": "Glasnost significa transparencia: abrió espacio a la crítica y a la información. La perestroika era la reforma económica."
+   }
+  },
+  {
+   "id": "3-historia-28",
+   "materia": "Historia",
+   "titulo": "La guerra del golfo Pérsico",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 202,
+   "explicacion": "La región del golfo Pérsico guarda una parte muy grande del petróleo del mundo, y por eso las potencias la vigilan de cerca. Entre 1980 y 1988, Irak e Irán pelearon una guerra que dejó a Irak lleno de deudas, una parte con su vecino Kuwait.\n\nIrak, gobernado por Sadam Huseín, acusó a Kuwait de bajar el precio del petróleo por producir de más y reclamó su territorio. El 2 de agosto de 1990 lo invadió. La ONU condenó la invasión, aplicó sanciones y autorizó usar la fuerza si Irak no se retiraba.\n\nEl 17 de enero de 1991 una coalición de más de 30 países, dirigida por Estados Unidos, inició los bombardeos. A fines de febrero Kuwait quedó libre. La guerra dejó miles de muertes, pozos petroleros incendiados y un grave daño ambiental.",
+   "ejemplo": "Supón que un país vive de vender petróleo a 20 dólares el barril y exporta 2 millones de barriles al día: recibe 40 millones diarios. Si el precio baja a 15, recibe 30 millones. Pierde 10 millones cada día. Por eso el precio del petróleo puede tensar tanto a los gobiernos.",
+   "reto": {
+    "q": "¿Qué hecho desató la guerra del Golfo?",
+    "o": [
+     "Kuwait atacó a Irán",
+     "La ONU ocupó Irak",
+     "Irán se unió a Kuwait",
+     "Irak invadió Kuwait"
+    ],
+    "a": 3,
+    "e": "La invasión de Kuwait el 2 de agosto de 1990 llevó a las sanciones y luego a la intervención de la coalición."
+   }
+  },
+  {
+   "id": "3-historia-29",
+   "materia": "Historia",
+   "titulo": "La Unión Europea: nacimiento y retos",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 210,
+   "explicacion": "Después de dos guerras mundiales, varios países europeos pensaron que compartir su economía haría más difícil volver a pelear. En 1951 Francia, Alemania Occidental, Italia, Bélgica, Países Bajos y Luxemburgo acordaron manejar juntos el carbón y el acero, materiales básicos para la guerra. En 1957 crearon la Comunidad Económica Europea.\n\nEl Tratado de Maastricht, firmado en 1992 y vigente desde 1993, dio origen a la Unión Europea. Desde 2002 circulan los billetes y monedas de euro, que muchos de sus países comparten. La integración facilita viajar, estudiar, trabajar y comerciar entre países, aunque también hay desigualdad entre regiones y debates sobre cuánto debe decidir cada nación.\n\nEn 2016 el Reino Unido votó por salir. Esa salida, llamada Brexit, se concretó el 31 de enero de 2020.",
+   "ejemplo": "Una estudiante de Portugal puede hacer un semestre en Italia sin visa y pagar con la misma moneda que en su casa. Los libros que manda a su casa cruzan la frontera sin pagar aduana. Si estudiara en el Reino Unido después del Brexit, tendría que cumplir más trámites.",
+   "reto": {
+    "q": "¿Por qué los seis primeros países empezaron por el carbón y el acero?",
+    "o": [
+     "Eran los únicos productos que tenían",
+     "Querían dejar de usar el euro",
+     "Eran materiales básicos para fabricar armas",
+     "Se los exigió el Reino Unido al salir"
+    ],
+    "a": 2,
+    "e": "Al manejar juntos los materiales con que se hacía la guerra, era más difícil que uno se armara contra otro."
+   }
+  },
+  {
+   "id": "3-historia-30",
+   "materia": "Historia",
+   "titulo": "Sudáfrica: del apartheid a Nelson Mandela",
+   "libro": "Ética, naturaleza y sociedades",
+   "pagina": 218,
+   "explicacion": "En Sudáfrica, una minoría blanca controlaba el poder. Desde 1948, el gobierno aplicó el apartheid, palabra que significa separación. Las leyes clasificaban a las personas por raza y decidían dónde podían vivir, estudiar, trabajar o sentarse. La mayoría negra no podía votar.\n\nEl Congreso Nacional Africano (CNA) encabezó la resistencia. En 1960 la policía disparó contra manifestantes en Sharpeville, y el CNA fue prohibido. Nelson Mandela, uno de sus dirigentes, pasó 27 años en prisión. Las protestas dentro del país y las sanciones de otros presionaron al gobierno, y fue liberado en febrero de 1990.\n\nMandela negoció el fin del apartheid y en 1993 recibió el Premio Nobel de la Paz junto con el presidente F. W. de Klerk. En 1994, en las primeras elecciones con voto para todos, fue elegido presidente y promovió la reconciliación.",
+   "ejemplo": "En 1995 Sudáfrica fue sede del mundial de rugby, deporte que muchas personas negras veían como símbolo de la minoría blanca. Mandela se puso la camiseta del equipo y entregó la copa al capitán. Fue un mensaje: el nuevo país era de todas y todos.",
+   "reto": {
+    "q": "¿Qué tuvieron de nuevo las elecciones sudafricanas de 1994?",
+    "o": [
+     "Solo pudo votar la minoría blanca",
+     "Las organizó el gobierno británico",
+     "Se prohibió participar al CNA",
+     "Votó la población de todas las razas"
+    ],
+    "a": 3,
+    "e": "Fueron las primeras con voto para todas las personas sin importar su raza, y las ganó el CNA con Mandela."
+   }
+  }
+ ]
+}
