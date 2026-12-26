@@ -11,18 +11,16 @@ import android.widget.LinearLayout
 
 /**
  * TODO LO QUE ULTRON DICE CUANDO ALGO FALLA, en un solo lugar: qué pasó y qué puedes hacer.
- * También los botones que salen abajo de una falla en el chat. No se guardan: salen de lo que dice el mensaje, y por eso siguen ahí al volver a abrir.
+ * Si falla un modelo o una key, sigue otro solo y en silencio. En el chat nunca salen nombres de modelos ni números de error: eso se ve nada más en Ajustes > KEYS ([ultima]).
  */
 object Fallas {
     const val SIN_INTERNET = "Me quedé sin internet. Revisa tu conexión y le seguimos."
     /** La pregunta queda guardada y se contesta sola cuando regrese */
     const val PAUSA = "$SIN_INTERNET Guardé tu pregunta."
-    const val MODELO = "Ese modelo no me contestó. Te cambio a Nemotron o inténtalo otra vez."
-    private const val NEMOTRON = "Nemotron no me contestó"
-    const val NO_SUPO = "Nemotron no sabe ese dato y no busca en internet. Pregúntalo de otra forma o cámbiate a Gemini."
-    const val BUSQUEDA = "No pude buscar en internet ahorita. Inténtalo otra vez en un rato."
+    /** Hay internet, pero fallaron todas tus keys y el cerebro del cel */
+    const val NINGUNO = "No pude conectarme, inténtalo en un momento."
     const val CORTADA = "Me cerré antes de contestarte. Inténtalo otra vez."
-    const val SIN_KEYS = "Te falta tu key. Ponla en Ajustes > KEYS."
+    const val SIN_KEYS = "Te falta una key. Pon la de NVIDIA, Groq o Gemini en Ajustes > KEYS."
     const val NO_GUARDO = "No se pudo guardar. Revisa que tu cel tenga espacio e inténtalo otra vez."
     private const val DONDE = "Ajustes > KEYS"
 
@@ -31,19 +29,6 @@ object Fallas {
     /** " (error 429)", o nada si no hubo número */
     fun error(codigo: Int) = if (codigo > 0) " (error $codigo)" else ""
 
-    /** [corto] = "error 429" o "tardó demasiado". [mas] = la causa con palabras, si hace falta. */
-    fun nemotron(corto: String, mas: String = "") = "$NEMOTRON ($corto). Inténtalo otra vez o cámbiate a Gemini." + if (mas.isEmpty()) "" else "\nQué pasó: $mas"
-    fun nemotronKey(codigo: Int) = "$NEMOTRON (error $codigo). Tu key de NVIDIA no sirve: ponla otra vez en $DONDE o cámbiate a Gemini."
-
-    // ================= Por qué no contestó cada uno =================
-    private val causas = LinkedHashMap<String, String>()
-    fun limpia() = synchronized(causas) { causas.clear() }
-    fun causa(quien: String, dicho: String) = synchronized(causas) { causas[quien] = dicho.trim().trimEnd('.') }
-    private fun porque() = synchronized(causas) { if (causas.isEmpty()) "" else "\nQué pasó: " + causas.values.distinct().joinToString(". ") { it.replaceFirstChar { c -> c.uppercase() } } + "." }
-
-    /** Todos fallaron y sí hay internet. La pregunta ya está en el chat. */
-    fun ninguno(q: Cerebro.Pide) = (if (q == Cerebro.Pide.BUSCAR && Cerebro.escogido == Cerebro.Quien.NEMOTRON && !Cerebro.esperaNemotron) BUSQUEDA else MODELO) + porque()
-
     /** Al chat completo, y a la voz solo lo principal */
     fun di(t: String) {
         Historial.pensando = false
@@ -51,44 +36,46 @@ object Fallas {
         Rescate.decir(t.substringBefore("\n"))
     }
 
+    // ================= La causa de verdad: solo para Ajustes > KEYS =================
+    /** "NVIDIA|modelo" → "hora|qué pasó". Aquí no van keys ni preguntas. */
+    private fun p() = Ajustes.ctx.getSharedPreferences("fallas", Context.MODE_PRIVATE)
+    private const val SEMANA = 7 * 24 * 3600_000L
+
+    /** [quien] = la key, como se llama en Ajustes. [que] = el modelo, si fue uno en particular. Sin internet no es culpa de nadie: no se apunta. */
+    fun causa(quien: String, dicho: String, que: String = "") {
+        if (hayInternet()) p().edit().putString("$quien|$que", "${System.currentTimeMillis()}|${dicho.trim().trimEnd('.')}").apply()
+    }
+    /** Ya contestó: lo que había fallado ahí se borra */
+    fun bien(quien: String, que: String = "") {
+        val p = p()
+        if (p.contains("$quien|$que") || p.contains("$quien|")) p.edit().remove("$quien|$que").remove("$quien|").apply()
+    }
+    /** Cambiaste o borraste esa key */
+    fun olvida(quien: String) { val p = p(); val l = p.all.keys.filter { it.startsWith("$quien|") }; if (l.isNotEmpty()) p.edit().apply { l.forEach { remove(it) } }.apply() }
+
+    /** Lo último que falló con esa key, para diagnosticar. "" = nada */
+    fun ultima(quien: String): String {
+        val ya = System.currentTimeMillis()
+        return p().all.filterKeys { it.startsWith("$quien|") }.mapNotNull { (k, v) ->
+            val hora = v.toString().substringBefore('|').toLongOrNull() ?: return@mapNotNull null
+            if (ya - hora !in 0..SEMANA) null else hora to "Falló ${hace(ya - hora)}: " + k.substringAfter('|').let { if (it.isEmpty()) "" else "$it, " } + v.toString().substringAfter('|')
+        }.sortedByDescending { it.first }.take(3).joinToString("\n") { it.second }
+    }
+    private fun hace(ms: Long) = (ms / 60_000).let { m -> if (m < 1) "hace un momento" else if (m < 60) "hace $m min" else if (m < 48 * 60) "hace ${m / 60} h" else "hace ${m / 1440} días" }
+
     // ================= Los botones =================
-    /** Lo último que se preguntó, con el archivo que traía pegado. Solo en RAM. */
-    private var pregunta = ""
-    private var completa = ""
-    fun pregunto(t: String, manda: String) { pregunta = t; completa = manda }
+    /** Así empezaban los avisos de antes. Se quedan en tu historial, pero ya sin botones. */
+    private val VIEJOS = listOf("Ese modelo no me contestó", "Nemotron no ", "Para usar Nemotron pega")
 
-    private fun esFalla(t: String) = listOf(MODELO, "$NEMOTRON (", NO_SUPO, BUSQUEDA, CORTADA).any { t.startsWith(it) }
-
-    /** Los que van abajo de este mensaje: (lo que dice, qué hace). Vacío = no es una falla, o ya preguntaste otra cosa. */
+    /** Los que van abajo de este mensaje: (lo que dice, qué hace). Vacío = no lleva, o ya preguntaste otra cosa. */
     fun salidas(a: Context, m: Mensaje): List<Pair<String, () -> Unit>> {
         if (m.rol != "assistant" || !m.local || Ajustes.bloqueado || Historial.pensando) return emptyList()
         val l = Historial.todos()
         val i = l.indexOfLast { it === m }
         if (i < 0 || l.drop(i + 1).any { it.rol == "user" }) return emptyList()
         val s = ArrayList(AhorroDatos.salidas(a, m))
-        val p = if (i > 0) l[i - 1].takeIf { it.rol == "user" && it.media.isEmpty() } else null
-        if (esFalla(m.texto) && p != null) {
-            if (m.texto.startsWith(MODELO)) s += "Cambiar a Nemotron" to { cambiar(a, m, p, Cerebro.Quien.NEMOTRON) }
-            if (m.texto.startsWith(NEMOTRON) || m.texto.startsWith(NO_SUPO)) s += "Cambiar a Gemini" to { cambiar(a, m, p, Cerebro.Quien.GEMINI) }
-            s += "Intentar otra vez" to { otraVez(a, m, p) }
-        }
-        if (DONDE in m.texto) s += "Abrir KEYS" to { keys(a) }
+        if (DONDE in m.texto && VIEJOS.none { m.texto.startsWith(it) }) s += "Abrir KEYS" to { keys(a) }
         return s
-    }
-
-    private fun cambiar(a: Context, m: Mensaje, p: Mensaje, q: Cerebro.Quien) {
-        val falta = Cerebro.faltaDe(q)
-        if (falta.isNotEmpty()) { if (Historial.todos().lastOrNull()?.texto != falta) di(falta); return }      // sin su key no se cambia
-        Cerebro.elegido = q
-        otraVez(a, m, p)
-    }
-
-    /** La misma pregunta, en el mismo lugar: la falla se quita y sale la respuesta */
-    private fun otraVez(a: Context, m: Mensaje, p: Mensaje) {
-        val manda = if (p.texto == pregunta) completa else p.texto
-        Historial.quitarDos(p, m)
-        GroqTurbo.olvidarFallas(); Nvidia.olvidarFalla()      // que no sigan descansando
-        if (manda != p.texto || !Entrega.comando(a, p.texto)) Cerebro.preguntar(a, p.texto, manda)
     }
 
     fun keys(a: Context) = Sistema.abrir(a, Intent(a, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "keys"), "Ajustes", avisar = false)

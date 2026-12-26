@@ -50,9 +50,6 @@ object Historial {
         guardar(); avisar()
     }
 
-    /** Se vuelve a intentar: la pregunta y su falla se quitan, porque vuelve a salir */
-    fun quitarDos(a: Mensaje, b: Mensaje) { cargar(); lista.removeAll { it === a || it === b }; guardar(); avisar() }
-
     fun borrar() { GroqTurbo.olvidarPlatica(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
 
     /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
