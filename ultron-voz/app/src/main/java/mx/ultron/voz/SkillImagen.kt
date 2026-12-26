@@ -69,7 +69,7 @@ object SkillImagen {
                     conLlave(p, conKey(), fallas, sigue) ?: run {
                         if (!sigue() || p.que.isNotEmpty()) throw Pintor.Falla(fallas.joinToString(", y "))
                         // Ninguna IA quiso: de todos modos te la hace, aquí en el cel
-                        nota = "Se hizo dentro del celular, porque ${fallas.joinToString(", y ")}. "
+                        nota = "Se hizo dentro del celular, porque en internet no se pudo ahorita. "
                         EstiloUltron.hacer(Skills.archivo(p.foto), p.semilla)
                     }
                 }
@@ -79,7 +79,7 @@ object SkillImagen {
             Skills.main.post {
                 if (!sigue()) { f?.delete(); return@post }
                 Historial.trabajando = null
-                if (f == null) { Skills.alCallar { Comandos.responderYEsperar("No se pudo generar: $falla. $OTRA") }; return@post }
+                if (f == null) { Skills.alCallar { Comandos.responderYEsperar("${Fallas.deSkill("No pude con esa imagen", falla)} $OTRA") }; return@post }
                 Historial.agregarMedia("assistant", p.que.ifEmpty { "Estilo ULTRON" }, f.name)
                 Skills.avisar(c, "Tu imagen está lista", p.que)
                 Skills.alCallar { Comandos.responderYEsperar("Imagen lista${if (guardada) ", ya está en tu Galería" else ""}. $nota$OTRA") }
@@ -123,7 +123,7 @@ object SkillImagen {
                 Log.w("ULTRON", "Pollinations dijo ${r.codigo}")
                 when (r.codigo) {
                     400, 403, 422, 451 -> { fallas.add("Pollinations rechazó la solicitud; descríbela de otra forma"); return null }
-                    404, 410 -> { fallas.add("Pollinations ya no la ofrece gratis; agrega una key de Cloudflare en Ajustes, en Skills"); return null }
+                    404, 410 -> { fallas.add(if (Cloudflare.listo()) "Pollinations ya no la ofrece gratis" else "te falta la key de Cloudflare"); return null }
                 }
                 r.espera?.let { pausa = it.coerceIn(3, 30).toInt() }
             } catch (e: IOException) {

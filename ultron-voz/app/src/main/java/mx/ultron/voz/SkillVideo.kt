@@ -169,6 +169,7 @@ private object Pika : ServicioVideo("pika", "Pika") {
 object SkillVideo {
     val SERVICIOS: List<ServicioVideo> = listOf(Zhipu, Pollinations, Runway, Replicate, Pika)
     const val SIN_KEY = "Agrega la API Key de video en Ajustes > Skills > Video para generar videos"
+    private const val NO_VIDEO = "No pude con tu video"
     const val GENERANDO = "Generando tu video..."
     private const val CADA = 6000L
     private const val PACIENCIA = 15 * 60_000L
@@ -228,7 +229,7 @@ object SkillVideo {
                 if (!s.gratis && e !is java.net.UnknownHostException && e !is java.net.ConnectException) break
             }
         }
-        Skills.main.post { if (mio == turno) terminar(c, "No se pudo generar el video: ${fallas.joinToString(", y ")}. Inténtalo otra vez o pídelo de otra forma.") }
+        Skills.main.post { if (mio == turno) terminar(c, Fallas.deSkill(NO_VIDEO, fallas.joinToString(", y "))) }
     }
 
     private fun lista(o: JSONObject, campo: String) = o.optJSONArray(campo)?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
@@ -288,11 +289,11 @@ object SkillVideo {
                 if (mio != turno) { video?.delete(); return@post }
                 if (video == null && falla == null) {       // ni sí ni no: se queda apuntado
                     Historial.trabajando = null
-                    Skills.alCallar { Comandos.responder("${s.nombre} sigue generando tu video. Abre ULTRON más tarde para revisarlo.") }
+                    Skills.alCallar { Comandos.responder("Tu video se sigue haciendo. Abre ULTRON más tarde para revisarlo.") }
                     return@post
                 }
                 Ajustes.videoPendiente = ""
-                if (video == null) { terminar(c, "No se pudo generar el video: ${fallas.joinToString(", y ")}. Inténtalo otra vez o pídelo de otra forma."); return@post }
+                if (video == null) { terminar(c, Fallas.deSkill(NO_VIDEO, fallas.joinToString(", y "))); return@post }
                 Historial.trabajando = null
                 Historial.agregarMedia("assistant", o.optString("que").ifEmpty { "Tu foto animada" }, video.name)
                 Skills.avisar(c, "Tu video está listo", o.optString("que"))
