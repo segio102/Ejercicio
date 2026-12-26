@@ -102,9 +102,9 @@ class MainActivity : Activity() {
             btnEscucha.postDelayed({ pintarEstado() }, 400)
         }
         pedirPermisos()
+        Rapidos.principal(this)
         Hogar.principal(this)
         Canva.principal(this)
-        Rapidos.principal(this)
         if (Ajustes.esPrueba) letreroPrueba()
     }
 

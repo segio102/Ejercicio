@@ -281,7 +281,7 @@ class ManualActivity : Activity() {
     private fun pedir() {
         txt("Escríbelo en el chat o díselo. Si no están platicando, primero di \"${Ajustes.palabraClave}\". Pica Probar para mandarlo al chat.")
         for ((frase, hace) in EJEMPLOS) {
-            txt("\"${frase.replaceFirstChar { it.uppercase() }}\"", 17f, negrita = true)
+            txt("\"${frase.replaceFirst(Regex("\\p{L}"), frase.first { it.isLetter() }.uppercase())}\"", 17f, negrita = true)
             nota(hace.replaceFirstChar { it.uppercase() } + ".")
             boton("Probar") { terminar(frase) }
         }

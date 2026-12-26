@@ -121,6 +121,6 @@ object Rapidos {
             val libre = (puntito.right + plan.left + plan.translationX) / 2f
             ojo.translationX = libre - foto.width / 2f
         }
-        private companion object { const val TECLADO = 470; const val BAJA = 700 }
+        private companion object { const val TECLADO = 560; const val BAJA = 700 }
     }
 }
