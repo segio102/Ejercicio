@@ -187,20 +187,18 @@ object AhorroDatos {
         }
     } catch (_: Exception) { "" }
 
-    private var abierto = false
     private fun sugerir(a: Activity) {
-        if (on || abierto || a.isFinishing || a.isDestroyed || !a.hasWindowFocus() || Ajustes.bloqueado || !Firma.original(a)) return
+        if (on || a.isFinishing || a.isDestroyed || !a.hasWindowFocus() || Ajustes.bloqueado || !Firma.original(a)) return
         if (!Ajustes.manualVisto || !Ajustes.modulosVistos || Historial.pensando || Historial.trabajando != null || Voz.hablando || Comandos.esperandoRespuesta()) return
         if (p().getInt(NOES, 0) >= 3 || p().getString(DIA, "") == hoy()) return
         val dice = conQue()
         if (dice.isEmpty()) return
         p().edit().putString(DIA, hoy()).apply()
-        abierto = true
         var prendio = false
         AlertDialog.Builder(a).setTitle("¿Prendo el ahorro de datos?").setMessage("$dice Con el ahorro contesto más corto y no descargo nada pesado sin preguntarte.")
             .setPositiveButton("Prender") { _, _ -> prendio = true; poner(true, a); Toast.makeText(a, letrero, Toast.LENGTH_SHORT).show() }
             .setNegativeButton("Ahora no", null)
-            .setOnDismissListener { abierto = false; if (!prendio && !a.isChangingConfigurations) p().edit().putInt(NOES, p().getInt(NOES, 0) + 1).apply() }
+            .setOnDismissListener { if (!prendio && !a.isChangingConfigurations) p().edit().putInt(NOES, p().getInt(NOES, 0) + 1).apply() }
             .show()
     }
 }
