@@ -11,10 +11,12 @@ object Estudio {
 
     /** Si llega mal, se queda lo que ya había */
     fun guardar(json: String) {
+        if (json.length > 500) return
         val o = try { JSONObject(json) } catch (_: Exception) { return }
         val fecha = try { LocalDate.parse(o.optString("fecha")).toString() } catch (_: Exception) { return }
         val e = p().edit().putString("fecha", fecha)
-        for (c in CAMPOS) if (o.has(c)) e.putInt(c, o.optInt(c).coerceIn(0, 9999))
+        if (o.opt("hoy") !is Number) return
+        for (c in CAMPOS) if (o.opt(c) is Number) e.putInt(c, o.optInt(c).coerceIn(0, 9999))
         e.apply()
     }
 

@@ -82,7 +82,7 @@ class MainActivity : Activity() {
         abre(R.id.btnEntrenador, EntrenadorActivity::class.java)
         abre(R.id.btnEscuela, EscuelaActivity::class.java)
         findViewById<Button>(R.id.btnManual).setOnClickListener { startActivity(Intent(this, ManualActivity::class.java)) }
-        // Primera vez: "¿Qué quieres instalar?", luego el Manual, y al final el chat
+        // Primera vez: "¿Qué quieres instalar?", luego el tutorial, y al final el chat
         val antes = listOfNotNull(ManualActivity::class.java.takeIf { !Ajustes.manualVisto }, ModulosActivity::class.java.takeIf { !Ajustes.modulosVistos }).map { Intent(this, it) }
         if (!Firma.original(this)) alterado()
         else if (antes.isNotEmpty()) startActivities(antes.toTypedArray())
@@ -102,6 +102,7 @@ class MainActivity : Activity() {
             btnEscucha.postDelayed({ pintarEstado() }, 400)
         }
         pedirPermisos()
+        Rapidos.principal(this)
         Hogar.principal(this)
         Canva.principal(this)
         AhorroDatos.principal(this)
@@ -248,7 +249,7 @@ class MainActivity : Activity() {
         probar(intent)
     }
 
-    /** "Probar" del Manual: manda el comando de ejemplo al chat */
+    /** "Probar" del tutorial: manda el comando de ejemplo al chat */
     private fun probar(i: Intent?) {
         val t = i?.getStringExtra("probar") ?: return
         i.removeExtra("probar")

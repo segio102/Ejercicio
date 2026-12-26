@@ -228,7 +228,7 @@ object Ajustes {
         get() = s("local_pregunta")
         set(v) { p.edit().putString("local_pregunta", v).commit() }
 
-    /** Manual de bienvenida: se muestra hasta que le das "Ya entendí" */
+    /** El tutorial: se abre solo hasta que lo terminas o lo saltas. Quien ya lo vio en otra versión no lo ve otra vez a la fuerza. */
     var manualVisto: Boolean
         get() = p.getBoolean("manual_visto", false)
         set(v) = p.edit().putBoolean("manual_visto", v).apply()

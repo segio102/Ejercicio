@@ -55,10 +55,10 @@ android {
     }
 }
 
-// Modo Escuela viene en el APK: su página se edita en modulos/escuela, y sus lecciones son assets/escuela_1.json y escuela_2.json
+// Modo Escuela viene en el APK: su página se edita en modulos/escuela, y sus lecciones son assets/escuela_1.json, escuela_2.json y escuela_3.json
 tasks.register('revisaEscuela') {
     doLast {
-        for (f in ['../modulos/escuela/index.html', 'src/main/assets/escuela_1.json', 'src/main/assets/escuela_2.json'])
+        for (f in ['../modulos/escuela/index.html', 'src/main/assets/escuela_1.json', 'src/main/assets/escuela_2.json', 'src/main/assets/escuela_3.json'])
             if (!file(f).exists()) throw new GradleException("Falta $f, de Modo Escuela. Las lecciones se hacen con modulos/escuela/arma_lecciones.py")
     }
 }

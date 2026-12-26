@@ -318,14 +318,11 @@ object Canva {
             val ancla = a.findViewById<android.view.View>(a.resources.getIdentifier("cajaFoto", "id", a.packageName)) ?: return
             val caja = ancla.parent as LinearLayout
             val dp = a.resources.displayMetrics.density
-            // La fila tiene lugar para otro botón junto a Canva: a.window.decorView.findViewWithTag("filaExtra")
-            val fila = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; tag = "filaExtra"; setPadding((8 * dp).toInt(), 0, (8 * dp).toInt(), 0) }
-            caja.addView(fila, caja.indexOfChild(ancla) + 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (48 * dp).toInt()))
-            fila.addView(Button(a).apply {
+            caja.addView(Button(a).apply {
                 text = "Canva / Diseños"; isAllCaps = false; textSize = 15f; setTextColor(Color.WHITE); tag = "canva"
                 backgroundTintList = ColorStateList.valueOf(Color.parseColor("#330000"))
                 setOnClickListener { a.startActivity(Intent(a, CanvaActivity::class.java)) }
-            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+            }, caja.indexOfChild(ancla) + 1, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (48 * dp).toInt()).apply { marginStart = (8 * dp).toInt(); marginEnd = (8 * dp).toInt() })
         } catch (_: Exception) { }
     }
 }

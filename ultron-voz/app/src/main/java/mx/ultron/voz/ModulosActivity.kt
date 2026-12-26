@@ -63,7 +63,7 @@ class ModulosActivity : Activity() {
         Fila("fuercitas", "Fuercitas", "Modo Entrenador en 3D y Pulso Final contra JARVIS. Ya instalado funciona sin internet.", peso(Fuercitas), false,
             { if (Fuercitas.bajando) Va.BAJANDO else if (Fuercitas.instalado(this)) Va.LISTO else Va.NADA }, { Fuercitas.pct }, { "Descargando... ${Fuercitas.pct}%" }, { Fuercitas.falla.ifEmpty { Fuercitas.porQueNo(this) } },
             { paquete(Fuercitas, "Fuercitas quedó instalado.") }, { quitar("¿Borrar Fuercitas?", "Se liberan 12 MB. Tu racha y tus puntos se quedan.") { Fuercitas.borrar(this) } }, { Fuercitas.cancelar() }, nuevo = Fuercitas.hayNuevo(this)),
-        Fila("escuela", "Escuela", "Secundaria, 1° y 2°, con las lecciones de todas las materias. Funciona sin internet desde que instalas Ultron. El examen, el refuerzo, los resúmenes y las fotos de tus apuntes son PRO.", INCLUIDA, false,
+        Fila("escuela", "Escuela", "Secundaria: 1°, 2° y 3°, con lecciones y ejercicios. Funciona sin internet desde que instalas Ultron. El examen, el refuerzo, los resúmenes y las fotos de tus apuntes son PRO.", INCLUIDA, false,
             { Va.LISTO }, instalar = {}, quitar = {}, extra = "Abrir" to { startActivity(Intent(this, EscuelaActivity::class.java)) }),
         cerebro(true),
         extra(Extra.VOZ_PRO, "Voz rápida, Gojo y clonar voz", "Contesta más rápido, y escoges entre Ultron, Gojo o tu propia voz."),

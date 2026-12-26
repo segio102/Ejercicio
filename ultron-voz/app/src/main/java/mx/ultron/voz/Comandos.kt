@@ -298,6 +298,14 @@ object Comandos {
         if (c.matches(ENTRENADOR) && !Fuercitas.instalado(ctx)) { usuario(); responder(EntrenadorActivity.FALTA); Modulos.abrir(ctx); return true }
         if (c.matches(ENTRENADOR)) { usuario(); responder("Modo Entrenador."); Sistema.abrir(ctx, Intent(ctx, EntrenadorActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Entrenador", avisar = false); return true }
 
+        // ----- "explícame un tema", "hazme un examen", "repásame lo que fallé", "seguir estudiando" -----
+        Rapidos.comando(c)?.let {
+            usuario()
+            responder(it.dice)
+            Sistema.abrir(ctx, Rapidos.intento(ctx, it.ir).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Modo Escuela", avisar = false)
+            return true
+        }
+
         // ----- "modo escuela", "abre escuela" -----
         if (c.matches(ESCUELA)) {
             usuario()
