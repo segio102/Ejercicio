@@ -33,6 +33,9 @@ class EnviarService : AccessibilityService() {
     private val h = Handler(Looper.getMainLooper())
     private var pedido: Pedido? = null
 
+    /** Está mandando un WhatsApp o escribiendo en Instagram */
+    val enviando get() = pedido != null || escritoIg != null
+
     private class Pedido(val nombre: String, val mensaje: String, val limite: Long)
 
     override fun onServiceConnected() { instancia = this; Ajustes.init(this) }

@@ -121,7 +121,8 @@ object Comandos {
 
     // Un "sí" tiene que ser la frase completa: "va, mejor luego", "ok, espérate" o "abre YouTube" no mandan nada
     private const val SI_ES = "(?:si+|sip|simon|claro(?: que si)?|por supuesto|dale|va(?: que va)?|vale|sale|andale|orale|ok|okey|okay|oki|arre|jalo|correcto|exacto|asi es|esta bien|de acuerdo|adelante|perfecto|hazlo|hazle|(?:si )?(?:lo )?quiero)"
-    private const val SI_RELLENO = "(?:oye|ultron|pues|ya|ahora|mejor|bueno|por favor|porfa|porfavor|gracias|jefe|compa|de una vez|asi)"
+    /** "mejor" solo antes: "mejor sí" es sí, pero "ok, mejor…" es que ya cambiaste de idea */
+    private const val SI_RELLENO = "(?:oye|ultron|pues|ya|ahora|bueno|por favor|porfa|porfavor|gracias|jefe|compa|de una vez|asi)"
     /** "mándalo", "bórrala"… solo cuentan si es lo que se preguntó: "bórralo" no contesta "¿Lo envío?" */
     private val SI_HAZLO = listOf("envio" to "manda|envia", "llamo" to "llama|marca", "abro|abra" to "abre", "borro" to "borra|elimina|quita", "reemplazo" to "reemplaza|cambia",
         "programo" to "programa|pon", "sigo" to "sigue|descarga|baja", "desactivo" to "desactiva|apaga|quita")
@@ -129,7 +130,7 @@ object Comandos {
         val q = normalizar(pregunta)
         val hazlo = SI_HAZLO.filter { (en, _) -> Regex("\\b(?:$en)\\b").containsMatchIn(q) }.joinToString("|") { it.second }
         val si = if (hazlo.isEmpty()) SI_ES else "(?:$SI_ES|(?:$hazlo)r?(?:me|le|se)?(?:l[oae]s?)?(?: (?:el mensaje|el whatsapp|whatsapp|el telefono|la nota|mis notas|todas|la escucha))?|abrir(?:lo)? whatsapp)"
-        return c.matches(Regex("(?:$SI_RELLENO )*$si(?: (?:$si|$SI_RELLENO))*"))
+        return c.matches(Regex("(?:(?:$SI_RELLENO|mejor) )*$si(?: (?:$si|$SI_RELLENO))*"))
     }
     /** Con una de estas, aunque empiece con "va" o "ok", todavía no quieres */
     private val ALTO = setOf("no", "nel", "nop", "nah", "nunca", "nada", "cancela", "cancelar", "cancelalo", "cancelala", "cancelado", "olvidalo", "olvidala", "dejalo", "dejala", "deja", "dejame", "detente", "alto",
@@ -244,6 +245,7 @@ object Comandos {
         val t = texto.trim()
         if (t.isEmpty()) return
         val c = normalizar(t)
+        VigiaService.uso()
         esperandoComando = false
         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
         if (Ajustes.bloqueado) { AntiRobo.mostrarBloqueo(ctx); responder("Celular bloqueado. Ingresa tu PIN."); return }
@@ -279,8 +281,8 @@ object Comandos {
             }
             return
         }
-        // "Sí, desactívala" cuando ya se había acabado el tiempo de esa pregunta
-        if (Historial.todos().lastOrNull()?.texto == SIGUE && esSi(c, BATERIA) && (SystemClock.elapsedRealtime() - bateriaA < 10 * 60_000L || Regex("\\b(?:desactiv|apag|quit)").containsMatchIn(c))) { Historial.agregar("user", t, local = true); apagarEscucha(ctx); return }
+        // "Sí, desactívala" cuando ya se había acabado el tiempo de esa pregunta. Un "ok" o "perfecto" tarde no la apaga: puede ser por otra cosa.
+        if (Historial.todos().lastOrNull()?.texto == SIGUE && esSi(c, BATERIA) && (SystemClock.elapsedRealtime() - bateriaA < 10 * 60_000L && Regex("\\b(?:si+|sip|simon)\\b").containsMatchIn(c) || Regex("\\b(?:desactiv|apag|quit)").containsMatchIn(c))) { Historial.agregar("user", t, local = true); apagarEscucha(ctx); return }
         // ¿Contestando el cuestionario? (A, B o C)
         if (Cuestionario.activo) {
             val op = Cuestionario.opcionDicha(c)
@@ -661,7 +663,7 @@ object Comandos {
         return true
     }
 
-    private fun pantallaInicio(ctx: Context) = ctx.packageManager.resolveActivity(
+    internal fun pantallaInicio(ctx: Context) = ctx.packageManager.resolveActivity(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 
     /** El servicio listo; si falta permiso pide "Dame permiso para ver tu pantalla" y deja la notificación para dárselo */

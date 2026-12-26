@@ -8,6 +8,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -108,7 +109,7 @@ object Vigia {
     } catch (_: Exception) { false }
     fun ajustesTermux() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$TERMUX"))
 
-    // ================= Prueba ahora: abre Termux, lee, y regresa a decir qué ve. No escribe nada. =================
+    // ================= Prueba ahora: abre Termux, lee, toca la terminal para ver si hay teclado, y regresa a decirlo. No escribe nada. =================
     fun loQueVe(texto: String?): String {
         if (texto == null) return "No vi Termux al frente."
         val v = Vigilante.ver(texto)
@@ -122,10 +123,23 @@ object Vigia {
             Vigilante.Ve.PERMISO, Vigilante.Ve.MENU_LIMITE -> "Veo a Claude pidiendo que escojas algo. Ahí nunca contesto por ti."
             Vigilante.Ve.CLAVE -> "Veo que pide una contraseña. Ahí nunca escribo."
             Vigilante.Ve.SHELL -> "Veo la terminal, pero Claude no está abierto. Ahí nunca escribo."
+            Vigilante.Ve.MATADA -> "Android cerró la sesión de Termux (signal 9) y Claude se cerró con ella. Prende Claude otra vez. Para que no se repita: $PROCESOS"
             Vigilante.Ve.OTRA -> "Leo Termux, pero no reconozco el cuadro de Claude. Así no escribiría."
         } + l
     }
-    const val LEE_VACIO = "Termux no me deja leer. Cierra y vuelve a abrir Termux (en su notificación, Exit) con la Accesibilidad de Ultron ya activada."
+    /** Termux decide si se deja leer al crear su pantalla. Atrás la cierra y al abrirlo se crea otra; Claude sigue vivo en su servicio. */
+    const val LEE_VACIO = "Termux no me deja leer. Con la Accesibilidad de Ultron activada, sal de Termux con Atrás hasta que se cierre y ábrelo otra vez: Claude sigue vivo. Si no se arregla, lo último es Exit en la notificación de Termux, pero eso sí cierra a Claude."
+    const val PROCESOS = "en Ajustes del celular entra a Opciones de desarrollador y prende «Inhabilitar restricciones de procesos secundarios»."
+
+    /** Ya se tocó la terminal: ¿hay por dónde escribir? No escribe nada. */
+    fun puedeEscribir(s: UltronAccessibilityService): String = when {
+        !s.enTermux() -> "No puedo escribir: Termux ya no está al frente."
+        Build.VERSION.SDK_INT >= 33 && VigiaService.Teclado.listo(s) -> "Sí puedo escribir."
+        Build.VERSION.SDK_INT >= 30 && s.campoTermux() != null -> "Sí puedo escribir, con la barra de texto de Termux."
+        Build.VERSION.SDK_INT >= 33 -> "No puedo escribir: Termux no me dio el teclado. Apaga y prende la Accesibilidad de Ultron y prueba otra vez."
+        Build.VERSION.SDK_INT >= 30 -> "No puedo escribir: en Termux desliza la fila de teclas (ESC, CTRL) a la izquierda, para que salga su barra de texto."
+        else -> "No puedo escribir: esta skill necesita Android 11 o más nuevo."
+    }
 
     fun prueba(a: Activity) {
         val c = a.applicationContext
@@ -134,14 +148,23 @@ object Vigia {
         if (falta != null) { Toast.makeText(a, falta, Toast.LENGTH_LONG).show(); return }
         if (!abrirTermux(a)) { Toast.makeText(a, "No pude abrir Termux. Ábrelo tú y regresa.", Toast.LENGTH_LONG).show(); return }
         val h = Handler(Looper.getMainLooper())
-        fun lee(veces: Int) {
-            val t = s!!.leerTermux()
-            if (t.isNullOrBlank() && veces < 3) { h.postDelayed({ lee(veces + 1) }, 1500); return }
-            val r = "Prueba de las ${hora(System.currentTimeMillis())}: " + loQueVe(t)
+        fun listo(que: String) {
+            if (!Ajustes.vigilar) s!!.manosTermux(false)
+            val r = "Prueba de las ${hora(System.currentTimeMillis())}: $que"
             p(c).edit().putString("prueba", r).commit()
             Toast.makeText(c, r, Toast.LENGTH_LONG).show()
             try { c.startActivity(Intent(c, AjustesActivity::class.java).putExtra("ir", "vigilar").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) } catch (_: Exception) { }
         }
+        fun lee(veces: Int) {
+            val t = s!!.leerTermux()
+            if (t.isNullOrBlank() && veces < 3) { h.postDelayed({ lee(veces + 1) }, 1500); return }
+            if (t.isNullOrBlank()) return listo("No puedo escribir. " + loQueVe(t))
+            // Un menú o una contraseña no se tocan
+            val v = Vigilante.ver(t)
+            if (v.ve != Vigilante.Ve.PERMISO && v.ve != Vigilante.Ve.MENU_LIMITE && v.ve != Vigilante.Ve.CLAVE) s.tocarTermux(v.altura)
+            h.postDelayed({ listo(puedeEscribir(s) + " " + loQueVe(t)) }, 1800)
+        }
+        s!!.manosTermux(true)
         h.postDelayed({ lee(0) }, 3000)
     }
     fun ultimaPrueba(c: Context) = p(c).getString("prueba", "") ?: ""
