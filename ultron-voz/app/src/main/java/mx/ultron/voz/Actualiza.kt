@@ -71,7 +71,9 @@ object Actualiza {
     /** Al abrir ULTRON, una vez al día y sin estorbar */
     fun alAbrir(a: Activity) {
         if (Ajustes.esPrueba || !Ajustes.modulosVistos || !Ajustes.manualVisto || Ajustes.bloqueado || System.currentTimeMillis() - Ajustes.revisado < DIA || !hayInternet(a) || dePlay(a)) return
-        buscar(a) { _, n -> if (n != null && !a.isFinishing && !a.isDestroyed && Sistema.appVisible) preguntar(a, n) }
+        // Si están platicando, el aviso espera a que terminen
+        fun sale(n: Nueva) { if (!a.isFinishing && !a.isDestroyed && Sistema.appVisible) { if (Platica.activa) Skills.main.postDelayed({ sale(n) }, 3000) else preguntar(a, n) } }
+        buscar(a) { _, n -> if (n != null) sale(n) }
     }
 
     /** Lo abre tu navegador */

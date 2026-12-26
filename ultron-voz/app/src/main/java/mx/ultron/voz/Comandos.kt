@@ -113,10 +113,30 @@ object Comandos {
     private var limiteElegir = Long.MAX_VALUE
     private var preguntaActual = ""
     private var siNoActual = ""
-    private val SI = Regex("^(si|claro|dale|va|sale|simon|andale|orale|ok|okey|okay|correcto|exacto|mandalo|mandaselo|enviar|envialo|enviaselo|hazlo|llamale|abrelo|abre|por favor)\\b.*")
+    /** Cada pregunta trae el suyo: el reloj de una que ya contestaste no cierra la siguiente */
+    private var turnoPregunta = 0
     private val NO = Regex("^(no|nel|nop|cancela|cancelalo|cancelado|cancelar|olvidalo|dejalo|mejor no|para|detente|ya no)$|^(no|cancela|cancelalo|cancelado|olvidalo|dejalo) (lo |la |le )?(mandes|envies|hagas|abras|llames|gracias|nada|ya|mejor)\\b.*")
     /** "a Sergio", "no, a Sergio", "no, para Sergio", "mejor a Sergio", "es para Sergio", "Sergio" */
-    private val OTRO_NOMBRE = Regex("^(no\\s+)?(mejor\\s+|es\\s+|era\\s+|no es a\\s+)?(a|para|al|con)?\\s*(.+)$")
+    private val OTRO_NOMBRE = Regex("^(no\\s+)?(mejor\\s+|es\\s+|era\\s+|no es a\\s+)?(?:(a|para|al|con)\\s+)?(.+)$")
+
+    // Un "sí" tiene que ser la frase completa: "va, mejor luego", "ok, espérate" o "abre YouTube" no mandan nada
+    private const val SI_ES = "(?:si+|sip|simon|claro(?: que si)?|por supuesto|dale|va(?: que va)?|vale|sale|andale|orale|ok|okey|okay|oki|arre|jalo|correcto|exacto|asi es|esta bien|de acuerdo|adelante|perfecto|hazlo|hazle|(?:si )?(?:lo )?quiero)"
+    private const val SI_RELLENO = "(?:oye|ultron|pues|ya|ahora|mejor|bueno|por favor|porfa|porfavor|gracias|jefe|compa|de una vez|asi)"
+    /** "mándalo", "bórrala"… solo cuentan si es lo que se preguntó: "bórralo" no contesta "¿Lo envío?" */
+    private val SI_HAZLO = listOf("envio" to "manda|envia", "llamo" to "llama|marca", "abro|abra" to "abre", "borro" to "borra|elimina|quita", "reemplazo" to "reemplaza|cambia",
+        "programo" to "programa|pon", "sigo" to "sigue|descarga|baja", "desactivo" to "desactiva|apaga|quita")
+    private fun esSi(c: String, pregunta: String = preguntaActual): Boolean {
+        val q = normalizar(pregunta)
+        val hazlo = SI_HAZLO.filter { (en, _) -> Regex("\\b(?:$en)\\b").containsMatchIn(q) }.joinToString("|") { it.second }
+        val si = if (hazlo.isEmpty()) SI_ES else "(?:$SI_ES|(?:$hazlo)r?(?:me|le|se)?(?:l[oae]s?)?(?: (?:el mensaje|el whatsapp|whatsapp|el telefono|la nota|mis notas|todas|la escucha))?|abrir(?:lo)? whatsapp)"
+        return c.matches(Regex("(?:$SI_RELLENO )*$si(?: (?:$si|$SI_RELLENO))*"))
+    }
+    /** Con una de estas, aunque empiece con "va" o "ok", todavía no quieres */
+    private val ALTO = setOf("no", "nel", "nop", "nah", "nunca", "nada", "cancela", "cancelar", "cancelalo", "cancelala", "cancelado", "olvidalo", "olvidala", "dejalo", "dejala", "deja", "dejame", "detente", "alto",
+        "espera", "esperate", "esperame", "esperar", "aguanta", "aguantame", "aguantate", "mejor", "luego", "despues", "rato", "tarde", "todavia", "aun", "manana", "ahorita", "ver", "dia")
+    private fun esNo(c: String): Boolean { val p = c.split(" "); return c.matches(NO) || p[0] == "no" || p.size <= 7 && p.any { it in ALTO } }
+    /** En "¿A qué hora?" o "¿Qué lugar?" sí vale "mañana" o "más tarde" */
+    private val ESPERATE = Regex("(?:(?:no|ok|va|mejor|si) )*(?:espera|esperate|esperame|aguanta|aguantame|luego|mejor luego|al rato)")
 
     fun esperandoRespuesta(): Boolean {
         val ahora = SystemClock.elapsedRealtime()
@@ -160,12 +180,15 @@ object Comandos {
         preguntaActual = pregunta
         siNoActual = siNo
         limiteConfirmar = Long.MAX_VALUE
-        responder(pregunta) {
-            if (confirmar !== accion) return@responder
-            val ms = if (Platica.activa) 10_000L else 5000L      // en la plática, el micrófono apenas se va a abrir
+        val turno = ++turnoPregunta
+        val viva = { turno == turnoPregunta && confirmar === accion }
+        fun corre(ms: Long) {
+            if (!viva() || limiteConfirmar != Long.MAX_VALUE) return
             limiteConfirmar = SystemClock.elapsedRealtime() + ms
-            vencer(ms, 0) { if (confirmar === accion) { confirmar = null; corregir = null; responder(siNo) } }
+            vencer(ms, 0) { if (viva()) { confirmar = null; corregir = null; responder(siNo) } }
         }
+        responder(pregunta) { corre(if (Platica.activa) CORTADA_MS else 5000L) }      // en la plática, el micrófono apenas se va a abrir
+        siLaCallan({ viva() && limiteConfirmar == Long.MAX_VALUE }) { corre(CORTADA_MS) }
     }
 
     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
@@ -173,13 +196,31 @@ object Comandos {
         esperandoComando = false
         confirmar = null; corregir = null
         elegirResp = alContestar
+        preguntaActual = pregunta
         limiteElegir = Long.MAX_VALUE
-        responder(pregunta) {
-            if (elegirResp !== alContestar) return@responder
-            val ms = if (Platica.activa) 10_000L else 6000L
+        val turno = ++turnoPregunta
+        val viva = { turno == turnoPregunta && elegirResp === alContestar }
+        fun corre(ms: Long) {
+            if (!viva() || limiteElegir != Long.MAX_VALUE) return
             limiteElegir = SystemClock.elapsedRealtime() + ms
-            vencer(ms, 0) { if (elegirResp === alContestar) { elegirResp = null; responder(siNo) } }
+            vencer(ms, 0) { if (viva()) { elegirResp = null; responder(siNo) } }
         }
+        responder(pregunta) { corre(if (Platica.activa) CORTADA_MS else 6000L) }
+        siLaCallan({ viva() && limiteElegir == Long.MAX_VALUE }) { corre(CORTADA_MS) }
+    }
+
+    /** Callaste a ULTRON a media pregunta (o abriste la plática, o habló de otra cosa): la voz ya no avisa que acabó, y la pregunta no se queda viva para siempre */
+    private fun siLaCallan(sinReloj: () -> Boolean, vuelta: Int = 0, corre: () -> Unit) {
+        h.postDelayed({ if (sinReloj()) { if (!Voz.hablando || vuelta > 180) corre() else siLaCallan(sinReloj, vuelta + 1, corre) } }, 500)
+    }
+    private const val CORTADA_MS = 10_000L
+
+    /** Contestaste esa pregunta con su botón. true = seguía viva y ya no espera nada; las demás no se tocan. */
+    fun yaContesto(accion: () -> Unit): Boolean {
+        if (confirmar !== accion) return false
+        confirmar = null; corregir = null
+        Voz.parar()
+        return true
     }
 
     /** Al vencer el tiempo: si estás hablando justo en ese momento, espera un poco más (una vez) */
@@ -210,13 +251,16 @@ object Comandos {
         if (!Plan.revisar(c, t) { atender(ctx, c, t) }) atender(ctx, c, t)
     }
 
+    private const val NO_ENTENDI = "No entendí la respuesta. "
+    private const val DI = " Di sí o no."
+
     private fun atender(ctx: Context, c: String, t: String) {
         // ¿Contestando "¿Cuál?"?
         val cual = elegirResp
         if (cual != null) {
             elegirResp = null
             Historial.agregar("user", t, local = true)
-            if (c.matches(NO)) responder("Cancelado.") else cual(c, t)
+            if (c.matches(NO) || c.matches(ESPERATE)) responder("Cancelado.") else cual(c, t)
             return
         }
         // ¿Contestando "sí" o "no"?
@@ -229,12 +273,14 @@ object Comandos {
             val nuevo = if (corr != null) nombreCorregido(c) else null
             when {
                 nuevo != null -> corr!!(nuevo)               // "a Sergio": cambia el destinatario y vuelve a preguntar
-                c.matches(NO) -> responder("Cancelado.")
-                c.matches(SI) -> pendiente()
-                else -> preguntar("No entendí la respuesta. $preguntaActual Di sí o no.", siNoActual, corr, pendiente)
+                esSi(c) -> pendiente()
+                esNo(c) -> responder("Cancelado.")
+                else -> preguntar("$NO_ENTENDI${preguntaActual.removePrefix(NO_ENTENDI).removeSuffix(DI)}$DI", siNoActual, corr, pendiente)
             }
             return
         }
+        // "Sí, desactívala" cuando ya se había acabado el tiempo de esa pregunta
+        if (Historial.todos().lastOrNull()?.texto == SIGUE && esSi(c, BATERIA) && (SystemClock.elapsedRealtime() - bateriaA < 10 * 60_000L || Regex("\\b(?:desactiv|apag|quit)").containsMatchIn(c))) { Historial.agregar("user", t, local = true); apagarEscucha(ctx); return }
         // ¿Contestando el cuestionario? (A, B o C)
         if (Cuestionario.activo) {
             val op = Cuestionario.opcionDicha(c)
@@ -263,12 +309,12 @@ object Comandos {
     /** Respuesta de un comando: burbuja en el chat + voz */
     /** ¿Contestaste otro nombre en vez de sí/no? Devuelve el nombre nuevo o null. */
     private fun nombreCorregido(c: String): String? {
-        if (c.matches(SI) || c.matches(NO)) return null
-        val m = OTRO_NOMBRE.find(c) ?: return null
+        if (esSi(c) || c.matches(NO)) return null
+        val m = OTRO_NOMBRE.find(c.replace(Regex("^si (?=(?:a|para|al) )"), "")) ?: return null
         val nombre = m.groupValues[4].trim()
-        val conMarca = m.groupValues[3].isNotEmpty() || m.groupValues[1].isNotEmpty() || m.groupValues[2].isNotEmpty()
-        if (nombre.isEmpty() || nombre.split(" ").size > 3) return null
-        // Sin "a"/"para"/"no": solo si de verdad es un nombre que conozco
+        val conMarca = m.groupValues[3].isNotEmpty()
+        if (nombre.isEmpty() || nombre.split(" ").let { p -> p.size > 3 || p.any { it in ALTO } }) return null      // "mejor luego" no es un nombre
+        // Sin "a"/"para": solo si de verdad es un nombre que conozco
         if (!conMarca && Contactos.buscar(nombre).isEmpty() && NotisService.instancia?.chatDe(nombre) == null) return null
         return nombre
     }
@@ -330,6 +376,7 @@ object Comandos {
         if (Skills.comando(ctx, original)) return true
 
         // ----- Dormir / despertar -----
+        if (c.matches(APAGA_ESCUCHA)) { usuario(); apagarEscucha(ctx); return true }
         if (c.matches(Regex("^(duermete|apagate|apaga te|deja de escuchar|desactivate)\\b.*"))) {
             usuario(); Ajustes.escuchaActiva = false
             EscuchaService.instancia?.actualizarEscucha()
@@ -842,7 +889,7 @@ object Comandos {
             val otra = FechaVoz.entender(o).inicio()
             when {
                 otra != null -> poner(otra)
-                c.matches(SI) -> poner(hora)
+                esSi(c) -> poner(hora)
                 else -> responder("Aviso no programado.")
             }
         }
@@ -1168,11 +1215,18 @@ object Comandos {
 
     /** EscuchaService: batería baja. Pregunta y SOLO apaga la escucha si dices "sí". */
     fun preguntarBateria(ctx: Context, pct: Int) {
-        preguntar("Te queda $pct% de batería, ¿desactivo la escucha para ahorrar energía? Di sí o no.", "La escucha sigue activa.") {
-            Ajustes.segundoPlano = false
-            EscuchaService.detener(ctx)
-            responder("Escucha desactivada. Las alarmas y el Anti-Robo siguen.")
-        }
+        bateriaA = SystemClock.elapsedRealtime()
+        preguntar("Te queda $pct% de batería, $BATERIA$DI", SIGUE) { apagarEscucha(ctx) }
+    }
+    private var bateriaA = -600_000L
+    private const val BATERIA = "¿desactivo la escucha para ahorrar energía?"
+    private const val SIGUE = "La escucha sigue activa."
+    /** "desactiva la escucha", "apaga la escucha" */
+    private val APAGA_ESCUCHA = Regex("(?:(?:oye|ultron|por favor|si|ya) )*(?:desactiva|desactivar|apaga|apagar|quita|quitar) (?:la |tu |el modo )?escucha(?: (?:por favor|permanente|ultron))*")
+    private fun apagarEscucha(ctx: Context) {
+        Ajustes.segundoPlano = false
+        EscuchaService.detener(ctx)
+        responder("Escucha desactivada. Las alarmas y el Anti-Robo siguen.")
     }
 
     private fun faltaNotis() = responder("Activa Leer notificaciones en Ajustes para leer tus mensajes.")

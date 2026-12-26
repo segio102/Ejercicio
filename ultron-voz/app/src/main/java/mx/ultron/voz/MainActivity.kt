@@ -6,16 +6,11 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -40,7 +35,6 @@ class MainActivity : Activity() {
     private var grabando = false
     private val alCambiar: () -> Unit = { pintar() }
     private lateinit var ojo: AvatarView
-    private lateinit var puntito: TextView
     private lateinit var btnCerebro: Button
     private var pensando: TextView? = null
     private val media by lazy { ChatMedia(this) }
@@ -58,7 +52,6 @@ class MainActivity : Activity() {
         btnEscucha = findViewById(R.id.btnEscucha)
         aviso = findViewById(R.id.aviso)
         ojo = findViewById(R.id.ojo)
-        puntito = findViewById(R.id.puntitoCerebro)
         btnCerebro = findViewById(R.id.btnCerebro)
         // Cada botón es un comando del plan GRATIS. PRO no cuenta.
         fun abre(b: Int, c: Class<*>) = findViewById<Button>(b).setOnClickListener { if (Plan.comando()) startActivity(Intent(this, c)) else Comandos.responder(Plan.SIN_COMANDOS) }
@@ -104,7 +97,6 @@ class MainActivity : Activity() {
         pedirPermisos()
         Rapidos.principal(this)
         Hogar.principal(this)
-        Canva.principal(this)
         AhorroDatos.principal(this)
         if (Ajustes.esPrueba) letreroPrueba()
     }
@@ -159,7 +151,6 @@ class MainActivity : Activity() {
         Negocio.asegurar(this)
         Saludo.alAbrir(Historial.todos().size)
         pintar()
-        try { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(red) } catch (_: Exception) { }
         // Prende el modo segundo plano (si no lo apagaste tú)
         if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
         pintarEstado()
@@ -172,13 +163,15 @@ class MainActivity : Activity() {
         BajaCerebro.retomar(this)
         CerebroLocal.alEscribir = { pintarParcial() }
         Hogar.alAbrir(this)
-        entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) Plan.alAbrir(this) }, 900)
+        sinPlatica(900) { Plan.alAbrir(this) }
         entrada.postDelayed(anuncioR, 4000)
-        entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) Actualiza.alAbrir(this) }, 2500)
+        sinPlatica(2500) { Actualiza.alAbrir(this) }
     }
+    /** Nada de esto corta la plática: si están platicando, sale cuando terminen */
+    private fun sinPlatica(ms: Long, hacer: () -> Unit) { entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) { if (Platica.activa) sinPlatica(3000, hacer) else hacer() } }, ms) }
 
     /** GRATIS: 1 anuncio cada 5 preguntas, cuando ya acabó de contestar */
-    private val anuncioR = object : Runnable { override fun run() { if (Plan.pro) return; Plan.tocaAnuncio(this@MainActivity); if (Sistema.appVisible) entrada.postDelayed(this, 3000) } }
+    private val anuncioR = object : Runnable { override fun run() { if (Plan.pro) return; if (!Platica.activa) Plan.tocaAnuncio(this@MainActivity); if (Sistema.appVisible) entrada.postDelayed(this, 3000) } }
 
     /** El botón CEREBRO dice cómo va su descarga */
     private val cerebroR = Runnable { pintarCerebro() }
@@ -201,20 +194,6 @@ class MainActivity : Activity() {
         scroll.post { scroll.scrollTo(0, mensajes.height) }
     }
 
-    /** Arriba del chat: "● NVIDIA", "● GROQ"… el que está trabajando. Cambia solo, sin escribir nada en el chat. */
-    private fun pintarPuntito() {
-        val (texto, color) = Nvidia.letrero(this)
-        if (puntito.tag == texto) return
-        puntito.tag = texto
-        puntito.text = SpannableString("●  $texto").apply { setSpan(ForegroundColorSpan(Color.parseColor(color)), 0, 1, 0) }
-    }
-
-    /** Se fue o regresó el internet: cambia el puntito */
-    private val red = object : ConnectivityManager.NetworkCallback() {
-        override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) { runOnUiThread { if (Sistema.appVisible) pintarPuntito() } }
-        override fun onLost(n: Network) { runOnUiThread { if (Sistema.appVisible) pintarPuntito() } }
-    }
-
     override fun onPause() {
         Sistema.appVisible = false
         Platica.alSalir()
@@ -224,7 +203,6 @@ class MainActivity : Activity() {
         entrada.removeCallbacks(anuncioR)
         if (Entrega.pantalla === this) Entrega.pantalla = null
         media.diseno.pausar()
-        try { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(red) } catch (_: Exception) { }
         Historial.quitarOyente(alCambiar)
         super.onPause()
     }
@@ -273,7 +251,6 @@ class MainActivity : Activity() {
     // ================= Burbujas =================
     private fun pista() = if (SkillDiseno.modo) "¿Qué diseño necesitas?" else "Escribe a ULTRON…"
     private fun pintar() {
-        pintarPuntito()
         pintarCerebro()
         findViewById<Button>(R.id.btnPlan).text = Plan.nombre
         findViewById<Button>(R.id.btnNegocio).apply {
@@ -293,7 +270,7 @@ class MainActivity : Activity() {
             if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m, m === diseno)); continue }
             if (m.rol == "user") pedido = m.texto
             mensaje(m, pedido)
-            Fallas.botones(this, m)?.let { mensajes.addView(it) }
+            (Fallas.botones(this, m) ?: AhorroDatos.boton(this, m))?.let { mensajes.addView(it) }
             if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
             if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
