@@ -282,6 +282,7 @@ class MainActivity : Activity() {
             if (m.media.isNotEmpty()) { mensajes.addView(media.tarjeta(m, m === diseno)); continue }
             if (m.rol == "user") pedido = m.texto
             mensaje(m, pedido)
+            Fallas.botones(this, m)?.let { mensajes.addView(it) }
             if (m.rol == "evento" && !Ajustes.bloqueado) botonesEvento(m)
             // 📩 WhatsApp: botón para que te lo lea con Fish (solo si tú lo picas)
             if (m.rol == "whats" && m.leer.isNotEmpty() && !Ajustes.bloqueado) mensajes.addView(Button(this).apply {
@@ -309,7 +310,7 @@ class MainActivity : Activity() {
         b("Ver en Calendario") { Calendario.abrirEn(this, m.eventoInicio) }
         b("Borrar") {   // sin preguntar: solo llamadas y WhatsApp piden "sí"
             if (Calendario.borrarEvento(m.eventoId)) { Historial.quitarEvento(m.eventoId); Toast.makeText(this, "Borrado", Toast.LENGTH_SHORT).show() }
-            else Toast.makeText(this, "No se pudo eliminar", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "No se pudo eliminar. Bórralo en tu Calendario.", Toast.LENGTH_SHORT).show()
         }
         mensajes.addView(fila)
     }

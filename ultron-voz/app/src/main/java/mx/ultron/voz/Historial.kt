@@ -45,10 +45,13 @@ object Historial {
             val i = lista.indexOfLast { it.rol == "user" && it.local && normalizar(it.texto) == normalizar(t) }
             if (i < 0) break
             lista.removeAt(i)
-            if (lista.getOrNull(i)?.let { it.rol == "assistant" && it.texto.startsWith("Sin internet, en pausa.") } == true) lista.removeAt(i)
+            if (lista.getOrNull(i)?.let { it.rol == "assistant" && (it.texto.startsWith(Fallas.SIN_INTERNET) || it.texto.startsWith("Sin internet, en pausa.")) } == true) lista.removeAt(i)
         }
         guardar(); avisar()
     }
+
+    /** Se vuelve a intentar: la pregunta y su falla se quitan, porque vuelve a salir */
+    fun quitarDos(a: Mensaje, b: Mensaje) { cargar(); lista.removeAll { it === a || it === b }; guardar(); avisar() }
 
     fun borrar() { GroqTurbo.olvidarPlatica(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
 

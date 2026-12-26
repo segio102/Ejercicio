@@ -148,7 +148,7 @@ class ChatMedia(private val a: Activity) {
         val c = a.applicationContext
         Skills.hilo.execute {
             val bien = Galeria.guardar(c, f, video)
-            Skills.main.post { Toast.makeText(c, if (!bien) "No se pudo guardar" else if (video) "Está en tu Galería, en ULTRON > Videos" else "Está en tu Galería, en ULTRON", Toast.LENGTH_LONG).show() }
+            Skills.main.post { Toast.makeText(c, if (!bien) Fallas.NO_GUARDO else if (video) "Está en tu Galería, en ULTRON > Videos" else "Está en tu Galería, en ULTRON", Toast.LENGTH_LONG).show() }
         }
     }
 

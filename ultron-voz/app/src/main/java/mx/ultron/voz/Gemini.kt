@@ -47,11 +47,11 @@ object Gemini {
         // Con datos lentos, las fotos tardan en subir: un segundo más por cada 50 KB
         val normal = if (maximo > 6000) 90_000 else 40_000
         val espera = if (fotos.isEmpty()) normal else minOf(normal + pesan / 50, 120_000L).toInt()
-        var dicho = "Gemini no respondió correctamente"
+        var dicho = "la respuesta de Gemini llegó vacía"
         for (m in MODELOS) {
             if (!sigue()) throw NoPudo("lo cancelaste")
             val r = try { Red.postRapido("$DIRECCION$m:generateContent", mapOf("x-goog-api-key" to k), cuerpo, espera, corte) }
-                catch (e: Exception) { Log.w("ULTRON", "Gemini sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Gemini") }      // sin el mensaje: podría traer la key
+                catch (e: Exception) { Log.w("ULTRON", "Gemini sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no me pude conectar con Gemini") }      // sin el mensaje: podría traer la key
             if (r.codigo in 200..299) {
                 val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { JSONObject() }
                 val c = o.optJSONArray("candidates")?.optJSONObject(0)
@@ -59,12 +59,12 @@ object Gemini {
                 val t = (0 until (p?.length() ?: 0)).mapNotNull { p!!.optJSONObject(it) }.filter { !it.optBoolean("thought") }.joinToString("") { it.optString("text") }.trim()
                 if (t.isNotEmpty()) return Dicho(t, false, c?.optString("finishReason") == "MAX_TOKENS")
                 if (o.optJSONObject("promptFeedback")?.has("blockReason") == true || c?.optString("finishReason") in listOf("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII")) return Dicho("", true)
-                Log.w("ULTRON", "Gemini $m contestó vacío")
+                dicho = "la respuesta de Gemini llegó vacía"; Log.w("ULTRON", "Gemini $m contestó vacío")
                 continue
             }
             Log.w("ULTRON", "Gemini $m error ${r.codigo}")
-            if (r.codigo in listOf(400, 401, 403) && ("API_KEY" in r.cuerpo || "API key" in r.cuerpo || r.codigo != 400)) throw NoPudo("la key de Gemini no es válida")
-            dicho = if (r.codigo == 429) "la cuota de Gemini se agotó por ahora" else "Gemini no respondió correctamente"
+            if (r.codigo in listOf(400, 401, 403) && ("API_KEY" in r.cuerpo || "API key" in r.cuerpo || r.codigo != 400)) throw NoPudo(Fallas.mala("Gemini", r.codigo))
+            dicho = if (r.codigo == 429) "llegaste al límite de Gemini por ahora (error 429)" else "Gemini está fallando (error ${r.codigo})"
         }
         throw NoPudo(dicho)
     }

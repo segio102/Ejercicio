@@ -160,7 +160,7 @@ object Entrega {
         val n = Archivos.nombreEn(t) ?: comoSeLlama(u)
         fun ya() = Skills.hilo.execute {
             val r = Archivos.guardar(c, n, u.parte.texto)
-            Skills.main.post { if (r != null) guardado(r) else Comandos.responder("No se pudo guardar.") }
+            Skills.main.post { if (r != null) guardado(r) else Comandos.responder(Fallas.NO_GUARDO) }
         }
         Skills.hilo.execute { val hay = Archivos.repetido(c, n); Skills.main.post { if (hay == null) ya() else Comandos.preguntar("Ya existe $hay. ¿Lo reemplazo?", "Sin cambios.") { ya() } } }
     }
@@ -223,7 +223,7 @@ object Entrega {
         if (u == null) { usuario(t); Comandos.responder("No se abrió ningún archivo."); return }
         Skills.hilo.execute {
             val r = runCatching { Archivos.leer(c, u) }
-            Skills.main.post { r.fold({ conArchivo(c, t, it) }, { usuario(t); Comandos.responder(it.message ?: "No se pudo abrir el archivo.") }) }
+            Skills.main.post { r.fold({ conArchivo(c, t, it) }, { usuario(t); Comandos.responder(it.message ?: "No se pudo abrir el archivo. Prueba con otro.") }) }
         }
     }
 
@@ -318,7 +318,7 @@ object Entrega {
     }
     private fun escribir(c: Context, n: String, codigo: String, aparte: Boolean) = Skills.hilo.execute {
         val r = Archivos.guardar(c, if (aparte) Archivos.otroNombre(c, n) else n, codigo)
-        Skills.main.post { if (r != null) guardado(r) else Toast.makeText(c, "No se pudo guardar.", Toast.LENGTH_LONG).show() }
+        Skills.main.post { if (r != null) guardado(r) else Toast.makeText(c, Fallas.NO_GUARDO, Toast.LENGTH_LONG).show() }
     }
     /** Ya contestaste el permiso */
     fun conPermiso(a: Activity) {

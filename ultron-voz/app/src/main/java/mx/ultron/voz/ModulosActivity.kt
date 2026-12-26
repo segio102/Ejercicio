@@ -131,7 +131,7 @@ class ModulosActivity : Activity() {
         if (primera) botones("LISTO" to { Ajustes.modulosVistos = true; finish() }, fuerte = true)
         else {
             texto("ULTRON ${Actualiza.version(this)}", 15f, "#999999", arriba = 22)
-            if (!Ajustes.esPrueba) botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Checa tu internet.", Toast.LENGTH_LONG).show() } })
+            if (!Ajustes.esPrueba) botones("Buscar versión nueva" to { Actualiza.buscar(this) { pudo, n -> if (isFinishing || isDestroyed) return@buscar; if (n != null) Actualiza.preguntar(this, n) else Toast.makeText(this, if (pudo) "Ya tienes la última." else "No pude revisar. Revisa tu internet e inténtalo otra vez.", Toast.LENGTH_LONG).show() } })
         }
     }
 

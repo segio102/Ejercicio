@@ -127,7 +127,7 @@ object BajaCerebro {
         prendido = true
         val nuevo = Thread {
             try { antes?.join(15_000) } catch (_: InterruptedException) { }
-            try { bajar(c, m) } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); if (seguir) fallar("Se cortó la descarga. Lo que llevas no se pierde.") }
+            try { bajar(c, m) } catch (e: Exception) { Log.e("ULTRON", "descarga del cerebro", e); if (seguir) fallar("Se cortó la descarga. Pícale Seguir: lo que llevas no se pierde.") }
             val yo = Thread.currentThread()
             main.post { if (hilo === yo) { hilo = null; alAcabar() } }
         }
@@ -152,7 +152,7 @@ object BajaCerebro {
                 Log.w("ULTRON", "descarga del cerebro en ${t.length()}: ${e.javaClass.simpleName}")
                 if (libre(ctx) < SOBRA / 4 || (e.message ?: "").contains("ENOSPC")) { fallar("Almacenamiento lleno. Libera espacio: lo que llevas no se pierde."); return }
                 fallas = if (t.length() > antes) 0 else fallas + 1
-                if (fallas >= 60) { fallar("No se pudo conectar para descargarlo. Lo que llevas no se pierde."); return }
+                if (fallas >= 60) { fallar("No me pude conectar para descargarlo. Revisa tu internet y pícale Seguir: lo que llevas no se pierde."); return }
                 espera = if (hayRed(ctx)) Paso.CORTADA else Paso.BUSCANDO_WIFI
                 dormir()
             }
@@ -214,7 +214,7 @@ object BajaCerebro {
             if (d.digest().joinToString("") { "%02x".format(it) } != m.sha256) { t.delete(); fallar("El archivo llegó dañado. Descárgalo de nuevo."); return }
             // El que ya contestaba se queda en uso: bajar otro no lo cambia
             if (Ajustes.cerebroUso.isEmpty()) CerebroLocal.enUso(ctx)?.let { Ajustes.cerebroUso = it.id }
-            if (!t.renameTo(CerebroLocal.archivo(ctx, m))) { fallar("No se pudo guardar. Intenta de nuevo."); return }
+            if (!t.renameTo(CerebroLocal.archivo(ctx, m))) { fallar(Fallas.NO_GUARDO); return }
             Ajustes.cerebroBajando = false
             main.post {
                 Historial.repintar()

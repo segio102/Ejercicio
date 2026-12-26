@@ -29,12 +29,12 @@ object Tavily {
             val a = Red.postRapido(DIRECCION, emptyMap(), conKey.toString(), 20_000)
             if (a.codigo in listOf(400, 401, 403, 422)) Red.postRapido(DIRECCION, mapOf("Authorization" to "Bearer $k"), json.toString(), 20_000) else a
         }
-            catch (e: Exception) { Log.w("ULTRON", "Tavily sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no pude llegar a Tavily") }
+            catch (e: Exception) { Log.w("ULTRON", "Tavily sin conexión: ${e.javaClass.simpleName}"); throw NoPudo("no me pude conectar con Tavily") }
         if (r.codigo !in 200..299) {
             Log.w("ULTRON", "Tavily error ${r.codigo}")
-            throw NoPudo(when (r.codigo) { 401 -> "la key de Tavily no es válida"; 429, 432, 433 -> "las búsquedas de Tavily se agotaron por ahora"; else -> "Tavily no respondió correctamente" })
+            throw NoPudo(when (r.codigo) { 401 -> Fallas.mala("Tavily", 401); 429, 432, 433 -> "las búsquedas de Tavily se agotaron por ahora (error ${r.codigo})"; else -> "Tavily está fallando (error ${r.codigo})" })
         }
-        val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { throw NoPudo("Tavily no respondió correctamente") }
+        val o = try { JSONObject(r.cuerpo) } catch (_: Exception) { throw NoPudo("lo que mandó Tavily llegó mal") }
         val l = o.optJSONArray("results")
         val paginas = (0 until (l?.length() ?: 0)).mapNotNull { l!!.optJSONObject(it) }.map {
             val sitio = try { URL(it.optString("url")).host.removePrefix("www.") } catch (_: Exception) { "" }

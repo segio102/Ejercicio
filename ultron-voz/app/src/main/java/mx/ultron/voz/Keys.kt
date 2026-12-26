@@ -142,7 +142,7 @@ object Keys {
                 Llaves.olvidaCopia(a, campo.text.toString()); campo.setText("")
                 val probar = u.probar
                 if (probar == null) pintar("Guardada. Pruébala abajo, con PROBAR VOZ")
-                else if (!hayInternet()) pintar(if (Plan.daPro(u.nombre)) "" else "Sin internet para probarla")      // Gemini y Groq: PRO activado, o se revisa cuando haya internet
+                else if (!hayInternet()) pintar(if (Plan.daPro(u.nombre)) "" else "Guardada. Sin internet no la puedo probar: pruébala cuando tengas")      // Gemini y Groq: PRO activado, o se revisa cuando haya internet
                 else { pintar("Probando…"); val k = u.de(); probar { r -> if (u.de() == k) pintar(r) } }
             }
             if (nuevas.size > malas) Nvidia.keyNueva()      // lo que quedó en pausa ya puede salir

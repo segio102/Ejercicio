@@ -188,12 +188,12 @@ object SkillDiseno {
                 else if (s == null) resumen = r.texto.take(700)      // no era un diseño: solo contestó
                 else { resumen = s.first; codigo = DisenoKit.completar(t, s.second).let { x -> if (nivel != null && nivel != 1.0 && DisenoKit.nivel(t, x) != null) DisenoKit.ponerNivel(t, x, nivel) else x } }
             } catch (e: GroqTurbo.NoPudo) { falla = e.dicho }
-            catch (e: Exception) { Log.e("ULTRON", "Diseño: ${e.javaClass.simpleName}"); falla = "algo falló" }
+            catch (e: Exception) { Log.e("ULTRON", "Diseño: ${e.javaClass.simpleName}"); falla = "el diseño llegó mal" }
             Skills.main.post {
                 if (!sigue()) return@post
                 Historial.trabajando = null
                 when {
-                    falla.isNotEmpty() -> Skills.alCallar { Comandos.responder("No se pudo completar: $falla.") }
+                    falla.isNotEmpty() -> Skills.alCallar { Comandos.responder("No me salió el diseño: ${falla.trimEnd('.')}. Inténtalo otra vez.") }
                     codigo == null -> Skills.alCallar { Comandos.responder(resumen) }
                     else -> entregar(t, codigo, titulo.take(140), resumen.ifEmpty { deCajon(t) })
                 }
@@ -260,7 +260,7 @@ object SkillDiseno {
             Skills.main.post {
                 if (!sigue()) return@post
                 Historial.trabajando = null
-                if (critica.isEmpty()) { Skills.alCallar { Comandos.responder("No se pudo analizar: ${falla.ifEmpty { "no hubo respuesta" }}.") }; return@post }
+                if (critica.isEmpty()) { Skills.alCallar { Comandos.responder("No pude analizar la foto: ${falla.ifEmpty { "Gemini contestó vacío" }.trimEnd('.')}. Inténtalo otra vez.") }; return@post }
                 visto = "Lo que trae: $veo\nLo que hay que arreglar: $critica"
                 Skills.avisar(c, "Análisis de tu diseño listo", critica)
                 Skills.alCallar { Comandos.responderYEsperar("$critica\n$PREGUNTA_CAPTURA") }

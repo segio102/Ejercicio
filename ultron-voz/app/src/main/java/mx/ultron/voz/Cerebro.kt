@@ -64,7 +64,7 @@ object Cerebro {
         Ajustes.avisoNemotron = true
         Historial.agregar("assistant", PARA_NEMOTRON, local = true)
     }
-    fun falta(u: String) = "Te falta pegar la key de $u en Ajustes."
+    fun falta(u: String) = Fallas.falta(u)
 
     /** Lo que no fue comando: lo piensa y lo dice. [manda] = lo que lee el cerebro, si trae un archivo tuyo pegado. */
     fun preguntar(ctx: Context, t: String, manda: String = t) {
@@ -73,6 +73,7 @@ object Cerebro {
         val q = que(t, manda)
         avisaNemotron()
         yaGemini = null
+        Fallas.limpia(); Fallas.pregunto(t, manda)
         desde = SystemClock.elapsedRealtime()
         // GRATIS: el código y buscar en internet son de PRO. Sin preguntas, contesta el del cel si ya lo tienes.
         Plan.freno(q)?.let { Historial.agregar("user", t, local = true); Comandos.responder(it); return }
@@ -93,7 +94,7 @@ object Cerebro {
         va("EN LÍNEA")
         Skills.hilo.execute {
             var freno: String? = null
-            val r = try { Servidor.preguntar(manda.take(Nvidia.LARGO), platica, q == Pide.CODIGO) } catch (e: Servidor.Freno) { freno = e.dicho; null } catch (e: Exception) { Log.w("ULTRON", "servidor: ${e.javaClass.simpleName}"); null }
+            val r = try { Servidor.preguntar(manda.take(Nvidia.LARGO), platica, q == Pide.CODIGO) } catch (e: Servidor.Freno) { freno = e.dicho; null } catch (e: Exception) { Log.w("ULTRON", "servidor: ${e.javaClass.simpleName}"); Fallas.causa("servidor", "Mi servidor no contestó"); null }
             Skills.main.post {
                 if (mio != turno) return@post
                 if (r != null) entregar(ctx, t, r)
@@ -101,7 +102,7 @@ object Cerebro {
                 else {
                     Historial.pensando = false
                     // Los amigos entran sin key: no les pide una que no tienen
-                    if (!hayPara(q) && !CerebroLocal.puede(ctx)) { Comandos.responder("No pude contestar. Intenta de nuevo en un rato."); return@post }
+                    if (!hayPara(q) && !CerebroLocal.puede(ctx)) { if (hayInternet(ctx)) Fallas.di(Fallas.ninguno(q)) else Nvidia.sinInternet(ctx, t); return@post }
                     Historial.quitarUltimoSiEsUsuario(); seguirSolo(ctx, t, manda, q)
                 }
             }
@@ -152,10 +153,11 @@ object Cerebro {
     /** La pregunta ya está en el chat. [dijo] = lo que contestó el anterior si no supo. [busco] = Tavily ya lo intentó. */
     fun seguir(ctx: Context, t: String, manda: String, q: Pide, dijo: String?, busco: Boolean = false) {
         val platica = GroqTurbo.loUltimo()
-        if (!GroqTurbo.activo(ctx)) { Rescate.pasar(ctx, t, manda, q, dijo, platica, busco); return }
+        if (!GroqTurbo.activo(ctx)) { if (GroqTurbo.prendido) Fallas.causa("Groq", GroqTurbo.porque); Rescate.pasar(ctx, t, manda, q, dijo, platica, busco); return }
         Historial.pensando = true
         va("GROQ")
         GroqTurbo.preguntar(t, manda.takeIf { q == Pide.CODIGO }) { r ->
+            if (r == null) Fallas.causa("Groq", GroqTurbo.porque)
             if (r != null && Rescate.juzgar(t, r) == Rescate.Que.BIEN) entregar(ctx, t, r)
             else Rescate.pasar(ctx, t, manda, q, r ?: dijo, platica, busco)
         }

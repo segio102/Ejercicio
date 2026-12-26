@@ -73,13 +73,13 @@ object Rescate {
                     val como = if (g.negado) Que.NO_QUIERE else juzgar(pregunta, g.texto)
                     if (como == Que.NO_QUIERE) negados++
                     if (como == Que.BIEN || negados > 1) r = g.texto.ifEmpty { NO_PUEDO } else noSupo = true
-                } catch (e: Gemini.NoPudo) { Log.i("ULTRON", "Gemini: ${e.dicho}") }
+                } catch (e: Gemini.NoPudo) { Fallas.causa("Gemini", e.dicho); Log.i("ULTRON", "Gemini: ${e.dicho}") }
                 // Buscar en internet no escribe un código
                 if (r == null && red && Modulos.vivo && Tavily.hay && !busco && sigue() && !codigo) try {
                     val x = enInternet(pregunta, platica, sigue)
                     r = x?.first; fuentes = x?.second.orEmpty()
                     if (r == null) noSupo = true
-                } catch (e: Tavily.NoPudo) { Log.i("ULTRON", "Tavily: ${e.dicho}") }
+                } catch (e: Tavily.NoPudo) { Fallas.causa("Tavily", e.dicho); Log.i("ULTRON", "Tavily: ${e.dicho}") }
             } catch (e: Exception) { Log.e("ULTRON", "Rescate: ${e.javaClass.simpleName}") }
             main.post {
                 if (!sigue()) return@post
@@ -101,7 +101,7 @@ object Rescate {
             try {
                 val g = Gemini.pensar(if (codigo) Nvidia.CODIGO else Persona.reglas(completa = true), platica, manda.take(if (codigo) Nvidia.LARGO else 4000), { mio == turno }, if (codigo) 24_000 else 6000)
                 if (g.negado || juzgar(pregunta, g.texto) != Que.NO_SABE) r = g.texto.ifEmpty { NO_PUEDO } else supo = false
-            } catch (e: Throwable) { Log.i("ULTRON", "Gemini: ${(e as? Gemini.NoPudo)?.dicho ?: e.javaClass.simpleName}") }
+            } catch (e: Throwable) { Fallas.causa("Gemini", (e as? Gemini.NoPudo)?.dicho ?: "lo que mandó Gemini llegó mal"); Log.i("ULTRON", "Gemini: ${(e as? Gemini.NoPudo)?.dicho ?: e.javaClass.simpleName}") }
             main.post { if (mio == turno) { val x = r; if (x != null) Cerebro.entregar(c, pregunta, x) else siNo(!supo) } }
         }
     }
@@ -128,7 +128,7 @@ object Rescate {
         hilo.execute {
             var x: Pair<String, String>? = null
             var hallo = true
-            try { x = enInternet(pregunta, platica, sigue) } catch (e: Exception) { hallo = false; Log.i("ULTRON", "Tavily: ${(e as? Tavily.NoPudo)?.dicho ?: e.javaClass.simpleName}") }
+            try { x = enInternet(pregunta, platica, sigue) } catch (e: Exception) { hallo = false; Fallas.causa("Tavily", (e as? Tavily.NoPudo)?.dicho ?: "lo que mandó Tavily llegó mal"); Log.i("ULTRON", "Tavily: ${(e as? Tavily.NoPudo)?.dicho ?: e.javaClass.simpleName}") }
             main.post {
                 if (!sigue()) return@post
                 val r = x
@@ -166,7 +166,7 @@ object Rescate {
             else if (q == Cerebro.Pide.BUSCAR && !Tavily.hay) Cerebro.falta("Tavily")
             else if (!Plan.pro) "No encontré respuesta. Buscar en internet en vivo es de PRO."
             else if (!Modulos.vivo) "No encontré respuesta. ${Modulos.FALTA_VIVO}"
-            else "No encontré respuesta. Reformula la pregunta" + (if (Gemini.hay && Tavily.hay) "." else ", o agrega tu key de ${listOfNotNull("Gemini".takeIf { !Gemini.hay }, "Tavily".takeIf { !Tavily.hay }).joinToString(" y ")} en Ajustes, en Keys.")
+            else "No encontré respuesta. Reformula la pregunta" + (if (Gemini.hay && Tavily.hay) "." else ", o pon tu key de ${listOfNotNull("Gemini".takeIf { !Gemini.hay }, "Tavily".takeIf { !Tavily.hay }).joinToString(" y ")} en Ajustes > KEYS.")
         Historial.agregar("assistant", t, local = true)
         decir(t)
     }

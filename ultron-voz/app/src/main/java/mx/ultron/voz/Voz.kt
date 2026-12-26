@@ -99,12 +99,12 @@ object Voz {
                     if (red && intento == 0 && g == gen) { intento++; Log.w("ULTRON", "Fish sin internet, reintento: ${e.javaClass.simpleName}"); Thread.sleep(1200); continue }
                     // Sin lo demás que diga el error: podría traer la key
                     val falla = e.message?.takeIf { it.startsWith("Voz Fish") }
-                    Log.e("ULTRON", "Fish falló: ${falla?.take(18) ?: e.javaClass.simpleName}")
+                    Log.e("ULTRON", "Fish falló: ${falla?.take(60) ?: e.javaClass.simpleName}")
                     main.post {
                         if (g != gen) return@post
                         // El texto ya está en el chat; nunca se queda callado: voz del celular
                         if (red) { if (!avisoSinRed && t != limpiar(SIN_INTERNET)) error(SIN_INTERNET_VOZ); avisoSinRed = true }
-                        else if (!servidor) error(falla ?: "Voz Fish: error desconocido.")
+                        else if (!servidor) error(falla ?: "Voz Fish: no llegó el audio.${Fish.CEL}")
                         sistema(t, g, alTerminar)
                     }
                     return@execute
@@ -187,7 +187,7 @@ object Voz {
         } catch (e: Exception) {
             if (mp === p) soltarPlayer()
             if (!fija) f.delete()
-            error("Voz Fish: no pude reproducir el audio (${e.message}).")
+            error("Voz Fish: tu cel no pudo tocar el audio.${Fish.CEL}")
             sistema(texto, g, alTerminar)
         }
     }
@@ -204,7 +204,7 @@ object Voz {
                     val m = tts
                     if (!ttsListo || m == null) {
                         tts = null; try { m?.shutdown() } catch (_: Exception) { }      // no arrancó: la próxima vez se intenta de cero, sin quedarse esperándola
-                        error("Voz del celular no disponible.")
+                        error("Tu cel no tiene voz instalada. Instala el motor de voz de Google y le seguimos: mientras, te escribo.")
                         if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, "Tu cel no tiene voz instalada.", android.widget.Toast.LENGTH_LONG).show()
                         if (g == gen) { estado(false); alTerminar?.invoke() }
                         if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)

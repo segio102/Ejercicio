@@ -307,7 +307,7 @@ object Canva {
         if (app != null) permiso(c)
         when (Sistema.abrir(c, app ?: Intent(Intent.ACTION_VIEW, Uri.parse("https://www.canva.com/")), "Canva", avisar = false)) {
             Sistema.ABIERTA -> Comandos.responder("Abriendo Canva.")
-            Sistema.NO_ABRIO -> Comandos.responder("No se pudo abrir Canva.")
+            Sistema.NO_ABRIO -> Comandos.responder("No se pudo abrir Canva. Instálalo o ábrelo tú y le seguimos.")
         }
     }
 
