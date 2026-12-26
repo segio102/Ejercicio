@@ -23,6 +23,7 @@ object Ajustes {
             p = ctx.getSharedPreferences("ultron", Context.MODE_PRIVATE)
             if (p.all.isEmpty()) p.edit().putBoolean("nuevo", true).commit()
             quitarElevenLabs()
+            cerebroDeAhora()
             Metal.vestirTodo(ctx)
         }
     }
@@ -41,6 +42,12 @@ object Ajustes {
         if (!p.contains("key_eleven") && !p.contains("voces_propias") && !p.contains("voz_propia")) return
         p.edit().remove("key_eleven").remove("voces_propias").remove("voz_propia").apply()
         java.io.File(ctx.filesDir, "voz_cache").deleteRecursively()
+    }
+
+    /** Tenías guardado un cerebro que ya no está en la lista: queda Nemotron. Lo que escogiste a mano (Gemini, Automático o Nemotron) no se toca. */
+    private fun cerebroDeAhora() {
+        val x = p.getString("cerebro_nube", null) ?: return
+        if (x !in listOf("", "gemini", "nemotron")) p.edit().putString("cerebro_nube", "nemotron").putBoolean("cerebro_solo", true).commit()
     }
 
     /** Hasta la 7.6 la key de Fish se guardaba sin cifrar. Se pasa a Llaves y la vieja se borra cuando la cifrada ya se lee. */
@@ -190,10 +197,15 @@ object Ajustes {
     var cerebroCual: String
         get() = s("cerebro_cual", "normal")
         set(v) = put("cerebro_cual", v)
-    /** Quién contesta el chat con internet: "" = Automático, "gemini" o "nemotron" */
-    var cerebroNube: String
-        get() = s("cerebro_nube")
-        set(v) = put("cerebro_nube", v)
+    /** Quién contesta el chat con internet: "nemotron" (así viene), "gemini" o "" = Automático */
+    val cerebroNube: String get() = s("cerebro_nube", "nemotron")
+    /** ¿Lo escogiste tú? Si nunca escogiste, o lo puso ULTRON al actualizar, no. */
+    val cerebroAMano: Boolean get() = p.contains("cerebro_nube") && !p.getBoolean("cerebro_solo", false)
+    fun escogeCerebro(id: String) = p.edit().putString("cerebro_nube", id).remove("cerebro_solo").apply()
+    /** Ya se dijo que Nemotron ocupa la key de NVIDIA */
+    var avisoNemotron: Boolean
+        get() = p.getBoolean("aviso_nemotron", false)
+        set(v) = p.edit().putBoolean("aviso_nemotron", v).apply()
     /** El que escogiste con "Usar este". "" = todavía no escoges. */
     var cerebroUso: String
         get() = s("cerebro_uso")

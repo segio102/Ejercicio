@@ -6,7 +6,7 @@ import android.util.Log
 
 /**
  * UN SOLO ULTRON. Lee lo que pides, escoge la key solo y contesta. Nunca pregunta cuál usar ni avisa cuál usó: la autorizaste al pegarla en Ajustes.
- * En Ajustes escoges el cerebro. En Automático (así viene): CÓDIGO → NVIDIA → Groq → Gemini. BUSCAR → Tavily → Groq → Gemini. INFO (todo lo demás) → Groq → Gemini → Tavily.
+ * En Ajustes escoges el cerebro. Viene Nemotron; sin su key contesta como Automático y se avisa una vez. En Automático: CÓDIGO → NVIDIA → Groq → Gemini. BUSCAR → Tavily → Groq → Gemini. INFO (todo lo demás) → Groq → Gemini → Tavily.
  * Con Gemini, él primero y luego lo de siempre. Con Nemotron, solo él: si falla, se dice por qué. BUSCAR no cambia.
  * Sin internet, sin keys o si todas fallaron: CerebroLocal, el que está dentro del cel, si ya lo descargaste.
  * Mientras se ve "Pensando…" y en el chat queda solo la respuesta final.
@@ -14,11 +14,16 @@ import android.util.Log
 object Cerebro {
     enum class Pide { CODIGO, BUSCAR, INFO }
     /** El cerebro que escogiste en Ajustes. [key] = la que ocupa. */
-    enum class Quien(val id: String, val nombre: String, val key: String) { AUTO("", "Automático", ""), GEMINI("gemini", "Gemini", "Gemini"), NEMOTRON("nemotron", "Nemotron", "NVIDIA") }
+    enum class Quien(val id: String, val nombre: String, val key: String) { NEMOTRON("nemotron", "Nemotron", "NVIDIA"), GEMINI("gemini", "Gemini", "Gemini"), AUTO("", "Automático", "") }
 
+    /** El que está marcado en Ajustes */
+    val escogido: Quien get() = Ajustes.cerebroNube.let { x -> Quien.values().firstOrNull { it.id == x } } ?: Quien.NEMOTRON
+    /** Nemotron viene puesto, pero todavía no hay key de NVIDIA: mientras, contestan las otras que haya */
+    val esperaNemotron get() = escogido == Quien.NEMOTRON && !Ajustes.cerebroAMano && !Nvidia.hay
+    /** El que contesta de verdad. Ponerlo = lo escogiste tú. */
     var elegido: Quien
-        get() = Ajustes.cerebroNube.let { x -> Quien.values().firstOrNull { it.id == x } } ?: Quien.AUTO
-        set(v) { callar(); Ajustes.cerebroNube = v.id; quien = ""; Historial.repintar() }
+        get() = if (esperaNemotron) Quien.AUTO else escogido
+        set(v) { callar(); Ajustes.escogeCerebro(v.id); quien = ""; Historial.repintar() }
     val conNemotron get() = elegido == Quien.NEMOTRON && Nvidia.hay
     val conGemini get() = elegido == Quien.GEMINI && Gemini.hay
     /** "" = ya tiene su key */
@@ -52,6 +57,13 @@ object Cerebro {
     fun callar() { turno++; Nvidia.callar(); Nemotron.callar(); Rescate.callar(); GroqTurbo.callar(); CerebroLocal.callar(); Historial.pensando = false }
 
     private fun hayPara(q: Pide) = q != Pide.BUSCAR && conNemotron || GroqTurbo.prendido || Gemini.hay || when (q) { Pide.CODIGO -> Nvidia.hay; else -> Tavily.hay }
+    const val PARA_NEMOTRON = "Para usar Nemotron pega tu key de NVIDIA en Ajustes > KEYS."
+    /** Una sola vez, y nada más si sí hay otra key que conteste */
+    private fun avisaNemotron() {
+        if (!esperaNemotron || !Nvidia.hayPlatica || Ajustes.avisoNemotron) return
+        Ajustes.avisoNemotron = true
+        Historial.agregar("assistant", PARA_NEMOTRON, local = true)
+    }
     fun falta(u: String) = "Te falta pegar la key de $u en Ajustes."
 
     /** Lo que no fue comando: lo piensa y lo dice. [manda] = lo que lee el cerebro, si trae un archivo tuyo pegado. */
@@ -59,6 +71,7 @@ object Cerebro {
         callar()
         if (Nvidia.pegoKey(t)) return
         val q = que(t, manda)
+        avisaNemotron()
         yaGemini = null
         desde = SystemClock.elapsedRealtime()
         // GRATIS: el código y buscar en internet son de PRO. Sin preguntas, contesta el del cel si ya lo tienes.
@@ -121,7 +134,7 @@ object Cerebro {
         if (q == Pide.BUSCAR && Tavily.hay) Rescate.buscar(ctx, t, GroqTurbo.loUltimo()) else seguir(ctx, t, manda, q, null)
     }
 
-    private fun keyDe(q: Pide) = if (q != Pide.BUSCAR && elegido != Quien.AUTO) elegido.key else when (q) { Pide.CODIGO -> "NVIDIA"; Pide.BUSCAR -> "Tavily"; Pide.INFO -> "Groq" }
+    private fun keyDe(q: Pide) = if (q != Pide.BUSCAR && escogido != Quien.AUTO) escogido.key else when (q) { Pide.CODIGO -> "NVIDIA"; Pide.BUSCAR -> "Tavily"; Pide.INFO -> "Groq" }
 
     /** Lo contesta el cerebro que está dentro del cel. [siNo] = no supo o no pudo. false = no está, o hay que buscar en internet. */
     fun local(ctx: Context, t: String, manda: String, q: Pide, yaEsta: Boolean = false, siNo: () -> Unit): Boolean {

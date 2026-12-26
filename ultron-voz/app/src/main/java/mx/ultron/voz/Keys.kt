@@ -67,18 +67,18 @@ object Keys {
         val l = ArrayList<Pair<Cerebro.Quien, Button>>()
         val dice = TextView(a).apply { textSize = 15f }
         fun pintar() {
-            val va = Cerebro.elegido
+            val va = Cerebro.escogido
             for ((q, b) in l) {
                 b.text = if (q == va) "✓ ${q.nombre}" else q.nombre
                 b.contentDescription = "Cerebro ${q.nombre}" + if (q == va) ", puesto" else ""
                 b.backgroundTintList = ColorStateList.valueOf(Color.parseColor(if (q == va) "#FF1A1A" else "#330000"))
             }
-            val falta = Cerebro.faltaDe(va)
+            val falta = Cerebro.faltaDe(va).let { if (it.isNotEmpty() && Cerebro.esperaNemotron) Cerebro.PARA_NEMOTRON + (if (Nvidia.hayPlatica) " Mientras, contestan tus otras keys." else "") else it }
             dice.setTextColor(Color.parseColor(if (falta.isEmpty()) "#BBBBBB" else "#FFB74D"))
             dice.text = falta.ifEmpty { when (va) {
                 Cerebro.Quien.AUTO -> "Escojo solo, según lo que pidas y las keys que tengas."
                 Cerebro.Quien.GEMINI -> "Gemini contesta primero. Si no puede, siguen tus otras keys."
-                Cerebro.Quien.NEMOTRON -> "Contesta Nemotron 3 Ultra de NVIDIA. Si falla, te digo por qué. Solo lee texto: las fotos las ve Gemini." +
+                Cerebro.Quien.NEMOTRON -> "Es el principal. Contesta Nemotron 3 Ultra de NVIDIA. Si falla, te digo por qué. Solo lee texto: las fotos las ve Gemini." +
                     if (Plan.pro) "" else " La key de NVIDIA no da PRO: sigues en GRATIS."
             } }
         }
