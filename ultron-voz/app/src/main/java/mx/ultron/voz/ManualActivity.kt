@@ -25,7 +25,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * EL TUTORIAL: 11 pasos cortos y al final lo que le puedes pedir. Anterior, Siguiente y Saltar siempre, también la primera vez.
+ * EL TUTORIAL: pasos cortos y al final lo que le puedes pedir. Anterior, Siguiente y Saltar siempre, también la primera vez.
  * Se abre solo hasta que lo terminas o lo saltas; después, con "Ver tutorial" en Ajustes o con el "?".
  * «Así» se marcan los nombres de botones: se pintan en negritas, y tienen que decir lo mismo que el botón de verdad.
  */
@@ -201,15 +201,16 @@ class ManualActivity : Activity() {
         boton("Poner mis claves") { irAjustes("keys") }
         txt("Ya tienes:\n" + Keys.TODAS.joinToString("\n") { estado(it.nombre, it.de().isNotEmpty()) }, 16f, "#CCCCCC")
         txt("Las otras ayudan, pero no son obligatorias:")
-        txt("Groq: contesta rápido. Se saca en console.groq.com\nGemini: ve tus fotos. Se saca en aistudio.google.com\nTavily: busca en internet. Se saca en app.tavily.com\nFish Audio: la voz de Ultron. Se saca en fish.audio. Sin ella suena la voz de tu cel.", 16f, "#DDDDDD")
+        txt("Groq: contesta rápido. Se saca en console.groq.com\nGemini: también ve tus fotos. Se saca en aistudio.google.com\nTavily: busca en internet. Se saca en app.tavily.com\nFish Audio: la voz de Ultron. Se saca en fish.audio. Sin ella suena la voz de tu cel.", 16f, "#DDDDDD")
         nota("Con tu key de Gemini o de Groq te damos PRO gratis.")
-        nota("Se guardan cifradas en tu cel y cada una solo viaja a su servicio. Lo que preguntas sí le llega al servicio que contesta. En la versión gratis de Gemini, Google puede usar lo que preguntas para mejorar sus productos. No le pases tus claves a nadie.")
+        nota("Se guardan cifradas en tu cel y cada una solo viaja a su servicio. Lo que preguntas y las fotos que le pides revisar sí le llegan al servicio que contesta, como NVIDIA o Gemini. En la versión gratis de Gemini, Google puede usar lo que preguntas para mejorar sus productos. No le pases tus claves a nadie.")
     }
 
     private fun modelo() {
         txt("El modelo es quien piensa las respuestas. Se escoge en Ajustes > KEYS, donde dice \"Cerebro: ¿quién contesta el chat?\".")
-        txt("«Nemotron»: el principal. Ya viene puesto y usa tu key de NVIDIA.\n«Gemini»: contesta con tu key de Gemini, y es el que ve fotos.\n«Automático»: Ultron escoge solo, según lo que pidas y las keys que tengas.")
+        txt("«Nemotron»: el principal. Ya viene puesto y usa tu key de NVIDIA. También ve las fotos que le pides revisar.\n«Gemini»: contesta con tu key de Gemini, y también ve fotos.\n«Automático»: Ultron escoge solo, según lo que pidas y las keys que tengas.")
         txt("El que tiene ✓ es el que está puesto. Si te falta su key, ahí mismo te digo cuál.")
+        txt("Si NVIDIA quita un modelo, lo cambias ahí mismo, en \"Modelo NVIDIA\", y picas «Probar modelos». Vacío = el que ya viene.")
         boton("Elegir mi modelo") { irAjustes("keys") }
         txt("¿Sin internet?", 18f, negrita = true)
         txt("Pica «$CEREBRO» en la pantalla principal y descarga uno que aguante tu cel. Pesan desde 1.1 GB: mejor con WiFi. Ninguno se descarga solo.")
