@@ -197,10 +197,17 @@ class AjustesActivity : Activity() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; "vigilar" -> R.id.cajaVigilar; else -> R.id.cajaKeys })
+        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; "vigilar" -> R.id.cajaVigilar; "permisos" -> R.id.listaPermisos; else -> R.id.cajaKeys })
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
-        scroll.post { scroll.smoothScrollTo(0, tarjeta.top + if (seccion == "vigilar") v.top else 0) }
+        // De "Abrir KEYS": directo al campo de la que falta, listo para pegar
+        val campo = intent.getStringExtra("key")?.takeIf { it.isNotEmpty() }?.let { v.findViewWithTag<View>("key $it") }
+        intent.removeExtra("key")
+        scroll.post {
+            val r = android.graphics.Rect()
+            if (campo != null) { campo.requestFocus(); scroll.offsetDescendantRectToMyCoords(campo, r) }
+            scroll.smoothScrollTo(0, if (campo != null) r.top - scroll.height / 4 else tarjeta.top + if (seccion == "vigilar") v.top else 0)
+        }
     }
 
     private fun pintarFoco() {
@@ -234,7 +241,7 @@ class AjustesActivity : Activity() {
     private fun entrenarVoz() {
         if (entrenando) return
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 5); return
+            permiso.pedir(Manifest.permission.RECORD_AUDIO); return
         }
         entrenando = true
         val estado = findViewById<TextView>(R.id.estadoMiVoz)
@@ -279,16 +286,14 @@ class AjustesActivity : Activity() {
     }
 
     // ================= Permisos =================
+    /** Pregunta siempre que Android deje; si ya no, abre los permisos del cel */
+    private val permiso = PideUno(this, 5)
     /** Cada permiso con para qué es, si está activo y un botón para activarlo */
     private fun pintarPermisos() {
         val caja = findViewById<LinearLayout>(R.id.listaPermisos)
         caja.removeAllViews()
         fun concedido(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
-        fun pedir(p: String) {
-            if (concedido(p)) return
-            if (shouldShowRequestPermissionRationale(p) || !Ajustes.permisosPedidos) requestPermissions(arrayOf(p), 5)
-            else startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-        }
+        fun pedir(vararg p: String) = permiso.pedir(*p)
         val notisOk = Build.VERSION.SDK_INT < 33 || concedido(Manifest.permission.POST_NOTIFICATIONS)
         fila(caja, "Micrófono en segundo plano", concedido(Manifest.permission.RECORD_AUDIO),
             "Para oír \"Ultron\". Con el modo segundo plano sigue oyendo con la pantalla apagada; Android lo permite por la notificación \"ULTRON activo\". Sin ese modo no se usa el micrófono.") {
@@ -340,10 +345,7 @@ class AjustesActivity : Activity() {
         }
         fila(caja, "Calendario", Calendario.permiso(this),
             "Para agregar eventos y decirte qué tienes hoy. Solo en tu celular") {
-            val p = Manifest.permission.READ_CALENDAR
-            if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-            else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 5)
+            pedir(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)
             Ajustes.calendarioPedido = true
         }
         fila(caja, "No molestar (Modo Foco)", Foco.permisoNoMolestar(this),
@@ -353,7 +355,7 @@ class AjustesActivity : Activity() {
         // Anti-Robo
         fila(caja, "SMS (Anti-Robo)", concedido(Manifest.permission.RECEIVE_SMS) && concedido(Manifest.permission.SEND_SMS),
             "Para recibir \"ULTRON BLOQUEAR + PIN\" por SMS y mandarle tu ubicación a tu contacto de confianza. Solo lee comandos de ULTRON.") {
-            requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS), 5)
+            pedir(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS)
         }
         fila(caja, "Teléfono (Anti-Robo)", concedido(Manifest.permission.READ_PHONE_STATE),
             "Para detectar un cambio de SIM y bloquear el celular.") {
@@ -363,8 +365,8 @@ class AjustesActivity : Activity() {
         val ubiSiempre = Build.VERSION.SDK_INT < 29 || concedido(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
         fila(caja, "Ubicación (lugares y Anti-Robo)", ubi && ubiSiempre,
             "Solo para avisarte cuando llegues a un lugar que tú me pediste. No se manda a internet. En Anti-Robo, solo se manda a tu contacto de confianza cuando lo pides con PIN. Pon \"Permitir todo el tiempo\" para que funcione con el celular guardado.") {
-            if (!ubi) requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 5)
-            else if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 5)
+            if (!ubi) pedir(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            else if (Build.VERSION.SDK_INT >= 29) requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), 6)      // esta la abre Android en sus ajustes: PideUno no va
         }
     }
 
@@ -387,6 +389,7 @@ class AjustesActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        permiso.resultado(requestCode, permissions, grantResults)
         pintarPermisos()
         antiRobo?.pintar()
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)

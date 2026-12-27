@@ -92,7 +92,7 @@ class NotisService : NotificationListenerService() {
                 else if (!Ajustes.bloqueado) {
                     val dice = if (m != null && !m.oculto) "${Foco.nombreBonito(quienTitulo)} dice: $texto" else "${Foco.nombreBonito(quienTitulo)} te escribió."
                     m?.leido = true
-                    Historial.agregarEfimero("assistant", dice); Voz.decir(dice)
+                    Historial.agregarEfimero("assistant", dice); Voz.decirAqui(dice)
                 }
             }
             return

@@ -104,6 +104,7 @@ object Cerebro {
     }
 
     private fun hayPara(q: Pide) = GroqTurbo.prendido || Gemini.hay || if (q == Pide.BUSCAR) Tavily.hay else Nvidia.hay || q == Pide.INFO && Tavily.hay
+    private val sinKeys get() = !GroqTurbo.prendido && !Gemini.hay && !Nvidia.hay && !Tavily.hay && !Servidor.hay
     fun falta(u: String) = Fallas.falta(u)
 
     /** Lo que no fue comando: lo piensa y lo dice. [manda] = lo que lee el cerebro, si trae un archivo tuyo pegado. */
@@ -115,7 +116,8 @@ object Cerebro {
         desde = SystemClock.elapsedRealtime()
         aContar(ctx, t, manda, q)
         // GRATIS: el código y buscar en internet son de PRO. Sin preguntas, contesta el del cel si ya lo tienes.
-        Plan.freno(q)?.let { Historial.agregar("user", t, local = true); Comandos.responder(it); return }
+        // Sin ninguna key ni con PRO jalaría: primero se dice eso, con su botón.
+        Plan.freno(q)?.let { Historial.agregar("user", t, local = true); Comandos.responder(if (sinKeys) Fallas.SIN_KEYS else it); return }
         if (Plan.sinPreguntas && hayInternet(ctx) && (hayPara(q) || Servidor.hay)) {
             val no = { Comandos.responder(Plan.yaNoHay()) }
             if (!local(ctx, t, manda, q, siNo = no)) { Historial.agregar("user", t, local = true); no() }

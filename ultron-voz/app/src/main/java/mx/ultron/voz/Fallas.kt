@@ -16,7 +16,7 @@ import android.widget.LinearLayout
 object Fallas {
     const val SIN_INTERNET = "Me quedé sin internet. Revisa tu conexión y le seguimos."
     /** La pregunta queda guardada y se contesta sola cuando regrese */
-    const val PAUSA = "$SIN_INTERNET Guardé tu pregunta."
+    const val PAUSA = "$SIN_INTERNET Guardé tu pregunta. Mientras, sí te doy la hora, abro apps, prendo la linterna y pongo alarmas."
     /** Hay internet, pero fallaron todas tus keys y el cerebro del cel */
     const val NINGUNO = "No pude conectarme, inténtalo en un momento."
     /** Va con [NINGUNO] cuando lo arreglas tú: la key o el modelo */
@@ -81,10 +81,12 @@ object Fallas {
         }.sortedByDescending { it.first }.take(3).joinToString("\n") { it.second }
     }
     /** ¿Lo último que falló con alguna key es de los que solo tú arreglas (401, 403 o 404)? */
-    fun tuya(): Boolean {
+    fun tuya() = cualTuya().isNotEmpty()
+    /** Con cuál key fue. "" = con ninguna */
+    private fun cualTuya(): String {
         val ya = System.currentTimeMillis()
-        return p().all.entries.groupBy({ it.key.substringBefore('|') }, { it.value.toString() }).values
-            .any { l -> l.maxByOrNull { it.substringBefore('|').toLongOrNull() ?: 0 }!!.let { ya - (it.substringBefore('|').toLongOrNull() ?: 0) in 0..3600_000L && Regex("\\(error 40[134]\\)").containsMatchIn(it) } }
+        return p().all.entries.groupBy({ it.key.substringBefore('|') }, { it.value.toString() }).entries
+            .firstOrNull { (_, l) -> l.maxByOrNull { it.substringBefore('|').toLongOrNull() ?: 0 }!!.let { ya - (it.substringBefore('|').toLongOrNull() ?: 0) in 0..3600_000L && Regex("\\(error 40[134]\\)").containsMatchIn(it) } }?.key.orEmpty()
     }
     private fun hace(ms: Long) = (ms / 60_000).let { m -> if (m < 1) "hace un momento" else if (m < 60) "hace $m min" else if (m < 48 * 60) "hace ${m / 60} h" else "hace ${m / 1440} días" }
 
@@ -99,11 +101,12 @@ object Fallas {
         val i = l.indexOfLast { it === m }
         if (i < 0 || l.drop(i + 1).any { it.rol == "user" }) return emptyList()
         val s = ArrayList(AhorroDatos.salidas(a, m))
-        if (DONDE in m.texto && VIEJOS.none { m.texto.startsWith(it) }) s += "Abrir KEYS" to { keys(a) }
+        if (DONDE in m.texto && VIEJOS.none { m.texto.startsWith(it) }) s += "Abrir KEYS" to { keys(a, Keys.TODAS.firstOrNull { it.nombre in m.texto }?.nombre ?: cualTuya()) }
         return s
     }
 
-    fun keys(a: Context) = Sistema.abrir(a, Intent(a, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "keys"), "Ajustes", avisar = false)
+    /** [cual] = la key que falta: abre Ajustes ya en su campo. "" = nada más la tarjeta */
+    fun keys(a: Context, cual: String = "") = Sistema.abrir(a, Intent(a, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "keys").putExtra("key", cual), "Ajustes", avisar = false)
 
     private var ultimoToque = 0L
     /** null = ese mensaje no lleva botones */

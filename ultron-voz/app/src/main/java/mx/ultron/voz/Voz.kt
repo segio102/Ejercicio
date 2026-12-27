@@ -1,7 +1,10 @@
 package mx.ultron.voz
 
+import android.app.Activity
+import android.app.Application
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -33,6 +36,20 @@ object Voz {
     private var ttsListo = false
     /** "No tengo internet… aquí está escrito" sale una sola vez hasta que regrese el internet */
     private var avisoSinRed = false
+    /** "Tu cel no tiene voz instalada" sale una sola vez hasta que cierres y abras ULTRON (con la escucha prendida, el proceso no se muere) */
+    private var avisoSinVoz = false
+    private fun alReabrir() {
+        val app = Ajustes.ctx.applicationContext as? Application ?: return
+        app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            override fun onActivityCreated(a: Activity, b: Bundle?) { if (a is MainActivity && b == null) { avisoSinVoz = false; app.unregisterActivityLifecycleCallbacks(this) } }
+            override fun onActivityStarted(a: Activity) {}
+            override fun onActivityResumed(a: Activity) {}
+            override fun onActivityPaused(a: Activity) {}
+            override fun onActivityStopped(a: Activity) {}
+            override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
+            override fun onActivityDestroyed(a: Activity) {}
+        })
+    }
     private val fin = HashMap<String, () -> Unit>()
     private val oyentes = mutableListOf<(Boolean) -> Unit>()
     var hablando = false
@@ -65,7 +82,10 @@ object Voz {
      * Llamar desde el hilo principal.
      * alTerminar: se llama cuando termina de hablar (o si no pudo), no si la interrumpen.
      */
-    fun decir(texto: String, alTerminar: (() -> Unit)? = null) {
+    fun decir(texto: String, alTerminar: (() -> Unit)? = null) = decir(texto, false, alTerminar)
+    /** Lo que sale de tu pantalla, tus mensajes o tu calendario: siempre con la voz del cel, para que no salga a internet. En el chat va con agregarEfimero. */
+    fun decirAqui(texto: String, alTerminar: (() -> Unit)? = null) = decir(texto, true, alTerminar)
+    private fun decir(texto: String, aqui: Boolean, alTerminar: (() -> Unit)?) {
         parar()
         val g = ++gen
         val t = limpiar(if (Platica.activa) Hablado.simbolos(texto) else texto)
@@ -74,7 +94,7 @@ object Voz {
         val key = Ajustes.keyFish
         val servidor = key.isEmpty() && Servidor.hay
         // No instalaste la voz de Ultron, no hay key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
-        if (!Modulos.voz || (key.isEmpty() && !servidor) || (servidor && AhorroDatos.on) || (!esFija(t) && !Plan.hayAudio)) {
+        if (aqui || !Modulos.voz || (key.isEmpty() && !servidor) || (servidor && AhorroDatos.on) || (!esFija(t) && !Plan.hayAudio)) {
             sistema(t, g, alTerminar); return
         }
         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
@@ -215,8 +235,9 @@ object Voz {
                     val m = tts
                     if (!ttsListo || m == null) {
                         tts = null; try { m?.shutdown() } catch (_: Exception) { }      // no arrancó: la próxima vez se intenta de cero, sin quedarse esperándola
-                        error("Tu cel no tiene voz instalada. Instala el motor de voz de Google y le seguimos: mientras, te escribo.")
-                        if (Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, "Tu cel no tiene voz instalada.", android.widget.Toast.LENGTH_LONG).show()
+                        val primera = !avisoSinVoz
+                        if (primera) { avisoSinVoz = true; alReabrir(); error("Tu cel no tiene voz instalada. Instala el motor de voz de Google y le seguimos: mientras, te escribo.") }
+                        if (primera && Sistema.appVisible) android.widget.Toast.makeText(Ajustes.ctx, "Tu cel no tiene voz instalada.", android.widget.Toast.LENGTH_LONG).show()
                         if (g == gen) { estado(false); alTerminar?.invoke() }
                         if (!Sistema.appVisible) Sistema.notificar(Ajustes.ctx, "ULTRON", texto)
                         return@post

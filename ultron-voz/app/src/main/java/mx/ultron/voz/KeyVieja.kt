@@ -33,7 +33,7 @@ object KeyVieja {
         }) }
     }
 
-    fun tapada(k: String) = "gsk_****" + k.takeLast(4)
+    fun tapada(k: String) = "****" + k.takeLast(4)
 
     private fun avisar(t: String) { Handler(Looper.getMainLooper()).post { Toast.makeText(Ajustes.ctx, t, Toast.LENGTH_LONG).show() } }
 }

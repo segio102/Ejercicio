@@ -121,7 +121,7 @@ object Tareas {
             insistente = sonar, acciones = if (sonar) listOf(accion) else emptyList())
         if (!atrasada) {
             if (t.tipo == "resumen") Historial.agregarEfimero("assistant", voz) else Historial.agregar("assistant", "$titulo: $texto", local = true)
-            Voz.decir(voz.trim())
+            if (t.tipo == "resumen") Voz.decirAqui(voz) else Voz.decir(voz.trim())      // el resumen trae tu calendario y tus notas
         }
     }
 
