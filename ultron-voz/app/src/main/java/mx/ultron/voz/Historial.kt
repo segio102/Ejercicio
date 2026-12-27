@@ -50,9 +50,10 @@ object Historial {
         guardar(); avisar()
     }
 
-    fun borrar() { GroqTurbo.olvidarPlatica(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
+    /** Borra el chat, y con él las últimas 20 notificaciones que ULTRON guarda para leértelas */
+    fun borrar() { GroqTurbo.olvidarPlatica(); NotificacionesService.olvidar(); cargar(); lista.clear(); guardar(); Skills.limpiar(); avisar() }
 
-    /** Burbuja 📩 de WhatsApp: solo en RAM, nunca se guarda en archivo. rol "whats". */
+    /** Burbuja 📩 de WhatsApp: el chat no la guarda (el mensaje sí queda, cifrado, en NotificacionesService). rol "whats". */
     fun agregarWhats(texto: String, paraLeer: String) {
         cargar(); lista.add(Mensaje("whats", texto, local = true, efimero = true, hora = System.currentTimeMillis(), leer = paraLeer)); avisar()
     }

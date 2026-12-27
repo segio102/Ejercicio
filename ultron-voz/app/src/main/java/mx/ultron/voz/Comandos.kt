@@ -442,13 +442,8 @@ object Comandos {
             }
             return true
         }
-        if (c.matches(Regex("^(que|cuales|lee|leeme|dime)?\\s*(notificaciones|mis notificaciones)( tengo| hay| nuevas)?$")) ||
-            c.matches(Regex("^(que|cuales) notificaciones (tengo|hay)$"))) {
-            usuario()
-            val n = NotisService.instancia
-            if (n == null) { faltaNotis(); return true }
-            val l = n.ultimas(5)
-            responder(if (l.isEmpty()) "No hay notificaciones nuevas." else "Tienes: " + l.joinToString(". ") + ".")
+        LEER_NOTIS.find(c)?.let { m ->
+            usuario(); leerNotis(ctx, todas = m.groupValues[3].isNotEmpty(), una = m.value.contains("notificacion") && !m.value.contains("notificaciones"))
             return true
         }
 
@@ -1237,42 +1232,67 @@ object Comandos {
     private fun faltaNotis() = responder("Activa Leer notificaciones en Ajustes para leer tus mensajes.")
     private fun faltaNotisMensajes() = responder("No hay mensajes nuevos guardados. Activa Lectura de notificaciones en Ajustes para leerlos.")
 
-    // ================= Leer mensajes de WhatsApp (solo cuando tú lo pides, nunca inventa) =================
-    private val LEER_ULTIMO = Regex("^(leelo|leemelo|lee el mensaje|leeme el mensaje|que dice el mensaje|que me dijo|que me dijeron)$")
+    // ================= Leer mensajes y notificaciones (solo cuando tú lo pides, nunca inventa) =================
+    private val LEER_ULTIMO = Regex("^(leelo|leemelo|que dice|que me dijo|que me dijeron|((lee|leeme|lee me|leer|dime|cual es|cual fue|que dice|que decia) )?(el |mi )?ultimo (mensaje|whats|whatsapp|wasap)|(lee|leeme|lee me|leer|dime|que dice|que decia) (el|mi) (mensaje|whats|whatsapp|wasap))$")
+    private val LEER_NOTIS = Regex("^((que|cuales|lee|leeme|lee me|leer|dime|tengo|hay) )?(todas )?((las|mis) )?(ultimas )?notificaciones( tengo| hay| nuevas)?$|^((lee|leeme|lee me|leer|dime|cual es|cual fue|que dice|que decia) )?((la|mi) )?(ultima )?notificacion$")
     private val LEER_MENSAJES = Regex("^(lee|leeme|leer|dime|lee me)( todos)? (mis |los |mis ultimos |los ultimos )?(mensajes|whats|whatsapps|wasaps|mensajes de whatsapp)( nuevos)?$")
     private val TENGO_MENSAJES = Regex("^(tengo|hay|me llegaron|me llego) (algun |algunos )?(mensajes?|whats|whatsapps?|wasaps?)( nuevos?)?$|^(me escribio|me escribieron) (alguien|algo)$|^quien me escribio$")
-    private val QUE_DIJO = Regex("^(que|q) (me )?(dijo|escribio|mando|puso|contesto|respondio) (.+)$|^(lee|leeme|lee me) (el mensaje|los mensajes|lo que me (dijo|mando|escribio)) de (.+)$")
+    private val QUE_DIJO = Regex("^(que|q) (me )?(dijo|escribio|mando|puso|contesto|respondio) (.+)$|^(lee|leeme|lee me) (el mensaje|el ultimo mensaje|los mensajes|lo que me (dijo|mando|escribio)) de (.+)$")
+
+    /** Varias seguidas, cada una con su punto */
+    private fun unir(l: List<NotificacionesService.Msg>) = l.joinToString(". ") { it.decir().trimEnd('.') } + "."
+
+    /** Desde el historial de las últimas 20, no solo lo que sigue en la barra */
+    private fun leerNotis(ctx: Context, todas: Boolean, una: Boolean) {
+        if (!NotisService.activo(ctx)) { faltaNotis(); return }
+        val cuantas = NotificacionesService.cuantas(todas)
+        val l = NotificacionesService.ultimas(if (todas) 20 else if (una) 1 else 5, todas)
+        val vivas = if (todas) NotificacionesService.vivas(ctx, NotisService.instancia?.activas() ?: emptyList()) else emptyList()
+        if (l.isEmpty() && vivas.isEmpty()) {
+            responder("No hay notificaciones nuevas." + if (NotificacionesService.cuantas(true) > 0) " Para las del clima y el sistema, dime: lee todas mis notificaciones." else ""); return
+        }
+        NotificacionesService.leidos(l.map { it.ultimo })
+        var t = l.joinToString(" ") { n ->
+            val antes = n.msgs.count { it !== n.ultimo && !it.leido }
+            unir(listOf(n.ultimo)) + when (antes) { 0 -> ""; 1 -> " Hay 1 mensaje antes de ese."; else -> " Hay $antes mensajes antes de ese." }
+        }
+        if (vivas.isNotEmpty()) t = (t + " Ahorita en tu barra: " + vivas.joinToString(". ") { it.corto().trimEnd('.') } + ".").trim()
+        if (!una && cuantas > l.size) t += " Y ${cuantas - l.size} más: dime, lee todas mis notificaciones."
+        responderPrivado(t)
+    }
 
     private fun mensajes(ctx: Context, c: String, usuario: () -> Unit): Boolean {
-        val lista: (List<NotificacionesService.Msg>) -> String = { l ->
-            l.forEach { it.leido = true }
-            l.joinToString(". ") { it.decir().trimEnd('.') } + "."
-        }
+        val lista: (List<NotificacionesService.Msg>) -> String = { l -> NotificacionesService.leidos(l); unir(l) }
+        val whats = c.contains("whats") || c.contains("wasap")
         when {
             c.matches(LEER_ULTIMO) -> {
                 usuario()
                 if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
-                val m = NotificacionesService.noLeidos().lastOrNull() ?: NotificacionesService.ultimo()
-                if (m == null) responder("No tienes mensajes nuevos.") else { m.leido = true; responderPrivado(m.decir()) }
+                // Sin mensajes de nadie: lo último que te llegó
+                val m = NotificacionesService.ultimo(whats) ?: if (whats) null else NotificacionesService.ultimas(1).firstOrNull()?.ultimo
+                if (m == null) responder("No tienes mensajes nuevos.") else responderPrivado(lista(listOf(m)))
                 return true
             }
             c.matches(LEER_MENSAJES) -> {
                 usuario()
                 if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
-                val l = NotificacionesService.noLeidos().takeLast(3)
-                if (l.isEmpty()) responder("No tienes mensajes nuevos.") else responderPrivado(lista(l))
+                val l = NotificacionesService.noLeidos(whats).takeLast(3)
+                val u = NotificacionesService.ultimo(whats)
+                if (l.isNotEmpty()) responderPrivado(lista(l))
+                else if (u != null) responderPrivado("No tienes mensajes nuevos. El último: " + unir(listOf(u)))
+                else responder("No tienes mensajes nuevos.")
                 return true
             }
             c.matches(TENGO_MENSAJES) -> {
                 usuario()
                 if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
-                val todos = NotificacionesService.noLeidos()
+                val todos = NotificacionesService.noLeidos(whats)
                 val l = todos.takeLast(3)
                 if (todos.isEmpty()) responder("No tienes mensajes nuevos.") else responderPrivado(when {
                     todos.size == 1 -> "Sí, tienes 1: " + lista(l)
-                    else -> "Sí, tienes ${todos.size}: " + l.dropLast(1).also { it.forEach { m -> m.leido = true } }
+                    else -> "Sí, tienes ${todos.size}: " + l.dropLast(1).also { NotificacionesService.leidos(it) }
                         .joinToString(", ") { it.decir().trimEnd('.') } + " y " + lista(listOf(l.last())) +
-                        (if (todos.size > 3) " El resto está en WhatsApp." else "")
+                        (if (todos.size > 3) " Para los demás, dime: lee mis mensajes." else "")
                 })
                 return true
             }
@@ -1287,7 +1307,7 @@ object Comandos {
         usuario()
         when {
             !NotisService.activo(ctx) -> faltaNotisMensajes()
-            msg != null -> { msg.leido = true; responderPrivado(msg.decir()) }
+            msg != null -> responderPrivado(lista(listOf(msg)))
             !UltronAppPermissions.canOpen("whatsapp") -> responder("No hay mensajes nuevos de $nombre.")
             else -> preguntar("No hay mensajes nuevos de $nombre, ¿quieres que abra WhatsApp?", siNo = "WhatsApp no se abrió.") {
                 val i = ctx.packageManager.getLaunchIntentForPackage("com.whatsapp")
