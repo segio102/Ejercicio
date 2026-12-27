@@ -326,7 +326,7 @@ object Comandos {
         Voz.decir(t, alTerminar = alTerminar)
     }
 
-    /** Lo que se leyó de tu pantalla o de tus mensajes: no se guarda, y lo dice la voz del cel para que no salga a internet */
+    /** Lo que sale de tu pantalla, tus mensajes o tu calendario: no se guarda, y lo dice la voz del cel para que no salga a internet */
     private fun responderPrivado(t: String) { Historial.agregarEfimero("assistant", t); Voz.decirAqui(t) }
 
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
@@ -811,7 +811,7 @@ object Comandos {
             when {
                 ev != null -> {
                     avisoExacta(ctx, Tareas.programar(ctx, "alarma", ev.inicio, ev.titulo),
-                        "Alarma programada para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.")
+                        "Alarma programada para ${ev.titulo} ${FechaVoz.decirCuando(ev.inicio)}.", privado = true)
                     burbujaEvento(ev)
                 }
                 !Calendario.permiso(ctx) && !plan.tieneHora -> responder(Calendario.SIN_PERMISO)
@@ -834,11 +834,11 @@ object Comandos {
             val (ms, cuando) = diaPedido
             val l = Calendario.eventosDe(ms)
             val Cuando = cuando.replaceFirstChar { it.uppercase() }
-            if (l.isEmpty()) responderLocal(if (cuando == "hoy") "Hoy no tienes eventos en tu calendario." else "$Cuando no tienes eventos en tu calendario.")
+            if (l.isEmpty()) responderPrivado(if (cuando == "hoy") "Hoy no tienes eventos en tu calendario." else "$Cuando no tienes eventos en tu calendario.")
             else {
                 val partes = l.map { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" }
                 val lista = if (partes.size == 1) partes[0] else partes.dropLast(1).joinToString(", ") + " y " + partes.last()
-                responderLocal("$Cuando tienes ${l.size}: $lista.")
+                responderPrivado("$Cuando tienes ${l.size}: $lista.")
                 l.forEach { burbujaEvento(it) }
             }
             return true
@@ -847,7 +847,7 @@ object Comandos {
             usuario()
             if (!Calendario.permiso(ctx)) { responder(Calendario.SIN_PERMISO); return true }
             val e = Calendario.proximoEvento()
-            if (e == null) responderLocal("No tienes eventos próximos en tu calendario.") else { responderLocal("Próximo evento: ${decirEvento(e)}."); burbujaEvento(e) }
+            if (e == null) responderPrivado("No tienes eventos próximos en tu calendario.") else { responderPrivado("Próximo evento: ${decirEvento(e)}."); burbujaEvento(e) }
             return true
         }
         // ----- ¿Cuándo tengo dentista? -----
@@ -858,8 +858,8 @@ object Comandos {
             val e = Calendario.buscarEvento(que).firstOrNull { it.fin > System.currentTimeMillis() }
             if (e == null && !conTengo) return@let          // "¿cuándo es navidad?" es plática
             usuario()
-            if (e == null) responderLocal("No encontré $que en tu calendario.")
-            else { responderLocal("Tienes ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) + " todo el día" else FechaVoz.decirCuando(e.inicio)}."); burbujaEvento(e) }
+            if (e == null) responderPrivado("No encontré $que en tu calendario.")
+            else { responderPrivado("Tienes ${e.titulo} ${if (e.todoElDia) FechaVoz.decirDia(e.inicio) + " todo el día" else FechaVoz.decirCuando(e.inicio)}."); burbujaEvento(e) }
             return true
         }
         // ----- Borrar (siempre pregunta) -----
@@ -870,7 +870,7 @@ object Comandos {
             val ahora = System.currentTimeMillis()
             val l = Calendario.buscarEvento(que)
             val e = l.firstOrNull { it.fin > ahora } ?: l.lastOrNull()
-            if (e == null) { if (!dijoCal) return false; usuario(); responderLocal("No encontré $que en tu calendario."); return true }
+            if (e == null) { if (!dijoCal) return false; usuario(); responderPrivado("No encontré $que en tu calendario."); return true }
             usuario()
             borrarDelCalendario(e)
             return true
@@ -927,7 +927,7 @@ object Comandos {
     private fun borrarDelCalendario(e: Calendario.Evento) {
         // Sin preguntar (solo llamadas y WhatsApp piden "sí"): lo borra y te dice cuál fue
         val cuando = if (e.todoElDia) FechaVoz.decirDia(e.inicio) else FechaVoz.decirCuando(e.inicio).replaceFirst("el ", "del ")
-        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderLocal("Evento eliminado: ${e.titulo} $cuando.") }
+        if (Calendario.borrarEvento(e.id)) { Historial.quitarEvento(e.id); responderPrivado("Evento eliminado: ${e.titulo} $cuando.") }
         else responderLocal("No se pudo eliminar. Bórralo en tu Calendario.")
     }
 
@@ -951,8 +951,8 @@ object Comandos {
         val id = Calendario.agregarEvento(titulo, inicio, inicio + 3_600_000L, "Lo puso ULTRON", if (alarma) -1 else 15)
         if (id == null) { responderLocal(Calendario.SIN_CALENDARIO); return }
         val cuando = FechaVoz.decirCuando(inicio)
-        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Evento agregado a tu calendario con alarma: $titulo $cuando.")
-        else responderLocal("Evento agregado a tu calendario: $titulo $cuando. Recibirás un aviso 15 minutos antes.")
+        if (alarma) avisoExacta(ctx, Tareas.programar(ctx, "alarma", inicio, titulo), "Evento agregado a tu calendario con alarma: $titulo $cuando.", privado = true)
+        else responderPrivado("Evento agregado a tu calendario: $titulo $cuando. Recibirás un aviso 15 minutos antes.")
         burbujaEvento(Calendario.Evento(id, titulo, inicio, inicio + 3_600_000L, "", ""))
     }
 
@@ -1297,8 +1297,9 @@ object Comandos {
         return true
     }
 
-    private fun avisoExacta(ctx: Context, exacta: Boolean, texto: String) {
-        responder(if (exacta) texto else "$texto Activa Alarmas exactas en Ajustes para que sea al minuto.")
+    private fun avisoExacta(ctx: Context, exacta: Boolean, texto: String, privado: Boolean = false) {
+        val t = if (exacta) texto else "$texto Activa Alarmas exactas en Ajustes para que sea al minuto."
+        if (privado) responderPrivado(t) else responder(t)
     }
 
     private fun buscarApp(nombre: String): String? {

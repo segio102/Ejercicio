@@ -83,7 +83,7 @@ object Voz {
      * alTerminar: se llama cuando termina de hablar (o si no pudo), no si la interrumpen.
      */
     fun decir(texto: String, alTerminar: (() -> Unit)? = null) = decir(texto, false, alTerminar)
-    /** Lo que se leyó de tu pantalla o de tus mensajes: siempre con la voz del cel, para que no salga a internet. En el chat va con agregarEfimero. */
+    /** Lo que sale de tu pantalla, tus mensajes o tu calendario: siempre con la voz del cel, para que no salga a internet. En el chat va con agregarEfimero. */
     fun decirAqui(texto: String, alTerminar: (() -> Unit)? = null) = decir(texto, true, alTerminar)
     private fun decir(texto: String, aqui: Boolean, alTerminar: (() -> Unit)?) {
         parar()
