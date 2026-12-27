@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -28,6 +29,7 @@ class MainActivity : Activity() {
         /** Estás dictando con el 🎤 del chat */
         @Volatile var dictando = false
             private set
+        private const val PEDIR_MIC = 3
     }
 
     private lateinit var mensajes: LinearLayout
@@ -39,13 +41,16 @@ class MainActivity : Activity() {
     private var sr: SpeechRecognizer? = null
     private var grabando = false
         set(si) { field = si; dictando = si }
-    private val alCambiar: () -> Unit = { pintar() }
+    private val alCambiar: () -> Unit = { pintar(); semaforo.pronto() }
     private lateinit var ojo: AvatarView
     private lateinit var btnCerebro: Button
     private var pensando: TextView? = null
     private val media by lazy { ChatMedia(this) }
     /** "Hablar con Ultron" */
     private lateinit var platica: PlaticaVista
+    /** El puntito sobre la foto */
+    private lateinit var semaforo: Semaforo
+    private var salio = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -98,12 +103,13 @@ class MainActivity : Activity() {
                 val e = EscuchaService.instancia
                 if (e != null) e.actualizarEscucha() else EscuchaService.iniciar(this)
             }
+            if (Ajustes.segundoPlano) permiso.pedir(Manifest.permission.RECORD_AUDIO)      // sin micrófono no prende
             btnEscucha.postDelayed({ pintarEstado() }, 400)
         }
-        pedirPermisos()
         Rapidos.principal(this)
         Hogar.principal(this)
         AhorroDatos.principal(this)
+        semaforo = Semaforo(this) { permiso.pedir(Manifest.permission.RECORD_AUDIO) }
         if (Ajustes.esPrueba) letreroPrueba()
     }
 
@@ -123,24 +129,18 @@ class MainActivity : Activity() {
             .setPositiveButton("Bajar el original") { _, _ -> Actualiza.abrir(this, Actualiza.pagina); finishAffinity() }.setNegativeButton("Cerrar") { _, _ -> finishAffinity() }.show()
     }
 
-    /** La primera vez pide micrófono, notificaciones y llamadas */
+    private val permiso = PideUno(this, 1)
+    /** Solo el micrófono, y hasta que ya acabaste el tutorial. Lo demás se pide cuando lo activas: en el tutorial o en Ajustes. */
     private fun pedirPermisos() {
-        val faltan = arrayListOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.CALL_PHONE)
-        if (Build.VERSION.SDK_INT >= 33) faltan.add(Manifest.permission.POST_NOTIFICATIONS)
-        faltan.removeAll { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
-        // Después de la primera vez, solo insiste con el micrófono
-        if (Ajustes.permisosPedidos) faltan.retainAll(listOf(Manifest.permission.RECORD_AUDIO))
+        if (!Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.micPedido) return
+        Ajustes.micPedido = true
         Ajustes.permisosPedidos = true
-        // Contactos: una sola vez. Si dices que no, ULTRON sigue jalando con la lista de Ajustes.
-        if (!Ajustes.contactosPedidos && checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED)
-            faltan.add(Manifest.permission.READ_CONTACTS)
-        Ajustes.contactosPedidos = true
-        if (faltan.isEmpty()) return
-        if (faltan.isNotEmpty()) requestPermissions(faltan.toTypedArray(), 1)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PEDIR_MIC)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        permiso.resultado(requestCode, permissions, grantResults)
         if (requestCode == PlaticaVista.PEDIR_MIC) platica.permiso(grantResults)
         if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); Entrega.conPermiso(this); return }
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
@@ -157,8 +157,12 @@ class MainActivity : Activity() {
         Negocio.asegurar(this)
         Saludo.alAbrir(Historial.todos().size)
         pintar()
+        pedirPermisos()
+        if (salio > 0 && SystemClock.elapsedRealtime() - salio > 30 * 60_000L) Ajustes.estrena = false      // ya es otra sesión
         // Prende el modo segundo plano (si no lo apagaste tú)
+        Regreso.revisar(this)?.let { t -> sinPlatica(1500) { if (EscuchaService.instancia != null) Regreso.decir(t, this) } }
         if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
+        semaforo.alVolver()
         pintarEstado()
         btnEscucha.postDelayed({ pintarEstado() }, 600)
         // Lo que te avisó mientras no estabas: "Sergio, te dije que te avisara que…"
@@ -169,7 +173,8 @@ class MainActivity : Activity() {
         BajaCerebro.retomar(this)
         CerebroLocal.alEscribir = { pintarParcial() }
         Hogar.alAbrir(this)
-        sinPlatica(900) { Plan.alAbrir(this) }
+        // Recién salido del tutorial no te recibe un anuncio; tu key sí se revisa
+        sinPlatica(900) { if (!Ajustes.estrena) Plan.alAbrir(this) else if (Plan.porRevisar) Plan.revisarKey(this) }
         entrada.postDelayed(anuncioR, 4000)
         sinPlatica(2500) { Actualiza.alAbrir(this) }
     }
@@ -177,7 +182,7 @@ class MainActivity : Activity() {
     private fun sinPlatica(ms: Long, hacer: () -> Unit) { entrada.postDelayed({ if (Sistema.appVisible && !isFinishing) { if (Platica.activa) sinPlatica(3000, hacer) else hacer() } }, ms) }
 
     /** GRATIS: 1 anuncio cada 5 preguntas, cuando ya acabó de contestar */
-    private val anuncioR = object : Runnable { override fun run() { if (Plan.pro) return; if (!Platica.activa) Plan.tocaAnuncio(this@MainActivity); if (Sistema.appVisible) entrada.postDelayed(this, 3000) } }
+    private val anuncioR = object : Runnable { override fun run() { if (Plan.pro) return; if (!Platica.activa && !Ajustes.estrena) Plan.tocaAnuncio(this@MainActivity); if (Sistema.appVisible) entrada.postDelayed(this, 3000) } }
 
     /** El botón CEREBRO dice cómo va su descarga */
     private val cerebroR = Runnable { pintarCerebro() }
@@ -202,6 +207,9 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         Sistema.appVisible = false
+        salio = SystemClock.elapsedRealtime()
+        Regreso.anotar(this)
+        semaforo.alSalir()
         Platica.alSalir()
         Saludo.alSalir()
         CerebroLocal.alEscribir = null
@@ -214,6 +222,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        semaforo.cerrar()
         sr?.destroy()
         grabando = false
         media.diseno.soltar()
@@ -350,12 +359,14 @@ class MainActivity : Activity() {
             Ajustes.escuchaActiva -> "👂 ON"
             else -> "💤"
         }
+        Regreso.anotar(this)
+        semaforo.pronto()
     }
 
     // ================= Micrófono del chat =================
     private fun escucharChat() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1); return
+            permiso.pedir(Manifest.permission.RECORD_AUDIO); return
         }
         if (!PlaticaVista.hayOido(this)) return
         Voz.parar()

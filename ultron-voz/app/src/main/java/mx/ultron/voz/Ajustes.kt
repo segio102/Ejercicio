@@ -130,8 +130,13 @@ object Ajustes {
         set(v) = p.edit().putBoolean("escucha", v).apply()
     /** Modo segundo plano: servicio "ULTRON activo" prendido (se apaga desde 👂, Ajustes o la notificación) */
     var segundoPlano: Boolean
-        get() = p.getBoolean("segundo_plano", !esPrueba)
-        set(v) = p.edit().putBoolean("segundo_plano", v).apply()
+        // Recién instalado no se prende sola hasta que acabas el tutorial. Si ya usabas Ultron, o tú la prendiste o apagaste, manda lo tuyo.
+        get() = p.getBoolean("segundo_plano", !esPrueba && (manualVisto || !nuevo))
+        set(v) { p.edit().putBoolean("segundo_plano", v).apply { if (!v) remove("oreja_viva") }.apply() }
+    /** Cuándo se vio viva la escucha por última vez (Regreso): así se sabe si Android la cerró. "" = no estaba, o la apagaste tú. */
+    var orejaViva: String
+        get() = s("oreja_viva")
+        set(v) = put("oreja_viva", v)
     var inicioAlPrender: Boolean
         get() = p.getBoolean("inicio_al_prender", !esPrueba)
         set(v) = p.edit().putBoolean("inicio_al_prender", v).apply()
@@ -236,6 +241,8 @@ object Ajustes {
     var manualVisto: Boolean
         get() = p.getBoolean("manual_visto", false)
         set(v) = p.edit().putBoolean("manual_visto", v).apply()
+    /** Acabas de terminar el tutorial por primera vez: en esta sesión no salen anuncios. No se guarda. */
+    @Volatile var estrena = false
 
     var focoActivo: Boolean
         get() = p.getBoolean("foco_activo", false)
@@ -303,7 +310,9 @@ object Ajustes {
         get() = p.getBoolean("ver_pantalla", false)
         set(v) = p.edit().putBoolean("ver_pantalla", v).apply()
 
-    /** El permiso de contactos se pide una sola vez al abrir la app */
+    /** En esta sesión ya se pidió el micrófono: no se insiste. No se guarda. */
+    @Volatile var micPedido = false
+    /** Ya se pidió el permiso de contactos */
     var contactosPedidos: Boolean
         get() = p.getBoolean("contactos_pedidos", false)
         set(v) = p.edit().putBoolean("contactos_pedidos", v).apply()

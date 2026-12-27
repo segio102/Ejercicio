@@ -46,10 +46,10 @@ class ManualActivity : Activity() {
             "recuérdame llamar a Pedro en 10 minutos" to "programa un recordatorio",
             "avísame a las 8 que tome agua" to "te avisa a esa hora aunque esté cerrado",
             "cuéntame un chiste" to "te lo cuenta",
-            "¿quién ganó ayer?" to "te da el dato, con sus links",
+            "¿quién ganó ayer?" to "lo busca en internet y te da el dato, con sus links (PRO)",
             "hazme una imagen de un dragón rojo de noche" to "la dibuja con internet y la guarda en tu Galería",
             "hazme un video de un dragón volando" to "lo genera con tu API Key de video; la de Zhipu es gratis (Ajustes > Skills)",
-            "enciende la TV" to "controla tu TV Vios por WiFi",
+            "enciende la TV" to "controla tu TV por WiFi",
             "abre Netflix en la TV" to "también sube el volumen, escribe en la TV y más",
             "modo entrenador" to "abre Fuercitas, si ya lo instalaste en Módulos",
             "modo escuela" to "abre tus lecciones de secundaria. Ahí le mandas fotos de tus apuntes y te hace el resumen (PRO)",
@@ -57,10 +57,10 @@ class ManualActivity : Activity() {
             "repásame lo que fallé" to "te pregunta otra vez lo que fallaste",
             "hoy gasté 150 en comida" to "lo registra en Modo Negocio",
             "¿cuánto llevo guardado?" to "dice el progreso de tu meta",
-            "crea un archivo juego.py" to "hace el código completo y lo guarda en Descargas, con su link",
-            "dame el archivo" to "te entrega completo el último código",
+            "crea un archivo juego.py" to "hace el código completo y lo guarda en Descargas, con su link (PRO)",
+            "dame el archivo" to "te entrega completo el último código (PRO)",
             "prueba mis keys" to "dice cuáles funcionan",
-            "modo diseñador" to "crea páginas, logos, tarjetas, pantallas de apps y fondos en estilo neon",
+            "modo diseñador" to "crea páginas, logos, tarjetas, pantallas de apps y fondos en estilo neon (PRO)",
             "apúntame llevar cartulina mañana" to "te lo guarda",
             "¿qué me apuntaste?" to "te lee tus notas",
         )
@@ -154,6 +154,8 @@ class ManualActivity : Activity() {
             setPadding(0, (12 * dp).toInt(), 0, 0)
         })
     }
+    /** Con sus páginas para picarlas. Aquí no van «botones». */
+    private fun links(t: String, tam: Float = 17f, color: String = "#FFFFFF") { txt(t, tam, color); Enlaces.poner(caja.getChildAt(caja.childCount - 1) as TextView) }
     private fun nota(t: String) = txt(t, 15f, "#BBBBBB")
     private fun lista(vararg t: String) { t.forEachIndexed { i, x -> txt("${i + 1}) $x") } }
     private fun boton(t: String, click: () -> Unit) = caja.addView(Button(this).apply {
@@ -164,18 +166,25 @@ class ManualActivity : Activity() {
 
     // ================= Los pasos =================
     private fun permisos() {
-        txt("Para escucharte y avisarte, Ultron necesita tu permiso. ✓ es que ya está.")
-        val notis = Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS)
-        txt(estado("Micrófono", ok(Manifest.permission.RECORD_AUDIO)) + "\n" + estado("Notificaciones", notis) + "\n" + estado("Teléfono", ok(Manifest.permission.READ_PHONE_STATE)), 16f, "#CCCCCC")
-        boton("Abrir permisos") { abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+        txt("Activa solo lo que vayas a usar. Lo demás puede esperar: lo activas después aquí o en Ajustes. ✓ es que ya está.")
+        /** Uno por uno, con lo que ganas. Si ya está, no estorba con su botón. */
+        fun uno(que: String, listo: Boolean, gana: String, boton: String, pedir: () -> Unit) {
+            txt(estado(que, listo), 17f, negrita = true)
+            nota(gana)
+            if (!listo) boton(boton, pedir)
+        }
+        uno("Micrófono", ok(Manifest.permission.RECORD_AUDIO), "Para que hables con Ultron en vez de escribir.", "Activar micrófono") {
+            Ajustes.micPedido = true; Ajustes.permisosPedidos = true
+            permiso.pedir(Manifest.permission.RECORD_AUDIO)
+        }
+        uno("Notificaciones", Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS), "Para que veas tus alarmas, recordatorios y avisos.", "Activar notificaciones") { permiso.pedir("android.permission.POST_NOTIFICATIONS") }
+        uno("Contactos", ok(Manifest.permission.READ_CONTACTS), "Para que le digas el nombre y encuentre el número. Se quedan en tu cel.", "Activar contactos") { Ajustes.contactosPedidos = true; permiso.pedir(Manifest.permission.READ_CONTACTS) }
+        uno("Teléfono", ok(Manifest.permission.CALL_PHONE), "Para que marque solo cuando le pides una llamada. Sin él, te deja el número listo y tú picas llamar.", "Activar teléfono") { permiso.pedir(Manifest.permission.CALL_PHONE) }
+        uno("Calendario", Calendario.permiso(this), "Para agregar eventos y decirte qué tienes hoy. Se queda en tu cel.", "Activar calendario") { pedirCalendario() }
 
         txt(estado("Leer notificaciones", NotisService.activo(this)), 17f, negrita = true)
         nota("Para leerte tus mensajes cuando le digas \"léeme mis mensajes\". Solo entonces los lee.")
         boton("Activar leer notificaciones") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-
-        txt(estado("Calendario", Calendario.permiso(this)), 17f, negrita = true)
-        nota("Para agregar eventos y decirte qué tienes hoy. Se queda en tu cel.")
-        boton("Activar calendario") { pedirCalendario() }
 
         txt(estado("Ver y usar el celular", UltronAccessibilityService.activo(this)) + "\n" + estado("Auto-enviar WhatsApp", EnviarService.activo(this)), 17f, negrita = true)
         nota("Para que toque Enviar, escriba y lea tu pantalla. En Accesibilidad busca ULTRON y préndelo. Android no deja hacerlo solo. Si te dice que es un ajuste restringido: Ajustes del cel > Apps > ULTRON > los 3 puntitos > Permitir ajustes restringidos.")
@@ -194,21 +203,23 @@ class ManualActivity : Activity() {
 
     private fun claves() {
         txt("Una clave (key) es como una contraseña que deja a Ultron pensar con internet. Empieza con la de NVIDIA, que es la del modelo principal.")
-        lista("Entra a build.nvidia.com, haz tu cuenta y crea tu key. Empieza con nvapi-. Cópiala.",
-            "Pica aquí abajo Poner mis claves. Te lleva a Ajustes > KEYS.",
-            "Pégala donde dice NVIDIA (Nemotron).",
-            "Pica «$GUARDAR_KEYS». Se prueba sola y te digo si sirve.")
+        links("1) Entra a build.nvidia.com, haz tu cuenta y crea tu key. Empieza con nvapi-. Cópiala.")
+        txt("2) Pica aquí abajo Poner mis claves. Te lleva a Ajustes > KEYS.")
+        txt("3) Pégala donde dice NVIDIA (Nemotron).")
+        txt("4) Pica «$GUARDAR_KEYS». Se prueba sola y te digo si sirve.")
         boton("Poner mis claves") { irAjustes("keys") }
         txt("Ya tienes:\n" + Keys.TODAS.joinToString("\n") { estado(it.nombre, it.de().isNotEmpty()) }, 16f, "#CCCCCC")
-        txt("Las otras ayudan, pero no son obligatorias:")
-        txt("Groq: contesta rápido. Se saca en console.groq.com\nGemini: también ve tus fotos. Se saca en aistudio.google.com\nTavily: busca en internet. Se saca en app.tavily.com\nFish Audio: la voz de Ultron. Se saca en fish.audio. Sin ella suena la voz de tu cel.", 16f, "#DDDDDD")
-        nota("Con tu key de Gemini o de Groq te damos PRO gratis.")
+        txt("¿Quieres PRO gratis?", 18f, negrita = true)
+        txt("Con tu key de Groq o de Gemini, además, te damos PRO gratis: sin anuncios, fotos, código e internet en vivo. La de NVIDIA no da PRO.")
+        links("Groq: contesta rápido. Se saca en console.groq.com\nGemini: también ve tus fotos. Se saca en aistudio.google.com", 16f, "#DDDDDD")
+        txt("Estas ayudan, pero no son obligatorias:")
+        links("Tavily: busca en internet. Se saca en app.tavily.com\nFish Audio: la voz de Ultron. Se saca en [fish.audio](https://fish.audio). Sin ella suena la voz de tu cel.", 16f, "#DDDDDD")
         nota("Se guardan cifradas en tu cel y cada una solo viaja a su servicio. Lo que preguntas y las fotos que le pides revisar sí le llegan al servicio que contesta, como NVIDIA o Gemini. En la versión gratis de Gemini, Google puede usar lo que preguntas para mejorar sus productos. No le pases tus claves a nadie.")
     }
 
     private fun modelo() {
         txt("El modelo es quien piensa las respuestas. Se escoge en Ajustes > KEYS, donde dice \"Cerebro: ¿quién contesta el chat?\".")
-        txt("«Nemotron»: el principal. Ya viene puesto y usa tu key de NVIDIA. También ve las fotos que le pides revisar.\n«Gemini»: contesta con tu key de Gemini, y también ve fotos.\n«Automático»: Ultron escoge solo, según lo que pidas y las keys que tengas.")
+        txt("«Nemotron»: el principal. Ya viene puesto y usa tu key de NVIDIA. También ve fotos, pero las fotos son de PRO y esa key no te lo da.\n«Gemini»: contesta con tu key de Gemini y también ve fotos. Esa key sí te da PRO gratis.\n«Automático»: Ultron escoge solo, según lo que pidas y las keys que tengas.")
         txt("El que tiene ✓ es el que está puesto. Si te falta su key, ahí mismo te digo cuál.")
         txt("Si NVIDIA quita un modelo, lo cambias ahí mismo, en \"Modelo NVIDIA\", y picas «Probar modelos». Vacío = el que ya viene.")
         boton("Elegir mi modelo") { irAjustes("keys") }
@@ -225,7 +236,7 @@ class ManualActivity : Activity() {
         txt("¿Quieres que se calle? Pica «${getString(R.string.callar)}»: corta la voz y te escucha.")
         txt("¿Ya acabaron? Pica «${getString(R.string.terminar_platica)}», o dile \"ya es todo\".")
         nota("Si se te va el avión y no hablas, se cierra solo. Antes de mandar un mensaje siempre te pregunta.")
-        txt("También puedes llamarlo de lejos: di \"${Ajustes.palabraClave}\" y lo que quieras. Se prende con el botón de la oreja, al lado de ese.")
+        txt("También puedes llamarlo de lejos: di \"${Ajustes.palabraClave}\" y lo que quieras. Se prende con el botón de la oreja, al lado de ese. Gasta más batería.")
     }
 
     private fun ahorro() {
@@ -281,6 +292,7 @@ class ManualActivity : Activity() {
         par("Faltan permisos. Toca aquí.", "Tócalo y activa lo que tenga ✗.")
         par("Ultron no me habla", "Súbele al volumen de multimedia. Si suena otra voz, te falta la key de Fish Audio o instalar la voz en Ajustes, «${getString(R.string.abrir_modulos)}».")
         par("Deja de escucharme", "Quítale las restricciones de batería: está en el paso 1.")
+        par("El puntito de la foto está rojo o amarillo", "Tócalo: te dice qué pasa y te da el botón para arreglarlo. Verde es que todo está bien.")
     }
 
     private fun actualizar() {
@@ -304,18 +316,12 @@ class ManualActivity : Activity() {
         nota("¿Quieres ver esto otra vez? Ajustes > «${getString(R.string.ver_tutorial)}», o el botón «?» de la pantalla principal.")
     }
 
-    /** Pide Calendario; si ya dijiste "no" dos veces, Android solo deja prenderlo en Ajustes de la app */
-    private fun pedirCalendario() {
-        if (Calendario.permiso(this)) return
-        val p = Manifest.permission.READ_CALENDAR
-        if (Ajustes.calendarioPedido && !shouldShowRequestPermissionRationale(p))
-            abrir(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
-        else requestPermissions(arrayOf(p, Manifest.permission.WRITE_CALENDAR), 9)
-        Ajustes.calendarioPedido = true
-    }
+    private val permiso = PideUno(this, 9)
+    private fun pedirCalendario() { Ajustes.calendarioPedido = true; permiso.pedir(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR) }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        permiso.resultado(requestCode, permissions, grantResults)
         pintar()
     }
 
@@ -330,6 +336,7 @@ class ManualActivity : Activity() {
 
     /** Terminar o Saltar: se marca visto y regresa a donde estabas. Con "Probar", al chat con ese comando. */
     private fun terminar(probar: String?) {
+        if (!Ajustes.manualVisto) Ajustes.estrena = true
         Ajustes.manualVisto = true
         if (probar != null) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("probar", probar))
         finish()
