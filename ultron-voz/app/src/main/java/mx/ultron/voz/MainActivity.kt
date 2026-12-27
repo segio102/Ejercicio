@@ -233,7 +233,7 @@ class MainActivity : Activity() {
         sr?.destroy()
         grabando = false
         media.diseno.soltar()
-        if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: los mensajes se borran de la RAM
+        if (isFinishing) NotificacionesService.borrar()   // cerraste ULTRON: se quitan las burbujas 📩; el historial se queda
         super.onDestroy()
     }
 

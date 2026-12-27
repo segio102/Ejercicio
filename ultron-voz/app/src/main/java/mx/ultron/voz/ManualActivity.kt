@@ -184,7 +184,7 @@ class ManualActivity : Activity() {
         uno("Calendario", Calendario.permiso(this), "Para agregar eventos y decirte qué tienes hoy. Se queda en tu cel.", "Activar calendario") { pedirCalendario() }
 
         txt(estado("Leer notificaciones", NotisService.activo(this)), 17f, negrita = true)
-        nota("Para leerte tus mensajes cuando le digas \"léeme mis mensajes\". Solo entonces los lee.")
+        nota("Para leerte tus notificaciones cuando le digas \"lee mis notificaciones\" o \"qué dice\". Guarda las últimas 20 solo en tu cel, aunque las quites de la barra. Se borran con el chat.")
         boton("Activar leer notificaciones") { abrir(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
 
         txt(estado("Ver y usar el celular", UltronAccessibilityService.activo(this)) + "\n" + estado("Auto-enviar WhatsApp", EnviarService.activo(this)), 17f, negrita = true)
