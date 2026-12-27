@@ -53,7 +53,11 @@ class NotisService : NotificationListenerService() {
     private var ultimaClave = ""
     private val h = Handler(Looper.getMainLooper())
 
-    override fun onListenerConnected() { Ajustes.init(this); instancia = this }
+    override fun onListenerConnected() {
+        Ajustes.init(this); instancia = this
+        // Lo que llegó mientras ULTRON no oía y sigue en la barra
+        NotificacionesService.ponerseAlDia(this, activas())
+    }
     override fun onListenerDisconnected() { if (instancia === this) instancia = null }
     override fun onDestroy() { if (instancia === this) instancia = null; super.onDestroy() }
 
@@ -68,21 +72,22 @@ class NotisService : NotificationListenerService() {
                 return
             }
         }
+        // Va después del filtro de arriba: ese comando trae tu PIN y nunca se guarda
+        val m = try { NotificacionesService.agregar(this, sbn) } catch (_: Exception) { null }      // la notificación de otra app puede venir rara
         if (sbn.packageName != WHATSAPP) return
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return
         val quienTitulo = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
-        val (quien, texto) = NotificacionesService.leer(sbn) ?: return
+        val (quien, texto) = NotificacionesService.leer(sbn) ?: return      // lo último lo escribiste tú
         val clave = "$quien|$texto"
         if (clave == ultimaClave) return     // WhatsApp repite la misma notificación
         ultimaClave = clave
         ultimoWhats = Whats(quienTitulo, texto, sbn)
         chats[normalizar(quienTitulo)] = ultimoWhats!!
-        // Mensaje completo SOLO en RAM (20 máx, 30 min). Se lee cuando tú lo pides.
-        NotificacionesService.agregar(quien, texto)
-        val m = NotificacionesService.ultimo()
-        if (m != null && m.quien == quien && !Ajustes.focoActivo) h.post {
-            Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 $quien: $texto", m.decir())
+        if (m == null) return      // ya se avisó, o trae el comando de Anti-Robo
+        if (!Ajustes.focoActivo) h.post {
+            Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 ${m.corto()}", m.corto())
+            h.postDelayed({ Historial.quitarEfimeros(System.currentTimeMillis() - NotificacionesService.VIDA_MS) }, NotificacionesService.VIDA_MS + 1000)
         }
         // Modo foco: solo mamá y tu contacto de confianza pasan (con su mensaje). Los demás: burbuja callada.
         if (Ajustes.focoActivo) {
@@ -90,8 +95,8 @@ class NotisService : NotificationListenerService() {
             h.post {
                 if (!pasa) Historial.agregarEfimero("assistant", "📩 $quienTitulo te escribió, estás en modo foco")
                 else if (!Ajustes.bloqueado) {
-                    val dice = if (m != null && !m.oculto) "${Foco.nombreBonito(quienTitulo)} dice: $texto" else "${Foco.nombreBonito(quienTitulo)} te escribió."
-                    m?.leido = true
+                    val dice = if (!m.oculto) m.corto(Foco.nombreBonito(quienTitulo)) else "${Foco.nombreBonito(quienTitulo)} te escribió."
+                    NotificacionesService.leidos(listOf(m))
                     Historial.agregarEfimero("assistant", dice); Voz.decirAqui(dice)
                 }
             }
@@ -104,28 +109,13 @@ class NotisService : NotificationListenerService() {
         }
     }
 
-    /** Mensajes de WhatsApp completos en RAM (máx 20, 30 min; nunca en archivo ni internet). Viven en NotificacionesService. */
-    val ultimosMensajes: List<NotificacionesService.Msg> get() = NotificacionesService.todos()
-    /** Último mensaje de esa persona, o null (nunca inventa) */
-    fun ultimoDe(nombre: String): String? = NotificacionesService.ultimoDe(nombre)?.let { if (it.oculto) null else it.texto }
-    fun ultimos3(): List<NotificacionesService.Msg> = NotificacionesService.todos().takeLast(3)
-
-    /** Últimas N notificaciones: "App: título" */
-    fun ultimas(n: Int): List<String> {
-        val pm = packageManager
-        return try {
-            activeNotifications
-                .filter { !it.isOngoing && it.packageName != packageName &&
-                          it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
-                .sortedByDescending { it.postTime }
-                .take(n)
-                .map { s ->
-                    val app = try { pm.getApplicationLabel(pm.getApplicationInfo(s.packageName, 0)).toString() } catch (_: Exception) { s.packageName }
-                    val t = s.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: ""
-                    if (t.isEmpty()) app else "$app: $t"
-                }
-        } catch (_: Exception) { emptyList() }
+    /** La abriste en su app (o la picaste): ya la viste. Quitarla de la barra no cuenta: se puede pedir después. */
+    override fun onNotificationRemoved(sbn: StatusBarNotification, rankingMap: RankingMap?, reason: Int) {
+        if (reason == REASON_APP_CANCEL || reason == REASON_CLICK) NotificacionesService.vista(sbn)
     }
+
+    /** Lo que hay ahorita en la barra */
+    fun activas(): List<StatusBarNotification> = try { activeNotifications?.toList() ?: emptyList() } catch (_: Exception) { emptyList() }
 
     /** ¿Hay una notificación de WhatsApp de esa persona? ("mamá" encuentra "Mamá ❤️") */
     fun chatDe(nombre: String): Whats? {

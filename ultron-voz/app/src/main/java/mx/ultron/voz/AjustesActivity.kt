@@ -158,7 +158,7 @@ class AjustesActivity : Activity() {
             Toast.makeText(this, "Contactos guardados", Toast.LENGTH_SHORT).show()
         }
         findViewById<Button>(R.id.btnBorrarChat).setOnClickListener {
-            Historial.borrar(); Toast.makeText(this, "Chat borrado", Toast.LENGTH_SHORT).show()
+            Historial.borrar(); Toast.makeText(this, "Chat y notificaciones guardadas: borrados", Toast.LENGTH_SHORT).show()
         }
 
         // TV, BOCINAS, ALARMAS e INTERNET se ponen después de PERFIL; las KEYS van hasta arriba
@@ -316,7 +316,7 @@ class AjustesActivity : Activity() {
             findViewById<Switch>(R.id.swInicio).isChecked = true
         }
         fila(caja, "Leer notificaciones", NotisService.activo(this),
-            "Para avisarte quién te escribió y leerte lo que dice el mensaje cuando tú se lo pides. Solo en tu celular, no se guarda.") {
+            "Para avisarte quién te escribió y leerte tus notificaciones cuando se lo pides. Guarda las últimas 20 solo en tu celular, aunque las quites de la barra. No salen a internet. Se borran con Borrar chat.") {
             abrirPantalla(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, ComponentName(this, NotisService::class.java).flattenToString()),
                 Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
