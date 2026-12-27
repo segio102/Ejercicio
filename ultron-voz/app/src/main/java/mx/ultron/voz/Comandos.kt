@@ -326,6 +326,9 @@ object Comandos {
         Voz.decir(t, alTerminar = alTerminar)
     }
 
+    /** Lo que se leyó de tu pantalla o de tus mensajes: no se guarda, y lo dice la voz del cel para que no salga a internet */
+    private fun responderPrivado(t: String) { Historial.agregarEfimero("assistant", t); Voz.decirAqui(t) }
+
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
 
@@ -646,7 +649,7 @@ object Comandos {
                 if (leido == null) { responder("No hay texto en la pantalla. Si estás en ULTRON, abre la otra app y pregunta desde ahí."); return true }
                 val (app, texto) = leido
                 val corto = if (texto.length > 700) texto.take(700).substringBeforeLast(' ') + ". Hay más texto." else texto
-                responder("En $app dice: " + corto.replace("\n", ". "))
+                responderPrivado("En $app dice: " + corto.replace("\n", ". "))
             }
             "abajo" -> responder(if (s.scrollAbajo()) "Listo." else "No se pudo bajar.")
             "arriba" -> responder(if (s.scrollArriba()) "Listo." else "No se pudo subir.")
@@ -671,7 +674,7 @@ object Comandos {
         val s = UltronAccessibilityService.instancia
         if (Ajustes.verPantalla && s != null && UltronAccessibilityService.activo(ctx)) return s
         Ajustes.verPantalla = true   // tú lo pediste: al prender ULTRON en Accesibilidad ya queda listo
-        responder("Falta el permiso para ver tu pantalla. Toca la notificación y activa ULTRON ver y usar el celular.")
+        responder("Falta el permiso para ver tu pantalla: solo cuando me lo pides leo el texto que tengas abierto, nunca contraseñas, y no sale de tu cel. Toca la notificación y activa ULTRON ver y usar el celular.")
         Sistema.ofrecerAjustes(ctx, UltronAccessibilityService.intentAjustes(ctx), "Accesibilidad")
         return null
     }
@@ -1250,14 +1253,14 @@ object Comandos {
                 usuario()
                 if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
                 val m = NotificacionesService.noLeidos().lastOrNull() ?: NotificacionesService.ultimo()
-                if (m == null) responder("No tienes mensajes nuevos.") else { m.leido = true; responder(m.decir()) }
+                if (m == null) responder("No tienes mensajes nuevos.") else { m.leido = true; responderPrivado(m.decir()) }
                 return true
             }
             c.matches(LEER_MENSAJES) -> {
                 usuario()
                 if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
                 val l = NotificacionesService.noLeidos().takeLast(3)
-                responder(if (l.isEmpty()) "No tienes mensajes nuevos." else lista(l))
+                if (l.isEmpty()) responder("No tienes mensajes nuevos.") else responderPrivado(lista(l))
                 return true
             }
             c.matches(TENGO_MENSAJES) -> {
@@ -1265,8 +1268,7 @@ object Comandos {
                 if (!NotisService.activo(ctx)) { faltaNotisMensajes(); return true }
                 val todos = NotificacionesService.noLeidos()
                 val l = todos.takeLast(3)
-                responder(when {
-                    todos.isEmpty() -> "No tienes mensajes nuevos."
+                if (todos.isEmpty()) responder("No tienes mensajes nuevos.") else responderPrivado(when {
                     todos.size == 1 -> "Sí, tienes 1: " + lista(l)
                     else -> "Sí, tienes ${todos.size}: " + l.dropLast(1).also { it.forEach { m -> m.leido = true } }
                         .joinToString(", ") { it.decir().trimEnd('.') } + " y " + lista(listOf(l.last())) +
@@ -1285,7 +1287,7 @@ object Comandos {
         usuario()
         when {
             !NotisService.activo(ctx) -> faltaNotisMensajes()
-            msg != null -> { msg.leido = true; responder(msg.decir()) }
+            msg != null -> { msg.leido = true; responderPrivado(msg.decir()) }
             !UltronAppPermissions.canOpen("whatsapp") -> responder("No hay mensajes nuevos de $nombre.")
             else -> preguntar("No hay mensajes nuevos de $nombre, ¿quieres que abra WhatsApp?", siNo = "WhatsApp no se abrió.") {
                 val i = ctx.packageManager.getLaunchIntentForPackage("com.whatsapp")

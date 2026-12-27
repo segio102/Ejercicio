@@ -151,6 +151,7 @@ object Keys {
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD; typeface = Typeface.DEFAULT      // si no, sale en letra de máquina
                 minimumHeight = (52 * dp).toInt(); setTextColor(Color.WHITE); setHintTextColor(Color.parseColor("#666666"))
                 cuidar(a, this)
+                tag = "key ${u.nombre}"      // así lo encuentra "Abrir KEYS"
             }
             var dice = ""
             fun pintar(nota: String = "") {
@@ -161,6 +162,12 @@ object Keys {
                 if (u.probar == null) a.findViewById<TextView>(R.id.estadoVoz)?.let { it.text = it.text.toString().substringBefore('\n') + faltaVoz() }
             }
             pon(estado, 0, 18); pon(campo, 0, 0)
+            val sitio = Nvidia.SITIOS.getValue(u.nombre)
+            pon(TextView(a).apply {
+                text = "Sácala ${if (u.nombre == "Fish Audio") "" else "gratis "}en $sitio"; textSize = 15f; setTextColor(Color.parseColor("#FF8A80")); paintFlags = paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
+                minimumHeight = (48 * dp).toInt(); gravity = android.view.Gravity.CENTER_VERTICAL
+                setOnClickListener { try { a.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://$sitio"))) } catch (_: Exception) { aviso("No hay navegador. Entra a $sitio") } }
+            }, 0, 0)
             boton("BORRAR KEY DE ${u.nombre.uppercase()}", "#330000", 56, 6) { campo.setText(""); val era = Plan.pro; u.borrar(); Fallas.olvida(u.nombre); pintar()
                 if (era == Plan.pro) aviso("Key de ${u.nombre} borrada" + if (Plan.daPro(u.nombre) && Plan.porKey) ". Sigues en PRO con tu key de ${Plan.conCuales}" else "") }      // si volviste a GRATIS, eso ya lo dice Plan
             pintar()

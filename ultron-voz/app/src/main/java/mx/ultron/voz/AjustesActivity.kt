@@ -197,10 +197,17 @@ class AjustesActivity : Activity() {
         if (intent.getBooleanExtra("elegirAlarma", false)) { intent.removeExtra("elegirAlarma"); antiRobo?.elegirAlarma() }
         val seccion = intent.getStringExtra("ir") ?: return
         intent.removeExtra("ir")
-        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; "vigilar" -> R.id.cajaVigilar; else -> R.id.cajaKeys })
+        val v: View = findViewById(when (seccion) { "antirobo" -> R.id.cajaAntiRobo; "nombre" -> R.id.miNombre; "vigilar" -> R.id.cajaVigilar; "permisos" -> R.id.listaPermisos; else -> R.id.cajaKeys })
         val tarjeta = v.parent as View
         val scroll = findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as? android.widget.ScrollView ?: return
-        scroll.post { scroll.smoothScrollTo(0, tarjeta.top + if (seccion == "vigilar") v.top else 0) }
+        // De "Abrir KEYS": directo al campo de la que falta, listo para pegar
+        val campo = intent.getStringExtra("key")?.takeIf { it.isNotEmpty() }?.let { v.findViewWithTag<View>("key $it") }
+        intent.removeExtra("key")
+        scroll.post {
+            val r = android.graphics.Rect()
+            if (campo != null) { campo.requestFocus(); scroll.offsetDescendantRectToMyCoords(campo, r) }
+            scroll.smoothScrollTo(0, if (campo != null) r.top - scroll.height / 4 else tarjeta.top + if (seccion == "vigilar") v.top else 0)
+        }
     }
 
     private fun pintarFoco() {

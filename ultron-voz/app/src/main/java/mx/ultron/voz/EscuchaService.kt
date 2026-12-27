@@ -40,6 +40,8 @@ class EscuchaService : Service() {
             private set
         private const val CANAL = "activo"
         private const val NOTI_ID = 7
+        /** Red, su servidor, o falta el español en el cel (12 y 13, de Android 12) */
+        private val SIN_OIDO = listOf(SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER, 11, 12, 13)
         private const val ACCION_APAGAR = "mx.ultron.voz.APAGAR"
         /** Picaste el widget del reactor cuando estaba muerto */
         const val ACCION_DESPERTAR = "mx.ultron.voz.DESPERTAR"
@@ -76,6 +78,14 @@ class EscuchaService : Service() {
     private var vivo = false
     private var pausado = false
     private var usuarioHablando = false
+    /** Fallas seguidas por no tener internet ni español en el cel. A la 3a se dice en la notificación, una vez. */
+    private var sinOir = 0
+    private val sorda get() = sinOir >= 3
+    private fun oye(si: Boolean) {
+        val era = sorda
+        sinOir = if (si) 0 else sinOir + 1
+        if (era != sorda) getSystemService(NotificationManager::class.java).notify(NOTI_ID, notificacion())
+    }
     private val escucharR = Runnable { escuchar() }
     private val saludoR = Runnable { Voz.decir("Sistemas en línea, ${Ajustes.yo}") }
     private val oyenteVoz: (Boolean) -> Unit = { habla -> if (habla) detenerMic() else reiniciar(300) }
@@ -183,8 +193,8 @@ class EscuchaService : Service() {
         @Suppress("DEPRECATION")
         return Notification.Builder(this, CANAL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle(if (despierto) "🟢 ULTRON escuchando \"${Ajustes.palabraClave}\"" else "ULTRON en reposo")
-            .setContentText(if (despierto) (if (verificarVoz()) "Solo responde a tu voz" else "Di \"${Ajustes.palabraClave}\" y tu comando")
+            .setContentTitle(if (sorda) "Sin internet no te oigo. Escríbeme." else if (despierto) "🟢 ULTRON escuchando \"${Ajustes.palabraClave}\"" else "ULTRON en reposo")
+            .setContentText(if (sorda) "Cuando regrese te vuelvo a oír" else if (despierto) (if (verificarVoz()) "Solo responde a tu voz" else "Di \"${Ajustes.palabraClave}\" y tu comando")
                 else "Di \"${Ajustes.palabraClave}, despierta\"")
             .setOngoing(true)
             .setContentIntent(abrir)
@@ -239,8 +249,10 @@ class EscuchaService : Service() {
                     Reactor.silencio()
                     grabando = false
                     val sordo = Oido.fallo(e)
+                    if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) oye(true)
+                    else if (e in SIN_OIDO) oye(hayInternet())
                     if (conAudioPropio && !sordo) revisarAudioPropio(e)
-                    val espera = when (e) {
+                    val espera = if (sorda) 10_000L else when (e) {      // sin internet no gasta pila insistiendo
                         SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> { sr?.destroy(); sr = null; 1000L }
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> 5000L
                         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> 3000L
@@ -254,7 +266,7 @@ class EscuchaService : Service() {
                     grabando = false
                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    Oido.bien()
+                    Oido.bien(); oye(true)
                     if (!lista.isNullOrEmpty()) procesar(lista)
                     reiniciar(200)
                 }

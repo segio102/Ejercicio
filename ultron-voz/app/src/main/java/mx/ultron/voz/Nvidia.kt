@@ -65,7 +65,7 @@ object Nvidia {
     val hay get() = Llaves.de(ID).isNotEmpty()
     /** ¿Hay quién conteste lo que no es código? */
     val hayPlatica get() = GroqTurbo.prendido || Gemini.hay || Tavily.hay
-    fun tapada(k: String) = k.take(6) + "****" + k.takeLast(4)
+    fun tapada(k: String) = "****" + k.takeLast(4)
 
     /** Si acaba de fallar descansa un minuto, siempre que haya otro que haga el código */
     private fun puede(ctx: Context) = hay && hayInternet(ctx) && (!descansaTodo() || sola)
@@ -559,9 +559,9 @@ object Nvidia {
     }
 
     /** Dónde se saca cada una, gratis */
-    private val SITIOS = mapOf("NVIDIA" to "build.nvidia.com", "Groq" to "console.groq.com", "Gemini" to "aistudio.google.com", "Tavily" to "app.tavily.com", "Fish Audio" to "fish.audio/app/api-keys")
+    internal val SITIOS = mapOf("NVIDIA" to "build.nvidia.com", "Groq" to "console.groq.com", "Gemini" to "aistudio.google.com", "Tavily" to "app.tavily.com", "Fish Audio" to "fish.audio/app/api-keys")
     private fun pideKey(ctx: Context, u: Keys.Una?): String {
-        Sistema.abrir(ctx, Intent(ctx, AjustesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("ir", "keys"), "Ajustes", avisar = false)
+        Fallas.keys(ctx, u?.nombre.orEmpty())
         return if (u == null) "No hay keys guardadas. Pégalas en Ajustes, en Keys." else "Pégala aquí, en Keys, y toca GUARDAR KEYS. Se saca en ${Enlaces.md(SITIOS.getValue(u.nombre), "https://${SITIOS.getValue(u.nombre)}")}."
     }
 

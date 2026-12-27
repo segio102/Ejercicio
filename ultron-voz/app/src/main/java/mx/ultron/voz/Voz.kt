@@ -65,7 +65,10 @@ object Voz {
      * Llamar desde el hilo principal.
      * alTerminar: se llama cuando termina de hablar (o si no pudo), no si la interrumpen.
      */
-    fun decir(texto: String, alTerminar: (() -> Unit)? = null) {
+    fun decir(texto: String, alTerminar: (() -> Unit)? = null) = decir(texto, false, alTerminar)
+    /** Lo que se leyó de tu pantalla o de tus mensajes: siempre con la voz del cel, para que no salga a internet. En el chat va con agregarEfimero. */
+    fun decirAqui(texto: String, alTerminar: (() -> Unit)? = null) = decir(texto, true, alTerminar)
+    private fun decir(texto: String, aqui: Boolean, alTerminar: (() -> Unit)?) {
         parar()
         val g = ++gen
         val t = limpiar(if (Platica.activa) Hablado.simbolos(texto) else texto)
@@ -74,7 +77,7 @@ object Voz {
         val key = Ajustes.keyFish
         val servidor = key.isEmpty() && Servidor.hay
         // No instalaste la voz de Ultron, no hay key, o en GRATIS ya sonaron los 5 audios de hoy: la voz del celular, sin avisar
-        if (!Modulos.voz || (key.isEmpty() && !servidor) || (servidor && AhorroDatos.on) || (!esFija(t) && !Plan.hayAudio)) {
+        if (aqui || !Modulos.voz || (key.isEmpty() && !servidor) || (servidor && AhorroDatos.on) || (!esFija(t) && !Plan.hayAudio)) {
             sistema(t, g, alTerminar); return
         }
         // Sin internet ni se intenta Fish: directo la voz del celular (no se queda callado ni espera)
