@@ -91,7 +91,7 @@ class MainActivity : Activity() {
         if (!Firma.original(this)) alterado()
         else if (antes.isNotEmpty()) startActivities(antes.toTypedArray())
         else probar(intent)
-        aviso.setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java)) }
+        aviso.setOnClickListener { startActivity(Intent(this, AjustesActivity::class.java).putExtra("ir", "permisos")) }
         btnEscucha.setOnClickListener {
             // ON = escucha permanente con notificación. OFF = apagada del todo.
             if (EscuchaService.instancia != null && Ajustes.escuchaActiva) {
@@ -294,7 +294,7 @@ class MainActivity : Activity() {
                 setTextColor(Color.WHITE)
                 textSize = 13f
                 backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
-                setOnClickListener { Voz.decir(m.leer) }
+                setOnClickListener { Voz.decirAqui(m.leer) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
         if (saluda == lista.size) burbuja(Saludo.ahora, false)
