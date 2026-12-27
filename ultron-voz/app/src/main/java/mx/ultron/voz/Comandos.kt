@@ -1234,16 +1234,38 @@ object Comandos {
 
     // ================= Leer mensajes y notificaciones (solo cuando tú lo pides, nunca inventa) =================
     private val LEER_ULTIMO = Regex("^(leelo|leemelo|que dice|que me dijo|que me dijeron|((lee|leeme|lee me|leer|dime|cual es|cual fue|que dice|que decia) )?(el |mi )?ultimo (mensaje|whats|whatsapp|wasap)|(lee|leeme|lee me|leer|dime|que dice|que decia) (el|mi) (mensaje|whats|whatsapp|wasap))$")
-    private val LEER_NOTIS = Regex("^((que|cuales|lee|leeme|lee me|leer|dime|tengo|hay) )?(todas )?((las|mis) )?(ultimas )?notificaciones( tengo| hay| nuevas)?$|^((lee|leeme|lee me|leer|dime|cual es|cual fue|que dice|que decia) )?((la|mi) )?(ultima )?notificacion$")
+    private val LEER_NOTIS = Regex("^((que|cuales|lee|leeme|lee me|leer|dime|tengo|hay|que dicen|que decian) )?(todas )?((las|mis) )?(ultimas )?notificaciones( tengo| hay| nuevas| me llegaron| me han llegado| llegaron)?$|^que me (llego|ha llegado)( hoy)?$|^me llego algo( nuevo)?$|^((lee|leeme|lee me|leer|dime|cual es|cual fue|que dice|que decia) )?((la|mi) )?(ultima )?notificacion$")
     private val LEER_MENSAJES = Regex("^(lee|leeme|leer|dime|lee me)( todos)? (mis |los |mis ultimos |los ultimos )?(mensajes|whats|whatsapps|wasaps|mensajes de whatsapp)( nuevos)?$")
     private val TENGO_MENSAJES = Regex("^(tengo|hay|me llegaron|me llego) (algun |algunos )?(mensajes?|whats|whatsapps?|wasaps?)( nuevos?)?$|^(me escribio|me escribieron) (alguien|algo)$|^quien me escribio$")
     private val QUE_DIJO = Regex("^(que|q) (me )?(dijo|escribio|mando|puso|contesto|respondio) (.+)$|^(lee|leeme|lee me) (el mensaje|el ultimo mensaje|los mensajes|lo que me (dijo|mando|escribio)) de (.+)$")
+
+    /** "qué dice (el mensaje de) mamá", "último mensaje de mamá". Grupo 1 = pediste un mensaje; grupo 2 = de quién. */
+    private val QUE_DICE = Regex("^(?:(?:que|q) (?:dice|dicen|decia) |(?:cual (?:es|fue) )?(?=(?:el |mi )?ultimo ))((?:el |los |mi |mis )?(?:ultimos? )?(?:mensajes?|whats|whatsapps?|wasaps?) (?:de |del ))?(.+)$")
+    /** Eso es de tu pantalla o plática: "qué dice la Biblia sobre…" */
+    private val NO_ES_NADIE = Regex("\\b(sobre|acerca|pantalla|aqui|ahi|esto|eso)\\b")
+
+    private const val DESBLOQUEA = "Desbloquea tu cel y te las leo."
+    private fun conCandado(ctx: Context) = NotificacionesService.candado(ctx).also { if (it) responder(DESBLOQUEA) }
+    /** El botón de la burbuja 📩 */
+    fun leerBurbuja(ctx: Context, texto: String) { if (!conCandado(ctx)) Voz.decirAqui(texto) }
+
+    /** De quién quieres oír el mensaje, y si de verdad existe. null = es plática. */
+    private fun queDice(ctx: Context, c: String): String? {
+        val m = QUE_DICE.find(c) ?: return null
+        val nombre = m.groupValues[2].trim()
+        if (nombre.isEmpty() || nombre.split(" ").size > 4 || NO_ES_NADIE.containsMatchIn(nombre)) return null
+        if (NotisService.activo(ctx) && NotificacionesService.ultimoDe(nombre, exacto = true) != null) return nombre
+        // "la Biblia", "la ley", "el doctor": sin un mensaje suyo no se sabe si es alguien
+        if (nombre.contains(Regex("^(el|la|los|las|un|una|en|de)\\b"))) return null
+        return nombre.takeIf { m.groupValues[1].isNotEmpty() || Contactos.buscar(it).isNotEmpty() }
+    }
 
     /** Varias seguidas, cada una con su punto */
     private fun unir(l: List<NotificacionesService.Msg>) = l.joinToString(". ") { it.decir().trimEnd('.') } + "."
 
     /** Desde el historial de las últimas 20, no solo lo que sigue en la barra */
     private fun leerNotis(ctx: Context, todas: Boolean, una: Boolean) {
+        if (conCandado(ctx)) return
         if (!NotisService.activo(ctx)) { faltaNotis(); return }
         val cuantas = NotificacionesService.cuantas(todas)
         val l = NotificacionesService.ultimas(if (todas) 20 else if (una) 1 else 5, todas)
@@ -1264,6 +1286,7 @@ object Comandos {
     private fun mensajes(ctx: Context, c: String, usuario: () -> Unit): Boolean {
         val lista: (List<NotificacionesService.Msg>) -> String = { l -> NotificacionesService.leidos(l); unir(l) }
         val whats = c.contains("whats") || c.contains("wasap")
+        if ((c.matches(LEER_ULTIMO) || c.matches(LEER_MENSAJES) || c.matches(TENGO_MENSAJES)) && NotificacionesService.candado(ctx)) { usuario(); responder(DESBLOQUEA); return true }
         when {
             c.matches(LEER_ULTIMO) -> {
                 usuario()
@@ -1297,14 +1320,17 @@ object Comandos {
                 return true
             }
         }
-        val m = QUE_DIJO.find(c) ?: return false
-        val nombre = (m.groupValues[4].ifEmpty { m.groupValues[8] }).replace(Regex("\\s+(en|por) (el )?(whats|whatsapp|wasap)$"), "").trim()
+        val dice = queDice(ctx, c)
+        val m = QUE_DIJO.find(c)
+        if (dice == null && m == null) return false
+        val nombre = (dice ?: m!!.groupValues[4].ifEmpty { m.groupValues[8] }).replace(Regex("\\s+(en|por) (el )?(whats|whatsapp|wasap)$"), "").trim()
         if (nombre.isEmpty() || nombre.split(" ").size > 4) return false
-        val conMe = m.groupValues[2].isNotEmpty() || m.groupValues[5].isNotEmpty()
-        val msg = if (NotisService.activo(ctx)) NotificacionesService.ultimoDe(nombre) else null
+        val conMe = dice != null || m!!.groupValues[2].isNotEmpty() || m.groupValues[5].isNotEmpty()
+        val msg = if (NotisService.activo(ctx)) NotificacionesService.ultimoDe(nombre, exacto = dice != null) else null
         // "¿Qué dijo Einstein…?" es plática para el cerebro; solo si es alguien tuyo o dijiste "me"
         if (msg == null && !conMe && !destinatarioReal(nombre)) return false
         usuario()
+        if (conCandado(ctx)) return true
         when {
             !NotisService.activo(ctx) -> faltaNotisMensajes()
             msg != null -> responderPrivado(lista(listOf(msg)))

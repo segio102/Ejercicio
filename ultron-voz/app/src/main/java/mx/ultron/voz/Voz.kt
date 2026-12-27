@@ -261,7 +261,23 @@ object Voz {
     private fun hablarSistema(m: TextToSpeech, texto: String, g: Int, alTerminar: (() -> Unit)?) {
         val id = "u$g"
         fin[id] = { if (g == gen) { estado(false); alTerminar?.invoke() } }
-        if (m.speak(texto, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) terminar(id)
+        // Más de 4000 letras de un jalón y Android no dice nada: van en fila, y termina con la última
+        val l = trozos(texto)
+        for ((i, x) in l.withIndex())
+            if (m.speak(x, if (i == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, null, if (i == l.lastIndex) id else "$id-$i") != TextToSpeech.SUCCESS) { terminar(id); return }
+    }
+
+    /** Cortado donde acaba una frase, o al menos una palabra */
+    private fun trozos(texto: String): List<String> {
+        val max = minOf(TextToSpeech.getMaxSpeechInputLength(), 4000) - 100
+        val l = ArrayList<String>(); var t = texto
+        while (t.length > max) {
+            val k = t.take(max)
+            val c = (k.lastIndexOf(". ") + 1).takeIf { it > max / 2 } ?: k.lastIndexOf(' ').takeIf { it > 0 } ?: max
+            l.add(t.take(c)); t = t.drop(c).trim()
+        }
+        l.add(t)
+        return l
     }
 
     private fun terminar(id: String?) { fin.remove(id ?: return)?.invoke() }

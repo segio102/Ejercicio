@@ -301,7 +301,7 @@ class MainActivity : Activity() {
                 setTextColor(Color.WHITE)
                 textSize = 13f
                 backgroundTintList = android.content.res.ColorStateList.valueOf(Color.parseColor("#330000"))
-                setOnClickListener { Voz.decirAqui(m.leer) }
+                setOnClickListener { Comandos.leerBurbuja(this@MainActivity, m.leer) }
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, (44 * resources.displayMetrics.density).toInt()))
         }
         if (saluda == lista.size) burbuja(Saludo.ahora, false)

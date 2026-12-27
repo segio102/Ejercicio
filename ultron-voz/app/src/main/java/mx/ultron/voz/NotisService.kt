@@ -44,13 +44,12 @@ class NotisService : NotificationListenerService() {
     }
 
     /** El último WhatsApp que llegó */
-    class Whats(val quien: String, val texto: String, val sbn: StatusBarNotification)
+    class Whats(val quien: String, val sbn: StatusBarNotification)
 
     var ultimoWhats: Whats? = null
         private set
     /** Último WhatsApp de cada persona (para contestarle sin abrir WhatsApp) */
     private val chats = LinkedHashMap<String, Whats>()
-    private var ultimaClave = ""
     private val h = Handler(Looper.getMainLooper())
 
     override fun onListenerConnected() {
@@ -78,15 +77,13 @@ class NotisService : NotificationListenerService() {
         val n = sbn.notification
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || sbn.isOngoing) return
         val quienTitulo = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
-        val (quien, texto) = NotificacionesService.leer(sbn) ?: return      // lo último lo escribiste tú
-        val clave = "$quien|$texto"
-        if (clave == ultimaClave) return     // WhatsApp repite la misma notificación
-        ultimaClave = clave
-        ultimoWhats = Whats(quienTitulo, texto, sbn)
+        if (NotificacionesService.esTuyo(sbn)) return
+        ultimoWhats = Whats(quienTitulo, sbn)
         chats[normalizar(quienTitulo)] = ultimoWhats!!
-        if (m == null) return      // ya se avisó, o trae el comando de Anti-Robo
+        if (m == null) return      // WhatsApp la repite al actualizarla: ya se avisó. O trae el comando de Anti-Robo.
+        val quien = m.quien
         if (!Ajustes.focoActivo) h.post {
-            Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 ${m.corto()}", m.corto())
+            Historial.agregarWhats(if (m.oculto) "📩 $quien te mandó mensaje (WhatsApp lo tiene oculto)" else "📩 ${m.corto(entero = true)}", m.corto())
             h.postDelayed({ Historial.quitarEfimeros(System.currentTimeMillis() - NotificacionesService.VIDA_MS) }, NotificacionesService.VIDA_MS + 1000)
         }
         // Modo foco: solo mamá y tu contacto de confianza pasan (con su mensaje). Los demás: burbuja callada.
@@ -95,8 +92,9 @@ class NotisService : NotificationListenerService() {
             h.post {
                 if (!pasa) Historial.agregarEfimero("assistant", "📩 $quienTitulo te escribió, estás en modo foco")
                 else if (!Ajustes.bloqueado) {
-                    val dice = if (!m.oculto) m.corto(Foco.nombreBonito(quienTitulo)) else "${Foco.nombreBonito(quienTitulo)} te escribió."
-                    NotificacionesService.leidos(listOf(m))
+                    // Con candado dice quién, no qué
+                    val dice = if (m.oculto || NotificacionesService.candado(this)) "${Foco.nombreBonito(quienTitulo)} te escribió."
+                        else m.corto(Foco.nombreBonito(quienTitulo)).also { NotificacionesService.leidos(listOf(m)) }
                     Historial.agregarEfimero("assistant", dice); Voz.decirAqui(dice)
                 }
             }
