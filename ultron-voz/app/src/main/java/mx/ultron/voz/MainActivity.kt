@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -30,6 +29,9 @@ class MainActivity : Activity() {
         @Volatile var dictando = false
             private set
         private const val PEDIR_MIC = 3
+        private const val PEDIR_NOTIS = 4
+        /** Sigue abierto uno de esos dos cuadros: Android no deja pedir otro encima */
+        private var enCuadro = false
     }
 
     private lateinit var mensajes: LinearLayout
@@ -50,7 +52,6 @@ class MainActivity : Activity() {
     private lateinit var platica: PlaticaVista
     /** El puntito sobre la foto */
     private lateinit var semaforo: Semaforo
-    private var salio = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -130,17 +131,25 @@ class MainActivity : Activity() {
     }
 
     private val permiso = PideUno(this, 1)
-    /** Solo el micrófono, y hasta que ya acabaste el tutorial. Lo demás se pide cuando lo activas: en el tutorial o en Ajustes. */
+    /** Hasta que ya acabaste el tutorial y de uno en uno: el micrófono y, cuando lo contestas, notificaciones. Lo demás se pide cuando lo activas: en el tutorial o en Ajustes. */
     private fun pedirPermisos() {
-        if (!Ajustes.manualVisto || !Ajustes.modulosVistos || Ajustes.micPedido) return
-        Ajustes.micPedido = true
-        Ajustes.permisosPedidos = true
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PEDIR_MIC)
+        if (!Ajustes.manualVisto || !Ajustes.modulosVistos) return
+        if (Ajustes.micPedido || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { pedirNotis(); return }
+        Ajustes.micPedido = true; enCuadro = true
+        requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PEDIR_MIC)
+    }
+    /** Sin este permiso no suenan tus alarmas ni tus temporizadores (Android 13+). Se pide una sola vez. */
+    private fun pedirNotis() {
+        if (enCuadro || Ajustes.permisosPedidos || Avisos.permiso(this)) return
+        enCuadro = true
+        requestPermissions(arrayOf(NOTIFICACIONES), PEDIR_NOTIS)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         permiso.resultado(requestCode, permissions, grantResults)
+        if (requestCode == PEDIR_MIC || requestCode == PEDIR_NOTIS) enCuadro = false
+        if (requestCode == PEDIR_MIC) pedirNotis()
         if (requestCode == PlaticaVista.PEDIR_MIC) platica.permiso(grantResults)
         if (requestCode == ChatMedia.PEDIR_ALMACEN) { media.conPermiso(); Entrega.conPermiso(this); return }
         if (Ajustes.segundoPlano) EscuchaService.iniciar(this)
@@ -158,7 +167,6 @@ class MainActivity : Activity() {
         Saludo.alAbrir(Historial.todos().size)
         pintar()
         pedirPermisos()
-        if (salio > 0 && SystemClock.elapsedRealtime() - salio > 30 * 60_000L) Ajustes.estrena = false      // ya es otra sesión
         // Prende el modo segundo plano (si no lo apagaste tú)
         Regreso.revisar(this)?.let { t -> sinPlatica(1500) { if (EscuchaService.instancia != null) Regreso.decir(t, this) } }
         if (Ajustes.segundoPlano && EscuchaService.instancia == null) EscuchaService.iniciar(this)
@@ -207,7 +215,6 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         Sistema.appVisible = false
-        salio = SystemClock.elapsedRealtime()
         Regreso.anotar(this)
         semaforo.alSalir()
         Platica.alSalir()
@@ -352,7 +359,7 @@ class MainActivity : Activity() {
     }
 
     private fun pintarEstado() {
-        val falta = !NotisService.activo(this) || !Sistema.alarmasExactas(this) || !Sistema.bateriaLibre(this)
+        val falta = !Avisos.permiso(this) || !NotisService.activo(this) || !Sistema.alarmasExactas(this) || !Sistema.bateriaLibre(this)
         aviso.visibility = if (falta) View.VISIBLE else View.GONE
         btnEscucha.text = when {
             EscuchaService.instancia == null -> "👂 OFF"

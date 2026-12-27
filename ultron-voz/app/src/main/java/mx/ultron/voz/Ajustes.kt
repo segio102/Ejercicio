@@ -241,8 +241,9 @@ object Ajustes {
     var manualVisto: Boolean
         get() = p.getBoolean("manual_visto", false)
         set(v) = p.edit().putBoolean("manual_visto", v).apply()
-    /** Acabas de terminar el tutorial por primera vez: en esta sesión no salen anuncios. No se guarda. */
-    @Volatile var estrena = false
+    /** Acabas de terminar el tutorial por primera vez: por media hora no salen anuncios. No se guarda. */
+    @Volatile var estrenaHasta = 0L
+    val estrena get() = android.os.SystemClock.elapsedRealtime() < estrenaHasta
 
     var focoActivo: Boolean
         get() = p.getBoolean("foco_activo", false)
@@ -316,6 +317,7 @@ object Ajustes {
     var contactosPedidos: Boolean
         get() = p.getBoolean("contactos_pedidos", false)
         set(v) = p.edit().putBoolean("contactos_pedidos", v).apply()
+    /** Android ya te preguntó por Notificaciones (hasta la 7.9.2 se pedían junto con los demás, al abrir) */
     var permisosPedidos: Boolean
         get() = p.getBoolean("permisos_pedidos", false)
         set(v) = p.edit().putBoolean("permisos_pedidos", v).apply()

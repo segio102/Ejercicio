@@ -1298,7 +1298,8 @@ object Comandos {
     }
 
     private fun avisoExacta(ctx: Context, exacta: Boolean, texto: String, privado: Boolean = false) {
-        val t = if (exacta) texto else "$texto Activa Alarmas exactas en Ajustes para que sea al minuto."
+        val sinPermiso = if (Avisos.permiso(ctx) || "Notificaciones" in texto) "" else " Pero falta el permiso de Notificaciones: sin él no va a sonar. Actívalo en Ajustes > PERMISOS."
+        val t = (if (exacta) texto else "$texto Activa Alarmas exactas en Ajustes para que sea al minuto.") + sinPermiso
         if (privado) responderPrivado(t) else responder(t)
     }
 

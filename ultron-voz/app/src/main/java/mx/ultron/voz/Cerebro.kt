@@ -117,7 +117,7 @@ object Cerebro {
         aContar(ctx, t, manda, q)
         // GRATIS: el código y buscar en internet son de PRO. Sin preguntas, contesta el del cel si ya lo tienes.
         // Sin ninguna key ni con PRO jalaría: primero se dice eso, con su botón.
-        Plan.freno(q)?.let { Historial.agregar("user", t, local = true); Comandos.responder(if (sinKeys) Fallas.SIN_KEYS else it); return }
+        Plan.freno(q)?.let { Historial.agregar("user", t, local = true); Comandos.responder(if (!sinKeys) it else if (Plan.pro) Fallas.SIN_KEYS else Fallas.SIN_KEYS_PRO); return }
         if (Plan.sinPreguntas && hayInternet(ctx) && (hayPara(q) || Servidor.hay)) {
             val no = { Comandos.responder(Plan.yaNoHay()) }
             if (!local(ctx, t, manda, q, siNo = no)) { Historial.agregar("user", t, local = true); no() }

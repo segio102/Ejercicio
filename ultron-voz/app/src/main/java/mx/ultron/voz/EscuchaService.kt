@@ -252,8 +252,9 @@ class EscuchaService : Service() {
                     if (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) oye(true)
                     else if (e in SIN_OIDO) oye(hayInternet())
                     if (conAudioPropio && !sordo) revisarAudioPropio(e)
+                    if (e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) { sr?.destroy(); sr = null }      // también sorda: si no, se queda ocupado
                     val espera = if (sorda) 10_000L else when (e) {      // sin internet no gasta pila insistiendo
-                        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> { sr?.destroy(); sr = null; 1000L }
+                        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> 1000L
                         SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> 5000L
                         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> 3000L
                         else -> 250L

@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
@@ -174,10 +175,10 @@ class ManualActivity : Activity() {
             if (!listo) boton(boton, pedir)
         }
         uno("Micrófono", ok(Manifest.permission.RECORD_AUDIO), "Para que hables con Ultron en vez de escribir.", "Activar micrófono") {
-            Ajustes.micPedido = true; Ajustes.permisosPedidos = true
+            Ajustes.micPedido = true
             permiso.pedir(Manifest.permission.RECORD_AUDIO)
         }
-        uno("Notificaciones", Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS), "Para que veas tus alarmas, recordatorios y avisos.", "Activar notificaciones") { permiso.pedir("android.permission.POST_NOTIFICATIONS") }
+        uno("Notificaciones", Build.VERSION.SDK_INT < 33 || ok(Manifest.permission.POST_NOTIFICATIONS), "Para que veas tus alarmas, recordatorios y avisos.", "Activar notificaciones") { permiso.pedir(NOTIFICACIONES) }
         uno("Contactos", ok(Manifest.permission.READ_CONTACTS), "Para que le digas el nombre y encuentre el número. Se quedan en tu cel.", "Activar contactos") { Ajustes.contactosPedidos = true; permiso.pedir(Manifest.permission.READ_CONTACTS) }
         uno("Teléfono", ok(Manifest.permission.CALL_PHONE), "Para que marque solo cuando le pides una llamada. Sin él, te deja el número listo y tú picas llamar.", "Activar teléfono") { permiso.pedir(Manifest.permission.CALL_PHONE) }
         uno("Calendario", Calendario.permiso(this), "Para agregar eventos y decirte qué tienes hoy. Se queda en tu cel.", "Activar calendario") { pedirCalendario() }
@@ -210,7 +211,7 @@ class ManualActivity : Activity() {
         boton("Poner mis claves") { irAjustes("keys") }
         txt("Ya tienes:\n" + Keys.TODAS.joinToString("\n") { estado(it.nombre, it.de().isNotEmpty()) }, 16f, "#CCCCCC")
         txt("¿Quieres PRO gratis?", 18f, negrita = true)
-        txt("Con tu key de Groq o de Gemini, además, te damos PRO gratis: sin anuncios, fotos, código e internet en vivo. La de NVIDIA no da PRO.")
+        txt("Con tu key de Groq o de Gemini, además, te damos PRO gratis: sin anuncios, y con fotos, código e internet en vivo. La de NVIDIA no da PRO.")
         links("Groq: contesta rápido. Se saca en console.groq.com\nGemini: también ve tus fotos. Se saca en aistudio.google.com", 16f, "#DDDDDD")
         txt("Estas ayudan, pero no son obligatorias:")
         links("Tavily: busca en internet. Se saca en app.tavily.com\nFish Audio: la voz de Ultron. Se saca en [fish.audio](https://fish.audio). Sin ella suena la voz de tu cel.", 16f, "#DDDDDD")
@@ -336,7 +337,7 @@ class ManualActivity : Activity() {
 
     /** Terminar o Saltar: se marca visto y regresa a donde estabas. Con "Probar", al chat con ese comando. */
     private fun terminar(probar: String?) {
-        if (!Ajustes.manualVisto) Ajustes.estrena = true
+        if (!Ajustes.manualVisto) Ajustes.estrenaHasta = SystemClock.elapsedRealtime() + 30 * 60_000L
         Ajustes.manualVisto = true
         if (probar != null) startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("probar", probar))
         finish()

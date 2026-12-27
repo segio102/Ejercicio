@@ -23,6 +23,8 @@ object Fallas {
     const val REVISA = " Revisa Ajustes > KEYS."
     const val CORTADA = "Me cerré antes de contestarte. Inténtalo otra vez."
     const val SIN_KEYS = "Te falta una key. Pon la de NVIDIA, Groq o Gemini en Ajustes > KEYS."
+    /** Pidió código o buscar en internet, que son de PRO: con la de NVIDIA no jalaría */
+    const val SIN_KEYS_PRO = "Eso es de PRO y te falta una key. Pon la de Groq o Gemini en Ajustes > KEYS y te doy PRO gratis."
     const val NO_GUARDO = "No se pudo guardar. Revisa que tu cel tenga espacio e inténtalo otra vez."
     private const val DONDE = "Ajustes > KEYS"
 
