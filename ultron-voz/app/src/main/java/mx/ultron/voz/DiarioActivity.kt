@@ -45,7 +45,7 @@ class DiarioActivity : Activity() {
         caja.removeAllViews()
         val l = Notas.todas()
         texto("DIARIO Y NOTAS", 24f, "#FF2A2A", fuerte = true)
-        texto(if (l.isEmpty()) "Todavía no hay nada. Dile a Ultron: anota que hoy entrené pierna." else "Solo están en tu cel. Dile a Ultron: anota que… o ¿qué anoté hoy?", 15f, "#BBBBBB")
+        texto(if (Notas.ilegibles) Notas.NO_LEO else if (l.isEmpty()) "Todavía no hay nada. Dile a Ultron: anota que hoy entrené pierna." else "Solo están en tu cel. Dile a Ultron: anota que… o ¿qué anoté hoy?", 15f, "#BBBBBB")
         if (l.isNotEmpty()) boton("Guardar en un archivo .txt", caja, LinearLayout.LayoutParams(MATCH_PARENT, px(56)).apply { topMargin = px(12) }) { exportar() }
         var dia = ""
         for (n in l) {
@@ -90,6 +90,7 @@ class DiarioActivity : Activity() {
         super.onActivityResult(cual, res, i)
         val u = i?.data
         if (cual != ARCHIVO || res != RESULT_OK || u == null) return
+        if (Notas.ilegibles) { di(Notas.NO_LEO); return }
         di(try {
             contentResolver.openOutputStream(u, "wt")!!.use { it.write(Notas.enTexto().toByteArray()) }
             "Tu diario quedó guardado en el archivo."

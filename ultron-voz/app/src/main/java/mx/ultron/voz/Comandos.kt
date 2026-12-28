@@ -282,7 +282,7 @@ object Comandos {
             val corr = corregir
             confirmar = null
             corregir = null
-            Historial.agregar("user", t, local = true)
+            if (privada) Historial.agregarEfimero("user", t) else Historial.agregar("user", t, local = true)
             val nuevo = if (corr != null) nombreCorregido(c) else null
             when {
                 nuevo != null -> corr!!(nuevo)               // "a Sergio": cambia el destinatario y vuelve a preguntar
@@ -1110,8 +1110,14 @@ object Comandos {
     private val A_MEDIAS = Regex("(?:^| )(?:que|de|del|la|el|los|las|un|una|y|o|a|al|en|con|para|por|mi|mis|le|me|se)$")
     private const val DESBLOQUEA_BORRAR = "Desbloquea tu cel para borrar notas."
 
-    private fun diario(ctx: Context, c: String, original: String): Boolean {
-        val usuario = { Historial.agregarEfimero("user", original) }
+    /** "Oye Ultron, por favor…" y "…, porfa": no son parte de la orden ni de la nota */
+    private val ANTES = Regex("^(?:(?:oye|ultron|por favor|porfa) )+")
+    private val DESPUES = Regex("(?: (?:por favor|porfa|ultron))+$")
+    private fun diario(ctx: Context, todo: String, dicho: String): Boolean {
+        val usuario = { Historial.agregarEfimero("user", dicho) }
+        val sin = todo.replace(ANTES, "")
+        val c = sin.replace(DESPUES, "")
+        val original = if (c == todo) dicho else tramo(dicho, todo, (todo.length - sin.length).let { it until it + c.length })
         if (!Regex("\\b(calendario|agenda)\\b").containsMatchIn(c)) NOTA_PON.find(c)?.let { m ->
             usuario(); anotar(m.groups[1]?.let { tramo(original, c, it.range) } ?: "")
             return true
@@ -1137,7 +1143,7 @@ object Comandos {
         if (c.matches(NOTA_BORRA_TODAS)) {
             usuario()
             val n = Notas.todas().size
-            if (conCandado(ctx, DESBLOQUEA_BORRAR)) return true
+            if (conCandado(ctx, DESBLOQUEA_BORRAR) || ilegibles()) return true
             if (n == 0) responder("No tienes notas guardadas.")
             else preguntar("¿Borro todas tus notas? Son $n. Ya no se pueden recuperar.", "No se borraron.") {
                 if (!conCandado(ctx, DESBLOQUEA_BORRAR)) responder(if (Notas.borrarTodas()) "Se borraron todas tus notas." else "No pude borrar tus notas. Siguen guardadas.")
@@ -1147,7 +1153,7 @@ object Comandos {
         val ultima = c.matches(NOTA_BORRA_ULTIMA)
         val que = if (ultima) "" else NOTA_BORRA.find(c)?.groupValues?.get(1) ?: return false
         usuario()
-        if (conCandado(ctx, DESBLOQUEA_BORRAR)) return true
+        if (conCandado(ctx, DESBLOQUEA_BORRAR) || ilegibles()) return true
         val nota = (if (ultima) Notas.todas() else Notas.buscar(que)).firstOrNull()
         if (nota == null) responderPrivado(if (ultima) "No tienes notas guardadas." else "No tienes ninguna nota de $que.")
         else preguntar("¿Borro esta nota: ${recorte(nota.texto, 100)}? Ya no se puede recuperar.", "No se borró.", privado = true) {
@@ -1164,13 +1170,15 @@ object Comandos {
             responderPrivado(if (Notas.agregar(t)) "Anotado: ${if (p.size > 8) p.take(8).joinToString(" ").trimEnd(',', '.') + "…" else t.trim().trimEnd('.') + "."}" else DiarioActivity.NO_GUARDO)
         }
         // Lo que se oyó mal, muy corto o a medias se repite antes de guardarlo
-        if (porVoz && (dudoso || !corto.contains(' ') || A_MEDIAS.containsMatchIn(corto))) preguntar("Te entendí: ${recorte(t, 200)}. ¿Lo anoto así?", "No se anotó.", privado = true, accion = guarda)
+        if (porVoz && (dudoso || !corto.contains(' ') || A_MEDIAS.containsMatchIn(corto))) preguntar("¿Anoto esto: ${recorte(t, 200)}?", "No se anotó.", privado = true, accion = guarda)
         else guarda()
     }
 
+    private fun ilegibles() = Notas.ilegibles.also { if (it) responder(Notas.NO_LEO) }
+
     /** Más de 5: primero dice cuántas y pregunta */
     private fun leerNotas(ctx: Context, l: List<Notas.Nota>, dice: String, ninguna: String) {
-        if (conCandado(ctx)) return
+        if (conCandado(ctx) || ilegibles()) return
         val lee = { responderPrivado("$dice ${if (l.size == 1) "1 nota" else "${l.size} notas"}: " + l.mapIndexed { i, n -> "${i + 1}. ${recorte(n.texto, 200).trimEnd('.')}" }.joinToString(". ") + ".") }
         when {
             l.isEmpty() -> responderPrivado(ninguna)

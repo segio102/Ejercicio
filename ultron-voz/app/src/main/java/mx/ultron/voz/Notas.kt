@@ -33,6 +33,10 @@ object Notas {
         return guardar(l + Nota(maxOf(ahora, (l.maxOfOrNull { it.id } ?: 0L) + 1), texto.trim(), ahora))
     }
 
+    const val NO_LEO = "No pude leer tus notas."
+    /** El archivo está dañado: no es lo mismo que no tener notas */
+    val ilegibles get() = leer() == null
+
     /** Las nuevas primero */
     fun todas(): List<Nota> = (leer() ?: emptyList()).sortedByDescending { it.fecha }
 

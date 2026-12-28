@@ -169,8 +169,9 @@ object Resumen {
                 ev.joinToString(", ") { e -> if (e.todoElDia) "todo el día ${e.titulo}" else "a las ${FechaVoz.decirHora(e.inicio)} ${e.titulo}" } + ".")
         }
         val notas = Notas.todas()
-        if (notas.isEmpty()) p.append(" No tienes notas guardadas.")
-        else if (NotificacionesService.candado(ctx)) p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota guardada" else "notas guardadas"}. Desbloquea tu cel y te las leo.")      // cualquiera la oiría
+        if (Notas.ilegibles) p.append(" ${Notas.NO_LEO}")
+        else if (notas.isEmpty()) p.append(" No tienes notas guardadas.")
+        else if (Ajustes.bloqueado || NotificacionesService.candado(ctx)) p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota guardada" else "notas guardadas"}. Desbloquea tu cel y te las leo.")      // cualquiera la oiría
         else p.append(" Tienes ${notas.size} ${if (notas.size == 1) "nota guardada" else "notas guardadas"}: " +
             notas.take(5).mapIndexed { i, n -> "${i + 1}, ${n.texto}" }.joinToString(". ") + ".")
         val msgs = NotificacionesService.noLeidos().size
