@@ -394,7 +394,8 @@ class MainActivity : Activity() {
                 val t = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: ""
                 fin()
                 entrada.setText("")
-                if (t.isNotBlank()) Comandos.procesar(this@MainActivity, t)
+                Comandos.oyo(r)
+                if (t.isNotBlank()) Comandos.procesar(this@MainActivity, t, porVoz = true)
             }
         })
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)

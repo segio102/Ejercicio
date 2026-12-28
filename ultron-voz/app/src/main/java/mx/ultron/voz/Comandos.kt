@@ -8,9 +8,11 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.PlaybackState
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.speech.SpeechRecognizer
 import android.provider.Settings
 import android.view.KeyEvent
 import java.net.URLEncoder
@@ -113,6 +115,12 @@ object Comandos {
     private var limiteElegir = Long.MAX_VALUE
     private var preguntaActual = ""
     private var siNoActual = ""
+    /** La pregunta trae algo de tu diario: ni ella ni tu respuesta se guardan, y la dice la voz del cel */
+    private var privada = false
+    /** ¿Lo dijiste hablando?, ¿y el micrófono no estaba seguro de lo que oyó? */
+    private var porVoz = false
+    private var dudoso = false
+    fun oyo(r: Bundle?) { dudoso = r?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)?.firstOrNull()?.let { it > 0f && it < 0.5f } == true }      // 0 o -1 = no lo dice
     /** Cada pregunta trae el suyo: el reloj de una que ya contestaste no cierra la siguiente */
     private var turnoPregunta = 0
     private val NO = Regex("^(no|nel|nop|cancela|cancelalo|cancelado|cancelar|olvidalo|dejalo|mejor no|para|detente|ya no)$|^(no|cancela|cancelalo|cancelado|olvidalo|dejalo) (lo |la |le )?(mandes|envies|hagas|abras|llames|gracias|nada|ya|mejor)\\b.*")
@@ -125,7 +133,7 @@ object Comandos {
     private const val SI_RELLENO = "(?:oye|ultron|pues|ya|ahora|bueno|por favor|porfa|porfavor|gracias|jefe|compa|de una vez|asi)"
     /** "mándalo", "bórrala"… solo cuentan si es lo que se preguntó: "bórralo" no contesta "¿Lo envío?" */
     private val SI_HAZLO = listOf("envio" to "manda|envia", "llamo" to "llama|marca", "abro|abra" to "abre", "borro" to "borra|elimina|quita", "reemplazo" to "reemplaza|cambia",
-        "programo" to "programa|pon", "sigo" to "sigue|descarga|baja", "desactivo" to "desactiva|apaga|quita")
+        "programo" to "programa|pon", "sigo" to "sigue|descarga|baja", "desactivo" to "desactiva|apaga|quita", "leo" to "lee", "anoto" to "anota|guarda|apunta")
     private fun esSi(c: String, pregunta: String = preguntaActual): Boolean {
         val q = normalizar(pregunta)
         val hazlo = SI_HAZLO.filter { (en, _) -> Regex("\\b(?:$en)\\b").containsMatchIn(q) }.joinToString("|") { it.second }
@@ -174,12 +182,13 @@ object Comandos {
     }
 
     /** Pregunta ("¿Lo envío a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
-    internal fun preguntar(pregunta: String, siNo: String = "No se envió.", alCorregir: ((String) -> Unit)? = null, accion: () -> Unit) {
+    internal fun preguntar(pregunta: String, siNo: String = "No se envió.", alCorregir: ((String) -> Unit)? = null, privado: Boolean = false, accion: () -> Unit) {
         esperandoComando = false
         confirmar = accion
         corregir = alCorregir
         preguntaActual = pregunta
         siNoActual = siNo
+        privada = privado
         limiteConfirmar = Long.MAX_VALUE
         val turno = ++turnoPregunta
         val viva = { turno == turnoPregunta && confirmar === accion }
@@ -188,16 +197,17 @@ object Comandos {
             limiteConfirmar = SystemClock.elapsedRealtime() + ms
             vencer(ms, 0) { if (viva()) { confirmar = null; corregir = null; responder(siNo) } }
         }
-        responder(pregunta) { corre(if (Platica.activa) CORTADA_MS else 5000L) }      // en la plática, el micrófono apenas se va a abrir
+        decir(pregunta, privado) { corre(if (Platica.activa) CORTADA_MS else 5000L) }      // en la plática, el micrófono apenas se va a abrir
         siLaCallan({ viva() && limiteConfirmar == Long.MAX_VALUE }) { corre(CORTADA_MS) }
     }
 
     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
-    fun preguntarCual(pregunta: String, siNo: String = "No se envió.", alContestar: (String, String) -> Unit) {
+    fun preguntarCual(pregunta: String, siNo: String = "No se envió.", privado: Boolean = false, alContestar: (String, String) -> Unit) {
         esperandoComando = false
         confirmar = null; corregir = null
         elegirResp = alContestar
         preguntaActual = pregunta
+        privada = privado
         limiteElegir = Long.MAX_VALUE
         val turno = ++turnoPregunta
         val viva = { turno == turnoPregunta && elegirResp === alContestar }
@@ -206,7 +216,7 @@ object Comandos {
             limiteElegir = SystemClock.elapsedRealtime() + ms
             vencer(ms, 0) { if (viva()) { elegirResp = null; responder(siNo) } }
         }
-        responder(pregunta) { corre(if (Platica.activa) CORTADA_MS else 6000L) }
+        decir(pregunta, privado) { corre(if (Platica.activa) CORTADA_MS else 6000L) }
         siLaCallan({ viva() && limiteElegir == Long.MAX_VALUE }) { corre(CORTADA_MS) }
     }
 
@@ -245,6 +255,7 @@ object Comandos {
         val t = texto.trim()
         if (t.isEmpty()) return
         val c = normalizar(t)
+        this.porVoz = porVoz
         VigiaService.uso()
         esperandoComando = false
         // Anti-Robo: celular bloqueado = ULTRON no obedece a nadie hasta que pongan el PIN
@@ -261,7 +272,7 @@ object Comandos {
         val cual = elegirResp
         if (cual != null) {
             elegirResp = null
-            Historial.agregar("user", t, local = true)
+            if (privada) Historial.agregarEfimero("user", t) else Historial.agregar("user", t, local = true)
             if (c.matches(NO) || c.matches(ESPERATE)) responder("Cancelado.") else cual(c, t)
             return
         }
@@ -275,9 +286,9 @@ object Comandos {
             val nuevo = if (corr != null) nombreCorregido(c) else null
             when {
                 nuevo != null -> corr!!(nuevo)               // "a Sergio": cambia el destinatario y vuelve a preguntar
-                esSi(c) -> pendiente()
+                esSi(c, if (privada) preguntaActual.substringBefore(':') else preguntaActual) -> pendiente()      // lo que diga la nota no cambia qué cuenta como "sí"
                 esNo(c) -> responder("Cancelado.")
-                else -> preguntar("$NO_ENTENDI${preguntaActual.removePrefix(NO_ENTENDI).removeSuffix(DI)}$DI", siNoActual, corr, pendiente)
+                else -> preguntar("$NO_ENTENDI${preguntaActual.removePrefix(NO_ENTENDI).removeSuffix(DI)}$DI", siNoActual, corr, privada, pendiente)
             }
             return
         }
@@ -327,7 +338,8 @@ object Comandos {
     }
 
     /** Lo que sale de tu pantalla, tus mensajes o tu calendario: no se guarda, y lo dice la voz del cel para que no salga a internet */
-    private fun responderPrivado(t: String) { Historial.agregarEfimero("assistant", t); Voz.decirAqui(t) }
+    private fun responderPrivado(t: String, alTerminar: (() -> Unit)? = null) { Historial.agregarEfimero("assistant", t); Voz.decirAqui(t, alTerminar) }
+    private fun decir(t: String, privado: Boolean, alTerminar: () -> Unit) = if (privado) responderPrivado(t, alTerminar) else responder(t, alTerminar)
 
     private fun ejecutar(ctx: Context, c: String, original: String): Boolean {
         val usuario = { Historial.agregar("user", original, local = true) }
@@ -952,10 +964,6 @@ object Comandos {
     }
 
     // ================= 5.7: Notas, Modo foco, Lugares, Cuestionario, Despertador con resumen, Batería =================
-    private val NOTA_PON = Regex("^(apuntame|apunta|anota|anotame|apunta que|anota que|guarda una nota|toma nota|haz una nota)\\s+(que\\s+)?(.+)$")
-    private val NOTA_LEE = Regex("^(que me apuntaste|que tengo apuntado|que me anotaste|que tengo anotado|leeme mis notas|lee mis notas|mis notas|que notas tengo|dime mis notas|cuales son mis notas)$")
-    private val NOTA_BORRA_TODAS = Regex("^(borra|borrame|elimina|quita) (todas )?(mis |las )?notas$")
-    private val NOTA_BORRA = Regex("^(borra|borrame|elimina|quita) (la |mi )?nota (de |que dice |que )?(.+)$")
     private val FOCO_ON = Regex("^(ponme|pon|activa|prende|entra a|entra en|inicia)\\s+(el )?modo (foco|escuela|estudio|concentracion|tarea)\\s*(por |de |durante )?(.*)$")
     private val FOCO_OFF = Regex("^(quitame|quita|desactiva|apaga|termina|sal del|salte del|sal de) (el )?modo (foco|escuela|estudio|concentracion|tarea)$")
     private val LUGAR = Regex("^cuando (llegue|este|entre|salga|me vaya) (a|al|en|de|del) (la |el |mi |los |las )?(.+?),? (recuerdame|avisame|dime|que me recuerdes|me recuerdas) (que |de )?(.+)$")
@@ -1087,37 +1095,92 @@ object Comandos {
         }
     }
 
-    private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
-        // ----- Notas -----
+    // ================= Diario y notas (solo en tu cel: ni Fish, ni el cerebro, ni el chat guardado) =================
+    private const val BORRA = "(?:borra|borrame|elimina|quita)"
+    /** Grupo 1 = lo que se anota; vacío = no dijiste qué */
+    private val NOTA_PON = Regex("^(?:(?:apuntame|apunta|anota|anotame)(?: esto(?! (?:es|fue|no|me)\\b))?|(?:guarda|guardame|haz|hazme|toma) (?:una )?nota|(?:guarda|guardame) (?:esto|en mi diario)(?! (?:en (?!mi diario)|como )))(?: en mi diario)?(?: (?:de )?que)?(?: (.+))?$")
+    private val NOTA_LEE = Regex("^(que tengo apuntado|que tengo anotado|leeme mis notas|lee mis notas|mis notas|que notas tengo|dime mis notas|cuales son mis notas|(?:lee|leeme) mi diario)$")
+    /** Grupo 1 = ya pasó, seguro es del diario; grupo 2 = de cuándo */
+    private val NOTA_DIA = Regex("^(?:(?:dime|leeme|lee) )?(?:((?:que|q|lo que) (?:me )?(?:anote|apunte|anotaste|apuntaste)(?: en (?:mi |el )?diario)?|mi diario)|que tengo (?:anotado|apuntado)|(?:que |mis |las )?notas(?: tengo| hay)?)(?: (?:de |del )?(.+))?$")
+    private val NOTA_BORRA_TODAS = Regex("^$BORRA (?:(?:todas )?(?:mis |las )?notas|(?:todo )?mi diario)$")
+    private val NOTA_BORRA_ULTIMA = Regex("^$BORRA (?:la |mi )?ultima nota(?: (?:que (?:anote|apunte|guarde)|de mi diario|del diario))?$")
+    private val NOTA_BORRA = Regex("^$BORRA (?:la |mi )?nota (?:de |que dice |que )?(.+)$")
+    private val DIARIO_ABRE = Regex("^(?:abre|abreme|ver|muestrame|ensename) (?:mi diario|mis notas)$")
+    /** Se quedó a medias: "anota que hoy fui a la" */
+    private val A_MEDIAS = Regex("(?:^| )(?:que|de|del|la|el|los|las|un|una|y|o|a|al|en|con|para|por|mi|mis|le|me|se)$")
+    private const val DESBLOQUEA_BORRAR = "Desbloquea tu cel para borrar notas."
+
+    private fun diario(ctx: Context, c: String, original: String): Boolean {
+        val usuario = { Historial.agregarEfimero("user", original) }
         if (!Regex("\\b(calendario|agenda)\\b").containsMatchIn(c)) NOTA_PON.find(c)?.let { m ->
-            val txt = tramo(original, c, m.groups[3]!!.range)
-            if (txt.isBlank()) return@let
-            usuario(); Notas.agregar(txt)
-            responder("Nota guardada: $txt.")
+            usuario(); anotar(m.groups[1]?.let { tramo(original, c, it.range) } ?: "")
             return true
         }
-        if (c.matches(NOTA_LEE)) {
+        if (c.matches(DIARIO_ABRE)) {
             usuario()
-            val l = Notas.todas()
-            responder(if (l.isEmpty()) "No tienes notas guardadas."
-                else "Tienes ${l.size} ${if (l.size == 1) "nota" else "notas"}: " + l.mapIndexed { i, n -> "${i + 1}. ${n.texto}" }.joinToString(", ") + ".")
+            if (!conCandado(ctx)) { responder("Tu diario."); Sistema.abrir(ctx, Intent(ctx, DiarioActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), "Tu diario", avisar = false) }
+            return true
+        }
+        if (c.matches(NOTA_LEE)) { usuario(); leerNotas(ctx, Notas.todas(), "Tienes", "No tienes notas guardadas."); return true }
+        NOTA_DIA.find(c)?.let { m ->
+            val seguro = m.groupValues[1].isNotEmpty(); val cuando = m.groupValues[2]
+            val dia = Notas.dia(cuando)
+            when {
+                dia != null -> { val d = Notas.decirDia(dia.timeInMillis); usuario(); leerNotas(ctx, Notas.deDia(dia), "$d anotaste", "$d no anotaste nada.") }
+                !seguro -> return@let
+                cuando.isEmpty() -> { usuario(); leerNotas(ctx, Notas.todas(), "Tienes", "No tienes notas guardadas.") }
+                Notas.CUANDO.containsMatchIn(cuando) -> { usuario(); responder("Dime un día: hoy, ayer, el martes o el 3 de diciembre.") }
+                else -> return@let      // "¿qué anotaste del partido?": plática
+            }
             return true
         }
         if (c.matches(NOTA_BORRA_TODAS)) {
             usuario()
             val n = Notas.todas().size
+            if (conCandado(ctx, DESBLOQUEA_BORRAR)) return true
             if (n == 0) responder("No tienes notas guardadas.")
-            else preguntar("¿Borro todas tus notas? Son $n.", "No se borraron.") { Notas.borrarTodas(); responder("Se borraron todas tus notas.") }
+            else preguntar("¿Borro todas tus notas? Son $n. Ya no se pueden recuperar.", "No se borraron.") {
+                if (!conCandado(ctx, DESBLOQUEA_BORRAR)) responder(if (Notas.borrarTodas()) "Se borraron todas tus notas." else "No pude borrar tus notas. Siguen guardadas.")
+            }
             return true
         }
-        NOTA_BORRA.find(c)?.let { m ->
-            usuario()
-            val que = m.groupValues[4]
-            val nota = Notas.buscar(que).firstOrNull()
-            if (nota == null) responder("No tienes ninguna nota de $que.")
-            else preguntar("¿Borro la nota ${nota.texto}?", "No se borró.") { Notas.borrar(nota.id); responder("Nota borrada.") }
-            return true
+        val ultima = c.matches(NOTA_BORRA_ULTIMA)
+        val que = if (ultima) "" else NOTA_BORRA.find(c)?.groupValues?.get(1) ?: return false
+        usuario()
+        if (conCandado(ctx, DESBLOQUEA_BORRAR)) return true
+        val nota = (if (ultima) Notas.todas() else Notas.buscar(que)).firstOrNull()
+        if (nota == null) responderPrivado(if (ultima) "No tienes notas guardadas." else "No tienes ninguna nota de $que.")
+        else preguntar("¿Borro esta nota: ${recorte(nota.texto, 100)}? Ya no se puede recuperar.", "No se borró.", privado = true) {
+            if (!conCandado(ctx, DESBLOQUEA_BORRAR)) responder(if (Notas.borrar(nota.id)) "Nota borrada." else DiarioActivity.NO_BORRO)
         }
+        return true
+    }
+
+    private fun anotar(t: String) {
+        val corto = normalizar(t)
+        if (corto.isEmpty()) { preguntarCual("¿Qué guardo?", "No se guardó nada.", privado = true) { _, o -> anotar(o) }; return }
+        val guarda = {
+            val p = t.trim().split(Regex("\\s+"))
+            responderPrivado(if (Notas.agregar(t)) "Anotado: ${if (p.size > 8) p.take(8).joinToString(" ").trimEnd(',', '.') + "…" else t.trim().trimEnd('.') + "."}" else DiarioActivity.NO_GUARDO)
+        }
+        // Lo que se oyó mal, muy corto o a medias se repite antes de guardarlo
+        if (porVoz && (dudoso || !corto.contains(' ') || A_MEDIAS.containsMatchIn(corto))) preguntar("Te entendí: ${recorte(t, 200)}. ¿Lo anoto así?", "No se anotó.", privado = true, accion = guarda)
+        else guarda()
+    }
+
+    /** Más de 5: primero dice cuántas y pregunta */
+    private fun leerNotas(ctx: Context, l: List<Notas.Nota>, dice: String, ninguna: String) {
+        if (conCandado(ctx)) return
+        val lee = { responderPrivado("$dice ${if (l.size == 1) "1 nota" else "${l.size} notas"}: " + l.mapIndexed { i, n -> "${i + 1}. ${recorte(n.texto, 200).trimEnd('.')}" }.joinToString(". ") + ".") }
+        when {
+            l.isEmpty() -> responderPrivado(ninguna)
+            l.size > 5 -> preguntar("$dice ${l.size} notas. ¿Te las leo todas?", "No las leí.", privado = true) { if (!conCandado(ctx)) lee() }
+            else -> lee()
+        }
+    }
+
+    private fun nuevos57(ctx: Context, c: String, original: String, usuario: () -> Unit): Boolean {
+        if (diario(ctx, c, original)) return true
         // ----- Modo foco -----
         FOCO_ON.find(c)?.let { m ->
             val resto = m.groupValues[5].trim()
@@ -1245,7 +1308,7 @@ object Comandos {
     private val NO_ES_NADIE = Regex("\\b(sobre|acerca|pantalla|aqui|ahi|esto|eso)\\b")
 
     private const val DESBLOQUEA = "Desbloquea tu cel y te las leo."
-    private fun conCandado(ctx: Context) = NotificacionesService.candado(ctx).also { if (it) responder(DESBLOQUEA) }
+    private fun conCandado(ctx: Context, dice: String = DESBLOQUEA) = NotificacionesService.candado(ctx).also { if (it) responder(dice) }
     /** El botón de la burbuja 📩 */
     fun leerBurbuja(ctx: Context, texto: String) { if (!conCandado(ctx)) Voz.decirAqui(texto) }
 

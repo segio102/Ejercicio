@@ -64,6 +64,7 @@ class ManualActivity : Activity() {
             "modo diseñador" to "crea páginas, logos, tarjetas, pantallas de apps y fondos en estilo neon (PRO)",
             "apúntame llevar cartulina mañana" to "te lo guarda",
             "¿qué me apuntaste?" to "te lee tus notas",
+            "anota que hoy entrené pierna" to "lo guarda en tu diario. Luego pregúntale ¿qué anoté hoy? Está en Ajustes, hasta abajo",
         )
         private const val AHORRAR = "Ahorrar datos"
         private const val CEREBRO = "🧠 CEREBRO"

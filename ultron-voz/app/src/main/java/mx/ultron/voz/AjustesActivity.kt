@@ -157,6 +157,7 @@ class AjustesActivity : Activity() {
             Ajustes.contactosTexto = contactos.text.toString()
             Toast.makeText(this, "Contactos guardados", Toast.LENGTH_SHORT).show()
         }
+        findViewById<Button>(R.id.btnDiario).setOnClickListener { startActivity(Intent(this, DiarioActivity::class.java)) }
         findViewById<Button>(R.id.btnBorrarChat).setOnClickListener {
             Historial.borrar(); Toast.makeText(this, "Chat y notificaciones guardadas: borrados", Toast.LENGTH_SHORT).show()
         }

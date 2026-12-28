@@ -153,6 +153,12 @@
 
         <!-- Panel CEREBRO y su descarga -->
         <activity
+            android:name=".DiarioActivity"
+            android:exported="false"
+            android:label="Diario y notas"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+        <activity
             android:name=".PlanActivity"
             android:exported="false"
             android:label="Tu plan"

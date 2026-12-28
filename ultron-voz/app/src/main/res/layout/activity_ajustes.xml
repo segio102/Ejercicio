@@ -404,6 +404,7 @@
             <Button android:id="@+id/btnGuardarContactos" style="@style/BotonSec" android:text="Guardar contactos" />
         </LinearLayout>
 
+        <Button android:id="@+id/btnDiario" style="@style/BotonSec" android:text="Diario y notas" />
         <Button android:id="@+id/btnBorrarChat" style="@style/BotonSec" android:text="Borrar historial del chat" />
     </LinearLayout>
 </ScrollView>

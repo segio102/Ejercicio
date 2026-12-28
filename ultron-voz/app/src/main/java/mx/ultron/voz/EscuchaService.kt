@@ -267,7 +267,7 @@ class EscuchaService : Service() {
                     grabando = false
                     if (conAudioPropio) { fallasAudioPropio = 0; try { grabador?.join(500) } catch (_: Exception) { } }
                     val lista = r?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                    Oido.bien(); oye(true)
+                    Oido.bien(); oye(true); Comandos.oyo(r)
                     if (!lista.isNullOrEmpty()) procesar(lista)
                     reiniciar(200)
                 }

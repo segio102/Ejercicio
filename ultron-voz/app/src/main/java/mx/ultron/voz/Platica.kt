@@ -297,7 +297,7 @@ object Platica {
                 override fun onEndOfSpeech() { if (vale()) reglas.callaste() }
                 override fun onEvent(t: Int, p: Bundle?) { }
                 override fun onPartialResults(r: Bundle?) { if (vale()) reglas.parcial(texto(r)) }
-                override fun onResults(r: Bundle?) { if (vale()) { Oido.bien(); reglas.oyo(texto(r)) } }
+                override fun onResults(r: Bundle?) { if (vale()) { Oido.bien(); Comandos.oyo(r); reglas.oyo(texto(r)) } }
                 override fun onError(e: Int) { if (vale()) error(e) }
             })
             rec.startListening(Oido.preparar(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
