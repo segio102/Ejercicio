@@ -182,7 +182,7 @@ object Comandos {
     }
 
     /** Pregunta ("¿Lo envío a mamá?", "Esto ocupa abrir WhatsApp, ¿lo abro?") y espera "sí" o "no" 5 segundos. Si no contestas, no lo hace. */
-    internal fun preguntar(pregunta: String, siNo: String = "No se envió.", alCorregir: ((String) -> Unit)? = null, privado: Boolean = false, accion: () -> Unit) {
+    @JvmOverloads internal fun preguntar(pregunta: String, siNo: String = "No se envió.", alCorregir: ((String) -> Unit)? = null, privado: Boolean = false, accion: () -> Unit) {
         esperandoComando = false
         confirmar = accion
         corregir = alCorregir
@@ -202,7 +202,7 @@ object Comandos {
     }
 
     /** Pregunta "¿Cuál? …" y espera tu respuesta 6 segundos */
-    fun preguntarCual(pregunta: String, siNo: String = "No se envió.", privado: Boolean = false, alContestar: (String, String) -> Unit) {
+    @JvmOverloads fun preguntarCual(pregunta: String, siNo: String = "No se envió.", privado: Boolean = false, alContestar: (String, String) -> Unit) {
         esperandoComando = false
         confirmar = null; corregir = null
         elegirResp = alContestar
